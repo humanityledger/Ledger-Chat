@@ -31,9 +31,9 @@ export function BetaMembership() {
       <span
         aria-hidden
         className="w-11 h-7 shrink-0 rounded-[7px]"
-        style={{ background: 'linear-gradient(160deg, #141900 0%, #141900 70%)', boxShadow: 'inset 0 0 0 1px rgba(246,227,161,0.28)' }}
+        style={{ background: 'linear-gradient(160deg, #141900 0%, #141900 70%)', boxShadow: 'inset 0 0 0 1px rgba(200,250,0,0.28)' }}
       >
-        <span className="block mt-[7px] ml-[6px] w-[11px] h-[9px] rounded-[2px]" style={{ background: 'linear-gradient(135deg, #f6e3a1, #c9a24b)' }} />
+        <span className="block mt-[7px] ml-[6px] w-[11px] h-[9px] rounded-[2px]" style={{ background: '#c8fa00' }} />
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-[15px] font-semibold text-[#141900]">{t(v.title)}</span>
@@ -42,7 +42,7 @@ export function BetaMembership() {
       {active ? (
         <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold bg-[#faffe6] text-[#3d6b00] border border-[#ecffa8]">{t("Active")}</span>
       ) : v.state === 'revoked' ? (
-        <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold bg-[#fdecec] text-[#912018]">{t("Revoked")}</span>
+        <span className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold bg-[#fdeeec] text-[#a82e25]">{t("Revoked")}</span>
       ) : (
         <ChevronRight size={16} className="shrink-0 text-[#b6b8b0]" aria-hidden />
       )}

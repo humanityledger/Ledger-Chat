@@ -233,7 +233,7 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
             {t("This computer is linked to your phone. Opening the private wallet sends a request to your phone: open Ledger Chat there and tap Approve.")}
           </p>
         )}
-        {state.error && <p className="text-[13px] text-[#FF3B30]">{state.error}</p>}
+        {state.error && <p className="text-[13px] text-[#C0362C]">{state.error}</p>}
       </div>
     );
   }
@@ -241,7 +241,7 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
   return (
     <div className="p-5 space-y-4">
       {state.phase === 'needs-fee-juice' && (
-        <div className="rounded-xl border border-[#FFD6D6] bg-[#FFF4F4] px-4 py-3 text-[13.5px] leading-relaxed text-[#B42318]">{state.step}</div>
+        <div className="rounded-xl border border-[#F1C7C3] bg-[#FFF4F4] px-4 py-3 text-[13.5px] leading-relaxed text-[#C0362C]">{state.step}</div>
       )}
 
       {arrived > 0 && (
@@ -278,9 +278,9 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
             className="flex-1 min-h-[44px] rounded-2xl bg-[#F9F3EA] border border-[#E8E8E6] px-4 text-[16px] font-mono tabular-nums text-[#141900] outline-none focus:border-[#141900]"
           />
         </div>
-        {tooMuch && <p className="mt-1.5 text-[13px] text-[#FF3B30]">{t("That is more AZTEC than your Ethereum wallet holds.")}</p>}
+        {tooMuch && <p className="mt-1.5 text-[13px] text-[#C0362C]">{t("That is more AZTEC than your Ethereum wallet holds.")}</p>}
         {minWhole && state.phase === 'needs-fee-juice' && (
-          <p className={`mt-1.5 text-[14px] leading-snug ${tooSmall ? 'text-[#FF3B30]' : 'text-[#4b4f3b]'}`}>{t("Add at least {0} in one deposit: creating your account must be able to cover its maximum network fee. Only the gas used is charged; the rest stays as Fee Juice for your next payments. The Ethereum fee for the deposit is the same whatever the amount.", { 0: <strong>{t("{minWhole} AZTEC", { minWhole })}</strong> })}</p>
+          <p className={`mt-1.5 text-[14px] leading-snug ${tooSmall ? 'text-[#C0362C]' : 'text-[#4b4f3b]'}`}>{t("Add at least {0} in one deposit: creating your account must be able to cover its maximum network fee. Only the gas used is charged; the rest stays as Fee Juice for your next payments. The Ethereum fee for the deposit is the same whatever the amount.", { 0: <strong>{t("{minWhole} AZTEC", { minWhole })}</strong> })}</p>
         )}
       </div>
 
@@ -343,7 +343,7 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
         </p>
       )}
       {error && (
-        <p className="text-[13px] text-[#FF3B30] flex items-start gap-2" role="alert">
+        <p className="text-[13px] text-[#C0362C] flex items-start gap-2" role="alert">
           <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {error}
         </p>
       )}
@@ -539,7 +539,7 @@ function AddAztecOptions({ minWhole, amount, onConnect, onLook, onRecover, recov
           </button>
         </div>
       )}
-      {linkError && <p className="text-[12.5px] text-[#B42318]">{t(linkError)}</p>}
+      {linkError && <p className="text-[12.5px] text-[#C0362C]">{t(linkError)}</p>}
 
       {watching && (
         <p className="text-[12.5px] text-[#4b4f3b] flex items-center gap-2" role="status" data-testid="watching-deposit">

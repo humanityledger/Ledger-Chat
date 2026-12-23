@@ -227,7 +227,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
         {(() => {
           const notice = refusalFor(kind) ?? refusalFor(kind === 'escrow' ? 'stream' : 'escrow');
           return notice ? (
-            <p role="status" className="mt-3 rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24] leading-snug">
+            <p role="status" className="mt-3 rounded-xl bg-[#fdeeec] border border-[#f1c7c3] px-3 py-2 text-[13px] text-[#a82e25] leading-snug">
               {tr("{notice} You can still share your Aztec address.", { notice })}</p>
           ) : null;
         })()}
@@ -311,7 +311,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                   <p className="text-[12.5px] text-[#4b4f3b] leading-snug" role="note">{tr("No protocol fee during the closed alpha. {value}: {formatUnits} {symbol}. The network fee is paid separately, in Fee Juice.", { value: kind === 'escrow' ? tr("Recipient") : tr("The recipient can receive up to"), formatUnits: formatUnits(quote.q.net, quote.decimals), symbol: quote.symbol })}</p>
                 )}
                 {quote && !quote.q.ok && (
-                  <p role="status" className="text-[12.5px] text-[#7a2e12] leading-snug">
+                  <p role="status" className="text-[12.5px] text-[#a82e25] leading-snug">
                     {quote.q.reason === 'above-alpha-maximum'
                       ? tr("Refused: the closed alpha accepts at most {formatUnits} {symbol} per {value}. The contract refuses more.", { formatUnits: formatUnits(ALPHA_MAX_AMOUNT, quote.decimals), symbol: quote.symbol, value: kind === 'escrow' ? 'escrow' : 'stream' })
                       : tr("Enter an amount above zero.")}
@@ -322,7 +322,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
                 </p>
                 <ProvingMemoryNote />
                 {ALPHA && <AlphaRiskAck value={ack} onChange={setAck} disabled={!!step} />}
-                {paused && <p role="status" className="rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24]">{paused}</p>}
+                {paused && <p role="status" className="rounded-xl bg-[#fdeeec] border border-[#f1c7c3] px-3 py-2 text-[13px] text-[#a82e25]">{paused}</p>}
                 <button type="button" className="w-full h-11 rounded-full bg-[#141900] lg-ink text-white text-[14.5px] font-semibold disabled:opacity-50" disabled={!!step || !!paused || !amount || !token || !peerVerified || !!refusalFor(kind) || (!!quote && !quote.q.ok) || (ALPHA && !acked(ack))} onClick={open}>
                   {kind === 'escrow' ? tr("Open escrow") : tr("Open stream")}
                 </button>
@@ -336,7 +336,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
             <ProvingStatus label={step} startedAt={startedAt || Date.now()} />
           </div>
         )}
-        {error && <p className="mt-4 text-[13px] text-[#7a2e12] bg-[#fdf0eb] border border-[#f5d3c4] rounded-xl px-3 py-2">{error}</p>}
+        {error && <p className="mt-4 text-[13px] text-[#a82e25] bg-[#fdeeec] border border-[#f1c7c3] rounded-xl px-3 py-2">{error}</p>}
       </div>
     </div>
   );

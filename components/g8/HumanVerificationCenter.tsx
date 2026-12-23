@@ -31,7 +31,7 @@ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 export function G8LevelBadge({ level, compact = false }: { level: G8Level; compact?: boolean }) {
   const t = useT();
   const label = [t('Not verified'), t('Not verified'), t('Verified identity')][level];
-  const tone = ['bg-[#f2ede4] text-[#4b4f3b]', 'bg-[#f2ede4] text-[#141900]', 'bg-gradient-to-b from-[#fff8e6] to-[#f6e7bf] text-[#6e470c] ring-1 ring-[#e2c67f]'][level];
+  const tone = ['bg-[#f2ede4] text-[#4b4f3b]', 'bg-[#f2ede4] text-[#141900]', 'bg-gradient-to-b from-[#fdf5e6] to-[#f6e7bf] text-[#6e470c] ring-1 ring-[#e2c67f]'][level];
   return (
     <span className={`inline-flex items-center gap-1 rounded-full font-semibold ${compact ? 'px-1.5 py-0.5 text-[12px]' : 'px-2.5 py-1 text-[12px]'} ${tone}`} title={label}>
       {level === G8Level.UniqueHuman ? <GoldTick size={compact ? 12 : 14} /> : level === G8Level.Hardware ? <Fingerprint size={compact ? 11 : 13} aria-hidden="true" /> : <Ticket size={compact ? 11 : 13} aria-hidden="true" />}
@@ -49,7 +49,7 @@ function Check2({ done, icon, title, body, limit }: { done: boolean; icon: React
       <div className="min-w-0 flex-1 pt-0.5">
         <p className="text-[15px] font-semibold text-[#141900]">{title}</p>
         <p className="text-[13px] text-[#4b4f3b] mt-1 leading-snug">{body}</p>
-        <p className="text-[12px] text-[#93958a] mt-1 leading-snug">{limit}</p>
+        <p className="text-[12px] text-[#626554] mt-1 leading-snug">{limit}</p>
       </div>
     </li>
   );

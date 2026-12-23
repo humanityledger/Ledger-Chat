@@ -4,6 +4,7 @@
  * app and the docs draw it, and the Humanity Ledger map stays the company's own mark.
  */
 import { describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 
 const read = (p: string) => fs.readFileSync(p, 'utf8');
@@ -57,5 +58,26 @@ describe('official Ledger Chat logo', () => {
     const brand = read('lib/docs/pages/brand.ts');
     expect(brand).toContain('{ t: "h2", text: "Ledger Chat logo", id: "logo" }');
     expect(brand).toContain('/brand/ledger-chat/logo/ledger-chat-icon.svg');
+  });
+  /** The operator, 23 December 2026: the logo is not touched, whatever the design around it does. A new hash here is his decision. */
+  it('is the same, file by file', () => {
+    const files: Record<string, string> = {
+      'app/icon.svg': '4fe011502580262a',
+      'components/shared/LedgerChatLogo.tsx': 'd4817ee90334c982',
+      'public/apple-touch-icon.png': '72117ec79ce660e8',
+      'public/brand/ledger-chat/logo/ledger-chat-icon-1024.png': 'b1f3c8960d2e5df3',
+      'public/brand/ledger-chat/logo/ledger-chat-icon-dark-1024.png': '16f0c5f0ff36f093',
+      'public/brand/ledger-chat/logo/ledger-chat-icon-dark.svg': '55397608c4ee3356',
+      'public/brand/ledger-chat/logo/ledger-chat-icon-maskable.svg': '2e9ce4de4216eec8',
+      'public/brand/ledger-chat/logo/ledger-chat-icon-small.svg': '79359a94106414e8',
+      'public/brand/ledger-chat/logo/ledger-chat-icon.svg': '884b85cb8f0a70f4',
+      'public/brand/ledger-chat/logo/ledger-chat-mark-1024.png': '6842c94f2fd419f7',
+      'public/brand/ledger-chat/logo/ledger-chat-mark-dark-1024.png': '2eeb15b45a6ceb62',
+      'public/brand/ledger-chat/logo/ledger-chat-mark-dark.svg': '117035176cb91fc2',
+      'public/brand/ledger-chat/logo/ledger-chat-mark.svg': '7cf6cb139d2b60a8',
+      'public/favicon.svg': '4fe011502580262a',
+      'public/icon-512.png': '670bbce273ec4403',
+    };
+    for (const [f, h] of Object.entries(files)) expect(createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 16), f).toBe(h);
   });
 });

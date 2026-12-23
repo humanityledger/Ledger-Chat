@@ -44,7 +44,7 @@ const WAIT_MS = 900_000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const codeStyle: React.CSSProperties = {
-  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+  fontFamily: 'var(--font-code)',
   fontSize: 30,
   fontWeight: 650,
   letterSpacing: '0.14em',

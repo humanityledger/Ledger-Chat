@@ -132,7 +132,7 @@ export function AskSheet({ ask, onClose }: { ask: Ask | null; onClose: () => voi
               />
             </label>
           )}
-          {error && <p role="alert" className="mt-3 break-words text-[14.5px] text-[#b42318]">{error}</p>}
+          {error && <p role="alert" className="mt-3 break-words text-[14.5px] text-[#c0362c]">{error}</p>}
         </div>
         <div className="grid shrink-0 grid-cols-2 gap-2 px-5 pt-4">
           <button type="button" className="ld-btn ld-btn--secondary min-h-[48px]" onClick={onClose} disabled={busy}>{t('Cancel')}</button>

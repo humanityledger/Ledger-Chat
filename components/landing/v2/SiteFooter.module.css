@@ -216,14 +216,14 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  /* Ample room on the right and bottom so the slanted italic 'r' and descenders are never clipped */
+  /* Ample room on the right and bottom so the descenders are never clipped */
   padding-right: 0.25em;
   padding-bottom: 0.25em;
   margin-bottom: -0.16em;
 }
 
 .markWord em {
-  font-style: italic;
+  font-style: normal; /* Martel has no italic; the browser's slant is not a letter (docs/design/BRAND.md) */
   display: inline-block;
   padding-right: 0.2em;
 }

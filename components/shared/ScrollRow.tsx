@@ -98,7 +98,7 @@ export function ScrollRow({ children, className = '', rowClassName = '', role, a
   };
 
   const mask = edgeMask(edges.start, edges.end);
-  const arrow = `absolute top-1/2 -translate-y-1/2 z-[1] w-8 h-8 grid place-items-center rounded-full bg-white text-[#4b4f3b] shadow-[0_1px_4px_rgba(16,24,40,0.18)] border border-black/[0.06] hover:bg-[#f2ede4] ${arrowClassName}`;
+  const arrow = `absolute top-1/2 -translate-y-1/2 z-[1] w-8 h-8 grid place-items-center rounded-full bg-white text-[#4b4f3b] shadow-[0_1px_4px_rgba(20,25,0,0.18)] border border-black/[0.06] hover:bg-[#f2ede4] ${arrowClassName}`;
 
   return (
     <div className={`relative min-w-0 ${className}`} data-testid={testId} data-overflow-start={edges.start || undefined} data-overflow-end={edges.end || undefined}>

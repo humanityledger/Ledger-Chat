@@ -42,11 +42,11 @@ export const DeleteAccountSheet: React.FC<{
     <div className="px-6 pb-6" data-testid="delete-account-sheet">
       <div className="flex items-center gap-3 mb-4">
         <div className="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center">
-          <AlertTriangle size={22} className="text-[#d93036]" aria-hidden="true" />
+          <AlertTriangle size={22} className="text-[#c0362c]" aria-hidden="true" />
         </div>
         <div>
           <h3 className="text-[18px] font-semibold text-[#141900]">{tr("Delete account")}</h3>
-          <p className="text-[13px] text-[#d93036] font-semibold">{tr("This cannot be undone")}</p>
+          <p className="text-[13px] text-[#c0362c] font-semibold">{tr("This cannot be undone")}</p>
         </div>
       </div>
       <ul className="text-[14px] text-[#626554] mb-4 leading-relaxed list-disc pl-5 space-y-1.5">
@@ -69,12 +69,12 @@ export const DeleteAccountSheet: React.FC<{
         autoCapitalize="characters"
         autoComplete="off"
       />
-      {error && <p className="text-[13px] text-[#d93036] mb-3" role="alert">{error}</p>}
+      {error && <p className="text-[13px] text-[#c0362c] mb-3" role="alert">{error}</p>}
       <button
         type="button"
         disabled={!ready}
         onClick={confirm}
-        className={`w-full min-h-[48px] py-4 rounded-2xl text-white font-semibold text-[16px] bg-[#e5484d] ${ready ? '' : 'opacity-30 cursor-not-allowed'}`}
+        className={`w-full min-h-[48px] py-4 rounded-2xl text-white font-semibold text-[16px] bg-[#c0362c] ${ready ? '' : 'opacity-30 cursor-not-allowed'}`}
       >
         {working ? tr("Deleting…") : tr("Delete my account")}
       </button>

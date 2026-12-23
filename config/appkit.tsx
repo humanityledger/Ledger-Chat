@@ -254,9 +254,9 @@ try {
             },
             themeMode: 'light',
             themeVariables: {
-                '--w3m-accent': '#15171c',                    // Ledger Chat ink, as on the landing page
+                '--w3m-accent': '#141900',                    // ink (docs/design/BRAND.md)
                 '--w3m-border-radius-master': '1.5rem',       // slightly less extreme for mobile hit areas
-                '--w3m-font-family': 'Inter, sans-serif',
+                '--w3m-font-family': 'var(--font-text)',     // Geist: a custom property reaches into the wallet window
                 '--w3m-z-index': 99999,  // must be above our fixed inset-0 container                    
             },
             enableEIP6963: true, // MUST BE TRUE for wagmi 2.x to detect injected wallets like MetaMask properly

@@ -64,23 +64,23 @@ export function AlphaNetworkBanner({ className = '', variant = 'strip' }: AlphaN
       <div
         role="status"
         aria-live="polite"
-        className={`rounded-2xl border border-[#F97316]/30 bg-[#FFF7ED] px-4 py-3.5 ${className}`}
+        className={`rounded-2xl border border-[#8F5B00]/30 bg-[#FDF5E6] px-4 py-3.5 ${className}`}
       >
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 shrink-0 text-[#C2410C]">
+          <span className="mt-0.5 shrink-0 text-[#8F5B00]">
             <AlertTriangle size={16} strokeWidth={2} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-semibold text-[#9A3412] leading-snug">
+            <p className="text-[13px] font-semibold text-[#8F5B00] leading-snug">
               {PRIVATE_ASSET.test ? t("Aztec Alpha: HLC is a test token with no monetary value") : t("Aztec Alpha: payments in cUSDC move real value")}
             </p>
-            <p className="mt-1 text-[12px] text-[#92400E] leading-relaxed">{t("Private payments run on {networkLabel} (Ethereum mainnet) with {phrase}. Network fees are paid in Fee Juice, which does have value. This software has had an internal security review, not an external audit. Every payment has a cap. Transactions cannot be reversed.", { networkLabel: t(networkLabel()), phrase: t(PRIVATE_ASSET.phrase) })}</p>
+            <p className="mt-1 text-[12px] text-[#8F5B00] leading-relaxed">{t("Private payments run on {networkLabel} (Ethereum mainnet) with {phrase}. Network fees are paid in Fee Juice, which does have value. This software has had an internal security review, not an external audit. Every payment has a cap. Transactions cannot be reversed.", { networkLabel: t(networkLabel()), phrase: t(PRIVATE_ASSET.phrase) })}</p>
             <div className="mt-2 flex items-center gap-3">
               <a
                 href="https://docs.aztec.network/aztec/concepts/aztec_network_vs_ethereum"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#9A3412] underline underline-offset-2 hover:no-underline"
+                className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#8F5B00] underline underline-offset-2 hover:no-underline"
               >
                 {t("Learn more")}{" "}<ExternalLink size={11} />
               </a>
@@ -90,7 +90,7 @@ export function AlphaNetworkBanner({ className = '', variant = 'strip' }: AlphaN
             type="button"
             onClick={handleDismiss}
             aria-label={t("Dismiss alpha warning")}
-            className="shrink-0 mt-0.5 w-6 h-6 flex items-center justify-center rounded-full text-[#9A3412]/60 hover:bg-[#FED7AA] hover:text-[#9A3412] transition-colors"
+            className="shrink-0 mt-0.5 w-6 h-6 flex items-center justify-center rounded-full text-[#8F5B00]/60 hover:bg-[#F1DCB0] hover:text-[#8F5B00] transition-colors"
           >
             <X size={12} strokeWidth={2.5} />
           </button>
@@ -104,7 +104,7 @@ export function AlphaNetworkBanner({ className = '', variant = 'strip' }: AlphaN
     <div
       role="status"
       aria-live="polite"
-      className={`flex items-center justify-between gap-2 px-4 h-9 bg-[#FFF7ED] border-b border-[#FED7AA] text-[12.5px] text-[#92400E] ${className}`}
+      className={`flex items-center justify-between gap-2 px-4 h-9 bg-[#FDF5E6] border-b border-[#F1DCB0] text-[12.5px] text-[#8F5B00] ${className}`}
     >
       <div className="flex items-center gap-2 min-w-0">
         <AlertTriangle size={13} strokeWidth={2} className="shrink-0" aria-hidden="true" />
@@ -124,7 +124,7 @@ export function AlphaNetworkBanner({ className = '', variant = 'strip' }: AlphaN
           type="button"
           onClick={handleDismiss}
           aria-label={t("Dismiss")}
-          className="w-5 h-5 flex items-center justify-center rounded-full hover:bg-[#FED7AA] transition-colors"
+          className="w-5 h-5 flex items-center justify-center rounded-full hover:bg-[#F1DCB0] transition-colors"
         >
           <X size={12} strokeWidth={2.5} />
         </button>
@@ -143,12 +143,12 @@ export function NetworkStatusPill({ className = '' }: { className?: string }) {
     <span
       className={`inline-flex items-center gap-1.5 text-[11.5px] font-medium px-2.5 py-1 rounded-full border ${
         ALPHA
-          ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#9A3412]'
+          ? 'bg-[#FDF5E6] border-[#F1DCB0] text-[#8F5B00]'
           : 'bg-[#FAFFE6] border-[#FAFFE6] text-[#3d6b00]'
       } ${className}`}
     >
       <span
-        className={`w-1.5 h-1.5 rounded-full ${ALPHA ? 'bg-[#F97316]' : 'bg-[#6F9400]'}`}
+        className={`w-1.5 h-1.5 rounded-full ${ALPHA ? 'bg-[#8F5B00]' : 'bg-[#6F9400]'}`}
         aria-hidden="true"
       />
       {ALPHA ? t("Aztec Alpha · Ethereum mainnet") : t("Aztec test network")}
@@ -179,8 +179,8 @@ export function AlphaInfoBox({ className = '' }: { className?: string }) {
       <ul className="divide-y divide-[#F2EDE4] border-t border-[#F2EDE4]">
         {rows.map((r) => (
           <li key={r.text} className="flex items-start gap-3 px-5 py-3">
-            <span className={`mt-[1px] shrink-0 ${r.warn ? 'text-[#B54708]' : 'text-[#93958A]'}`} aria-hidden="true">{r.icon}</span>
-            <span className={`text-[14px] leading-snug ${r.warn ? 'text-[#93370D] font-medium' : 'text-[#4b4f3b]'}`}>{r.text}</span>
+            <span className={`mt-[1px] shrink-0 ${r.warn ? 'text-[#8F5B00]' : 'text-[#626554]'}`} aria-hidden="true">{r.icon}</span>
+            <span className={`text-[14px] leading-snug ${r.warn ? 'text-[#8F5B00] font-medium' : 'text-[#4b4f3b]'}`}>{r.text}</span>
           </li>
         ))}
       </ul>

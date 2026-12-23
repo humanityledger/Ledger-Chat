@@ -31,7 +31,7 @@ export function RevokedDeviceBanner({ address }: { address?: string | null }) {
   };
   return (
     // Design 012: the danger strip of the design standard, the one action in obsidian ink.
-    <div role="alert" data-testid="revoked-device-banner" className="flex flex-col gap-2 px-4 py-3 border-b" style={{ background: '#fdf3f2', borderColor: 'var(--ld-danger-line)', color: 'var(--ld-danger)' }}>
+    <div role="alert" data-testid="revoked-device-banner" className="flex flex-col gap-2 px-4 py-3 border-b" style={{ background: '#fdeeec', borderColor: 'var(--ld-danger-line)', color: 'var(--ld-danger)' }}>
       <div className="flex items-start gap-2.5">
         <ShieldAlert size={18} aria-hidden="true" className="mt-[1px] shrink-0" />
         <p className="text-[13px] leading-[19px]">

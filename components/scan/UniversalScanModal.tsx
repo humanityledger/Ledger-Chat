@@ -443,7 +443,7 @@ function UniversalScanModalInner({
                   <p className="text-[15px] font-semibold text-black text-center leading-tight">{tr("Link this computer?")}</p>
                   <p className="text-[13px] text-black/70 text-center max-w-[260px] leading-relaxed">
                     {tr("{0} wants to use your Ledger Chat account.", { 0: <strong>{linkLabel ?? tr("A computer")}</strong> })}</p>
-                  <p role="note" className="text-[12px] text-[#9a2a1a] bg-[#fff1ee] border border-[#f6c9bf] rounded-xl px-3 py-2 text-center max-w-[280px] leading-relaxed">
+                  <p role="note" className="text-[12px] text-[#a82e25] bg-[#fdeeec] border border-[#f1c7c3] rounded-xl px-3 py-2 text-center max-w-[280px] leading-relaxed">
                     {tr("It will be able to read and send your messages. Only link it if you opened ledgerchat.org yourself on a computer in front of you. Never scan a code someone sent you.")}
                   </p>
                   <p className="text-[12px] text-[#626554] text-center max-w-[260px] leading-relaxed">
@@ -488,7 +488,7 @@ function UniversalScanModalInner({
               {status === 'error' && !needsWallet && errKind !== 'other' && (
                 // Designs 050 and 051 (14 Dec 2026): what happened, what we did not do, and two ways on.
                 <div className="absolute inset-0 flex flex-col bg-[var(--ld-canvas)] z-30 p-5 text-center gap-3 overflow-y-auto" data-testid={errKind === 'unknown' ? 'scan-unknown' : 'scan-camera-denied'}>
-                  <span className={`mx-auto mt-4 w-16 h-16 rounded-full flex items-center justify-center ${errKind === 'unknown' ? 'bg-[#fdf1e8] text-[var(--ld-warn)]' : 'bg-[var(--ld-subtle)] text-[var(--ld-ink)]'}`} aria-hidden="true">
+                  <span className={`mx-auto mt-4 w-16 h-16 rounded-full flex items-center justify-center ${errKind === 'unknown' ? 'bg-[#fdf5e6] text-[var(--ld-warn)]' : 'bg-[var(--ld-subtle)] text-[var(--ld-ink)]'}`} aria-hidden="true">
                     {errKind === 'unknown' ? <ScanIcon size={26} strokeWidth={1.9} /> : <CameraOff size={26} strokeWidth={1.9} />}
                   </span>
                   <h2 className="ld-display">{errKind === 'unknown' ? tr("We don't recognise this code") : tr("Ledger Chat can't use the camera")}</h2>
@@ -548,11 +548,11 @@ function UniversalScanModalInner({
                             }
                           }, 1000);
                         }}
-                        className="text-[9px] font-black uppercase px-6 py-2.5 bg-black text-white rounded-full mt-1"
+                        className="text-[14px] font-semibold px-6 min-h-[44px] bg-[#141900] text-[#fff9f2] rounded-full mt-1"
                       >
                         {tr("Connect Wallet")}
                       </button>
-                      <p className="text-[9px] text-[#626554]">{tr("Connect your wallet to link the session.")}</p>
+                      <p className="text-[12.5px] text-[#626554]">{tr("Connect your wallet to link the session.")}</p>
                     </>
                   ) : (
                     <>
@@ -569,7 +569,7 @@ function UniversalScanModalInner({
                           setNeedsWallet(false);
                           initScanner();
                         }}
-                        className="text-[9px] font-black uppercase px-6 py-2 bg-black text-white rounded-full mt-2"
+                        className="text-[14px] font-semibold px-6 min-h-[44px] bg-[#141900] text-[#fff9f2] rounded-full mt-2"
                       >
                         {tr("Retry")}
                       </button>

@@ -170,7 +170,7 @@
 .actionRow { display: flex; gap: 8px; }
 .actionRow > * { flex: 1; }
 .btnSecondary { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #e8e8e6; background: #fff9f2; color: #141900; font-size: 15px; font-weight: 600; cursor: pointer; }
-.btnDanger { color: #b42318; border-color: #f1c9c5; }
+.btnDanger { color: #c0362c; border-color: #f1c7c3; }
 
 @media (prefers-reduced-motion: reduce) {
   .barFill { transition: none !important; }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { AlertTriangle, RefreshCw, Home } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { isChunkLoadError, reloadForFreshChunks } from "@/lib/errors/chunk-recovery";
 import { useT } from '@/lib/i18n/client';
@@ -48,50 +48,30 @@ export default function ChatError({
     }
   }, [error]);
 
+  // The same screen as app/error.tsx (design 286), with the chat's own sentence and the way back to sign-in.
   return (
-    <div className="flex items-center justify-center min-h-screen bg-[#F2EDE4] px-4">
-      <div className="w-full max-w-[360px] bg-white rounded-3xl border border-black/5 shadow-xl p-8 flex flex-col items-center text-center">
-        <div className="w-14 h-14 rounded-full bg-red-50 flex items-center justify-center mb-5">
-          <AlertTriangle size={24} className="text-red-500" />
-        </div>
-        <h1 className="text-[18px] font-black text-black tracking-tight mb-2">
-          {t("Chat Unavailable")}
-        </h1>
-        <p className="text-[14px] text-black/50 leading-relaxed mb-6">
-          {t("The chat stopped because of an unexpected error. Your wallet, keys and messages are not affected.")}
-        </p>
-        {process.env.NODE_ENV !== "production" && (
-          <p className="text-[12px] text-red-500 leading-relaxed mb-6 font-mono text-left break-words overflow-hidden whitespace-pre-wrap">
-            {error.message}
+    <div className="ld-page min-h-screen flex flex-col">
+      <main className="flex-1 flex items-start md:items-center justify-center px-4 pt-8 pb-4">
+        <div className="w-full max-w-[440px] text-center">
+          <span className="mx-auto grid place-items-center h-16 w-16 rounded-full bg-[#fdeeec] text-[#c0362c]" aria-hidden="true"><AlertTriangle size={28} strokeWidth={2} /></span>
+          <h1 className="ld-display" style={{ marginTop: 16 }}>{t("Something went wrong")}</h1>
+          <p className="ld-meta" style={{ marginTop: 8, fontSize: 15, lineHeight: "22px" }}>
+            {t("The chat stopped because of an unexpected error. Your wallet, keys and messages are not affected.")}
           </p>
-        )}
-        {error.digest && (
-          <div className="w-full bg-black/[0.03] rounded-xl border border-black/5 p-3 mb-6 text-left">
-            <span className="text-[9px] font-mono uppercase tracking-widest text-black/30 block mb-1">
-              {t("Fault ID")}
-            </span>
-            <span className="text-[10px] font-mono text-black/50">{error.digest}</span>
-          </div>
-        )}
-        <div className="flex flex-col w-full gap-2">
-          <button
-            onClick={() => reset()}
-            className="w-full flex items-center justify-center gap-2 py-3 bg-black text-white font-bold text-[11px] uppercase tracking-widest rounded-2xl hover:bg-black/80 transition-colors"
-          >
-            <RefreshCw size={12} />{" "}{t("Reload Chat")}
-          </button>
-          <Link
-            href="/"
-            className="w-full flex items-center justify-center gap-2 py-3 border border-black/10 text-black/60 font-bold text-[11px] uppercase tracking-widest rounded-2xl hover:border-black hover:text-black transition-colors"
-          >
-            <Home size={12} />{" "}{t("Back to home")}
-          </Link>
-          <Link
-            href="/connect"
-            className="text-[9px] font-mono text-black/25 hover:text-black transition-colors mt-1 uppercase tracking-widest"
-          >
-            {t("Reconnect wallet")}
-          </Link>
+          {error.digest ? (
+            <div className="ld-card ld-card--pad text-left" style={{ marginTop: 24 }}>
+              <p className="ld-meta">{t("Code for support")}</p>
+              <p className="ld-body font-mono break-all" style={{ marginTop: 2 }}>{error.digest}</p>
+            </div>
+          ) : null}
+          {process.env.NODE_ENV !== "production" ? <p className="ld-note text-left font-mono text-[12px] break-words" style={{ marginTop: 12 }}>{error.message}</p> : null}
+          <Link href="/connect" className="mt-5 inline-flex min-h-[44px] items-center text-[14px] font-semibold text-[#141900] underline underline-offset-4">{t("Reconnect wallet")}</Link>
+        </div>
+      </main>
+      <div className="ld-bar" style={{ paddingBottom: "max(20px, env(safe-area-inset-bottom))" }}>
+        <div className="flex gap-2 max-w-[440px] mx-auto">
+          <Link href="/" className="ld-btn ld-btn--secondary" style={{ flex: 1, height: 48, fontSize: 15 }}>{t("Home")}</Link>
+          <button type="button" onClick={() => reset()} className="ld-btn ld-btn--primary" style={{ flex: 1 }}>{t("Try again")}</button>
         </div>
       </div>
     </div>

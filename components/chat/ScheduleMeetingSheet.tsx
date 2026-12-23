@@ -180,7 +180,7 @@ export function ScheduleMeetingSheet({
                 aria-pressed={kind === k}
                 onClick={() => setKind(k)}
                 className={`h-10 rounded-lg flex items-center justify-center gap-2 text-[14.5px] font-medium transition-colors ${
-                  kind === k ? 'bg-[var(--ld-surface)] text-[var(--ld-ink)] shadow-[0_1px_2px_rgba(16,24,40,0.1)]' : 'text-[var(--ld-text-2)]'
+                  kind === k ? 'bg-[var(--ld-surface)] text-[var(--ld-ink)] shadow-[0_1px_2px_rgba(20,25,0,0.1)]' : 'text-[var(--ld-text-2)]'
                 }`}
               >
                 {k === 'video' ? <Video size={17} strokeWidth={1.8} aria-hidden="true" /> : <Phone size={17} strokeWidth={1.8} aria-hidden="true" />}

@@ -23,7 +23,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         <div className="w-full max-w-[440px] text-center">
           <span
             className="mx-auto flex items-center justify-center"
-            style={{ width: 64, height: 64, borderRadius: 32, background: '#fdeceb', color: 'var(--ld-danger)' }}
+            style={{ width: 64, height: 64, borderRadius: 32, background: '#fdeeec', color: 'var(--ld-danger)' }}
             aria-hidden="true"
           >
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

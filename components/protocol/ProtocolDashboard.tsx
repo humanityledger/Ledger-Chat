@@ -93,13 +93,13 @@ export function ProtocolDashboard() {
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <HLLogo size={24} theme="dark" />
-            <span className="font-semibold text-[15px] tracking-tight">{t("Ledger Chat")}</span>
-            <span className="text-[15px] text-[#93958A]">/</span>
-            <span className="text-[15px] text-[#4b4f3b]">{t("Protocol")}</span>
+            <span className="hidden sm:inline font-semibold text-[15px] tracking-tight whitespace-nowrap">{t("Ledger Chat")}</span>
+            <span className="hidden sm:inline text-[15px] text-[#626554]">/</span>
+            <span className="hidden sm:inline text-[15px] text-[#4b4f3b]">{t("Protocol")}</span>
           </Link>
           <Link
             href="/chat"
-            className="h-11 px-4 inline-flex items-center bg-[#141900] hover:bg-[#292E17] text-white rounded-xl text-[13px] font-medium transition-colors duration-150 ease-out"
+            className="h-11 px-4 shrink-0 whitespace-nowrap inline-flex items-center bg-[#141900] hover:bg-[#292E17] text-white rounded-xl text-[13px] font-medium transition-colors duration-150 ease-out"
           >
             {t("Open Ledger Chat")}
           </Link>
@@ -109,7 +109,7 @@ export function ProtocolDashboard() {
       <header className="bg-white border-b border-[#E8E8E6]">
         <div className="max-w-5xl mx-auto px-6 py-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <h1 className="text-[28px] font-display font-normal leading-[1.06] tracking-[-0.045em]">{t("Protocol metrics")}</h1>
+            <h1 className="text-[34px] md:text-[44px] font-display font-normal leading-[1.06] tracking-[-0.045em]">{t("Protocol metrics")}</h1>
             <p className="mt-2 text-[14px] leading-relaxed text-[#4b4f3b]">
               {t("Aggregate figures for Ledger Chat on Aztec Alpha, the Aztec network that settles on Ethereum mainnet. Each figure is read from its source when this page loads, or marked as not read, not deployed, or not measurable because the data is private by design. Nothing is estimated.")}
             </p>
@@ -124,7 +124,7 @@ export function ProtocolDashboard() {
             <button
               onClick={() => void load()}
               disabled={reading}
-              className="h-11 px-4 inline-flex items-center gap-1.5 bg-white border border-[#E8E8E6] rounded-xl text-[13px] font-medium hover:bg-[#F2EDE4] disabled:text-[#93958A] transition-colors duration-150 ease-out"
+              className="h-11 px-4 inline-flex items-center gap-1.5 bg-white border border-[#E8E8E6] rounded-xl text-[13px] font-medium hover:bg-[#F2EDE4] disabled:text-[#626554] transition-colors duration-150 ease-out"
             >
               <RefreshCw size={14} strokeWidth={1.5} />
               {reading ? t("Reading…") : t("Read again")}
@@ -133,7 +133,7 @@ export function ProtocolDashboard() {
               href="/api/protocol/metrics?download=1"
               aria-disabled={!report}
               className={`h-11 px-4 inline-flex items-center gap-1.5 rounded-xl text-[13px] font-medium transition-colors duration-150 ease-out ${
-                report ? 'bg-[#141900] hover:bg-[#292E17] text-white' : 'bg-[#F2EDE4] text-[#93958A] pointer-events-none'
+                report ? 'bg-[#141900] hover:bg-[#292E17] text-white' : 'bg-[#F2EDE4] text-[#626554] pointer-events-none'
               }`}
             >
               <Download size={14} strokeWidth={1.5} />
@@ -147,9 +147,9 @@ export function ProtocolDashboard() {
         {state.kind === 'loading' ? (
           <Skeleton />
         ) : state.kind === 'error' ? (
-          <section role="alert" className="rounded-2xl border border-[#FFD6D6] bg-[#FFF4F4] p-5">
-            <h2 className="text-[14px] font-semibold text-[#B42318]">{t("Metrics could not be read")}</h2>
-            <p className="mt-1 text-[13px] text-[#B42318]">
+          <section role="alert" className="rounded-2xl border border-[#F1C7C3] bg-[#FFF4F4] p-5">
+            <h2 className="text-[14px] font-semibold text-[#C0362C]">{t("Metrics could not be read")}</h2>
+            <p className="mt-1 text-[13px] text-[#C0362C]">
               {t("The server did not answer within 10 seconds. Every figure shows as — rather than a value that may be stale. It is read again every 30 seconds.")}
             </p>
           </section>

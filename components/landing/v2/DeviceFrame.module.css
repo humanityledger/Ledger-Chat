@@ -36,7 +36,7 @@
   overflow: hidden;
   background: #fff9f2;
   isolation: isolate;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--hl-font, Inter), "Segoe UI", sans-serif;
+  font-family: var(--font-text);
   -webkit-font-smoothing: antialiased;
   line-height: 1.3;
   letter-spacing: -0.005em;
@@ -109,7 +109,7 @@
 }
 
 .islandTime {
-  font: 600 14px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif;
+  font: 600 14px/1 var(--font-text);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
@@ -159,7 +159,7 @@
 }
 
 .island[data-state="call"]::after {
-  background: #ff9f0a;
+  background: #8f5b00;
 }
 
 .island[data-state="video"]::after {

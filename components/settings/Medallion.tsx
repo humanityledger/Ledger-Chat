@@ -26,10 +26,10 @@ const TONES: Record<MedallionTone, { bg: string; ring: string; line: string; col
     color: '#6e470c',
   },
   danger: {
-    bg: 'linear-gradient(160deg, #f9f3ea 0%, #fdeeee 60%, #f9dcdc 100%)',
-    ring: 'rgba(217,48,54,0.22)',
-    line: 'rgba(217,48,54,0.10)',
-    color: '#c42b31',
+    bg: 'linear-gradient(160deg, #f9f3ea 0%, #fdeeec 60%, #f1c7c3 100%)',
+    ring: 'rgba(192,54,44,0.22)',
+    line: 'rgba(192,54,44,0.10)',
+    color: '#c0362c',
   },
 };
 

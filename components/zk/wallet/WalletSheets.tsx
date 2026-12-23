@@ -361,12 +361,12 @@ export function SendFlow({
           autoCorrect="off"
           aria-invalid={toErr ? true : undefined}
           className={`mt-1.5 w-full rounded-[20px] border px-4 py-3 font-mono text-[14px] leading-[1.5] resize-none outline-none break-all ${
-            toErr ? 'border-[#f3c9c4] bg-[#f9f3ea]' : 'border-transparent bg-[#f9f3ea] focus:bg-white focus:border-[#e8e8e6]'
+            toErr ? 'border-[#f1c7c3] bg-[#f9f3ea]' : 'border-transparent bg-[#f9f3ea] focus:bg-white focus:border-[#e8e8e6]'
           }`}
           style={{ color: INK }}
         />
         {toErr && (
-          <p className="mt-1.5 text-[13px]" style={{ color: '#b42318' }} role="alert">
+          <p className="mt-1.5 text-[13px]" style={{ color: '#c0362c' }} role="alert">
             {toErr}
           </p>
         )}
@@ -490,7 +490,7 @@ export function ReceiveView({ aztecAddress, owner }: { aztecAddress: string; own
           }}
           aria-invalid={amountInvalid ? true : undefined}
           placeholder={tr("Any amount")}
-          className="mt-1.5 w-full min-h-[52px] rounded-2xl border-2 border-[#e8e8e6] px-4 text-[17px] tabular-nums outline-none focus:border-[#141900] placeholder:text-[#93958a]"
+          className="mt-1.5 w-full min-h-[52px] rounded-2xl border-2 border-[#e8e8e6] px-4 text-[17px] tabular-nums outline-none focus:border-[#141900] placeholder:text-[#626554]"
           style={{ color: INK }}
         />
         {amountInvalid && (
@@ -515,7 +515,7 @@ export function ReceiveView({ aztecAddress, owner }: { aztecAddress: string; own
             spellCheck={false}
             aria-invalid={senderErr ? true : undefined}
             aria-label={tr("Sender's Aztec address")}
-            className="min-w-0 flex-1 min-h-[48px] rounded-2xl border-2 border-[#e8e8e6] px-4 font-mono text-[13.5px] outline-none focus:border-[#141900] placeholder:text-[#93958a]"
+            className="min-w-0 flex-1 min-h-[48px] rounded-2xl border-2 border-[#e8e8e6] px-4 font-mono text-[13.5px] outline-none focus:border-[#141900] placeholder:text-[#626554]"
             style={{ color: INK }}
           />
           <button
@@ -528,7 +528,7 @@ export function ReceiveView({ aztecAddress, owner }: { aztecAddress: string; own
           </button>
         </div>
         {senderErr && (
-          <p className="mt-1.5 text-[13px]" style={{ color: '#b42318' }} role="alert">
+          <p className="mt-1.5 text-[13px]" style={{ color: '#c0362c' }} role="alert">
             {senderErr}
           </p>
         )}
@@ -615,7 +615,7 @@ export function ShieldFlow({ mode, onDone }: { mode: 'shield' | 'unshield'; onDo
 
       <div className="relative" aria-label={tr("{label} to {label2}", { label: from.label, label2: to.label })}>
         <BalanceLeg title={tr("From")} {...from} decimals={decimals} symbol={symbol} after={moving !== null ? from.units - moving : undefined} />
-        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-[14px] bg-white border border-[#e8e8e6] shadow-[0_4px_12px_-6px_rgba(16,24,40,0.25)] flex items-center justify-center z-[1]" aria-hidden="true">
+        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-[14px] bg-white border border-[#e8e8e6] shadow-[0_4px_12px_-6px_rgba(20,25,0,0.25)] flex items-center justify-center z-[1]" aria-hidden="true">
           <ArrowDown size={17} strokeWidth={2.2} style={{ color: INK }} />
         </span>
         <div className="h-2" />

@@ -23,7 +23,7 @@ export function BrandedQr({ value, title, className, style, logo = true, logoSrc
           <path d={eyeCorePath(x, y)} />
         </g>
       ))}
-      <circle cx={s.logo.cx} cy={s.logo.cy} r={s.logo.r} fill="#FFFFFF" stroke="#E4E7EC" strokeWidth={0.15} />
+      <circle cx={s.logo.cx} cy={s.logo.cy} r={s.logo.r} fill="#FFFFFF" stroke="#E8E8E6" strokeWidth={0.15} />
       {logo && <image href={logoSrc || QR_LOGO_SRC} x={s.logo.cx - logoW / 2} y={s.logo.cy - logoW / 2} width={logoW} height={logoW} preserveAspectRatio="xMidYMid meet" />}
     </svg>
   );

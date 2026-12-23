@@ -469,7 +469,7 @@ export async function SiteLanding({ part = 'brief' }: { part?: 'brief' | 'deep' 
         {/* Every screen */}
         <section id="start" className={s.section} style={{ paddingTop: 0 }} aria-labelledby="start-title">
           <div className={s.wrap}>
-            <div className={s.closing}>
+            <div className={`${s.closing} brand-cipher-ink`}>
               <h2 className={s.h2} id="start-title">{__t(K.CLOSING.title)}</h2>
               <p className={s.body}>{__t(K.CLOSING.body)}</p>
               <a className={s.btn} href="/chat">{__t("Open Ledger Chat")}<Arrow /></a>

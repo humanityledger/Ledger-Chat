@@ -42,7 +42,7 @@ function RichText({ text, me, nameFor, onMember }: { text: string; me: string; n
           const mine = s.a === me.toLowerCase();
           return (
             <button key={i} type="button" onClick={() => who(s.a)} title={s.a} data-mention={s.a}
-              className={`inline rounded-md px-1 font-semibold ${mine ? 'bg-[#fff1c7] text-[#6b4500]' : 'text-[#141900] hover:underline underline-offset-2'}`}>
+              className={`inline rounded-md px-1 font-semibold ${mine ? 'bg-[#ecffa8] text-[#141900]' : 'text-[#141900] hover:underline underline-offset-2'}`}>
               @{nameFor?.(s.a)?.trim() || shortHex(s.a)}
             </button>
           );
@@ -166,7 +166,7 @@ export function PollComposer({ onSend, onClose }: { onSend: (encoded: string) =>
   const [opts, setOpts] = useState(['', '']);
   const [hide, setHide] = useState(false);
   const valid = q.trim() && opts.filter((o) => o.trim()).length >= 2;
-  const field = 'w-full px-4 py-3 rounded-2xl bg-[#f2ede4] border border-transparent text-[16px] text-[#141900] placeholder:text-[#93958a] outline-none focus:bg-white focus:border-[#141900]';
+  const field = 'w-full px-4 py-3 rounded-2xl bg-[#f2ede4] border border-transparent text-[16px] text-[#141900] placeholder:text-[#626554] outline-none focus:bg-white focus:border-[#141900]';
   return (
     <div className="lg-scrim fixed inset-0 z-[250] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={t('Create a poll')} onClick={onClose}>
       <div className="w-full sm:max-w-[440px] max-h-[92dvh] overflow-y-auto lg-sheet rounded-t-[28px] sm:rounded-[28px] p-5 pb-[max(18px,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>

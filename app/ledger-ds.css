@@ -20,10 +20,10 @@
   --ld-subtle: #f2ede4;
   --ld-control-line: #d3d4ce;
   --ld-ok: #3d6b00;
-  --ld-warn: #9a3412;
-  --ld-warn-bg: #fff7ed;
-  --ld-warn-line: #fde4c8;
-  --ld-danger: #b42318;
+  --ld-warn: #8f5b00;
+  --ld-warn-bg: #fdf5e6;
+  --ld-warn-line: #f1dcb0;
+  --ld-danger: #c0362c;
   --ld-danger-line: #f1c7c3;
   --ld-gold: #ddab3d;
   --ld-on-ink: #fff9f2;

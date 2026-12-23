@@ -203,7 +203,7 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
             className="w-full min-h-[44px] px-4 bg-white border border-[#E8E8E6] rounded-xl outline-none text-[16px] font-semibold tabular-nums text-[#141900] focus:border-[#141900]"
           />
           {amount.trim() !== '' && units === null && (
-            <p className="mt-1.5 text-[12.5px] text-[#B42318]" role="alert">
+            <p className="mt-1.5 text-[12.5px] text-[#C0362C]" role="alert">
               {tr("Enter an amount greater than zero, with a dot for decimals.")}
             </p>
           )}

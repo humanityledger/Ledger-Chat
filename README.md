@@ -10,7 +10,7 @@ Messages travel over XMTP (MLS, RFC 9420). Payments are proved on your device an
 
 <img src="assets/launch/payment-progress.gif" width="320" alt="The payment card in the Ledger Chat private wallet moving through its real stages: checking the fee, making the proof on this device, sent to Aztec, settled. The card states what is visible on chain: that a transaction happened and its fee, not the amount, the sender or the recipient.">
 
-<sub>The payment card in the private wallet, captured on Aztec Alpha on 14 November 2026. The amount line is cropped.</sub>
+<sub>The payment card of the private wallet as it is today, with example data. A real payment, captured on Aztec Alpha on 14 November 2026, is in [docs/readme](docs/readme/payment-card.jpg).</sub>
 
 <!-- DEMO VIDEO (15 to 20 s, chat to private payment). Record and upload as described in assets/launch/README.md, then paste the github.com/user-attachments URL on the line below, alone on its line. -->
 

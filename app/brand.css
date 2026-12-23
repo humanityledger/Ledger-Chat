@@ -5,6 +5,7 @@
  *   2 the lit state  what answers to the pointer, the finger or the keyboard turns lime, with ink on it
  *   3 the line       the words that matter, marked as with a highlighter
  *   4 labels         small capitals, open
+ *   5 what others draw  the notices of a library, on ink with a lit button
  *
  * Nothing here moves by itself, nothing needs a frame loop, and lime never writes on paper.
  */
@@ -35,6 +36,11 @@
 /* 4. LABELS */
 .brand-label { font-family: var(--font-text); font-size: 12px; line-height: 16px; font-weight: 520; letter-spacing: var(--type-label-tracking); text-transform: uppercase; color: var(--grey-300); }
 .brand-display { font-family: var(--font-display); font-weight: 400; line-height: var(--type-display-leading); letter-spacing: var(--type-display-tracking); text-wrap: balance; }
+
+/* 5. WHAT OTHERS DRAW: the notices of sonner, outside the chat. */
+[data-sonner-toaster] { --normal-bg: var(--ink) !important; --normal-text: var(--paper) !important; --normal-border: var(--ink) !important; --success-bg: var(--ink) !important; --success-text: var(--paper) !important; --border-radius: 14px !important; font-family: var(--font-text) !important; }
+[data-sonner-toast][data-styled='true'] :is([data-close-button], [data-button]) { background: var(--lime) !important; color: var(--ink) !important; border-color: var(--ink) !important; }
+[data-sonner-toast][data-styled='true'] [data-description] { color: var(--grey-100) !important; }
 
 @media (prefers-reduced-motion: reduce) { .brand-link { transition: none; } }
 @media (forced-colors: active) { .brand-cipher, .brand-cipher-ink, .brand-cipher-lime { background-image: none; } }

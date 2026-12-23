@@ -38,8 +38,8 @@ describe('one avatar everywhere', () => {
     expect(kit.slice(kit.indexOf('export function PeerAvatar'), kit.indexOf('export function SectionLabel'))).not.toMatch(/rounded-full/);
 
     const cs = read('components/chat/call/CallScreens.tsx');
-    expect(cs.slice(cs.indexOf('export function CallAvatar'), cs.indexOf('function hueOf'))).toMatch(/borderRadius:\s*39/);
-    expect(cs.slice(cs.indexOf('export function CallAvatar'), cs.indexOf('function hueOf'))).toMatch(/size=\{120\}/);
+    expect(cs.slice(cs.indexOf('export function CallAvatar'), cs.indexOf('function Elapsed'))).toMatch(/borderRadius:\s*39/);
+    expect(cs.slice(cs.indexOf('export function CallAvatar'), cs.indexOf('function Elapsed'))).toMatch(/size=\{120\}/);
 
     expect(read('components/chat/LedgerChatOnboarding.tsx')).toMatch(/borderRadius:\s*AVATAR_RADIUS/);
     expect(read('components/chat/LedgerUpdatesTab.tsx')).not.toMatch(/rounded-full p-\[2px\]/);

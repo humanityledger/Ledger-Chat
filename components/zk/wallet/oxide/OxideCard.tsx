@@ -187,7 +187,7 @@ export function OxideCard({ hidden }: { hidden?: boolean }) {
                 aria-describedby={toErr ? `${id}-to-err` : undefined}
                 className="mt-1.5 w-full rounded-[20px] border border-transparent bg-[#f9f3ea] px-4 py-3 font-mono text-[14px] leading-[1.5] resize-none outline-none break-all focus:bg-white focus:border-[#e8e8e6]"
               />
-              {toErr && <p id={`${id}-to-err`} role="alert" className="mt-1 text-[13px] text-[#b42318]">{t(toErr)}</p>}
+              {toErr && <p id={`${id}-to-err`} role="alert" className="mt-1 text-[13px] text-[#c0362c]">{t(toErr)}</p>}
             </div>
             {run && 'step' in run ? (
               run.step === 'sign' ? <OxideSecondCheck state={{ kind: 'checking' }} onRetry={() => {}} /> : <p role="status" className="text-[14px]" data-testid="oxide-step">{t(STEP_TEXT[run.step])}</p>

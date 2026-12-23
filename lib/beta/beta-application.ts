@@ -7,7 +7,7 @@
  * address and the date are also recorded as a request (lib/beta/cusdc-beta-request.ts), so the
  * operator can reserve a place for that wallet instead of sending a code.
  */
-import { escapeHtml } from '@/lib/security/escapeHtml';
+import { letterHtml } from '@/lib/email-letter';
 
 /** Where requests go, unless BETA_REQUESTS_TO is set on the server. */
 export const DEFAULT_BETA_INBOX = 'humanityledger@gmail.com';
@@ -71,14 +71,9 @@ export function applicationEmail(app: Application, ctx: { signedInWallet: string
     'Reply to this email with the code. Before you give one, check the person against the EU sanctions list and record it:',
     'node scripts/beta/cusdc-invites.mjs assign <number> --sanctions-list-date YYYY-MM-DD --sanctions clear --adult-checked',
   ].join('\n');
-  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#F9F3EA;font-family:Geist,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#141900">
-<table role="presentation" style="max-width:560px;width:100%;margin:0 auto;background:#fff9f2;border:1px solid #E8E8E6;border-radius:16px;border-collapse:separate">
-<tr><td style="padding:24px 28px 8px"><p style="margin:0;font-size:13px;color:#141900;font-weight:600">Ledger Chat beta</p>
-<h1 style="margin:6px 0 0;font-size:20px">Code request from ${escapeHtml(app.name)}</h1></td></tr>
-<tr><td style="padding:12px 28px 4px"><table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px">
-${rows.map(([k, v]) => `<tr><td style="padding:8px 12px 8px 0;color:#626554;vertical-align:top;white-space:nowrap">${escapeHtml(k)}</td><td style="padding:8px 0;border-bottom:1px solid #F2EDE4;word-break:break-word">${escapeHtml(v)}</td></tr>`).join('\n')}
-</table></td></tr>
-<tr><td style="padding:16px 28px 24px;font-size:13px;color:#4b4f3b">Reply to this email with the code. Before you give one, check the person against the EU sanctions list and record it with <code>scripts/beta/cusdc-invites.mjs assign</code>.</td></tr>
-</table></body></html>`;
+  const html = letterHtml({
+    label: 'Ledger Chat beta', title: `Code request from ${app.name}`, body: [], rows,
+    notes: ['Reply to this email with the code. Before you give one, check the person against the EU sanctions list and record it with scripts/beta/cusdc-invites.mjs assign.'],
+  });
   return { subject, text, html, replyTo: app.email };
 }

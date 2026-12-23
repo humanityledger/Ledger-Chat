@@ -93,7 +93,7 @@ export function AgentsSettingsPanel() {
             <button type="button" disabled={!valid || busy} onClick={link} className="lg-ink min-h-[44px] w-full rounded-full bg-[#141900] text-[14px] font-semibold text-white disabled:opacity-50">{busy ? t('Linking…') : t('Link agent')}</button>
             </div>
           </details>
-          {error && <p className="text-[13px] text-[#b3261e]" role="alert">{t(error)}</p>}
+          {error && <p className="text-[13px] text-[#c0362c]" role="alert">{t(error)}</p>}
 
           {newKey && (
             <div className="rounded-[20px] border border-[#141900] bg-[#f9f3ea] p-5 space-y-2" data-testid="agent-key-once">
@@ -118,7 +118,7 @@ export function AgentsSettingsPanel() {
                       <p className="truncate text-[14px] font-medium text-[#141900]">{a.name}</p>
                       <p className="font-mono text-[12px] text-[#626554]">{short(a.agentAddress)} · {a.lastUsedAt ? t('Last used {date}', { date: new Date(a.lastUsedAt).toLocaleString() }) : t('Not used yet')}</p>
                     </div>
-                    <button type="button" disabled={busy} onClick={() => revoke(a.id)} className="inline-flex items-center gap-1 rounded-full border border-[#e8e8e6] px-3 py-1.5 text-[13px] font-semibold text-[#b3261e] disabled:opacity-50">
+                    <button type="button" disabled={busy} onClick={() => revoke(a.id)} className="inline-flex items-center gap-1 rounded-full border border-[#e8e8e6] px-3 py-1.5 text-[13px] font-semibold text-[#c0362c] disabled:opacity-50">
                       <Trash2 size={14} aria-hidden="true" />{t('Revoke')}
                     </button>
                   </li>

@@ -129,7 +129,7 @@ function Reports({ open }: { open: Open }) {
       {groups === null && <Loading />}
       {groups?.length === 0 && <Empty text={t('No reports here.')} />}
       {groups?.map((g) => (
-        <article key={g.key} className={cx(row, g.childSafety && 'border-l-4 border-[#b42318]')}>
+        <article key={g.key} className={cx(row, g.childSafety && 'border-l-4 border-[#c0362c]')}>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {g.childSafety && <LdStatus kind="danger">{t('Child safety')}</LdStatus>}
             <span className="text-[15.5px] font-semibold">{g.kind}</span>
@@ -185,7 +185,7 @@ function Waves({ open }: { open: Open }) {
     // Text on its own line, buttons below: side by side, the text was squeezed into one word per line at 390 px.
     <div className={cx(row, 'flex flex-col gap-2')} data-testid="operator-waves">
       <span className="flex min-w-0 flex-col">
-        <span className="text-[15.5px] font-semibold">{t('Review mode')} · <span className={on ? 'text-[#b54708]' : 'text-[#3d6b00]'}>{on ? t('On') : t('Off')}</span></span>
+        <span className="text-[15.5px] font-semibold">{t('Review mode')} · <span className={on ? 'text-[#8f5b00]' : 'text-[#3d6b00]'}>{on ? t('On') : t('Off')}</span></span>
         <span className="ld-meta break-words">
           {s.surgeActive ? t('A wave was detected: new public communities wait for review until {time}.', { time: when(s.surgeUntil) }) : t('New and renamed public communities wait for your approval before Discover.')}
         </span>

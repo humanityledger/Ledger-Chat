@@ -124,7 +124,7 @@ export function PrivateWalletStatus({ address }: { address: string }) {
       )}
 
       {valueMode?.mode === 'exits-only' && !valueMode.unconfirmed && (
-        <p role="status" className="rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24]">{pausedMessage(valueMode)}</p>
+        <p role="status" className="rounded-xl bg-[#fdeeec] border border-[#f1c7c3] px-3 py-2 text-[13px] text-[#a82e25]">{pausedMessage(valueMode)}</p>
       )}
 
       {alpha && ready && (
@@ -153,19 +153,19 @@ export function PrivateWalletStatus({ address }: { address: string }) {
           {wipeResult && <p className="text-[#141900]">{wipeResult}</p>}
           {stores !== 0 && !confirmWipe && (
             <button type="button" disabled={!!working} onClick={() => { setWipeResult(null); setConfirmWipe(true); }}
-              className="text-[13px] font-semibold text-[#c0392b] disabled:opacity-40">
+              className="text-[13px] font-semibold text-[#c0362c] disabled:opacity-40">
               {t("Remove private wallet data from this device")}
             </button>
           )}
           {confirmWipe && (
-            <div className="rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] p-3 space-y-2">
-              <p className="flex gap-2 text-[12.5px] text-[#7a2d24]">
+            <div className="rounded-xl bg-[#fdeeec] border border-[#f1c7c3] p-3 space-y-2">
+              <p className="flex gap-2 text-[12.5px] text-[#a82e25]">
                 <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
                 {t("Nothing on Aztec is lost: keys come back from your wallet signature and notes resync. Agreements are found again from their chat invitations, and payments from a sender appear once you exchange addresses with them again.")}
               </p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setConfirmWipe(false)} className="px-3 py-1.5 rounded-xl text-[12px] font-semibold bg-white border border-black/[0.08]">{t("Cancel")}</button>
-                <button type="button" disabled={!!working} onClick={wipe} className="px-3 py-1.5 rounded-xl text-[12px] font-semibold bg-[#c0392b] text-white disabled:opacity-40">
+                <button type="button" disabled={!!working} onClick={wipe} className="px-3 py-1.5 rounded-xl text-[12px] font-semibold bg-[#c0362c] text-white disabled:opacity-40">
                   {working === 'wipe' ? t("Removing…") : t("Remove")}
                 </button>
               </div>
@@ -174,7 +174,7 @@ export function PrivateWalletStatus({ address }: { address: string }) {
         </div>
       </div>
 
-      {error && <p role="alert" className="text-[12.5px] text-[#c0392b]">{error}</p>}
+      {error && <p role="alert" className="text-[12.5px] text-[#c0362c]">{error}</p>}
     </div>
   );
 }

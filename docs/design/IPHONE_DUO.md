@@ -35,8 +35,16 @@ Two rules made this possible:
 - **Hero:** the conversation is drawn on the display of an iPhone 18 Pro render (Black, 3/4 view), through a mask taken from the render itself, so the render's own Dynamic Island and frame stay in front of the app. On screens from 981 px the phone grows by up to 12 % over the first screen of scroll, from its bottom edge, so it never covers the switch below it. `PhotoMockup` takes the render like a photo (`lib/landing/devices.ts`), with a large copy for the zoom.
 - **iPhone Duo section** (`components/landing/site/DuoFold.tsx`, copy in `lib/landing/chapters.ts`, `DUO`): the section pins for three screens of scroll and the fold follows it, closed for the first tenth, open for the last sixth. 181 renders, one every degree, without a shadow; each file is cropped to the phone and put back on the stage from its crop (`DUO_FOLD.crops`). The fold on screen eases towards the one the scroll asks for (`glide`, 90 ms), so a jump of the wheel still turns the phone through every render in between; each frame on screen is the nearest render alone, never a blend of two (a blend of renders a few degrees apart showed two phones while frames were still arriving; fixed 9 December 2026), and the canvas is drawn only when that render changes. The phone stays in the middle of the stage, large when closed on a tall phone screen and fitted to the width when open. Frames load only when the section comes near, six at a time (three on a slow link), the two ends first, then every 30th, 10th, 4th, 2nd degree and the rest, each decoded at the size the stage shows it; with Data Saver or on a 2G or 3G link, every other degree only. The decoded frames kept are bounded to about 240 MB of pixels, 120 MB on iOS and on devices with 4 GB or less (`decodeBudget`, `memoryCap`). The still picture gives way to the canvas at once, without a fade. Without JavaScript or with reduced motion nothing is pinned: the half-open render, with a description, and the three postures as a list.
 - **What it costs:** the frames of one size, fetched only on the way to the section (the large ones at 1600 px on a wide screen, the small ones at 900 px elsewhere; sizes checked by `test/unit/landing/devices.test.ts`); half that on a slow link.
-- **The film:** under the section, two minutes with an original score (`public/landing/duo/film.mp4`, 1920 x 1080), made from the same renders: closed, opened like a book, a message typed beside a private payment, the payment proved on the device, paid with a code, and the call laid out in laptop pose. `preload="none"`: nothing is fetched until the reader presses play. Its captions say only what the section says. How it is made: below, "The film".
+- **The film:** under the section, thirty seconds with the original score (`public/landing/duo/film.mp4`, 1920 x 1080): closed, opened like a book, the line where the list ends, and a private payment in the conversation. `scripts/landing/duo-film/short.py` draws it from the 181 frames. `preload="none"`: nothing is fetched until the reader presses play. The two-minute film of 9 December showed the app before the brand of 23 December and is described below.
 - **The copy says only what the code does:** two panes split at the fold, and the call layout in laptop pose only where Safari reports the fold, which the section says next to it.
+
+## A new design on the same renders (23 December 2026)
+
+The generator only runs in a desktop browser, and it is not needed to change the screens. The displays of the renders carry no light (measured on nine frames: gain 1.00, offset 0), so a display is its picture seen in perspective. `scripts/landing/devices-src/duo-pose.json` says where each display is in each of the 181 frames: the right half does not move (0.07 px of error), and the left half turns on the hinge (0.05 px on the outside, 0.14 px on the inside; from 61 to 89 degrees and from 90 to 116 the angle was fitted by correlation, 0.80 to 0.99). To change the screens:
+
+1. Edit `scripts/landing/devices-src/screens.html` and render `duo-inner.png` (951 x 669 at 2670 px wide) and `duo-cover.png` (466 x 678 at 3x) from it.
+2. `python3 scripts/landing/duo_redress.py --frames <old frames> --old-inner <old.png> --old-cover <old.png>`, with the old ones from the same commit. It prints how much of each display still looks like the old screen.
+3. `python3 scripts/landing/duo-film/short.py --score <the score>` for the film and its poster.
 
 ## Renders
 
@@ -50,7 +58,7 @@ To make them again (for example after a new app screen in `scripts/landing/devic
 
 The generator crops every export to the phone's outline, so the crop moves from frame to frame. The capture script records the crop of every export (the export camera's view offset) and `devices.py` puts each frame back on the generator's canvas from it: the frames line up exactly, without image registration.
 
-## The film
+## The two-minute film (9 December 2026, replaced)
 
 Two minutes, 1920 x 1080 at 30 frames a second: `public/landing/duo/film.mp4` (H.264, CRF 25, for the page, with the score at AAC 128 kb/s) from a master at CRF 17 (for X, with the score at AAC 256 kb/s). Sources in `scripts/landing/duo-film/`.
 

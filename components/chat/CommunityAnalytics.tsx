@@ -129,13 +129,13 @@ function GrowthAreaSvg({ series, title, empty, legend }: { series: Array<{ label
         {[0, 0.25, 0.5, 0.75, 1].map((f) => (
           <g key={f}>
             <line x1={L} x2={W - R} y1={y(max * f)} y2={y(max * f)} stroke={GRID} strokeWidth={1} />
-            <text x={L - 6} y={y(max * f) + 4} textAnchor="end" fontSize={11} fontFamily="sans-serif" fill={INK_3}>{Math.round(max * f)}</text>
+            <text x={L - 6} y={y(max * f) + 4} textAnchor="end" fontSize={11} fill={INK_3}>{Math.round(max * f)}</text>
           </g>
         ))}
         <path d={area} fill="rgba(20,25,0,0.08)" className="hl-anim" style={{ animation: 'hl-rise .6s ease both' }} />
         <path d={line} fill="none" stroke={ACCENT} strokeWidth={2} strokeLinecap="round" className="hl-anim" style={{ strokeDasharray: 1200, animation: 'hl-draw .6s ease both' }} />
         {series.map((s, i) => (i % 7 === 0 || i === series.length - 1) && (
-          <text key={s.label} x={x(i)} y={H - 6} textAnchor={i === 0 ? 'start' : i === series.length - 1 ? 'end' : 'middle'} fontSize={11} fontFamily="sans-serif" fill={INK_3}>{s.label}</text>
+          <text key={s.label} x={x(i)} y={H - 6} textAnchor={i === 0 ? 'start' : i === series.length - 1 ? 'end' : 'middle'} fontSize={11} fill={INK_3}>{s.label}</text>
         ))}
         {series.map((s, i) => (
           <rect key={`h${s.label}`} x={x(i) - (W - L - R) / series.length / 2} y={T} width={(W - L - R) / series.length} height={H - T - B} fill="transparent">
@@ -164,7 +164,7 @@ function DailyBarsSvg({ days, title, empty, legend, todayLabel }: { days: DayCou
         {[0, 0.5, 1].map((f) => (
           <g key={f}>
             <line x1={L} x2={W - R} y1={y(max * f)} y2={y(max * f)} stroke={GRID} strokeWidth={1} />
-            <text x={L - 6} y={y(max * f) + 4} textAnchor="end" fontSize={11} fontFamily="sans-serif" fill={INK_3}>{Math.round(max * f)}</text>
+            <text x={L - 6} y={y(max * f) + 4} textAnchor="end" fontSize={11} fill={INK_3}>{Math.round(max * f)}</text>
           </g>
         ))}
         {days.map((d, i) => {
@@ -175,7 +175,7 @@ function DailyBarsSvg({ days, title, empty, legend, todayLabel }: { days: DayCou
               <rect x={L + i * slot + (slot - bw) / 2} y={H - B - h} width={bw} height={Math.max(h, d.count ? 2 : 0)} rx={Math.min(4, bw / 2)} fill={today ? ACCENT : INK}>
                 <title>{`${d.label}: ${d.count}`}</title>
               </rect>
-              {(i % 3 === 0 || today) && <text x={L + i * slot + slot / 2} y={H - 6} textAnchor="middle" fontSize={11} fontFamily="sans-serif" fill={INK_3}>{today ? todayLabel : d.label}</text>}
+              {(i % 3 === 0 || today) && <text x={L + i * slot + slot / 2} y={H - 6} textAnchor="middle" fontSize={11} fill={INK_3}>{today ? todayLabel : d.label}</text>}
             </g>
           );
         })}
@@ -201,8 +201,8 @@ function EngagementDonutSvg({ active, total, title, activeLabel, dormantLabel, e
             <title>{`${activeLabel}: ${a}`}</title>
           </circle>
         )}
-        <text x={200} y={100} textAnchor="middle" fontSize={28} fontWeight={600} fontFamily="sans-serif" fill={INK}>{Math.round(frac * 100)}%</text>
-        <text x={200} y={122} textAnchor="middle" fontSize={11} fontFamily="sans-serif" fill={INK_3}>{`${a} / ${total}`}</text>
+        <text x={200} y={100} textAnchor="middle" fontSize={28} fontWeight={600} fill={INK}>{Math.round(frac * 100)}%</text>
+        <text x={200} y={122} textAnchor="middle" fontSize={11} fill={INK_3}>{`${a} / ${total}`}</text>
       </svg>
       <Legend items={[{ color: ACCENT, label: `${activeLabel} · ${a}` }, { color: MUTED, label: `${dormantLabel} · ${total - a}` }]} />
     </>
@@ -221,7 +221,7 @@ function ActivityHeatmapSvg({ matrix, days, title, empty, note }: { matrix: numb
         <title>{title}</title>
         {matrix.map((row, d) => (
           <g key={d}>
-            <text x={L - 6} y={T + d * ch + ch / 2 + 4} textAnchor="end" fontSize={11} fontFamily="sans-serif" fill={INK_3}>{days[d]}</text>
+            <text x={L - 6} y={T + d * ch + ch / 2 + 4} textAnchor="end" fontSize={11} fill={INK_3}>{days[d]}</text>
             {row.map((v, h) => (
               <rect key={h} x={L + h * cw + 1} y={T + d * ch + 1} width={cw - 2} height={ch - 2} rx={2} fill={shade(v)}>
                 <title>{`${days[d]} ${String(h).padStart(2, '0')}:00 UTC: ${v}`}</title>
@@ -229,7 +229,7 @@ function ActivityHeatmapSvg({ matrix, days, title, empty, note }: { matrix: numb
             ))}
           </g>
         ))}
-        {[0, 6, 12, 18, 23].map((h) => <text key={h} x={L + h * cw + cw / 2} y={H - 5} textAnchor="middle" fontSize={11} fontFamily="sans-serif" fill={INK_3}>{String(h).padStart(2, '0')}</text>)}
+        {[0, 6, 12, 18, 23].map((h) => <text key={h} x={L + h * cw + cw / 2} y={H - 5} textAnchor="middle" fontSize={11} fill={INK_3}>{String(h).padStart(2, '0')}</text>)}
       </svg>
       <p className="text-[12.5px]" style={{ color: INK_3 }}>{note}</p>
     </>

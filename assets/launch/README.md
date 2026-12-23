@@ -1,13 +1,13 @@
 # Launch visuals
 
-Everything here is either a real capture of the product or a diagram drawn from the code. Nothing shows a feature that does not exist, a fictional balance, or a sponsored fee.
+Everything here is a capture of the product, with example data where it says so, or a diagram drawn from the code. Nothing shows a feature that does not exist or a sponsored fee.
 
 ## Ready
 
 | File | Size | What it is | Use |
 |---|---|---|---|
-| `payment-progress.gif` | 342×565, 86 KB, 6 s loop | The wallet's payment card through its real stages (fee check, proof on this device, sent to Aztec, settled). Cropped from `docs/readme/payment-card.jpg`, captured on Aztec Alpha on 14 Nov 2026; the amount line (a test token) is removed | README hero; X reply under tweet 4 |
-| `payment-progress-strip.jpg` | 1026×570 | The same three stages side by side | X and LinkedIn image posts |
+| `payment-progress.gif` | 640 px wide, 7 s loop | The wallet's payment card through its real stages (fee check, proof on this device, sent to Aztec, settled), taken from the app with example data by `scripts/ui/press-shots.mjs` (23 Dec 2026). The one before it came from a real payment on Aztec Alpha of 14 Nov 2026, kept in `docs/readme/payment-card.jpg` | README hero; X reply under tweet 4 |
+| `payment-progress-strip.jpg` | 1206×650 | The same three stages side by side | X and LinkedIn image posts |
 | `architecture.svg` / `architecture.png` | 1200×680 / 2400×1360 | Device (wallet, encrypted store, G7, PXE) → XMTP for messages, → Aztec Alpha for payments → Ethereum; the server's limited role | README "How it works"; X tweet 3; LinkedIn |
 | `social-preview.png` (source: `social-preview.html`, `social-preview-card.png`) | 1280×640 | Name, one-line description, status, repository URL, settled payment card | GitHub social preview; link card on X and LinkedIn |
 

@@ -42,7 +42,7 @@ export const DeleteAccountPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="w-full min-h-[48px] rounded-2xl bg-[#e5484d] text-white font-semibold text-[16px]"
+                className="w-full min-h-[48px] rounded-2xl bg-[#c0362c] text-white font-semibold text-[16px]"
               >
                 {tr("Delete my account")}
               </button>

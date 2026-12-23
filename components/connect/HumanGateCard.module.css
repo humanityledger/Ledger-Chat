@@ -76,7 +76,7 @@
   max-width: 340px;
 }
 .card[data-phase='passed'] .status { color: #3d6b00; }
-.card[data-phase='failed'] .status, .card[data-phase='unavailable'] .status { color: #b42318; }
+.card[data-phase='failed'] .status, .card[data-phase='unavailable'] .status { color: #c0362c; }
 
 .meter {
   width: 160px;

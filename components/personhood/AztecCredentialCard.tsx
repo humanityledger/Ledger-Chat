@@ -80,22 +80,22 @@ export function AztecCredentialCard() {
       ) : (
         button(t('Prepare my Aztec credential'))
       )}
-      {error === 'WALLET_CLOSED' ? <p className="text-[13.5px] text-[#b42318]">{t('Open your private wallet first, then try again.')}</p> : null}
+      {error === 'WALLET_CLOSED' ? <p className="text-[13.5px] text-[#c0362c]">{t('Open your private wallet first, then try again.')}</p> : null}
       {error === 'NOT_SCREENED' ? (
-        <p className="text-[13.5px] text-[#b42318]">{t('Scan with ZKPassport once more to prepare it.')} <Link href="/connect?verify=1" className="underline">{t('Scan with ZKPassport')}</Link></p>
+        <p className="text-[13.5px] text-[#c0362c]">{t('Scan with ZKPassport once more to prepare it.')} <Link href="/connect?verify=1" className="underline">{t('Scan with ZKPassport')}</Link></p>
       ) : null}
       {error === 'COMMITMENT_TAKEN' ? (
-        <p className="text-[13.5px] text-[#b42318]">
+        <p className="text-[13.5px] text-[#c0362c]">
           {t('Your credential belongs to another private wallet key. Scan with ZKPassport, then come back within 15 minutes to move it here.')}{' '}
           <Link href="/connect?verify=1" className="underline">{t('Scan with ZKPassport')}</Link>
         </p>
       ) : null}
       {error === 'COMMITMENT_LOCKED' ? (
-        <p className="text-[13.5px] text-[#b42318]">{t('Your credential is already published for another private wallet key, and it cannot move: one person could then act twice in the same app. Open the private wallet you used before.')}</p>
+        <p className="text-[13.5px] text-[#c0362c]">{t('Your credential is already published for another private wallet key, and it cannot move: one person could then act twice in the same app. Open the private wallet you used before.')}</p>
       ) : null}
-      {error === 'REVOKED' ? <p className="text-[13.5px] text-[#b42318]">{t('This credential was revoked. Write to support if you think it is a mistake.')}</p> : null}
-      {error === 'PATH_MISMATCH' ? <p className="text-[13.5px] text-[#b42318]">{t('The path from the server did not match your credential. Nothing was used.')}</p> : null}
-      {error === 'FAILED' || error === 'NOT_VERIFIED' ? <p className="text-[13.5px] text-[#b42318]">{t('Could not prepare it. Try again later.')}</p> : null}
+      {error === 'REVOKED' ? <p className="text-[13.5px] text-[#c0362c]">{t('This credential was revoked. Write to support if you think it is a mistake.')}</p> : null}
+      {error === 'PATH_MISMATCH' ? <p className="text-[13.5px] text-[#c0362c]">{t('The path from the server did not match your credential. Nothing was used.')}</p> : null}
+      {error === 'FAILED' || error === 'NOT_VERIFIED' ? <p className="text-[13.5px] text-[#c0362c]">{t('Could not prepare it. Try again later.')}</p> : null}
     </div>
   );
 }

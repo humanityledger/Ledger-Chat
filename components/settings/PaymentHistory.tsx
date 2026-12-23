@@ -17,9 +17,9 @@ const ICON: Record<string, React.ReactNode> = {
 };
 const STATUS: Record<string, { text: string; cls: string }> = {
   settled: { text: 'Settled', cls: 'text-[#3d6b00]' },
-  pending: { text: 'Pending', cls: 'text-[#B54708]' },
-  proving: { text: 'Proving', cls: 'text-[#B54708]' },
-  failed: { text: 'Failed', cls: 'text-[#B42318]' },
+  pending: { text: 'Pending', cls: 'text-[#8F5B00]' },
+  proving: { text: 'Proving', cls: 'text-[#8F5B00]' },
+  failed: { text: 'Failed', cls: 'text-[#C0362C]' },
 };
 
 export function PaymentHistory() {

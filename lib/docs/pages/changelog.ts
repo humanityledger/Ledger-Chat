@@ -35,6 +35,7 @@ export const RELEASES: Release[] = [
       { kind: "new", text: "The gifts you open are shown on your profile with their number, who gave them and since when. You can take any of them off, or pass it on. Ledger Chat keeps this first edition on its server: it is not on a blockchain yet." },
       { kind: "improved", text: "A new look for the whole of Ledger Chat, the app, the site and these pages: paper, ink and one lime that marks what is lit. It follows the published design system of Aztec Network, the network private payments run on; we are not affiliated with it. The rules are on the page [Brand & Design](/docs/brand)." },
       { kind: "new", text: "Two chat themes, Lime and Ink, and three wallpapers, Cipher, which draw a conversation as the network that carries it sees it: in hexadecimal. In Settings, Chat appearance." },
+      { kind: "improved", text: "The look reaches every corner: calls, live activities, the private wallet, emails, notices and the screen for when you are offline. The folding phone of the landing and the screens on these pages now show the app as it is, and the pages for the beta, fees and protocol open without signing in." },
     ],
   },
   {

@@ -33,8 +33,8 @@
 .tbl td { padding: 1.6mm 3mm 1.6mm 0; text-align: left; vertical-align: top; border-bottom: 0.5pt solid #e8e8e6; }
 .tbl thead th { font-family: var(--font-code); font-weight: 400; font-size: 7.5pt; color: #626554; border-bottom-color: #141900; }
 .tbl tbody th { font-weight: 600; }
-.e2e { color: #6f9400; }
-.srv { color: #ff3b30; }
+.e2e { color: #3d6b00; }
+.srv { color: #c0362c; }
 .twin { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8mm; align-content: start; }
 .status { display: grid; gap: 2.5mm; margin: 0; padding: 0; list-style: none; }
 .status li { display: grid; grid-template-columns: 27mm 1fr; gap: 3mm; padding-bottom: 2mm; border-bottom: 0.5pt solid #e8e8e6; font-size: 8.5pt; }

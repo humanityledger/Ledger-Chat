@@ -23,7 +23,7 @@
   --navy: #141900;
   --display: var(--font-display), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --green: #6f9400;
-  --red: #ff3b30;
+  --red: #c0362c;
   --sans: var(--font-text);
   --mono: var(--font-code);
   --gutter: clamp(20px, 5vw, 56px);
@@ -201,12 +201,12 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .appBar b { font-weight: 650; letter-spacing: -0.01em; }
 .back { font-size: 26px; line-height: 1; color: var(--ink-3); margin-top: -3px; }
 .av { display: inline-grid; place-items: center; flex: none; border-radius: 50%; font-weight: 650; color: #141900; background: #f2ede4; letter-spacing: -0.02em; }
-.av[data-tone='1'] { background: #faffe6; color: #141900; }
-.av[data-tone='2'] { background: #faffe6; color: #3d6b00; }
-.av[data-tone='3'] { background: #fde8d9; color: #8a3b12; }
-.av[data-tone='4'] { background: #faffe6; color: #141900; }
-.av[data-tone='5'] { background: #fbe4ec; color: #8f1f4d; }
-.av[data-tone='6'] { background: #f2f0d9; color: #5d5510; }
+.av[data-tone='1'] { background: #141900; color: #c8fa00; }
+.av[data-tone='2'] { background: #3d6b00; color: #ecffa8; }
+.av[data-tone='3'] { background: #ecffa8; color: #141900; }
+.av[data-tone='4'] { background: #f2ede4; color: #3d6b00; }
+.av[data-tone='5'] { background: #292e17; color: #e8e8e6; }
+.av[data-tone='6'] { background: #626554; color: #fff9f2; }
 .profile { display: grid; justify-items: center; gap: 4px; padding: 22px 18px; }
 .profName { margin-top: 10px; font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
 .handle { font-size: 14px; color: var(--ink-3); }
@@ -227,7 +227,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .chatMain b { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
 .chatMain span { font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chatMeta { display: grid; justify-items: end; gap: 4px; font-size: 11.5px; color: var(--ink-3); }
-.chatMeta i { font-style: normal; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--violet); color: #fff9f2; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.chatMeta i { font-style: normal; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--lime); color: var(--ink); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
 .e2eFoot { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px; font-size: 11.5px; color: var(--ink-3); }
 .callScr { justify-content: space-between; padding-bottom: 28px; background: radial-gradient(120% 70% at 50% 30%, #141900 0%, #141900 70%); }
 .callTop { display: flex; justify-content: center; align-items: center; gap: 6px; padding-top: 6px; font-size: 11.5px; color: rgba(255, 249, 242, 0.7); }
@@ -561,7 +561,8 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 
 /* ── Closing band ─────────────────────────────────────────────────── */
 
-.closing { padding: clamp(64px, 8vw, 104px) clamp(24px, 5vw, 72px); border-radius: 40px; color: #fff9f2; text-align: center; }
+/* Its words are paper, so its ground is ink even where the texture (.brand-cipher-ink) is not asked for. */
+.closing { background-color: var(--ink); padding: clamp(64px, 8vw, 104px) clamp(24px, 5vw, 72px); border-radius: 40px; color: #fff9f2; text-align: center; }
 .closing .h2 { color: #fff9f2; }
 .closing .body { color: rgba(255, 249, 242, 0.82); margin-left: auto; margin-right: auto; }
 .closing .btn { margin-top: 36px; background: var(--lime); color: var(--ink) !important; border-color: var(--lime); box-shadow: none; }
@@ -700,7 +701,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 
 /* ── Security banner (lib/security/bn254-banner.ts; off unless NEXT_PUBLIC_BN254_BANNER=on) ── */
 
-.securityBanner { background: #fff8eb; border-bottom: 1px solid #f2dcae; color: #6b4a00; font-size: 14px; line-height: 1.45; }
+.securityBanner { background: #fdf5e6; border-bottom: 1px solid #f1dcb0; color: #8f5b00; font-size: 14px; line-height: 1.45; }
 .securityBanner p { margin: 0; padding: 10px 0; }
 .securityBanner a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 

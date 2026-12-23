@@ -36,7 +36,7 @@
 .public { font-size: 13px; }
 .public a { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; color: #141900; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .test { margin: 0; padding: 9px 13px; border-radius: 13px; background: #fff4d6; color: #5c3d00; font-size: 14px; font-weight: 550; }
-.error { margin: 0; padding: 11px 14px; border-radius: 14px; background: #fdf0eb; color: #7a2e12; font-size: 14.5px; line-height: 1.4; }
+.error { margin: 0; padding: 11px 14px; border-radius: 14px; background: #fdeeec; color: #a82e25; font-size: 14.5px; line-height: 1.4; }
 .note { margin: 0; padding: 12px 15px; border-radius: 18px 18px 18px 5px; background: #f2ede4; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
 
 .table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #e8e8e6; border-radius: 16px; overflow: hidden; font-size: 15px; }

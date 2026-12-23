@@ -41,7 +41,7 @@ function ZkPrivacyScoreInner({
   return (
     <div
       className={`bg-white rounded-3xl border border-black/[0.06] shadow-sm overflow-hidden text-[#141900] ${className}`}
-      style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}
+      style={{ fontFamily: 'var(--font-text)' }}
     >
       {/* Header Bar */}
       <div className="p-4 bg-gradient-to-r from-gray-50/80 to-white flex items-center justify-between border-b border-black/[0.04]">

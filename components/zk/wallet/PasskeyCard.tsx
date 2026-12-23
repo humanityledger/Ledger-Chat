@@ -157,7 +157,7 @@ export function PasskeyCard({ address, onEnroll, disabled }: { address: string; 
                       type="button"
                       onClick={() => void remove(r)}
                       disabled={busy}
-                      className={`min-h-[40px] px-3 rounded-full text-[14px] font-semibold text-white bg-[#b42318] hover:bg-[#962018] disabled:opacity-40 ${FOCUS}`}
+                      className={`min-h-[40px] px-3 rounded-full text-[14px] font-semibold text-white bg-[#c0362c] hover:bg-[#a82e25] disabled:opacity-40 ${FOCUS}`}
                     >
                       {t("Remove")}
                     </button>

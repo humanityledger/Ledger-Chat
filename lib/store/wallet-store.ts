@@ -28,7 +28,7 @@ export const NETWORKS: Record<NetworkId, { name: string; currency: string; rpc: 
     wss: getGbWss('arb') || 'wss://arbitrum-one-rpc.publicnode.com',
   },
   optimism: {
-    name: 'Optimism', currency: 'ETH', color: '#FF0420', chainId: 10,
+    name: 'Optimism', currency: 'ETH', color: '#C0362C', chainId: 10,
     rpc: process.env.NEXT_PUBLIC_OPTIMISM_RPC || getGbRpc('op') || 'https://mainnet.optimism.io',
     wss: getGbWss('op') || 'wss://optimism-rpc.publicnode.com',
   },
@@ -38,7 +38,7 @@ export const NETWORKS: Record<NetworkId, { name: string; currency: string; rpc: 
     wss: getGbWss('base') || 'wss://base-rpc.publicnode.com',
   },
   avalanche: {
-    name: 'Avalanche', currency: 'AVAX', color: '#E84142', chainId: 43114,
+    name: 'Avalanche', currency: 'AVAX', color: '#C0362C', chainId: 43114,
     rpc: getGbRpc('avax') || 'https://api.avax.network/ext/bc/C/rpc',
     wss: getGbWss('avax') || 'wss://avalanche-c-chain-rpc.publicnode.com',
   },
@@ -93,7 +93,7 @@ export const NETWORKS: Record<NetworkId, { name: string; currency: string; rpc: 
     wss: '',
   },
   kava: {
-    name: 'Kava', currency: 'KAVA', color: '#FF433E', chainId: 2222,
+    name: 'Kava', currency: 'KAVA', color: '#C0362C', chainId: 2222,
     rpc: 'https://evm.kava.io',
     wss: '',
   },

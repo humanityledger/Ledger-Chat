@@ -59,7 +59,7 @@ export function ZkAnalogy({ steps }: { steps: readonly Step[] }) {
       <div className={s.anaStage}>
         <div className={s.anaView}>
           <span className={s.anaCaption}>{tr("You see")}</span>
-          <Balls colours={['#ff3b30', '#6f9400']} />
+          <Balls colours={['#c0362c', '#6f9400']} />
         </div>
         <div className={s.anaView}>
           <span className={s.anaCaption}>{tr("Your friend sees")}</span>

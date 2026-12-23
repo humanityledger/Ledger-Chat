@@ -28,7 +28,7 @@ export default function ArticleReader({ article, author, onClose }: { article: A
           aria-modal="true"
           aria-label={article.title || t('Article')}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full sm:max-w-[860px] h-full sm:h-[min(92dvh,980px)] bg-white sm:rounded-[32px] shadow-[0_40px_90px_-30px_rgba(16,24,40,.45)] flex flex-col overflow-hidden"
+          className="relative w-full sm:max-w-[860px] h-full sm:h-[min(92dvh,980px)] bg-white sm:rounded-[32px] shadow-[0_40px_90px_-30px_rgba(20,25,0,.45)] flex flex-col overflow-hidden"
         >
           <header className="flex items-center gap-2 px-3 sm:px-5 pt-[max(10px,env(safe-area-inset-top))] pb-2 border-b shrink-0" style={{ background: 'var(--ld-surface)', borderColor: 'var(--ld-line)' }}>
             <button type="button" onClick={onClose} aria-label={t('Close')} className="ld-icon-btn"><X size={21} aria-hidden="true" /></button>

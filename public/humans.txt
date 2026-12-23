@@ -1,11 +1,11 @@
-﻿/* TEAM */
-Author: Humanity Ledger / Humanity Ledger S.L.
-Site: ledgerchat.org
-From: Earth
+/* TEAM */
+Ledger Chat, by Humanity Ledger. Humanity Ledger is a trading name: https://ledgerchat.org/docs/legal-notice
+Contact: humanityledger@icloud.com
 
-/* TECHNOLOGY */
-Standards: Next.js App Router, React 19, Web3, Aztec Protocol
-Cryptography: Noir ZK Circuits, Barretenberg WASM, ECDH X25519, AES-GCM
-Infrastructure: Railway, Cloudflare Edge, Upstash Redis
-Privacy: Zero telemetry. Zero tracking. Structurally incapable of collecting user state.
-Deployment: Railway (sovereign). IPFS-ready via `npm run build:ipfs`.
+/* SITE */
+Messages: XMTP (MLS, RFC 9420)
+Private payments: Aztec 6.0.0 "Tierra", in a closed beta
+Made with: Next.js, React, Noir
+Design: https://ledgerchat.org/docs/brand
+Source: https://github.com/humanityledger/Ledger-Chat
+Last update: 2026/12/23

@@ -136,7 +136,7 @@ export function ChatListSearch({ value, onChange, onEnter }: { value: string; on
         value={value}
         onChange={e => onChange(e.target.value)}
         onKeyDown={e => e.key === 'Enter' && onEnter()}
-        className={`w-full h-10 md:h-11 lg-recessed rounded-full pl-9 ${value ? 'pr-11' : 'pr-3'} text-[15px] text-[#141900] placeholder:text-[#93958a] border border-transparent focus:outline-none focus:bg-white focus:border-[#d3d4ce] transition-colors`}
+        className={`w-full h-10 md:h-11 lg-recessed rounded-full pl-9 ${value ? 'pr-11' : 'pr-3'} text-[15px] text-[#141900] placeholder:text-[#626554] border border-transparent focus:outline-none focus:bg-white focus:border-[#d3d4ce] transition-colors`}
       />
       {/* Design 045: the search is the list while the field has text; one tap brings the list back. */}
       {value ? (

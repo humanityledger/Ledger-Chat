@@ -14,9 +14,10 @@ Source: the public page https://aztec.network/media, read on 23 December 2026. L
 | Text type: their face is a licensed one | We serve **Geist** and **Geist Mono**, open (SIL OFL) | Everything else |
 | Text as texture | The idea is theirs (their ASCII art); the tiles are ours (`scripts/brand/cipher.mjs`) | "Cipher": a conversation as the network sees it, in hexadecimal |
 | Their logo | Not used. See section 7 | The words "Aztec Network", linked |
-| Our logo, Dialogue, and its gold | Ours, unchanged | App icon, tab, sign in |
+| Our logo, Dialogue, and its gold | Ours, and it is **not touched**: no other colour, no redraw, no lime in it (the operator's decision, 23 December 2026). `NOT_OURS` in `scripts/brand/files.mjs` keeps the codemod away from it | App icon, tab, sign in |
 | The gold tick, the ID card, the QR | Ours, unchanged: they mean one thing, or they must scan | Verified identity |
-| Photos, avatars, gifts, stickers, the game, token logos | Theirs who made them, unchanged | Content, not interface |
+| The two tones of a person with no photo | Ours: nine pairs of the brand, chosen by the address (`lib/brand/person.ts`). The mosaic is the same as before | Avatars, groups, calls |
+| Photos, gifts, stickers, the game, token logos | Theirs who made them, unchanged | Content, not interface |
 
 ## 2. The five rules
 
@@ -73,3 +74,13 @@ It is off, by the decision D-1: `BRAND_FILES.aztec` is `null` until Aztec's writ
 ## 8. Why it should last
 
 No gradient, no glass for its own sake, no shape of the year: ink on paper, one light, and letters drawn for reading. What dates a design is what it adds to be noticed; this one is built by taking away. The tokens are few and named by what they do, so a new screen of 2030 can be made with them without looking at this page.
+
+## How to check it
+
+| Command | What it reads |
+|---|---|
+| `npm run check:brand` | The sources: values, contrast, typefaces, colours from outside |
+| `node scripts/ui/brand-audit.mjs <url> [folder]` | What the browser paints: about 120 pages and screens on a phone and on a computer, colour by colour and face by face, and the contrast of each line of text with its ground. `SESSION=<JWT_SECRET>` opens them signed in |
+| `/chat?e2e=brand&scene=<name>` | In a build with `NEXT_PUBLIC_E2E_HARNESS=1`: the calls, the island, the wallet, the lock and the rest of what nobody reaches without an account |
+| `node scripts/ui/press-shots.mjs <url>` | Takes again the screens that `/docs/brand` and `/docs/guide` publish |
+| `python3 scripts/landing/duo_redress.py` | Puts the current screens on the 181 frames of the folding phone of the landing |

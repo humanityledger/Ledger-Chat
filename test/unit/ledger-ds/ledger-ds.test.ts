@@ -20,8 +20,8 @@ describe('tokens', () => {
   it('carry the values of the norm', () => {
     const expected: Record<string, string> = {
       'ld-ink': '#141900', 'ld-text-2': '#4b4f3b', 'ld-text-3': '#626554', 'ld-line': '#e8e8e6', 'ld-divider': '#e8e8e6', 'ld-lit': '#c8fa00', 'ld-on-lit': '#141900',
-      'ld-canvas': '#f9f3ea', 'ld-surface': '#fff9f2', 'ld-subtle': '#f2ede4', 'ld-ok': '#3d6b00', 'ld-warn': '#9a3412',
-      'ld-danger': '#b42318', 'ld-gold': '#ddab3d',
+      'ld-canvas': '#f9f3ea', 'ld-surface': '#fff9f2', 'ld-subtle': '#f2ede4', 'ld-ok': '#3d6b00', 'ld-warn': '#8f5b00',
+      'ld-danger': '#c0362c', 'ld-gold': '#ddab3d',
     };
     for (const [k, v] of Object.entries(expected)) {
       expect(token(k)).toBe(v);
