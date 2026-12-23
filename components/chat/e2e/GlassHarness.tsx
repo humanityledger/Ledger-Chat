@@ -6,7 +6,7 @@
  */
 import React, { useState } from 'react';
 import { CrystalNavBar, type NavTab } from '@/components/chat/CrystalNavBar';
-import { ChatListFilters, type ChatFilter } from '@/components/chat/list/ChatListChrome';
+import { ChatListFilters, type ListFilter } from '@/components/chat/list/ChatListChrome';
 import { LdButton, LdSegmented } from '@/components/ledger-ds';
 import { GlassTabs } from '@/components/ui/GlassTabs';
 
@@ -14,7 +14,7 @@ const HUES = [212, 158, 28, 338, 262, 48, 190];
 
 export default function GlassHarness() {
   const [tab, setTab] = useState<NavTab>('chats');
-  const [filter, setFilter] = useState<ChatFilter>('all');
+  const [filter, setFilter] = useState<ListFilter>('all');
   const [seg, setSeg] = useState<'a' | 'b' | 'c'>('a');
   const [rail, setRail] = useState('chats');
   const [locked, setLocked] = useState('one');
