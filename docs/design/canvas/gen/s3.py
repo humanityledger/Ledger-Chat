@@ -93,7 +93,7 @@ page('D152.dc.html', 'Crear una historia con foto', f'''<div class="scr" style="
 </div>'''); BUILT.append(152)
 M(153, None, HERO('clock', 'Esta historia ya no está', 'Las historias duran 24 horas. Sara puede volver a compartirla si quiere.', 'subtle', True), bar_html=bar('Volver al chat'))
 M(154, ('Historias archivadas', 'Solo las ves tú'), '<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">' + ''.join(f'<div style="aspect-ratio: 9 / 16; border-radius: 10px; background: {c}; display: flex; align-items: flex-end; padding: 6px; box-sizing: border-box"><span style="font-size: 12px; font-weight: 600; color: #ffffff">{d}</span></div>' for c, d in [('#3d424b', '13 dic'), ('#2b2f38', '10 dic'), ('#475061', '2 dic'), ('#3d424b', '28 nov'), ('#2b2f38', '21 nov'), ('#475061', '14 nov')]) + '</div>',
-  C(T('Archivar mis historias', 'Al caducar, se guardan en este dispositivo', True)))
+  C(T('Archivar mis historias', 'Cada dispositivo tuyo que abre Historias guarda una copia y la enseña aquí cuando pasan las 24 horas', True)))
 M(155, ('Solo compartir con…', '5 personas'), searchbox('q', 'Buscar contactos', True), C(R(av('SR'), 'Sara Ruiz', right=radio(True), href=None), R(av('MV'), 'Marc Vidal', right=radio(True), href=None), R(av('IA'), 'Irene Alonso', right=radio(False), href=None)), bar_html=bar('Guardar la lista'))
 M(156, ('Historias de Marc Vidal', None), C(T('Silenciar sus historias', 'No aparecerán arriba en tus chats', True)), N('eye', 'Marc no sabe que has silenciado sus historias. Vuestro chat no cambia.'))
 DRAW(157, rail() + f'''<main style="flex: 999 1 480px; min-width: 0; display: flex; align-items: center; justify-content: center; background: #15171c; position: relative">

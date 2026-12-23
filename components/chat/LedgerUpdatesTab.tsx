@@ -11,6 +11,11 @@ import { StoryViewer } from './status/StoryViewer';
 import { addSeenStory, readSeenStories } from '@/lib/chat/story-strip';
 import { splitByStoryMute } from '@/lib/chat/story-mute';
 import { useStoryMutes } from './status/useStoryMutes';
+import { useStoryArchive } from './status/useStoryArchive';
+import { StoryArchiveSheet } from './status/StoryArchiveSheet';
+import { expiredArchive } from '@/lib/chat/story-archive';
+import { useLedgerSettings } from '@/lib/hooks/useLedgerSettings';
+import { LdIcon } from '@/components/ledger-ds';
 
 /*
  * Status: a short text, a photo or a video of up to 30 seconds, for 24 hours.
@@ -116,6 +121,12 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
   const [step, setStep] = useState<'compose' | 'audience'>('compose');
   const [viewing, setViewing] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Design 154: with story_archive on, this device keeps a copy of your stories (lib/chat/story-archive.ts).
+  const { settings: ledgerSettings, updateSetting } = useLedgerSettings(myAddress);
+  const archiveOn = Boolean(ledgerSettings.story_archive);
+  const archive = useStoryArchive(myAddress, mine, archiveOn);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const archivedCount = expiredArchive(archive.entries, Date.now()).length;
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -210,6 +221,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
     try {
       const res = await fetch(`/api/chat/stories?id=${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'include' });
       if (!res.ok) throw new Error();
+      void archive.forget(id); // design 154: a deleted story leaves the archive too
     } catch {
       setMine(before);
       toast.error(t("Could not delete the status"));
@@ -295,6 +307,28 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
             ))}
           </ul>
         )}
+        {/* Design 154: Archived stories, under My status. */}
+        <button
+          type="button"
+          onClick={() => setArchiveOpen(true)}
+          data-testid="story-archive-row"
+          className="w-full flex items-center gap-3 px-2 py-2 rounded-xl text-left"
+          style={{ minHeight: 56 }}
+        >
+          <span className="w-12 h-12 shrink-0 rounded-[14px] lg-tile flex items-center justify-center" style={{ color: 'var(--ld-text-2)' }} aria-hidden="true">
+            <LdIcon name="clock" size={20} />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block ld-body" style={{ fontWeight: 500 }}>{t('Archived stories')}</span>
+            <span className="block ld-small">
+              {[
+                archiveOn ? (archivedCount ? '' : t('On: none has expired yet')) : t('Off: no new copies are kept'),
+                archivedCount ? (archivedCount === 1 ? t('1 story') : t('{count} stories', { count: archivedCount })) : '',
+              ].filter(Boolean).join(' · ')}
+            </span>
+          </span>
+          <LdIcon name="chevron" size={18} color="var(--ld-text-3)" />
+        </button>
       </div>
 
       {(loading || groups.shown.length > 0 || groups.muted.length === 0) && <SectionLabel>{t("Recent")}</SectionLabel>}
@@ -332,6 +366,16 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           onToggleMute={(on) => setMuted(viewing, on)}
         />
       )}
+      <StoryArchiveSheet
+        open={archiveOpen}
+        onClose={() => setArchiveOpen(false)}
+        entries={archive.entries}
+        enabled={archiveOn}
+        onToggle={(next) => { void updateSetting('story_archive', next); }}
+        onForget={(id) => { void archive.forget(id); }}
+        onClearAll={() => { void archive.clearAll(); }}
+        saveFailed={archive.saveFailed}
+      />
       {viewingMine && mine.length > 0 && (
         <StoryViewer
           stories={[...mine].reverse()}
