@@ -272,7 +272,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 110 | Enlace de invitación del grupo | Función nueva | No hay enlace de invitación para grupos (sí para comunidades). Ola 74: ficha `docs/plan/fichas/110-enlace-de-invitacion-del-grupo.md` (Propuesta, **Necesita decisión**): XMTP no tiene enlaces; haría falta un modelo nuevo en Prisma y que el servidor sepa que el grupo existe, y las cifras de caducidad y usos son del operador. Sin código. |
 | 112 | Te han quitado del grupo | Solo diseño | Estado de miembro quitado en `lib/xmtp/groups.ts`. Sin botones de llamada. |
 | 113 | Grupo lleno | Decisión | No hay tope de miembros de grupo en el código: decidir [MÁXIMO DE MIEMBROS DE GRUPO] o retirar la pantalla. |
-| 114 | Administradores del grupo | Función nueva | Administradores existen en comunidades (`lib/communities/mls.ts`), no en grupos. |
+| 114 | Administradores del grupo | Función nueva | Administradores existen en comunidades (`lib/communities/mls.ts`), no en grupos. Ola 74: ficha `docs/plan/fichas/114-administradores-del-grupo.md` (Propuesta, **Necesita decisión**): XMTP ya tiene administradores en los grupos de chat (`listAdmins`, `addAdmin`); la app no los enseña. Va con 109. Sin código. |
 | 115 | Mensajes temporales del grupo | Solo diseño | `BurnTimerSheet` aplicado al grupo. |
 | 116 | Silenciar un grupo | Solo diseño | Silenciar existe. |
 

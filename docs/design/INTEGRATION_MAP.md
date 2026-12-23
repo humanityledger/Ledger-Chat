@@ -219,7 +219,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 111 | Salir del grupo: confirmación | Móvil | `D111.dc.html` | `components/chat/ui/ConfirmDialog.tsx` (menú de la lista) | Integrado |
 | 112 | Te han quitado del grupo | Móvil | `D112.dc.html` | `components/terminal/LedgerChatV2.tsx` + `lib/xmtp/groups.ts` (isGroupActiveFor) | Integrado |
 | 113 | Grupo lleno | Móvil | `D113.dc.html` | `components/chat/ChatDetailsPanel.tsx` (decisión delegada del operador, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: el código no tiene tope de miembros y no se inventa uno) | Retirado por decisión |
-| 114 | Administradores del grupo | Móvil | `D114.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Diseñado |
+| 114 | Administradores del grupo | Móvil | `D114.dc.html` | `components/chat/ChatDetailsPanel.tsx` (ola 74: solo ficha, `docs/plan/fichas/114-administradores-del-grupo.md`, Necesita decisión del operador: dar o quitar poderes sobre otros miembros; con la política de hoy, ser admin casi no cambia nada en la app, así que va con 109. Sin código) | Diseñado |
 | 115 | Mensajes temporales del grupo | Móvil | `D115.dc.html` | `components/chat/ChatDetailsPanel.tsx` (el temporizador es tuyo, para tus mensajes en el grupo: no es del grupo entero) | Integrado |
 | 116 | Silenciar un grupo | Móvil | `D116.dc.html` | `components/chat/ChatDetailsPanel.tsx` | Integrado |
 
