@@ -54,6 +54,7 @@ export const SERVER_CAN_READ: readonly ServerSeesRow[] = [
   { label: 'Status updates', note: 'Status is stored on our server for 24 hours and is not end to end encrypted.', evidence: ['app/api/chat/stories/route.ts'] },
   { label: 'Gifts: who gives each one, who has it and since when', note: 'The note that goes with a gift only travels in the encrypted chat.', evidence: ['app/api/gifts/free/route.ts', 'lib/gifts/free.ts'] },
   { label: 'Posts in public communities, and in those made before 24 November 2026', note: 'Private communities are encrypted groups that our server cannot read.', evidence: ['lib/communities/open.ts', 'lib/communities/legacy.ts'] },
+  { label: 'Support tickets you write, and the technical data you choose to add to a problem', note: 'We read them to answer you: they are not end to end encrypted.', evidence: ['app/api/support/tickets/route.ts', 'lib/support/diagnostics.ts'] },
   { label: 'Message text in alerts, if you choose to show it', note: "With Ledger Chat closed, the text passes through our server and your browser's push service to reach this device.", evidence: ['app/api/push/send/route.ts'] },
 ];
 

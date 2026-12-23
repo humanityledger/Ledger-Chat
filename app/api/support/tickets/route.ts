@@ -8,7 +8,10 @@ import { createTicket, countTicketsSince, listTicketsFor, notifyOperator } from 
 /**
  * Support tickets of the signed-in person (16 Dec 2026, docs/plan/PROMPT_MODERACION_Y_SOPORTE.md).
  *   GET  → { tickets: [...] } their own tickets, newest activity first, with `unseen` when Ledger Chat answered.
- *   POST { category, subject, body, communityId?, reportedAddress? } → 201 { ticket }
+ *   POST { category, subject, body, communityId?, reportedAddress?, diagnostics? } → 201 { ticket }
+ *   `diagnostics` (design 282, a problem report only): the technical data the person chose to add. The server
+ *   keeps only the known fields (lib/support/diagnostics.ts) and writes the note itself, so it never stores text
+ *   the app wrote; the person sees that note in their ticket.
  * The caller comes from the session only. Tickets are read by the operator: not end-to-end encrypted,
  * and a recovery phrase or a private key is refused (lib/safety/secret-guard.ts).
  */

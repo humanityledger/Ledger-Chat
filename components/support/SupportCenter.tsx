@@ -5,6 +5,10 @@
  * Tickets are read by the operator, so the form says they are not end-to-end encrypted, and the server
  * refuses recovery phrases and keys.
  *
+ * Report a problem (designs 282 and 289, 23 Dec 2026): a «Something does not work» ticket with, only if the
+ * person turns it on, the technical data they see first (components/support/ProblemReport.tsx). /support?category=bug
+ * opens it.
+ *
  * Visibility (§6): one column up to 640 px (Frame: safe areas, sticky top bar), long text wraps, the
  * answer box stays above the keyboard and the gesture bar, targets of 44–48 px.
  */
@@ -15,6 +19,8 @@ import { LdNote, LdStatus, LdWarn } from '@/components/ledger-ds';
 import { useT } from '@/lib/i18n/client';
 import { CATEGORY_LABELS, STATUS_LABELS, TICKET_CATEGORIES, type TicketCategory, type TicketStatus } from '@/lib/support/categories';
 import { Frame, ago, cx, when } from '@/components/operator/kit';
+import { ProblemReportForm, ProblemSent, problemSubject, type ProblemSubmit } from '@/components/support/ProblemReport';
+import { collectDiagnostics, type Diagnostics } from '@/lib/support/diagnostics';
 
 type Ticket = {
   id: string; ref: string; category: TicketCategory; subject: string; status: TicketStatus; priority: string;
@@ -44,7 +50,9 @@ export function SupportCenter() {
   const params = useSearchParams();
   const startCategory = params?.get('category');
   const startCommunity = params?.get('community');
-  const [view, setView] = useState<'list' | 'new' | 'ticket'>(startCategory ? 'new' : 'list');
+  const [view, setView] = useState<'list' | 'new' | 'ticket' | 'problem' | 'sent'>(startCategory === 'bug' ? 'problem' : startCategory ? 'new' : 'list');
+  const [sent, setSent] = useState<{ id: string; ref: string; withData: boolean } | null>(null);
+  const [diagnostics, setDiagnostics] = useState<Diagnostics | null>(null);
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [open, setOpen] = useState<Ticket | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -71,6 +79,8 @@ export function SupportCenter() {
   }, [t]);
 
   useEffect(() => { void load(); }, [load]);
+  // Read on this device each time the form opens: nothing is sent until the person turns it on and sends.
+  useEffect(() => { if (view === 'problem') setDiagnostics(collectDiagnostics({ buildEpoch: process.env.NEXT_PUBLIC_BUILD_EPOCH })); }, [view]);
 
   const submit = async () => {
     setBusy(true); setError(null);
@@ -80,6 +90,17 @@ export function SupportCenter() {
     setSubject(''); setBody('');
     await load();
     await openTicket(r.data.ticket.id);
+  };
+
+  const submitProblem = async (p: ProblemSubmit) => {
+    setBusy(true); setError(null);
+    const payload = { category: 'bug', subject: problemSubject(p.area, t), body: p.body, ...(p.diagnostics ? { diagnostics: p.diagnostics } : {}) };
+    const r = await call('/api/support/tickets', { method: 'POST', body: JSON.stringify(payload) });
+    setBusy(false);
+    if (!r.ok || !r.data?.ticket?.id) { setError(t(typeof r.data?.error === 'string' ? r.data.error : 'The ticket was not sent. Try again in a minute.')); return; }
+    setSent({ id: r.data.ticket.id, ref: String(r.data.ticket.ref ?? ''), withData: Boolean(p.diagnostics) });
+    setView('sent');
+    void load();
   };
 
   const send = async () => {
@@ -106,8 +127,8 @@ export function SupportCenter() {
   const unseen = useMemo(() => (tickets ?? []).filter((x) => x.unseen).length, [tickets]);
   const back = view === 'list'
     ? <Link href="/chat?settings=1" className="ld-btn ld-btn--text min-h-[44px]">{t('Back')}</Link>
-    : <button type="button" className="ld-btn ld-btn--text min-h-[44px]" onClick={() => { setView('list'); setOpen(null); setError(null); }}>{t('Back')}</button>;
-  const title = view === 'new' ? t('New ticket') : view === 'ticket' && open ? open.ref : t('Support and reports');
+    : <button type="button" className="ld-btn ld-btn--text min-h-[44px]" onClick={() => { setView('list'); setOpen(null); setError(null); setSent(null); }}>{t('Back')}</button>;
+  const title = view === 'new' ? t('New ticket') : view === 'problem' || view === 'sent' ? t('Report a problem') : view === 'ticket' && open ? open.ref : t('Support and reports');
 
   return (
     <Frame title={title} back={back} right={view === 'list' ? <Btn className="ld-btn--compact min-h-[44px] shrink-0 !w-auto" onClick={() => { setView('new'); setError(null); }}>{t('New')}</Btn> : undefined}>
@@ -116,6 +137,7 @@ export function SupportCenter() {
       {view === 'list' && (
         <>
           <LdNote>{t('Write to us about abuse, a child at risk, your account, payments, something that does not work, or to appeal a moderation decision. To report one message, account or community, use Report on it: it is faster.')}</LdNote>
+          <Btn variant="secondary" className="w-full" data-testid="open-problem-report" onClick={() => { setView('problem'); setError(null); }}>{t('Report a problem')}</Btn>
           <h2 className="ld-label mt-1">{unseen > 0 ? t('My tickets · {count} new answers', { count: unseen }) : t('My tickets')}</h2>
           {tickets === null && <p className="ld-meta" role="status">{t('Loading…')}</p>}
           {tickets && tickets.length === 0 && (
@@ -176,6 +198,14 @@ export function SupportCenter() {
           <LdNote>{t('Ledger Chat reads tickets to help you: they are not end-to-end encrypted. Never write a recovery phrase, a private key, a password or data from your document. Nobody from Ledger Chat will ever ask for them.')}</LdNote>
           <Btn type="submit" disabled={busy || subject.trim().length < 3 || body.trim().length < 10} className="w-full">{busy ? t('Sending…') : t('Send ticket')}</Btn>
         </form>
+      )}
+
+      {view === 'problem' && diagnostics && (
+        <ProblemReportForm diagnostics={diagnostics} busy={busy} onSubmit={(p) => void submitProblem(p)} />
+      )}
+
+      {view === 'sent' && sent && (
+        <ProblemSent ticketRef={sent.ref} withData={sent.withData} onOpen={() => void openTicket(sent.id)} onDone={() => { setView('list'); setSent(null); }} />
       )}
 
       {view === 'ticket' && open && (
