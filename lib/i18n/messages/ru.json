@@ -7522,5 +7522,20 @@
  "The file is encrypted with your passphrase and saved where your browser keeps downloads. Without it nobody can open the file, not even us.": "Файл шифруется вашей фразой и сохраняется туда, куда браузер сохраняет загрузки. Без неё никто не сможет открыть файл, даже мы.",
  "Photos and files are not copied into it. Restore a backup opens it on a device signed in to this account.": "Фото и файлы в него не копируются. «Восстановить копию» открывает его на устройстве, где выполнен вход в этот аккаунт.",
  "Save as plain text instead": "Сохранить как обычный текст",
- "Not encrypted: anyone with the file can read it. Only the messages already loaded in the chat.": "Без шифрования: любой, у кого есть файл, может его прочитать. Только сообщения, уже загруженные в чат."
+ "Not encrypted: anyone with the file can read it. Only the messages already loaded in the chat.": "Без шифрования: любой, у кого есть файл, может его прочитать. Только сообщения, уже загруженные в чат.",
+ "Exceptions": "Исключения",
+ "Chats that always notify, also with Do not disturb": "Чаты, которые уведомляют всегда, даже в режиме «Не беспокоить»",
+ "Add an exception": "Добавить исключение",
+ "The chat you choose alerts you even with Do not disturb.": "Выбранный чат будет уведомлять вас даже в режиме «Не беспокоить».",
+ "No other chats on this device.": "На этом устройстве больше нет чатов.",
+ "Always notify for {name}": "Всегда уведомлять: {name}",
+ "No exceptions": "Исключений нет",
+ "Every chat follows your notification settings.": "Все чаты следуют вашим настройкам уведомлений.",
+ "Always notify, also with Do not disturb": "Уведомлять всегда, даже в режиме «Не беспокоить»",
+ "Muted · {until}": "Без звука · {until}",
+ "Remove the exception for {name}": "Убрать исключение для {name}",
+ "{name} will always notify you": "{name}: уведомления будут приходить всегда",
+ "Exception removed": "Исключение убрано",
+ "Do not disturb is on: only the chats that always notify alert you about messages now.": "Режим «Не беспокоить» включён: сейчас о сообщениях уведомляют только чаты-исключения.",
+ "A muted chat stays silent. Exceptions reach your other devices; our server does not see them.": "Чат без звука остаётся без звука. Исключения передаются на другие ваши устройства; наш сервер их не видит."
 }

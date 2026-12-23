@@ -27,10 +27,12 @@ type AlertSettings = { hide_notification_content?: boolean; do_not_disturb?: boo
  * What a push to the person's own devices may carry when a message arrives in a hidden tab
  * (lib/push/usePushNotifications.ts → /api/push/send). That text passes through our server and the
  * browser's push service, so it follows the same rules as the alert on this device: nothing at
- * all with Do not disturb, a muted chat or message alerts off, and no text unless the person
+ * all with Do not disturb (unless the chat always notifies, design 217), a muted chat or message
+ * alerts off, and no text unless the person
  * turned previews on (14 Dec 2026: the text used to be sent whatever the setting said).
  */
-export function pushRelayText(settings: AlertSettings, chatMuted: boolean, preview: string): { send: boolean; body: string | null } {
-  if (settings?.do_not_disturb || chatMuted || settings?.notifications_private === false) return { send: false, body: null };
+export function pushRelayText(settings: AlertSettings, chatMuted: boolean, preview: string, alwaysNotify = false): { send: boolean; body: string | null } {
+  // Design 217: a chat marked "Always notify" still alerts with Do not disturb; a mute still wins.
+  if ((settings?.do_not_disturb && !alwaysNotify) || chatMuted || settings?.notifications_private === false) return { send: false, body: null };
   return { send: true, body: hidesNotificationContent(settings) ? null : preview };
 }

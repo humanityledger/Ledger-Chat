@@ -7522,5 +7522,20 @@
  "The file is encrypted with your passphrase and saved where your browser keeps downloads. Without it nobody can open the file, not even us.": "Die Datei wird mit deiner Passphrase verschlüsselt und dort gespeichert, wo dein Browser Downloads ablegt. Ohne sie kann niemand die Datei öffnen, auch wir nicht.",
  "Photos and files are not copied into it. Restore a backup opens it on a device signed in to this account.": "Fotos und Dateien werden nicht hineinkopiert. „Eine Sicherung wiederherstellen“ öffnet sie auf einem Gerät, das mit diesem Konto angemeldet ist.",
  "Save as plain text instead": "Stattdessen als reinen Text speichern",
- "Not encrypted: anyone with the file can read it. Only the messages already loaded in the chat.": "Unverschlüsselt: Wer die Datei hat, kann sie lesen. Nur die bereits im Chat geladenen Nachrichten."
+ "Not encrypted: anyone with the file can read it. Only the messages already loaded in the chat.": "Unverschlüsselt: Wer die Datei hat, kann sie lesen. Nur die bereits im Chat geladenen Nachrichten.",
+ "Exceptions": "Ausnahmen",
+ "Chats that always notify, also with Do not disturb": "Chats, die immer benachrichtigen, auch bei „Nicht stören“",
+ "Add an exception": "Ausnahme hinzufügen",
+ "The chat you choose alerts you even with Do not disturb.": "Der gewählte Chat benachrichtigt dich auch bei „Nicht stören“.",
+ "No other chats on this device.": "Keine weiteren Chats auf diesem Gerät.",
+ "Always notify for {name}": "Immer benachrichtigen für {name}",
+ "No exceptions": "Keine Ausnahmen",
+ "Every chat follows your notification settings.": "Alle Chats folgen deinen Benachrichtigungseinstellungen.",
+ "Always notify, also with Do not disturb": "Immer benachrichtigen, auch bei „Nicht stören“",
+ "Muted · {until}": "Stummgeschaltet · {until}",
+ "Remove the exception for {name}": "Ausnahme für {name} entfernen",
+ "{name} will always notify you": "{name} benachrichtigt dich jetzt immer",
+ "Exception removed": "Ausnahme entfernt",
+ "Do not disturb is on: only the chats that always notify alert you about messages now.": "„Nicht stören“ ist an: Über Nachrichten benachrichtigen dich jetzt nur die Chats, die immer benachrichtigen.",
+ "A muted chat stays silent. Exceptions reach your other devices; our server does not see them.": "Ein stummgeschalteter Chat bleibt still. Ausnahmen erreichen deine anderen Geräte; unser Server sieht sie nicht."
 }

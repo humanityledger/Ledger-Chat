@@ -26,7 +26,7 @@ M(215, ('Liberar espacio', '1,9 GB en este dispositivo'), C(*[R(av(i), n, s, rig
   N('archive', 'Se borran los archivos de este dispositivo. Los mensajes se quedan; los archivos se pueden volver a descargar mientras el remitente los mantenga.'))
 M(216, ('Exportar un chat', 'Sara Ruiz'), FIELD('p', 'Frase para cifrar el archivo', '', 'Mínimo 12 caracteres'),
   N('lock', 'El archivo se cifra con tu frase y se guarda en tus descargas. Sin ella nadie puede abrirlo, ni siquiera nosotros. Las fotos y los archivos no se copian en él.'), bar_html=bar('Exportar'))
-M(217, ('Excepciones', 'Notificaciones'), C(R(av('SR'), 'Sara Ruiz', 'Siempre avisar, también en horas de silencio'), R(av('BM'), 'Builders Madrid', 'Silenciado'), R(av('EV'), 'Eventos', 'Silenciado hasta el lunes'), R('plus', 'Añadir una excepción')))
+M(217, ('Excepciones', 'Notificaciones'), C(R(av('SR'), 'Sara Ruiz', 'Siempre avisar, también con No molestar'), R(av('MV'), 'Marc Vidal', 'Silenciado'), R(av('EV'), 'Eventos', 'Silenciado hasta el lunes'), R('plus', 'Añadir una excepción')))
 M(218, ('Nodo de Aztec', 'Para la wallet privada'), RG('Nodo', ('Nodo público', 'El predeterminado', False), ('Uno propio', 'Escribe su dirección', True)), FIELD('n', 'Dirección del nodo', '', 'https://tu-nodo.example'),
   N('eye', 'El nodo ve tu IP y qué notas busca tu wallet; nunca tus claves, importes ni destinatarios. Un nodo que elijas nunca se sustituye por nuestro relay.'), bar_html=bar('Usar este nodo'))
 web('D219.dc.html', 'Cookies y consentimiento', f'''

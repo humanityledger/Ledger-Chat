@@ -7522,5 +7522,20 @@
  "The file is encrypted with your passphrase and saved where your browser keeps downloads. Without it nobody can open the file, not even us.": "El archivo se cifra con tu frase y se guarda donde tu navegador guarda las descargas. Sin ella nadie puede abrirlo, ni siquiera nosotros.",
  "Photos and files are not copied into it. Restore a backup opens it on a device signed in to this account.": "Las fotos y los archivos no se copian en él. «Restaurar una copia» lo abre en un dispositivo con esta cuenta.",
  "Save as plain text instead": "Guardar como texto sin cifrar",
- "Not encrypted: anyone with the file can read it. Only the messages already loaded in the chat.": "Sin cifrar: cualquiera con el archivo puede leerlo. Solo los mensajes ya cargados en el chat."
+ "Not encrypted: anyone with the file can read it. Only the messages already loaded in the chat.": "Sin cifrar: cualquiera con el archivo puede leerlo. Solo los mensajes ya cargados en el chat.",
+ "Exceptions": "Excepciones",
+ "Chats that always notify, also with Do not disturb": "Chats que siempre avisan, también con No molestar",
+ "Add an exception": "Añadir una excepción",
+ "The chat you choose alerts you even with Do not disturb.": "El chat que elijas te avisará aunque tengas No molestar.",
+ "No other chats on this device.": "No hay más chats en este dispositivo.",
+ "Always notify for {name}": "Avisar siempre de {name}",
+ "No exceptions": "Sin excepciones",
+ "Every chat follows your notification settings.": "Todos los chats siguen tus ajustes de notificaciones.",
+ "Always notify, also with Do not disturb": "Siempre avisar, también con No molestar",
+ "Muted · {until}": "Silenciado · {until}",
+ "Remove the exception for {name}": "Quitar la excepción de {name}",
+ "{name} will always notify you": "{name} te avisará siempre",
+ "Exception removed": "Excepción quitada",
+ "Do not disturb is on: only the chats that always notify alert you about messages now.": "No molestar está activado: ahora solo te avisan de mensajes los chats que siempre avisan.",
+ "A muted chat stays silent. Exceptions reach your other devices; our server does not see them.": "Un chat silenciado sigue en silencio. Las excepciones llegan a tus otros dispositivos; nuestro servidor no las ve."
 }
