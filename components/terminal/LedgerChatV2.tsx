@@ -87,6 +87,7 @@ import { sendBurnSeconds } from '@/lib/chat/autoDelete';
 import { deriveCallLog, callLogMessages, decodeCallEntry, callEntryLabel, isCallSignal, CALL_LOG_PREFIX, latestCall, callEntryAt, encodeCallEntry, type CallSignal } from '@/lib/chat/callLog';
 import { startDeviceSync, stopDeviceSync, handleDeviceSyncMessage, syncDeviceSync, setSynced, getSynced, getDeviceStore, DEVICE_SYNC_EVENT, type DeviceSyncEventDetail } from '@/lib/sync/runtime';
 import { bellCount } from '@/lib/notifications/inbox';
+import { SafeErrorBoundary } from '@/components/ui/SafeErrorBoundary';
 import { HISTORY_RELAYED_EVENT, HISTORY_REQUEST_EVENT, type HistoryRelayedDetail, type HistoryRequestDetail } from '@/lib/sync/history-relay-runtime';
 import { vault } from '@/lib/core/SecureVault';
 import { getLocalContacts, saveLocalContact, resolveContactName, LocalContact } from '@/lib/wallet/localAddressBook';
@@ -9602,7 +9603,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       {/* ── CONTACT INFO PANEL ── */}
       <AnimatePresence>
         {showContactInfo && activePeer && (
-          <ContactInfoPanel key="contact-info-panel"
+          // X-40: a failure drawing this panel replaces only the panel, never the chat behind it.
+          <SafeErrorBoundary key="contact-info-panel" zone="contact-info" floating onClose={() => setShowContactInfo(false)}>
+          <ContactInfoPanel
             myAddress={effectiveAddress || ''}
             messages={messages.filter((m: any) => m.conversationId === `dm-${activePeer?.toLowerCase()}`)}
             onClearChat={() => {
@@ -9625,17 +9628,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             client={client}
             onPay={ledgerSettings?.payments_enabled !== false ? () => { setShowContactInfo(false); (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)); } : undefined}
           />
+          </SafeErrorBoundary>
         )}
       </AnimatePresence>
 
       {/* ── FULL SETTINGS (WhatsApp parity) ── */}
       <AnimatePresence>
         {showFullSettings && (
-          <LedgerSettingsFull key="ledger-settings-full"
+          <SafeErrorBoundary key="ledger-settings-full" zone="settings" floating onClose={() => setShowFullSettings(false)}>
+          <LedgerSettingsFull
             myAddress={effectiveAddress || ''}
             myName={getDisplayName(effectiveAddress || '')}
             onClose={() => setShowFullSettings(false)}
           />
+          </SafeErrorBoundary>
         )}
       </AnimatePresence>
 
@@ -12741,8 +12747,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       {isMounted && typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
           {showContactRequests && address && (
+        <SafeErrorBoundary key="contact-requests" zone="requests" floating onClose={() => setShowContactRequests(false)}>
         <ContactRequestsPanel
-          key="contact-requests"
           myAddress={address}
           onClose={() => {
             setShowContactRequests(false);
@@ -12771,6 +12777,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             setJustAccepted(peer.toLowerCase());
           }}
         />
+        </SafeErrorBoundary>
           )}
         </AnimatePresence>,
         document.body
