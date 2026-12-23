@@ -13,6 +13,7 @@ import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
 import { DELETE_CONFIRMATION, deleteAccountData, redisPatternsFor, resolveAccountIds } from '@/lib/account/deletion';
 import { clearSessionCookies, revokeAllSessions } from '@/lib/session';
+import { revokeWalletSessions } from '@/lib/security/sessionRevocation';
 import { redisClient } from '@/lib/redis/client';
 import { scanDelete } from '@/lib/redis/scan';
 
@@ -61,6 +62,9 @@ export async function DELETE(req: Request) {
   }
 
   // After the commit: best effort, the account no longer exists either way.
+  // Every device, linked computers included: revokeAllSessions only forgets refresh tokens.
+  await revokeWalletSessions(auth.walletAddress).catch(() => {});
+  if (auth.userId !== auth.walletAddress) await revokeWalletSessions(auth.userId).catch(() => {});
   await revokeAllSessions(auth.userId).catch(() => {});
   if (redisClient && !(redisClient as any).__isMock) {
     for (const pattern of redisPatternsFor(auth.walletAddress)) {

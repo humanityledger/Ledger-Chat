@@ -124,6 +124,8 @@ async function verifyAuth(req: NextRequest): Promise<string | null> {
   try {
     const { verifyJWT } = await import('@/lib/jwt');
     const payload = await verifyJWT(token);
+    const { isSessionTokenRevoked } = await import('@/lib/security/sessionRevocation');
+    if (await isSessionTokenRevoked(token)) return null;
     return (payload.address ?? payload.sub ?? payload.userId) as string | null;
   } catch {
     return null;

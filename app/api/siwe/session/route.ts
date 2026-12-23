@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyJWT } from '@/lib/jwt';
+import { isSessionTokenRevoked } from '@/lib/security/sessionRevocation';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +18,7 @@ export async function GET(req: NextRequest) {
 
     // Cryptographically verify session token
     const payload = await verifyJWT(token);
+    if (await isSessionTokenRevoked(token)) return NextResponse.json(null, { status: 401 });
     const address = (payload.walletAddress || payload.address || payload.sub) as string;
 
     if (!address) {

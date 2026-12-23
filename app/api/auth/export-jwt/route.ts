@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isSessionTokenRevoked } from '@/lib/security/sessionRevocation';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,7 @@ export async function GET(req: NextRequest) {
   try {
     const { verifyJWT } = await import('@/lib/jwt');
     const payload = await verifyJWT(token);
+    if (await isSessionTokenRevoked(token)) throw new Error('revoked');
     const address = (payload.address || payload.sub) as string;
     if (!address) throw new Error('Missing address in payload');
     return NextResponse.json({ authenticated: true, address: address.toLowerCase() });
