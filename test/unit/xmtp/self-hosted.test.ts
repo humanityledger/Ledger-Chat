@@ -75,12 +75,23 @@ describe('credentials for our own XMTP backend', () => {
     expect(mw).not.toMatch(/'\/api\/xmtp\/',/);
   });
 
-  it('the backend config asks for exactly these tokens', () => {
-    const cfg = fs.readFileSync('infra/xmtp-backend/config.toml', 'utf8');
+  // Both configs: the reference one (Railway staging) and the one fly.io deploys (fly.toml mounts
+  // the root config.toml). On 23 Dec 2026 the fly one had authentication off and an audience the
+  // app never signs ("xmtp" instead of "xmtp-backend"), so every real token would have been refused.
+  it.each(['infra/xmtp-backend/config.toml', 'config.toml'])('%s asks for exactly these tokens, with authentication on', (file) => {
+    const cfg = fs.readFileSync(file, 'utf8');
     expect(cfg).toMatch(/\[auth\](?:\n#[^\n]*)*\nenabled = true/);
+    expect(cfg).not.toMatch(/^\s*enabled\s*=\s*false/m);
     expect(cfg).toContain(`audiences = ["${TOKEN_AUDIENCE}"]`);
     expect(cfg).toContain(`issuers = ["${TOKEN_ISSUER}"]`);
     expect(cfg).toContain(`required_scopes = ["${TOKEN_SCOPE}"]`);
+    expect(cfg).toContain('jwks_url = "env:XMTP_JWKS_URL"');
     expect(cfg).toMatch(/identifier = "org\.ledgerchat\.xmtp"/);
+  });
+  it('fly.io publishes only the gRPC port, never the metrics one', () => {
+    const fly = fs.readFileSync('fly.toml', 'utf8');
+    expect(fly).toMatch(/internal_port = 5050/);
+    expect(fly).not.toMatch(/9464/);
+    expect(fly).toMatch(/local_path = "config\.toml"/);
   });
 });
