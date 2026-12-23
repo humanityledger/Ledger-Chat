@@ -44,7 +44,7 @@ function ArchivedBody({ entry, large = false }: { entry: ArchivedStory; large?: 
   if (!url) return <span className="ld-small" style={{ ...box, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ld-text-3)' }}>{entry.kind === 'video' ? t('Video') : t('Photo')}</span>;
   return entry.kind === 'video'
     ? <video src={url} style={{ ...box, display: 'block' }} controls={large} muted playsInline preload="metadata" />
-    : <img src={url} alt={t('Status photo')} style={{ ...box, display: 'block' }} />;
+    : <img decoding="async" loading="lazy" src={url} alt={t('Status photo')} style={{ ...box, display: 'block' }} />;
 }
 
 export interface StoryArchiveSheetProps {

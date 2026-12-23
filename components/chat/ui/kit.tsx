@@ -44,7 +44,7 @@ export function PeerAvatar({ address, name, photo, size = 44 }: { address?: stri
       style={{ width: size, height: size, borderRadius: AVATAR_RADIUS, fontSize: Math.round(size * 0.36), ...tintFor(address || name) }}
       aria-hidden="true"
     >
-      {photo ? <img src={photo} alt="" className="block w-full h-full object-cover object-center" /> : initials(name, address)}
+      {photo ? <img decoding="async" src={photo} alt="" className="block w-full h-full object-cover object-center" /> : initials(name, address)}
       <span className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/[0.08]" style={{ borderRadius: 'inherit' }} />
     </span>
   );

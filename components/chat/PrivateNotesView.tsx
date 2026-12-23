@@ -316,7 +316,7 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
                     </button>
                   ) : n.kind === 'image' && urls.get(n.id) ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={urls.get(n.id)} alt={n.name || tr('Photo')} className="rounded-[14px] max-h-[320px] w-auto object-contain" />
+                    <img decoding="async" src={urls.get(n.id)} alt={n.name || tr('Photo')} className="rounded-[14px] max-h-[320px] w-auto object-contain" />
                   ) : n.kind === 'audio' && urls.get(n.id) ? (
                     <audio controls src={urls.get(n.id)} className="w-[240px] max-w-full" />
                   ) : n.kind === 'file' && urls.get(n.id) ? (

@@ -94,7 +94,7 @@ function Media({ story, onDuration, paused }: { story: ViewerStory; onDuration: 
   if (!src) return <div className={s.text} aria-label={t('Loading')} />;
   return story.mediaType === 'video'
     ? <video ref={videoRef} src={src} className={s.media} autoPlay playsInline muted={false} onLoadedMetadata={e => onDuration(Math.min(30_000, Math.max(1000, (e.currentTarget.duration || 5) * 1000)))} />
-    : <img src={src} alt={t('Status photo')} className={s.media} />;
+    : <img decoding="async" src={src} alt={t('Status photo')} className={s.media} />;
 }
 
 export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onClose, onReply, onSeen, onDelete, muted = false, onToggleMute, defaultOptionsOpen = false, replies, replyName, onOpenReply, defaultRepliesOpen = false }: {

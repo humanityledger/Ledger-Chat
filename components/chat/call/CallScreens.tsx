@@ -64,7 +64,7 @@ export function CallAvatar({
   }
   return (
     <div className={s.avatar} style={{ ...peerTint(address), transform: `scale(${scale})`, borderRadius: 39 }} aria-hidden="true">
-      {photo ? <img src={photo} alt="" /> : initialsFor(name, address)}
+      {photo ? <img decoding="async" src={photo} alt="" /> : initialsFor(name, address)}
     </div>
   );
 }
