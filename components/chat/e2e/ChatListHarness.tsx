@@ -55,6 +55,7 @@ import { buildStoryStrip } from '@/lib/chat/story-strip';
 import { ChatDetailsPanel } from '@/components/chat/ChatDetailsPanel';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { DeviceChangeLine } from '@/components/chat/conversation/DeviceChangeLine';
+import { NewDeviceNoticeSheet } from '@/components/link/NewDeviceNotice';
 import { isDeviceNotice, withDeviceNotices } from '@/lib/chat/device-change';
 import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
@@ -327,6 +328,8 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
   const contacts = param('state') === 'contacts';
   const stories = param('state') === 'stories';
   const select = param('state') === 'select';
+  // Design 037: the sheet a device that holds the account shows for a computer linked from another one.
+  const [newDevice, setNewDevice] = useState(() => param('state') === 'new-device');
   return (
     <div data-chat-page="true" className="relative flex flex-col w-full h-full flex-1 min-h-0 overflow-hidden bg-white" style={{ height: '100%', minHeight: '100%', flex: '1 1 0%' }}>
       <div data-glyph-anchor className="relative z-[1] flex flex-col w-full h-full flex-1 min-h-0">
@@ -382,6 +385,15 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
           )}
         </div>
       </div>
+      {newDevice ? (
+        <NewDeviceNoticeSheet
+          device={{ id: 'dev_0000000000000000000000e2', label: 'Safari on macOS', createdAt: Date.parse('2026-12-23T22:40:00Z') }}
+          busy={false}
+          onItWasMe={() => setNewDevice(false)}
+          onUnlink={() => setNewDevice(false)}
+          onClose={() => setNewDevice(false)}
+        />
+      ) : null}
     </div>
   );
 }

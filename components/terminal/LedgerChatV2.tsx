@@ -215,6 +215,7 @@ import { getSelfLink, remoteSign, RemoteSignError } from '@/lib/link/channel';
 import type { ExpressionTab } from '@/components/chat/ExpressionPicker';
 import { LinkedDeviceApprover } from '@/components/link/LinkedDeviceApprover';
 import { DeviceKeyApprover } from '@/components/link/DeviceKeyApprover';
+import { NewDeviceNotice } from '@/components/link/NewDeviceNotice';
 import { LottieSendButton } from '@/components/chat/LottieSendButton';
 import { NewConversationLottie, SendConfirmationBurst, preloadSendConfirmation } from '@/components/chat/ChatLottie';
 import { useActivities } from '@/lib/activities/store';
@@ -9538,6 +9539,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       <LinkedDeviceApprover wallet={address} />
       {/* The device with the passkey: adds a new device of the same person (ZKPassport + pairing code). */}
       <DeviceKeyApprover wallet={address} />
+      {/* Design 037: a computer linked from another of your devices, with It was me and Unlink. */}
+      <NewDeviceNotice wallet={address} />
       {lockedChatPeer && (
         <PinPrompt
           title={tr("This chat is locked")}

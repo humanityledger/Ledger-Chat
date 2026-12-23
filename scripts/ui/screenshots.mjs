@@ -156,6 +156,8 @@ const HARNESS = [
   ['harness-chatlist-select', '/chat?e2e=chatlist&state=select'],
   ['harness-chatlist-folders', '/chat?e2e=chatlist&state=folders'],
   ['harness-chatlist-folder-edit', '/chat?e2e=chatlist&state=folder-edit'],
+  // Design 037: a computer linked from another of your devices.
+  ['harness-chatlist-new-device', '/chat?e2e=chatlist&state=new-device'],
   ['harness-conversation', '/chat?e2e=conversation'],
   ['harness-conversation-typing', '/chat?e2e=conversation&state=typing'],
   ['harness-conversation-media', '/chat?e2e=conversation&state=media'],
