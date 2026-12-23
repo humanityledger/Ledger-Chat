@@ -1,25 +1,29 @@
 <!doctype html>
-<!-- Source of social-preview.png (1280x640). Change the text here, then render:
-     chromium --headless --hide-scrollbars --window-size=1280,640 --screenshot=social-preview.png social-preview.html
+<!-- Source of social-preview.png (1280x640). Change the text here, then run
+     scripts/ui/press-shots.mjs, which draws it and the card beside it.
      scripts/check-forbidden-copy.mjs reads this file, so a false status cannot return inside the picture. -->
 <html lang="en"><head><meta charset="utf-8"><title>Ledger Chat</title>
 <style>
+  @font-face { font-family: Martel; src: url('../../app/fonts/martel-latin.woff2'); }
+  @font-face { font-family: Geist; font-weight: 100 900; src: url('../../app/fonts/geist-latin.woff2'); }
   * { margin: 0; box-sizing: border-box; }
-  body { width: 1280px; height: 640px; position: relative; overflow: hidden; background: #fff; border: 1px solid #e5e7eb; font-family: Inter, sans-serif; color: #111827; }
+  /* The cipher closes over where the words are (docs/design/BRAND.md). */
+  body::before { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 90% at 42% 50%, #fff9f2 62%, rgba(255, 249, 242, 0) 100%); }
+  body { width: 1280px; height: 640px; position: relative; overflow: hidden; background: #fff9f2 url('../../public/brand/ledger-chat/cipher-paper.svg'); font-family: Geist, sans-serif; color: #141900; }
   div, img, hr { position: absolute; left: 71px; white-space: nowrap; }
-  .name { top: 74px; font-size: 76px; line-height: 96px; font-weight: 700; letter-spacing: -0.5px; }
+  .name { top: 74px; font-family: Martel, serif; font-size: 92px; line-height: 98px; font-weight: 400; letter-spacing: -0.05em; }
   .line { top: 188px; font-size: 33px; line-height: 44px; }
-  .facts { top: 315px; font-size: 22.5px; line-height: 34px; color: #4b5563; }
-  hr { top: 454px; width: 688px; border: 0; border-top: 2px solid #e5e7eb; }
-  .status { top: 474px; font-size: 19px; line-height: 30px; color: #4b5563; }
+  .facts { top: 315px; font-size: 22.5px; line-height: 34px; color: #626554; }
+  hr { top: 454px; width: 688px; border: 0; border-top: 2px solid #e8e8e6; }
+  .status { top: 474px; font-size: 19px; line-height: 30px; color: #626554; }
   .url { top: 564px; font-size: 19px; line-height: 26px; font-weight: 600; }
-  img { left: 878px; top: 48px; }
+  img { left: 878px; top: 40px; width: 330px; border-radius: 26px; box-shadow: 0 0 0 1px #e8e8e6, 0 30px 60px -40px rgba(20, 25, 0, 0.5); }
 </style></head><body>
 <div class="name">Ledger Chat</div>
 <div class="line">End-to-end encrypted messaging,<br>with private payments in the conversation.</div>
 <div class="facts">Messages: XMTP (MLS, RFC 9420)<br>Payments: proved on your device, settled on Aztec<br>Open source: MIT OR Apache-2.0</div>
 <hr>
-<div class="status">Closed cUSDC beta on Aztec Alpha, capped per payment.<br>No external audit yet.</div>
+<div class="status">Closed cUSDC beta on Aztec Alpha, capped per payment.<br>No external audit yet. The payment shown is an example.</div>
 <div class="url">github.com/humanityledger/Ledger-Chat</div>
 <img src="social-preview-card.png" alt="">
 </body></html>

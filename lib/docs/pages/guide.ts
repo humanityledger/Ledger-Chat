@@ -227,16 +227,16 @@ export const guide: DocPage = {
     { t: "h2", text: "On a computer", id: "desktop" },
     {
       t: "p",
-      text: "On a large screen Ledger Chat shows your chats, the conversation and its details side by side. These are the screens of the redesign we are building.",
+      text: "On a large screen Ledger Chat shows your chats, the conversation and its details side by side. These are the app's own screens, with example data.",
     },
     {
       t: "gallery",
       columns: 2,
       items: [
-        desktop("chats", "Ledger Chat on desktop: chat list, conversation and contact panel", "Chats."),
-        desktop("calls", "Ledger Chat on desktop: call history and a video call", "Calls."),
-        desktop("updates", "Ledger Chat on desktop: status updates and posts", "Updates."),
-        desktop("communities", "Ledger Chat on desktop: a community with channels and members", "Communities."),
+        desktop("chats", "Ledger Chat on desktop: the chat list, a conversation with a document, a voice note and a payment, and the contact panel", "Chats."),
+        desktop("calls", "Ledger Chat on desktop: an incoming voice call with the keys to decline, send a message and answer", "Calls."),
+        desktop("updates", "Ledger Chat on desktop: the row of stories above the chat list", "Stories."),
+        desktop("communities", "Ledger Chat on desktop: a community with its channels, a pinned post, a question and a poll", "Communities."),
       ],
     },
 
