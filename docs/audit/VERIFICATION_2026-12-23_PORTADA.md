@@ -35,18 +35,28 @@ Lighthouse 0.14 en este equipo de dos núcleos, móvil simulado. El de GitHub es
 | Rendimiento | 0,76 | 0,86 | 0,95 |
 | Elemento principal pintado (LCP) | 5,0 s | 3,6 s | 2,0 s |
 | Primer contenido (FCP) | 2,1 s | 1,8 s | |
-| Tiempo bloqueado (TBT) | 210 ms | 220 ms, con mucha variación (120 a 420) | 100 ms |
+| Tiempo bloqueado (TBT), sin diferencia clara | 210 ms | 220 ms, con mucha variación (120 a 420) | 100 ms |
 | Contraste | falla | pasa | pasa |
 | Peso hasta el elemento principal | 847 KB | 440 a 566 KB | |
 
 - Desplazamiento en un Pixel 7 con el procesador cuatro veces más lento (`scripts/ui/landing-webkit.mjs`, solo la parte de Chromium): 95 % de los fotogramas en 16,8 ms, ninguno largo, dos cálculos de disposición, ninguna pantalla en blanco.
 - **El límite de 2 s de LCP sigue sin cumplirse.** Se fijó el 19 de noviembre para una portada aparte, mínima, solo para el móvil, que se retiró dos días después. Con la portada actual (tipografías, estilos, React y la foto) no se llega solo ajustando. No se ha tocado el límite.
 
-## WebKit: de dónde salían los fotogramas lentos
+## WebKit: sigue en rojo
 
-En la rama de #680, «Landing in WebKit» dio 41 ms en el percentil 95 (antes, entre 39 y 59; el límite es 28,5). Se midió la misma página quitando una cosa cada vez (máscaras, sombras, fondo, imágenes, animaciones, cada sección): los fotogramas lentos caen casi todos en el teléfono plegable, y siguen ahí aunque la sección no se vea. No era pintar: era descodificar los fotogramas, que WebKit hace en el hilo de la página.
+Percentil 95 entre fotogramas en «Landing in WebKit» (iPhone 15, límite 28,5 ms, o 1,5 veces la mediana):
 
-Ahora los descodifica un proceso aparte (`lib/landing/frameDecoder.ts`), pocos a la vez y primero el que se ve. Si el navegador no puede, la página los descodifica como antes. Comprobado en Chromium: ningún fotograma se descodifica en la página y el pliegue enseña los mismos ángulos.
+| Código | Pasadas |
+|---|---|
+| Antes de hoy | 39, 45, 59 |
+| #680 (estilos, fotos y desplazamiento) | 41 |
+| #680, laboratorio con la página ya recorrida | 33, 24 |
+| #702 (fotogramas del plegable en un worker), laboratorio | 32, 29, 31, 37 |
+| #702, la comprobación completa | 46 |
+
+**No hay una mejora demostrada en WebKit.** El mismo código da de 24 a 59 según la máquina que toque, y con toda la página oculta todavía salen de 2 a 5 fotogramas lentos de unos 125. En el primer laboratorio casi todos los lentos caían en el teléfono plegable, también con la sección oculta, y por eso se probó a descodificar sus fotogramas en un proceso aparte (`lib/landing/frameDecoder.ts`, pocos a la vez y primero el que se ve; si el navegador no puede, la página los descodifica como antes). En el segundo laboratorio dejaron de concentrarse ahí; en la comprobación completa volvió a salir alguno.
+
+En Chromium está comprobado que ningún fotograma se descodifica en la página y que el pliegue enseña los mismos ángulos. Una pasada de GitHub dio un fotograma largo de 66 ms al empezar; las de este equipo, ninguno.
 
 La historia del registro también volvía a dibujar sus cuatro imágenes en cada paso; ya no.
 
