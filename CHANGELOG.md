@@ -10,8 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Design: paper, ink and one lime over the app, the site, `/docs` and the emails, after the published
   design system of Aztec Network. Martel, Geist and Geist Mono are served from `app/fonts`. Rules in
-  `docs/design/BRAND.md`; tools in `scripts/brand` (`npm run check:brand`, in CI). Aztec's logo stays
-  off until its written permission is recorded.
+  `docs/design/BRAND.md`; tools in `scripts/brand` (`npm run check:brand`, in CI). Aztec's logo was
+  off in the first pass.
+- Aztec's wordmark is on, by the operator's decision of 23 December (D-1 closed): landing, footers, sign-in, private
+  wallet, Settings and the social card. One component draws it with the rules Aztec publishes. The screens that link a
+  phone show Ledger Chat's own logo instead of the map of Humanity Ledger.
 - Second pass, with a crawler that reads what the browser paints (`scripts/ui/brand-audit.mjs`): calls, the
   island, the wallet, emails, notices, errors and offline; one red and one amber; gold only for verified
   people; the folding phone, its film and the published screens show the app as it is. The last block of

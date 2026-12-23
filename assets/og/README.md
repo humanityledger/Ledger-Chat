@@ -10,4 +10,4 @@ To redraw it, from `source/`: `python3 render.py` (Playwright with Chrome; `CHRO
 It writes `../ledgerchat-og.jpg`.
 
 Every sentence on it must stay true: the payment text and the outside view come from
-`lib/landing/chapters.ts` (HERO_THREAD). "Built on Aztec" is text, not Aztec's logo.
+`lib/landing/chapters.ts` (HERO_THREAD). "Built on" carries Aztec's wordmark, the file as it is, 90 px wide and with its own room (`docs/design/BRAND.md`, section 7).

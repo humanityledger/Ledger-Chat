@@ -47,6 +47,10 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
   - Corregido: el relevo de historial (#660) pregunta en el dispositivo que responde (Enviar / No enviar; silencio = no; nada se lee antes del sí), sirve cada instalación una vez y solo acepta copias anteriores al primer mensaje descifrado en ese dispositivo (ChatDatabase.earliestNativeAt). Traducciones es/de/ru/zh.
   - Sin hallazgos: middleware (cabeceras de identidad, matcher), rutas de escritura vivas, ZKPassport verify, /api/auth/link, link-preview (SSRF), sin SQL crudo inseguro.
   - Evidencia: vitest independiente history-relay 20/20, aztec-boundary, device-sync-service, deviceSync, three-devices, i18n y g8-ui en verde. No verificado: dos dispositivos reales; ledger-relay, peerjs-server y Aztec quedan para otra pasada.
+- [~] SESSION 23-Dic-LogoAztec (Claude, a petición del operador) | claude/aztec-logo-on
+  - Logo de Aztec encendido por decisión del operador (23-dic-2026, 13:36): D-1 cerrada. Un componente (`components/brand/AztecWordmark.tsx`) lo dibuja con las reglas de https://aztec.network/media; registro en `public/brand/README.md`, que dice que no hay permiso escrito archivado. Sigue la frase de no afiliación.
+  - Dónde: portada, pies, entrada, wallet privada, Ajustes > Acerca de, imagen para redes y README.
+  - Pantallas de vincular el móvil: logo de Ledger Chat, sin cambiarlo, en lugar del mapa de Humanity Ledger.
 - [~] SESSION 23-Dic-Marca-2 (Claude, a petición del operador: la marca en cada rincón) | claude/aztec-brand-everywhere
   - Rastreador `scripts/ui/brand-audit.mjs` y escenas `/chat?e2e=brand&scene=`: 246 pantallas leídas a 390 y 1440 px, color, letra y contraste. Encontró dos sitios ilegibles que ya estaban en producción (último bloque de la portada y botones de la isla) y unos treinta naranjas y rojos sueltos.
   - Rehecho con la app de hoy: teléfono plegable de la portada (181 imágenes, `scripts/landing/duo_redress.py`) y su película, fotos de las manos, galería de /docs/brand y /docs/guide y `assets/launch` (`scripts/ui/press-shots.mjs`), 5 animaciones Lottie.

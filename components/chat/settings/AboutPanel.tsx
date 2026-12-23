@@ -14,6 +14,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { ChevronRight, Code2, FileText, Info, Newspaper, Scale, Shield } from 'lucide-react';
+import { BuiltOnAztec } from '@/components/brand/AztecWordmark';
 import { LdCard } from '@/components/ledger-ds';
 import { CLIENT_BUILD_EPOCH } from '@/lib/aztec/value-mode';
 import { useT } from '@/lib/i18n/client';
@@ -72,6 +73,7 @@ export function AboutPanel() {
         <p className="ld-title mt-2">Ledger Chat</p>
         <p className="ld-small tabular-nums">{version ? `${version} · ` : ''}{t('by Humanity Ledger')}</p>
       </div>
+      <BuiltOnAztec label={t('Built on')} align="center" width={104} />
       <LdCard>
         <Row icon={<Newspaper size={18} />} title={t("What's new")} subtitle={t('The latest changes to Ledger Chat')} onClick={() => setWhatsNew(true)} />
       </LdCard>

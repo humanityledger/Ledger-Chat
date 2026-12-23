@@ -12,6 +12,7 @@ import jsQR from 'jsqr';
 import { AlertCircle, Check, ImageUp, RotateCcw, X } from 'lucide-react';
 import { useSecureCamera } from '@/hooks/useSecureCamera';
 import { inviteFrom } from '@/lib/g8/deviceKey';
+import { LedgerChatIcon } from '@/components/shared/LedgerChatLogo';
 import { useT } from '@/lib/i18n/client';
 import s from './PhoneLink.module.css';
 
@@ -122,7 +123,7 @@ export function PhoneLinkScanner({ isOpen, onClose, onInvite }: { isOpen: boolea
         <i className={s.bracket} data-c="bl" /><i className={s.bracket} data-c="br" />
       </div>
       <div className={s.topbar}>
-        <span className={s.brand}><img src="/logo-mark-tight.png" alt="" />Ledger Chat</span>
+        <span className={s.brand}><LedgerChatIcon size={26} />Ledger Chat</span>
         <button type="button" className={s.close} onClick={onClose} aria-label={t('Close')}><X size={19} /></button>
       </div>
       {camError ? (

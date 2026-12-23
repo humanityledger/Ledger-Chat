@@ -14,6 +14,7 @@ import { translateDeep } from '@/lib/i18n/deep';
 const CLAIM_WORDS = new Set(['Live', 'Closed alpha', 'Not enabled yet', 'In design']);
 import { versions } from '@/lib/landing/facts';
 import { labelOf } from '@/lib/landing/claims';
+import { AztecWordmark } from '@/components/brand/AztecWordmark';
 import { BRAND_FILES } from '@/lib/landing/content';
 import { Arrow, SiteFooter, SiteHeader } from './Chrome';
 import { StatusLabel } from './StatusLabel';
@@ -120,15 +121,15 @@ export async function SiteLanding({ part = 'brief' }: { part?: 'brief' | 'deep' 
               The networks under the product, as one aligned rail (18 Dec 2026): a label column and a
               row of names on a shared baseline, two columns on phones so no name is left alone on a line.
               Third-party names stay text; only the marks cleared in public/brand/README.md are shown, at
-              the size of the text (ZKPassport, and Ethereum's diamond from BRAND_FILES). Aztec stays text
-              while BRAND_FILES.aztec is null (decision D-1).
+              the size of the text (ZKPassport, and Ethereum's diamond from BRAND_FILES). Aztec's wordmark has a
+              smallest width of its own, 60 px (lib/brand/aztec.ts).
             */}
             <dl className={s.rail}>
               <div className={s.railRow}>
                 <dt className={s.railLabel}>{__t("Built on open networks")}</dt>
                 <dd className={s.railItems}>
                   <span className={s.railItem}>{__t("XMTP")}</span>
-                  <a className={s.railItem} href="https://aztec.network" target="_blank" rel="noopener noreferrer">{__t("Aztec Network")}</a>
+                  <AztecWordmark width={84} className={`${s.railItem} ${s.railMark}`} />
                   <span className={s.railItem}>Noir</span>
                   <span className={s.railItem}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
