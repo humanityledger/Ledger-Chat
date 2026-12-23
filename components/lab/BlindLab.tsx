@@ -10,6 +10,7 @@ import { ROUND_MS } from '@/lib/blind/params';
 import { Between } from './Between';
 import { Grid } from './Grid';
 import { Thread, type Line } from './Thread';
+import { Wakeups } from './Wakeups';
 import s from './lab.module.css';
 
 const LETTERS = 'ABCDE';
@@ -156,11 +157,12 @@ export function BlindLab() {
       <p className={s.notice}>{t('This is an experiment. The chats of Ledger Chat do not work this way yet, and nobody outside has reviewed it.')}</p>
       <Demo />
       <Game />
+      <Wakeups />
       <section className={s.block} aria-labelledby="lab-limits">
         <h2 id="lab-limits" className={`brand-display ${s.h2}`}>{t('What it does not hide')}</h2>
         <ul className={s.limits}>
           <li>{t('If the two servers share what they see, they know everything. They must belong to two organisations with nothing in common. We have only one.')}</li>
-          <li>{t('When your phone is connected. In our own simulation, coincidences in connection times gave away most pairs within a day.')}</li>
+          <li>{t('When your phone is connected, unless it wakes on the timetable above: without it, coincidences in connection times gave away most pairs within a day.')}</li>
           <li>{t('That you use it, and your network address.')}</li>
           <li>{t('It does not work with the application closed, and it has not been measured on real phones.')}</li>
         </ul>
