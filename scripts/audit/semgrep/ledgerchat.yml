@@ -1,0 +1,110 @@
+# Our own anti-patterns (audit prompt, I.3). Run: semgrep --config scripts/audit/semgrep --metrics=off app lib components hooks middleware.ts
+# Each rule comes from a finding in this repository. A hit is a lead for a person, not a verdict.
+rules:
+  - id: hl-client-identity-header
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: The caller is never read from a header the client can send. Use requireWallet (lib/security/requireWallet.ts).
+    pattern-either:
+      - pattern: $R.headers.get("x-wallet-address")
+      - pattern: $R.headers.get("x-web3-address")
+    paths: { include: ['app/api/**'] }
+
+  - id: hl-forwarded-for
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Read the address with getClientIP (lib/security/rateLimiter.ts). The first hop is whatever the client wrote.
+    pattern-either:
+      - pattern: $R.headers.get("x-forwarded-for")
+      - pattern: $R.headers.get("x-real-ip")
+    paths: { include: ['app/**', 'lib/**'], exclude: ['lib/security/rateLimiter.ts'] }
+
+  - id: hl-raw-unsafe
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Raw SQL built from a string. Use $queryRaw with a template.
+    pattern-either:
+      - pattern: $DB.$queryRawUnsafe(...)
+      - pattern: $DB.$executeRawUnsafe(...)
+    paths: { include: ['app/**', 'lib/**'] }
+
+  - id: hl-find-many-without-where
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: A list with no owner filter. Say whose rows these are, or why everyone may read them.
+    patterns:
+      - pattern: $M.findMany({...})
+      - pattern-not: "$M.findMany({..., where: $W, ...})"
+      - pattern-not: "$M.findMany({..., where, ...})"
+    paths: { include: ['app/api/**'] }
+
+  - id: hl-mint-drops-device
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: A session minted from another session must keep its device mark (did), or refuse a linked computer (AT-002).
+    patterns:
+      - pattern: mintJWT({...})
+      - pattern-inside: |
+          $P = await verifyJWT(...); ...
+      - pattern-not: "mintJWT({..., did: $D, ...})"
+      - pattern-not-inside: |
+          if (<... $X.did ...>) { ... return ...; } ...
+    paths: { include: ['app/api/**', 'lib/**'] }
+
+  - id: hl-secret-compared-with-equals
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: Compare secrets with crypto.timingSafeEqual over a digest of each side.
+    patterns:
+      - pattern-either:
+          - pattern: $A === $B
+          - pattern: $A !== $B
+      - metavariable-regex: { metavariable: $B, regex: '(?i)^(process\.env\.\w*(secret|key|token|password)\w*|(expected|provided)?_?(secret|signature|digest|hmac))$' }
+      - metavariable-regex: { metavariable: $A, regex: '^(?!typeof|null|undefined).+' }
+    paths: { include: ['app/api/**', 'lib/security/**'] }
+
+  - id: hl-post-message-any-origin
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Name the origin that may read this message.
+    pattern: $W.postMessage($D, "*")
+
+  - id: hl-message-listener-without-origin
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: Any window can send this message. Check event.origin first.
+    patterns:
+      - pattern: window.addEventListener("message", $F, ...)
+      - metavariable-regex: { metavariable: $F, regex: '^(?![\s\S]*origin)' }
+
+  - id: hl-limit-fails-open
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: A failed check must not answer "allowed".
+    pattern-either:
+      - pattern: "try { ... } catch { ... return {..., allowed: true, ...}; }"
+      - pattern: "try { ... } catch ($E) { ... return {..., allowed: true, ...}; }"
+
+  - id: hl-error-text-to-client
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: The text of an internal error reaches the client. Send a sentence of ours and log the rest.
+    pattern-either:
+      - pattern: "NextResponse.json({..., error: $E.message, ...}, ...)"
+      - pattern: "NextResponse.json({..., detail: $E.message, ...}, ...)"
+      - pattern: "NextResponse.json({..., message: $E.message, ...}, ...)"
+      - pattern: "new Response(`...${$E.message}...`, ...)"
+    paths: { include: ['app/api/**'] }
+
+  - id: hl-math-random-in-security
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Use crypto.getRandomValues or randomBytes.
+    pattern: Math.random()
+    paths: { include: ['lib/security/**', 'lib/crypto/**', 'lib/auth/**', 'lib/personhood/**', 'lib/g8/**', 'lib/sync/**', 'lib/xmtp/**', 'app/api/auth/**', 'app/api/siwe/**'] }
+
+  - id: hl-dangerous-html
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: Say where this HTML comes from. Nothing a person wrote may reach it.
+    pattern: <$T ... dangerouslySetInnerHTML={...} ... />
