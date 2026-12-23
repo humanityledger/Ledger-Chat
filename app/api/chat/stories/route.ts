@@ -230,10 +230,6 @@ export async function POST(req: NextRequest) {
     expiresAt: new Date(now + TTL_MS).toISOString(),
   };
 
-  // Always persist to in-memory store
-  inMemoryStories.unshift(newStory);
-  if (inMemoryStories.length > 1000) inMemoryStories.pop();
-
   // Invalidate per-author story cache immediately
   await safeRedisDel(authorStoriesKey(me));
 
@@ -252,7 +248,12 @@ export async function POST(req: NextRequest) {
     const { audience: a, ...rest } = dbStory as typeof dbStory & { audience: string[] };
     return NextResponse.json({ story: { ...rest, audienceSize: a.length } }, { status: 200 });
   } catch {
-    // Zero-config standalone mode: return in-memory story with HTTP 200
+    // The database did not take it: this instance keeps it in memory so it still shows (zero-config
+    // standalone mode). Only then. A story saved in the database used to be kept in memory too, so
+    // with two instances (every deploy overlaps for 30 s; more replicas later) a story deleted on
+    // one stayed visible on the other for up to 24 h (X-20, docs/plan/MEJORAS/ESTADO_EN_PROCESO.md).
+    inMemoryStories.unshift(newStory);
+    if (inMemoryStories.length > 1000) inMemoryStories.pop();
     const { audience: a, ...rest } = newStory;
     return NextResponse.json({ story: { ...rest, audienceSize: a.length } }, { status: 200 });
   }
