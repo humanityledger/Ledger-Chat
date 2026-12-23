@@ -4,7 +4,7 @@
  *   GET ?format=csv     the same grants as CSV, for the tax adviser
  *   POST { recipientAztecAddress, amount, txHash, network, marketValueEur, valueSource }
  *
- * Admins only (ALPHA_ADMINS, OD-4). Nothing is sent from here: Stefan makes each grant with his
+ * Admins only (ALPHA_ADMINS, OD-4). Nothing is sent from here: The operator makes each grant with his
  * own keys and reports the hash. The transaction is looked up read-only, on Ethereum for a portal
  * deposit (l1) or on the Aztec node (l2); a hash that is not found or not successful is refused.
  * Refused too when ALPHA_FEE_JUICE_BUDGET is empty, or when the grant would exceed it.

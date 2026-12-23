@@ -59,13 +59,13 @@ export const SavedMessagesModal: React.FC<SavedMessagesModalProps> = ({ isOpen, 
         {savedMessages.length > 0 && (
           <label className="relative block">
             <span className="sr-only">{t("Search saved messages")}</span>
-            <Search size={16} strokeWidth={1.9} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5b606b]" aria-hidden="true" />
+            <Search size={16} strokeWidth={1.9} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#626554]" aria-hidden="true" />
             <input
               type="search"
               value={q}
               onChange={e => setQ(e.target.value)}
               placeholder={t("Search saved messages")}
-              className="w-full h-11 pl-9 pr-3 rounded-xl lg-card text-[15px] text-[#15171c] placeholder:text-[#5b606b] outline-none focus:border-[#15171c]"
+              className="w-full h-11 pl-9 pr-3 rounded-xl lg-card text-[15px] text-[#141900] placeholder:text-[#626554] outline-none focus:border-[#141900]"
             />
           </label>
         )}
@@ -85,7 +85,7 @@ export const SavedMessagesModal: React.FC<SavedMessagesModalProps> = ({ isOpen, 
                   <span className="ld-small tabular-nums">{when(m.savedAt)}</span>
                   <span className="flex items-center -mr-2">
                     {onJumpToMessage && (
-                      <button type="button" onClick={() => { onJumpToMessage(m.id); onClose(); }} className="icon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#15171c] hover:bg-[#f2f4f7]" aria-label={t("Go to the message")} title={t("Go to the message")}>
+                      <button type="button" onClick={() => { onJumpToMessage(m.id); onClose(); }} className="icon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#141900] hover:bg-[#f2ede4]" aria-label={t("Go to the message")} title={t("Go to the message")}>
                         <ArrowUpRight size={18} strokeWidth={1.9} />
                       </button>
                     )}

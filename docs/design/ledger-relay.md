@@ -48,4 +48,4 @@ The relay operator is trusted for availability only. It is not trusted with cont
 
 ## What this note does not cover
 
-Contacts, communities and Status moving to MLS (separate design notes), the XMTP gateway or payer if the decentralised network requires one (pending `docs/ops/xmtp-network.md`), and the load-test target, which is Stefan's decision.
+Contacts, communities and Status moving to MLS (separate design notes), the XMTP gateway or payer if the decentralised network requires one (pending `docs/ops/xmtp-network.md`), and the load-test target, which is the operator's decision.

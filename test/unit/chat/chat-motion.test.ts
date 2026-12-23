@@ -68,11 +68,11 @@ describe('presence and ticks without layout shift', () => {
     expect(chat).toMatch(/clearPeerTyping\(\(msg\.senderAddress \|\| ''\)\.toLowerCase\(\)\);/);
   });
 
-  it('ticks: clock, one grey, two grey, two green, in one fixed box that cross-fades', () => {
+  it('ticks: clock, one grey, two grey, two lit, in one fixed box that cross-fades', () => {
     expect(bubble).toMatch(/w-\[18px\] h-\[14px\]/);
     expect(bubble).toMatch(/const two = status === 'delivered' \|\| status === 'read';/);
     expect(bubble).toMatch(/const read = status === 'read' && readReceipts;/);
-    expect(bubble).toMatch(/text-\[#13a87a\]/);
+    expect(bubble).toMatch(/inBubble \? 'msg-read text-\[#c8fa00\]' : 'msg-read text-\[#6f9400\]'/);
   });
 
   it('receipts move status forward only and are not lost before the message has its real id', () => {

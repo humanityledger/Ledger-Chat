@@ -49,14 +49,14 @@ export function sentAtTime(at: Date, locale?: string): string {
 }
 
 const input =
-  'lg-card mt-1.5 block w-full rounded-[14px] border border-[#d0d5dd] bg-white px-4 text-[15.5px] text-[#15171C] ' +
-  'shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#98A2B3] ' +
-  'focus:border-[#0b0d12] focus:shadow-[0_0_0_4px_rgba(11,13,18,0.08)] aria-[invalid=true]:border-[#F04438]';
-const label = 'block text-[14px] font-medium text-[#344054]';
-const hint = 'text-[13px] font-normal text-[#667085]';
+  'lg-card mt-1.5 block w-full rounded-[14px] border border-[#d3d4ce] bg-white px-4 text-[15.5px] text-[#141900] ' +
+  'shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#93958A] ' +
+  'focus:border-[#141900] focus:shadow-[0_0_0_4px_rgba(11,13,18,0.08)] aria-[invalid=true]:border-[#F04438]';
+const label = 'block text-[14px] font-medium text-[#292e17]';
+const hint = 'text-[13px] font-normal text-[#626554]';
 const secondary =
-  'lg-card h-[54px] rounded-[16px] border border-[#e3e5ea] bg-white px-5 text-[15px] font-semibold text-[#0b0d12] ' +
-  'transition-colors hover:border-[#0b0d12]/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b0d12] disabled:opacity-50';
+  'lg-card h-[54px] rounded-[16px] border border-[#e8e8e6] bg-white px-5 text-[15px] font-semibold text-[#141900] ' +
+  'transition-colors hover:border-[#141900]/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900] disabled:opacity-50';
 
 /** The message sent to the team: the chosen interests first, then the person's own words. */
 export function composeMessage(interests: readonly string[], text: string): string {
@@ -155,7 +155,7 @@ export function BetaRequestForm({
       <section data-testid="beta-request-sent" className={s.qStep}>
         <span className="ld-row__icon" aria-hidden="true"><LdIcon name="check" size={20} strokeWidth={2.2} /></span>
         <h2 className={`mt-4 text-[30px] leading-[1.08] ${s.display}`}>{t("Request sent")}</h2>
-        <p className="mt-3 text-[14.5px] leading-relaxed text-[#475467]">{t("Thank you. We read every request ourselves. If there is a place for you, we will reply to {0} with your invitation code.", { 0: <span className="font-medium text-[#15171C]">{sentTo}</span> })}</p>
+        <p className="mt-3 text-[14.5px] leading-relaxed text-[#4b4f3b]">{t("Thank you. We read every request ourselves. If there is a place for you, we will reply to {0} with your invitation code.", { 0: <span className="font-medium text-[#141900]">{sentTo}</span> })}</p>
         <div className="ld-card mt-5" data-testid="beta-request-facts">
           {sentAt && (
             <div className="ld-row">
@@ -196,7 +196,7 @@ export function BetaRequestForm({
     <form onSubmit={submit} noValidate data-testid="beta-request-form" aria-describedby={error ? errId : undefined}>
       <p className={s.eyebrow}>{t("Request an invitation")}</p>
       <h2 className={`mt-2 text-[30px] leading-[1.08] ${s.display}`}>{t(TITLES[step])}</h2>
-      <p className="mt-2 text-[14.5px] leading-relaxed text-[#475467]">
+      <p className="mt-2 text-[14.5px] leading-relaxed text-[#4b4f3b]">
         {step === 0 && t("Tell us who you are and we will reply by email. Places are limited to {n} people.", { n: places })}
         {step === 1 && t("All optional. It helps us choose testers who will try what needs testing.")}
         {step === 2 && t("This goes to the beta team by email. Nothing is stored in our database.")}
@@ -205,8 +205,8 @@ export function BetaRequestForm({
       <ol className="mt-6 grid grid-cols-3 gap-2" aria-label={t("Questionnaire steps")}>
         {STEPS.map((x, i) => (
           <li key={x} aria-current={i === step ? 'step' : undefined}>
-            <span className={`block h-[3px] rounded-full transition-colors duration-300 ${i < step ? 'bg-[#c9a24a]' : i === step ? 'bg-[#0b0d12]' : 'bg-[#e4e7ec]'}`} />
-            <span className={`mt-2 block text-[12px] font-medium ${i === step ? 'text-[#0b0d12]' : i < step ? 'text-[#3f4552]' : 'text-[#8a919c]'}`}>{i + 1}. {t(x)}</span>
+            <span className={`block h-[3px] rounded-full transition-colors duration-300 ${i < step ? 'bg-[#c9a24a]' : i === step ? 'bg-[#141900]' : 'bg-[#e8e8e6]'}`} />
+            <span className={`mt-2 block text-[12px] font-medium ${i === step ? 'text-[#141900]' : i < step ? 'text-[#4b4f3b]' : 'text-[#93958a]'}`}>{i + 1}. {t(x)}</span>
           </li>
         ))}
       </ol>
@@ -281,22 +281,22 @@ export function BetaRequestForm({
             <dl className={`rounded-2xl px-4 py-2 ${s.glassSoft}`}>
               {summary.map(([k, v]) => (
                 <div key={k} className="flex items-start justify-between gap-4 border-t border-slate-200/60 py-2.5 first:border-t-0">
-                  <dt className="text-[13px] text-[#667085]">{t(k)}</dt>
-                  <dd className={`m-0 max-w-[62%] break-words text-right text-[13.5px] font-medium ${v === NOT_GIVEN ? 'text-[#5b606b]' : 'text-[#15171C]'}`}>{v === NOT_GIVEN ? t(NOT_GIVEN) : v}</dd>
+                  <dt className="text-[13px] text-[#626554]">{t(k)}</dt>
+                  <dd className={`m-0 max-w-[62%] break-words text-right text-[13.5px] font-medium ${v === NOT_GIVEN ? 'text-[#626554]' : 'text-[#141900]'}`}>{v === NOT_GIVEN ? t(NOT_GIVEN) : v}</dd>
                 </div>
               ))}
             </dl>
             <div className={`space-y-3 rounded-2xl px-4 py-4 ${s.glassSoft}`}>
-              <label className="flex cursor-pointer items-start gap-3 text-[14px] leading-snug text-[#344054]">
+              <label className="flex cursor-pointer items-start gap-3 text-[14px] leading-snug text-[#292e17]">
                 <input
-                  type="checkbox" className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[#15171C]" checked={adult}
+                  type="checkbox" className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[#141900]" checked={adult}
                   onChange={(e) => { setAdult(e.target.checked); if (error?.field === 'adult') setError(null); }} aria-invalid={invalid('adult')}
                 />
                 {t("I am 18 or older.")}
               </label>
-              <label className="flex cursor-pointer items-start gap-3 text-[14px] leading-snug text-[#344054]">
+              <label className="flex cursor-pointer items-start gap-3 text-[14px] leading-snug text-[#292e17]">
                 <input
-                  type="checkbox" className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[#15171C]" checked={contact}
+                  type="checkbox" className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[#141900]" checked={contact}
                   onChange={(e) => { setContact(e.target.checked); if (error?.field === 'contact') setError(null); }} aria-invalid={invalid('contact')}
                 />
                 {t("You may reply to this email about the beta. My details are only used for that.")}
@@ -313,7 +313,7 @@ export function BetaRequestForm({
       </div>
 
       {error && (
-        <p id={errId} role="alert" className="mt-5 rounded-[12px] border border-[#FECDCA] bg-[#FFFBFA]/90 px-4 py-3 text-[14px] leading-snug text-[#B42318]">{error.text}</p>
+        <p id={errId} role="alert" className="mt-5 rounded-[12px] border border-[#FECDCA] bg-[#F9F3EA]/90 px-4 py-3 text-[14px] leading-snug text-[#B42318]">{error.text}</p>
       )}
 
       <div className={`mt-6 grid gap-2 ${step > 0 ? 'grid-cols-[auto_1fr]' : ''}`}>

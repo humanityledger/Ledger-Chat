@@ -6,13 +6,13 @@
 
 :root {
   /* Chat background — controlled by chat_background setting */
-  --ledger-chat-bg: #FFFFFF;
+  --ledger-chat-bg: #FFF9F2;
 
   /* Font size — controlled by font_size setting */
   --ledger-chat-font-size: 15px;
 
   /* Font family — controlled by font_family setting */
-  --ledger-chat-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ledger-chat-font-family: var(--font-text);
 
   /* Message bubble padding — controlled by ui_density setting */
   --ledger-message-padding: 14px;
@@ -52,7 +52,7 @@
 .ledger-watermark span {
   font-size: clamp(40px, 8vw, 80px);
   font-weight: 900;
-  color: #000;
+  color: #141900;
   transform: rotate(-30deg);
   white-space: nowrap;
   letter-spacing: 0.3em;
@@ -78,11 +78,11 @@
 }
 /* Fixed greys inside a received bubble follow the theme, so a dark theme
    never puts dark text on a dark bubble. */
-[data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .text-\[\#15171c\] { color: var(--lc-text-primary) !important; }
-[data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .text-\[\#5d6574\],
-[data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .text-\[\#a3a9b4\] { color: var(--lc-text-muted) !important; }
-[data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .bg-\[\#f2f4f7\] { background: color-mix(in srgb, var(--lc-text-primary) 8%, transparent) !important; }
-[data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .bg-\[\#15171c\] { background: var(--lc-text-primary) !important; }
+[data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .text-\[\#141900\] { color: var(--lc-text-primary) !important; }
+[data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .text-\[\#626554\],
+[data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .text-\[\#93958a\] { color: var(--lc-text-muted) !important; }
+[data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .bg-\[\#f2ede4\] { background: color-mix(in srgb, var(--lc-text-primary) 8%, transparent) !important; }
+[data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-recv:not(.msg-bubble-fixed) .bg-\[\#141900\] { background: var(--lc-text-primary) !important; }
 /* Minimal bubbles have no box: their text sits on the canvas. */
 [data-chat-theme]:not([data-chat-theme="default"]) .msg-bubble-plain { color: var(--lc-text-primary) !important; }
 /* Time and ticks under a message sit on the canvas. */
@@ -100,17 +100,17 @@
    fallbacks. White text on every sent fill stays at or above the theme's own
    accent contrast: fills only darken the accent, never lighten it. */
 .bs { position: relative; }
-.bs.msg-bubble-sent { background: #15171c; color: #fff; }
-.bs.msg-bubble-recv { background: #fff; color: #15171c; border: 1px solid #e6e8ec; }
+.bs.msg-bubble-sent { background: #141900; color: #fff9f2; }
+.bs.msg-bubble-recv { background: #fff9f2; color: #141900; border: 1px solid #e8e8e6; }
 
 .bs-default.msg-bubble-sent { border-radius: 20px 20px 6px 20px; }
-.bs-default.msg-bubble-recv { border-radius: 20px 20px 20px 6px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 2px rgba(16, 24, 40, 0.04); }
+.bs-default.msg-bubble-recv { border-radius: 20px 20px 20px 6px; box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.65), 0 1px 2px rgba(20, 25, 0, 0.04); }
 
 .bs-rounded { border-radius: 24px; }
 
 .bs-soft { border-radius: 22px; }
-.bs-soft.msg-bubble-recv { border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 2px rgba(16, 24, 40, 0.06), 0 6px 16px -10px rgba(16, 24, 40, 0.22); }
-.bs-soft.msg-bubble-sent { box-shadow: 0 8px 18px -12px rgba(16, 24, 40, 0.5); }
+.bs-soft.msg-bubble-recv { border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.65), 0 1px 2px rgba(20, 25, 0, 0.06), 0 6px 16px -10px rgba(20, 25, 0, 0.22); }
+.bs-soft.msg-bubble-sent { box-shadow: 0 8px 18px -12px rgba(20, 25, 0, 0.5); }
 
 .bs-sharp { border-radius: 8px; }
 .bs-sharp.msg-bubble-sent { border-radius: 8px 8px 2px 8px; }
@@ -119,7 +119,7 @@
 /* Classic tail: a hook drawn in the bubble's own colour, whatever the theme. */
 .bs-tail { border-radius: 19px; }
 .bs-tail.msg-bubble-sent { border-bottom-right-radius: 5px; margin-right: 6px; }
-.bs-tail.msg-bubble-recv { border-bottom-left-radius: 5px; margin-left: 6px; border-color: transparent; box-shadow: 0 1px 1.5px rgba(16, 24, 40, 0.08); }
+.bs-tail.msg-bubble-recv { border-bottom-left-radius: 5px; margin-left: 6px; border-color: transparent; box-shadow: 0 1px 1.5px rgba(20, 25, 0, 0.08); }
 .bs-tail::after {
   content: '';
   position: absolute;
@@ -133,29 +133,29 @@
 .bs-tail.msg-bubble-recv::after { left: -7px; clip-path: path('M15 0 C15 8 11.5 14 0 17 C7 17.6 12.4 16.4 15 14.4 Z'); }
 
 .bs-elevated { border-radius: 20px; }
-.bs-elevated.msg-bubble-sent { border-bottom-right-radius: 8px; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 2px 4px rgba(16, 24, 40, 0.12), 0 14px 26px -14px rgba(16, 24, 40, 0.55); }
-.bs-elevated.msg-bubble-recv { border-bottom-left-radius: 8px; border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 4px rgba(16, 24, 40, 0.06), 0 14px 26px -16px rgba(16, 24, 40, 0.35); }
+.bs-elevated.msg-bubble-sent { border-bottom-right-radius: 8px; box-shadow: 0 1px 0 rgba(255, 249, 242, 0.12) inset, 0 2px 4px rgba(20, 25, 0, 0.12), 0 14px 26px -14px rgba(20, 25, 0, 0.55); }
+.bs-elevated.msg-bubble-recv { border-bottom-left-radius: 8px; border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.65), 0 2px 4px rgba(20, 25, 0, 0.06), 0 14px 26px -16px rgba(20, 25, 0, 0.35); }
 
 /* Own paint: gradient, aurora, glow, glass, tinted. */
 .bs-gradient { border-radius: 20px; }
 .bs-gradient.msg-bubble-sent {
   border-bottom-right-radius: 6px;
-  color: #fff;
+  color: #fff9f2;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 55%),
-    linear-gradient(135deg, var(--lc-accent, #2d2f36), color-mix(in srgb, var(--lc-accent, #15171c) 62%, #000));
+    linear-gradient(180deg, rgba(255, 249, 242, 0.14), rgba(255, 249, 242, 0) 55%),
+    linear-gradient(135deg, var(--lc-accent, #292e17), color-mix(in srgb, var(--lc-accent, #141900) 62%, #141900));
 }
-.bs-gradient.msg-bubble-recv { border-bottom-left-radius: 6px; background: var(--lc-bubble-received, #fff); color: var(--lc-text-primary, #15171c); border-color: var(--lc-border, #e6e8ec); }
+.bs-gradient.msg-bubble-recv { border-bottom-left-radius: 6px; background: var(--lc-bubble-received, #fff9f2); color: var(--lc-text-primary, #141900); border-color: var(--lc-border, #e8e8e6); }
 
 .bs-aurora { border-radius: 20px; }
 .bs-aurora.msg-bubble-sent {
   border-bottom-right-radius: 6px;
-  color: #fff;
+  color: #fff9f2;
   background-image: linear-gradient(115deg,
-    var(--lc-accent, #15171c),
-    color-mix(in oklab, var(--lc-accent, #15171c) 55%, #3b0764),
-    color-mix(in oklab, var(--lc-accent, #15171c) 55%, #0c4a6e),
-    var(--lc-accent, #15171c));
+    var(--lc-accent, #141900),
+    color-mix(in oklab, var(--lc-accent, #141900) 55%, #3d6b00),
+    color-mix(in oklab, var(--lc-accent, #141900) 55%, #5b6f00),
+    var(--lc-accent, #141900));
   background-size: 300% 100%;
   /* A still gradient (11 Dec 2026): animating background-position on every sent bubble repainted
      each one for ever, which made long chats stutter while scrolling on phones. */
@@ -163,11 +163,11 @@
 }
 .bs-aurora.msg-bubble-recv {
   border-bottom-left-radius: 6px;
-  background: var(--lc-bubble-received, #fff);
-  color: var(--lc-text-primary, #15171c);
+  background: var(--lc-bubble-received, #fff9f2);
+  color: var(--lc-text-primary, #141900);
   border: 1px solid transparent;
-  background-image: linear-gradient(var(--lc-bubble-received, #fff), var(--lc-bubble-received, #fff)),
-    linear-gradient(115deg, color-mix(in srgb, var(--lc-accent, #15171c) 45%, transparent), color-mix(in srgb, var(--lc-accent, #15171c) 10%, transparent));
+  background-image: linear-gradient(var(--lc-bubble-received, #fff9f2), var(--lc-bubble-received, #fff9f2)),
+    linear-gradient(115deg, color-mix(in srgb, var(--lc-accent, #141900) 45%, transparent), color-mix(in srgb, var(--lc-accent, #141900) 10%, transparent));
   background-origin: border-box;
   background-clip: padding-box, border-box;
 }
@@ -175,16 +175,16 @@
 .bs-glow { border-radius: 20px; }
 .bs-glow.msg-bubble-sent {
   border-bottom-right-radius: 6px;
-  color: #fff;
-  background: var(--lc-accent, #15171c);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--lc-accent, #15171c) 70%, #fff), 0 8px 26px -6px color-mix(in srgb, var(--lc-accent, #15171c) 75%, transparent);
+  color: #fff9f2;
+  background: var(--lc-accent, #141900);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--lc-accent, #141900) 70%, #fff9f2), 0 8px 26px -6px color-mix(in srgb, var(--lc-accent, #141900) 75%, transparent);
 }
 .bs-glow.msg-bubble-recv {
   border-bottom-left-radius: 6px;
-  background: var(--lc-bubble-received, #fff);
-  color: var(--lc-text-primary, #15171c);
-  border: 1px solid color-mix(in srgb, var(--lc-accent, #15171c) 28%, var(--lc-border, #e6e8ec));
-  box-shadow: 0 6px 22px -10px color-mix(in srgb, var(--lc-accent, #15171c) 45%, transparent);
+  background: var(--lc-bubble-received, #fff9f2);
+  color: var(--lc-text-primary, #141900);
+  border: 1px solid color-mix(in srgb, var(--lc-accent, #141900) 28%, var(--lc-border, #e8e8e6));
+  box-shadow: 0 6px 22px -10px color-mix(in srgb, var(--lc-accent, #141900) 45%, transparent);
 }
 
 /* Glass (Appearance studio): iOS 26.3 Liquid Glass — blur and saturation, a Fresnel bevel on top and
@@ -194,53 +194,53 @@
 .bs-glass { border-radius: 20px; -webkit-backdrop-filter: blur(22px) saturate(190%); backdrop-filter: blur(22px) saturate(190%); }
 .bs-glass.msg-bubble-sent {
   border-bottom-right-radius: 6px;
-  color: #fff;
-  background-color: color-mix(in srgb, var(--lc-accent, #15171c) 88%, transparent);
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 42%, transparent 68%, rgba(255, 255, 255, 0.07) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 20px -12px rgba(16, 24, 40, 0.45);
+  color: #fff9f2;
+  background-color: color-mix(in srgb, var(--lc-accent, #141900) 88%, transparent);
+  background-image: linear-gradient(135deg, rgba(255, 249, 242, 0.16) 0%, rgba(255, 249, 242, 0.03) 42%, transparent 68%, rgba(255, 249, 242, 0.07) 100%);
+  border: 1px solid rgba(255, 249, 242, 0.18);
+  box-shadow: inset 0 1.5px 0 rgba(255, 249, 242, 0.24), inset 0 0 0 1px rgba(255, 249, 242, 0.06), 0 8px 20px -12px rgba(20, 25, 0, 0.45);
 }
 .bs-glass.msg-bubble-recv {
   border-bottom-left-radius: 6px;
-  color: var(--lc-text-primary, #15171c);
-  background-color: color-mix(in srgb, var(--lc-bubble-received, #fff) 82%, transparent);
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.1) 40%, transparent 68%, rgba(255, 255, 255, 0.18) 100%);
-  border: 1px solid color-mix(in srgb, #fff 60%, transparent);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 8px 20px -14px rgba(16, 24, 40, 0.35);
+  color: var(--lc-text-primary, #141900);
+  background-color: color-mix(in srgb, var(--lc-bubble-received, #fff9f2) 82%, transparent);
+  background-image: linear-gradient(135deg, rgba(255, 249, 242, 0.5) 0%, rgba(255, 249, 242, 0.1) 40%, transparent 68%, rgba(255, 249, 242, 0.18) 100%);
+  border: 1px solid color-mix(in srgb, #fff9f2 60%, transparent);
+  box-shadow: inset 0 1.5px 0 rgba(255, 249, 242, 0.85), inset 0 0 0 1px rgba(255, 249, 242, 0.4), 0 8px 20px -14px rgba(20, 25, 0, 0.35);
 }
 @supports (-webkit-touch-callout: none) {
   .bs-glass { -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); }
 }
 @media (prefers-reduced-transparency: reduce) {
   .bs-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .bs-glass.msg-bubble-sent { background-color: var(--lc-accent, #15171c); }
-  .bs-glass.msg-bubble-recv { background-color: var(--lc-bubble-received, #fff); }
+  .bs-glass.msg-bubble-sent { background-color: var(--lc-accent, #141900); }
+  .bs-glass.msg-bubble-recv { background-color: var(--lc-bubble-received, #fff9f2); }
 }
 
 /* Tinted: both bubbles are light, tinted with the accent; text stays the theme's own text colour. */
 .bs-tinted { border-radius: 18px; }
 .bs-tinted.msg-bubble-sent {
   border-bottom-right-radius: 6px;
-  color: var(--lc-text-primary, #15171c);
-  background: color-mix(in srgb, var(--lc-accent, #15171c) 14%, var(--lc-bubble-received, #fff));
-  border: 1px solid color-mix(in srgb, var(--lc-accent, #15171c) 30%, transparent);
+  color: var(--lc-text-primary, #141900);
+  background: color-mix(in srgb, var(--lc-accent, #141900) 14%, var(--lc-bubble-received, #fff9f2));
+  border: 1px solid color-mix(in srgb, var(--lc-accent, #141900) 30%, transparent);
 }
-.bs-tinted.msg-bubble-recv { border-bottom-left-radius: 6px; background: var(--lc-bubble-received, #fff); color: var(--lc-text-primary, #15171c); border-color: var(--lc-border, #e6e8ec); }
+.bs-tinted.msg-bubble-recv { border-bottom-left-radius: 6px; background: var(--lc-bubble-received, #fff9f2); color: var(--lc-text-primary, #141900); border-color: var(--lc-border, #e8e8e6); }
 /* Inside a tinted sent bubble the replies and links use the received colours. */
-.bs-tinted.msg-bubble-sent .text-white, .bs-tinted.msg-bubble-sent [class*="text-white/"] { color: var(--lc-text-primary, #15171c) !important; }
-.bs-tinted.msg-bubble-sent [class*="bg-white/"] { background: color-mix(in srgb, var(--lc-text-primary, #15171c) 7%, transparent) !important; }
+.bs-tinted.msg-bubble-sent .text-white, .bs-tinted.msg-bubble-sent [class*="text-white/"] { color: var(--lc-text-primary, #141900) !important; }
+.bs-tinted.msg-bubble-sent [class*="bg-white/"] { background: color-mix(in srgb, var(--lc-text-primary, #141900) 7%, transparent) !important; }
 
 .bs-minimal { background: transparent !important; border: 0; border-radius: 0; padding-bottom: 4px; }
-.bs-minimal.msg-bubble-sent { color: #15171c; border-bottom: 1px solid rgba(21, 23, 28, 0.2); }
-.bs-minimal.msg-bubble-recv { color: #15171c; border-bottom: 1px solid #e6e8ec; }
+.bs-minimal.msg-bubble-sent { color: #141900; border-bottom: 1px solid rgba(20, 25, 0, 0.2); }
+.bs-minimal.msg-bubble-recv { color: #141900; border-bottom: 1px solid #e8e8e6; }
 
-.bs-brutalist { border-radius: 0; border: 2px solid #15171c; }
-.bs-brutalist.msg-bubble-sent { box-shadow: 3px 3px 0 #000; }
-.bs-brutalist.msg-bubble-recv { box-shadow: 3px 3px 0 #e4e7ec; border-color: #15171c; }
+.bs-brutalist { border-radius: 0; border: 2px solid #141900; }
+.bs-brutalist.msg-bubble-sent { box-shadow: 3px 3px 0 #141900; }
+.bs-brutalist.msg-bubble-recv { box-shadow: 3px 3px 0 #e8e8e6; border-color: #141900; }
 
 .bs-cyberpunk { border-radius: 4px; }
-.bs-cyberpunk.msg-bubble-sent { background: #0a0a0a; color: #39ff14; border: 1px solid rgba(57, 255, 20, 0.6); box-shadow: 0 0 8px rgba(57, 255, 20, 0.25); }
-.bs-cyberpunk.msg-bubble-recv { background: #111; color: #00d4ff; border: 1px solid rgba(0, 212, 255, 0.5); box-shadow: 0 0 8px rgba(0, 212, 255, 0.2); }
+.bs-cyberpunk.msg-bubble-sent { background: #141900; color: #ecffa8; border: 1px solid rgba(236, 255, 168, 0.6); box-shadow: 0 0 8px rgba(236, 255, 168, 0.25); }
+.bs-cyberpunk.msg-bubble-recv { background: #141900; color: #b6b8b0; border: 1px solid rgba(182, 184, 176, 0.5); box-shadow: 0 0 8px rgba(182, 184, 176, 0.2); }
 
 
 /* ── Dark wallpapers ───────────────────────────────────────────────────────
@@ -248,10 +248,10 @@
    and day dividers that sit on the canvas are drawn light, whatever the
    theme, with a soft shadow for the busy parts of a scene. */
 [data-wallpaper-tone="dark"] .msg-meta .msg-time,
-[data-wallpaper-tone="dark"] .msg-meta .msg-tick { color: rgba(255, 255, 255, 0.82) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
-[data-wallpaper-tone="dark"] .msg-meta .msg-read { color: #ffffff !important; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45)); }
-[data-wallpaper-tone="dark"] .bs-minimal { color: #fff !important; border-color: rgba(255, 255, 255, 0.3) !important; }
+[data-wallpaper-tone="dark"] .msg-meta .msg-tick { color: rgba(255, 249, 242, 0.82) !important; text-shadow: 0 1px 2px rgba(20, 25, 0, 0.45); }
+[data-wallpaper-tone="dark"] .msg-meta .msg-read { color: #fff9f2 !important; filter: drop-shadow(0 1px 1.5px rgba(20, 25, 0, 0.45)); }
+[data-wallpaper-tone="dark"] .bs-minimal { color: #fff9f2 !important; border-color: rgba(255, 249, 242, 0.3) !important; }
 /* Loading a chat on a dark wallpaper: the one loading line stays legible. */
-[data-wallpaper-tone="dark"] .msg-loading-line { color: rgba(255, 255, 255, 0.78) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+[data-wallpaper-tone="dark"] .msg-loading-line { color: rgba(255, 249, 242, 0.78) !important; text-shadow: 0 1px 2px rgba(20, 25, 0, 0.45); }
 /* On a light wallpaper (gradients, scenes) the time gets a soft light halo. */
-[data-wallpaper-tone="light"] .msg-meta .msg-time { text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9); }
+[data-wallpaper-tone="light"] .msg-meta .msg-time { text-shadow: 0 1px 2px rgba(255, 249, 242, 0.9); }

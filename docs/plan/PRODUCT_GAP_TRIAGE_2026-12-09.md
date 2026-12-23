@@ -5,7 +5,7 @@
 ## Veredicto
 
 1. La lista describe un proyecto más verde de lo que es el repositorio. Unos 30 puntos ya están hechos o casi (rate limiting, status page, búsqueda, private fees escritas, passkeys, cifrado de adjuntos, versión mínima de cliente desde hoy). Otros 15 están en código y apagados a la espera de una persona, unos fondos o un dispositivo.
-2. Solo unos 12 puntos se pueden cerrar hoy solo con código. El resto depende de Stefan (variables, fondos, dos personas, dispositivos), de terceros (auditor, abogado, Apple/Google, aseguradora) o de Aztec y XMTP.
+2. Solo unos 12 puntos se pueden cerrar hoy solo con código. El resto depende del operador (variables, fondos, dos personas, dispositivos), de terceros (auditor, abogado, Apple/Google, aseguradora) o de Aztec y XMTP.
 3. El riesgo más grave **no está en la lista**: la red de XMTP Labs, que transporta todos los mensajes directos, cierra a principios de 2027 (anuncio del 22 oct 2026). La migración propia está en M1–M2 de M0–M7 y el SDK 8 sigue en release candidate. La apertura mundial del 1 de enero de 2027 coincide con ese cierre.
 4. Varios puntos de la lista chocan entre sí. Con el backend XMTP propio, la interoperabilidad con otros clientes (punto 112) desaparece, porque las redes autoalojadas no se interconectan. «CI/CD con gates» (78) choca con desplegar a `main` sin esperar a los checks.
 5. Ningún punto convierte esto en un «producto final» sin auditoría externa (1–3, 8) y sin meses de uso real (115). Eso no se acelera con código.
@@ -15,7 +15,7 @@
 | Clase | Significa |
 |---|---|
 | **A** | Integrable ahora con código, sin nadie más |
-| **B** | Integrable ahora, pero necesita a Stefan: una variable, fondos, un dispositivo físico o una segunda persona |
+| **B** | Integrable ahora, pero necesita al operador: una variable, fondos, un dispositivo físico o una segunda persona |
 | **C** | Bloqueado por un tercero: auditor, abogado, tienda de apps, aseguradora, dinero |
 | **D** | Depende de Aztec o de XMTP |
 | **E** | No aplica tal como está escrito, o ya está hecho |
@@ -69,7 +69,7 @@ Estado: **Hecho**, **Parcial** (existe en código, apagado o sin probar de verda
 | 31 | Varios stablecoins | Parcial. cUSDC (beta), DAI vía Oxide (piloto) | B+D | Cada token nuevo necesita su pin de clase y su cap |
 | 32 | Solicitudes de pago fiables | Parcial (ver 24) | A | — |
 | 33 | Historial completo y sincronizado | Parcial. Por dispositivo; el PXE es local | D | Multi-dispositivo depende de reconstruir el PXE en cada uno |
-| 34 | Migrar comunidades antiguas a MLS | Parcial. Antiguas en solo lectura, re-creación en MLS opcional; posts viejos legibles por el servidor (LEGACY-PLAINTEXT) | B | Decisión irreversible de Stefan: exportar y borrar |
+| 34 | Migrar comunidades antiguas a MLS | Parcial. Antiguas en solo lectura, re-creación en MLS opcional; posts viejos legibles por el servidor (LEGACY-PLAINTEXT) | B | Decisión irreversible del operador: exportar y borrar |
 | 35 | Invitaciones y salida de beta cerrada | Parcial. Acceso con wallet de Ethereum abierto hasta el 31 dic | B | Decisión de producto, ligada al 99 |
 | 36 | Contactos verdaderamente privados | Parcial. El servidor conoce el registro de usernames | D | M4 de la migración XMTP (handles) |
 | 37 | Archivos grandes | Parcial. Cifrado en el navegador, R2 solo con cifrado | A | Subida por trozos y reanudable |
@@ -222,12 +222,12 @@ Estado: **Hecho**, **Parcial** (existe en código, apagado o sin probar de verda
 | 9. Digest de la imagen Docker | Necesita acceso al registro |
 | 37. Archivos grandes por trozos | Cambia el formato cifrado de los adjuntos (registro de formatos y revisión criptográfica), no solo la subida |
 | 57. Lighthouse | Necesita un build y un navegador |
-| Comprobación del nombre del propietario (CI-RED) | Salta en archivos donde el nombre está a propósito (LICENSE-MIT, TRADEMARKS, CLAUDE.md, los contratos compilados). Ampliar la lista de excepciones de un control de privacidad es decisión de Stefan |
+| Comprobación del nombre del propietario (CI-RED) | Salta en archivos donde el nombre está a propósito (LICENSE-MIT, TRADEMARKS, CLAUDE.md, los contratos compilados). Ampliar la lista de excepciones de un control de privacidad es decisión del operador |
 | 59, 60, 88, 89. Tutoriales y documentación de usuario | Trabajo de producto y redacción, no un hueco técnico. Mejor después de la prueba de onboarding (23) |
 
 ## Orden coherente a partir de aquí
 
-1. **Esta semana (Stefan, sin código):** sesión R8 con una segunda persona (16, 17), passkeys en iPhone y Android (11, 19, 22), `DATABASE_URL_UNPOOLED` y réplicas (61), claves de XMTP M1–M2 (DNS y JWKS).
+1. **Esta semana (el operador, sin código):** sesión R8 con una segunda persona (16, 17), passkeys en iPhone y Android (11, 19, 22), `DATABASE_URL_UNPOOLED` y réplicas (61), claves de XMTP M1–M2 (DNS y JWKS).
 2. **Código, en este orden:**
    1. M3 de XMTP: cliente SDK 8 detrás del flag, contra staging.
    2. Recepción de cUSDC listada (24, 32, 53).

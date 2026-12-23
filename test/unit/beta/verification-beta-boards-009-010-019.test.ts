@@ -89,7 +89,7 @@ describe('010: request sent', () => {
   });
   it('the questionnaire speaks the reader language: titles, summary, chips and server sentences', () => {
     expect(form).toContain('{t(TITLES[step])}');
-    expect(form).toContain('<dt className="text-[13px] text-[#667085]">{t(k)}</dt>');
+    expect(form).toContain('<dt className="text-[13px] text-[#626554]">{t(k)}</dt>');
     expect(form).toContain('interests.map((x) => t(x))');
     expect(form).toContain("t(data?.error || 'Your request could not be sent right now. Try again in a few minutes.')");
     const server = read('app/api/beta/cusdc/apply/route.ts') + read('lib/beta/beta-application.ts');
@@ -100,7 +100,7 @@ describe('010: request sent', () => {
 });
 
 describe('019: verification completed', () => {
-  const hero = center.slice(center.indexOf('data-testid="verification-status"'), center.indexOf('<div className="lg-card bg-white rounded-2xl border border-[#e6e8ec] p-5 mb-4">'));
+  const hero = center.slice(center.indexOf('data-testid="verification-status"'), center.indexOf('<div className="lg-card bg-white rounded-2xl border border-[#e8e8e6] p-5 mb-4">'));
   it('board structure on ld pieces: title, the person with the gold tick and the word, the note', () => {
     expect(hero).toContain("t('You are a verified person')");
     expect(hero).toContain("t('The mark appears next to your name.')");

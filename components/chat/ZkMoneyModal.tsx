@@ -84,13 +84,13 @@ export const ZkMoneyModal: React.FC<ZkMoneyModalProps> = ({ isOpen, onClose, myA
 
   let body: React.ReactNode;
   if (dmPeerInboxId && ready && checking) {
-    body = <div className="h-full bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-[14px] text-[#4a505c]" role="status">{tr("Checking your cUSDC access…")}</div>;
+    body = <div className="h-full bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-[14px] text-[#4b4f3b]" role="status">{tr("Checking your cUSDC access…")}</div>;
   } else if (dmPeerInboxId && ready && !tokens.length) {
     // Alpha with Fee Juice only: no token to pay with yet, so no payment form.
     body = (
-      <div className="h-full bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-[14px] text-[#4a505c]">
+      <div className="h-full bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-[14px] text-[#4b4f3b]">
         {NO_PRIVATE_TOKENS_MESSAGE}
-        <button type="button" className="icon-btn mt-4 block h-10 px-4 rounded-full bg-[#15171c] lg-ink text-white font-semibold" onClick={onClose}>{tr("Close")}</button>
+        <button type="button" className="icon-btn mt-4 block h-10 px-4 rounded-full bg-[#141900] lg-ink text-white font-semibold" onClick={onClose}>{tr("Close")}</button>
       </div>
     );
   } else if (dmPeerInboxId && ready) {
@@ -100,9 +100,9 @@ export const ZkMoneyModal: React.FC<ZkMoneyModalProps> = ({ isOpen, onClose, myA
     body = <ZkWalletPanel address={myAddress} onClose={onClose} initialSheet={dmPeerInboxId ? null : 'send'} onPaymentSent={dmPeerInboxId ? undefined : ({ txHash, token }) => posted(txHash, token)} />;
   } else {
     body = (
-      <div className="h-full bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-[14px] text-[#4a505c]">
+      <div className="h-full bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-[14px] text-[#4b4f3b]">
         {tr("On")}{" "}{tr(networkLabel())}{tr(", private payments from a chat go only to a verified address, in a direct conversation.")}
-        <button type="button" className="icon-btn mt-4 block h-10 px-4 rounded-full bg-[#15171c] lg-ink text-white font-semibold" onClick={onClose}>{tr("Close")}</button>
+        <button type="button" className="icon-btn mt-4 block h-10 px-4 rounded-full bg-[#141900] lg-ink text-white font-semibold" onClick={onClose}>{tr("Close")}</button>
       </div>
     );
   }
@@ -247,13 +247,13 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
     }
   });
 
-  const field = 'lg-pill w-full h-11 rounded-xl border border-[#e4e7ec] px-3 text-[16px] text-[#15171c] bg-white';
+  const field = 'lg-pill w-full h-11 rounded-xl border border-[#e8e8e6] px-3 text-[16px] text-[#141900] bg-white';
   const who = peerName || 'This person';
 
   return (
     <div className="h-full overflow-y-auto overscroll-contain bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4" role="dialog" aria-label={tr("Private payment")}>
-      <h2 className="text-[17px] font-semibold text-[#15171c]">{tr("Private payment")}</h2>
-      <p className="text-[13px] text-[#5b606b] leading-snug">
+      <h2 className="text-[17px] font-semibold text-[#141900]">{tr("Private payment")}</h2>
+      <p className="text-[13px] text-[#626554] leading-snug">
         {payee === null
           ? tr("Checking the saved address…")
           : !payee.address
@@ -261,13 +261,13 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
             : tr("To {who}:", { who })}
       </p>
       {payee && (!payee.address || !payee.verified) && onAskAddress && (
-        <div className="rounded-xl border border-[#e4e7ec] bg-[#f9fafb] p-3" data-testid="ask-address">
-          <p className="text-[13px] text-[#4a505c] leading-snug">
+        <div className="rounded-xl border border-[#e8e8e6] bg-[#f9f3ea] p-3" data-testid="ask-address">
+          <p className="text-[13px] text-[#4b4f3b] leading-snug">
             {asked === 'asked'
               ? tr("Asked. When {who} taps Share, this form updates by itself.", { who })
               : tr("Ask {who} for their address. They share it with one tap; nothing else is shared.", { who })}
           </p>
-          <button type="button" className="lg-ink mt-2.5 w-full min-h-[40px] rounded-full bg-[#15171c] text-white text-[13.5px] font-semibold disabled:opacity-60" disabled={asked === 'asking'} onClick={() => { void ask(); }}>
+          <button type="button" className="lg-ink mt-2.5 w-full min-h-[40px] rounded-full bg-[#141900] text-white text-[13.5px] font-semibold disabled:opacity-60" disabled={asked === 'asking'} onClick={() => { void ask(); }}>
             {asked === 'asking' ? tr("Asking…") : asked === 'asked' ? tr("Ask again") : tr("Ask {who} for their address", { who })}
           </button>
           {asked === 'failed' && <p role="alert" className="mt-1.5 text-[12.5px] text-[#7a2d24]">{tr("The request was not sent. Check your connection and try again.")}</p>}
@@ -275,21 +275,21 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
       )}
 
       {payee?.address && (
-        <div className="rounded-xl border border-[#e4e7ec] bg-[#f9fafb] p-3 space-y-2.5">
+        <div className="rounded-xl border border-[#e8e8e6] bg-[#f9f3ea] p-3 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-medium text-[#4a505c]">{tr("Recipient Aztec Address")}</span>
+            <span className="text-[12px] font-medium text-[#4b4f3b]">{tr("Recipient Aztec Address")}</span>
             <span className={`text-[12px] font-semibold px-2 py-0.5 rounded-full ${payee.verified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
               {payee.verified ? <span className="inline-flex items-center gap-1"><Check className="w-3 h-3" aria-hidden="true" />{tr("Verified (G7)")}</span> : tr("Not verified: payment blocked")}
             </span>
           </div>
-          <div className="flex items-center justify-between font-mono text-[12px] text-[#15171c] lg-card rounded-lg px-2.5 py-1.5">
+          <div className="flex items-center justify-between font-mono text-[12px] text-[#141900] lg-card rounded-lg px-2.5 py-1.5">
             <span className="truncate mr-2">{payee.address.slice(0, 14)}…{payee.address.slice(-10)}</span>
             {fingerprint && (
               <span className="font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-800 flex-shrink-0" title={tr("Address fingerprint (SHA-256)")}>{tr("FP: {fingerprint}", { fingerprint })}
               </span>
             )}
           </div>
-          <p className="text-[12px] text-[#5b606b] leading-tight">{tr("Verification confirms control of the signing key. For large amounts, always confirm this fingerprint directly with {who}.", { who })}</p>
+          <p className="text-[12px] text-[#626554] leading-tight">{tr("Verification confirms control of the signing key. For large amounts, always confirm this fingerprint directly with {who}.", { who })}</p>
           <label className="flex items-start gap-2 pt-1 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -298,13 +298,13 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
               onChange={(e) => setConfirmedFingerprint(e.target.checked)}
               disabled={busy}
             />
-            <span className="text-[12px] text-[#4a505c]">{tr("I confirm the recipient fingerprint ({fingerprint}) matches {who}", { fingerprint, who })}
+            <span className="text-[12px] text-[#4b4f3b]">{tr("I confirm the recipient fingerprint ({fingerprint}) matches {who}", { fingerprint, who })}
             </span>
           </label>
         </div>
       )}
 
-      <label className="block text-[13px] text-[#4a505c]">
+      <label className="block text-[13px] text-[#4b4f3b]">
         {tr("Token")}
         <span className="block mt-1">
           <TokenSelectMark symbol={tokens.find((t) => t.key === token)?.symbol}>
@@ -316,7 +316,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
           </TokenSelectMark>
         </span>
       </label>
-      <label className="block text-[13px] text-[#4a505c]">
+      <label className="block text-[13px] text-[#4b4f3b]">
         {tr("Amount")}
         <input className={`${field} mt-1`} inputMode="decimal" autoComplete="off" placeholder="0.00" value={amount} disabled={busy || !!prefill} onChange={(e) => setAmount(cleanAmount(e.target.value))} />
       </label>
@@ -335,20 +335,20 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
       {busy && <ProvingStatus label={tr("Checking the address, then proving the payment on this device")} startedAt={startedAt || Date.now()} />}
       {paused && <p role="status" className="rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24]">{paused}</p>}
       {recipientIssue && (
-        <p role="status" data-testid="beta-recipient" className={recipientIssue.checking ? 'text-[13px] text-[#4a505c]' : 'rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24]'}>
+        <p role="status" data-testid="beta-recipient" className={recipientIssue.checking ? 'text-[13px] text-[#4b4f3b]' : 'rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24]'}>
           {tr(recipientIssue.text)}
         </p>
       )}
       {lowBalance && !busy && <p role="status" data-testid="low-balance" className="rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24]">{lowBalance}</p>}
       {blocker && !busy && saysBlocker(blocker) && (
-        <p role="status" data-testid="pay-blocker" data-kind={blocker.kind} className="text-[13px] text-[#4a505c] leading-snug">{tr(blocker.text, blocker.vars)}</p>
+        <p role="status" data-testid="pay-blocker" data-kind={blocker.kind} className="text-[13px] text-[#4b4f3b] leading-snug">{tr(blocker.text, blocker.vars)}</p>
       )}
-      <button type="button" className="w-full min-h-[44px] rounded-full bg-[#15171c] lg-ink text-white text-[14.5px] font-semibold disabled:opacity-50" disabled={busy || blocked || !amount || needsUnpaidConfirm} onClick={() => { void send(false); }}>
+      <button type="button" className="w-full min-h-[44px] rounded-full bg-[#141900] lg-ink text-white text-[14.5px] font-semibold disabled:opacity-50" disabled={busy || blocked || !amount || needsUnpaidConfirm} onClick={() => { void send(false); }}>
         {busy ? tr("Proving on this device…") : tr("Send privately")}
       </button>
       {feeAsk && <PublicFeeConsent busy={busy} onConfirm={() => { void send(true); }} onCancel={() => setFeeAsk(null)} />}
       {error && <p className="text-[13px] text-[#7a2e12] bg-[#fdf0eb] border border-[#f5d3c4] rounded-xl px-3 py-2" role="alert">{error}</p>}
-      <button type="button" className="w-full min-h-[44px] text-[13.5px] text-[#4a505c]" disabled={busy} onClick={onClose}>{tr("Cancel")}</button>
+      <button type="button" className="w-full min-h-[44px] text-[13.5px] text-[#4b4f3b]" disabled={busy} onClick={onClose}>{tr("Cancel")}</button>
     </div>
   );
 }

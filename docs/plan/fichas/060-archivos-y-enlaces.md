@@ -1,12 +1,12 @@
 # Ficha 060: archivos y enlaces de un chat
 
 ```
-Estado: Aprobada por delegación de Stefan (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
+Estado: Aprobada por delegación del operador (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
 Pantallas: 060
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Escrita el 22 de diciembre de 2026 en la ola 57, sobre `main` en acdc001. Se revierte con una palabra de Stefan.
+Escrita el 22 de diciembre de 2026 en la ola 57, sobre `main` en acdc001. Se revierte con una palabra del operador.
 
 ## 1. Hoy (comprobado con `git grep`)
 

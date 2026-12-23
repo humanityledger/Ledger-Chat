@@ -37,12 +37,12 @@ export function Chips<T extends string>({ label, value, onChange, options, role 
             onClick={() => onChange(o.value)}
             className={cx(
               'inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[14.5px] font-medium transition-colors',
-              on ? 'border-[#15171c] bg-[#15171c] text-white' : 'border-black/10 bg-white text-[#15171c] hover:bg-black/[0.03]',
+              on ? 'border-[#141900] bg-[#141900] text-white' : 'border-black/10 bg-white text-[#141900] hover:bg-black/[0.03]',
             )}
           >
             {o.label}
             {typeof o.count === 'number' && o.count > 0 && (
-              <span className={cx('min-w-[20px] rounded-full px-1.5 text-center text-[12px] leading-5', on ? 'bg-white/20 text-white' : 'bg-[#15171c] text-white')}>{o.count > 99 ? '99+' : o.count}</span>
+              <span className={cx('min-w-[20px] rounded-full px-1.5 text-center text-[12px] leading-5', on ? 'bg-white/20 text-white' : 'bg-[#141900] text-white')}>{o.count > 99 ? '99+' : o.count}</span>
             )}
           </button>
         );
@@ -57,13 +57,13 @@ export function Addr({ value, label }: { value: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   const short = value.length > 14 ? `${value.slice(0, 6)}…${value.slice(-4)}` : value;
   return (
-    <span className="inline-flex min-w-0 items-center gap-1 font-mono text-[13px] text-[#3d424b]">
+    <span className="inline-flex min-w-0 items-center gap-1 font-mono text-[13px] text-[#4b4f3b]">
       {label && <span className="font-sans">{label}</span>}
       <span title={value} className="truncate">{short}</span>
       <button
         type="button"
         onClick={() => { void navigator.clipboard?.writeText(value).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1200); }); }}
-        className="inline-flex h-8 shrink-0 items-center rounded-full px-2 font-sans text-[12.5px] text-[#15171c] underline-offset-2 hover:underline"
+        className="inline-flex h-8 shrink-0 items-center rounded-full px-2 font-sans text-[12.5px] text-[#141900] underline-offset-2 hover:underline"
         aria-label={t('Copy {what}', { what: value })}
       >
         {copied ? t('Copied') : t('Copy')}
@@ -116,8 +116,8 @@ export function AskSheet({ ask, onClose }: { ask: Ask | null; onClose: () => voi
         style={{ maxHeight: 'calc(100dvh - max(12px, env(safe-area-inset-top)))', paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}
       >
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5">
-          <h2 id={`${id}-t`} className="break-words text-[19px] font-semibold text-[#15171c]">{ask.title}</h2>
-          {ask.text && <p className="mt-2 break-words text-[15px] leading-relaxed text-[#3d424b]">{ask.text}</p>}
+          <h2 id={`${id}-t`} className="break-words text-[19px] font-semibold text-[#141900]">{ask.title}</h2>
+          {ask.text && <p className="mt-2 break-words text-[15px] leading-relaxed text-[#4b4f3b]">{ask.text}</p>}
           {ask.needReason && (
             <label className="mt-4 flex flex-col gap-1.5">
               <span className="ld-label">{t('Reason (the people affected read it)')}</span>
@@ -127,7 +127,7 @@ export function AskSheet({ ask, onClose }: { ask: Ask | null; onClose: () => voi
                 onChange={(e) => setReason(e.target.value)}
                 maxLength={500}
                 rows={3}
-                className="w-full min-w-0 resize-y rounded-2xl border border-black/10 bg-white px-4 py-3 text-[16px] text-[#15171c] outline-none focus-visible:ring-2 focus-visible:ring-[#15171c]/30"
+                className="w-full min-w-0 resize-y rounded-2xl border border-black/10 bg-white px-4 py-3 text-[16px] text-[#141900] outline-none focus-visible:ring-2 focus-visible:ring-[#141900]/30"
                 placeholder={t('For example: obscene content in a public community')}
               />
             </label>
@@ -149,11 +149,11 @@ export function AskSheet({ ask, onClose }: { ask: Ask | null; onClose: () => voi
 export function Frame({ title, back, children, wide = false, right }: { title: string; back: React.ReactNode; children: React.ReactNode; wide?: boolean; right?: React.ReactNode }) {
   return (
     <main
-      className="min-h-[100dvh] bg-[#f6f7f9] text-[#15171c]"
+      className="min-h-[100dvh] bg-[#f9f3ea] text-[#141900]"
       style={{ paddingBottom: 'max(24px, env(safe-area-inset-bottom))', paddingLeft: 'max(16px, env(safe-area-inset-left))', paddingRight: 'max(16px, env(safe-area-inset-right))' }}
     >
       <div className={cx('mx-auto flex w-full min-w-0 flex-col gap-3', wide ? 'max-w-[880px]' : 'max-w-[640px]')}>
-        <header className="sticky top-0 z-10 -mx-4 flex min-h-[56px] items-center gap-2 bg-[#f6f7f9]/95 px-4 backdrop-blur" style={{ paddingTop: 'max(8px, env(safe-area-inset-top))' }}>
+        <header className="sticky top-0 z-10 -mx-4 flex min-h-[56px] items-center gap-2 bg-[#f9f3ea]/95 px-4 backdrop-blur" style={{ paddingTop: 'max(8px, env(safe-area-inset-top))' }}>
           {back}
           <h1 className="min-w-0 flex-1 truncate text-[20px] font-semibold tracking-[-0.01em]">{title}</h1>
           {right}

@@ -44,10 +44,10 @@ export function AztecFeeBadge({ network = AZTEC_WALLET_CONFIG.network, explain =
   const Icon = shielded ? EyeOff : Eye;
   return (
     <div className={`flex flex-col gap-1 ${className}`}>
-      <span className="lg-card inline-flex items-center gap-1.5 self-start rounded-full border border-[#d0d5dd] bg-white px-2.5 py-1 text-[12.5px] font-medium text-[#15171c]" title={text}>
+      <span className="lg-card inline-flex items-center gap-1.5 self-start rounded-full border border-[#d3d4ce] bg-white px-2.5 py-1 text-[12.5px] font-medium text-[#141900]" title={text}>
         <Icon size={13} aria-hidden="true" />{t('Fees')}: {label}
       </span>
-      {explain && <p className="text-[12.5px] leading-snug text-[#475061]">{text}</p>}
+      {explain && <p className="text-[12.5px] leading-snug text-[#4b4f3b]">{text}</p>}
     </div>
   );
 }

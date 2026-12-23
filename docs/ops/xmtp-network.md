@@ -28,7 +28,7 @@ XMTP's own pages disagree on dates.
    own; Ledger Chat's own instance needs a payer wallet.
 4. Group size and rate limits: read them from the 6.x documentation before Communities on MLS.
 
-## Needs Stefan
+## Needs the operator
 
 * Funding a payer wallet in USDC on Base, and the monthly messaging budget. This is spending money.
 * Where the Gateway Service runs (a Railway service, or a Ledger Relay instance) and who holds the

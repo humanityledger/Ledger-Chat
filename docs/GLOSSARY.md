@@ -2,7 +2,7 @@
 
 > Términos oficiales de arquitectura y criptografía de Humanity Ledger.
 
-Estado: vigente · Fecha: 19/11/2026 · Dueño: Stefan Antonio Cirisanu · Fuente de verdad: este archivo (lo lee `scripts/docs/check-consistency.mjs`)
+Estado: vigente · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: este archivo (lo lee `scripts/docs/check-consistency.mjs`)
 
 ## Términos canónicos
 
@@ -18,7 +18,7 @@ Se usan siempre igual en código, web, documentación y registros.
 | Revisión interna de seguridad | La revisión de `docs/audit/INTERNAL_SECURITY_REVIEW_2026-11-18.md`; no es una auditoría | «auditado» |
 | No custodial | El usuario firma siempre; Ledger Chat nunca tiene sus claves ni sus fondos | «custodia segura» |
 | Alpha cerrada | La prueba por invitación con 50 testers como máximo (OD-4) | «lanzamiento» |
-| Tester | Persona con nombre, invitada por Stefan, que aceptó las condiciones | «usuario beta anónimo» |
+| Tester | Persona con nombre, invitada por el operador, que aceptó las condiciones | «usuario beta anónimo» |
 
 ## Términos prohibidos
 
@@ -135,7 +135,7 @@ Cada término tiene un uso permitido como mucho, escrito en `allow` (por ejemplo
 ```
 <!-- forbidden-terms:end -->
 
-`lib/docs/pages/legal.ts` y `protocol.ts` no se editan por decisión del proyecto; si contienen un término prohibido, se anota en `docs/INTEGRATION_MAP.md` como pendiente de Stefan.
+`lib/docs/pages/legal.ts` y `protocol.ts` no se editan por decisión del proyecto; si contienen un término prohibido, se anota en `docs/INTEGRATION_MAP.md` como pendiente del operador.
 
 ---
 

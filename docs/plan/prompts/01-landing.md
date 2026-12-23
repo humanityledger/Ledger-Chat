@@ -37,7 +37,7 @@ Reproducir antes de tocar nada
     ◦ activeTab, wide, phone;
     ◦ clientWidth del panel y del contenedor;
     ◦ el getComputedStyle de la columna de contenido (display, width, height, transform).
-    Pide a Stefan que abra esa URL en su Safari y te pase lo que salga. Quita los registros antes de fusionar.
+    Pide al operador que abra esa URL en su Safari y te pase lo que salga. Quita los registros antes de fusionar.
 Causas probables, por orden
 1.  position: fixed atrapado. En WebKit, fixed dentro de un ancestro con transform, filter, will-change: transform, contain: paint o perspective se posiciona respecto a ese ancestro, no a la pantalla. El chat tiene contenedores animados con framer-motion (x, scale) y tarjetas con sombras. El panel puede quedar fuera de la vista o con tamaño cero.
 2.  Columna de contenido con altura 0 en Safari. Por la combinación flex-1 + min-h-0 + overflow-y-auto anidada dentro de absolute inset-0 y de un motion.div. Safari calcula distinto las alturas mínimas de los hijos flex.

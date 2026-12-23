@@ -35,7 +35,7 @@ describe('the private wallet stays light and minimal', () => {
   });
   it('the primary button is flat ink', () => {
     const ui = code('components/zk/wallet/WalletUI.tsx');
-    expect(ui).toMatch(/bg-\[#0d0f14\] hover:bg-\[#2a2d34\] text-white/);
+    expect(ui).toMatch(/bg-\[#141900\] hover:bg-\[#292e17\] text-white/);
   });
 });
 

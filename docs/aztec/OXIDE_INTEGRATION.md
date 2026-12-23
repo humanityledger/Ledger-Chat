@@ -143,7 +143,7 @@ card showing the balance of zero that it read. CORS: the enclaves allow any orig
 
 ### The first real operations, 7 December 2026
 
-Made by Stefan in production, from the private wallet. Read afterwards on the public explorers.
+Made by the operator in production, from the private wallet. Read afterwards on the public explorers.
 
 | What | Where | Result |
 | --- | --- | --- |
@@ -203,9 +203,9 @@ Adjust after Aztec Labs answers B4.
 
 ## 8. Who decides
 
-Only Stefan changes `stage`, `enabled`, `firstOperation` and `verifiedOnChain`, in a pull request.
+Only the operator changes `stage`, `enabled`, `firstOperation` and `verifiedOnChain`, in a pull request.
 
-## 9. Runbook for Stefan
+## 9. Runbook for the operator
 
 **Step 1. Look at the live check.** GitHub → Actions → "Oxide live check" → Run workflow. It must be green;
 the report is on the run's page. To run only the reading part on your computer:

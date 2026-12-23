@@ -8,7 +8,7 @@ Ledger Chat: private messaging with private conditional payments, on XMTP and Az
 
 ## Applicant
 
-Stefan Antonio Cirisanu, trading as Humanity Ledger (an individual, not a company), Spain. GitHub organisation: `humanityledger`. Contact: humanityledger@icloud.com.
+The operator, trading as Humanity Ledger (an individual, not a company), Spain. GitHub organisation: `humanityledger`. Contact: humanityledger@icloud.com.
 
 ## Requested amount
 

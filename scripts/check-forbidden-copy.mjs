@@ -76,7 +76,7 @@ const SKIP_DIRS = new Set(['node_modules', '.next', '.git', '_to_delete', 'archi
 const root = process.cwd();
 
 /**
- * Binding legal text is changed only by Stefan with counsel (CLAUDE.md, OD-8). These files still say that a
+ * Binding legal text is changed only by the operator with counsel (CLAUDE.md, OD-8). These files still say that a
  * review began on 25 November 2026; the correction is proposed in docs/legal/PROPOSAL_2026-12-08_AUDIT.md.
  * Remove the exception when it is applied.
  */

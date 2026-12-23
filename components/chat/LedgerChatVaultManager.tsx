@@ -28,11 +28,11 @@ function formatBytes(bytes: number, decimals = 2) {
 }
 
 function getFileIcon(type: string) {
-  if (type.startsWith('image/')) return <ImageIcon size={24} className="text-[#15171c]" />;
-  if (type.startsWith('audio/')) return <Music size={24} className="text-[#30d158]" />;
+  if (type.startsWith('image/')) return <ImageIcon size={24} className="text-[#141900]" />;
+  if (type.startsWith('audio/')) return <Music size={24} className="text-[#6f9400]" />;
   if (type.includes('pdf') || type.includes('document')) return <FileText size={24} className="text-[#ff9500]" />;
   if (type.includes('zip') || type.includes('compressed')) return <FileArchive size={24} className="text-[#d93036]" />;
-  return <Folder size={24} className="text-[#5b606b]" />;
+  return <Folder size={24} className="text-[#626554]" />;
 }
 
 export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
@@ -127,10 +127,10 @@ export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
         <div className="flex items-center justify-between p-6 border-b border-black/5 lg-recessed">
           <div>
             <h2 className="text-[20px] font-semibold text-black flex items-center gap-2">
-              <Lock size={20} className="text-[#15171c]" />
+              <Lock size={20} className="text-[#141900]" />
               {t("Secure Vault")}
             </h2>
-            <p className="text-[13px] font-medium text-[#5b606b] mt-1">
+            <p className="text-[13px] font-medium text-[#626554] mt-1">
               {t("{length} encrypted files • {formatBytes} total", { length: files.length, formatBytes: formatBytes(totalSize) })}</p>
           </div>
           <button
@@ -165,11 +165,11 @@ export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
                 exit={{ opacity: 0, x: 20 }}
                 className="flex items-center gap-2"
               >
-                <span className="text-[12px] font-semibold text-[#15171c] mr-2">
+                <span className="text-[12px] font-semibold text-[#141900] mr-2">
                   {t("{size} selected", { size: selectedFiles.size })}</span>
                 <button
                   onClick={handleDownloadSelected}
-                  className="icon-btn w-8 h-8 rounded-full lg-tile flex items-center justify-center text-[#15171c] hover:bg-[#eff1f4] transition-colors"
+                  className="icon-btn w-8 h-8 rounded-full lg-tile flex items-center justify-center text-[#141900] hover:bg-[#f2ede4] transition-colors"
                 >
                   <Download size={14} />
                 </button>
@@ -188,11 +188,11 @@ export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
         <div className="flex-1 overflow-y-auto p-4 bg-white min-h-[300px]">
           {loading ? (
             <div className="h-full flex flex-col items-center justify-center gap-3">
-              <div className="icon-btn w-8 h-8 border-4 border-[#15171c] border-t-[#25D366] rounded-full animate-spin" />
-              <p className="text-[13px] tabular-nums text-[#5b606b]">{t("Decrypting vault manifest...")}</p>
+              <div className="icon-btn w-8 h-8 border-4 border-[#141900] border-t-[#25D366] rounded-full animate-spin" />
+              <p className="text-[13px] tabular-nums text-[#626554]">{t("Decrypting vault manifest...")}</p>
             </div>
           ) : filteredFiles.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center gap-4 text-[#5b606b]">
+            <div className="h-full flex flex-col items-center justify-center gap-4 text-[#626554]">
               <Folder size={48} className="opacity-50" />
               <p className="text-[15px] font-medium text-center">{t("No files found in this category.")}</p>
             </div>
@@ -205,7 +205,7 @@ export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
                     key={file.id}
                     onClick={() => toggleSelect(file.id)}
                     className={`flex items-center gap-4 p-3 rounded-2xl cursor-pointer transition-all border ${
-                      isSelected ? 'lg-recessed border-[#15171c]' : 'bg-white border-transparent hover:bg-black/5'
+                      isSelected ? 'lg-recessed border-[#141900]' : 'bg-white border-transparent hover:bg-black/5'
                     }`}
                   >
                     <div className="w-12 h-12 rounded-xl lg-recessed flex items-center justify-center shrink-0">
@@ -214,22 +214,22 @@ export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
                     <div className="flex-1 min-w-0">
                       <h4 className="text-[14px] font-semibold text-black truncate">{file.name}</h4>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[12px] tabular-nums text-[#5b606b]">{formatBytes(file.size)}</span>
+                        <span className="text-[12px] tabular-nums text-[#626554]">{formatBytes(file.size)}</span>
                         <span className="w-1 h-1 rounded-full bg-black/20" />
-                        <span className="text-[12px] text-[#5b606b]">
+                        <span className="text-[12px] text-[#626554]">
                           {new Date(file.createdAt).toLocaleDateString()}
                         </span>
                         {file.encrypted && (
                           <>
                             <span className="w-1 h-1 rounded-full bg-black/20" />
-                            <Lock size={10} className="text-[#30d158]" />
+                            <Lock size={10} className="text-[#6f9400]" />
                           </>
                         )}
                       </div>
                     </div>
                     
                     <div className={`icon-btn w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0 ${
-                      isSelected ? 'border-[#15171c] bg-[#15171c]' : 'border-black/20 bg-transparent'
+                      isSelected ? 'border-[#141900] bg-[#141900]' : 'border-black/20 bg-transparent'
                     }`}>
                       {isSelected && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-2.5 h-2.5 bg-white rounded-full" />}
                     </div>
@@ -242,8 +242,8 @@ export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
         
         {/* Footer info */}
         <div className="p-4 lg-recessed border-t border-black/5 flex items-center justify-center gap-2">
-            <Lock size={12} className="text-[#5b606b]" />
-            <span className="text-[12.5px] tabular-nums font-semibold text-[#5b606b]">{t("AES-256-GCM Encrypted Storage")}</span>
+            <Lock size={12} className="text-[#626554]" />
+            <span className="text-[12.5px] tabular-nums font-semibold text-[#626554]">{t("AES-256-GCM Encrypted Storage")}</span>
         </div>
       </motion.div>
     </motion.div>

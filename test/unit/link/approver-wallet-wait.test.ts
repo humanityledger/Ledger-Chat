@@ -1,5 +1,5 @@
 /**
- * 18 Dec 2026 (Stefan, iPhone screenshot): approving a computer from a phone whose account signs with a
+ * 18 Dec 2026 (the operator, iPhone screenshot): approving a computer from a phone whose account signs with a
  * wallet left "Approve" spinning for ever. iOS blocks opening the wallet app from a timer, the request
  * never reached the wallet, there was no time limit and Decline was disabled while busy.
  */

@@ -80,9 +80,9 @@ export function GoldSeal({ size = 40, className }: { size?: number; className?: 
           <stop offset="1" stopColor="#A86F17" />
         </linearGradient>
         <radialGradient id={`${id}-shine`} cx="0.35" cy="0.25" r="0.6">
-          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.9" />
-          <stop offset="0.45" stopColor="#FFFFFF" stopOpacity="0.15" />
-          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="0" stopColor="#FFF9F2" stopOpacity="0.9" />
+          <stop offset="0.45" stopColor="#FFF9F2" stopOpacity="0.15" />
+          <stop offset="1" stopColor="#FFF9F2" stopOpacity="0" />
         </radialGradient>
       </defs>
       <path d={ROSETTE} fill={`url(#${id}-gold)`} stroke="#6E470C" strokeOpacity="0.35" strokeWidth="0.5" strokeLinejoin="round" />

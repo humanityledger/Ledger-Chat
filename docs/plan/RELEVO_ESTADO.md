@@ -34,7 +34,7 @@ Rama `claude/xmtp-m3-v8` (sale de `claude/relevo-3-cuentas`): M3 tiene cargador 
 |---|---|---|---|---|---|---|
 | B1 | B | R6: inventario de cuentas solo-wallet con saldo (solo lectura) | 1 | BLOQUEADA | 5318dfa | Imposible por diseño: el servidor no ve saldos privados (docs/design/R6_CIERRE_ENTRADA_ETHEREUM.md §1) |
 | B2 | B | R6: aviso en la app y test de la fecha | 1 | HECHA | cb10b82 | `npx vitest run test/unit/access test/unit/i18n/coverage.test.ts` 31/31; rojo sin el cambio; check:copy y check:patterns |
-| B3 | B | R6: opción B (/wallet abierta para sacar el dinero tras el 31-dic) | 1 | HECHA | ver git log «R6 opcion B» | Decidido por Stefan el 13-dic; vitest access/i18n/beta/landing 37 archivos, 326 tests |
+| B3 | B | R6: opción B (/wallet abierta para sacar el dinero tras el 31-dic) | 1 | HECHA | ver git log «R6 opcion B» | Decidido por el operador el 13-dic; vitest access/i18n/beta/landing 37 archivos, 326 tests |
 | A1 | A | M1: health, GetConfiguration, imagen por digest | 1 | EN CURSO (cuenta 1) | | 13-dic: backup `antes-rc5-2026-12-13` y paso a rc5 (despliegue d705f2ce, «backend ready to serve»). Falta grpc-health-probe externo y digest |
 | A2 | A | M3: cliente SDK 8 detrás del flag (base + cargador + DM en `claude/xmtp-m3-v8`) | 1–2 | EN CURSO (cuenta 1) | ver git log «base del cliente SDK 8» | `npx vitest run test/unit/xmtp` 19 archivos, 147 tests; tsc de lib/xmtp/v8 contra los tipos reales del SDK 8: 0 errores |
 | A3 | A | Comparativa de host de producción (propuesta) | 1 | PENDIENTE | | |
@@ -57,14 +57,14 @@ Estados: PENDIENTE · EN CURSO (cuenta N) · HECHA · PROPUESTA · PENDIENTE DE 
 
 <!-- Archivo, función, qué falta, comando para comprobarlo, rama wip. -->
 
-## Pendiente de Stefan
+## Pendiente del operador
 
 <!-- Cada decisión con su propuesta y su evidencia (prompt 12, §10). -->
 
 - Decidido (13-dic-2026): solo ledgerchat.org y sus subdominios; NEXT_PUBLIC_PASSKEY_BACKUP_DOMAIN se queda vacío.
 - Decidido (13-dic-2026): R6 opción B. Hecho en la rama; falta revisar y fusionar la PR.
 - Decidido (13-dic-2026): staging de XMTP a rc5. Hecho.
-- Autorización general de Stefan (13-dic-2026) para avanzar de forma coherente. No cubre mover fondos en Alpha ni fusionar a `main` sin revisar la PR.
+- Autorización general del operador (13-dic-2026) para avanzar de forma coherente. No cubre mover fondos en Alpha ni fusionar a `main` sin revisar la PR.
 
 ## Bitácora
 
@@ -76,7 +76,7 @@ Estados: PENDIENTE · EN CURSO (cuenta N) · HECHA · PROPUESTA · PENDIENTE DE 
 | 13-dic-2026 | 1 | Pista D: `ws` 8.23.2, `minimatch` 11.0.13 y `glob` 14.0.9 (parches de la misma versión mayor); 29 altas → 0, sin regresiones | |
 | 13-dic-2026 | 1 | M3: cargador y DM en rama `claude/xmtp-m3-v8`; webpack confirma que con el flag apagado no entra el SDK 8; riesgo R9 (42 MB de WebAssembly) | |
 | 13-dic-2026 | 1 | M3 empezado: SDK 8 como alias y lib/xmtp/v8 con tests; e2e Ethereum access adaptado al flujo vigente | |
-| 13-dic-2026 | 1 | Stefan autoriza. Staging XMTP a rc5 con backup previo; R6 opción B implementada; arreglado un test que ya fallaba en main (connect-landing) | |
+| 13-dic-2026 | 1 | El operador autoriza. Staging XMTP a rc5 con backup previo; R6 opción B implementada; arreglado un test que ya fallaba en main (connect-landing) | |
 
 ## Estado final
 

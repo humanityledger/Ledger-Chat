@@ -35,7 +35,7 @@ function Btn({ variant = 'secondary', className = '', ...rest }: React.ButtonHTM
 }
 
 const row = 'ld-card min-w-0 px-4 py-3';
-const input = 'h-11 w-full min-w-0 rounded-full border border-black/10 bg-white px-4 text-[16px] text-[#15171c] outline-none focus-visible:ring-2 focus-visible:ring-[#15171c]/30';
+const input = 'h-11 w-full min-w-0 rounded-full border border-black/10 bg-white px-4 text-[16px] text-[#141900] outline-none focus-visible:ring-2 focus-visible:ring-[#141900]/30';
 function Loading() { const t = useT(); return <p className="ld-meta" role="status">{t('Loading…')}</p>; }
 function Empty({ text }: { text: string }) { return <p className="ld-meta py-6 text-center">{text}</p>; }
 
@@ -145,7 +145,7 @@ function Reports({ open }: { open: Open }) {
           {g.evidence?.length > 0 && (
             <details className="mt-1">
               <summary className="flex min-h-[40px] cursor-pointer items-center text-[14.5px] font-semibold">{t('Text the reporters chose to attach ({count})', { count: g.evidence.length })}</summary>
-              {g.evidence.map((e: string, i: number) => <p key={i} className="mt-1 whitespace-pre-wrap break-words rounded-xl bg-[#f6f7f9] p-3 text-[14.5px]">{e}</p>)}
+              {g.evidence.map((e: string, i: number) => <p key={i} className="mt-1 whitespace-pre-wrap break-words rounded-xl bg-[#f9f3ea] p-3 text-[14.5px]">{e}</p>)}
             </details>
           )}
           {g.status !== 'RESOLVED' && (
@@ -185,7 +185,7 @@ function Waves({ open }: { open: Open }) {
     // Text on its own line, buttons below: side by side, the text was squeezed into one word per line at 390 px.
     <div className={cx(row, 'flex flex-col gap-2')} data-testid="operator-waves">
       <span className="flex min-w-0 flex-col">
-        <span className="text-[15.5px] font-semibold">{t('Review mode')} · <span className={on ? 'text-[#b54708]' : 'text-[#067647]'}>{on ? t('On') : t('Off')}</span></span>
+        <span className="text-[15.5px] font-semibold">{t('Review mode')} · <span className={on ? 'text-[#b54708]' : 'text-[#3d6b00]'}>{on ? t('On') : t('Off')}</span></span>
         <span className="ld-meta break-words">
           {s.surgeActive ? t('A wave was detected: new public communities wait for review until {time}.', { time: when(s.surgeUntil) }) : t('New and renamed public communities wait for your approval before Discover.')}
         </span>
@@ -244,7 +244,7 @@ function Communities({ open }: { open: Open }) {
       ]} />
       <Chips<'0' | '1' | '24'> label={t('Created')} value={since} onChange={setSince} options={[{ value: '0', label: t('Any time') }, { value: '1', label: t('Last hour') }, { value: '24', label: t('Last 24 hours') }]} />
       {rows && rows.length > 0 && (
-        <div className="sticky top-[56px] z-[5] -mx-4 flex flex-wrap items-center gap-2 bg-[#f6f7f9]/95 px-4 py-1.5 backdrop-blur">
+        <div className="sticky top-[56px] z-[5] -mx-4 flex flex-wrap items-center gap-2 bg-[#f9f3ea]/95 px-4 py-1.5 backdrop-blur">
           <Btn variant="text" onClick={() => setPicked(picked.size === rows.length ? new Set() : new Set(rows.map((c) => c.id)))}>
             {picked.size === rows.length ? t('Select none') : t('Select all {count}', { count: rows.length })}
           </Btn>
@@ -274,7 +274,7 @@ function Communities({ open }: { open: Open }) {
         return (
           <article key={c.id} className={cx(row, 'flex gap-2')}>
             <label className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center">
-              <input type="checkbox" className="h-5 w-5 accent-[#15171c]" checked={picked.has(c.id)} onChange={() => toggle(c.id)} aria-label={t('Select {name}', { name: c.name })} />
+              <input type="checkbox" className="h-5 w-5 accent-[#141900]" checked={picked.has(c.id)} onChange={() => toggle(c.id)} aria-label={t('Select {name}', { name: c.name })} />
             </label>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -284,8 +284,8 @@ function Communities({ open }: { open: Open }) {
               <p className="ld-meta break-words">
                 {c.isPrivate ? t('Private') : t('Public')} · {c.members === 1 ? t('1 member') : t('{count} members', { count: c.members })}{c.openReports ? ` · ${t('{count} open reports', { count: c.openReports })}` : ''} · {ago(c.createdAt)}
               </p>
-              {c.description && <p className="mt-0.5 line-clamp-2 break-words text-[14.5px] text-[#3d424b]">{c.description}</p>}
-              {c.moderationReason && <p className="mt-0.5 break-words text-[14px] text-[#3d424b]">{t('Reason: {reason}', { reason: t(c.moderationReason) })}</p>}
+              {c.description && <p className="mt-0.5 line-clamp-2 break-words text-[14.5px] text-[#4b4f3b]">{c.description}</p>}
+              {c.moderationReason && <p className="mt-0.5 break-words text-[14px] text-[#4b4f3b]">{t('Reason: {reason}', { reason: t(c.moderationReason) })}</p>}
               <div className="mt-0.5 min-w-0"><Addr label={t('Owner')} value={c.ownerAddress} /></div>
               <div className="mt-2 flex flex-wrap items-start gap-2">
                 {first && <Btn variant={first.danger ? 'danger' : 'primary'} onClick={() => doIt(first)}>{t(first.label)}</Btn>}
@@ -400,14 +400,14 @@ function Tickets() {
         </div>
         <ol className="flex flex-col gap-2">
           {(openT.messages ?? []).map((m: any) => (
-            <li key={m.id} className={cx('max-w-[92%] rounded-2xl px-4 py-2.5', m.author === 'operator' ? 'self-end bg-[#15171c] text-white' : 'self-start bg-white')}>
-              <p className={cx('text-[12.5px]', m.author === 'operator' ? 'text-white/70' : 'text-[#3d424b]')}>{m.author === 'operator' ? t('Ledger Chat') : m.author === 'system' ? t('Note from the app') : t('The person')} · {when(m.createdAt)}</p>
+            <li key={m.id} className={cx('max-w-[92%] rounded-2xl px-4 py-2.5', m.author === 'operator' ? 'self-end bg-[#141900] text-white' : 'self-start bg-white')}>
+              <p className={cx('text-[12.5px]', m.author === 'operator' ? 'text-white/70' : 'text-[#4b4f3b]')}>{m.author === 'operator' ? t('Ledger Chat') : m.author === 'system' ? t('Note from the app') : t('The person')} · {when(m.createdAt)}</p>
               <p className="whitespace-pre-wrap break-words text-[15.5px] leading-relaxed">{m.body}</p>
             </li>
           ))}
         </ol>
-        <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 bg-[#f6f7f9]/95 px-4 py-2 backdrop-blur" style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}>
-          <textarea className="min-h-[88px] w-full min-w-0 rounded-2xl border border-black/10 bg-white px-4 py-3 text-[16px] outline-none focus-visible:ring-2 focus-visible:ring-[#15171c]/30" value={reply} onChange={(e) => setReply(e.target.value)} maxLength={4000} aria-label={t('Answer as Ledger Chat')} placeholder={t('Answer as Ledger Chat')} />
+        <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 bg-[#f9f3ea]/95 px-4 py-2 backdrop-blur" style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}>
+          <textarea className="min-h-[88px] w-full min-w-0 rounded-2xl border border-black/10 bg-white px-4 py-3 text-[16px] outline-none focus-visible:ring-2 focus-visible:ring-[#141900]/30" value={reply} onChange={(e) => setReply(e.target.value)} maxLength={4000} aria-label={t('Answer as Ledger Chat')} placeholder={t('Answer as Ledger Chat')} />
           <div className="flex flex-wrap gap-2">
             <Btn variant="primary" disabled={busy || !reply.trim()} onClick={() => void send()}>{t('Send answer')}</Btn>
             <Btn onClick={() => void update({ status: 'IN_PROGRESS' })}>{t('On it')}</Btn>
@@ -435,7 +435,7 @@ function Tickets() {
                 <span className="shrink-0">{prio(x.priority)}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15.5px] font-semibold">{x.subject}</span>
-                  <span className="block truncate text-[13px] text-[#3d424b]">{x.ref} · {t(CATEGORY_LABELS[x.category as TicketCategory] ?? x.category)} · {t(STATUS_LABELS[x.status as TicketStatus] ?? x.status)}</span>
+                  <span className="block truncate text-[13px] text-[#4b4f3b]">{x.ref} · {t(CATEGORY_LABELS[x.category as TicketCategory] ?? x.category)} · {t(STATUS_LABELS[x.status as TicketStatus] ?? x.status)}</span>
                 </span>
                 <span className="ld-meta shrink-0">{ago(x.updatedAt)}</span>
               </button>
@@ -460,7 +460,7 @@ function Log() {
           {rows.map((a) => (
             <li key={a.id} className="min-w-0 px-4 py-2.5">
               <p className="flex flex-wrap items-center gap-x-2 text-[14.5px]"><span className="font-semibold">{a.action}</span><span className="ld-meta">{a.targetType} · {when(a.createdAt)}</span></p>
-              <p className="break-words text-[14px] text-[#3d424b]">{a.reason}</p>
+              <p className="break-words text-[14px] text-[#4b4f3b]">{a.reason}</p>
               <div className="flex min-w-0 flex-wrap gap-x-3"><Addr value={a.targetId} /><Addr label={t('By')} value={a.operator} /></div>
             </li>
           ))}

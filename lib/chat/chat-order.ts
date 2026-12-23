@@ -35,7 +35,7 @@ export function newerLastAt(current: unknown, incoming: unknown): unknown {
 /**
  * One line per person. Several XMTP DM groups can exist with the same person (each device or call
  * that opened its own DM before they were stitched); a newly set-up device listed one line for each
- * of them (18 Dec 2026: "Stefan C." six times, each "Outgoing video call"). Lines are keyed by the
+ * of them (18 Dec 2026: "Ana G." six times, each "Outgoing video call"). Lines are keyed by the
  * lowercased address; the newest line keeps its text and time, the unread count is the highest, and
  * the list keeps the position where that person first appeared.
  */

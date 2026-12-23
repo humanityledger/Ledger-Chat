@@ -420,7 +420,7 @@ async function picture(g: Game, st: State): Promise<Blob | null> {
   // The SVG has no size of its own; Firefox needs one to draw it.
   if (src) { img.src = src.replace("viewBox='0 0 400 800'", "width='1080' height='2160' viewBox='0 0 400 800'"); await img.decode().catch(() => {}); }
   await document.fonts?.ready;
-  const dark = sky.tone === 'dark', ink = dark ? '#ffffff' : '#15171c';
+  const dark = sky.tone === 'dark', ink = dark ? '#fff9f2' : '#141900';
   return g.snapshot((c, box) => {
     const font = getComputedStyle(box).fontFamily;
     c.fillStyle = String(sky.style.backgroundColor); c.fillRect(0, 0, w, h);

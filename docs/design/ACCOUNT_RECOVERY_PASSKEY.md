@@ -1,6 +1,6 @@
 # Account recovery and passkeys: decision (24 November 2026)
 
-Alignment items 4 and 5. Decided by Claude on the operator's delegation; to be confirmed by Stefan
+Alignment items 4 and 5. Decided by Claude on the operator's delegation; to be confirmed by the operator
 before any contract work starts.
 
 ## What exists

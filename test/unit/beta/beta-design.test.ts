@@ -27,7 +27,7 @@ describe('/beta design', () => {
   });
 
   it('uses the landing palette: ink actions, gold for identity, no corporate blue or green', () => {
-    expect(css).toMatch(/--ink: #0b0d12;/);
+    expect(css).toMatch(/--ink: #141900;/);
     expect(css).toMatch(/\.primary \{[^}]*height: 54px;[^}]*background: var\(--ink\)/);
     expect(css).toMatch(/conic-gradient\(from 210deg, var\(--gold-1\)/);
     for (const src of [view, form, css]) expect(src).not.toMatch(/#2754D6|#10B981|#047857/i);

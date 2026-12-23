@@ -1,12 +1,12 @@
 # Ficha 216: exportar un chat
 
 ```
-Estado: Aprobada por delegación de Stefan (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
+Estado: Aprobada por delegación del operador (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
 Pantallas: 216
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Escrita el 23 de diciembre de 2026 en la ola 70, sobre `main` en 9d1465a. Se revierte con una palabra de Stefan. Tampoco toca identidad, moderación ni datos de nuestro servidor: el archivo se hace en el dispositivo y no se sube a ninguna parte.
+Escrita el 23 de diciembre de 2026 en la ola 70, sobre `main` en 9d1465a. Se revierte con una palabra del operador. Tampoco toca identidad, moderación ni datos de nuestro servidor: el archivo se hace en el dispositivo y no se sube a ninguna parte.
 
 ## 1. Hoy (comprobado con `git grep`)
 
@@ -58,5 +58,5 @@ Escrita el 23 de diciembre de 2026 en la ola 70, sobre `main` en 9d1465a. Se rev
 
 ## 9. Riesgos y lo que no se hace
 
-- Meter las fotos y los archivos dentro: haría falta descargarlos y descifrarlos todos, con límites de tamaño; queda para otra ficha si Stefan lo pide.
+- Meter las fotos y los archivos dentro: haría falta descargarlos y descifrarlos todos, con límites de tamaño; queda para otra ficha si el operador lo pide.
 - Leer la copia completa para quedarse con un chat cuesta lo mismo que la copia completa; con historiales muy grandes tarda. Se acepta en esta ola.

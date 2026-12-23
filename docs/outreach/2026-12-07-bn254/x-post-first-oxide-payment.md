@@ -9,7 +9,7 @@ the Ethereum Foundation has reviewed it, and the post must not suggest that they
 | Statement | Evidence |
 |---|---|
 | A real private payment, mined | [Aztec block 82,317](https://aztecscan.xyz/tx-effects/0x133648265c5b9ec280fb3716af42644a040ee526eee72e318ce806d6a146b25f) |
-| It spent DAI deposited from Ethereum, and the other account received it | Stefan's two accounts, 7 December 2026 (`OXIDE_INTEGRATION.md` §5) |
+| It spent DAI deposited from Ethereum, and the other account received it | The operator's two accounts, 7 December 2026 (`OXIDE_INTEGRATION.md` §5) |
 | The enclave's attestation and signatures are checked on the device first | `lib/aztec/oxide/enclave.ts`, `operation.ts`, and their tests |
 | A pilot, two accounts of ours, no outside audit | `NEXT_PUBLIC_OXIDE=pilot`, `oxide.stage` is `spike` |
 | B only: the withdrawal | The Ethereum transaction. **Not done yet** |

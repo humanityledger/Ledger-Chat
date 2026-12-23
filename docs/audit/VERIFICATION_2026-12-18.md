@@ -28,7 +28,7 @@ Commits: `6f0e76a` (A01–A03), `8c5c418` (A04–A07), `b62b3bf` (C01–C29), `b
 - `design/protected-surfaces`: en `main` ya difieren `ZkWalletPanel.tsx`, `walletLogic.ts` y falta
   `useOxideActivity.ts`. Estas correcciones cambian además la **lógica** (no el diseño ni las
   animaciones) de `WalletActivity.tsx`, `WalletSheets.tsx`, `OxideDeposit.tsx` y `OxideExit.tsx`.
-  No he vuelto a grabar la referencia: **necesita el visto bueno de Stefan**
+  No he vuelto a grabar la referencia: **necesita el visto bueno del operador**
   (`node scripts/design/protected-surfaces.mjs --write`).
 - `tsc --noEmit`: mismo número de errores que `main` (todos del cliente de Prisma sin generar; uno
   nuevo de la misma clase en `app/api/chat/contacts/route.ts`, por la llamada `updateMany`).
@@ -44,7 +44,7 @@ Commits: `6f0e76a` (A01–A03), `8c5c418` (A04–A07), `b62b3bf` (C01–C29), `b
 |---|---|
 | A01–A07, A09–A15, A17–A23, A26–A30, A33–A36 | Corregido con test |
 | A16 | Corregido de otra forma: los chats sin mensajes en este dispositivo siguen en la lista (en un dispositivo nuevo son casi todos) y dicen «Aún no hay mensajes en este dispositivo» en vez de quedar vacíos |
-| A08 | En parte: la etiqueta ya no se traduce. Que la app suba cada contacto a la libreta del servidor sigue igual: **decisión de producto para Stefan** |
+| A08 | En parte: la etiqueta ya no se traduce. Que la app suba cada contacto a la libreta del servidor sigue igual: **decisión de producto para el operador** |
 | A24 | Sin hacer (chat abierto en pestaña oculta cuenta como leído) |
 | A25 | Sin hacer (filtro Pagos por último mensaje) |
 | A31 | Sin hacer (ticks solo en chats cargados) |

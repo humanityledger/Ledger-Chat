@@ -1,11 +1,11 @@
 # Nota jurídica preliminar (19/11/2026)
 
-Estado: borrador, no vigente hasta la firma del abogado (OD-8) · Fecha: 19/11/2026 · Dueño: Stefan Antonio Cirisanu · Fuente de verdad: este archivo, exportado del documento de trabajo
+Estado: borrador, no vigente hasta la firma del abogado (OD-8) · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: este archivo, exportado del documento de trabajo
 
 > Texto preparado con Claude para que el abogado lo revise, lo corrija y lo firme. No es asesoramiento jurídico. Las marcas [verificar] siguen abiertas. Las tablas del original están aplanadas: una celda por línea.
 
 Naturaleza de este documento
-Es un borrador de nota jurídica, preparado por Claude a petición de Stefan Antonio Cirisanu para que el abogado lo revise, lo corrija y lo firme. No es asesoramiento jurídico ni sustituye al abogado. Ninguna conclusión vale hasta que un abogado colegiado la haga suya por escrito y bajo su responsabilidad profesional y su seguro.
+Es un borrador de nota jurídica, preparado por Claude a petición del operador para que el abogado lo revise, lo corrija y lo firme. No es asesoramiento jurídico ni sustituye al abogado. Ninguna conclusión vale hasta que un abogado colegiado la haga suya por escrito y bajo su responsabilidad profesional y su seguro.
 • Base de hechos: el dossier del 19/11/2026 y el repositorio en esa fecha (deployments/aztec-mainnet.json, docs/alpha/OPERATOR_DECISIONS.md, docs/legal/).
 • Base normativa: las fuentes enlazadas al final, consultadas el 19/11/2026. Lo que no se ha podido contrastar en una fuente abierta aparece marcado como [verificar].
 • Escala de riesgo: Bajo (se puede seguir), Medio (seguir con la medida indicada), Alto (no seguir sin resolverlo).
@@ -60,7 +60,7 @@ Hoy no somos sujeto obligado: no hay custodia ni servicios por cuenta de cliente
 Bajo
 11
 Regalar Fee Juice
-IRPF de Stefan e ISD de los testers. Cantidades pequeñas, pero hay que documentarlas
+IRPF del operador e ISD de los testers. Cantidades pequeñas, pero hay que documentarlas
 Bajo
 12
 RGPD y LOPDGDD
@@ -108,7 +108,7 @@ Solo si el tester no da datos personales a cambio del token. El art. 4.3 dice qu
 Menos de 150 personas por Estado, art. 4.2.a
 Solo las letras b), c), d) y f) del art. 4.1: white paper, notificación, publicación y requisitos del art. 14 (texto del art. 4)
 Exime del white paper, pero mantiene la letra a): quien ofrece debe ser persona jurídica
-Consecuencia: si el reparto es una «oferta al público», Stefan como persona física no puede hacerlo apoyándose en la exención de 150. Hay tres salidas, por orden de solidez:
+Consecuencia: si el reparto es una «oferta al público», el operador como persona física no puede hacerlo apoyándose en la exención de 150. Hay tres salidas, por orden de solidez:
 1.  Lo reparte la S.L. (persona jurídica), con menos de 150 testers por Estado. No hay white paper. Es la salida limpia.
 2.  Separar los datos del token. El nombre se pide para participar en la prueba (contrato de tester), no a cambio de HLC. HLC se entrega igual a cualquier dirección admitida, sin pedir nada más. Así se defiende la vía gratuita del 4.3.a. Es defendible, pero la letra del 4.3 es amplia («provide, or undertake to provide, personal data»). Necesita la firma del abogado.
 3.  Sostener que no hay «oferta al público». La definición exige una comunicación con información suficiente para que el destinatario decida si adquiere. Aquí no hay nada que adquirir: el token es un instrumento de prueba entregado a 50 personas elegidas. Es el argumento más fuerte en el fondo y el que menos jurisprudencia tiene.
@@ -197,17 +197,17 @@ Aun sin obligación legal, conviene adoptar tres prácticas voluntarias:
 • un procedimiento para responder a requerimientos de autoridades (docs/legal/law-enforcement.md, que hay que actualizar);
 • comprobar a los testers contra las listas de sanciones de la UE antes de invitarlos. Con 50 personas con nombre cuesta poco y reduce mucho el riesgo.
 11. Fee Juice regalado a los testers
-MiCA: entregar unidades propias de AZTEC a 50 personas, por cuenta propia y gratis, no es un servicio de criptoactivos. Tampoco es una oferta al público de un token emitido por Stefan, porque el emisor es Aztec. Riesgo bajo.
+MiCA: entregar unidades propias de AZTEC a 50 personas, por cuenta propia y gratis, no es un servicio de criptoactivos. Tampoco es una oferta al público de un token emitido por el operador, porque el emisor es Aztec. Riesgo bajo.
 Blanqueo: irrelevante por el importe y porque los testers están identificados.
-Fiscalidad (Stefan como persona física) [verificar con asesor fiscal]:
-• Para Stefan, la donación es una transmisión lucrativa. Genera ganancia o pérdida patrimonial en el IRPF por la diferencia entre el valor de mercado del día y el coste de adquisición. Las pérdidas por transmisiones lucrativas no computan.
+Fiscalidad (el operador como persona física) [verificar con asesor fiscal]:
+• Para el operador, la donación es una transmisión lucrativa. Genera ganancia o pérdida patrimonial en el IRPF por la diferencia entre el valor de mercado del día y el coste de adquisición. Las pérdidas por transmisiones lucrativas no computan.
 • Para cada tester residente en España, es una donación sujeta al Impuesto sobre Sucesiones y Donaciones de su comunidad autónoma. Hay que declararla aunque la cuota sea mínima o esté bonificada.
 • Si el Fee Juice se entrega a cambio de cumplir «misiones», deja de ser donación y puede ser renta del tester. Conviene redactarlo como medio técnico para probar, no como premio.
 • Si lo entrega la S.L., es un gasto de la actividad (pruebas de producto), deducible con soporte documental. Fiscalmente es más limpio.
-Recomendación: que el Fee Juice lo entregue la S.L. si ya existe. Si no, que Stefan anote fecha, importe, valor de mercado y destinatario de cada entrega. La cifra de OD-9 sigue pendiente de Stefan.
+Recomendación: que el Fee Juice lo entregue la S.L. si ya existe. Si no, que el operador anote fecha, importe, valor de mercado y destinatario de cada entrega. La cifra de OD-9 sigue pendiente del operador.
 D. Datos personales, LSSI, cookies y telecomunicaciones
 12. RGPD y LOPDGDD
-Responsable del tratamiento: hasta que exista la S.L., es Stefan Antonio Cirisanu como persona física. «Humanity Ledger» no puede figurar como responsable porque no es una entidad. Hay que corregirlo en docs/legal/privacy-policy.md, ropa.md y dpia.md.
+Responsable del tratamiento: hasta que exista la S.L., es el operador como persona física (nombrado en `lib/constants/legalEntity.ts`). «Humanity Ledger» no puede figurar como responsable porque no es una entidad. Hay que corregirlo en docs/legal/privacy-policy.md, ropa.md y dpia.md.
 Las direcciones de wallet son datos personales cuando pueden vincularse a una persona, y en Ledger Chat se vinculan: a un nombre de usuario, a un tester con nombre o a una conversación. El CEPD adoptó la versión definitiva de sus Directrices 02/2025 sobre blockchain el 7/7/2026 (CEPD, v2.0). Recomiendan no guardar datos personales en la cadena y hacer una evaluación de impacto antes de tratarlos con blockchain (Mondaq).
 Dato
 Finalidad
@@ -263,7 +263,7 @@ Aunque sea gratis, un sitio que presta un servicio de la sociedad de la informac
 • domicilio;
 • correo de contacto;
 • datos registrales, cuando exista la S.L.
-Si Stefan no quiere publicar su domicilio personal mientras es persona física, la solución práctica es constituir la S.L. con un domicilio profesional. Borrador en el Anexo III.
+Si el operador no quiere publicar su domicilio personal mientras es persona física, la solución práctica es constituir la S.L. con un domicilio profesional. Borrador en el Anexo III.
 Telecomunicaciones
 La mensajería de Ledger Chat es, en términos legales, un servicio de comunicaciones interpersonales independiente de la numeración. Estos servicios no necesitan notificarse como operador en el régimen de autorización general (Código Europeo de Comunicaciones Electrónicas, art. 12.2; Ley 11/2022) [verificar]. Sí les alcanzan las reglas de confidencialidad de las comunicaciones y de seguridad. El cifrado de extremo a extremo ya las cumple en lo esencial.
 E. La S.L., la cesión de activos y las marcas
@@ -275,13 +275,13 @@ Con 3.000 € desaparece esa responsabilidad y la sociedad transmite más solide
 Objeto social propuesto (para que el abogado lo ajuste):
 El desarrollo, la edición, la explotación y la comercialización de programas informáticos y aplicaciones, incluidas aplicaciones de mensajería y de software de cartera (wallet) no custodial; la prestación de servicios de alojamiento, mantenimiento, soporte y consultoría tecnológica; y la investigación y el desarrollo en criptografía y tecnologías de registro distribuido. Quedan excluidas las actividades sujetas a autorización administrativa específica, en particular la prestación de servicios de criptoactivos, de pago o de inversión, salvo que se obtenga la autorización correspondiente.
 CNAE: programación informática como principal y edición de otros programas informáticos como secundaria [verificar los códigos de la CNAE-2025 vigentes].
-Órgano de administración: administrador único (Stefan). Si hay socios previstos (NLnet no lo es; es una ayuda), conviene pactar desde el inicio un pacto de socios con cláusulas de permanencia y propiedad intelectual.
+Órgano de administración: administrador único (el operador). Si hay socios previstos (NLnet no lo es; es una ayuda), conviene pactar desde el inicio un pacto de socios con cláusulas de permanencia y propiedad intelectual.
 14. Cómo pasar los activos a la S.L.
 El esquema de cesión está en el Anexo IV. Lo esencial:
 Activo
 Cómo se transmite
 Ojo
-Código (derechos de autor de Stefan)
+Código (derechos de autor del operador)
 Cesión escrita de los derechos de explotación, en exclusiva, mundial y por toda su duración. Puede ser aportación no dineraria al capital o compraventa
 La cesión debe constar por escrito (Ley de Propiedad Intelectual) [verificar artículo]. La licencia MIT/Apache del código publicado no cambia: la S.L. adquiere la titularidad y sigue publicándolo con esa licencia. Revisar si hay contribuciones de terceros y de agentes de IA en el repositorio
 Marcas «Ledger Chat» y «Humanity Ledger»
@@ -305,10 +305,10 @@ Riesgo de marca, que conviene tratar como alto. Ledger SAS (París) tiene regist
 15. ¿La alpha espera a la S.L.?
 No es obligatorio esperar, pero sí recomendable. Hay tres razones:
 1.  MiCA: si el reparto de HLC es oferta al público, solo una persona jurídica puede hacerlo (pregunta 2).
-2.  Responsabilidad: como persona física, Stefan responde con todo su patrimonio de cualquier reclamación de un tester. Con la S.L., en principio solo responde la sociedad.
+2.  Responsabilidad: como persona física, el operador responde con todo su patrimonio de cualquier reclamación de un tester. Con la S.L., en principio solo responde la sociedad.
 3.  LSSI: con la S.L. el aviso legal muestra un domicilio social y no el personal.
 Una S.L. se constituye en días por vía telemática (CIRCE / PAE) si los estatutos son tipo, y en pocas semanas con estatutos propios [verificar plazos actuales].
-Recomendación: constituir ya y enviar el primer código desde la S.L. Si la alpha no puede esperar, que empiece Stefan como persona física con la salida 2 de la pregunta 2 firmada por el abogado, y que pase todo a la S.L. en cuanto se inscriba.
+Recomendación: constituir ya y enviar el primer código desde la S.L. Si la alpha no puede esperar, que empiece el operador como persona física con la salida 2 de la pregunta 2 firmada por el abogado, y que pase todo a la S.L. en cuanto se inscriba.
 F. Textos de la alpha y cómo nombrar a terceros
 16. Condiciones para los testers
 El borrador completo está en el Anexo I. Estas son las decisiones jurídicas que lo sostienen:
@@ -384,7 +384,7 @@ Media antes de cUSDC
 Plan de acción
 Tres puertas, en orden. Ninguna se salta.
 Puerta 1: antes del primer código de invitación
-[ ] El abogado decide quién reparte HLC: la S.L., o Stefan con la salida 2 firmada (pregunta 2)
+[ ] El abogado decide quién reparte HLC: la S.L., o el operador con la salida 2 firmada (pregunta 2)
 [ ] Retirar docs/TOKENOMICS.md de la rama principal y de la web (pregunta 3)
 [ ] Redesplegar HLC con un nombre neutro y retirar el contrato «Humanity Ledger Corp.» de la app (pregunta 4)
 [ ] Cambiar el banner «Real ETH» del chat
@@ -392,7 +392,7 @@ Puerta 1: antes del primer código de invitación
 [ ] Corregir docs/legal/ (responsable real, sin DPO ni consultoría inexistentes, inventario de almacenamiento real)
 [ ] Firmar los Anexos I (condiciones), II (privacidad) y III (aviso legal), y publicarlos
 [ ] Comprobar a cada tester en las listas de sanciones de la UE y que es mayor de edad
-[ ] Stefan fija la cifra de Fee Juice (OD-9) y lleva el registro de entregas
+[ ] El operador fija la cifra de Fee Juice (OD-9) y lleva el registro de entregas
 [ ] Retirar public/aztec_x_ledger_partnership.svg
 Puerta 2: constituir la S.L.
 [ ] Búsqueda de anterioridades de «Ledger Chat» y «Humanity Ledger» en la EUIPO y la OEPM
@@ -408,7 +408,7 @@ Puerta 3: antes de activar cUSDC (además de las cinco condiciones de lib/paymen
 [ ] Condiciones de uso de pagos reales: límites, riesgos, irreversibilidad, sanciones y riesgo de salida a euros (AMLR, 2027)
 [ ] Política sobre usuarios de países sancionados
 [ ] Seguro de responsabilidad civil y ciberriesgos
-[ ] Firma de Stefan con el límite por pago
+[ ] Firma del operador con el límite por pago
 
 ## Anexos
 

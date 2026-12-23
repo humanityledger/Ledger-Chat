@@ -23,7 +23,7 @@ describe('quiet landing surfaces', () => {
     }
   });
   it('the active step is ink, not gold', () => {
-    expect(css).toMatch(/\.step\[data-on='true'\] \.stepNum \{ background: var\(--ink\); color: #fff; \}/);
+    expect(css).toMatch(/\.step\[data-on='true'\] \.stepNum \{ background: var\(--ink\); color: #fff9f2; \}/);
   });
   it('the field behind the page runs no frame loop and no listener', () => {
     expect(field).not.toMatch(/use client|requestAnimationFrame|addEventListener|useEffect/);

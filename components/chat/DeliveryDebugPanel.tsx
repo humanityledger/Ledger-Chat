@@ -20,23 +20,23 @@ export default function DeliveryDebugPanel() {
   return (
     <aside
       aria-label={tr("Delivery diagnostics")}
-      className="fixed z-[3000] bottom-3 right-3 w-[min(560px,calc(100vw-24px))] max-h-[45vh] flex flex-col rounded-[20px] border lg-sheet text-[12px] text-[#15171c]"
+      className="fixed z-[3000] bottom-3 right-3 w-[min(560px,calc(100vw-24px))] max-h-[45vh] flex flex-col rounded-[20px] border lg-sheet text-[12px] text-[#141900]"
     >
-      <div className="flex items-center justify-between px-4 py-2 border-b border-[#e4e7ec]">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-[#e8e8e6]">
         <b>{tr("Delivery diagnostics · {length} events", { length: events.length })}</b>
-        <button type="button" onClick={copy} className="icon-btn h-8 px-3 rounded-full border border-[#e4e7ec] font-semibold">
+        <button type="button" onClick={copy} className="icon-btn h-8 px-3 rounded-full border border-[#e8e8e6] font-semibold">
           {copied ? tr("Copied") : tr("Copy all")}
         </button>
       </div>
       <ol className="overflow-y-auto px-4 py-2 font-mono leading-[1.5]">
         {last.map((e, i) => (
           <li key={`${e.t}-${i}`}>
-            <span className="text-[#667085]">{new Date(e.t).toISOString().slice(11, 19)}</span>{' '}
+            <span className="text-[#626554]">{new Date(e.t).toISOString().slice(11, 19)}</span>{' '}
             <b className={e.kind.includes('fail') || e.kind === 'drop' || e.kind.includes('error') ? 'text-[#ff3b30]' : ''}>{e.kind}</b>{' '}
             {e.detail ? JSON.stringify(e.detail) : ''}
           </li>
         ))}
-        {last.length === 0 && <li className="text-[#667085]">{tr("No events yet. Keep this open and send or wait for a message.")}</li>}
+        {last.length === 0 && <li className="text-[#626554]">{tr("No events yet. Keep this open and send or wait for a message.")}</li>}
       </ol>
     </aside>
   );

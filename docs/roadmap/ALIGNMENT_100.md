@@ -2,7 +2,7 @@
 
 Phase 0 of `prompt-alineacion-aztec-fases-2026-11-24.md`. One row per item. States:
 `EXISTÍA` (already in the code), `PARCIAL`, `FALTA`, `HECHO` (done in this branch), `EXCLUIDO`
-(rule 3.7: not built under any name), `DECISIÓN` (needs Stefan), `SIN VERIFICAR` (no evidence found
+(rule 3.7: not built under any name), `DECISIÓN` (needs el operador), `SIN VERIFICAR` (no evidence found
 yet; to confirm before building). Evidence is a path; "—" means none was found.
 
 Duplicates merged: 1 + 3 + 20 → "chat first, payments later"; 40 + 98 → "10× peaks"; 34 + 85 + 89 →
@@ -77,7 +77,7 @@ Duplicates merged: 1 + 3 + 20 → "chat first, payments later"; 40 + 98 → "10�
 | 51 | Maximum privacy by default | 1 | HECHO (decision) | Notification previews off by default. Read receipts and typing stay on by default, as in Signal, each with its toggle; last seen is contacts or nobody |
 | 52 | G7 verifiable by the user | 1 | PARCIAL | v2 binding (`lib/aztec/peer-binding.ts`); proves the signing key only (R6) |
 | 53 | Alert on Aztec address change | 1 | EXISTÍA | `AgreementCard.tsx`: conflict and failed proof shown as security warnings, never pinned |
-| 54 | Audit (reformulated) | 8 | PARCIAL | Review package updated with every new security-relevant path (`docs/audit/EXTERNAL_REVIEW_PACKAGE.md`); choosing a reviewer is Stefan's; no external audit |
+| 54 | Audit (reformulated) | 8 | PARCIAL | Review package updated with every new security-relevant path (`docs/audit/EXTERNAL_REVIEW_PACKAGE.md`); choosing a reviewer is the operator's; no external audit |
 | 55 | Trust centre in the app | 1 | HECHO | Settings, Data and backup, Who sees what → `/docs/data-inventory` |
 | 56 | Payments never block chat | 3 | EXISTÍA | |
 | 57 | Request payment in chat | 3 | EXISTÍA | `components/chat/PaymentRequestCard.tsx` (restyled in this branch) |
@@ -133,7 +133,7 @@ Duplicates merged: 1 + 3 + 20 → "chat first, payments later"; 40 + 98 → "10�
 
 - #255: three sticker packs (40), a full-window sticker scene, the closed beta page and a three-step request form.
 - #257: a Verify button in every chat; marking a contact verified on the device.
-- Next: wave 2 of the portal. These steps are hardening, a test-network run, the review package and a plan for Stefan to sign; none of them is a deployment. The plan is `claude/prompt-portal-l1-l2-2026-11-24.md` in the project.
+- Next: wave 2 of the portal. These steps are hardening, a test-network run, the review package and a plan for the operator to sign; none of them is a deployment. The plan is `claude/prompt-portal-l1-l2-2026-11-24.md` in the project.
 
 ## Phase 8 (`claude/align-fase-8`)
 

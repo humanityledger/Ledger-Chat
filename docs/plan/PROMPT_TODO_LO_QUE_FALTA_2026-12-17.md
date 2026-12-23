@@ -2,7 +2,7 @@
 
 **Versión:** 17 de diciembre de 2026, 14:00 (Europa/Bucarest).
 **Sustituye como guía de trabajo a:** `PROMPT_PUERTA_INTERNA_SIN_AUDITORIA.md`. De ese documento sigue vigente su §4 (la puerta interna y la evidencia por ámbito); aquí se cita como «PLI §4».
-**Decisión que lo rige:** ADR 007. Stefan Antonio Cirisanu, propietario de Ledger Chat, decidió que no se busca ni se espera auditoría externa, sello de calidad ni valoración de terceros.
+**Decisión que lo rige:** ADR 007. El operador, propietario de Ledger Chat, decidió que no se busca ni se espera auditoría externa, sello de calidad ni valoración de terceros.
 
 ---
 
@@ -10,8 +10,8 @@
 
 1. Al empezar cada sesión, el agente lee este archivo, `CLAUDE.md`, `EXECUTION_LEDGER.md` y la sección del bloque que va a ejecutar. No lee nada más hasta necesitarlo (`CLAUDE.md` §2: localizar antes de leer).
 2. El trabajo está dividido en **bloques (§4)**. Cada bloque produce uno o varios PR pequeños, cada uno con su informe `docs/audit/VERIFICATION_<fecha>_<bloque>.md`.
-3. El orden de §3 es obligatorio salvo que Stefan diga otro. Dentro de un bloque, los pasos van en el orden escrito.
-4. Cuando un paso necesita algo que solo puede hacer Stefan, el agente lo prepara todo, lo anota en §6 y sigue con el siguiente paso o bloque que no dependa de ello. **Nunca lo simula.**
+3. El orden de §3 es obligatorio salvo que el operador diga otro. Dentro de un bloque, los pasos van en el orden escrito.
+4. Cuando un paso necesita algo que solo puede hacer el operador, el agente lo prepara todo, lo anota en §6 y sigue con el siguiente paso o bloque que no dependa de ello. **Nunca lo simula.**
 5. Al terminar cada PR, el agente actualiza la tabla de estado (§1.2) en el mismo PR.
 
 ---
@@ -53,7 +53,7 @@ Se fusionan en este orden. Cada uno parte del anterior.
 
 Donde el código o un plan esperaban una auditoría o revisión externa, ahora esperan la **PLI del ámbito**: pruebas propias reproducibles más una entrada en `deployments/aztec-mainnet.json` → `internalRelease`.
 
-**Cómo nace una entrada.** El agente la propone como un commit aparte dentro del PR del bloque, con su evidencia completa. Fusionar ese PR es la aprobación de Stefan. Si Stefan prefiere escribirla él mismo, el agente deja el diff en el informe.
+**Cómo nace una entrada.** El agente la propone como un commit aparte dentro del PR del bloque, con su evidencia completa. Fusionar ese PR es la aprobación del operador. Si el operador prefiere escribirla él mismo, el agente deja el diff en el informe.
 
 Validación: `lib/protocol/internal-release.ts` (fail-closed) y `test/unit/protocol/internal-release.test.ts`, que comprueba que la evidencia existe y que el commit pertenece a la historia.
 
@@ -64,8 +64,8 @@ No son límites por auditoría.
 - **Verdad pública.**
   - `"audit": null`, y la frase «sin auditoría externa» en la app y en los documentos.
   - La PLI no se llama nunca auditoría, certificación ni aprobación de terceros, ni en texto, metadatos, SEO, JSON-LD o badges.
-  - La afiliación con Aztec Labs no se escribe en ningún texto público; si Stefan quiere afirmarla, la cambia él en `CLAUDE.md` §5 y en la web.
-- **Dinero real.** Ninguna transacción en Aztec Alpha sin aprobación explícita de Stefan con cantidad y destino. Las salidas (reclamar, reembolsar, retirar, cancelar) nunca se bloquean.
+  - La afiliación con Aztec Labs no se escribe en ningún texto público; si el operador quiere afirmarla, la cambia él en `CLAUDE.md` §5 y en la web.
+- **Dinero real.** Ninguna transacción en Aztec Alpha sin aprobación explícita del operador con cantidad y destino. Las salidas (reclamar, reembolsar, retirar, cancelar) nunca se bloquean.
 - **Cuentas.** No se tocan `keys.ts`, `passkey.ts` ni la derivación de cuentas (riesgo abierto §11.1 del protocolo maestro).
 - **Física del sistema.**
   - Guard BN254 del portal en Ethereum mainnet.
@@ -73,7 +73,7 @@ No son límites por auditoría.
   - Las versiones candidatas (RC) de XMTP no reciben usuarios.
 - **Ley.** OD-8 (textos vinculantes, entidad legal, `distributor` de la alpha cerrada) y `CUSDC_GATES` solo con evidencia archivada.
 - **Controles de siempre.** G7, exits-only, `ETHEREUM_ACCESS_UNTIL` (31-12-2026), ZKPassport en el servidor, `check:copy`, `check:patterns`, `requireWallet`/`getClientIP` como únicos extractores (`CLAUDE.md` §3).
-- **Secretos.** No se leen variables de Railway ni se escriben claves. Las claves las genera Stefan.
+- **Secretos.** No se leen variables de Railway ni se escriben claves. Las claves las genera el operador.
 
 ### 2.3 Calidad
 
@@ -106,10 +106,10 @@ B5 topes ── tras B4 ── S4 (cifras) ── S9 (textos legales)
 B6 portal ── PLI portal-l1 ── en mainnet además portalProofGuard
 B8 solvencia ── solo si Aztec responde Q11 (S8)
 B9 modo ZK mainnet ── al final, con B4 a B6 y S9
-B12 pago nivel 2 ── Stefan, en cualquier momento
+B12 pago nivel 2 ── el operador, en cualquier momento
 ```
 
-**Urgencia.** B2 es lo más urgente para el negocio: la red de XMTP Labs cierra a principios de 2027. Depende de S1 y S2, así que **Stefan debe hacer S1 hoy**. Mientras tanto, el agente avanza B1, B7, B10 y B11.
+**Urgencia.** B2 es lo más urgente para el negocio: la red de XMTP Labs cierra a principios de 2027. Depende de S1 y S2, así que **el operador debe hacer S1 hoy**. Mientras tanto, el agente avanza B1, B7, B10 y B11.
 
 ---
 
@@ -186,7 +186,7 @@ B12 pago nivel 2 ── Stefan, en cualquier momento
 - Interruptor apagado: el comportamiento es idéntico al de `main` (un test compara los contenidos enviados).
 - En CI contra `xmtp-backend-staging`, cuando S1 esté hecho: dos usuarios, tres instalaciones, mensajes en los dos sentidos.
 
-**Hecho cuando:** PLI `pq-envelope` fusionada; tests en verde; capturas en el informe; interruptor publicado apagado y activado por Stefan en Railway después.
+**Hecho cuando:** PLI `pq-envelope` fusionada; tests en verde; capturas en el informe; interruptor publicado apagado y activado por el operador en Railway después.
 
 ---
 
@@ -194,7 +194,7 @@ B12 pago nivel 2 ── Stefan, en cualquier momento
 
 **Objetivo.** Ledger Chat funciona sobre `xmtp.ledgerchat.org` antes del cierre de la red de XMTP Labs, sin perder conversaciones.
 
-**Requisitos de Stefan:** S1 (claves M2 y `XMTP_JWKS_URL`) y S2 (decisión de M4).
+**Requisitos del operador:** S1 (claves M2 y `XMTP_JWKS_URL`) y S2 (decisión de M4).
 
 1. **M3.** Conectar `lib/xmtp/v8` detrás de `NEXT_PUBLIC_XMTP_BACKEND=self` (por defecto `labs`), cubriendo:
    - firma;
@@ -209,7 +209,7 @@ B12 pago nivel 2 ── Stefan, en cualquier momento
    - reconexión tras cortar el stream;
    - detección de bifurcación MLS.
 2. **M4.**
-   - Si Stefan elige los *handles* de XMTP, se crea un mapa desde el registro actual.
+   - Si el operador elige los *handles* de XMTP, se crea un mapa desde el registro actual.
    - Si no decide, se mantiene el registro actual.
    - En ambos casos, G7 (enlace de dirección Aztec) se vuelve a probar sobre los ids de buzón nuevos.
 3. **M5.**
@@ -242,7 +242,7 @@ B12 pago nivel 2 ── Stefan, en cualquier momento
 5. **Servidor.** Cuando una prueba da acceso a algo (por ejemplo, entrar en una comunidad con requisito de edad), se verifica también en el servidor, con la regla de ZKPassport en servidor intacta.
 6. **Tests:** respuesta reenviada por un tercero, respuesta caducada, prueba de otra persona, afirmación distinta de la pedida, tamaño máximo y doble respuesta.
 
-**Hecho cuando:** los tests están en verde, la interfaz está comprobada en los 5 idiomas y Stefan ha hecho una prueba real con su pasaporte (S6), con captura en el informe.
+**Hecho cuando:** los tests están en verde, la interfaz está comprobada en los 5 idiomas y el operador ha hecho una prueba real con su pasaporte (S6), con captura en el informe.
 
 ---
 
@@ -262,7 +262,7 @@ B12 pago nivel 2 ── Stefan, en cualquier momento
    - exits-only probado.
 3. **Recompilación** en el workflow «Aztec contracts» y actualización de `deployments/aztec-testnet.json` y de `aztec-pending-recompile.json`.
 4. **Commit aparte con la PLI** `agreements` y `agreements-cusdc`.
-5. **Despliegue en Alpha.** Script listo, con estimación de Fee Juice, direcciones y *preflight*. **Lo ejecuta Stefan (S5)**. Después, `contracts` se rellena con la transacción y el bloque.
+5. **Despliegue en Alpha.** Script listo, con estimación de Fee Juice, direcciones y *preflight*. **Lo ejecuta el operador (S5)**. Después, `contracts` se rellena con la transacción y el bloque.
 
 **Hecho cuando:** el selector del compositor muestra cUSDC en Alpha solo con la PLI fusionada y el contrato registrado (comprobado por tests en los dos sentidos).
 
@@ -271,7 +271,7 @@ B12 pago nivel 2 ── Stefan, en cualquier momento
 ### B5 — Topes
 
 1. Llevar `ALPHA_MAX_AMOUNT`, el tope de la beta y los topes por token al registro, bajo la PLI `caps`. Sin PLI, los valores siguen siendo los actuales.
-2. Las cifras nuevas las fija Stefan en un OD (S4). El agente no elige números.
+2. Las cifras nuevas las fija el operador en un OD (S4). El agente no elige números.
 3. Los textos del README, la página legal y la beta que citan «100 cUSDC hasta el 23-feb-2027» cambian solo como propuesta OD-8 (S9).
 
 ---
@@ -327,12 +327,12 @@ Actualizar `lib/features/zk.ts`: «requiere PLI `zk-mainnet` y visto bueno legal
 
 ### B11 — Deuda de CI y decisiones abiertas
 
-Cada punto es un PR propio o una pregunta a Stefan (S11).
+Cada punto es un PR propio o una pregunta al operador (S11).
 
-| Rojo o riesgo | Acción del agente | Decisión de Stefan |
+| Rojo o riesgo | Acción del agente | Decisión del operador |
 |---|---|---|
 | `npm audit`: 15 vulnerabilidades moderadas que exigen saltos de versión mayor | PR por paquete con la versión mayor, tests y *build*; lista de las que no tienen arreglo | Aceptar el riesgo de las que queden |
-| Escaneo de IP: el nombre completo de Stefan en `CLAUDE.md` | Proponer «el operador» en `CLAUDE.md` y en los planes | Sí o no |
+| Escaneo de IP: el nombre completo del operador en `CLAUDE.md` | Proponer «el operador» en `CLAUDE.md` y en los planes | Sí o no |
 | Análisis estático: `new Function` en `docs/design/canvas/verify/dcshim.js` | Quitar el *shim* si no se usa, o sustituirlo | — |
 | `findSuspensionForWallet` falla abierto | Dejar las dos opciones escritas, con tests | Cerrado o abierto |
 | Lighthouse y rendimiento de la landing en WebKit (p95 de 51 a 66 ms frente a ~30) | Perfilar `requestAnimationFrame` en la landing y reducir el trabajo por fotograma | — |
@@ -341,7 +341,7 @@ Cada punto es un PR propio o una pregunta a Stefan (S11).
 
 ### B12 — Pago de nivel 2
 
-Lo hace Stefan con una persona independiente, según `PROTOCOLO_MAESTRO.md` §12. El agente prepara la lista de pasos y la plantilla de evidencia (hashes, capturas). Después actualiza el README solo con la evidencia archivada.
+Lo hace el operador con una persona independiente, según `PROTOCOLO_MAESTRO.md` §12. El agente prepara la lista de pasos y la plantilla de evidencia (hashes, capturas). Después actualiza el README solo con la evidencia archivada.
 
 ---
 
@@ -357,11 +357,11 @@ Lo hace Stefan con una persona independiente, según `PROTOCOLO_MAESTRO.md` §12
 3. Interfaz: capturas a 320, 375 y 430 px y en escritorio, en los 5 idiomas, con contraste ≥ 4.5:1 y sin texto recortado.
 4. Interruptor apagado: se comprueba que el comportamiento es el de `main`.
 5. Rojos previos conocidos: npm audit, escaneo de IP, `dcshim.js`, Lighthouse y rendimiento de la landing en WebKit. Se listan como tales; un rojo nuevo bloquea el PR.
-6. Informe `docs/audit/VERIFICATION_<fecha>_<bloque>.md`, con la evidencia, el diff de la PLI si lo hay y lo que queda pendiente de Stefan.
+6. Informe `docs/audit/VERIFICATION_<fecha>_<bloque>.md`, con la evidencia, el diff de la PLI si lo hay y lo que queda pendiente del operador.
 
 ---
 
-## 6. Lo que solo puede hacer Stefan, en orden
+## 6. Lo que solo puede hacer el operador, en orden
 
 | # | Acción | Desbloquea | Cuándo |
 |---|---|---|---|
@@ -384,5 +384,5 @@ Lo hace Stefan con una persona independiente, según `PROTOCOLO_MAESTRO.md` §12
 
 > Lee este archivo, `CLAUDE.md` y `EXECUTION_LEDGER.md`. Continúa en la rama `claude/f1-pq-dm` (PR #592) con B1, pasos 1 a 8, en commits separados (la PLI `pq-envelope` en su propio commit).
 > En cuanto B1 tenga su PR, empieza B7 en otra rama desde la misma base, y B10 por lotes.
-> Si Stefan confirma S1, cambia la prioridad a B2 (M3).
-> Al terminar cada PR, actualiza §1.2 y deja la lista de §6 al día en tu mensaje a Stefan.
+> Si el operador confirma S1, cambia la prioridad a B2 (M3).
+> Al terminar cada PR, actualiza §1.2 y deja la lista de §6 al día en tu mensaje al operador.

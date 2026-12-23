@@ -112,8 +112,8 @@ function button(doc: Document, label: string, path: string, onClick: () => void,
   b.type = 'button';
   b.setAttribute('aria-label', label);
   b.title = label;
-  b.style.cssText = `width:40px;height:40px;border-radius:20px;border:1px solid ${danger ? '#FF3B30' : '#E4E7EC'};background:${danger ? '#FF3B30' : '#FFFFFF'};display:grid;place-items:center;cursor:pointer;padding:0`;
-  b.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="${danger ? '#FFFFFF' : '#15171C'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  b.style.cssText = `width:40px;height:40px;border-radius:20px;border:1px solid ${danger ? '#FF3B30' : '#E8E8E6'};background:${danger ? '#FF3B30' : '#FFF9F2'};display:grid;place-items:center;cursor:pointer;padding:0`;
+  b.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="${danger ? '#FFF9F2' : '#141900'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
   b.addEventListener('click', onClick);
   return b;
 }
@@ -123,9 +123,9 @@ export function paintToggle(b: HTMLButtonElement, on: boolean, label: string) {
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
   b.setAttribute('aria-label', label);
   b.title = label;
-  b.style.background = on ? '#15171C' : '#FFFFFF';
-  b.style.borderColor = on ? '#15171C' : '#E4E7EC';
-  b.querySelector('svg')?.setAttribute('stroke', on ? '#FFFFFF' : '#15171C');
+  b.style.background = on ? '#141900' : '#FFF9F2';
+  b.style.borderColor = on ? '#141900' : '#E8E8E6';
+  b.querySelector('svg')?.setAttribute('stroke', on ? '#FFF9F2' : '#141900');
 }
 
 const ICON = {
@@ -145,18 +145,18 @@ async function openDocument(input: CallPipInput): Promise<Session | null> {
   }
   const doc = win.document;
   doc.title = 'Ledger Chat call';
-  doc.body.style.cssText = 'margin:0;background:#15171C;font:13px system-ui,sans-serif;overflow:hidden';
+  doc.body.style.cssText = 'margin:0;background:#141900;font:13px system-ui,sans-serif;overflow:hidden';
   const stage = doc.createElement('div');
   stage.style.cssText = 'position:fixed;inset:0';
   const remoteEl = makeVideo(doc, input.remote, false);
-  remoteEl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#15171C';
+  remoteEl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#141900';
   const selfBox = doc.createElement('div');
-  selfBox.style.cssText = `position:absolute;right:${INSET.margin}px;bottom:${INSET.margin + 52}px;width:${INSET.widthShare * 100}%;aspect-ratio:3/4;border-radius:${INSET.radius}px;overflow:hidden;border:1px solid #E4E7EC;background:#15171C`;
+  selfBox.style.cssText = `position:absolute;right:${INSET.margin}px;bottom:${INSET.margin + 52}px;width:${INSET.widthShare * 100}%;aspect-ratio:3/4;border-radius:${INSET.radius}px;overflow:hidden;border:1px solid #E8E8E6;background:#141900`;
   const selfEl = makeVideo(doc, input.local, true);
   selfEl.style.cssText += ';width:100%;height:100%;object-fit:cover';
   selfBox.appendChild(selfEl);
   const bar = doc.createElement('div');
-  bar.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:center;gap:12px;background:#FFFFFF;border-top:1px solid #E4E7EC';
+  bar.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:center;gap:12px;background:#FFF9F2;border-top:1px solid #E8E8E6';
   const c = input.controls;
   const L = input.labels ?? ENGLISH;
   let micBtn: HTMLButtonElement | null = null;
@@ -238,7 +238,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 
 /** One composed frame: remote cover, then our inset (mirrored) when our camera sends. Exported for the test. */
 export function composeFrame(ctx: CanvasRenderingContext2D, W: number, H: number, remoteEl: HTMLVideoElement, selfEl: HTMLVideoElement, selfOn: boolean) {
-  ctx.fillStyle = '#15171C';
+  ctx.fillStyle = '#141900';
   ctx.fillRect(0, 0, W, H);
   drawCover(ctx, remoteEl, 0, 0, W, H, false);
   if (!selfOn) return;
@@ -248,11 +248,11 @@ export function composeFrame(ctx: CanvasRenderingContext2D, W: number, H: number
   ctx.save();
   roundRect(ctx, ix, iy, iw, ih, INSET.radius);
   ctx.clip();
-  ctx.fillStyle = '#15171C';
+  ctx.fillStyle = '#141900';
   ctx.fillRect(ix, iy, iw, ih);
   drawCover(ctx, selfEl, ix, iy, iw, ih, true);
   ctx.restore();
-  ctx.strokeStyle = '#E4E7EC';
+  ctx.strokeStyle = '#E8E8E6';
   ctx.lineWidth = 2;
   roundRect(ctx, ix, iy, iw, ih, INSET.radius);
   ctx.stroke();

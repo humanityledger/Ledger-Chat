@@ -70,29 +70,29 @@ beforeEach(() => {
 describe('/api/chat/username', () => {
   it('signed-in wallets only', async () => {
     expect((await GET(req('GET'))).status).toBe(401);
-    expect((await PUT(req('PUT', { username: 'stefan' }))).status).toBe(401);
+    expect((await PUT(req('PUT', { username: 'marina' }))).status).toBe(401);
   });
 
   it('reserves a name in its canonical form, with a 22-character link token', async () => {
     as(A);
-    const res = await PUT(req('PUT', { username: '@Stefan' }));
+    const res = await PUT(req('PUT', { username: '@Marina' }));
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.username).toBe('stefan');
+    expect(body.username).toBe('marina');
     expect(body.linkToken).toMatch(/^[A-Za-z0-9_-]{22}$/);
   });
 
   it('a name another account holds cannot be saved, in any capitalisation, and free endings are offered', async () => {
     as(A);
-    await PUT(req('PUT', { username: 'stefan' }));
+    await PUT(req('PUT', { username: 'marina' }));
     as(B);
-    for (const attempt of ['stefan', 'STEFAN', '@Stefan', ' stefan ']) {
+    for (const attempt of ['marina', 'MARINA', '@Marina', ' marina ']) {
       const res = await PUT(req('PUT', { username: attempt }));
       expect(res.status).toBe(409);
       const body = await res.json();
       expect(body.problem).toBe('taken');
       expect(body.suggestions.length).toBeGreaterThan(0);
-      for (const s of body.suggestions) expect(s).toMatch(/^stefan\.\d{2}$/);
+      for (const s of body.suggestions) expect(s).toMatch(/^marina\.\d{2}$/);
     }
     expect(db.rows.get(B)).toBeUndefined();
   });
@@ -138,9 +138,9 @@ describe('/api/chat/username', () => {
 
   it('lookup is exact: a prefix finds nobody', async () => {
     as(A);
-    await PUT(req('PUT', { username: 'stefan' }));
+    await PUT(req('PUT', { username: 'marina' }));
     as(B);
-    const hit = await LOOKUP(req('GET', undefined, 'https://ledgerchat.org/api/chat/username/lookup?u=%40Stefan'));
+    const hit = await LOOKUP(req('GET', undefined, 'https://ledgerchat.org/api/chat/username/lookup?u=%40Marina'));
     expect(hit.status).toBe(200);
     expect((await hit.json()).address).toBe(A);
     expect((await LOOKUP(req('GET', undefined, 'https://ledgerchat.org/api/chat/username/lookup?u=ste'))).status).toBe(404);
@@ -160,7 +160,7 @@ describe('/api/chat/username', () => {
     const spy = vi.spyOn(db.prisma.chatUsername, 'findUnique').mockImplementation(missing as any);
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      for (const res of [await GET(req('GET')), await PUT(req('PUT', { username: 'stefan' })), await LOOKUP(req('GET', undefined, 'https://ledgerchat.org/api/chat/username/lookup?u=stefan'))]) {
+      for (const res of [await GET(req('GET')), await PUT(req('PUT', { username: 'marina' })), await LOOKUP(req('GET', undefined, 'https://ledgerchat.org/api/chat/username/lookup?u=marina'))]) {
         expect(res.status).toBe(503);
         const body = await res.json();
         expect(body.problem).toBe('unavailable');

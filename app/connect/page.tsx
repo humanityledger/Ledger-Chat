@@ -10,14 +10,14 @@ function ConnectLoading() {
     <div
       role="status"
       aria-label={t("Loading sign in")}
-      style={{ minHeight: '100dvh', background: '#f2f3f5', padding: 12, display: 'flex' }}
+      style={{ minHeight: '100dvh', background: '#f2ede4', padding: 12, display: 'flex' }}
     >
       <div
         style={{
           flex: 1,
           borderRadius: 28,
-          background: '#fff',
-          border: '1px solid rgba(16,24,40,0.06)',
+          background: '#fff9f2',
+          border: '1px solid rgba(20,25,0,0.06)',
           display: 'grid',
           placeItems: 'center',
         }}
@@ -27,8 +27,8 @@ function ConnectLoading() {
             width: 28,
             height: 28,
             borderRadius: '50%',
-            border: '2px solid rgba(16,24,40,0.1)',
-            borderTopColor: '#0A0A0A',
+            border: '2px solid rgba(20,25,0,0.1)',
+            borderTopColor: '#141900',
             animation: 'hl-connect-spin 0.9s linear infinite',
           }}
         />

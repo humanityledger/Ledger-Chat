@@ -1,12 +1,12 @@
 # Ficha 045 y 046: buscar en este dispositivo
 
 ```
-Estado: Aprobada por delegación de Stefan (16-12-2026), en la opción más estrecha: chats y lo ya cargado, sin leer la base de XMTP
+Estado: Aprobada por delegación del operador (16-12-2026), en la opción más estrecha: chats y lo ya cargado, sin leer la base de XMTP
 Pantallas: 045 (Búsqueda global), 046 (Búsqueda sin resultados)
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Escrita el 15 de diciembre de 2026 en la ola 36, sobre `main` en a33ca21. Aprobada el 22 de diciembre de 2026 (ola 55) por la delegación de `docs/plan/DECISIONES_2026-12-16.md` («Funciones nuevas»): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal. De las dos opciones de la decisión pedida a Stefan se toma la más segura: **limitarla a chats y mensajes ya cargados (sin lectura de la base de XMTP)**. Stefan la revierte o la amplía con una palabra.
+Escrita el 15 de diciembre de 2026 en la ola 36, sobre `main` en a33ca21. Aprobada el 22 de diciembre de 2026 (ola 55) por la delegación de `docs/plan/DECISIONES_2026-12-16.md` («Funciones nuevas»): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal. De las dos opciones de la decisión pedida al operador se toma la más segura: **limitarla a chats y mensajes ya cargados (sin lectura de la base de XMTP)**. El operador la revierte o la amplía con una palabra.
 
 ## 1. Hoy (comprobado con `git grep`)
 
@@ -66,7 +66,7 @@ Ninguno.
 - No se busca en el servidor ni en otros dispositivos, ni dentro del contenido de los archivos (solo su nombre).
 - No toca la wallet, el ID card, claves ni pagos: los mensajes de pago aparecen como «Pago» sin importe en el fragmento.
 
-**Decisión que se pide a Stefan:** aprobar esta ficha tal cual, o limitarla a chats y mensajes ya cargados (sin lectura de la base de XMTP).
+**Decisión que se pide al operador:** aprobar esta ficha tal cual, o limitarla a chats y mensajes ya cargados (sin lectura de la base de XMTP).
 
 ## 10. Integración (ola 55, 22-12-2026)
 

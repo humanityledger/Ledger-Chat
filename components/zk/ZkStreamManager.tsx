@@ -21,9 +21,9 @@ export function ZkStreamManager({ onClose, className = '' }: ZkStreamManagerProp
   const t = useT();
   return (
     <div className={`bg-white rounded-3xl border border-black/[0.08] shadow-xl overflow-hidden flex flex-col ${className}`}>
-      <div className="bg-[#f2f4f7] px-6 py-4 flex items-center justify-between border-b border-black/[0.06]">
+      <div className="bg-[#f2ede4] px-6 py-4 flex items-center justify-between border-b border-black/[0.06]">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-2xl bg-[#15171c]/10 flex items-center justify-center text-[#15171c]">
+          <div className="w-9 h-9 rounded-2xl bg-[#141900]/10 flex items-center justify-center text-[#141900]">
             <Waves size={18} strokeWidth={2.5} aria-hidden="true" />
           </div>
           <div>

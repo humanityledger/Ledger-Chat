@@ -92,9 +92,9 @@ function ChatHeader({ name, initials, sub }: { name: string; initials: string; s
 function VerifiedBinding() {
   const tr = useT();
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14.5, fontWeight: 600, color: "#0f9d63" }}>
-      {tr("{0}Verified Aztec address", { 0: <span style={{ width: 17, height: 17, borderRadius: 9, background: "#0f9d63", display: "grid", placeItems: "center" }}>
-        <Check size={12} strokeWidth={3.2} color="#fff" />
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14.5, fontWeight: 600, color: "#3d6b00" }}>
+      {tr("{0}Verified Aztec address", { 0: <span style={{ width: 17, height: 17, borderRadius: 9, background: "#3d6b00", display: "grid", placeItems: "center" }}>
+        <Check size={12} strokeWidth={3.2} color="#fff9f2" />
       </span> })}</span>
   );
 }
@@ -226,7 +226,7 @@ export function VideoCallScreen({ p, active }: ScreenProps) {
           alt={tr("Video Call Remote Party")}
           style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%' }}
         />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0.65) 100%)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(20,25,0,0.45) 0%, rgba(20,25,0,0) 25%, rgba(20,25,0,0.65) 100%)', pointerEvents: 'none' }} />
       </div>
       <StatusBar dark />
       <div className={s.videoTop}>
@@ -242,8 +242,8 @@ export function VideoCallScreen({ p, active }: ScreenProps) {
         </span>
       </div>
       <div className={s.self} aria-hidden="true">
-        <div className={s.selfCam} style={{ background: '#1c1d22', border: '1px solid rgba(255,255,255,0.2)' }}>
-          <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '12px', fontWeight: 600 }}>
+        <div className={s.selfCam} style={{ background: '#141900', border: '1px solid rgba(255,249,242,0.2)' }}>
+          <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff9f2', fontSize: '12px', fontWeight: 600 }}>
             {tr("You")}
           </div>
         </div>
@@ -283,7 +283,7 @@ export function InvoiceChatScreen({ p }: ScreenProps) {
       <StatusBar />
       <div className={s.chatHead}>
         <ArrowLeft size={24} strokeWidth={2} />
-        <span className={s.chatAvatar} style={{ background: "#ece5ff", color: "#5200ff" }}>A</span>
+        <span className={s.chatAvatar} style={{ background: "#faffe6", color: "#141900" }}>A</span>
         <span className={s.chatWho}>
           <span className={s.chatName}>{tr("Alice")}</span>
           <VerifiedBinding />
@@ -369,7 +369,7 @@ export function AgreementChatScreen({ p }: ScreenProps) {
       <StatusBar />
       <div className={s.chatHead}>
         <ArrowLeft size={24} strokeWidth={2} />
-        <span className={s.chatAvatar} style={{ background: "#e6f4ea", color: "#1f7a3a" }}>M</span>
+        <span className={s.chatAvatar} style={{ background: "#faffe6", color: "#3d6b00" }}>M</span>
         <span className={s.chatWho}>
           <span className={s.chatName}>{tr("Marco")}</span>
           <span className={`${s.chatSub} ${s.mono}`}>{tr("0x91c4…08bd")}</span>
@@ -453,7 +453,7 @@ export function CommunitiesScreen({ p }: ScreenProps) {
       <StatusBar />
       <div className={s.commHead}>
         <span className={s.commTitleWrap}>
-          <span className={s.commAvatar} style={{ background: "#15171c", color: "#fff", width: 38, height: 38, fontSize: 14 }}>
+          <span className={s.commAvatar} style={{ background: "#141900", color: "#fff9f2", width: 38, height: 38, fontSize: 14 }}>
             {tr("HL")}
           </span>
           <span className={s.commTitleText}>
@@ -488,9 +488,9 @@ export function CommunitiesScreen({ p }: ScreenProps) {
 
 /* ── Shared pieces for the newer screens (inline styles keep them self-contained) ── */
 
-const INKC = "#0b0c0e";
-const MUTED = "#6b7280";
-const LINE = "#eceef2";
+const INKC = "#141900";
+const MUTED = "#626554";
+const LINE = "#e8e8e6";
 const fade = (p: number, from: number): React.CSSProperties => ({
   opacity: p >= from ? 1 : 0,
   transform: p >= from ? "none" : "translateY(10px)",
@@ -512,24 +512,24 @@ export function WalletScreen({ p }: ScreenProps) {
     ["Account created", "", "Block 48,211"],
   ];
   return (
-    <div className={s.screenLight} style={{ background: "#f4f5f7" }}>
+    <div className={s.screenLight} style={{ background: "#f2ede4" }}>
       <StatusBar />
-      <div style={{ background: "#fff", padding: "18px 26px 24px", borderBottom: `1px solid ${LINE}` }}>
+      <div style={{ background: "#fff9f2", padding: "18px 26px 24px", borderBottom: `1px solid ${LINE}` }}>
         <div style={{ fontSize: 21, fontWeight: 600, letterSpacing: "-0.02em", color: INKC }}>{tr("Private wallet")}</div>
         <div style={{ fontSize: 15, color: MUTED, marginTop: 4 }}>{tr("Aztec Alpha on Ethereum mainnet")}</div>
-        <div style={{ fontSize: 15, color: "#8a909c", marginTop: 26 }}>{tr("Private balance")}</div>
+        <div style={{ fontSize: 15, color: "#93958a", marginTop: 26 }}>{tr("Private balance")}</div>
         <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginTop: 4, ...fade(p, 0.05) }}>
           <span style={{ fontSize: 54, fontWeight: 600, letterSpacing: "-0.04em", color: INKC, fontVariantNumeric: "tabular-nums" }}>1,245.00</span>
           <span style={{ fontSize: 19, color: MUTED, fontWeight: 500 }}>{tr("cUSDC")}</span>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginTop: 22 }}>
           {["Send", "Receive", "Add funds"].map((l, i) => (
-            <span key={l} style={{ height: 52, borderRadius: 26, display: "grid", placeItems: "center", fontSize: 17, fontWeight: 600, background: i === 0 ? INKC : "#f2f4f7", color: i === 0 ? "#fff" : INKC }}>{l}</span>
+            <span key={l} style={{ height: 52, borderRadius: 26, display: "grid", placeItems: "center", fontSize: 17, fontWeight: 600, background: i === 0 ? INKC : "#f2ede4", color: i === 0 ? "#fff9f2" : INKC }}>{l}</span>
           ))}
         </div>
       </div>
       <div style={{ padding: "18px 18px 0", display: "grid", gap: 14 }}>
-        <div style={{ background: "#fff", borderRadius: 22, border: `1px solid ${LINE}`, padding: "6px 20px", ...fade(p, 0.25) }}>
+        <div style={{ background: "#fff9f2", borderRadius: 22, border: `1px solid ${LINE}`, padding: "6px 20px", ...fade(p, 0.25) }}>
           {rows.map(([k, v], i) => (
             <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "15px 0", borderTop: i ? `1px solid ${LINE}` : "none", fontSize: 16.5 }}>
               <span style={{ color: MUTED }}>{k}</span>
@@ -537,8 +537,8 @@ export function WalletScreen({ p }: ScreenProps) {
             </div>
           ))}
         </div>
-        <div style={{ background: "#fff", borderRadius: 22, border: `1px solid ${LINE}`, padding: "14px 20px 6px", ...fade(p, 0.45) }}>
-          <div style={{ fontSize: 15, color: "#8a909c", marginBottom: 4 }}>{tr("Activity")}</div>
+        <div style={{ background: "#fff9f2", borderRadius: 22, border: `1px solid ${LINE}`, padding: "14px 20px 6px", ...fade(p, 0.45) }}>
+          <div style={{ fontSize: 15, color: "#93958a", marginBottom: 4 }}>{tr("Activity")}</div>
           {activity.map(([a, b, c], i) => (
             <div key={a} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "13px 0", borderTop: i ? `1px solid ${LINE}` : "none" }}>
               <span>
@@ -580,7 +580,7 @@ export function ThemesScreen({ p }: ScreenProps) {
       style={{ ...(chatThemeVars(theme) as unknown as React.CSSProperties), ...canvasCss(wall, theme.canvas), transition: "background-color 500ms ease" }}
     >
       <StatusBar dark={tone === "dark"} />
-      <div style={{ padding: "8px 26px 0", color: tone === "dark" ? "#fff" : INKC, textShadow: tone === "dark" ? "0 1px 3px rgba(0,0,0,.4)" : "none" }}>
+      <div style={{ padding: "8px 26px 0", color: tone === "dark" ? "#fff9f2" : INKC, textShadow: tone === "dark" ? "0 1px 3px rgba(20,25,0,.4)" : "none" }}>
         <div style={{ fontSize: 21, fontWeight: 600, letterSpacing: "-0.02em" }}>{tr("Leo")}</div>
         <div style={{ fontSize: 14.5, opacity: 0.7 }}>{tr(theme.label)} · {tr(wall?.label)} · {tr(BUBBLE_STYLES.find((b) => b.id === bubble)?.label)}</div>
       </div>
@@ -589,16 +589,16 @@ export function ThemesScreen({ p }: ScreenProps) {
         <div className={bubbleClasses(bubble, true)} style={{ ...msg, alignSelf: "flex-end" }}>{tr("Perfect. I’ll book.")}</div>
         <div className={bubbleClasses(bubble, false)} style={{ ...msg, alignSelf: "flex-start" }}>{tr("Your theme looks great.")}</div>
       </div>
-      <div style={{ position: "absolute", left: 16, right: 16, bottom: 40, background: "#fff", borderRadius: 30, padding: "20px 22px 22px", boxShadow: "0 20px 50px -20px rgba(0,0,0,0.35)" }}>
-        <div style={{ display: "flex", gap: 8, padding: 4, borderRadius: 999, background: "#f2f4f7", fontSize: 15, fontWeight: 600 }}>
+      <div style={{ position: "absolute", left: 16, right: 16, bottom: 40, background: "#fff9f2", borderRadius: 30, padding: "20px 22px 22px", boxShadow: "0 20px 50px -20px rgba(20,25,0,0.35)" }}>
+        <div style={{ display: "flex", gap: 8, padding: 4, borderRadius: 999, background: "#f2ede4", fontSize: 15, fontWeight: 600 }}>
           {["Theme", "Wallpaper", "Bubbles"].map((t, i) => (
-            <span key={t} style={{ flex: 1, textAlign: "center", padding: "9px 0", borderRadius: 999, background: i === pick % 3 ? "#fff" : "transparent", color: i === pick % 3 ? INKC : MUTED, boxShadow: i === pick % 3 ? "0 1px 3px rgba(16,24,40,.14)" : "none" }}>{t}</span>
+            <span key={t} style={{ flex: 1, textAlign: "center", padding: "9px 0", borderRadius: 999, background: i === pick % 3 ? "#fff9f2" : "transparent", color: i === pick % 3 ? INKC : MUTED, boxShadow: i === pick % 3 ? "0 1px 3px rgba(20,25,0,.14)" : "none" }}>{t}</span>
           ))}
         </div>
         <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
           {LOOKS.map(([t, w], i) => {
             const th = CHAT_THEMES.find((x) => x.id === t) ?? CHAT_THEMES[0];
-            return <span key={t} style={{ flex: 1, height: 64, borderRadius: 14, ...canvasCss(resolveWallpaper(w), th.canvas), boxShadow: i === pick ? `0 0 0 3px #fff, 0 0 0 5px ${INKC}` : "inset 0 0 0 1px rgba(0,0,0,.08)", transition: "box-shadow 300ms" }} />;
+            return <span key={t} style={{ flex: 1, height: 64, borderRadius: 14, ...canvasCss(resolveWallpaper(w), th.canvas), boxShadow: i === pick ? `0 0 0 3px #fff9f2, 0 0 0 5px ${INKC}` : "inset 0 0 0 1px rgba(20,25,0,.08)", transition: "box-shadow 300ms" }} />;
           })}
         </div>
         <div style={{ marginTop: 16, fontSize: 15.5, color: MUTED }}>
@@ -614,15 +614,15 @@ const SPLATS: [number, number, number][] = [[215, 470, 1], [90, 300, 0.55], [340
 
 function Splat({ x, y, k, on }: { x: number; y: number; k: number; on: boolean }) {
   return (
-    <svg width={220 * k} height={300 * k} viewBox="0 0 200 270" style={{ position: "absolute", left: x - 110 * k, top: y - 110 * k, transform: on ? "scale(1)" : "scale(0.2)", opacity: on ? 1 : 0, transition: "transform 420ms cubic-bezier(.3,1.5,.5,1), opacity 200ms", filter: "drop-shadow(0 6px 8px rgba(0,0,0,.22))" }} aria-hidden="true">
+    <svg width={220 * k} height={300 * k} viewBox="0 0 200 270" style={{ position: "absolute", left: x - 110 * k, top: y - 110 * k, transform: on ? "scale(1)" : "scale(0.2)", opacity: on ? 1 : 0, transition: "transform 420ms cubic-bezier(.3,1.5,.5,1), opacity 200ms", filter: "drop-shadow(0 6px 8px rgba(20,25,0,.22))" }} aria-hidden="true">
       <defs>
-        <radialGradient id={`sp${x}`} cx="40%" cy="30%" r="80%"><stop offset="0" stopColor="#b8fbe2" /><stop offset=".5" stopColor="#2fd3a2" /><stop offset="1" stopColor="#0f8f6c" /></radialGradient>
+        <radialGradient id={`sp${x}`} cx="40%" cy="30%" r="80%"><stop offset="0" stopColor="#faffe6" /><stop offset=".5" stopColor="#6f9400" /><stop offset="1" stopColor="#3d6b00" /></radialGradient>
       </defs>
       <path d="M100 30c22 0 30 18 48 22 20 4 34 22 26 42-6 16 8 30-6 44-14 14-30 6-44 16-14 10-26 24-44 12-18-12-12-28-28-38-16-10-34-20-26-40 8-20 26-18 34-34 10-18 18-24 40-24Z" fill={`url(#sp${x})`} />
       <path d="M78 150v70a9 9 0 0 0 18 0v-62zM122 148v40a7 7 0 0 0 14 0v-36z" fill={`url(#sp${x})`} />
       <circle cx="170" cy="40" r="9" fill={`url(#sp${x})`} />
       <circle cx="24" cy="70" r="7" fill={`url(#sp${x})`} />
-      <ellipse cx="78" cy="62" rx="18" ry="9" fill="#fff" opacity=".55" transform="rotate(-30 78 62)" />
+      <ellipse cx="78" cy="62" rx="18" ry="9" fill="#fff9f2" opacity=".55" transform="rotate(-30 78 62)" />
     </svg>
   );
 }
@@ -637,7 +637,7 @@ export function StickerScreen({ p }: ScreenProps) {
   return (
     <div className={s.screenLight} data-chat-theme={theme.id} data-wallpaper-tone="dark" style={{ ...(chatThemeVars(theme) as unknown as React.CSSProperties), ...canvasCss(resolveWallpaper("nebula"), theme.canvas) }}>
       <StatusBar dark />
-      <div style={{ padding: "8px 26px 0", color: "#fff" }}>
+      <div style={{ padding: "8px 26px 0", color: "#fff9f2" }}>
         <div style={{ fontSize: 21, fontWeight: 600, letterSpacing: "-0.02em" }}>{tr("Mia")}</div>
         <div style={{ fontSize: 14.5, opacity: 0.7 }}>{tr("online")}</div>
       </div>
@@ -649,17 +649,17 @@ export function StickerScreen({ p }: ScreenProps) {
       <img
         src={stickerFile(pack.id, "splash")}
         alt=""
-        style={{ position: "absolute", left: 215 - 130, top: 470 - 130, width: 260, height: 260, transform: flying ? "scale(1.9) rotate(-10deg)" : splatted ? "scale(1)" : "scale(0.3)", opacity: flying || splatted ? 1 : 0, transition: "transform 380ms cubic-bezier(.5,0,.9,.4), opacity 200ms", filter: "drop-shadow(0 20px 26px rgba(0,0,0,.4))" }}
+        style={{ position: "absolute", left: 215 - 130, top: 470 - 130, width: 260, height: 260, transform: flying ? "scale(1.9) rotate(-10deg)" : splatted ? "scale(1)" : "scale(0.3)", opacity: flying || splatted ? 1 : 0, transition: "transform 380ms cubic-bezier(.5,0,.9,.4), opacity 200ms", filter: "drop-shadow(0 20px 26px rgba(20,25,0,.4))" }}
       />
-      <div style={{ position: "absolute", left: 12, right: 12, bottom: 30, background: "#fff", borderRadius: 30, padding: "16px 16px 18px", boxShadow: "0 20px 50px -20px rgba(0,0,0,0.45)", transform: pickerOpen ? "translateY(0)" : "translateY(120%)", transition: "transform 380ms cubic-bezier(.2,.8,.3,1)" }}>
+      <div style={{ position: "absolute", left: 12, right: 12, bottom: 30, background: "#fff9f2", borderRadius: 30, padding: "16px 16px 18px", boxShadow: "0 20px 50px -20px rgba(20,25,0,0.45)", transform: pickerOpen ? "translateY(0)" : "translateY(120%)", transition: "transform 380ms cubic-bezier(.2,.8,.3,1)" }}>
         <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
           {STICKER_PACKS.map((pk) => (
-            <img key={pk.id} src={stickerFile(pk.id, pk.cover)} alt="" style={{ width: 44, height: 44, borderRadius: 14, background: pk.id === pack.id ? "#f2f4f7" : "transparent", boxShadow: pk.id === pack.id ? `inset 0 0 0 2px ${INKC}` : "none", padding: 3 }} />
+            <img key={pk.id} src={stickerFile(pk.id, pk.cover)} alt="" style={{ width: 44, height: 44, borderRadius: 14, background: pk.id === pack.id ? "#f2ede4" : "transparent", boxShadow: pk.id === pack.id ? `inset 0 0 0 2px ${INKC}` : "none", padding: 3 }} />
           ))}
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
           {pack.stickers.slice(0, 8).map((st) => (
-            <img key={st.id} src={stickerFile(pack.id, st.id)} alt="" style={{ width: "100%", aspectRatio: "1", borderRadius: 16, background: st.id === "splash" && p > 0.2 ? "#f2f4f7" : "transparent" }} />
+            <img key={st.id} src={stickerFile(pack.id, st.id)} alt="" style={{ width: "100%", aspectRatio: "1", borderRadius: 16, background: st.id === "splash" && p > 0.2 ? "#f2ede4" : "transparent" }} />
           ))}
         </div>
       </div>
@@ -680,12 +680,12 @@ export function StudioScreen({ p }: ScreenProps) {
         <div style={{ fontSize: 14.5, color: MUTED }}>{tr("Build it where you talk")}</div>
       </div>
       <div style={{ padding: "18px 20px 0", display: "grid", gap: 12 }}>
-        <div style={{ justifySelf: "end", maxWidth: "84%", padding: "14px 18px", borderRadius: 24, background: INKC, color: "#fff", fontSize: 17.5, ...fade(p, 0.02) }}>
+        <div style={{ justifySelf: "end", maxWidth: "84%", padding: "14px 18px", borderRadius: 24, background: INKC, color: "#fff9f2", fontSize: 17.5, ...fade(p, 0.02) }}>
           {tr("Make a page for my café with the menu.")}
         </div>
         <div style={{ justifySelf: "start", fontSize: 15, color: MUTED, ...fade(p, 0.18) }}>{built ? tr("Built") : tr("Building…")}</div>
       </div>
-      <div style={{ margin: "14px 20px 0", borderRadius: 26, border: `1px solid ${LINE}`, overflow: "hidden", background: "#faf8f4", ...fade(p, 0.4) }}>
+      <div style={{ margin: "14px 20px 0", borderRadius: 26, border: `1px solid ${LINE}`, overflow: "hidden", background: "#f9f3ea", ...fade(p, 0.4) }}>
         <div style={{ padding: "26px 24px 10px" }}>
           <div style={{ fontSize: 13.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8a7f6c" }}>{tr("Since 2019")}</div>
           <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: "-0.03em", color: "#1d1a14", marginTop: 6 }}>{tr("Café Aurora")}</div>
@@ -696,12 +696,12 @@ export function StudioScreen({ p }: ScreenProps) {
           </div>
         ))}
         <div style={{ padding: "16px 24px 24px" }}>
-          <span style={{ display: "grid", placeItems: "center", height: 54, borderRadius: 27, background: "#1d1a14", color: "#fff", fontSize: 17.5, fontWeight: 600 }}>{tr("Share the menu")}</span>
+          <span style={{ display: "grid", placeItems: "center", height: 54, borderRadius: 27, background: "#1d1a14", color: "#fff9f2", fontSize: 17.5, fontWeight: 600 }}>{tr("Share the menu")}</span>
         </div>
       </div>
       <div style={{ display: "flex", gap: 10, padding: "16px 20px 0", ...fade(p, 0.7) }}>
         {["Publish", "Send in chat", "Edit"].map((l, i) => (
-          <span key={l} style={{ flex: 1, height: 48, borderRadius: 24, display: "grid", placeItems: "center", fontSize: 16, fontWeight: 600, background: i === 0 ? INKC : "#f2f4f7", color: i === 0 ? "#fff" : INKC }}>{l}</span>
+          <span key={l} style={{ flex: 1, height: 48, borderRadius: 24, display: "grid", placeItems: "center", fontSize: 16, fontWeight: 600, background: i === 0 ? INKC : "#f2ede4", color: i === 0 ? "#fff9f2" : INKC }}>{l}</span>
         ))}
       </div>
     </div>

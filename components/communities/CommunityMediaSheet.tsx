@@ -52,9 +52,9 @@ export function Tile({ att, video, onOpen }: { att: AttachmentMessage; video: bo
     return () => { alive = false; io.disconnect(); };
   }, [att, video]);
   return (
-    <button ref={ref} type="button" onClick={onOpen} className="relative aspect-square bg-[#eef0f3] overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#15171c] focus-visible:-outline-offset-2" aria-label={att.filename}>
+    <button ref={ref} type="button" onClick={onOpen} className="relative aspect-square bg-[#f2ede4] overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#141900] focus-visible:-outline-offset-2" aria-label={att.filename}>
       {url && <img src={url} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />}
-      {(video || failed) && <span className="absolute inset-0 grid place-items-center text-[#4a505c]">{video ? <Play size={26} strokeWidth={1.8} /> : <ImageIcon size={22} strokeWidth={1.6} />}</span>}
+      {(video || failed) && <span className="absolute inset-0 grid place-items-center text-[#4b4f3b]">{video ? <Play size={26} strokeWidth={1.8} /> : <ImageIcon size={22} strokeWidth={1.6} />}</span>}
     </button>
   );
 }
@@ -125,10 +125,10 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
       <div className="w-full sm:max-w-[520px] h-[100dvh] lg-canvas flex flex-col shadow-[0_12px_40px_rgba(16,24,40,0.14)]" onClick={(e) => e.stopPropagation()}>
         <header className="lg-bar relative z-10 pt-[max(8px,env(safe-area-inset-top))]">
           <div className="flex items-center gap-1 px-2 h-14">
-            <button type="button" onClick={close} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Back')}><ArrowLeft size={20} /></button>
+            <button type="button" onClick={close} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2ede4]" aria-label={t('Back')}><ArrowLeft size={20} /></button>
             <div className="min-w-0">
-              <p className="text-[16px] font-semibold text-[#15171c] truncate">{t('Shared media')}</p>
-              <p className="text-[12.5px] text-[#5b606b] truncate">{title}</p>
+              <p className="text-[16px] font-semibold text-[#141900] truncate">{t('Shared media')}</p>
+              <p className="text-[12.5px] text-[#626554] truncate">{title}</p>
             </div>
           </div>
           <GlassTabs tone="ink" drag={false} className="flex flex-wrap gap-1.5 px-3 pb-2.5" role="tablist" aria-label={t('Shared media')} data-testid="media-tabs">
@@ -136,23 +136,23 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
               const M = TAB_META[k]; const Icon = M.icon; const n = index[k].length; const on = tab === k;
               return (
                 <button key={k} type="button" role="tab" aria-selected={on} onClick={() => { setTab(k); setViewer(null); }}
-                  className={`icon-btn shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-[13.5px] font-medium transition-colors ${on ? 'bg-[#15171c] lg-ink text-white' : 'bg-[#f2f3f5] text-[#3d424b] hover:bg-[#e8eaee]'}`}>
-                  <Icon size={15} strokeWidth={1.9} /> {t(M.label)}{n ? <span className={`tabular-nums ${on ? 'text-white/70' : 'text-[#8a919c]'}`}>{n}</span> : null}
+                  className={`icon-btn shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-[13.5px] font-medium transition-colors ${on ? 'bg-[#141900] lg-ink text-white' : 'bg-[#f2ede4] text-[#4b4f3b] hover:bg-[#e8e8e6]'}`}>
+                  <Icon size={15} strokeWidth={1.9} /> {t(M.label)}{n ? <span className={`tabular-nums ${on ? 'text-white/70' : 'text-[#93958a]'}`}>{n}</span> : null}
                 </button>
               );
             })}
           </GlassTabs>
-          <label className="lg-recessed flex items-center gap-2 mx-3 mb-3 h-10 px-3 rounded-xl bg-[#f2f3f5] text-[#5b606b]">
+          <label className="lg-recessed flex items-center gap-2 mx-3 mb-3 h-10 px-3 rounded-xl bg-[#f2ede4] text-[#626554]">
             <Search size={16} aria-hidden="true" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search')} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-[#15171c] placeholder:text-[#8a919c]" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search')} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-[#141900] placeholder:text-[#93958a]" />
           </label>
         </header>
 
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
           {items.length === 0 ? (
             <div className="px-8 py-16 text-center">
-              <p className="text-[15.5px] font-medium text-[#15171c]">{q ? t('Nothing matches your search.') : t('Nothing shared here yet.')}</p>
-              <p className="text-[13.5px] text-[#5b606b] mt-1">{t('Everything is found on this device, from messages only members can read.')}</p>
+              <p className="text-[15.5px] font-medium text-[#141900]">{q ? t('Nothing matches your search.') : t('Nothing shared here yet.')}</p>
+              <p className="text-[13.5px] text-[#626554] mt-1">{t('Everything is found on this device, from messages only members can read.')}</p>
             </div>
           ) : tab === 'media' ? (
             <div className="grid grid-cols-3 gap-0.5 p-0.5">
@@ -161,7 +161,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
           ) : tab === 'gifs' ? (
             <div className="grid grid-cols-3 gap-0.5 p-0.5">
               {(items as Extract<MediaItem, { tab: 'gifs' }>[]).map((it) => (
-                <span key={it.id} className="relative aspect-square bg-[#eef0f3] overflow-hidden"><img src={it.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" /></span>
+                <span key={it.id} className="relative aspect-square bg-[#f2ede4] overflow-hidden"><img src={it.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" /></span>
               ))}
             </div>
           ) : tab === 'files' ? (
@@ -194,30 +194,30 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
                 <li key={`${it.tab}:${it.id}:${'url' in it ? it.url : ''}`} className="lg-card rounded-2xl p-3">
                   {it.tab === 'files' && (
                     <div className="flex items-center gap-3">
-                      <span className="w-11 h-11 rounded-xl lg-recessed grid place-items-center text-[#15171c] shrink-0"><FileText size={20} strokeWidth={1.7} /></span>
+                      <span className="w-11 h-11 rounded-xl lg-recessed grid place-items-center text-[#141900] shrink-0"><FileText size={20} strokeWidth={1.7} /></span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[14.5px] font-medium text-[#15171c] truncate">{it.name}</p>
-                        <p className="text-[12.5px] text-[#5b606b]">{[size(it.size), day(it.at)].filter(Boolean).join(' · ')}</p>
+                        <p className="text-[14.5px] font-medium text-[#141900] truncate">{it.name}</p>
+                        <p className="text-[12.5px] text-[#626554]">{[size(it.size), day(it.at)].filter(Boolean).join(' · ')}</p>
                       </div>
-                      {it.att && <button type="button" onClick={() => void downloadAttachment(it.att!)} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2f3f5]" aria-label={t('Download')}><Download size={19} /></button>}
+                      {it.att && <button type="button" onClick={() => void downloadAttachment(it.att!)} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2ede4]" aria-label={t('Download')}><Download size={19} /></button>}
                     </div>
                   )}
                   {it.tab === 'links' && (
                     <a href={it.url} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-3 min-h-[44px]">
-                      <span className="w-11 h-11 rounded-xl lg-recessed grid place-items-center text-[#15171c] shrink-0 text-[15px] font-semibold uppercase">{it.host.slice(0, 1)}</span>
+                      <span className="w-11 h-11 rounded-xl lg-recessed grid place-items-center text-[#141900] shrink-0 text-[15px] font-semibold uppercase">{it.host.slice(0, 1)}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[14.5px] font-medium text-[#15171c] truncate">{it.host}</span>
-                        <span className="block text-[12.5px] text-[#1f5fd6] truncate">{it.url}</span>
+                        <span className="block text-[14.5px] font-medium text-[#141900] truncate">{it.host}</span>
+                        <span className="block text-[12.5px] text-[#141900] truncate">{it.url}</span>
                       </span>
-                      <ExternalLink size={16} className="text-[#8a919c] shrink-0" aria-hidden="true" />
+                      <ExternalLink size={16} className="text-[#93958a] shrink-0" aria-hidden="true" />
                     </a>
                   )}
                   {(it.tab === 'voice' || it.tab === 'music') && (
                     <div>
-                      {it.tab === 'music' && <p className="text-[14px] font-medium text-[#15171c] truncate mb-2">{it.name}</p>}
+                      {it.tab === 'music' && <p className="text-[14px] font-medium text-[#141900] truncate mb-2">{it.name}</p>}
                       {it.att ? <RemoteAttachmentBubble att={it.att} isMe={false} onOpenLightbox={() => {}} />
                         : it.tab === 'voice' && it.inline ? <audio src={it.inline} controls preload="none" className="w-full" /> : null}
-                      <p className="text-[12px] text-[#8a919c] mt-1.5">{day(it.at)}</p>
+                      <p className="text-[12px] text-[#93958a] mt-1.5">{day(it.at)}</p>
                     </div>
                   )}
                   {it.tab === 'polls' && (() => {
@@ -225,17 +225,17 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
                     const total = counts.reduce((a, b) => a + b, 0);
                     return (
                       <div>
-                        <p className="text-[15px] font-semibold text-[#15171c] mb-2">{it.question}</p>
+                        <p className="text-[15px] font-semibold text-[#141900] mb-2">{it.question}</p>
                         {it.options.map((o, k) => {
                           const pct = total ? Math.round((counts[k] / total) * 100) : 0;
                           return (
-                            <div key={k} className="lg-recessed relative h-9 rounded-lg bg-[#f2f3f5] overflow-hidden mb-1.5">
-                              <span className="absolute inset-y-0 left-0 bg-[#dfe7ff]" style={{ width: `${pct}%` }} />
-                              <span className="relative flex items-center justify-between h-full px-3 text-[13.5px] text-[#15171c]"><span className="truncate">{o}</span><span className="tabular-nums font-semibold">{pct}%</span></span>
+                            <div key={k} className="lg-recessed relative h-9 rounded-lg bg-[#f2ede4] overflow-hidden mb-1.5">
+                              <span className="absolute inset-y-0 left-0 bg-[#e8e8e6]" style={{ width: `${pct}%` }} />
+                              <span className="relative flex items-center justify-between h-full px-3 text-[13.5px] text-[#141900]"><span className="truncate">{o}</span><span className="tabular-nums font-semibold">{pct}%</span></span>
                             </div>
                           );
                         })}
-                        <p className="text-[12px] text-[#5b606b]">{t('{count} votes', { count: total })} · {day(it.at)}</p>
+                        <p className="text-[12px] text-[#626554]">{t('{count} votes', { count: total })} · {day(it.at)}</p>
                       </div>
                     );
                   })()}

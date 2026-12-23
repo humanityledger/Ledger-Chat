@@ -30,8 +30,8 @@ describe('ScrollRow', () => {
   });
   it('fades only the edges with more content', () => {
     expect(edgeMask(false, false)).toBe('');
-    expect(edgeMask(false, true)).toMatch(/^linear-gradient\(to right, #000 0, #000 calc\(100% - 28px\), transparent 100%\)$/);
-    expect(edgeMask(true, false)).toMatch(/transparent 0, #000 28px, #000 100%/);
+    expect(edgeMask(false, true)).toMatch(/^linear-gradient\(to right, #141900 0, #141900 calc\(100% - 28px\), transparent 100%\)$/);
+    expect(edgeMask(true, false)).toMatch(/transparent 0, #141900 28px, #141900 100%/);
   });
 });
 

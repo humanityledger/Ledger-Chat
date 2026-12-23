@@ -180,21 +180,21 @@ export function LinkComputerScanner({
       case 'camera':
         return (
           <>
-            <p className="text-[17px] font-semibold text-[#0b0d12]">{t('Point your phone at the code')}</p>
-            <ol className="mt-3 space-y-2 text-[14px] leading-[1.5] text-[#4a505c]">
-              <li className="flex gap-3"><span className="lg-recessed mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f2f3f5] text-[12px] font-semibold text-[#0b0d12]">1</span><span>{t('On your computer, open ledgerchat.org/connect.')}</span></li>
-              <li className="flex gap-3"><span className="lg-recessed mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f2f3f5] text-[12px] font-semibold text-[#0b0d12]">2</span><span>{t('Choose "Use your phone" and scan the code shown there.')}</span></li>
+            <p className="text-[17px] font-semibold text-[#141900]">{t('Point your phone at the code')}</p>
+            <ol className="mt-3 space-y-2 text-[14px] leading-[1.5] text-[#4b4f3b]">
+              <li className="flex gap-3"><span className="lg-recessed mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f2ede4] text-[12px] font-semibold text-[#141900]">1</span><span>{t('On your computer, open ledgerchat.org/connect.')}</span></li>
+              <li className="flex gap-3"><span className="lg-recessed mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f2ede4] text-[12px] font-semibold text-[#141900]">2</span><span>{t('Choose "Use your phone" and scan the code shown there.')}</span></li>
             </ol>
             {camError ? (
               <p className="mt-3 rounded-2xl bg-[#fff4f2] px-4 py-3 text-[13.5px] leading-[1.5] text-[#8a2a17]">{t('The camera is not available. Allow camera access for ledgerchat.org in your browser settings, or choose a photo of the code.')}</p>
             ) : null}
             <div className="mt-4 flex gap-2">
               {camError ? (
-                <button type="button" onClick={() => void startCamera()} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#0b0d12] text-[15px] font-semibold text-white">
+                <button type="button" onClick={() => void startCamera()} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#141900] text-[15px] font-semibold text-white">
                   <RotateCcw size={16} aria-hidden="true" />{t('Try the camera again')}
                 </button>
               ) : null}
-              <button type="button" onClick={() => fileRef.current?.click()} className="lg-pill flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border border-[#e4e7ec] bg-white text-[15px] font-medium text-[#0b0d12]">
+              <button type="button" onClick={() => fileRef.current?.click()} className="lg-pill flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border border-[#e8e8e6] bg-white text-[15px] font-medium text-[#141900]">
                 <ImageUp size={16} aria-hidden="true" />{t('Choose a photo of the code')}
               </button>
             </div>
@@ -203,8 +203,8 @@ export function LinkComputerScanner({
       case 'checking':
         return (
           <div className="flex items-center gap-3 py-2">
-            <Loader2 size={20} className="animate-spin text-[#0b0d12]" aria-hidden="true" />
-            <p className="text-[15px] font-medium text-[#0b0d12]">{t('Reading the code…')}</p>
+            <Loader2 size={20} className="animate-spin text-[#141900]" aria-hidden="true" />
+            <p className="text-[15px] font-medium text-[#141900]">{t('Reading the code…')}</p>
           </div>
         );
       case 'confirm':
@@ -212,20 +212,20 @@ export function LinkComputerScanner({
         return (
           <>
             <div className="flex items-center gap-3">
-              <span className="lg-recessed flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f2f3f5]"><Laptop size={22} className="text-[#0b0d12]" aria-hidden="true" /></span>
+              <span className="lg-recessed flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f2ede4]"><Laptop size={22} className="text-[#141900]" aria-hidden="true" /></span>
               <div className="min-w-0">
-                <p className="text-[13px] text-[#5b606b]">{t('Link this computer?')}</p>
-                <p className="truncate text-[17px] font-semibold text-[#0b0d12]">{phase.label}</p>
+                <p className="text-[13px] text-[#626554]">{t('Link this computer?')}</p>
+                <p className="truncate text-[17px] font-semibold text-[#141900]">{phase.label}</p>
               </div>
             </div>
-            <ul className="mt-4 space-y-2.5 text-[13.5px] leading-[1.5] text-[#4a505c]">
-              <li className="flex gap-2.5"><ShieldCheck size={17} className="mt-[1px] shrink-0 text-[#0b0d12]" aria-hidden="true" /><span>{t('It opens your account, already verified with ZKPassport, on that computer. No new verification and no wallet.')}</span></li>
-              <li className="flex gap-2.5"><ScanFace size={17} className="mt-[1px] shrink-0 text-[#0b0d12]" aria-hidden="true" /><span>{t('Your keys stay on this phone. When the computer needs a signature, this phone asks you for Face ID.')}</span></li>
+            <ul className="mt-4 space-y-2.5 text-[13.5px] leading-[1.5] text-[#4b4f3b]">
+              <li className="flex gap-2.5"><ShieldCheck size={17} className="mt-[1px] shrink-0 text-[#141900]" aria-hidden="true" /><span>{t('It opens your account, already verified with ZKPassport, on that computer. No new verification and no wallet.')}</span></li>
+              <li className="flex gap-2.5"><ScanFace size={17} className="mt-[1px] shrink-0 text-[#141900]" aria-hidden="true" /><span>{t('Your keys stay on this phone. When the computer needs a signature, this phone asks you for Face ID.')}</span></li>
             </ul>
-            <p className="mt-3 text-[12.5px] text-[#8a909c]">{t('Only link a computer you are using right now. You can unlink it at any time in Settings → Linked devices.')}</p>
+            <p className="mt-3 text-[12.5px] text-[#93958a]">{t('Only link a computer you are using right now. You can unlink it at any time in Settings → Linked devices.')}</p>
             <div className="mt-4 flex gap-2">
-              <button type="button" onClick={rescan} disabled={phase.k === 'linking'} className="lg-pill h-12 flex-1 rounded-2xl border border-[#e4e7ec] bg-white text-[15px] font-medium text-[#0b0d12] disabled:opacity-50">{t('Cancel')}</button>
-              <button type="button" onClick={() => void link()} disabled={phase.k === 'linking'} className="flex h-12 flex-[1.4] items-center justify-center gap-2 rounded-2xl bg-[#0b0d12] text-[15px] font-semibold text-white disabled:opacity-80">
+              <button type="button" onClick={rescan} disabled={phase.k === 'linking'} className="lg-pill h-12 flex-1 rounded-2xl border border-[#e8e8e6] bg-white text-[15px] font-medium text-[#141900] disabled:opacity-50">{t('Cancel')}</button>
+              <button type="button" onClick={() => void link()} disabled={phase.k === 'linking'} className="flex h-12 flex-[1.4] items-center justify-center gap-2 rounded-2xl bg-[#141900] text-[15px] font-semibold text-white disabled:opacity-80">
                 {phase.k === 'linking' ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null}
                 {phase.k === 'linking' ? t('Linking…') : t('Link this computer')}
               </button>
@@ -235,21 +235,21 @@ export function LinkComputerScanner({
       case 'done':
         return (
           <div className="flex flex-col items-center py-2 text-center" role="status">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0b0d12] text-white motion-safe:animate-[hl-pop_.35s_ease-out]"><Check size={26} strokeWidth={2.4} aria-hidden="true" /></span>
-            <p className="mt-3 text-[17px] font-semibold text-[#0b0d12]">{t('Computer linked')}</p>
-            <p className="mt-1 text-[14px] text-[#4a505c]">{t('{label} is opening your chats.', { label: phase.label })}</p>
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#141900] text-white motion-safe:animate-[hl-pop_.35s_ease-out]"><Check size={26} strokeWidth={2.4} aria-hidden="true" /></span>
+            <p className="mt-3 text-[17px] font-semibold text-[#141900]">{t('Computer linked')}</p>
+            <p className="mt-1 text-[14px] text-[#4b4f3b]">{t('{label} is opening your chats.', { label: phase.label })}</p>
           </div>
         );
       case 'error':
         return (
           <>
-            <p className="text-[17px] font-semibold text-[#0b0d12]">{phase.signIn ? t('Sign in on this phone first') : t('That did not work')}</p>
-            <p className="mt-2 text-[14px] leading-[1.55] text-[#4a505c]">{phase.message}</p>
+            <p className="text-[17px] font-semibold text-[#141900]">{phase.signIn ? t('Sign in on this phone first') : t('That did not work')}</p>
+            <p className="mt-2 text-[14px] leading-[1.55] text-[#4b4f3b]">{phase.message}</p>
             <div className="mt-4 flex gap-2">
               {phase.signIn ? (
-                <a href="/connect?verify=1" className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-[#0b0d12] text-[15px] font-semibold text-white">{t('Sign in with ZKPassport')}</a>
+                <a href="/connect?verify=1" className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-[#141900] text-[15px] font-semibold text-white">{t('Sign in with ZKPassport')}</a>
               ) : (
-                <button type="button" onClick={rescan} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#0b0d12] text-[15px] font-semibold text-white">
+                <button type="button" onClick={rescan} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#141900] text-[15px] font-semibold text-white">
                   <RotateCcw size={16} aria-hidden="true" />{t('Scan again')}
                 </button>
               )}
@@ -260,7 +260,7 @@ export function LinkComputerScanner({
   })();
 
   return createPortal(
-    <div className="fixed inset-0 z-[700] flex flex-col bg-[#05060a] text-white" role="dialog" aria-modal="true" aria-labelledby="link-scan-title">
+    <div className="fixed inset-0 z-[700] flex flex-col bg-[#141900] text-white" role="dialog" aria-modal="true" aria-labelledby="link-scan-title">
       <style>{`
         @keyframes hl-scan-sweep { 0% { transform: translateY(0); opacity: 0 } 12% { opacity: 1 } 88% { opacity: 1 } 100% { transform: translateY(calc(var(--vf) - 2px)); opacity: 0 } }
         @keyframes hl-pop { 0% { transform: scale(.6); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
@@ -286,7 +286,7 @@ export function LinkComputerScanner({
       <div className="relative z-10 flex flex-1 items-center justify-center px-8">
         <div
           className="relative aspect-square w-full max-w-[300px] rounded-[30px]"
-          style={{ boxShadow: '0 0 0 100vmax rgba(5,6,10,0.58)', ['--vf' as any]: 'min(300px, calc(100vw - 64px))' }}
+          style={{ boxShadow: '0 0 0 100vmax rgba(20,25,0,0.58)', ['--vf' as any]: 'min(300px, calc(100vw - 64px))' }}
         >
           {(['left-0 top-0 border-l-[3px] border-t-[3px] rounded-tl-[30px]', 'right-0 top-0 border-r-[3px] border-t-[3px] rounded-tr-[30px]', 'left-0 bottom-0 border-l-[3px] border-b-[3px] rounded-bl-[30px]', 'right-0 bottom-0 border-r-[3px] border-b-[3px] rounded-br-[30px]'] as const).map((c) => (
             <span key={c} className={`absolute h-12 w-12 border-white ${c}`} aria-hidden="true" />
@@ -295,7 +295,7 @@ export function LinkComputerScanner({
             <span className="hl-scan-sweep absolute inset-x-5 top-0 h-[2px] rounded-full bg-white/90 shadow-[0_0_14px_rgba(255,255,255,0.8)]" style={{ animation: 'hl-scan-sweep 2.2s ease-in-out infinite' }} aria-hidden="true" />
           ) : null}
           {phase.k !== 'camera' ? (
-            <span className="absolute inset-0 flex items-center justify-center rounded-[30px] bg-[#05060a]/40 backdrop-blur-[2px]" aria-hidden="true">
+            <span className="absolute inset-0 flex items-center justify-center rounded-[30px] bg-[#141900]/40 backdrop-blur-[2px]" aria-hidden="true">
               {phase.k === 'done' ? <Check size={44} strokeWidth={2.4} /> : phase.k === 'error' ? null : <Loader2 size={30} className="animate-spin" />}
             </span>
           ) : null}
@@ -303,8 +303,8 @@ export function LinkComputerScanner({
       </div>
 
       {/* Sheet */}
-      <div className="relative z-10 rounded-t-[28px] bg-white px-5 pt-5 text-[#0b0d12] shadow-[0_-12px_40px_rgba(0,0,0,0.25)]" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }} aria-live="polite">
-        <span className="mx-auto mb-4 block h-1 w-10 rounded-full bg-[#e4e7ec]" aria-hidden="true" />
+      <div className="relative z-10 rounded-t-[28px] bg-white px-5 pt-5 text-[#141900] shadow-[0_-12px_40px_rgba(0,0,0,0.25)]" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }} aria-live="polite">
+        <span className="mx-auto mb-4 block h-1 w-10 rounded-full bg-[#e8e8e6]" aria-hidden="true" />
         {sheet}
       </div>
 

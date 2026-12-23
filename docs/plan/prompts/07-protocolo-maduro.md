@@ -7,7 +7,7 @@ Eres el ingeniero principal de protocolo de Ledger Chat. Lleva el producto a una
 • pruebas por contrato;
 • ninguna afirmación que no esté probada.
 Empieza por el paquete 0, el scroll en móvil, porque es lo primero que ve cualquiera que abra la web.
-Autorización de Stefan Antonio Cirisanu (19/11/2026). Yo, Stefan Antonio Cirisanu, titular del proyecto, autorizo al agente a:
+Autorización del operador (19/11/2026). Yo, el operador, titular del proyecto, autorizo al agente a:
 • modificar el código, los contratos Noir, la configuración, los workflows y la documentación de Ledger Chat;
 • desplegar en la red de pruebas de Aztec desde la CI con cuentas desechables;
 • lanzar los workflows de solo lectura contra Aztec Alpha (preflight);
@@ -51,10 +51,10 @@ cUSDC
 En plannedTokens, verifiedOnChain: false; las nueve puertas de CUSDC_GATES en false; la wallet lo filtra
 lib/payments/assets.ts
 Despliegue
-El #187 falló en el healthcheck. Causa: DATABASE_URL_UNPOOLED estaba vacía (en su lugar existía DATABASE_UNPOOLED_URL, apuntando a PgBouncer). El #189 acota el pre-deploy. Stefan corrige la variable en Railway
+El #187 falló en el healthcheck. Causa: DATABASE_URL_UNPOOLED estaba vacía (en su lugar existía DATABASE_UNPOOLED_URL, apuntando a PgBouncer). El #189 acota el pre-deploy. El operador corrige la variable en Railway
 logs de Railway, /api/health
 Landing en móvil
-Sigue mal tras el #174, según Stefan (19/11/2026, 14:47). El #192 ataca la causa del layout global
+Sigue mal tras el #174, según el operador (19/11/2026, 14:47). El #192 ataca la causa del layout global
 paquete 0
 Preguntas a Aztec Labs
 Q1 a Q10 abiertas
@@ -76,7 +76,7 @@ Estas reglas valen para todos los paquetes. Si una entra en conflicto con lo que
 Paquete 0. Scroll y fallos visuales en móvil
 Objetivo. En un iPhone y en un Android reales, toda la landing se desliza sin pantallas en blanco, sin saltos y sin escenas cortadas, bajando y subiendo, con un dedo rápido o lento.
 Lo que ya se sabe.
-• El #174 quitó el solapamiento de escenas en móvil. Aun así, Stefan sigue viendo fallos.
+• El #174 quitó el solapamiento de escenas en móvil. Aun así, el operador sigue viendo fallos.
 • El #192 encontró una causa en el layout global. En /, el body estaba en position: fixed (ios-scroll-lock-strict) y la página se desplazaba dentro de un <main> con overflow-y-auto. En iOS Safari y Chrome Android eso:
     ◦ impide que se oculten las barras del navegador;
     ◦ hace que las escenas de 100svh no coincidan con la altura real del contenedor;
@@ -84,7 +84,7 @@ Lo que ya se sabe.
 • La prueba de CI no lo veía, por dos razones: los dispositivos emulados no tienen barras del navegador, y el #188 cambió el layout global sin que la prueba se ejecutara.
 Pasos, en orden.
 1.  Comprobar qué está desplegado. Antes de diagnosticar, confirma que producción sirve el commit de main con el #192. Usa /api/health o la versión que exponga.
-2.  Pedir evidencia a Stefan. Una grabación de pantalla en cada móvil, con el modelo, la versión del sistema y el navegador, y en qué escena empieza el fallo.
+2.  Pedir evidencia al operador. Una grabación de pantalla en cada móvil, con el modelo, la versión del sistema y el navegador, y en qué escena empieza el fallo.
 3.  Instrumentar con /?debug=scroll, que solo muestra datos en pantalla y no los envía a ningún sitio:
     ◦ el elemento que se desplaza;
     ◦ scrollTop;
@@ -104,7 +104,7 @@ Pasos, en orden.
 6.  Si una escena no se puede hacer fiable en móvil, se simplifica en móvil y conserva su efecto en escritorio. Fiable importa más que espectacular.
 Aceptación.
 • La prueba endurecida pasa en iPhone 15, Pixel 7 y escritorio, bajando y subiendo: cero capturas en blanco y el documento como elemento que se desplaza.
-• Stefan confirma en su iPhone y en un Android, con una grabación que se adjunta al PR.
+• el operador confirma en su iPhone y en un Android, con una grabación que se adjunta al PR.
 • La prueba de la landing también se ejecuta en cualquier PR que toque app/layout.tsx, components/layout/** o components/activities/**.
 Paquetes 1 a 10 (un PR cada uno, en este orden)
 Antes de cada paquete, mira en main qué existe ya. Lo que ya esté hecho no se rehace: en el PR se anota como «ya cubierto por #…».
@@ -116,13 +116,13 @@ Antes de cada paquete, mira en main qué existe ya. Lo que ya esté hecho no se 
 2. Ensayo y redespliegue de HLC Test Token
 • Lanza hlc-redeploy-rehearsal.yml (#191). Si falla, corrígelo hasta que pase.
 • Registra el hash y el bloque en deployments/aztec-testnet.json (e2eRuns).
-• Después, Stefan sigue docs/alpha/HLC_REDEPLOY_RUNBOOK.md.
+• Después, el operador sigue docs/alpha/HLC_REDEPLOY_RUNBOOK.md.
 • El agente lanza el preflight y abre el PR que retira 0x1f49571a… y registra la instancia nueva.
 • Aceptación: el preflight lee «HLC Test Token» y 6 decimales y la clase es la del Token estándar; nada lleva ya renamePending.
 3. Alpha cerrada lista para el primer código
 • Ya existe: distribuidor obligatorio, términos con hash, sanciones y edad, la pantalla /alpha y el registro de Fee Juice.
 • Falta:
-    ◦ un servicio cron de Railway que ejecute scripts/alpha/purge.mjs cada día; Stefan lo crea y el agente deja el runbook;
+    ◦ un servicio cron de Railway que ejecute scripts/alpha/purge.mjs cada día; el operador lo crea y el agente deja el runbook;
     ◦ el procedimiento para publicar los términos firmados en la misma web, con su sha256sum, y rellenar ALPHA_TERMS_*;
     ◦ un ensayo de invites.mjs create en una base de datos de prueba;
     ◦ los eventos de pago de la wallet (intentado, probado, enviado, minado, fallido con motivo), con el mismo formato que los informes de entrega, que pide docs/alpha/TESTER_MISSIONS.md.
@@ -135,8 +135,8 @@ Antes de cada paquete, mira en main qué existe ya. Lo que ya esté hecho no se 
     ◦ que las salidas nunca se bloqueen;
     ◦ los ataques conocidos de la revisión interna.
 • Ejecuta en testnet aztec-escrow-e2e.yml y registra el run.
-• Prepara el runbook para que Stefan despliegue en Alpha. El preflight confirma las instancias y un PR las añade a contracts.
-• closedAlpha.enabled y until (8 semanas, OD-9) cambian solo en un PR que firma Stefan.
+• Prepara el runbook para que el operador despliegue en Alpha. El preflight confirma las instancias y un PR las añade a contracts.
+• closedAlpha.enabled y until (8 semanas, OD-9) cambian solo en un PR que firma el operador.
 5. Privacidad de comisiones, sin patrocinio
 • Documenta en la app y en la web qué ve la red de un pago en Alpha: la cuenta que paga la comisión, sí; el importe y las partes, no.
 • Evalúa por escrito un FPC privado propio o de terceros como opción futura. Ledger Chat no paga comisiones de nadie (decisión del 15/11/2026), y eso sigue igual.
@@ -157,21 +157,21 @@ Antes de cada paquete, mira en main qué existe ya. Lo que ya esté hecho no se 
 • Prepara el paquete para una auditoría externa (entregables D-4 y D-5 de NLnet) sin afirmar que exista.
 8. Preguntas a Aztec Labs
 • Redacta en docs/AZTEC_DECISIONS.md, con evidencia del repositorio, las cuatro prioritarias: Q1, Q2, Q4 y Q5.
-• Prepara el borrador para el foro de Aztec: sin «partner», «oficial» ni «respaldado por». Lo envía Stefan.
+• Prepara el borrador para el foro de Aztec: sin «partner», «oficial» ni «respaldado por». Lo envía el operador.
 9. cUSDC, preparado y apagado
 • Añade el hueco CUSDC en la wallet.
 • El preflight registra la evidencia de la instancia, su clase, nombre y decimales.
 • Añade una excepción de emisor de terceros al test de símbolos reservados.
-• Todo queda detrás de CUSDC_GATES: ninguna puerta cambia sin la firma de Stefan.
+• Todo queda detrás de CUSDC_GATES: ninguna puerta cambia sin la firma del operador.
 10. Cierre y coherencia
 • Changelog, docs/UPGRADE_LOG.md, docs/INTEGRATION_MAP.md y docs/README.md al día.
 • Test de consistencia en verde.
-• Informe final en tres listas: lo hecho, lo que espera la firma de Stefan y lo que espera al abogado.
+• Informe final en tres listas: lo hecho, lo que espera la firma del operador y lo que espera al abogado.
 Muros, decisiones y definición de terminado
 Muros que no se cruzan.
 • Claves y transacciones.
     ◦ El agente no envía ninguna transacción en Alpha ni en Ethereum, no hace broadcast, no usa aztec-wallet contra Alpha y no maneja claves.
-    ◦ No cambia variables de Railway ni despliega en producción: eso lo hace Stefan.
+    ◦ No cambia variables de Railway ni despliega en producción: eso lo hace el operador.
     ◦ Ningún merge lo hace el agente, y solo se hace push a ramas claude/.
 • Lo que se afirma.
     ◦ audit: null. Se habla de «revisión interna de seguridad».
@@ -180,35 +180,35 @@ Muros que no se cruzan.
 • HLC. Es un token de prueba sin valor. No se vende, no se ofrece y no se lanza. Nada de airdrop, preventa, recompra, staking ni listado.
 • Comunidades. communityMls sigue en false. Las publicaciones se guardan legibles en el servidor, y ningún texto dice que estén cifradas de extremo a extremo.
 • Archivos protegidos. No se editan lib/docs/pages/legal.ts ni protocol.ts. /api/aztec/sponsor sigue en 410 y /api/studio/ en STUDIO_LOCKED.
-• Interruptores que solo Stefan cambia, en un PR que él fusiona: closedAlpha.enabled, closedAlpha.distributor, CUSDC_GATES, communityMls y verifiedOnChain.
-• Textos legales. Son borradores hasta que el abogado los firme (OD-8). El correo de Stefan no se escribe en ningún sitio.
+• Interruptores que solo el operador cambia, en un PR que él fusiona: closedAlpha.enabled, closedAlpha.distributor, CUSDC_GATES, communityMls y verifiedOnChain.
+• Textos legales. Son borradores hasta que el abogado los firme (OD-8). El correo del operador no se escribe en ningún sitio.
 • Marca. Sin emojis. Paleta #5200FF, #15171C, #F7F8FA, #E4E7EC, #10B981 y #FF3B30, en modo claro.
 Decisión
 Quién
 Por defecto mientras no decida
 Quién reparte HLC (MiCA, art. 4.1.a)
-Abogado y Stefan
+Abogado y el operador
 distributor: null: nadie reparte
 Firma de los anexos I a IV y nota sobre CASP
 Abogado
 Sin términos: no se canjea ningún código
 Presupuesto de Fee Juice (OD-9)
-Stefan
+El operador
 Sin presupuesto: no se registran entregas
 Logo de Aztec (D-1)
-Stefan
+El operador
 «Aztec Network» en texto
 Región de Railway (D-6)
-Stefan
+El operador
 Comprobarla y decirlo
 Condiciones de uso de ethereum.org para el diamante
-Stefan con el abogado
+El operador con el abogado
 Se usa solo para nombrar la red
 Constitución de la S.L. y cesión de activos
-Stefan con el abogado
+El operador con el abogado
 Persona física
 Definición de terminado.
-[ ] Paquete 0: la landing pasa la prueba endurecida en tres dispositivos y Stefan la confirma en su iPhone y en un Android, con grabación.
+[ ] Paquete 0: la landing pasa la prueba endurecida en tres dispositivos y el operador la confirma en su iPhone y en un Android, con grabación.
 [ ] Paquetes 1 a 10 en PRs con todos los checks obligatorios en verde y aztec test en verde en cada carpeta de contrato.
 [ ] Cada despliegue en testnet o en Alpha tiene en el registro su hash, su bloque y el run del preflight que lo confirma.
 [ ] El código impide:
@@ -219,5 +219,5 @@ Definición de terminado.
     ◦ abrir acuerdos fuera de closedAlpha.
 [ ] Ningún contrato propio es actualizable (ADR 005).
 [ ] El test de consistencia está en verde y los registros (changelog, docs/UPGRADE_LOG.md, docs/INTEGRATION_MAP.md) están al día.
-[ ] Informe final en español, de 15 líneas como máximo: lo hecho, lo que espera la firma de Stefan y lo que espera al abogado.
+[ ] Informe final en español, de 15 líneas como máximo: lo hecho, lo que espera la firma del operador y lo que espera al abogado.
 Fuentes de Aztec citadas: Contract Upgrades (v6) y Fees on Aztec.

@@ -23,7 +23,7 @@ export default function GlassHarness() {
       <GlassTabs as="nav" axis="y" tone="ink" items="[data-rail-tab]" aria-label="Rail" data-hl-rail className="lg-bar hidden md:flex w-[76px] shrink-0 flex-col items-center gap-1.5 py-5">
         {['chats', 'calls', 'updates', 'contacts', 'communities'].map((id) => (
           <button key={id} type="button" data-rail-tab={id} aria-current={rail === id ? 'page' : undefined} onClick={() => setRail(id)}
-            className={`w-12 h-12 rounded-[14px] flex items-center justify-center text-[11px] font-semibold ${rail === id ? 'bg-[#15171c] lg-ink text-white' : 'text-[#5b606b]'}`}>{id.slice(0, 4)}</button>
+            className={`w-12 h-12 rounded-[14px] flex items-center justify-center text-[11px] font-semibold ${rail === id ? 'bg-[#141900] lg-ink text-white' : 'text-[#626554]'}`}>{id.slice(0, 4)}</button>
         ))}
       </GlassTabs>
       <div className="relative flex-1 min-w-0 flex flex-col" data-hl-list-col="">
@@ -39,7 +39,7 @@ export default function GlassHarness() {
           {Array.from({ length: 90 }, (_, i) => (
             <div key={i} className="flex items-center gap-3 px-4 py-3">
               <span className="w-12 h-12 rounded-[14px] shrink-0" style={{ background: `linear-gradient(145deg, hsl(${HUES[i % 7]} 72% 58%), hsl(${HUES[(i + 3) % 7]} 70% 42%))` }} />
-              <span className="min-w-0 flex-1"><b className="block text-[16px]">Conversation {i + 1}</b><span className="block text-[14px] text-[#5b606b] truncate">A message long enough to pass under the glass of the dock</span></span>
+              <span className="min-w-0 flex-1"><b className="block text-[16px]">Conversation {i + 1}</b><span className="block text-[14px] text-[#626554] truncate">A message long enough to pass under the glass of the dock</span></span>
             </div>
           ))}
           <div className="p-4"><LdButton>Primary</LdButton></div>

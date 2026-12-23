@@ -44,11 +44,11 @@ const FORGERY = `flowchart LR
 const PROGRAMME = `flowchart TB
   P0[Phase 0<br/>3 Dec 2026]:::ok --> P1[Phase 1<br/>Dec 2026 to Jan 2027]:::accent
   P1 --> P2[Phase 2<br/>from Feb 2027]
-  P2 --> P3[Phase 3<br/>Mar to Nov 2027]
-  P3 --> P4[Phase 4<br/>2028 to 2030]
+  P2 --> P3[Phase 3<br/>during 2027]
+  P3 --> P4[Phase 4<br/>from 2027]
   A1[Aztec hardened<br/>libraries]:::muted -.-> P2
   A2[Aztec chooses signature,<br/>encryption and proofs]:::muted -.-> P3
-  A3[Aztec migration, end of 2030<br/>Ethereum core, 2029]:::muted -.-> P4`;
+  A3[Aztec aims for 2027<br/>Ethereum core, 2029]:::muted -.-> P4`;
 
 const phaseBlocks: Block[] = PQ_PHASES.flatMap((p): Block[] => [
   { t: "h3", text: p.title, id: p.id },

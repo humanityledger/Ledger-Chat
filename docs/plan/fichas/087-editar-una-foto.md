@@ -1,7 +1,7 @@
 # Ficha 087: editar una foto antes de enviarla
 
 ```
-Estado: Aprobada por delegación de Stefan (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
+Estado: Aprobada por delegación del operador (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
 Pantallas: 087
 Clase PROTOCOLO: (d) propuesta nuestra
 ```

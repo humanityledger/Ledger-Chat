@@ -123,7 +123,7 @@ export function ScheduleMessageSheet({ isOpen, onSchedule, onClose }: ScheduleMe
               value={custom}
               min={toLocalInput(new Date(Date.now() + 60_000))}
               onChange={(e) => { setCustom(e.target.value); setError(null); }}
-              className="w-full h-11 px-3 rounded-xl lg-card text-[15px] text-[#15171c] outline-none focus:border-[#15171c]"
+              className="w-full h-11 px-3 rounded-xl lg-card text-[15px] text-[#141900] outline-none focus:border-[#141900]"
             />
           </div>
         )}

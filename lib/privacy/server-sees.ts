@@ -11,7 +11,7 @@
  *  - "Payment amounts · they do not pass here": server routes for the wallet receive transaction
  *    data (app/api/aztec/transactions); that sentence needs its own review, and the wallet's own
  *    screens say what each payment reveals (lib/privacy/disclosure.ts).
- *  - How long the IP address is kept ([PLAZO]): Stefan decides it (design 207). Until then the row
+ *  - How long the IP address is kept ([PLAZO]): The operator decides it (design 207). Until then the row
  *    says why the server sees it and no period.
  *  - "you will see it in News": News (048) does not exist yet.
  */

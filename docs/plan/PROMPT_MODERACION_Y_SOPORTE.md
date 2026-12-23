@@ -1,6 +1,6 @@
 # Prompt maestro: seguridad de las personas, soporte, visibilidad en cada dispositivo y marcas de las monedas
 
-**Versión 2 · 16-12-2026 · autorizado por Stefan Antonio Cirisanu.** Pégalo tal cual en una sesión de Claude Code abierta en este repositorio. Una sola sesión lo lleva de principio a fin en la rama `claude/moderation-and-support`, con commits pequeños y un PR. Si la rama ya existe, continúa sobre ella: el estado de cada parte está en §11.
+**Versión 2 · 16-12-2026 · autorizado por el operador.** Pégalo tal cual en una sesión de Claude Code abierta en este repositorio. Una sola sesión lo lleva de principio a fin en la rama `claude/moderation-and-support`, con commits pequeños y un PR. Si la rama ya existe, continúa sobre ella: el estado de cada parte está en §11.
 
 ---
 
@@ -47,7 +47,7 @@ Todo sin romper el cifrado de extremo a extremo y sin tocar nada de lo que `CLAU
 - `lib/docs/pages/legal.ts` §6 es **texto legal vinculante** (OD-8: no se toca).
 - El soporte era solo un correo (`humanityledger@icloud.com`).
 
-**Visibilidad** (capturas de Stefan, 16-12, ledgerchat.org en un portátil)
+**Visibilidad** (capturas del operador, 16-12, ledgerchat.org en un portátil)
 - Las hojas de Ajustes (`LedgerSettingsFull`, `lg-sheet` con `overflow-hidden` y sin altura máxima) crecían por encima del borde superior cuando su contenido era más alto que la pantalla. En «Dispositivos vinculados» el título y el botón Cerrar quedaban fuera de alcance y la primera sección aparecía cortada.
 
 **Marcas de las monedas**
@@ -69,7 +69,7 @@ Todo sin romper el cifrado de extremo a extremo y sin tocar nada de lo que `CLAU
    - La lista nunca llega al cliente: el cliente pregunta `GET /api/operator/me`.
 9. **Los tickets no están cifrados de extremo a extremo** (los lee el operador). El formulario lo dice, y el servidor rechaza frases de recuperación y claves privadas con el mismo detector del chat (`lib/safety/secret-guard.ts`).
 10. **Fallar abierto o cerrado.** Las comprobaciones que vigilan el uso normal fallan **abiertas** (si falta la tabla, nadie queda bloqueado). Las escrituras del operador fallan **cerradas** (se le dice que no se guardó).
-11. **Zonas que no se tocan:** `keys.ts`, `passkey.ts`, la derivación de cuentas, `CUSDC_GATES`, los topes de la beta, el texto legal vinculante y las transacciones. Lo legal va como **borrador** en `docs/legal/` para el abogado y Stefan.
+11. **Zonas que no se tocan:** `keys.ts`, `passkey.ts`, la derivación de cuentas, `CUSDC_GATES`, los topes de la beta, el texto legal vinculante y las transacciones. Lo legal va como **borrador** en `docs/legal/` para el abogado y el operador.
 12. **Textos:**
     - nada que el código no cumpla (`check:copy`, `check:patterns`);
     - cada clave nueva en los cuatro diccionarios de `lib/i18n/messages/` (es, ru, de, zh), con las mismas claves y sin duplicados.
@@ -228,7 +228,7 @@ Es obligatorio para todo lo que toques y para lo que tus capturas destapen.
   - que ningún botón mide menos de 44 px.
 - Repite las capturas con la letra al 200 % y en oscuro.
 - Script: `scripts/ui/moderation-screens.mjs` (harness `/chat?e2e=support|operator|settings`, API respondida por la prueba). Los PNG se generan en `docs/audit/screens/2026-12-16-moderation/` y no se suben; sí se suben los informes `report*.json`.
-- El hardware real de Stefan (iPhone 16e, Redmi Note 13 Pro 4G, un Samsung de gama baja y dos ASUS) queda en la lista de comprobación humana del PR.
+- El hardware real del operador (iPhone 16e, Redmi Note 13 Pro 4G, un Samsung de gama baja y dos ASUS) queda en la lista de comprobación humana del PR.
 
 ## 7. Marcas oficiales de las monedas
 
@@ -241,7 +241,7 @@ Es obligatorio para todo lo que toques y para lo que tus capturas destapen.
 - `components/tokens/TokenLogo.tsx` dibuja las cinco marcas.
 - `hasTokenMark()` dice cuáles la tienen.
 - Las usan `PublicTipTokenPicker` (Ajustes) y `NativeCryptoSendModal` (envío público).
-- **La private wallet no se toca:** `components/zk/wallet/WalletUI.tsx` es una superficie protegida (`test/unit/design/protected-surfaces.test.ts`, decisión de Stefan del 13-12), así que su `TokenMark` sigue como está. Cambiarlo exige su aprobación expresa y actualizar esa línea base.
+- **La private wallet no se toca:** `components/zk/wallet/WalletUI.tsx` es una superficie protegida (`test/unit/design/protected-surfaces.test.ts`, decisión del operador del 13-12), así que su `TokenMark` sigue como está. Cambiarlo exige su aprobación expresa y actualizar esa línea base.
 - Cualquier otra moneda conserva el círculo con letra.
 
 **Prueba**
@@ -298,7 +298,7 @@ Es obligatorio para todo lo que toques y para lo que tus capturas destapen.
   - la migración (se aplica sola al arrancar con `prisma migrate deploy`);
   - riesgos;
   - la lista para el hardware real;
-  - lo que decide Stefan.
+  - lo que decide el operador.
 
 ## 11. Estado en la rama `claude/moderation-and-support`
 
@@ -319,7 +319,7 @@ Es obligatorio para todo lo que toques y para lo que tus capturas destapen.
 | Borrador legal e informe de verificación | hecho |
 | Comprobación en staging y en el hardware real | pendiente (lista en el informe) |
 
-## 12. Lo que decide Stefan
+## 12. Lo que decide el operador
 
 - **Quién es operador:** wallets en `ADMIN_ADDRESSES`.
 - **Cuánto se guarda la evidencia** tras resolver una denuncia. Propuesta: 180 días.

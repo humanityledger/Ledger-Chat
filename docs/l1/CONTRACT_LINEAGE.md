@@ -8,7 +8,7 @@
 > [!NOTE]
 > La información de este documento se extrae de la lectura directa del código fuente
 > (`contracts/HumanityTimeLockVault.sol`, `contracts/security/LedgerDeadmanSwitch.sol`)
-> y de los documentos existentes. Los campos marcados como _(pendiente de verificación por Stefan)_
+> y de los documentos existentes. Los campos marcados como _(pendiente de verificación por el operador)_
 > requieren confirmación humana antes de la auditoría.
 
 ---
@@ -112,7 +112,7 @@ Ver `docs/l1/AUDIT_READY.md` § 2.2:
 | Decisión | Descripción | Origen |
 |---|---|---|
 | **El trigger es público (cualquier dirección puede ejecutarlo)** | Decisión intencional. Si el trigger fuera privado (solo el backup wallet), habría MEV advantage: un frontrunner podría ver el tx del backup en el mempool y triggear antes, pero el destino es fijo así que no gana nada con ello. Con trigger público + destino fijo, no hay vector. Documentado en el NatSpec: "Anti-frontrun: any address can trigger after timeout (no privileged caller means no MEV advantage over backup wallet)". | NatSpec del contrato, cabecera. |
-| **`Ownable2Step` en LedgerDeadmanSwitch, pero `Ownable` en HumanityTimeLockVault** | `LedgerDeadmanSwitch` protege al owner de un robo de ownership en una sola tx porque el ownership es crítico: si alguien roba el ownership, puede cambiar el backup wallet. `HumanityTimeLockVault` usa `Ownable` más simple porque el contract owner no tiene acceso a los vaults individuales: incluso si alguien roba el ownership del contrato, no puede drenar vaults de otros usuarios. | Verificado por lectura del código fuente. _(Pendiente de confirmación por Stefan que esta asimetría es intencional)_. |
+| **`Ownable2Step` en LedgerDeadmanSwitch, pero `Ownable` en HumanityTimeLockVault** | `LedgerDeadmanSwitch` protege al owner de un robo de ownership en una sola tx porque el ownership es crítico: si alguien roba el ownership, puede cambiar el backup wallet. `HumanityTimeLockVault` usa `Ownable` más simple porque el contract owner no tiene acceso a los vaults individuales: incluso si alguien roba el ownership del contrato, no puede drenar vaults de otros usuarios. | Verificado por lectura del código fuente. _(Pendiente de confirmación por el operador que esta asimetría es intencional)_. |
 | **Mínimo de 90 días en LedgerDeadmanSwitch** | El timeout mínimo de 90 días está hardcodeado como `MIN_TIMEOUT = 90 days`. **Justificación documentada (H3-03, 15 nov 2026):** 90 días es el mínimo pragmático y legal para un protocolo de herencia/sucesión. Un timeout inferior (p.ej. 30 días) podría activarse por una hospitalización prolongada o un viaje sin conectividad. El número 90 corresponde al plazo estándar de declaración de fallecimiento presunto en ausencia en España (art. 194 CC) y al período mínimo de inactividad reconocible en muchos frameworks de herencia digital. No hay una justificación técnica de protocolo blockchain para 90 días — es una decisión de product y legal, no criptográfica. El auditor debe revisar si el operador ha validado este número con counsel. | Constante en el contrato. Origen documentado aquí (H3-03). |
 | **No custodial: el contrato no guarda fondos** | `LedgerDeadmanSwitch` no recibe tokens: usa los allowances del owner. El contrato rechaza ETH (`receive()` revierte). Esto elimina el vector de "fondos atrapados en el contrato si el trigger nunca se ejecuta". | Comentario en el NatSpec: "Architecture: Owner never cedes custody. Contract holds zero funds." |
 

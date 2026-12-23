@@ -24,7 +24,7 @@ export interface MediaViewerProps {
   onReply?: () => void;
 }
 
-const ACTION = 'flex flex-col items-center justify-center gap-1.5 min-w-[64px] min-h-[56px] px-2 rounded-xl text-[12.5px] leading-[17px] text-[#f2f4f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f2f4f7]';
+const ACTION = 'flex flex-col items-center justify-center gap-1.5 min-w-[64px] min-h-[56px] px-2 rounded-xl text-[12.5px] leading-[17px] text-[#f2ede4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f2ede4]';
 
 export function MediaViewer({ url, title, meta, onClose, onReply }: MediaViewerProps) {
   const t = useT();
@@ -45,11 +45,11 @@ export function MediaViewer({ url, title, meta, onClose, onReply }: MediaViewerP
       aria-modal="true"
       aria-labelledby={titleId}
       data-media-viewer=""
-      className="ld-m-fade fixed inset-0 z-[99999] flex flex-col bg-[#15171c]"
+      className="ld-m-fade fixed inset-0 z-[99999] flex flex-col bg-[#141900]"
       onClick={onClose}
     >
       <header
-        className="flex-none flex items-center gap-2 px-2 border-b border-[#2b2f38]"
+        className="flex-none flex items-center gap-2 px-2 border-b border-[#292e17]"
         style={{ minHeight: 64, paddingTop: 'max(8px, env(safe-area-inset-top, 8px))', paddingBottom: 8 }}
         onClick={stop}
       >
@@ -58,7 +58,7 @@ export function MediaViewer({ url, title, meta, onClose, onReply }: MediaViewerP
         </button>
         <div className="flex-1 min-w-0">
           <h1 id={titleId} className="ld-title truncate !text-white">{title || t('Photo')}</h1>
-          {meta ? <p className="ld-meta truncate !text-[#a3a9b4]">{meta}</p> : null}
+          {meta ? <p className="ld-meta truncate !text-[#93958a]">{meta}</p> : null}
         </div>
       </header>
 
@@ -67,7 +67,7 @@ export function MediaViewer({ url, title, meta, onClose, onReply }: MediaViewerP
       </div>
 
       <div
-        className="flex-none flex justify-around gap-2 px-4 pt-3 border-t border-[#2b2f38]"
+        className="flex-none flex justify-around gap-2 px-4 pt-3 border-t border-[#292e17]"
         style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom, 20px))' }}
         onClick={stop}
       >

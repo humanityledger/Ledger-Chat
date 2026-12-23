@@ -49,7 +49,7 @@ export default function ChatError({
   }, [error]);
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-[#F2F2F7] px-4">
+    <div className="flex items-center justify-center min-h-screen bg-[#F2EDE4] px-4">
       <div className="w-full max-w-[360px] bg-white rounded-3xl border border-black/5 shadow-xl p-8 flex flex-col items-center text-center">
         <div className="w-14 h-14 rounded-full bg-red-50 flex items-center justify-center mb-5">
           <AlertTriangle size={24} className="text-red-500" />

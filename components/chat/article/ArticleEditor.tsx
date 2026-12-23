@@ -73,7 +73,7 @@ function AutoText({ value, onChange, placeholder, className, fieldKey, onField, 
       onFocus={(e) => onField({ key: fieldKey, el: e.currentTarget, set: onChange })}
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={onKeyDown}
-      className={`w-full resize-none bg-transparent outline-none placeholder:text-[#b0b6c1] ${mono ? 'font-mono' : ''} ${className ?? ''}`}
+      className={`w-full resize-none bg-transparent outline-none placeholder:text-[#b6b8b0] ${mono ? 'font-mono' : ''} ${className ?? ''}`}
     />
   );
 }
@@ -88,7 +88,7 @@ function ToolButton({ label, onClick, children, active = false, disabled = false
       disabled={disabled}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className={`w-9 h-9 shrink-0 rounded-[12px] flex items-center justify-center transition-colors disabled:opacity-35 ${active ? 'bg-[#15171c] text-white' : 'text-[#344054] hover:bg-[#f2f4f7]'}`}
+      className={`w-9 h-9 shrink-0 rounded-[12px] flex items-center justify-center transition-colors disabled:opacity-35 ${active ? 'bg-[#141900] text-white' : 'text-[#292e17] hover:bg-[#f2ede4]'}`}
     >
       {children}
     </button>
@@ -97,10 +97,10 @@ function ToolButton({ label, onClick, children, active = false, disabled = false
 
 function Seg<V extends string | number>({ value, options, onChange, label }: { value: V; options: { v: V; label: string; icon?: React.ReactNode }[]; onChange: (v: V) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="lg-recessed inline-flex items-center gap-0.5 p-0.5 rounded-[12px] bg-[#f2f4f7]">
+    <div role="radiogroup" aria-label={label} className="lg-recessed inline-flex items-center gap-0.5 p-0.5 rounded-[12px] bg-[#f2ede4]">
       {options.map((o) => (
         <button key={String(o.v)} type="button" role="radio" aria-checked={value === o.v} title={o.label} onMouseDown={(e) => e.preventDefault()} onClick={() => onChange(o.v)}
-          className={`h-8 px-2.5 rounded-[10px] text-[12.5px] font-medium inline-flex items-center gap-1 ${value === o.v ? 'bg-white text-[#101828] shadow-sm' : 'text-[#475467]'}`}>
+          className={`h-8 px-2.5 rounded-[10px] text-[12.5px] font-medium inline-flex items-center gap-1 ${value === o.v ? 'bg-white text-[#141900] shadow-sm' : 'text-[#4b4f3b]'}`}>
           {o.icon}{o.icon ? <span className="sr-only">{o.label}</span> : o.label}
         </button>
       ))}
@@ -338,7 +338,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
         return (
           <div className="space-y-2">
             <AutoText fieldKey={k('t')} onField={onField} value={b.text} onChange={(v) => paragraphChange(b, v)} placeholder={t('Write, or type # for a heading, - for a list, $$ for a formula…')}
-              className="text-[16.5px] leading-[1.75] text-[#1d2939]" onKeyDown={(e) => { onKeys(e); if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); insertBlock(i + 1, 'paragraph'); } }} />
+              className="text-[16.5px] leading-[1.75] text-[#292e17]" onKeyDown={(e) => { onKeys(e); if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); insertBlock(i + 1, 'paragraph'); } }} />
             {b.text ? (
               <Seg label={t('Alignment')} value={b.align ?? 'left'} onChange={(v) => setBlock(b.id, { align: v === 'left' ? undefined : v } as Partial<ArticleBlock>, true)}
                 options={[{ v: 'left', label: t('Left'), icon: <AlignLeft size={15} /> }, { v: 'center', label: t('Centre'), icon: <AlignCenter size={15} /> }, { v: 'right', label: t('Right'), icon: <AlignRight size={15} /> }, { v: 'justify', label: t('Justify'), icon: <AlignJustify size={15} /> }]} />
@@ -351,14 +351,14 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
             <Seg label={t('Heading size')} value={b.level} onChange={(v) => setBlock(b.id, { level: v } as Partial<ArticleBlock>, true)}
               options={[{ v: 1, label: 'H1', icon: <Heading1 size={15} /> }, { v: 2, label: 'H2', icon: <Heading2 size={15} /> }, { v: 3, label: 'H3', icon: <Heading3 size={15} /> }]} />
             <AutoText fieldKey={k('t')} onField={onField} value={b.text} onChange={(v) => setBlock(b.id, { text: v })} placeholder={t('Heading')} onKeyDown={onKeys}
-              className={`${b.level === 1 ? 'text-[26px] font-bold' : b.level === 2 ? 'text-[21px] font-semibold' : 'text-[17.5px] font-semibold'} tracking-[-0.02em] text-[#101828]`} />
+              className={`${b.level === 1 ? 'text-[26px] font-bold' : b.level === 2 ? 'text-[21px] font-semibold' : 'text-[17.5px] font-semibold'} tracking-[-0.02em] text-[#141900]`} />
           </div>
         );
       case 'quote':
         return (
-          <div className="relative rounded-2xl bg-[#f9fafb] pl-5 pr-3 py-3 before:absolute before:left-0 before:top-3 before:bottom-3 before:w-[3px] before:rounded-full before:bg-[#15171c]">
-            <AutoText fieldKey={k('t')} onField={onField} value={b.text} onChange={(v) => setBlock(b.id, { text: v })} placeholder={t('Quote')} onKeyDown={onKeys} className="text-[16px] italic leading-[1.7] text-[#344054]" />
-            <AutoText fieldKey={k('c')} onField={onField} value={b.cite ?? ''} onChange={(v) => setBlock(b.id, { cite: v } as Partial<ArticleBlock>)} placeholder={t('Who said it (optional)')} onKeyDown={onKeys} className="mt-1 text-[13px] text-[#667085]" />
+          <div className="relative rounded-2xl bg-[#f9f3ea] pl-5 pr-3 py-3 before:absolute before:left-0 before:top-3 before:bottom-3 before:w-[3px] before:rounded-full before:bg-[#141900]">
+            <AutoText fieldKey={k('t')} onField={onField} value={b.text} onChange={(v) => setBlock(b.id, { text: v })} placeholder={t('Quote')} onKeyDown={onKeys} className="text-[16px] italic leading-[1.7] text-[#292e17]" />
+            <AutoText fieldKey={k('c')} onField={onField} value={b.cite ?? ''} onChange={(v) => setBlock(b.id, { cite: v } as Partial<ArticleBlock>)} placeholder={t('Who said it (optional)')} onKeyDown={onKeys} className="mt-1 text-[13px] text-[#626554]" />
           </div>
         );
       case 'callout':
@@ -366,8 +366,8 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
           <div className="space-y-2">
             <Seg label={t('Callout kind')} value={b.tone} onChange={(v) => setBlock(b.id, { tone: v as CalloutTone } as Partial<ArticleBlock>, true)}
               options={[{ v: 'info', label: t('Note') }, { v: 'tip', label: t('Tip') }, { v: 'warning', label: t('Warning') }, { v: 'success', label: t('Success') }]} />
-            <div className={`rounded-2xl px-4 py-3 ring-1 ring-inset ${b.tone === 'info' ? 'bg-[#eff8ff] ring-[#b2ddff]' : b.tone === 'tip' ? 'bg-[#f4f3ff] ring-[#d9d6fe]' : b.tone === 'warning' ? 'bg-[#fffaeb] ring-[#fedf89]' : 'bg-[#ecfdf3] ring-[#abefc6]'}`}>
-              <AutoText fieldKey={k('t')} onField={onField} value={b.text} onChange={(v) => setBlock(b.id, { text: v })} placeholder={t('What the reader should not miss')} onKeyDown={onKeys} className="text-[15.5px] leading-[1.7] text-[#1d2939]" />
+            <div className={`rounded-2xl px-4 py-3 ring-1 ring-inset ${b.tone === 'info' ? 'bg-[#faffe6] ring-[#faffe6]' : b.tone === 'tip' ? 'bg-[#faffe6] ring-[#faffe6]' : b.tone === 'warning' ? 'bg-[#fffaeb] ring-[#fedf89]' : 'bg-[#faffe6] ring-[#ecffa8]'}`}>
+              <AutoText fieldKey={k('t')} onField={onField} value={b.text} onChange={(v) => setBlock(b.id, { text: v })} placeholder={t('What the reader should not miss')} onKeyDown={onKeys} className="text-[15.5px] leading-[1.7] text-[#292e17]" />
             </div>
           </div>
         );
@@ -381,9 +381,9 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
                 <li key={ii} className="flex items-start gap-2.5">
                   {b.style === 'check' ? (
                     <button type="button" aria-label={it.done ? t('Mark as not done') : t('Mark as done')} onClick={() => setBlock(b.id, (x) => (x.type === 'list' ? { ...x, items: x.items.map((y, yi) => (yi === ii ? { ...y, done: !y.done } : y)) } : x), true)}
-                      className={`mt-[6px] w-[18px] h-[18px] rounded-[6px] shrink-0 ${it.done ? 'bg-[#15171c]' : 'ring-1 ring-inset ring-[#d0d5dd]'}`} />
+                      className={`mt-[6px] w-[18px] h-[18px] rounded-[6px] shrink-0 ${it.done ? 'bg-[#141900]' : 'ring-1 ring-inset ring-[#d3d4ce]'}`} />
                   ) : (
-                    <span className="mt-[3px] w-6 shrink-0 text-right text-[15px] text-[#98a2b3] tabular-nums">{b.style === 'number' ? `${ii + 1}.` : '•'}</span>
+                    <span className="mt-[3px] w-6 shrink-0 text-right text-[15px] text-[#93958a] tabular-nums">{b.style === 'number' ? `${ii + 1}.` : '•'}</span>
                   )}
                   <AutoText fieldKey={k(`i${ii}`)} onField={onField} value={it.text} placeholder={t('List item')}
                     onChange={(v) => setBlock(b.id, (x) => (x.type === 'list' ? { ...x, items: x.items.map((y, yi) => (yi === ii ? { ...y, text: v } : y)) } : x))}
@@ -399,7 +399,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
                         setTimeout(() => document.querySelector<HTMLTextAreaElement>(`[data-field="${k(`i${Math.max(0, ii - 1)}`)}"]`)?.focus(), 30);
                       }
                     }}
-                    className={`text-[16px] leading-[1.7] ${it.done ? 'text-[#98a2b3] line-through' : 'text-[#1d2939]'}`} />
+                    className={`text-[16px] leading-[1.7] ${it.done ? 'text-[#93958a] line-through' : 'text-[#292e17]'}`} />
                 </li>
               ))}
             </ul>
@@ -407,10 +407,10 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
         );
       case 'code':
         return (
-          <div className="rounded-2xl bg-[#0f1117] overflow-hidden">
+          <div className="rounded-2xl bg-[#141900] overflow-hidden">
             <div className="flex items-center justify-between gap-2 px-3 h-10 border-b border-white/[0.06]">
               <select value={b.lang} onChange={(e) => setBlock(b.id, { lang: e.target.value } as Partial<ArticleBlock>, true)} aria-label={t('Language')}
-                className="h-7 rounded-[9px] bg-white/[0.06] px-2 text-[12px] text-[#c7ccd8] outline-none">
+                className="h-7 rounded-[9px] bg-white/[0.06] px-2 text-[12px] text-[#d3d4ce] outline-none">
                 {CODE_LANGS.map((l) => <option key={l} value={l} className="text-black">{l}</option>)}
               </select>
             </div>
@@ -425,22 +425,22 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
                   requestAnimationFrame(() => el.setSelectionRange(s + 2, s + 2));
                 } else onKeys(e);
               }}
-              className="px-4 py-3 text-[13.5px] leading-[1.65] text-[#e6e8ee] placeholder:text-[#5d6475]" rows={3} />
+              className="px-4 py-3 text-[13.5px] leading-[1.65] text-[#e8e8e6] placeholder:text-[#626554]" rows={3} />
           </div>
         );
       case 'math':
         return (
           <div className="rounded-2xl ring-1 ring-black/[0.06] overflow-hidden">
-            <div className="px-4 py-3 bg-[#f9fafb] min-h-[56px] flex items-center justify-center text-[18px] text-[#101828]">
-              {b.tex.trim() ? <TeX tex={b.tex} display /> : <span className="text-[14px] text-[#98a2b3]">{t('The formula appears here as you type')}</span>}
+            <div className="px-4 py-3 bg-[#f9f3ea] min-h-[56px] flex items-center justify-center text-[18px] text-[#141900]">
+              {b.tex.trim() ? <TeX tex={b.tex} display /> : <span className="text-[14px] text-[#93958a]">{t('The formula appears here as you type')}</span>}
             </div>
             <div className="px-3 py-2 border-t border-black/[0.05]">
               <AutoText fieldKey={k('tex')} onField={onField} mono value={b.tex} onChange={(v) => setBlock(b.id, { tex: v } as Partial<ArticleBlock>)} placeholder={'E = mc^2'} ariaLabel={t('Formula in LaTeX')} onKeyDown={onKeys}
-                className="text-[14px] leading-[1.6] text-[#101828]" />
+                className="text-[14px] leading-[1.6] text-[#141900]" />
               <ScrollRow className="mt-1.5" rowClassName="gap-1 pb-1" ariaLabel={t('Formula snippets')}>
                 {MATH_SNIPPETS.map(([tex, label]) => (
                   <button key={tex} type="button" title={tex} onMouseDown={(e) => e.preventDefault()} onClick={() => setBlock(b.id, { tex: (b.tex ? `${b.tex} ` : '') + tex } as Partial<ArticleBlock>)}
-                    className="lg-recessed h-8 min-w-[36px] px-2 shrink-0 rounded-[10px] bg-[#f2f4f7] text-[13px] text-[#344054] hover:bg-[#e4e7ec]">{label}</button>
+                    className="lg-recessed h-8 min-w-[36px] px-2 shrink-0 rounded-[10px] bg-[#f2ede4] text-[13px] text-[#292e17] hover:bg-[#e8e8e6]">{label}</button>
                 ))}
               </ScrollRow>
             </div>
@@ -449,7 +449,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
       case 'table': {
         const cols = b.rows[0]?.length ?? 1;
         const setRows = (rows: string[][], structural = true) => setBlock(b.id, { rows } as Partial<ArticleBlock>, structural);
-        const btn = 'lg-recessed h-8 px-3 rounded-[10px] bg-[#f2f4f7] text-[12.5px] font-medium text-[#344054] disabled:opacity-40';
+        const btn = 'lg-recessed h-8 px-3 rounded-[10px] bg-[#f2ede4] text-[12.5px] font-medium text-[#292e17] disabled:opacity-40';
         return (
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -457,20 +457,20 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
               <button type="button" className={btn} onClick={() => setRows(b.rows.map((r) => [...r, '']))} disabled={cols >= 40}>{t('+ Column')}</button>
               <button type="button" className={btn} onClick={() => setRows(b.rows.slice(0, -1))} disabled={b.rows.length <= 1}>{t('− Row')}</button>
               <button type="button" className={btn} onClick={() => setRows(b.rows.map((r) => r.slice(0, -1)))} disabled={cols <= 1}>{t('− Column')}</button>
-              <label className="ml-auto inline-flex items-center gap-2 text-[12.5px] text-[#475467]">
+              <label className="ml-auto inline-flex items-center gap-2 text-[12.5px] text-[#4b4f3b]">
                 <input type="checkbox" checked={b.header} onChange={(e) => setBlock(b.id, { header: e.target.checked } as Partial<ArticleBlock>, true)} />{t('Header row')}
               </label>
             </div>
-            <div className="overflow-x-auto rounded-2xl ring-1 ring-[#eaecf0]">
+            <div className="overflow-x-auto rounded-2xl ring-1 ring-[#e8e8e6]">
               <table className="w-full border-collapse text-[14px]">
                 <tbody>
                   {b.rows.map((r, ri) => (
                     <tr key={ri}>
                       {r.map((c, ci) => (
-                        <td key={ci} className={`min-w-[120px] align-top border-[#eaecf0] ${ri ? 'border-t' : ''} ${ci ? 'border-l' : ''} ${b.header && ri === 0 ? 'bg-[#f9fafb]' : ''}`}>
+                        <td key={ci} className={`min-w-[120px] align-top border-[#e8e8e6] ${ri ? 'border-t' : ''} ${ci ? 'border-l' : ''} ${b.header && ri === 0 ? 'bg-[#f9f3ea]' : ''}`}>
                           <AutoText fieldKey={k(`c${ri}-${ci}`)} onField={onField} value={c} placeholder={b.header && ri === 0 ? t('Column') : ''} onKeyDown={onKeys} ariaLabel={t('Row {r}, column {c}', { r: ri + 1, c: ci + 1 })}
                             onChange={(v) => setRows(b.rows.map((row, x) => (x === ri ? row.map((cell, y) => (y === ci ? v : cell)) : row)), false)}
-                            className={`px-3 py-2 ${b.header && ri === 0 ? 'font-semibold text-[#101828]' : 'text-[#344054]'}`} />
+                            className={`px-3 py-2 ${b.header && ri === 0 ? 'font-semibold text-[#141900]' : 'text-[#292e17]'}`} />
                         </td>
                       ))}
                     </tr>
@@ -488,8 +488,8 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
               options={[{ v: 2, label: t('Two columns'), icon: <Columns2 size={15} /> }, { v: 3, label: t('Three columns'), icon: <Columns3 size={15} /> }]} />
             <div className={`grid gap-3 ${b.cols.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
               {b.cols.map((c, ci) => (
-                <div key={ci} className="rounded-2xl bg-[#f9fafb] px-3.5 py-3">
-                  <AutoText fieldKey={k(`col${ci}`)} onField={onField} value={c} onChange={(v) => setBlock(b.id, (x) => (x.type === 'columns' ? { ...x, cols: x.cols.map((y, yi) => (yi === ci ? v : y)) } : x))} placeholder={t('Column {n}', { n: ci + 1 })} onKeyDown={onKeys} rows={3} className="text-[15px] leading-[1.7] text-[#1d2939]" />
+                <div key={ci} className="rounded-2xl bg-[#f9f3ea] px-3.5 py-3">
+                  <AutoText fieldKey={k(`col${ci}`)} onField={onField} value={c} onChange={(v) => setBlock(b.id, (x) => (x.type === 'columns' ? { ...x, cols: x.cols.map((y, yi) => (yi === ci ? v : y)) } : x))} placeholder={t('Column {n}', { n: ci + 1 })} onKeyDown={onKeys} rows={3} className="text-[15px] leading-[1.7] text-[#292e17]" />
                 </div>
               ))}
             </div>
@@ -497,27 +497,27 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
         );
       case 'toggle':
         return (
-          <div className="rounded-2xl ring-1 ring-[#eaecf0] px-3.5 py-2.5">
+          <div className="rounded-2xl ring-1 ring-[#e8e8e6] px-3.5 py-2.5">
             <div className="flex items-start gap-2">
-              <ChevronRight size={17} className="mt-[5px] shrink-0 text-[#667085]" aria-hidden="true" />
-              <AutoText fieldKey={k('s')} onField={onField} value={b.summary} onChange={(v) => setBlock(b.id, { summary: v } as Partial<ArticleBlock>)} placeholder={t('Title the reader taps')} onKeyDown={onKeys} className="font-semibold text-[15.5px] text-[#101828]" />
+              <ChevronRight size={17} className="mt-[5px] shrink-0 text-[#626554]" aria-hidden="true" />
+              <AutoText fieldKey={k('s')} onField={onField} value={b.summary} onChange={(v) => setBlock(b.id, { summary: v } as Partial<ArticleBlock>)} placeholder={t('Title the reader taps')} onKeyDown={onKeys} className="font-semibold text-[15.5px] text-[#141900]" />
             </div>
             <div className="pl-[25px]">
-              <AutoText fieldKey={k('t')} onField={onField} value={b.text} onChange={(v) => setBlock(b.id, { text: v } as Partial<ArticleBlock>)} placeholder={t('What opens under it')} onKeyDown={onKeys} className="text-[15px] leading-[1.7] text-[#344054]" />
+              <AutoText fieldKey={k('t')} onField={onField} value={b.text} onChange={(v) => setBlock(b.id, { text: v } as Partial<ArticleBlock>)} placeholder={t('What opens under it')} onKeyDown={onKeys} className="text-[15px] leading-[1.7] text-[#292e17]" />
             </div>
           </div>
         );
       case 'divider':
-        return <div className="py-3 flex justify-center gap-2" aria-label={t('Divider')}><span className="w-1.5 h-1.5 rounded-full bg-[#d0d5dd]" /><span className="w-1.5 h-1.5 rounded-full bg-[#d0d5dd]" /><span className="w-1.5 h-1.5 rounded-full bg-[#d0d5dd]" /></div>;
+        return <div className="py-3 flex justify-center gap-2" aria-label={t('Divider')}><span className="w-1.5 h-1.5 rounded-full bg-[#d3d4ce]" /><span className="w-1.5 h-1.5 rounded-full bg-[#d3d4ce]" /><span className="w-1.5 h-1.5 rounded-full bg-[#d3d4ce]" /></div>;
     }
   };
 
   const renderInsertMenu = (index: number) => (
     <div className={`${card} p-1.5 grid grid-cols-1 sm:grid-cols-2 gap-0.5 shadow-[0_24px_48px_-16px_rgba(16,24,40,.25)]`} role="menu" aria-label={t('Add a block')}>
       {BLOCKS.map(({ type, label, hint, Icon }) => (
-        <button key={type} type="button" role="menuitem" onClick={() => insertBlock(index, type)} className="flex items-center gap-3 px-2.5 py-2 rounded-[14px] text-left hover:bg-[#f2f4f7]">
-          <span className="lg-recessed w-9 h-9 rounded-[11px] bg-[#f2f4f7] flex items-center justify-center text-[#344054] shrink-0"><Icon size={17} /></span>
-          <span className="min-w-0"><span className="block text-[14px] font-medium text-[#101828]">{t(label)}</span><span className="block text-[12px] text-[#667085] truncate">{t(hint)}</span></span>
+        <button key={type} type="button" role="menuitem" onClick={() => insertBlock(index, type)} className="flex items-center gap-3 px-2.5 py-2 rounded-[14px] text-left hover:bg-[#f2ede4]">
+          <span className="lg-recessed w-9 h-9 rounded-[11px] bg-[#f2ede4] flex items-center justify-center text-[#292e17] shrink-0"><Icon size={17} /></span>
+          <span className="min-w-0"><span className="block text-[14px] font-medium text-[#141900]">{t(label)}</span><span className="block text-[12px] text-[#626554] truncate">{t(hint)}</span></span>
         </button>
       ))}
     </div>
@@ -525,9 +525,9 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
 
   return (
     <BodyPortal>
-      <div className="fixed inset-0 z-[255000] bg-[#0b0d12]/40 backdrop-blur-sm sm:p-5 flex items-stretch sm:items-center justify-center">
+      <div className="fixed inset-0 z-[255000] bg-[#141900]/40 backdrop-blur-sm sm:p-5 flex items-stretch sm:items-center justify-center">
         <section role="dialog" aria-modal="true" aria-label={t('Write an article')} onKeyDown={(e) => { if (e.key === 'Escape' && insertAt !== null) { e.stopPropagation(); setInsertAt(null); } }}
-          className="relative w-full sm:max-w-[860px] h-full sm:h-[min(94dvh,1040px)] bg-[#f6f7f9] sm:rounded-[32px] shadow-[0_40px_90px_-30px_rgba(16,24,40,.5)] flex flex-col overflow-hidden">
+          className="relative w-full sm:max-w-[860px] h-full sm:h-[min(94dvh,1040px)] bg-[#f9f3ea] sm:rounded-[32px] shadow-[0_40px_90px_-30px_rgba(16,24,40,.5)] flex flex-col overflow-hidden">
           <header className="flex items-center gap-2 px-3 sm:px-4 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 border-b shrink-0" style={{ background: 'var(--ld-surface)', borderColor: 'var(--ld-line)' }}>
             <button type="button" onClick={discard} aria-label={t('Close')} title={t('Close. The draft stays on this device.')} className="ld-icon-btn"><X size={21} aria-hidden="true" /></button>
             <div className="flex-1 min-w-0">
@@ -562,7 +562,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
             <ScrollRow className="bg-white border-b border-black/[0.05] shrink-0" rowClassName="items-center gap-0.5 px-2 sm:px-3 py-1.5" role="toolbar" ariaLabel={t('Formatting')}>
               <ToolButton label={t('Undo')} onClick={undo} disabled={!past.current.length}><Undo2 size={17} /></ToolButton>
               <ToolButton label={t('Redo')} onClick={redo} disabled={!future.current.length}><Redo2 size={17} /></ToolButton>
-              <span className="w-px h-6 bg-[#eaecf0] mx-1 shrink-0" />
+              <span className="w-px h-6 bg-[#e8e8e6] mx-1 shrink-0" />
               <ToolButton label={t('Bold')} onClick={() => wrap('**')}><Bold size={17} /></ToolButton>
               <ToolButton label={t('Italic')} onClick={() => wrap('*')}><Italic size={17} /></ToolButton>
               <ToolButton label={t('Underline')} onClick={() => wrap('++')}><Underline size={17} /></ToolButton>
@@ -572,7 +572,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
               <ToolButton label={t('Inline code')} onClick={() => wrap('`')}><Code size={17} /></ToolButton>
               <ToolButton label={t('Inline formula')} onClick={() => wrap('$', '$', 'x^2')}><Sigma size={17} /></ToolButton>
               <ToolButton label={t('Link')} onClick={link}><Link2 size={17} /></ToolButton>
-              <span className="w-px h-6 bg-[#eaecf0] mx-1 shrink-0" />
+              <span className="w-px h-6 bg-[#e8e8e6] mx-1 shrink-0" />
               <ToolButton label={t('Heading')} onClick={() => insertBlock(doc.blocks.length, 'heading')}><Heading2 size={17} /></ToolButton>
               <ToolButton label={t('List')} onClick={() => insertBlock(doc.blocks.length, 'list')}><List size={17} /></ToolButton>
               <ToolButton label={t('Table')} onClick={() => insertBlock(doc.blocks.length, 'table')}><Table size={17} /></ToolButton>
@@ -588,26 +588,26 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
               {preview ? (
                 <>
                   {doc.title ? <h2 className="ld-display">{doc.title}</h2> : <p className="ld-meta">{t('No title yet')}</p>}
-                  {doc.subtitle ? <p className="mt-3 text-[18px] leading-[1.55] text-[#667085]">{doc.subtitle}</p> : null}
+                  {doc.subtitle ? <p className="mt-3 text-[18px] leading-[1.55] text-[#626554]">{doc.subtitle}</p> : null}
                   <div className="mt-8"><ArticleBody article={article} /></div>
                 </>
               ) : (
                 <>
                   <AutoText fieldKey="title" onField={onField} value={doc.title} onChange={(v) => commit((d) => ({ ...d, title: v.replace(/\n/g, ' ').slice(0, 200) }))} placeholder={t('Title')} onKeyDown={onKeys}
-                    className="text-[30px] sm:text-[36px] font-bold tracking-[-0.035em] leading-[1.15] text-[#101828]" />
+                    className="text-[30px] sm:text-[36px] font-bold tracking-[-0.035em] leading-[1.15] text-[#141900]" />
                   <AutoText fieldKey="subtitle" onField={onField} value={doc.subtitle} onChange={(v) => commit((d) => ({ ...d, subtitle: v.replace(/\n/g, ' ').slice(0, 300) }))} placeholder={t('Subtitle (optional)')} onKeyDown={onKeys}
-                    className="mt-2 text-[18px] leading-[1.5] text-[#667085]" />
+                    className="mt-2 text-[18px] leading-[1.5] text-[#626554]" />
                   <div className="mt-6 space-y-1">
                     {doc.blocks.map((b, i) => (
-                      <div key={b.id} className="group relative rounded-[18px] -mx-3 px-3 py-2 hover:bg-[#fcfcfd] focus-within:bg-[#fcfcfd]">
+                      <div key={b.id} className="group relative rounded-[18px] -mx-3 px-3 py-2 hover:bg-[#fff9f2] focus-within:bg-[#fff9f2]">
                         <div className="flex items-center justify-between gap-2 mb-1 min-h-[28px]">
-                          <span className="text-[12px] font-semibold uppercase tracking-[.08em] text-[#98a2b3]">{t(BLOCKS.find((x) => x.type === b.type)?.label ?? 'Text')}</span>
+                          <span className="text-[12px] font-semibold uppercase tracking-[.08em] text-[#93958a]">{t(BLOCKS.find((x) => x.type === b.type)?.label ?? 'Text')}</span>
                           {renderControls(b, i)}
                         </div>
                         {renderBlock(b, i)}
                         <div className="relative flex justify-center h-6 -mb-2">
                           <button type="button" onClick={() => setInsertAt(insertAt === i + 1 ? null : i + 1)} aria-label={t('Add a block here')} aria-expanded={insertAt === i + 1}
-                            className={`w-7 h-7 rounded-full flex items-center justify-center ring-1 ring-black/[0.08] bg-white text-[#475467] ${insertAt === i + 1 ? 'rotate-45' : ''}`}>
+                            className={`w-7 h-7 rounded-full flex items-center justify-center ring-1 ring-black/[0.08] bg-white text-[#4b4f3b] ${insertAt === i + 1 ? 'rotate-45' : ''}`}>
                             <Plus size={15} />
                           </button>
                         </div>
@@ -616,7 +616,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
                     ))}
                   </div>
                   <button type="button" onClick={() => setInsertAt(insertAt === doc.blocks.length ? null : doc.blocks.length)}
-                    className="mt-5 w-full h-12 rounded-[16px] border border-dashed border-[#d0d5dd] text-[14px] font-medium text-[#475467] inline-flex items-center justify-center gap-2 hover:bg-[#f9fafb]">
+                    className="mt-5 w-full h-12 rounded-[16px] border border-dashed border-[#d3d4ce] text-[14px] font-medium text-[#4b4f3b] inline-flex items-center justify-center gap-2 hover:bg-[#f9f3ea]">
                     <Plus size={17} />{t('Add a block')}
                   </button>
                   {insertAt === doc.blocks.length ? <div className="mt-3">{renderInsertMenu(doc.blocks.length)}</div> : null}
@@ -636,7 +636,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
               </p>
             ) : null}
             {!preview ? (
-              <p className="mx-auto max-w-[720px] mt-3 px-2 text-[12.5px] leading-relaxed text-[#98a2b3]">
+              <p className="mx-auto max-w-[720px] mt-3 px-2 text-[12.5px] leading-relaxed text-[#93958a]">
                 {t('Marks: **bold**, *italic*, ++underline++, ~~strike~~, ==highlight==, `code`, ^sup^, [link](https://…), $formula$. The draft is kept on this device until you send it.')}
               </p>
             ) : null}

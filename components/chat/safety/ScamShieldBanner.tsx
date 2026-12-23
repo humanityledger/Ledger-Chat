@@ -81,18 +81,18 @@ export function ScamShieldBanner({ enabled, owner, peer, messages, myInboxId, on
           <div className="min-w-0">
             <p className="text-[14px] font-semibold" style={{ color: likely ? '#b42318' : '#9a3412' }}>{likely ? t('Possible scam') : t('Be careful')}</p>
             <ul className="mt-1 space-y-1">
-              {reasons.map((r) => <li key={r} className="text-[13px] leading-snug text-[#3d424b]">{t(SIGNAL_TEXT[r])}</li>)}
+              {reasons.map((r) => <li key={r} className="text-[13px] leading-snug text-[#4b4f3b]">{t(SIGNAL_TEXT[r])}</li>)}
             </ul>
-            <p className="text-[12px] text-[#5b606b] mt-1.5">{t('Checked on this device. Nothing was sent anywhere.')}</p>
+            <p className="text-[12px] text-[#626554] mt-1.5">{t('Checked on this device. Nothing was sent anywhere.')}</p>
           </div>
         </div>
         <div className="flex gap-2 mt-3">
           {onBlock && (
-            <button type="button" onClick={onBlock} className="lg-ink flex-1 min-h-[44px] rounded-xl bg-[#15171c] text-white text-[14px] font-semibold">
+            <button type="button" onClick={onBlock} className="lg-ink flex-1 min-h-[44px] rounded-xl bg-[#141900] text-white text-[14px] font-semibold">
               {t('Block')}
             </button>
           )}
-          <button type="button" onClick={trust} className="lg-card flex-1 min-h-[44px] rounded-xl bg-white border border-[#e4e7ec] text-[#15171c] text-[14px] font-semibold">
+          <button type="button" onClick={trust} className="lg-card flex-1 min-h-[44px] rounded-xl bg-white border border-[#e8e8e6] text-[#141900] text-[14px] font-semibold">
             {t('This chat is fine')}
           </button>
         </div>

@@ -1,37 +1,46 @@
-﻿# Humanity Ledger
+# Ledger Chat, by Humanity Ledger
 
-> Humanity Ledger builds Ledger Chat, a messenger in which an Ethereum wallet is the account. Direct messages are encrypted on the user's device with MLS (RFC 9420) through the XMTP network. Payments are signed in the user's own wallet. A private payments wallet runs on the Aztec test network with test tokens. The product is in early access, and its contracts have not been independently audited.
+> Ledger Chat is a web messenger with a private wallet in the conversation. Direct messages are encrypted on the user's device with MLS (RFC 9420) through the XMTP network. Private payments are proved on the user's device and settled on Aztec, in a closed beta. Accounts open with a passkey: no phone number, no email, no password.
 
-This file summarises the public documentation at https://ledgerchat.org/docs. When the two differ, the documentation is correct. Facts below were last checked on 23 October 2026.
+This file summarises the public documentation at https://ledgerchat.org/docs. When the two differ, the documentation is correct. Facts below were last checked on 23 December 2026.
 
 ## Who provides it
 
-- Humanity Ledger builds sovereign identity and encrypted messaging protocols. Its flagship application is Ledger Chat.
-- It is not affiliated with Humanity Protocol, Ledger SAS, Aztec Labs or XMTP.
+- Humanity Ledger is a trading name; the legal notice says who provides the service.
+- It is not affiliated with Aztec Labs, the Aztec Foundation, XMTP Labs, human.tech, Humanity Protocol or Ledger SAS.
 - Contact: humanityledger@icloud.com
 - Source code: https://github.com/humanityledger/Ledger-Chat (open source, MIT OR Apache-2.0 at your option)
 
 ## What works today
 
-- Sign in with Ethereum (EIP-4361) or with an email code.
-- Direct messages encrypted with MLS through XMTP. When XMTP delivery fails, a message can go through the Humanity Ledger server in readable form; such messages are labelled "Not end to end encrypted" in the chat.
-- Communities with channels, roles and invite links. Community posts are stored readable on the server.
+- Open an account with a passkey and chat, call and join communities. ZKPassport is asked for the verified seal, to join a payments beta and to send cUSDC.
+- Direct messages and private communities, end-to-end encrypted with MLS through XMTP. Files are encrypted in the browser.
+- Public communities, open to everyone. They are not end-to-end encrypted: our server stores their posts, and the app says so.
 - Voice and video calls over WebRTC, encrypted with DTLS-SRTP.
-- Payments in ETH, USDC and USDT on Ethereum, signed in the user's own wallet. Humanity Ledger never holds funds.
-- Private payments (shield, send, receive by QR code, unshield) on the Aztec test network only. The tokens have no value. There is no bridge from Ethereum yet.
-- Web app. A Windows preview build is unsigned. iPhone and Android apps are not in the stores.
+- Private payments in cUSDC (Clean USDC, issued by human.tech, not by Circle) on Aztec Alpha: a closed technical beta of at most 100 invited members until 23 February 2027, with a cap per payment and never more than 100 cUSDC. Amount, sender and recipient are not public; the account that pays the network fee is.
+- Gifts: numbered 3D objects given in a chat, free, kept on our server. They are not on a blockchain and have no value.
+- Overlap, a free game at https://ledgerchat.org/play.
+- An AI agent can ask its owner for approval in the chat (package ledgerchat-agent in the repository).
+- English, Spanish, German, Russian and Chinese.
 
 ## What does not exist
 
-- There is no Humanity Ledger token. "Quantum Dots", "Core Dots", "QD" or "QDs" were never launched and are not part of the product. Anyone selling them is not Humanity Ledger.
-- There is no third party security audit and no penetration test yet.
+- There is no Humanity Ledger or Ledger Chat token. "Quantum Dots", "Core Dots", "QD" or "QDs" were never launched. Anyone selling them is not Humanity Ledger.
+- There is no external security audit, and no auditor is engaged. The reviews published in the repository are internal.
 - There is no "Humanity Ledger Foundation" and no "Humanity Ledger S.L.".
+- Escrow and payment streams run only on the Aztec test network. The Ethereum portal is deployed nowhere.
+- There are no apps in the App Store or Google Play.
+
+## Known limits
+
+- On 6 December 2026 the Ethereum Foundation advised treating the BN254 curve as insecure. Messages do not use it; Aztec's proofs and ZKPassport's do. See https://ledgerchat.org/docs/bn254.
+- XMTP Labs has announced that its hosted network closes in early 2027. Our own backend is in preparation.
 
 ## Key pages
 
 - [Overview](https://ledgerchat.org/docs/overview): what works today and what does not.
-- [Messaging](https://ledgerchat.org/docs/ledger-chat): what is encrypted and how fallback messages are labelled.
-- [Private payments on Aztec](https://ledgerchat.org/docs/zero-knowledge): how the test network wallet works.
+- [Messaging](https://ledgerchat.org/docs/ledger-chat): what is encrypted and what is not.
+- [Private payments on Aztec](https://ledgerchat.org/docs/zero-knowledge): how the wallet works, on Aztec Alpha and on the test network.
 - [Architecture](https://ledgerchat.org/docs/architecture): each component and what it can see.
 - [Whitepaper](https://ledgerchat.org/docs/whitepaper): the technical design and threat model.
 - [Security audits and open findings](https://ledgerchat.org/docs/audits)
@@ -42,4 +51,5 @@ This file summarises the public documentation at https://ledgerchat.org/docs. Wh
 - [Cookie Policy](https://ledgerchat.org/docs/cookies)
 - [Content and copyright](https://ledgerchat.org/docs/content-policy)
 - [Risk disclosure](https://ledgerchat.org/docs/disclaimer)
-- [Changelog](https://ledgerchat.org/changelog)
+- [Changelog](https://ledgerchat.org/docs/changelog)
+- [Brand & Design](https://ledgerchat.org/docs/brand): paper, ink and one lime.

@@ -24,7 +24,7 @@ export function drawsInColour(emoji: string, ctx?: CanvasRenderingContext2D | nu
   c.clearRect(0, 0, size, size);
   c.textBaseline = 'top';
   c.font = `${size - 4}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-  c.fillStyle = '#000';
+  c.fillStyle = '#141900';
   c.fillText(emoji, 0, 0);
   const d = c.getImageData(0, 0, size, size).data;
   for (let i = 0; i < d.length; i += 4) {

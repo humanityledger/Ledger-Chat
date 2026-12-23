@@ -81,11 +81,11 @@ describe('the floating window shows mute and camera (15 Dec 2026)', () => {
     paintToggle(b as unknown as HTMLButtonElement, true, 'Unmute');
     expect(b.attrs['aria-pressed']).toBe('true');
     expect(b.attrs['aria-label']).toBe('Unmute');
-    expect(b.style.background).toBe('#15171C');
-    expect(b.svgAttrs.stroke).toBe('#FFFFFF');
+    expect(b.style.background).toBe('#141900');
+    expect(b.svgAttrs.stroke).toBe('#FFF9F2');
     paintToggle(b as unknown as HTMLButtonElement, false, 'Mute');
     expect(b.attrs['aria-pressed']).toBe('false');
-    expect(b.style.background).toBe('#FFFFFF');
+    expect(b.style.background).toBe('#FFF9F2');
   });
   it('the call window passes the state and translated names, and keeps them in sync', () => {
     expect(src).toMatch(/micMuted: pipMicMuted,\s*cameraOff: pipCameraOff,/);

@@ -3,14 +3,14 @@
 > Para Claude Code en la raíz del repo `humanityledger/Ledger-Chat`. Complementa `CLAUDE.md` y
 > `docs/plan/PROTOCOLO_MAESTRO.md`, cuyas reglas siguen vigentes: evidencia o nada, no debilitar
 > controles, no tocar `keys.ts`, `passkey.ts` ni la derivación de cuentas, ninguna transacción con
-> valor sin aprobación explícita de Stefan (cantidad y destino).
+> valor sin aprobación explícita del operador (cantidad y destino).
 >
 > Preparado el 18-dic-2026 revisando el código de la rama `claude/dedupe-chat-list` (commit
 > `6f0e76a`, sobre `main` en `aff1b2e`). Las líneas citadas son de esa rama: **localiza siempre por
 > símbolo con `git grep -n` antes de editar**, porque se mueven.
 >
 > Origen: captura del 18-dic-2026 en ledgerchat.org (cuenta ALICIA, dispositivo recién
-> configurado, «Setting up this device: opening your 18 chats»): «Stefan C.» aparece seis veces,
+> configurado, «Setting up this device: opening your 18 chats»): «Ana G.» aparece seis veces,
 > todas con «Outgoing video call», y varias filas «Ledger User» vacías y sin hora.
 
 ---
@@ -55,7 +55,7 @@ poder producirse.
    `lib/i18n/messages/`. Tono serio y claro. Nada de importes ni nombres en notificaciones del
    sistema ni en logs del servidor.
 7. **Ramas y commits:** una rama `claude/<tema>` por fase, commits pequeños por grupo de casos
-   (cita los IDs: «A04, A05: …»). No hagas push ni abras PR sin que Stefan lo pida.
+   (cita los IDs: «A04, A05: …»). No hagas push ni abras PR sin que el operador lo pida.
 8. **Evidencia o nada.** «Arreglado» = test en verde + hash del commit. Lo que necesite un
    dispositivo real se marca **«pendiente de prueba en dispositivo»** con los pasos exactos
    (dispositivos disponibles: iPhone 16e, Redmi Note 13 Pro 4G, Samsung Galaxy de gama baja,
@@ -153,7 +153,7 @@ tocar).
 **A01 · P0 · Confirmado (corregido en `6f0e76a`) — Una fila por cada DM duplicado.**
 Dónde: `LedgerChatV2.tsx` ~5666-5700 (`toRevive`). El sondeo crea una entrada por grupo DM de XMTP
 (`listDms({ includeDuplicateDms: true })`) y la mezcla solo comprobaba la lista previa, no las
-entradas añadidas en la misma pasada. Con 6 DM con Stefan salían 6 filas. Hecho: `uniqueChats`.
+entradas añadidas en la misma pasada. Con 6 DM con el operador salían 6 filas. Hecho: `uniqueChats`.
 Pendiente: prueba en dispositivo.
 
 **A02 · P1 · Confirmado (corregido) — La lista guardada con duplicados se recargaba tal cual.**
@@ -166,7 +166,7 @@ repetidas** (`key={conv.peerAddress}`, ~9069). Hecho: `uniqueChats(conversations
 Dónde: `lib/xmtp/own-installations.ts:214-246` (`bootstrapNewDevice`). Busca el DM con
 `getDmByInboxId` **antes** de sincronizar (la base local de una instalación nueva está vacía), no
 lo encuentra y llama a `newDm` con cada contacto; el `syncAll` llega después (línea ~241). Cada
-dispositivo o navegador nuevo añade un DM duplicado por persona: de ahí los 6 «Stefan C.».
+dispositivo o navegador nuevo añade un DM duplicado por persona: de ahí los 6 «Ana G.».
 Solución: `syncAll([0,1])` (con timeout) antes del bucle; buscar con
 `listDms({ includeDuplicateDms: true })` filtrando por `peerInboxId`; crear solo si la
 sincronización terminó bien y no hay ninguno; si la sincronización falla, no crear (reintentar en
@@ -696,5 +696,5 @@ Al terminar cada fase: `tsc --noEmit`, eslint, `next build`, tests completos de 
 - Ningún `setConversations(prev =>` fuera de `upsertChat`/`removeChat`; ninguna señal de llamada
   sin `callId` emitida por el código nuevo; ningún movimiento de valor fuera de `withValueLock`.
 - Textos nuevos traducidos en los 5 idiomas; `check:copy` y `check:patterns` en verde.
-- `EXECUTION_LEDGER.md` actualizado una vez; ramas listas para revisar, sin push hasta que Stefan
+- `EXECUTION_LEDGER.md` actualizado una vez; ramas listas para revisar, sin push hasta que el operador
   lo pida.

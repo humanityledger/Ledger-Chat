@@ -22,7 +22,7 @@ type Ticket = {
   messages?: { id: string; author: 'user' | 'operator' | 'system'; body: string; createdAt: string }[];
 };
 
-const field = 'w-full min-w-0 rounded-2xl border border-black/10 bg-white px-4 py-3 text-[16px] leading-snug text-[#15171c] outline-none focus-visible:ring-2 focus-visible:ring-[#15171c]/30';
+const field = 'w-full min-w-0 rounded-2xl border border-black/10 bg-white px-4 py-3 text-[16px] leading-snug text-[#141900] outline-none focus-visible:ring-2 focus-visible:ring-[#141900]/30';
 
 function Btn({ variant = 'primary', className = '', type = 'button', ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'text' }) {
   const v = variant === 'primary' ? 'ld-btn--primary' : variant === 'secondary' ? 'ld-btn--secondary' : 'ld-btn--text';
@@ -131,10 +131,10 @@ export function SupportCenter() {
                   <button type="button" onClick={() => void openTicket(x.id)} className="flex min-h-[64px] w-full min-w-0 items-center gap-3 px-4 py-2.5 text-left hover:bg-black/[0.02]">
                     <span className="min-w-0 flex-1">
                       <span className="flex min-w-0 items-center gap-2">
-                        {x.unseen && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#15171c]" aria-label={t('New answer')} />}
+                        {x.unseen && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#141900]" aria-label={t('New answer')} />}
                         <span className="truncate text-[16px] font-semibold">{x.subject}</span>
                       </span>
-                      <span className="block truncate text-[13.5px] text-[#3d424b]">{t(STATUS_LABELS[x.status] ?? x.status)} · {t(CATEGORY_LABELS[x.category] ?? x.category)} · {x.ref}</span>
+                      <span className="block truncate text-[13.5px] text-[#4b4f3b]">{t(STATUS_LABELS[x.status] ?? x.status)} · {t(CATEGORY_LABELS[x.category] ?? x.category)} · {x.ref}</span>
                     </span>
                     <span className="ld-meta shrink-0">{ago(x.updatedAt)}</span>
                   </button>
@@ -157,7 +157,7 @@ export function SupportCenter() {
                   role="radio"
                   aria-checked={category === c}
                   onClick={() => setCategory(c)}
-                  className={cx('flex min-h-[48px] items-center rounded-2xl border px-4 py-2 text-left text-[15px] leading-snug', category === c ? 'border-[#15171c] bg-[#15171c] text-white' : 'border-black/10 bg-white text-[#15171c]')}
+                  className={cx('flex min-h-[48px] items-center rounded-2xl border px-4 py-2 text-left text-[15px] leading-snug', category === c ? 'border-[#141900] bg-[#141900] text-white' : 'border-black/10 bg-white text-[#141900]')}
                 >
                   {t(CATEGORY_LABELS[c])}
                 </button>
@@ -189,14 +189,14 @@ export function SupportCenter() {
           </div>
           <ol className="flex flex-col gap-2">
             {(open.messages ?? []).map((m) => (
-              <li key={m.id} className={cx('max-w-[88%] rounded-2xl px-4 py-2.5', m.author === 'user' ? 'self-end bg-[#15171c] text-white' : m.author === 'system' ? 'self-center bg-black/[0.05] text-[#3d424b]' : 'self-start bg-white')}>
-                <p className={cx('text-[12.5px]', m.author === 'user' ? 'text-white/70' : 'text-[#3d424b]')}>{m.author === 'operator' ? t('Ledger Chat') : m.author === 'system' ? t('Note from the app') : t('You')} · {when(m.createdAt)}</p>
+              <li key={m.id} className={cx('max-w-[88%] rounded-2xl px-4 py-2.5', m.author === 'user' ? 'self-end bg-[#141900] text-white' : m.author === 'system' ? 'self-center bg-black/[0.05] text-[#4b4f3b]' : 'self-start bg-white')}>
+                <p className={cx('text-[12.5px]', m.author === 'user' ? 'text-white/70' : 'text-[#4b4f3b]')}>{m.author === 'operator' ? t('Ledger Chat') : m.author === 'system' ? t('Note from the app') : t('You')} · {when(m.createdAt)}</p>
                 <p className="whitespace-pre-wrap break-words text-[15.5px] leading-relaxed">{m.body}</p>
               </li>
             ))}
           </ol>
           {open.status !== 'CLOSED' ? (
-            <form className="sticky bottom-0 -mx-4 flex flex-col gap-2 bg-[#f6f7f9]/95 px-4 py-2 backdrop-blur" style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }} onSubmit={(e) => { e.preventDefault(); void send(); }}>
+            <form className="sticky bottom-0 -mx-4 flex flex-col gap-2 bg-[#f9f3ea]/95 px-4 py-2 backdrop-blur" style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }} onSubmit={(e) => { e.preventDefault(); void send(); }}>
               <label className="sr-only" htmlFor="support-reply">{t('Your answer')}</label>
               <textarea id="support-reply" className={cx(field, 'min-h-[80px] resize-y')} value={reply} onChange={(e) => setReply(e.target.value)} maxLength={4000} placeholder={t('Your answer')} />
               <div className="grid grid-cols-2 gap-2">

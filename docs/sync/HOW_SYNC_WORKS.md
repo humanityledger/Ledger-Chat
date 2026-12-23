@@ -113,7 +113,7 @@ Protocolo completo: `docs/sync/TWO_DEVICE_VALIDATION.md`.
 
 ## 9. Relevo de historial entre los propios dispositivos (23 de diciembre de 2026)
 
-**Problema** (Stefan, 23 dic): el móvil mostraba un mensaje y el ordenador toda la conversación. Los chats son grupos MLS con secreto hacia delante por época: un dispositivo añadido a una conversación después de un mensaje no tiene las claves de esa época y no puede descifrarlo. El `cover()` lo añade para lo que venga después, no para lo anterior. El historial nativo de XMTP lo resuelve, pero el SDK 5.2 no lo tiene (§4 y `docs/xmtp/SDK_UPGRADE_PR1.md`).
+**Problema** (el operador, 23 dic): el móvil mostraba un mensaje y el ordenador toda la conversación. Los chats son grupos MLS con secreto hacia delante por época: un dispositivo añadido a una conversación después de un mensaje no tiene las claves de esa época y no puede descifrarlo. El `cover()` lo añade para lo que venga después, no para lo anterior. El historial nativo de XMTP lo resuelve, pero el SDK 5.2 no lo tiene (§4 y `docs/xmtp/SDK_UPGRADE_PR1.md`).
 
 **Solución**: el mismo modelo que WhatsApp y que el historial nativo de XMTP. El dispositivo que tiene los mensajes se los manda al que no los tiene, cifrados de extremo a extremo, por el grupo de sincronización propio `hl.device-sync.v1` (MLS, solo la inbox de la persona). Sin criptografía nueva, sin endpoint nuevo: el servidor solo transporta texto cifrado MLS.
 

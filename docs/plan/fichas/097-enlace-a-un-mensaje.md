@@ -1,12 +1,12 @@
 # Ficha 097: copiar el enlace de un mensaje
 
 ```
-Estado: Aprobada por delegación de Stefan (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
+Estado: Aprobada por delegación del operador (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
 Pantallas: 097
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Escrita el 22 de diciembre de 2026 en la ola 61, sobre `main` en c29ceb7. Se revierte con una palabra de Stefan. Tampoco toca identidad, moderación ni datos del servidor: el enlace no sale por ningún sitio que no elija la persona al pegarlo.
+Escrita el 22 de diciembre de 2026 en la ola 61, sobre `main` en c29ceb7. Se revierte con una palabra del operador. Tampoco toca identidad, moderación ni datos del servidor: el enlace no sale por ningún sitio que no elija la persona al pegarlo.
 
 ## 1. Hoy (comprobado con `git grep`)
 

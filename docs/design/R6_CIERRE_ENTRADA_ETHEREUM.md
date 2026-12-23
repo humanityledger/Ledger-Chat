@@ -1,6 +1,6 @@
 # R6 — Cierre de la entrada sin verificar el 31-12-2026
 
-Estado: **decidido**. Stefan Antonio Cirisanu eligió la opción B el 13-dic-2026. Implementada en la rama `claude/relevo-3-cuentas` (commit «R6 opcion B»), pendiente de revisión y fusión.
+Estado: **decidido**. El operador eligió la opción B el 13-dic-2026. Implementada en la rama `claude/relevo-3-cuentas` (commit «R6 opcion B»), pendiente de revisión y fusión.
 La fecha no cambia.
 
 ## 1. Qué pasa hoy y qué pasa el 1 de enero

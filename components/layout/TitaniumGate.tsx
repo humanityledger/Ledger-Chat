@@ -21,6 +21,8 @@ const PUBLIC_PAGES = [
     '/beta', '/alpha', '/u', '/status', '/protocol', '/record', '/brief', '/security', '/trust', '/how-it-works', '/legal', '/dashboard', '/play',
     // Opened in a wallet app's own browser, where nobody is signed in (middleware.ts, 3 Dec 2026).
     '/fees',
+    // Google Play asks for both without signing in. The server let people in and this gate sent them to /connect (23 Dec 2026).
+    '/child-safety', '/account/delete',
     // Not public: middleware.ts asks for a session. The page reads the account from that session itself.
     '/wallet',
     // The same: where the QR of `ledgerchat-agent link` leads (app/agent/page.tsx).

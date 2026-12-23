@@ -155,7 +155,7 @@ The 15 moderate advisories, all on runtime dependencies, none with a non-major f
 | `c4615307b` | chore(bench): E-1007 synthetic sender bookkeeping benchmark and eviction policy |
 | `06b872f29` | docs(ecosystem): oxide-browser-verify kit |
 | `ee5a57da5` | feat(xmtp-v8): single-tab lock for the SDK 8 client (M3, behind the flag) |
-| `c9a4dc843` | (branch `claude/retire-routes-proposal`) chore(security): retire eight zero-caller routes (PROPOSAL, PENDING STEFAN) |
+| `c9a4dc843` | (branch `claude/retire-routes-proposal`) chore(security): retire eight zero-caller routes (PROPOSAL, PENDING THE OPERATOR) |
 
 The report commit that follows this table is the stack tip.
 

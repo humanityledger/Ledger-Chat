@@ -14,10 +14,10 @@ export type MedallionTone = 'ink' | 'gold' | 'danger';
 
 const TONES: Record<MedallionTone, { bg: string; ring: string; line: string; color: string }> = {
   ink: {
-    bg: 'linear-gradient(160deg, #ffffff 0%, #f6f7f9 55%, #eceef2 100%)',
-    ring: 'rgba(16,24,40,0.09)',
-    line: 'rgba(16,24,40,0.07)',
-    color: '#15171c',
+    bg: 'linear-gradient(160deg, #fff9f2 0%, #f9f3ea 55%, #e8e8e6 100%)',
+    ring: 'rgba(20,25,0,0.09)',
+    line: 'rgba(20,25,0,0.07)',
+    color: '#141900',
   },
   gold: {
     bg: 'linear-gradient(160deg, #fffdf6 0%, #fbf3dd 55%, #f1e1b6 100%)',
@@ -26,7 +26,7 @@ const TONES: Record<MedallionTone, { bg: string; ring: string; line: string; col
     color: '#6e470c',
   },
   danger: {
-    bg: 'linear-gradient(160deg, #fffafa 0%, #fdeeee 60%, #f9dcdc 100%)',
+    bg: 'linear-gradient(160deg, #f9f3ea 0%, #fdeeee 60%, #f9dcdc 100%)',
     ring: 'rgba(217,48,54,0.22)',
     line: 'rgba(217,48,54,0.10)',
     color: '#c42b31',
@@ -66,7 +66,7 @@ export function Medallion({ children, tone = 'ink', size = 40, className }: { ch
         borderRadius: radius,
         background: c.bg,
         color: c.color,
-        boxShadow: `inset 0 0 0 1px ${c.ring}, inset 0 1px 0 rgba(255,255,255,0.95), 0 1px 1.5px rgba(16,24,40,0.06), 0 6px 14px -8px rgba(16,24,40,0.28)`,
+        boxShadow: `inset 0 0 0 1px ${c.ring}, inset 0 1px 0 rgba(255,249,242,0.95), 0 1px 1.5px rgba(20,25,0,0.06), 0 6px 14px -8px rgba(20,25,0,0.28)`,
       }}
     >
       <Guilloche stroke={c.line} />
@@ -133,7 +133,7 @@ export function SettingsGlyph({ name, size = 22 }: { name: SettingsGlyphName; si
           <circle cx="12" cy="12" r="3.1" fill={`url(#${gold})`} />
           <circle cx="12" cy="12" r="3.1" {...line} strokeWidth={1.2} />
           <circle cx="12" cy="12" r="1.25" fill="currentColor" />
-          <circle cx="13.1" cy="10.9" r="0.55" fill="#fff" />
+          <circle cx="13.1" cy="10.9" r="0.55" fill="#fff9f2" />
         </>
       )}
       {name === 'security' && (

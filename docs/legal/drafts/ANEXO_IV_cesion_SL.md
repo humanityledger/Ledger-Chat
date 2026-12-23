@@ -1,11 +1,11 @@
 # Anexo IV. Esquema de cesión de activos a la S.L.
 
-Estado: borrador, no vigente · Fecha: 19/11/2026 · Dueño: Stefan Antonio Cirisanu · Fuente de verdad: docs/legal/NOTA_PRELIMINAR_2026-11-19.md
+Estado: borrador, no vigente · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: docs/legal/NOTA_PRELIMINAR_2026-11-19.md
 
 **BORRADOR. No vigente hasta la firma del abogado (OD-8).**
 
 Esquema para que el abogado redacte el contrato o la cláusula de aportación en la escritura.
-Partes: Stefan Antonio Cirisanu (cedente) y [Razón social] S.L. (cesionaria).
+Partes: [Nombre del titular, `lib/constants/legalEntity.ts`] (cedente) y [Razón social] S.L. (cesionaria).
 Modalidad: aportación no dineraria al capital, o compraventa por precio [·]. La aportación exige describir y valorar los bienes en la escritura, y el aportante responde de su realidad y de su valor [verificar artículos de la Ley de Sociedades de Capital con el notario]. La compraventa es más sencilla si el valor es bajo.
 Objeto, con inventario fechado:
 1.  Software. Todos los derechos de explotación sobre el código de Ledger Chat y Humanity Ledger del repositorio [URL], hasta el commit [hash] de [fecha], y sus versiones posteriores creadas por el cedente:

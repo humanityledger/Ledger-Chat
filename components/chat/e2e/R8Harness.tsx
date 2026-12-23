@@ -252,7 +252,7 @@ export default function R8Harness() {
   }, [as]);
 
   return (
-    <div data-testid="r8-harness" data-as={as} className="min-h-screen bg-white p-4 font-mono text-[12px] text-[#15171C]">
+    <div data-testid="r8-harness" data-as={as} className="min-h-screen bg-white p-4 font-mono text-[12px] text-[#141900]">
       <h1 className="text-[15px] font-semibold mb-2">R8 · {as}</h1>
       {log.map((l, i) => (
         <div key={i}>{l}</div>

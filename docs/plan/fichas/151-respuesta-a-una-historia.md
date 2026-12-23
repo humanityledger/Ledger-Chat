@@ -1,7 +1,7 @@
 # Ficha 151: responder a una historia con la historia citada
 
 ```
-Estado: Aprobada por delegación de Stefan (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas, no fija texto legal, no modera a nadie y no guarda nada nuevo en el servidor (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
+Estado: Aprobada por delegación del operador (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas, no fija texto legal, no modera a nadie y no guarda nada nuevo en el servidor (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
 Pantallas: 151
 Clase PROTOCOLO: (d) propuesta nuestra
 ```

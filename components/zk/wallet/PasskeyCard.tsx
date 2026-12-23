@@ -47,7 +47,7 @@ function DeviceIcon({ label }: { label: string }) {
   const l = label.toLowerCase();
   const Icon = /iphone|android|phone|pixel|galaxy/.test(l) ? Smartphone : /mac|windows|laptop|pc|linux/.test(l) ? Laptop : /key|yubi|titan/.test(l) ? KeyRound : Fingerprint;
   return (
-    <span className="w-10 h-10 rounded-full bg-[#f2f4f7] border border-[#eceef2] grid place-items-center shrink-0" aria-hidden="true">
+    <span className="w-10 h-10 rounded-full bg-[#f2ede4] border border-[#e8e8e6] grid place-items-center shrink-0" aria-hidden="true">
       <Icon size={18} strokeWidth={1.9} style={{ color: INK }} />
     </span>
   );
@@ -137,9 +137,9 @@ export function PasskeyCard({ address, onEnroll, disabled }: { address: string; 
       />
       <div className="px-5 pb-5">
         {records === null ? (
-          <div className="mt-2 h-[60px] rounded-2xl bg-[#f7f8fa] animate-pulse motion-reduce:animate-none" aria-busy="true" aria-label={t("Loading passkeys")} />
+          <div className="mt-2 h-[60px] rounded-2xl bg-[#f9f3ea] animate-pulse motion-reduce:animate-none" aria-busy="true" aria-label={t("Loading passkeys")} />
         ) : count === 0 ? (
-          <div className="mt-2 rounded-2xl border border-dashed border-[#d0d5dd] px-4 py-4 flex items-center gap-3">
+          <div className="mt-2 rounded-2xl border border-dashed border-[#d3d4ce] px-4 py-4 flex items-center gap-3">
             <DeviceIcon label={t("passkey")} />
             <p className="text-[14px] leading-snug" style={{ color: INK_2 }}>
               {t("No passkey yet. Only your Ethereum wallet opens this account. A passkey gives you a second way in.")}
@@ -148,7 +148,7 @@ export function PasskeyCard({ address, onEnroll, disabled }: { address: string; 
         ) : (
           <ul className="mt-1 -mx-1" aria-label={t("Enrolled passkeys")}>
             {records.map((r) => (
-              <li key={r.credentialId} className="px-1 py-3 border-t border-[#eef0f3] first:border-t-0">
+              <li key={r.credentialId} className="px-1 py-3 border-t border-[#f2ede4] first:border-t-0">
                 {confirming === r.credentialId ? (
                   <div className="flex items-center gap-3" role="group" aria-label={t("Remove {label}?", { label: r.label })}>
                     <span className="flex-1 min-w-0 text-[14px] leading-snug" style={{ color: INK }}>{t("Remove {0}? It will no longer open this wallet.", { 0: <span className="font-semibold">{r.label}</span> })}</span>
@@ -174,7 +174,7 @@ export function PasskeyCard({ address, onEnroll, disabled }: { address: string; 
                       type="button"
                       onClick={() => setConfirming(r.credentialId)}
                       aria-label={t("Remove {label}", { label: r.label })}
-                      className={`w-11 h-11 rounded-full grid place-items-center hover:bg-[#f7f8fa] ${FOCUS}`}
+                      className={`w-11 h-11 rounded-full grid place-items-center hover:bg-[#f9f3ea] ${FOCUS}`}
                     >
                       <Trash2 size={17} strokeWidth={1.9} style={{ color: INK_2 }} aria-hidden="true" />
                     </button>
@@ -186,7 +186,7 @@ export function PasskeyCard({ address, onEnroll, disabled }: { address: string; 
         )}
 
         {adding ? (
-          <div className="mt-4 rounded-2xl border border-[#e4e7ec] bg-[#f7f8fa] p-4">
+          <div className="mt-4 rounded-2xl border border-[#e8e8e6] bg-[#f9f3ea] p-4">
             <label className="block text-[14px] font-medium" style={{ color: INK_3 }} htmlFor={inputId}>
               {t("Name")}
             </label>
@@ -196,7 +196,7 @@ export function PasskeyCard({ address, onEnroll, disabled }: { address: string; 
               onChange={(e) => setLabel(e.target.value.slice(0, 60))}
               placeholder={t(defaultLabel())}
               autoComplete="off"
-              className="mt-1.5 w-full h-12 px-4 rounded-2xl border border-[#e4e7ec] bg-white text-[16px] focus:outline-none focus:border-[#15171c]"
+              className="mt-1.5 w-full h-12 px-4 rounded-2xl border border-[#e8e8e6] bg-white text-[16px] focus:outline-none focus:border-[#141900]"
               style={{ color: INK }}
             />
             <ol className="mt-3 space-y-1.5 text-[13.5px] leading-snug" style={{ color: INK_2 }}>
@@ -208,7 +208,7 @@ export function PasskeyCard({ address, onEnroll, disabled }: { address: string; 
                 type="button"
                 onClick={() => setAdding(false)}
                 disabled={busy}
-                className={`min-h-[52px] px-5 rounded-2xl text-[16px] font-semibold border border-[#e4e7ec] bg-white hover:bg-[#f2f4f7] disabled:opacity-40 ${FOCUS}`}
+                className={`min-h-[52px] px-5 rounded-2xl text-[16px] font-semibold border border-[#e8e8e6] bg-white hover:bg-[#f2ede4] disabled:opacity-40 ${FOCUS}`}
                 style={{ color: INK }}
               >
                 {t("Cancel")}

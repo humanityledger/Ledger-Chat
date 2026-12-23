@@ -98,7 +98,7 @@ function Preview({ theme, bubbleStyle, wallpaper }: { theme: ChatTheme; bubbleSt
       aria-hidden="true"
     >
       <div className="flex justify-center mb-3">
-        <span className={`px-3 py-1 rounded-full text-[12px] font-medium ${tone === "dark" ? "lg-smoke text-white/90" : "lg-pill text-[#5b606b]"}`}>{tr("Today")}</span>
+        <span className={`px-3 py-1 rounded-full text-[12px] font-medium ${tone === "dark" ? "lg-smoke text-white/90" : "lg-pill text-[#626554]"}`}>{tr("Today")}</span>
       </div>
       <div className="flex flex-col items-start max-w-[78%]">
         <div className={`${recv} ${pad}`}>
@@ -107,7 +107,7 @@ function Preview({ theme, bubbleStyle, wallpaper }: { theme: ChatTheme; bubbleSt
       </div>
       <div className="flex flex-col items-end self-end max-w-[78%] mt-1">
         <div className={`${sent} ${pad}`}>
-          <p className="text-[14.5px] leading-[1.45] flow-root">{tr("Yes, a minute ago. Thank you!")}<span className="msg-inmeta float-right inline-flex items-center gap-1 ml-3 mt-1.5 -mb-0.5 translate-y-[3px] text-[12px] leading-none tabular-nums opacity-[0.72]">09:42<span className="msg-tick msg-read inline-flex text-[#5ee0b0]"><CheckCheck size={14} strokeWidth={2} /></span></span></p>
+          <p className="text-[14.5px] leading-[1.45] flow-root">{tr("Yes, a minute ago. Thank you!")}<span className="msg-inmeta float-right inline-flex items-center gap-1 ml-3 mt-1.5 -mb-0.5 translate-y-[3px] text-[12px] leading-none tabular-nums opacity-[0.72]">09:42<span className="msg-tick msg-read inline-flex text-[#ecffa8]"><CheckCheck size={14} strokeWidth={2} /></span></span></p>
         </div>
       </div>
       <div className="hidden md:flex flex-col items-start max-w-[78%] mt-1">
@@ -124,7 +124,7 @@ function Preview({ theme, bubbleStyle, wallpaper }: { theme: ChatTheme; bubbleSt
 // The chosen tile: an ink ring (design 225). The others: a hairline, the same on hover.
 const RING_ON = "shadow-[0_0_0_2px_var(--ld-ink)]";
 const RING_OFF = "shadow-[0_0_0_1px_var(--ld-line)]";
-const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15171c]";
+const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900]";
 
 function SelectedDot() {
   return (
@@ -148,7 +148,7 @@ function ThemeTile({ theme, selected, onSelect }: { theme: ChatTheme; selected: 
     >
       <span
         className="relative block w-full aspect-[4/3] rounded-[10px] overflow-hidden"
-        style={{ backgroundColor: theme.canvas, boxShadow: `inset 0 0 0 1px ${theme.dark ? "rgba(255,255,255,0.06)" : "rgba(16,24,40,0.06)"}` }}
+        style={{ backgroundColor: theme.canvas, boxShadow: `inset 0 0 0 1px ${theme.dark ? "rgba(255,249,242,0.06)" : "rgba(20,25,0,0.06)"}` }}
         aria-hidden="true"
       >
         <span className="absolute left-[9%] top-[16%] h-[18%] w-[52%] rounded-full" style={{ backgroundColor: theme.received, boxShadow: `inset 0 0 0 1px ${theme.border}` }} />
@@ -180,7 +180,7 @@ function WallpaperTile({ wallpaper, theme, selected, onSelect }: { wallpaper: Wa
         <span className="absolute left-[10%] top-[54%] h-[9%] w-[38%] rounded-full shadow-sm" style={{ backgroundColor: theme.received }} />
         {selected && <SelectedDot />}
       </span>
-      <span className="block mt-1.5 px-0.5 text-[12.5px] font-medium text-[#15171c] truncate">{isTheme ? tr("Theme") : tr( wallpaper.label)}</span>
+      <span className="block mt-1.5 px-0.5 text-[12.5px] font-medium text-[#141900] truncate">{isTheme ? tr("Theme") : tr( wallpaper.label)}</span>
     </button>
   );
 }
@@ -196,7 +196,7 @@ function LockedTile({ label, how, preview, tall }: { label: string; how: string;
         <span className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: "var(--ld-ink)" }}><Lock size={16} strokeWidth={2.4} className="text-white" /></span>
       </span>
       <span className="ld-small block mt-1.5 px-0.5 truncate" style={{ color: "var(--ld-ink)", fontWeight: 500 }}>{label}</span>
-      <span className="block px-0.5 text-[12px] text-[#5b606b] truncate">{how}</span>
+      <span className="block px-0.5 text-[12px] text-[#626554] truncate">{how}</span>
     </a>
   );
 }
@@ -225,8 +225,8 @@ function BubbleTile({ id, label, description, theme, wallpaper, selected, onSele
         <span className={`${bubbleClasses(id, true)} self-end px-2.5 py-1 text-[12px] leading-tight`}>{tr("Hi!")}</span>
         {selected && <SelectedDot />}
       </span>
-      <span className="block mt-1.5 px-0.5 text-[12.5px] font-semibold text-[#15171c] truncate">{label}</span>
-      <span className="block px-0.5 text-[12px] text-[#5b606b] leading-snug line-clamp-2">{description}</span>
+      <span className="block mt-1.5 px-0.5 text-[12.5px] font-semibold text-[#141900] truncate">{label}</span>
+      <span className="block px-0.5 text-[12px] text-[#626554] leading-snug line-clamp-2">{description}</span>
     </button>
   );
 }
@@ -361,7 +361,7 @@ export function ThemePickerSheet({
               style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
             >
               {/* Preview: top on phones, left on desktop */}
-              <div className="h-[34%] min-h-[190px] md:h-auto md:min-h-0 border-b md:border-b-0 md:border-r border-[#eceef2] shrink-0">
+              <div className="h-[34%] min-h-[190px] md:h-auto md:min-h-0 border-b md:border-b-0 md:border-r border-[#e8e8e6] shrink-0">
                 <Preview theme={theme} bubbleStyle={style} wallpaper={wallpaper} />
               </div>
 
@@ -394,12 +394,12 @@ export function ThemePickerSheet({
                         role="tab"
                         aria-selected={tab === t.id}
                         onClick={() => setTab(t.id)}
-                        className={`relative rounded-full text-[13.5px] font-medium transition-colors ${FOCUS} ${tab === t.id ? "text-[#15171c]" : "text-[#5b6271] hover:text-[#15171c]"}`}
+                        className={`relative rounded-full text-[13.5px] font-medium transition-colors ${FOCUS} ${tab === t.id ? "text-[#141900]" : "text-[#626554] hover:text-[#141900]"}`}
                         style={{ height: 38, minWidth: 0, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 10px' }}
                       >
                         <span className="relative" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
                           <span>{tr(t.label)}</span>
-                          <span aria-label={tr("{count} options", { count: t.count })} style={{ fontSize: 12, fontWeight: 600, lineHeight: '18px', minWidth: 22, padding: '0 6px', borderRadius: 999, background: tab === t.id ? '#eef0f3' : 'rgba(255,255,255,0.7)', color: 'var(--ld-text-3)', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }}>{t.count}</span>
+                          <span aria-label={tr("{count} options", { count: t.count })} style={{ fontSize: 12, fontWeight: 600, lineHeight: '18px', minWidth: 22, padding: '0 6px', borderRadius: 999, background: tab === t.id ? '#f2ede4' : 'rgba(255,249,242,0.7)', color: 'var(--ld-text-3)', fontVariantNumeric: 'tabular-nums', textAlign: 'center' }}>{t.count}</span>
                         </span>
                       </button>
                     ))}
@@ -448,7 +448,7 @@ export function ThemePickerSheet({
                         </section>
                       ))}
                       {playWalls(wonWalls.length === 0)}
-                      <p className="text-[12px] text-[#5b606b] leading-relaxed">
+                      <p className="text-[12px] text-[#626554] leading-relaxed">
                         {tr("Drawn on your device; nothing is downloaded. On dark wallpapers the time under each message turns light so it stays readable.")}
                       </p>
                     </div>

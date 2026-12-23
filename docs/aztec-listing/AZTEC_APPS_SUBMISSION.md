@@ -18,5 +18,5 @@
   - Oxide browser kit: `https://github.com/humanityledger/Ledger-Chat/blob/main/docs/ecosystem/OXIDE_BROWSER_VERIFY_KIT.md`
   - G7 binding spec: `https://github.com/humanityledger/Ledger-Chat/blob/main/docs/aztec/G7_BINDING_SPEC.md`
   - R8 Level 2 status: `[INSERT_LINK_OR_HASHES_FROM_docs/alpha/R8_LEVEL2_RECORD.md]`
-- **Contact:** Stefan Antonio Cirisanu (`humanityledger@icloud.com`)
+- **Contact:** The operator (`humanityledger@icloud.com`)
 - **Reviewer access note:** Closed cUSDC beta (up to 100 members, capped at ≤100 cUSDC). Dedicated reviewer codes provided upon request via email/Signal.

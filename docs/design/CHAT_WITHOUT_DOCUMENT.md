@@ -1,6 +1,6 @@
 # Chat first, document later
 
-Written on 9 December 2026. Built and off by default. It changes the operator decision of 28 November 2026 (every account passes ZKPassport before it can use the app), so switching it on is Stefan's decision.
+Written on 9 December 2026. Built and off by default. It changes the operator decision of 28 November 2026 (every account passes ZKPassport before it can use the app), so switching it on is the operator's decision.
 
 ## Why
 

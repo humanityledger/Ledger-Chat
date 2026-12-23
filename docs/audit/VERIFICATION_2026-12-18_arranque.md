@@ -9,7 +9,7 @@ fusionado).
 - P0 corregidos con test: V01, V04 y V05 (bucle de recarga, logo sin fin, almacenamiento que no abre).
 - P1 corregidos con test: V02, V03, V06, V07, V08, V12, y V37 (nuevo: los botones de los errores de
   sesión no salían fuera del inglés).
-- Documentación: DOC02 es cierta, sin cambios. DOC01 queda como decisión de Stefan.
+- Documentación: DOC02 es cierta, sin cambios. DOC01 queda como decisión del operador.
 - Sin probar: las demás filas V necesitan dispositivo real o el entorno desplegado (más abajo).
   No se dan por buenas.
 - No se ha tocado nada de `keys.ts`, `passkey.ts`, derivación de cuentas, CSP, middleware, G8,
@@ -37,7 +37,7 @@ navegador; la decisión de recargar o parar sí tiene test de comportamiento (`d
 
 | ID | Veredicto | Evidencia |
 |---|---|---|
-| DOC01 | Decisión de Stefan | Hay 25 enlaces a `github.com/humanityledger/Humanity-Ledger`, y se trabaja en `humanityledger/Ledger-Chat`, que es público. Una copia guardada de la página de Humanity-Ledger (5-nov) lo muestra público y sin redirección. Falta decidir cuál es el repositorio que se enseña; los enlaces no se han cambiado. |
+| DOC01 | Decisión del operador | Hay 25 enlaces a `github.com/humanityledger/Humanity-Ledger`, y se trabaja en `humanityledger/Ledger-Chat`, que es público. Una copia guardada de la página de Humanity-Ledger (5-nov) lo muestra público y sin redirección. Falta decidir cuál es el repositorio que se enseña; los enlaces no se han cambiado. |
 | DOC02 | Cierta, sin cambios | «Expires after five minutes» (entrar en el ordenador con el teléfono) corresponde a `app/api/auth/qr-init/route.ts`, donde la vida es como máximo 300 s. «Two minutes» (añadir un teléfono desde el ordenador) corresponde a `LINK_CODE_TTL_SEC = 120`. Son dos flujos distintos y los dos textos son correctos. |
 | DOC03–DOC06 | Sin revisar en esta tanda | Siguen pendientes tal como los describe el prompt. |
 

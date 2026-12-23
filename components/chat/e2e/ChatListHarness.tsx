@@ -313,7 +313,7 @@ function Conversation() {
 }
 
 /** A grey 3:4 placeholder for the viewer shot, drawn inline so nothing is fetched. */
-const HARNESS_PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><rect width="900" height="1200" fill="#2b2f38"/><rect x="150" y="420" width="600" height="360" rx="24" fill="#3d424b"/></svg>')}`;
+const HARNESS_PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><rect width="900" height="1200" fill="#292e17"/><rect x="150" y="420" width="600" height="360" rx="24" fill="#4b4f3b"/></svg>')}`;
 
 export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversation' }) {
   const [activePeer, setActivePeer] = useState<string | null>(view === 'conversation' ? FIXTURE_PEER.peerAddress : null);

@@ -37,6 +37,7 @@
     "lint": "next lint",
     "ship": "bash scripts/ship.sh",
     "check:copy": "node scripts/check-forbidden-copy.mjs",
+    "check:brand": "node scripts/brand/check.mjs",
     "check:artifacts": "node scripts/aztec/pin-artifacts.mjs --check",
     "verify:integrity": "npx tsx scripts/verify-bundle-integrity.ts",
     "check:chrome": "node scripts/check-chat-chrome.mjs",

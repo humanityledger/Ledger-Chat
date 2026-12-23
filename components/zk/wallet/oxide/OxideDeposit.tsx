@@ -98,12 +98,12 @@ export function OxideDeposit({ oxide, l1, balance, deposits, disabled, onDone, o
   };
 
   return (
-    <section className="rounded-[20px] border border-[#e4e7ec] bg-white p-4 space-y-3" aria-label={t(DEPOSIT_TEXT.title)} data-testid="oxide-deposit">
+    <section className="rounded-[20px] border border-[#e8e8e6] bg-white p-4 space-y-3" aria-label={t(DEPOSIT_TEXT.title)} data-testid="oxide-deposit">
       <div className="flex items-center justify-between gap-3">
         <h4 className="text-[15px] font-semibold">{t(DEPOSIT_TEXT.title)}</h4>
         <TextButton onClick={onClose} disabled={busy}>{t('Close')}</TextButton>
       </div>
-      <p className="text-[14px] leading-snug text-[#3d424b]">{t(DEPOSIT_TEXT.intro)}</p>
+      <p className="text-[14px] leading-snug text-[#4b4f3b]">{t(DEPOSIT_TEXT.intro)}</p>
 
       {!isConnected ? (
         <PrimaryButton onClick={() => void open()}>{t(DEPOSIT_TEXT.connect)}</PrimaryButton>
@@ -115,7 +115,7 @@ export function OxideDeposit({ oxide, l1, balance, deposits, disabled, onDone, o
           <KV k={t(DEPOSIT_TEXT.to)} v={<span className="font-mono text-[13px]">{shortHex(oxide.account)}</span>} />
           <AmountInput value={amount} onChange={setAmount} symbol="DAI" decimals={asset.decimals} availableLabel={t('Available')} available={held ? formatUnits(held.dai, asset.decimals, 2) : '…'} onMax={() => { const most = held && held.dai < room ? held.dai : room; if (most > 0n) setAmount(formatUnits(most, asset.decimals, asset.decimals).replace(/,/g, '')); }} invalid={problem ? t(problem) : null} />
           <KV k={t(DEPOSIT_TEXT.gas)} hint={t(DEPOSIT_TEXT.gasHint)} v={held ? `${formatUnits(held.gas, 18, 6)} ETH` : '…'} />
-          <label className="flex items-start gap-2 text-[13px] leading-snug text-[#3d424b]">
+          <label className="flex items-start gap-2 text-[13px] leading-snug text-[#4b4f3b]">
             <input type="checkbox" className="mt-0.5" checked={ack} disabled={busy} onChange={(e) => setAck(e.target.checked)} />
             <span>{t(DEPOSIT_TEXT.ack)}</span>
           </label>

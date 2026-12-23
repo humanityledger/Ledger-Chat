@@ -109,7 +109,7 @@ export function usePeerProfile(peerAddress: string): PeerProfile | null {
 const Toggle = ({ value }: { value: boolean }) => (
   <span
     aria-hidden="true"
-    className={`icon-btn w-[44px] h-[26px] rounded-full flex items-center px-[2px] transition-colors duration-150 shrink-0 ${value ? 'bg-[#15171c]' : 'bg-[#d0d5dd]'}`}
+    className={`icon-btn w-[44px] h-[26px] rounded-full flex items-center px-[2px] transition-colors duration-150 shrink-0 ${value ? 'bg-[#141900]' : 'bg-[#d3d4ce]'}`}
   >
     <span className={`icon-btn w-[22px] h-[22px] rounded-full bg-white transition-transform duration-150 ${value ? 'translate-x-[18px]' : 'translate-x-0'}`} />
   </span>
@@ -134,24 +134,24 @@ const Row = ({
     disabled={!onTap}
     role={toggle !== undefined ? 'switch' : undefined}
     aria-checked={toggle !== undefined ? toggle : undefined}
-    className={`w-full min-h-[48px] flex items-center gap-3 border-b border-[#eef0f3] last:border-0 text-left transition-colors ${
-      compact ? 'py-2.5 px-1 -mx-1 rounded-lg hover:bg-[#f7f8fa]' : 'py-3 active:bg-[#f7f8fa]'
+    className={`w-full min-h-[48px] flex items-center gap-3 border-b border-[#f2ede4] last:border-0 text-left transition-colors ${
+      compact ? 'py-2.5 px-1 -mx-1 rounded-lg hover:bg-[#f9f3ea]' : 'py-3 active:bg-[#f9f3ea]'
     } disabled:cursor-default`}
   >
     <span
       className={`${compact ? 'w-8 h-8 rounded-[9px]' : 'w-[34px] h-[34px] rounded-[10px]'} flex items-center justify-center shrink-0 ${
-        danger ? 'bg-[#FFF4F4] text-[#B42318]' : 'lg-recessed text-[#344054]'
+        danger ? 'bg-[#FFF4F4] text-[#B42318]' : 'lg-recessed text-[#292e17]'
       }`}
     >
       {icon}
     </span>
     <span className="flex-1 min-w-0">
-      <span className={`block ${compact ? 'text-[14px]' : 'text-[15px]'} font-medium leading-tight ${danger ? 'text-[#B42318]' : 'text-[#15171c]'}`}>{label}</span>
-      {sublabel && <span className="block text-[12px] text-[#5b606b] mt-0.5 leading-snug">{sublabel}</span>}
+      <span className={`block ${compact ? 'text-[14px]' : 'text-[15px]'} font-medium leading-tight ${danger ? 'text-[#B42318]' : 'text-[#141900]'}`}>{label}</span>
+      {sublabel && <span className="block text-[12px] text-[#626554] mt-0.5 leading-snug">{sublabel}</span>}
     </span>
     <span className="flex items-center gap-2 shrink-0">
-      {value && <span className="text-[13.5px] text-[#5b606b] tabular-nums">{value}</span>}
-      {toggle !== undefined ? <Toggle value={toggle} /> : onTap && !danger ? <ChevronRight size={16} strokeWidth={1.75} className="text-[#c9ced6]" aria-hidden="true" /> : null}
+      {value && <span className="text-[13.5px] text-[#626554] tabular-nums">{value}</span>}
+      {toggle !== undefined ? <Toggle value={toggle} /> : onTap && !danger ? <ChevronRight size={16} strokeWidth={1.75} className="text-[#d3d4ce]" aria-hidden="true" /> : null}
     </span>
   </button>
 ));
@@ -160,13 +160,13 @@ const Row = ({
 const Group = ({ title, footer, variant, children }: { title?: string; footer?: string; variant: 'drawer' | 'column'; children: React.ReactNode }) => (
   <section aria-label={title} className={variant === 'column' ? '' : 'mb-5'}>
     {title && (
-      <h4 className={variant === 'column' ? 'ld-label px-1 mb-2' : 'text-[12.5px] font-semibold text-[#5b606b] px-1 mb-1.5'}>
+      <h4 className={variant === 'column' ? 'ld-label px-1 mb-2' : 'text-[12.5px] font-semibold text-[#626554] px-1 mb-1.5'}>
         {title}
       </h4>
     )}
     {/* The desktop column (design 061) groups its rows in cards; the sheet keeps its glass group. */}
     <div className={variant === 'column' ? 'ld-card flex flex-col px-3' : 'lg-group rounded-[18px] overflow-hidden px-4'}>{children}</div>
-    {footer && <p className="text-[12px] text-[#5b606b] px-1 mt-2 leading-relaxed">{footer}</p>}
+    {footer && <p className="text-[12px] text-[#626554] px-1 mt-2 leading-relaxed">{footer}</p>}
   </section>
 );
 
@@ -194,8 +194,8 @@ const Modal = ({ title, onClose, children }: { title: string; onClose: () => voi
       className="lg-sheet rounded-[28px] w-[min(calc(100vw-24px),420px)] flex flex-col max-h-[85dvh] overflow-hidden"
     >
       <div className="flex items-center justify-between px-5 h-[60px] border-b border-black/[0.06]">
-        <h3 className="font-semibold text-[16px] text-[#15171c]">{title}</h3>
-        <button type="button" onClick={onClose} aria-label={tr("Close")} className="w-11 h-11 -mr-2 flex items-center justify-center rounded-full text-[#15171c] hover:bg-[#f2f4f7] transition-colors">
+        <h3 className="font-semibold text-[16px] text-[#141900]">{title}</h3>
+        <button type="button" onClick={onClose} aria-label={tr("Close")} className="w-11 h-11 -mr-2 flex items-center justify-center rounded-full text-[#141900] hover:bg-[#f2ede4] transition-colors">
           <X size={18} strokeWidth={1.75} />
         </button>
       </div>
@@ -382,7 +382,7 @@ export function ContactInfoSections({
           </Group>
         ) : (
         <Group title={tr("About")} {...g}>
-          {profile?.bio && <p className="py-3 text-[14px] leading-relaxed text-[#344054] border-b border-[#eef0f3]">{profile.bio}</p>}
+          {profile?.bio && <p className="py-3 text-[14px] leading-relaxed text-[#292e17] border-b border-[#f2ede4]">{profile.bio}</p>}
           <Row compact={compact} icon={<Copy {...ICON} />} label={tr("Wallet address")} sublabel={tr("Tap to copy")} value={shortAddr(peerAddress)} onTap={copyAddress} />
           <Row compact={compact} icon={<Star {...ICON} />} label={tr("Favorite contact")} toggle={isFav} onTap={toggleFav} />
         </Group>
@@ -425,7 +425,7 @@ export function ContactInfoSections({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-[#15171c] lg-ink text-white px-5 h-11 rounded-full flex items-center gap-2.5 z-[250003]"
+            className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-[#141900] lg-ink text-white px-5 h-11 rounded-full flex items-center gap-2.5 z-[250003]"
           >
             <Check size={16} strokeWidth={1.75} aria-hidden="true" />
             <span className="text-[14px] font-medium">{toast}</span>
@@ -435,7 +435,7 @@ export function ContactInfoSections({
         {modal === 'disappearing' && (
           <Modal title={tr("Disappearing messages")} onClose={() => setModal(null)}>
             <div className="flex flex-col gap-2.5">
-              <p className="text-[13px] text-[#5b606b] mb-1 leading-relaxed">
+              <p className="text-[13px] text-[#626554] mb-1 leading-relaxed">
                 {group
                   ? tr("Messages you send in this group from now on disappear for everyone after the time you choose. Messages already sent are not affected.")
                   : tr("New messages in this chat disappear for both of you after the time you choose. Messages already sent are not affected.")}
@@ -446,11 +446,11 @@ export function ContactInfoSections({
                   key={opt}
                   onClick={() => chooseTimer(opt)}
                   aria-pressed={disappearing === opt}
-                  className="flex items-center justify-between min-h-[52px] px-4 rounded-xl lg-card hover:border-[#15171c] transition-colors"
+                  className="flex items-center justify-between min-h-[52px] px-4 rounded-xl lg-card hover:border-[#141900] transition-colors"
                 >
-                  <span className="text-[15px] font-semibold text-[#15171c]">{tr(TIMER_LABEL[opt])}</span>
-                  <span className={`icon-btn w-5 h-5 rounded-full border-2 flex items-center justify-center ${disappearing === opt ? 'border-[#15171c]' : 'border-[#d0d5dd]'}`}>
-                    {disappearing === opt && <span className="w-2.5 h-2.5 bg-[#15171c] rounded-full" />}
+                  <span className="text-[15px] font-semibold text-[#141900]">{tr(TIMER_LABEL[opt])}</span>
+                  <span className={`icon-btn w-5 h-5 rounded-full border-2 flex items-center justify-center ${disappearing === opt ? 'border-[#141900]' : 'border-[#d3d4ce]'}`}>
+                    {disappearing === opt && <span className="w-2.5 h-2.5 bg-[#141900] rounded-full" />}
                   </span>
                 </button>
               ))}
@@ -484,7 +484,7 @@ export function ContactInfoSections({
 
         {modal === 'wallpaper' && (
           <Modal title={tr("Chat wallpaper")} onClose={() => setModal(null)}>
-            <p className="text-[13px] text-[#5b606b] mb-3 leading-relaxed">{tr("Choose a background for your chat with {displayName}.", { displayName })}</p>
+            <p className="text-[13px] text-[#626554] mb-3 leading-relaxed">{tr("Choose a background for your chat with {displayName}.", { displayName })}</p>
             <div className="grid grid-cols-3 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
               {WALLPAPER_OPTIONS.map((opt) => (
                 <button
@@ -502,11 +502,11 @@ export function ContactInfoSections({
                     setModal(null);
                     setToast(tr("Wallpaper updated for {displayName}", { displayName }));
                   }}
-                  className="rounded-xl overflow-hidden border border-[#e4e7ec] hover:border-[#15171c] transition-colors text-left"
+                  className="rounded-xl overflow-hidden border border-[#e8e8e6] hover:border-[#141900] transition-colors text-left"
                 >
                   <div className="w-full h-14" style={opt.preview} />
                   <div className="bg-white px-1.5 py-1 text-center">
-                    <span className="text-[12px] font-medium text-[#15171c] truncate block">{tr(opt.label)}</span>
+                    <span className="text-[12px] font-medium text-[#141900] truncate block">{tr(opt.label)}</span>
                   </div>
                 </button>
               ))}
@@ -589,19 +589,19 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
       >
         <div className="lg-bar sticky top-0 z-10 min-h-[60px] pt-[max(8px,env(safe-area-inset-top))] pb-1 flex items-center gap-2 px-2 shrink-0">
           {/* Phones: a full screen, so back; wide screens: a drawer, so close. */}
-          <button type="button" onClick={onClose} aria-label={compact ? tr("Back") : tr("Close")} className="w-11 h-11 min-w-[44px] flex items-center justify-center rounded-full text-[#15171c] hover:bg-black/[0.05] active:scale-95 transition">
+          <button type="button" onClick={onClose} aria-label={compact ? tr("Back") : tr("Close")} className="w-11 h-11 min-w-[44px] flex items-center justify-center rounded-full text-[#141900] hover:bg-black/[0.05] active:scale-95 transition">
             {compact ? <ChevronLeft size={24} strokeWidth={1.9} /> : <X size={22} strokeWidth={1.75} />}
           </button>
-          <h2 className="text-[16px] font-semibold text-[#15171c]">{group ? tr("Group info") : tr("Contact info")}</h2>
+          <h2 className="text-[16px] font-semibold text-[#141900]">{group ? tr("Group info") : tr("Contact info")}</h2>
         </div>
 
         <div data-hl-scroll className="flex-1 overflow-y-auto overscroll-contain pb-[max(28px,env(safe-area-inset-bottom))]">
           <div className="pt-7 pb-6 px-4 flex flex-col items-center mb-2">
             <div className="mb-4 flex items-center justify-center leading-none"><UserAvatar address={peerAddress} photo={profile?.avatarUrl} size={112} /></div>
-            <h1 className="text-[22px] font-semibold tracking-[-0.01em] text-[#15171c] text-center inline-flex items-center justify-center gap-1.5 max-w-full"><span className="truncate">{displayName}</span>{verifiedPerson.verified ? <GoldTick size={22} /> : null}</h1>
+            <h1 className="text-[24px] text-[#141900] text-center inline-flex items-center justify-center gap-1.5 max-w-full font-display font-normal leading-[1.25] tracking-[-0.045em]"><span className="truncate">{displayName}</span>{verifiedPerson.verified ? <GoldTick size={22} /> : null}</h1>
             {/* A group shows how many are in it (design 106), never its id. */}
             {group ? <p className="ld-meta mt-1" data-testid="group-meta">{groupMetaLine(group.roster, tr)}</p>
-              : displayName !== shortAddr(peerAddress) && <p className="text-[14px] text-[#5b606b] font-mono tabular-nums mt-1">{shortAddr(peerAddress)}</p>}
+              : displayName !== shortAddr(peerAddress) && <p className="text-[14px] text-[#626554] font-mono tabular-nums mt-1">{shortAddr(peerAddress)}</p>}
             {verifiedPerson.verified ? (
               <p className="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold text-[#6e470c] bg-gradient-to-b from-[#fff8e6] to-[#f6e7bf] ring-1 ring-[#e2c67f]">
                 <GoldTick size={13} />{tr("Identity verified with ZKPassport")}
@@ -609,7 +609,7 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
             ) : null}
             <div className={`mt-5 grid ${quick.length === 4 ? 'grid-cols-4 max-w-[380px]' : 'grid-cols-3 max-w-[300px]'} gap-2 w-full`}>
               {quick.map((q) => (
-                <button key={q.label} type="button" onClick={q.onClick} className="lg-tile h-[68px] rounded-2xl text-[#15171c] flex flex-col items-center justify-center gap-1.5 active:scale-[0.97] transition">
+                <button key={q.label} type="button" onClick={q.onClick} className="lg-tile h-[68px] rounded-2xl text-[#141900] flex flex-col items-center justify-center gap-1.5 active:scale-[0.97] transition">
                   {q.icon}
                   <span className="text-[12.5px] font-semibold leading-none">{q.label}</span>
                 </button>

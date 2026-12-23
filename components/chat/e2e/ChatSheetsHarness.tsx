@@ -79,7 +79,7 @@ function SettingsSheetFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="lg-scrim fixed inset-0 z-50 flex items-end justify-center">
       <div className="w-full max-w-lg lg-sheet rounded-t-[28px] overflow-hidden" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
-        <div className="flex justify-center pt-3 pb-1"><div className="w-10 h-1 rounded-full bg-[#e4e7ec]" /></div>
+        <div className="flex justify-center pt-3 pb-1"><div className="w-10 h-1 rounded-full bg-[#e8e8e6]" /></div>
         {children}
       </div>
     </div>
@@ -155,13 +155,13 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
         />
       );
     case 'call-sharing':
-      return <div className="fixed inset-0 z-50 bg-[#0f1115]"><ScreenShareBar peerName={FIXTURE_PEER.displayLabel} onStop={noop} /></div>;
+      return <div className="fixed inset-0 z-50 bg-[#141900]"><ScreenShareBar peerName={FIXTURE_PEER.displayLabel} onStop={noop} /></div>;
     // Wave 50 (170): a video call on a computer. The framed tile, its name, the self view inside it and
     // the dock, with a picture in place of a camera (no media in the harness). The top bar is drawn by
     // LedgerChatV2 and is not part of this frame. Look at it at 1440 px.
     case 'call-desktop':
       return (
-        <div className="fixed inset-0 z-50 bg-[#0f1115]" data-testid="call-desktop-frame">
+        <div className="fixed inset-0 z-50 bg-[#141900]" data-testid="call-desktop-frame">
           <div className={framedStageClass} data-framed="">
             <div className="w-full h-full flex items-center justify-center"><CallAvatar name={FIXTURE_PEER.displayLabel} address={FIXTURE_PEER.peerAddress} /></div>
             <StageTag name={FIXTURE_PEER.displayLabel} />
@@ -300,10 +300,10 @@ function PhotoEditHarness() {
     c.width = 1200; c.height = 900;
     const ctx = c.getContext('2d');
     if (!ctx) return;
-    ctx.fillStyle = '#c9ced6'; ctx.fillRect(0, 0, 1200, 900);
-    ctx.fillStyle = '#a3a9b4'; ctx.fillRect(0, 560, 1200, 340);
-    ctx.fillStyle = '#e4e7ec'; ctx.fillRect(360, 220, 480, 420);
-    ctx.fillStyle = '#5b606b'; ctx.fillRect(420, 380, 360, 70);
+    ctx.fillStyle = '#d3d4ce'; ctx.fillRect(0, 0, 1200, 900);
+    ctx.fillStyle = '#93958a'; ctx.fillRect(0, 560, 1200, 340);
+    ctx.fillStyle = '#e8e8e6'; ctx.fillRect(360, 220, 480, 420);
+    ctx.fillStyle = '#626554'; ctx.fillRect(420, 380, 360, 70);
     c.toBlob((b) => { if (b) setFile(new File([b], 'obra.png', { type: 'image/png' })); }, 'image/png');
   }, []);
   return file ? <PhotoEditorSheet file={file} initialTool="cover" onClose={noop} onSend={noop} /> : null;

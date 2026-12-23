@@ -22,7 +22,7 @@ Each question has four fields:
 
 No code may be changed in response to an Aztec reply without first updating this document and referencing it in the PR description.
 
-The last section of this file records a recommended posture for each question, dated 16 November 2026. Every status stays **OPEN**. A recommended posture is not an Aztec reply and is not a confirmation by Stefan.
+The last section of this file records a recommended posture for each question, dated 16 November 2026. Every status stays **OPEN**. A recommended posture is not an Aztec reply and is not a confirmation by the operator.
 
 ---
 
@@ -231,7 +231,7 @@ The last section of this file records a recommended posture for each question, d
 
 **Decision / interim position:** nothing is built that depends on the answer.
 
-**Status:** OPEN — prepared 17 December 2026, not sent yet (Stefan decides the channel).
+**Status:** OPEN — prepared 17 December 2026, not sent yet (the operator decides the channel).
 
 **Aztec reply:** *(none yet)*
 
@@ -245,7 +245,7 @@ The last section of this file records a recommended posture for each question, d
 
 **Decision / interim position:** nothing is built that depends on the answer.
 
-**Status:** OPEN — prepared 17 December 2026, not sent yet (Stefan decides the channel).
+**Status:** OPEN — prepared 17 December 2026, not sent yet (the operator decides the channel).
 
 **Aztec reply:** *(none yet)*
 
@@ -259,7 +259,7 @@ The last section of this file records a recommended posture for each question, d
 
 **Decision / interim position:** nothing is built that depends on the answer.
 
-**Status:** OPEN — prepared 17 December 2026, not sent yet (Stefan decides the channel).
+**Status:** OPEN — prepared 17 December 2026, not sent yet (the operator decides the channel).
 
 **Aztec reply:** *(none yet)*
 
@@ -273,7 +273,7 @@ The last section of this file records a recommended posture for each question, d
 
 **Decision / interim position:** nothing is built that depends on the answer.
 
-**Status:** OPEN — prepared 17 December 2026, not sent yet (Stefan decides the channel).
+**Status:** OPEN — prepared 17 December 2026, not sent yet (the operator decides the channel).
 
 **Aztec reply:** *(none yet)*
 
@@ -287,7 +287,7 @@ The last section of this file records a recommended posture for each question, d
 
 **Decision / interim position:** nothing is built that depends on the answer.
 
-**Status:** OPEN — prepared 17 December 2026, not sent yet (Stefan decides the channel).
+**Status:** OPEN — prepared 17 December 2026, not sent yet (the operator decides the channel).
 
 **Aztec reply:** *(none yet)*
 
@@ -302,7 +302,7 @@ All ten questions from `docs/AZTEC_FOUNDATION_DOSSIER.md` § 5 and the protocol 
 3. If the reply requires a code change, open a task in the appropriate tracking document and reference this entry.
 4. Update `docs/STATUS.md` to reflect the resolution.
 
-No architectural claim about the Aztec integration may be made in public materials until the relevant questions here are RESOLVED or Stefan states the interim position as the definitive one. The recommended postures below are not that statement.
+No architectural claim about the Aztec integration may be made in public materials until the relevant questions here are RESOLVED or the operator states the interim position as the definitive one. The recommended postures below are not that statement.
 
 
 ---
@@ -330,7 +330,7 @@ This section records the design decisions taken while a reply is awaited. Each i
 
 ## Recommended postures — 16 November 2026
 
-Proposal for Stefan to keep or replace. **Status of Q1–Q10 remains OPEN.** There is no Aztec reply. Nothing here is a resolution, and nothing here authorises a change under `contracts/aztec/` or `lib/aztec/`.
+Proposal for the operator to keep or replace. **Status of Q1–Q10 remains OPEN.** There is no Aztec reply. Nothing here is a resolution, and nothing here authorises a change under `contracts/aztec/` or `lib/aztec/`.
 
 | ID | Recommended posture | Why this one |
 |---|---|---|

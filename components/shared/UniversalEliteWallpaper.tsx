@@ -32,7 +32,7 @@ export function UniversalEliteWallpaper() {
             aria-hidden="true"
         >
             {/*  Base: light background  */}
-            <div className="absolute inset-0 bg-[#FFFFFF]" />
+            <div className="absolute inset-0 bg-[#FFF9F2]" />
 
 
 
@@ -47,7 +47,7 @@ export function UniversalEliteWallpaper() {
             {isDark && (
                 <div
                     className="absolute inset-0 transition-opacity duration-700"
-                    style={{ background: 'rgba(0, 0, 0, 0.30)' }}
+                    style={{ background: 'rgba(20, 25, 0, 0.30)' }}
                 />
             )}
         </div>

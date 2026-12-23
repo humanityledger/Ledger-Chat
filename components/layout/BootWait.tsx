@@ -25,13 +25,13 @@ export function BootWait({ label, afterMs = SLOW_BOOT_MS }: { label: string; aft
       <BootMark label={t(label)} />
       {slow && (
         <div role="status" className="max-w-[360px]" data-testid="boot-slow">
-          <p className="text-[15px] leading-snug text-[#4a505c]">
+          <p className="text-[15px] leading-snug text-[#4b4f3b]">
             {t("This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.")}
           </p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-4 min-h-[44px] px-5 rounded-full bg-[#15171c] text-white text-[15px] font-semibold"
+            className="mt-4 min-h-[44px] px-5 rounded-full bg-[#141900] text-white text-[15px] font-semibold"
           >
             {t("Reload")}
           </button>

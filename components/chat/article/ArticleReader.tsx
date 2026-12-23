@@ -22,7 +22,7 @@ export default function ArticleReader({ article, author, onClose }: { article: A
   }, [onClose]);
   return (
     <BodyPortal>
-      <div className="fixed inset-0 z-[260000] bg-[#0b0d12]/40 backdrop-blur-sm sm:p-6 flex items-stretch sm:items-center justify-center" onClick={onClose}>
+      <div className="fixed inset-0 z-[260000] bg-[#141900]/40 backdrop-blur-sm sm:p-6 flex items-stretch sm:items-center justify-center" onClick={onClose}>
         <article
           role="dialog"
           aria-modal="true"
@@ -47,9 +47,9 @@ export default function ArticleReader({ article, author, onClose }: { article: A
             </button>
           </header>
           {toc ? (
-            <nav aria-label={t('Contents')} className="px-5 sm:px-10 py-3 border-b border-black/[0.05] bg-[#fcfcfd] max-h-[40%] overflow-y-auto shrink-0">
+            <nav aria-label={t('Contents')} className="px-5 sm:px-10 py-3 border-b border-black/[0.05] bg-[#fff9f2] max-h-[40%] overflow-y-auto shrink-0">
               {hs.map((h) => (
-                <a key={h.id} href={`#a-${h.id}`} onClick={() => setToc(false)} className={`block py-1.5 text-[14px] text-[#344054] hover:text-[#101828] ${h.level === 3 ? 'pl-8' : h.level === 2 ? 'pl-4' : ''}`}>{h.text}</a>
+                <a key={h.id} href={`#a-${h.id}`} onClick={() => setToc(false)} className={`block py-1.5 text-[14px] text-[#292e17] hover:text-[#141900] ${h.level === 3 ? 'pl-8' : h.level === 2 ? 'pl-4' : ''}`}>{h.text}</a>
               ))}
             </nav>
           ) : null}

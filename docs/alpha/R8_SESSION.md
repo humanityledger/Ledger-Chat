@@ -16,6 +16,6 @@ The run uploads `r8-receipt.json` (addresses, inbox ids, hashes, every check) an
 
 ## 2. Human, on Aztec Alpha (still to be run)
 
-Two people who are not the operator run the procedure in `docs/AZTEC_FOUNDATION_DOSSIER.md`, Annex B, each on their own device, with Stefan's authorization. Record each hash there only after the run. Payments between operator accounts do not count.
+Two people who are not the operator run the procedure in `docs/AZTEC_FOUNDATION_DOSSIER.md`, Annex B, each on their own device, with the operator's authorization. Record each hash there only after the run. Payments between operator accounts do not count.
 
 Before the session, check that a green automated run exists for the same commit. If it is red, fix that first: the Alpha session should not be where a flow bug is found.

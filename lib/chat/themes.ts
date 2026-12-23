@@ -36,14 +36,16 @@ export interface ChatTheme {
   read: string;
 }
 
-export const ON_ACCENT = '#ffffff';
+export const ON_ACCENT = '#fff9f2';
 
 /** Families the Appearance studio groups themes under, in this order. */
 export const CHAT_THEME_GROUPS = ['Essentials', 'Cool', 'Nature', 'Warm', 'Vivid', 'Dark'] as const;
 export type ChatThemeGroup = (typeof CHAT_THEME_GROUPS)[number] | 'Overlap';
 
 export const CHAT_THEMES: readonly ChatTheme[] = [
-  { id: 'default',        label: 'Classic',        group: 'Essentials', dark: false, accent: '#15171c', canvas: '#f7f8fa', received: '#ffffff', receivedText: '#15171c', receivedMuted: '#5b6271', border: '#e6e8ec', meta: '#666d7a', read: '#15171c' },
+  // Classic is the brand (docs/design/BRAND.md): paper and ink. Its lime is in the ticks, over the ink of the bubble.
+  { id: 'default',        label: 'Classic',        group: 'Essentials', dark: false, accent: '#141900', canvas: '#f9f3ea', received: '#fff9f2', receivedText: '#141900', receivedMuted: '#626554', border: '#e8e8e6', meta: '#626554', read: '#3d6b00' },
+  { id: 'lime',           label: 'Lime',           group: 'Essentials', dark: false, accent: '#141900', canvas: '#c8fa00', received: '#fff9f2', receivedText: '#141900', receivedMuted: '#4b4f3b', border: '#a9d400', meta: '#292e17', read: '#141900' },
   { id: 'paper',          label: 'Paper',          group: 'Essentials', dark: false, accent: '#3d3a35', canvas: '#f6f3ee', received: '#ffffff', receivedText: '#171614', receivedMuted: '#5d616a', border: '#e0ddd8', meta: '#595c62', read: '#3d3a35' },
   { id: 'graphite',       label: 'Graphite',       group: 'Essentials', dark: false, accent: '#3f4654', canvas: '#eef0f3', received: '#ffffff', receivedText: '#181b20', receivedMuted: '#5e6573', border: '#d9dce0', meta: '#59606e', read: '#3f4654' },
   { id: 'snow',           label: 'Snow',           group: 'Essentials', dark: false, accent: '#1f2937', canvas: '#ffffff', received: '#ffffff', receivedText: '#0c1015', receivedMuted: '#545c6a', border: '#e4e5e7', meta: '#4d5563', read: '#1f2937' },
@@ -70,9 +72,10 @@ export const CHAT_THEMES: readonly ChatTheme[] = [
   { id: 'fuchsia',        label: 'Fuchsia',        group: 'Vivid',     dark: false, accent: '#a21caf', canvas: '#fdf2fd', received: '#ffffff', receivedText: '#3e0b42', receivedMuted: '#7c588e', border: '#f2d8f4', meta: '#815093', read: '#a21caf' },
   { id: 'plum',           label: 'Plum',           group: 'Vivid',     dark: false, accent: '#86198f', canvas: '#faf2fa', received: '#ffffff', receivedText: '#330a36', receivedMuted: '#735784', border: '#ecd8ed', meta: '#764e86', read: '#86198f' },
   { id: 'electric',       label: 'Electric',       group: 'Vivid',     dark: false, accent: '#2546f0', canvas: '#f1f3ff', received: '#ffffff', receivedText: '#0e1b5b', receivedMuted: '#5665a2', border: '#d9defd', meta: '#4f60ad', read: '#2546f0' },
+  { id: 'ink',            label: 'Ink',            group: 'Dark',      dark: true , accent: '#4b4f3b', canvas: '#141900', received: '#292e17', receivedText: '#fff9f2', receivedMuted: '#d3d4ce', border: '#4b4f3b', meta: '#b6b8b0', read: '#c8fa00' },
   { id: 'midnight',       label: 'Midnight',       group: 'Dark',      dark: true , accent: '#5b52e6', canvas: '#0f1020', received: '#1d1f33', receivedText: '#eceefb', receivedMuted: '#a7abc6', border: '#2b2e48', meta: '#9a9fbd', read: '#c7c3ff' },
   { id: 'amoled',         label: 'AMOLED',         group: 'Dark',      dark: true , accent: '#15803d', canvas: '#000000', received: '#141414', receivedText: '#f4f4f5', receivedMuted: '#a1a1aa', border: '#262626', meta: '#a1a1aa', read: '#4ade80' },
-  { id: 'obsidian',       label: 'Obsidian',       group: 'Dark',      dark: true , accent: '#3472d8', canvas: '#0b0d12', received: '#202530', receivedText: '#f3f7fd', receivedMuted: '#a1aeca', border: '#323641', meta: '#96a2bf', read: '#8fb1ea' },
+  { id: 'obsidian',       label: 'Obsidian',       group: 'Dark',      dark: true , accent: '#2f6bcd', canvas: '#0b0d12', received: '#202530', receivedText: '#f3f7fd', receivedMuted: '#a1aeca', border: '#323641', meta: '#96a2bf', read: '#8fb1ea' },
   { id: 'nightshade',     label: 'Nightshade',     group: 'Dark',      dark: true , accent: '#8b4fd9', canvas: '#16121f', received: '#2f283b', receivedText: '#f8f4fd', receivedMuted: '#aea8cb', border: '#40394b', meta: '#a09dbf', read: '#bf9eea' },
   { id: 'deep-sea',       label: 'Deep sea',       group: 'Dark',      dark: true , accent: '#0e7c86', canvas: '#071a1f', received: '#1a3136', receivedText: '#f1f7f8', receivedMuted: '#9bafbe', border: '#2c4146', meta: '#91a3b6', read: '#7ab7bc' },
   { id: 'ember',          label: 'Ember',          group: 'Dark',      dark: true , accent: '#c2410c', canvas: '#1a0f0b', received: '#35241e', receivedText: '#fbf4f0', receivedMuted: '#b6a6ac', border: '#453630', meta: '#a79ca7', read: '#dd9679' },

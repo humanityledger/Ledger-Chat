@@ -34,7 +34,7 @@
 .screen {
   position: absolute;
   overflow: hidden;
-  background: #fff;
+  background: #fff9f2;
   isolation: isolate;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--hl-font, Inter), "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -69,13 +69,13 @@
   position: relative;
   height: 37.33px;
   border-radius: 18.67px;
-  background: #000;
-  color: #fff;
+  background: #141900;
+  color: #fff9f2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 14px 0 13px;
-  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.04);
+  box-shadow: 0 0 0 0.5px rgba(255, 249, 242, 0.04);
   transition: width 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -100,12 +100,12 @@
 }
 
 .island[data-state="secure"] .islandLead {
-  color: #10b981;
+  color: #6f9400;
 }
 
 .island[data-state="call"] .islandLead,
 .island[data-state="video"] .islandLead {
-  color: #30d158;
+  color: #6f9400;
 }
 
 .islandTime {
@@ -126,7 +126,7 @@
   width: 2.5px;
   height: 100%;
   border-radius: 2px;
-  background: #30d158;
+  background: #6f9400;
   transform-origin: 50% 50%;
   animation: islandWave 0.9s ease-in-out infinite alternate;
 }
@@ -140,8 +140,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
+  background: #6f9400;
+  box-shadow: 0 0 6px rgba(111, 148, 0, 0.7);
 }
 
 /* iOS privacy indicators, just right of the island: orange = microphone in
@@ -163,7 +163,7 @@
 }
 
 .island[data-state="video"]::after {
-  background: #30d158;
+  background: #6f9400;
 }
 
 /* Front camera: dark glass with a violet-blue coating reflection and a
@@ -177,12 +177,12 @@
   margin-top: -6px;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.55) 0 7%, transparent 18%),
-    radial-gradient(circle at 60% 66%, rgba(92, 70, 255, 0.55) 0 14%, transparent 42%),
-    radial-gradient(circle at 50% 50%, #111527 0 38%, #070811 60%, #0d0e12 100%);
+    radial-gradient(circle at 34% 30%, rgba(255, 249, 242, 0.55) 0 7%, transparent 18%),
+    radial-gradient(circle at 60% 66%, rgba(20, 25, 0, 0.55) 0 14%, transparent 42%),
+    radial-gradient(circle at 50% 50%, #141900 0 38%, #141900 60%, #141900 100%);
   box-shadow:
-    0 0 0 1.4px #0a0b0e,
-    0 0 0 2.2px rgba(255, 255, 255, 0.04);
+    0 0 0 1.4px #141900,
+    0 0 0 2.2px rgba(255, 249, 242, 0.04);
 }
 
 @media (prefers-reduced-motion: reduce) {

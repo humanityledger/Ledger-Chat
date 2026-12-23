@@ -29,11 +29,18 @@ interface Thread {
 
 type View = 'inside' | 'outside';
 
+/** Hexadecimal of the same length as the text, always the same for the same text. A drawing of ciphertext, not one. */
+function hexOf(text: string): string {
+  let h = 2166136261, out = '';
+  for (let i = 0; i < text.length * 0.9; i++) { h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0; out += (h >>> 11 & 15).toString(16); }
+  return out;
+}
+
 function Bubble({ from, text, cipher }: { from: string; text: string; cipher: string }) {
   return (
     <div className={`${s.bubble} ${from === 'a' ? s.bubbleA : s.bubbleB}`}>
       <span className={`${s.layer} ${s.inside}`}>{text}</span>
-      <span className={`${s.layer} ${s.outside} ${s.bars}`} aria-hidden="true" title={cipher}><i /><i /></span>
+      <span className={`${s.layer} ${s.outside} ${s.cipher}`} aria-hidden="true" title={cipher}>{hexOf(text)}</span>
     </div>
   );
 }
@@ -94,7 +101,7 @@ export function HeroConversation({ thread }: { thread: Thread }) {
           <div className={`${s.layer} ${s.outside}`} aria-hidden={view === 'inside'}>
             <div className={s.payTop}>
               <span className={s.verifiedLine}>
-                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor" /><path d="M4.8 8.2l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor" /><path d="M4.8 8.2l2.1 2.1 4.3-4.6" fill="none" stroke="#fff9f2" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 {observer.proof}
               </span>
             </div>

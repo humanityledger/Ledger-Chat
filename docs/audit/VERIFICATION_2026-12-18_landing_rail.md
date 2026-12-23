@@ -1,6 +1,6 @@
 # Verificación 18-dic-2026: landing, franja de redes y primera pantalla
 
-Rama: `claude/landing-rail-hero` · A petición de Stefan ("pulido del sistema de diseño" y "logos reales de socios").
+Rama: `claude/landing-rail-hero` · A petición del operador ("pulido del sistema de diseño" y "logos reales de socios").
 
 ## Qué cambia
 

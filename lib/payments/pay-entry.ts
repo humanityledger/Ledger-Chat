@@ -3,7 +3,7 @@
  * (PROMPT_PAGOS_SOLVENCIA_Y_POSTCUANTICO A.2, 17 Dec 2026).
  *
  * Found in A.1: the header's Pay button was `hidden lg:flex`, so on any screen under 1024 px the
- * only way to pay was the attach drawer ("+") or the contact sheet. Stefan, who uses a phone, saw
+ * only way to pay was the attach drawer ("+") or the contact sheet. The operator, who uses a phone, saw
  * no way to send money from a chat.
  *
  * This decides visibility only. Whether a payment may go out is decided, as before, by

@@ -1,4 +1,4 @@
-# Optional: one quote-post of Vitalik's post, as context (Stefan's call)
+# Optional: one quote-post of Vitalik's post, as context (the operator's call)
 
 Quote: https://x.com/VitalikButerin/status/2129827340578640150
 

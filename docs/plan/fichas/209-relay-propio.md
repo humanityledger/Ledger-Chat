@@ -6,7 +6,7 @@ Pantallas: 209
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Escrita en la ola 48 (16-dic-2026). Hasta que Stefan la apruebe no hay código de esta función.
+Escrita en la ola 48 (16-dic-2026). Hasta que el operador la apruebe no hay código de esta función.
 
 ## 1. Hoy
 

@@ -59,22 +59,22 @@ export function AztecCredentialCard() {
   const until = terms ? new Intl.DateTimeFormat(undefined, { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(terms.expiry * 1000)) : '';
   const renewable = !!terms && terms.expiry - Math.floor(Date.now() / 1000) <= RENEW_WINDOW_S;
   const button = (label: string) => (
-    <button type="button" onClick={prepare} disabled={busy} className="lg-ink lg-lens lg-lens-wide inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-[#0b0d12] text-white text-[15px] font-semibold disabled:opacity-60">
+    <button type="button" onClick={prepare} disabled={busy} className="lg-ink lg-lens lg-lens-wide inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-[#141900] text-white text-[15px] font-semibold disabled:opacity-60">
       {busy ? t('Preparing…') : label}
     </button>
   );
 
   return (
     <div className="lg-group rounded-[20px] p-5 space-y-3">
-      <p className="text-[15px] font-semibold text-[#0b0d12]">{t('Aztec credential')}</p>
-      <p className="text-[14px] leading-relaxed text-[#5a606c]">{t('Prove on Aztec that you are one verified person, without saying who. The secret stays in your private wallet; Ledger Chat only receives a commitment.')}</p>
+      <p className="text-[15px] font-semibold text-[#141900]">{t('Aztec credential')}</p>
+      <p className="text-[14px] leading-relaxed text-[#626554]">{t('Prove on Aztec that you are one verified person, without saying who. The secret stays in your private wallet; Ledger Chat only receives a commitment.')}</p>
       {terms ? (
         <>
-          <p className="text-[14px] font-medium text-[#0b0d12]">{t('Prepared: position {index}, valid until {date}.', { index: terms.leafIndex + 1, date: until })}</p>
-          {tree === 'pending' ? <p className="text-[13.5px] text-[#5a606c]">{t('Waiting for the next credential tree.')}</p> : null}
-          {tree === 'built' ? <p className="text-[13.5px] text-[#5a606c]">{t('In the next credential tree, not published on Aztec yet.')}</p> : null}
-          {tree === 'published' ? <p className="text-[13.5px] text-[#5a606c]">{t('In the credential tree published on Aztec.')}</p> : null}
-          <p className="text-[13px] leading-relaxed text-[#5b606b]">{t('It can be used once the IdentityCredential contract is live on Aztec Alpha, after its audit, and the root that includes you is published.')}</p>
+          <p className="text-[14px] font-medium text-[#141900]">{t('Prepared: position {index}, valid until {date}.', { index: terms.leafIndex + 1, date: until })}</p>
+          {tree === 'pending' ? <p className="text-[13.5px] text-[#626554]">{t('Waiting for the next credential tree.')}</p> : null}
+          {tree === 'built' ? <p className="text-[13.5px] text-[#626554]">{t('In the next credential tree, not published on Aztec yet.')}</p> : null}
+          {tree === 'published' ? <p className="text-[13.5px] text-[#626554]">{t('In the credential tree published on Aztec.')}</p> : null}
+          <p className="text-[13px] leading-relaxed text-[#626554]">{t('It can be used once the IdentityCredential contract is live on Aztec Alpha, after its audit, and the root that includes you is published.')}</p>
           {renewable ? button(t('Renew my Aztec credential')) : null}
         </>
       ) : (

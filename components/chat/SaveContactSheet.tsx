@@ -73,7 +73,7 @@ export function SaveContactSheet({
             onChange={e => onChange(e.target.value)}
             placeholder={t("How you want to see this person")}
             aria-describedby={noteId}
-            className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl lg-card text-[15px] text-[var(--ld-ink)] placeholder:text-[var(--ld-text-3)] focus:outline-none focus:border-[var(--ld-ink)] focus:ring-2 focus:ring-[#15171c]/10"
+            className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl lg-card text-[15px] text-[var(--ld-ink)] placeholder:text-[var(--ld-text-3)] focus:outline-none focus:border-[var(--ld-ink)] focus:ring-2 focus:ring-[#141900]/10"
           />
         </label>
 

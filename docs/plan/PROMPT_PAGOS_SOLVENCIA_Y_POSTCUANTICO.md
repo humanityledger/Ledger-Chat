@@ -1,6 +1,6 @@
 # Prompt maestro: dinero privado en el chat, pruebas de solvencia y atributos, y Ledger Chat post-cuántico
 
-**Versión 3 · 17-12-2026 · preparado para Stefan Antonio Cirisanu.** Pégalo tal cual en una sesión de Claude Code abierta en este repositorio (`humanityledger/Ledger-Chat`). La sesión trabaja en la rama `claude/private-value-and-pq`, con commits pequeños y un PR por parte (A, B, C, D, E). Si la rama ya existe, continúa sobre ella: el estado de cada parte está en §17.
+**Versión 3 · 17-12-2026 · preparado para el operador.** Pégalo tal cual en una sesión de Claude Code abierta en este repositorio (`humanityledger/Ledger-Chat`). La sesión trabaja en la rama `claude/private-value-and-pq`, con commits pequeños y un PR por parte (A, B, C, D, E). Si la rama ya existe, continúa sobre ella: el estado de cada parte está en §17.
 
 Este prompt es largo a propósito. No lo leas entero en cada sesión. Aplica `CLAUDE.md` §2 (Locate-Before-Read): lee §0 a §4 y §12A y §12B una vez, y después solo la parte activa y §17.
 
@@ -19,7 +19,7 @@ Este prompt es largo a propósito. No lo leas entero en cada sesión. Aplica `CL
 
 Eres el investigador e ingeniero criptográfico de Ledger Chat. Esta ronda tiene que conseguir tres cosas que, juntas, no tiene hoy ninguna app de mensajería que conozcamos (clase PROTOCOLO (d), propuesta nuestra, hasta que se demuestre lo contrario):
 
-1. **Enviar dinero privado sin salir del chat.** Hoy el pago privado existe en el código (`ZkMoneyModal`, `lib/payments/direct-private.ts`, R-11), pero Stefan no lo ve: en la práctica solo usa la private wallet para pagar a otra private wallet. El pago tiene que estar a un toque en cada conversación privada, y si algo lo impide, la persona tiene que ver exactamente qué y cómo resolverlo.
+1. **Enviar dinero privado sin salir del chat.** Hoy el pago privado existe en el código (`ZkMoneyModal`, `lib/payments/direct-private.ts`, R-11), pero el operador no lo ve: en la práctica solo usa la private wallet para pagar a otra private wallet. El pago tiene que estar a un toque en cada conversación privada, y si algo lo impide, la persona tiene que ver exactamente qué y cómo resolverlo.
 2. **Demostrar sin revelar.** Desde el chat, una persona puede probar a su contacto cosas como «soy una persona única verificada», «soy mayor de 18», «resido en la UE» o «tengo al menos 1.000 USDC en mi wallet privada». No revela su saldo, sus notas, su documento ni su historial. El contacto verifica la prueba en su propio dispositivo.
 3. **Proteger hoy los mensajes de mañana.** Ledger Chat tiene que ser post-cuántico en todo lo que controla: una capa híbrida (clásica + ML-KEM) sobre el contenido de los mensajes, firmas híbridas en los objetos que firma Ledger Chat, y una línea de investigación honesta sobre pruebas ZK que no dependan de curvas elípticas.
 
@@ -47,7 +47,7 @@ Una sola vez, y en este orden:
 5. `docs/plan/RELEVO_OLAS_2026-12-16.md`: cómo compilar, arrancar y capturar en la sandbox Linux.
 6. `docs/design/NORMA.md` y `components/ledger-ds`: el sistema de diseño (liquid glass, private wallet y ID card dorado intactos).
 
-**Antes de empezar:** `gh api 'repos/humanityledger/Ledger-Chat/pulls?state=open'`. Si otra rama abierta toca pagos, `lib/aztec`, `lib/xmtp`, `lib/crypto` o `lib/security/post-quantum.ts`, para y pregunta a Stefan.
+**Antes de empezar:** `gh api 'repos/humanityledger/Ledger-Chat/pulls?state=open'`. Si otra rama abierta toca pagos, `lib/aztec`, `lib/xmtp`, `lib/crypto` o `lib/security/post-quantum.ts`, para y pregunta al operador.
 
 **Alineación con Aztec (comprobado en prensa el 17-12-2026; confírmalo en fuentes primarias de Aztec).**
 - **Calendario.** El 3-12-2026 Aztec adelantó su objetivo de seguridad post-cuántica completa a finales de 2027. La hoja de ruta del 15-10-2026 lo situaba a finales de 2030.
@@ -81,7 +81,7 @@ Esto es lo que se vio leyendo el repositorio. **No lo des por cierto**: comprué
 - Documentos que esta ronda debe actualizar y no duplicar:
   - `docs/ADR/` (los ADR van aquí), `docs/research/`, `docs/CIRCUITS.md`;
   - `docs/VK_MONITORING.md`, `docs/PROOF_BENCHMARKS.md`, `docs/SUPPLY_CHAIN.md`;
-  - `docs/INCIDENT_RESPONSE.md`, `docs/BUG_BOUNTY.md`, `docs/ROUTES.md`, `docs/PENDING_STEFAN.md`, `docs/TRACEABILITY_MATRIX.md`.
+  - `docs/INCIDENT_RESPONSE.md`, `docs/BUG_BOUNTY.md`, `docs/ROUTES.md`, `docs/PENDING_OPERATOR.md`, `docs/TRACEABILITY_MATRIX.md`.
 
 **Pagos desde el chat**
 - `components/chat/ZkMoneyModal.tsx`: «Private payment» dentro de una conversación (R-11). En un DM, el destinatario es la dirección Aztec fijada del contacto (`lib/aztec/peer-binding.ts`), nunca escrita a mano. Fuera de un DM (comunidades) solo se ofrece la hoja de wallet con dirección escrita en testnet; en Alpha se rechaza.
@@ -114,14 +114,14 @@ Esto es lo que se vio leyendo el repositorio. **No lo des por cierto**: comprué
 
 Además de todo `CLAUDE.md`:
 
-1. **Ningún agente mueve valor real.** En mainnet (Aztec Alpha) no se envía, firma ni despliega nada sin la aprobación explícita de Stefan en el chat, con importe y destino. Toda prueba con dinero va a la red local (sandbox) o a testnet.
-2. **No toques** `keys.ts`, `passkey.ts`, la derivación de cuentas ni la firma raíz (PROTOCOLO_MAESTRO §11.1). Si una opción de diseño necesita material de claves nuevo (por ejemplo, una clave de anulación por aplicación fuera del PXE), para y escribe la decisión para Stefan en un ADR (§16).
+1. **Ningún agente mueve valor real.** En mainnet (Aztec Alpha) no se envía, firma ni despliega nada sin la aprobación explícita del operador en el chat, con importe y destino. Toda prueba con dinero va a la red local (sandbox) o a testnet.
+2. **No toques** `keys.ts`, `passkey.ts`, la derivación de cuentas ni la firma raíz (PROTOCOLO_MAESTRO §11.1). Si una opción de diseño necesita material de claves nuevo (por ejemplo, una clave de anulación por aplicación fuera del PXE), para y escribe la decisión para el operador en un ADR (§16).
 3. **No debilites ningún control.** Mantén `CUSDC_GATES`, los topes por token, `ALPHA_MAX_AMOUNT`, exits-only, G7, `ETHEREUM_ACCESS_UNTIL`, ZKPassport en el servidor, `check:copy` y `check:patterns`. Un botón visible no es un pago permitido: la política decide y la interfaz lo explica.
 4. **Criptografía propia sin revisión no protege datos de nadie.** El ML-KEM propio, cualquier circuito nuevo y cualquier esquema híbrido nuevo van detrás de un feature flag apagado por defecto en producción hasta que haya una revisión externa firmada. En la interfaz se llaman «experimental». En `/docs/post-quantum` no se marcan `hybrid` hasta que se hayan visto funcionando.
 5. **Evidencia o nada.** Cada afirmación del PR, del informe y de la interfaz se clasifica: (a) en producción en Tierra, (b) anunciada, (c) no verificada, (d) propuesta nuestra. Nada de «el primero del mundo» ni «inquebrantable». No hables en nombre de Aztec Labs, la Aztec Foundation, la Ethereum Foundation, XMTP Labs ni human.tech.
 6. **BN254 se dice siempre.** Toda prueba UltraHonk (ZKPassport, Aztec y los circuitos nuevos) usa BN254. Toda tarjeta de prueba y toda página que la describa enlaza `/docs/bn254`. El estado de esas capas en el inventario es `classical-weakened`.
 7. **Nada sale del dispositivo sin decirlo.** Cada ficha nueva (`docs/plan/fichas/`) dice qué sale del dispositivo y qué ve nuestro servidor. El servidor no ve saldos, notas, documentos ni pruebas en claro: las pruebas viajan dentro de XMTP, cifradas de extremo a extremo.
-8. **Texto legal vinculante (OD-8):** solo propuestas de cambio para el abogado y Stefan, nunca reescrito en silencio.
+8. **Texto legal vinculante (OD-8):** solo propuestas de cambio para el abogado y el operador, nunca reescrito en silencio.
 9. **Sin supresiones nuevas** (`@ts-nocheck`, `@ts-ignore`, `as any`). Cada clave nueva de ajustes tiene su valor por defecto en `lib/settings/schema.ts`.
 10. **Todo lo que llega de otra persona es hostil.** Mensajes `hl.*`, pruebas, memos, nombres, importes y fechas se validan con listas cerradas de valores. Nunca se interpretan como HTML ni como Markdown, y nunca deciden por sí solos que algo está verificado o pagado (§12A).
 11. **Interruptor de emergencia para cada función nueva.** Pruebas de atributos, solvencia y sobre post-cuántico tienen su flag en `lib/feature-flags`, que el operador puede apagar sin redeploy, igual que `AZTEC_VALUE_MODE`. Apagarlo nunca deja mensajes ilegibles: el descifrado de `hl.pq` sigue funcionando aunque se dejen de crear sobres nuevos.
@@ -161,7 +161,7 @@ Principios:
 
 ## 5. Parte A · Dinero privado directamente en el chat
 
-Rama de trabajo: `claude/private-value-and-pq`, PR «A: pagos privados en el chat». Esta parte va primero porque es lo que Stefan echa en falta hoy.
+Rama de trabajo: `claude/private-value-and-pq`, PR «A: pagos privados en el chat». Esta parte va primero porque es lo que el operador echa en falta hoy.
 
 ### A.1 Diagnóstico: ¿por qué no se ve?
 
@@ -179,7 +179,7 @@ Antes de cambiar nada, responde con evidencia (capturas en 320 px, 390 px, 768 p
    - `AZTEC_VALUE_MODE=exits-only`;
    - la red del nodo no coincide con la del build;
    - la conversación es un grupo o una comunidad.
-4. Reproduce el flujo de Stefan en su caso real: un DM entre dos personas verificadas con ZKPassport en Alpha. Anota qué bloqueo aparece.
+4. Reproduce el flujo del operador en su caso real: un DM entre dos personas verificadas con ZKPassport en Alpha. Anota qué bloqueo aparece.
 
 Escribe el resultado en `docs/audit/VERIFICATION_<fecha>_pagos_chat.md` antes de proponer cambios.
 
@@ -191,7 +191,7 @@ Escribe el resultado en `docs/audit/VERIFICATION_<fecha>_pagos_chat.md` antes de
   - «Abre tu wallet privada» → `onOpenWallet`;
   - «Su verificación de dirección ha caducado: pídele que la renueve»;
   - «Los pagos nuevos están en pausa: puedes mover tus propios fondos».
-- **Pasos del envío.** Importe → token con su logo oficial (`TokenSelectMark`) → resumen con comisión, quién la paga y aviso de app sin auditar (`AlphaRiskAck`) → «Enviar». Después, `ProvingStatus` («Generando la prueba en tu dispositivo…») con barra de progreso y **sin cifras de tiempo ni de latencia** (decisión 159 y decisión de Stefan del 29-11-2026).
+- **Pasos del envío.** Importe → token con su logo oficial (`TokenSelectMark`) → resumen con comisión, quién la paga y aviso de app sin auditar (`AlphaRiskAck`) → «Enviar». Después, `ProvingStatus` («Generando la prueba en tu dispositivo…») con barra de progreso y **sin cifras de tiempo ni de latencia** (decisión 159 y decisión del operador del 29-11-2026).
 - **Importe sin errores.** Solo `bigint` en unidades base (`parseUnits`), nunca `number` ni `parseFloat`. Se aceptan coma y punto decimal según el idioma, y se rechazan más decimales de los que tiene el token (USDC: 6). El texto pegado se limpia de espacios y separadores de miles. Si el saldo no alcanza, se dice antes de generar la prueba (`balanceProblem`).
 - **Contra estafas.** El resumen muestra el nombre verificado con tick dorado y la huella de la dirección (`useAddressFingerprint`). En el primer pago a un contacto se avisa: «Es tu primer pago a esta persona. Comprueba la huella con ella por otro medio». Una `hl.payment_request` de alguien con quien no tienes una conversación aceptada no muestra el botón «Pagar». Una petición caducada, ya pagada (`paid-requests`) o de otra red se muestra desactivada con el motivo.
 - **Tarjeta en el chat.** Se mantiene `hl.payment`: el mensaje lleva el `txHash` y nunca el importe. La tarjeta del pagador lee el importe de su propio historial; la del receptor muestra «Recibido» solo cuando su wallet encuentra la transferencia. Estados: «Enviando», «Enviado», «Recibido», «No encontrado aún» (con reintento) y «Fallido» (con motivo).
@@ -213,7 +213,7 @@ Escribe el resultado en `docs/audit/VERIFICATION_<fecha>_pagos_chat.md` antes de
 - Unitarias: `pay-entry.test.ts` (cada bloqueo), `payment-message` (parseo, tamaño máximo, versiones desconocidas) y `direct-payment.test.ts` ampliado.
 - Integración en red local (sandbox de Aztec): dos cuentas, fijación de direcciones, G7, envío, tarjeta «Enviado» y «Recibido».
 - Extremo a extremo en dos navegadores con el workflow `r8-two-browser.yml` ampliado: el pago va del navegador A al B en testnet y las tarjetas cambian de estado.
-- Mainnet: **no lo ejecutes.** Prepara el guion paso a paso para que Stefan haga él mismo un pago de importe mínimo entre dos personas independientes (nivel 2, PROTOCOLO_MAESTRO §12). Deja la casilla de §17 en «espera a Stefan».
+- Mainnet: **no lo ejecutes.** Prepara el guion paso a paso para que el operador haga él mismo un pago de importe mínimo entre dos personas independientes (nivel 2, PROTOCOLO_MAESTRO §12). Deja la casilla de §17 en «espera al operador».
 
 ---
 
@@ -275,12 +275,12 @@ La persona que pide puede tener varios dispositivos: puede pedir desde el móvil
 
 - La persona ve, antes de aceptar, la frase exacta que verá el otro («Verá que eres mayor de 18. No verá tu edad ni tu fecha de nacimiento»).
 - Tiene un botón «Rechazar» que envía una respuesta neutra («No compartido») o ninguna, a su elección.
-- Límite: N peticiones por contacto y día, en el cliente, para evitar el acoso con peticiones. La cifra N es decisión de Stefan (§16).
+- Límite: N peticiones por contacto y día, en el cliente, para evitar el acoso con peticiones. La cifra N es decisión del operador (§16).
 - Las pruebas recibidas se guardan solo en el dispositivo y caducan. No van a copias de seguridad sin cifrar (`lib/backup`, `lib/sync`) y se borran al cerrar sesión.
 - Solo se pueden pedir pruebas en conversaciones aceptadas, nunca en solicitudes de mensaje de desconocidos. Si bloqueas a alguien, sus peticiones dejan de llegar. «Denunciar» en una petición abusiva usa la moderación existente.
 - Las tarjetas `hl.attestation` y `hl.payment` no se pueden reenviar (el reenvío está desactivado en su menú). Al citarlas, la cita muestra solo «Prueba» o «Pago», sin datos.
 - Avisos push y vista previa de la lista de chats: un texto genérico («Te han pedido una prueba»), nunca la afirmación ni el importe.
-- **Edad mínima:** si la app exige ser mayor de 18 para alguna función, lo decide Stefan con el abogado (§16). Este prompt no añade ninguna barrera de edad nueva por su cuenta.
+- **Edad mínima:** si la app exige ser mayor de 18 para alguna función, lo decide el operador con el abogado (§16). Este prompt no añade ninguna barrera de edad nueva por su cuenta.
 
 ---
 
@@ -295,10 +295,10 @@ Escribe `docs/ADR/ADR-solvencia-privada.md` (con el formato y la numeración de 
 1. **Circuito Noir independiente sobre notas del token.** Demuestra que conoces K notas (K fijo, por ejemplo 8 o 16, con notas de relleno de valor 0) que están en el árbol de notas del bloque N, que no están anuladas en ese bloque, que son del token T y del propietario P, y que su suma es ≥ X. **Problema que debes resolver o descartar:** para demostrar que no están anuladas hace falta calcular el nullifier, y en Aztec el nullifier usa una clave secreta de anulación por aplicación (`nsk_app`) que el PXE solo entrega al contrato del token. Explica con el código y la documentación actual de Aztec si se puede obtener sin tocar la derivación de cuentas. Si no se puede, esta opción se para y pasa a §16.
 2. **Prueba dentro de Aztec con historial de bloques.** Investiga las utilidades de historial de `aztec-nr` (inclusión de notas y no anulación contra la cabecera de un bloque pasado) y si una función privada de un contrato propio puede usarlas sobre notas de otro contrato. Probablemente no, porque las notas están aisladas por contrato. Demuéstralo con un test TXE en vez de suponerlo.
 3. **Proof-Carrying Data jerárquico.** Lee y reproduce el preprint IACR ePrint 2026/874, «Hybrid PoA on Aztec: Proof of Asset Ownership over Public and Private Balances via Hierarchical Proof-Carrying Data», implementado en Noir con UltraHonk. Evalúa si su construcción resuelve el problema de la opción 1 y qué coste tiene en móvil. Cítalo bien y no copies código sin licencia compatible.
-4. **Saldo bloqueado en un contrato propio (escrow).** La persona mueve X a una nota de un contrato `SolvencyVault` (partiendo de `contracts/aztec/escrow`). La prueba demuestra que tiene una nota sin gastar de ese contrato con valor ≥ umbral. Es lo más sencillo de demostrar y lo más honesto para comercio entre personas, porque el dinero sigue ahí mientras dure el bloqueo. Exige desplegar un contrato: **solo en testnet**. En mainnet necesita a Stefan, el preflight y, según `deployments/aztec-mainnet.json`, auditoría.
+4. **Saldo bloqueado en un contrato propio (escrow).** La persona mueve X a una nota de un contrato `SolvencyVault` (partiendo de `contracts/aztec/escrow`). La prueba demuestra que tiene una nota sin gastar de ese contrato con valor ≥ umbral. Es lo más sencillo de demostrar y lo más honesto para comercio entre personas, porque el dinero sigue ahí mientras dure el bloqueo. Exige desplegar un contrato: **solo en testnet**. En mainnet necesita al operador, el preflight y, según `deployments/aztec-mainnet.json`, auditoría.
 5. **Descartada salvo como dato sin garantía:** mostrar el resultado de simular `balance_of_private`. No es una prueba para terceros; si se usa, la interfaz dice «Declarado, no demostrado».
 
-El ADR termina con una recomendación argumentada, las decisiones que tiene que tomar Stefan y un plan para la opción elegida.
+El ADR termina con una recomendación argumentada, las decisiones que tiene que tomar el operador y un plan para la opción elegida.
 
 ### C.1 Especificación del circuito (para la opción elegida)
 
@@ -400,7 +400,7 @@ Objetivo: aunque alguien rompa en el futuro la parte clásica de MLS (actualizac
 
 ### D.4 Vault de claves del dispositivo
 
-Revisa `lib/xmtp/device-key-vault.ts` y `lib/xmtp/db-key.ts`. Si alguna copia de claves sale del dispositivo (vinculación de dispositivos aprobada desde el otro dispositivo, decisión del 29-11-2026), propón protegerla con X-Wing en vez de solo X25519. No cambies el flujo de vinculación sin la aprobación de Stefan: escríbelo como propuesta en la ficha.
+Revisa `lib/xmtp/device-key-vault.ts` y `lib/xmtp/db-key.ts`. Si alguna copia de claves sale del dispositivo (vinculación de dispositivos aprobada desde el otro dispositivo, decisión del 29-11-2026), propón protegerla con X-Wing en vez de solo X25519. No cambies el flujo de vinculación sin la aprobación del operador: escríbelo como propuesta en la ficha.
 
 ### D.5 Firmas híbridas en lo que firma Ledger Chat
 
@@ -408,7 +408,7 @@ Los objetos que firma Ledger Chat (`hl.pq_key`, `hl.attestation`, la vinculació
 
 ### D.6 Lo que depende de otros
 
-- XMTP: sigue el borrador de MLS post-cuántico del IETF y el trabajo de Cryspen sobre OpenMLS post-cuántico. Abre una issue en el repo de XMTP solo si Stefan lo aprueba, aportando benchmarks en móviles de gama baja.
+- XMTP: sigue el borrador de MLS post-cuántico del IETF y el trabajo de Cryspen sobre OpenMLS post-cuántico. Abre una issue en el repo de XMTP solo si el operador lo aprueba, aportando benchmarks en móviles de gama baja.
 - Aztec: objetivo de PQ completo a finales de 2027, sobre criptografía basada en hashes, y ML-KEM-768 próximamente en la red actual (§1). Cuando Aztec publique su cambio de ML-KEM-768 para la entrega de notas, se actualiza el PXE con su versión oficial: no se adelanta nada propio en la wallet. Mientras tanto, solo inventario y `/docs/post-quantum`, con la fecha y la fuente de cada anuncio.
 - Ethereum: firmas de cuentas y L1 fuera de nuestro control; se apunta.
 
@@ -430,10 +430,10 @@ PR «E: investigación». Es lo que puede hacer que gente de Ethereum y de Aztec
 1. **Código abierto.** `circuits/solvency_v1`, `lib/attest`, el sobre `hl.pq` y los benchmarks, con licencia MIT/Apache como el resto del repo, `README` y `nargo test` en verde en CI.
 2. **Benchmarks reproducibles.** `perf/zk/` con un script que mide en navegador real (Playwright) y publica una tabla. Para cada dispositivo (§11): tiempo de prueba, pico de memoria, tamaño, verificación y batería por 10 pruebas si se puede medir. Incluye versión del navegador, de `bb.js` y de Noir, y el commit.
 3. **Informe de seguridad.** `docs/research/AMENAZAS_SOLVENCIA_Y_PQ.md` con el modelo de amenazas de C.3 y D.3, supuestos, lo que no se protege y preguntas abiertas.
-4. **Borrador de artículo.** `docs/research/paper/` en LaTeX o Markdown, titulado de forma neutra, por ejemplo «Private solvency and attribute proofs inside an end-to-end encrypted messenger, with a hybrid post-quantum layer: design and measurements on low-end phones». Secciones: introducción, trabajo relacionado (con citas reales comprobadas, incluido ePrint 2026/874 y el trabajo sobre MLS post-cuántico), modelo, construcción, seguridad (argumentos, sin pruebas formales que no se hayan hecho), implementación, evaluación, limitaciones (BN254, sin auditoría) y conclusión. **No se envía a ningún sitio sin Stefan.**
+4. **Borrador de artículo.** `docs/research/paper/` en LaTeX o Markdown, titulado de forma neutra, por ejemplo «Private solvency and attribute proofs inside an end-to-end encrypted messenger, with a hybrid post-quantum layer: design and measurements on low-end phones». Secciones: introducción, trabajo relacionado (con citas reales comprobadas, incluido ePrint 2026/874 y el trabajo sobre MLS post-cuántico), modelo, construcción, seguridad (argumentos, sin pruebas formales que no se hayan hecho), implementación, evaluación, limitaciones (BN254, sin auditoría) y conclusión. **No se envía a ningún sitio sin el operador.**
 5. **Demo de 90 segundos.** Guion para grabar con dos móviles reales (iPhone 16e y Redmi Note 13 Pro): pedir prueba → aceptar → verificada → pagar desde el chat → recibido, más un plano de `/docs/post-quantum`. Sin cifras inventadas: lo que se ve en pantalla es lo que pasa.
 6. **Lo que no se hace:** anunciar nada en nombre de Aztec o de la Ethereum Foundation, decir «auditado» o decir «primero del mundo». Cada afirmación lleva su clase (a) a (d).
-7. **Preguntas para Aztec Labs.** Prepáralas para que Stefan las envíe, por el foro de Aztec como `docs/AZTEC_FORUM_POST_FINAL.md` o por su contacto directo, y apúntalas en `docs/AZTEC_DECISIONS.md` con sus respuestas cuando lleguen. No construyas C.1 hasta tener respuesta a la primera, o hasta que el ADR elija una opción que no dependa de ella.
+7. **Preguntas para Aztec Labs.** Prepáralas para que el operador las envíe, por el foro de Aztec como `docs/AZTEC_FORUM_POST_FINAL.md` o por su contacto directo, y apúntalas en `docs/AZTEC_DECISIONS.md` con sus respuestas cuando lleguen. No construyas C.1 hasta tener respuesta a la primera, o hasta que el ADR elija una opción que no dependa de ella.
    1. ¿Cuál es la forma recomendada de demostrar «tengo al menos X de un token en notas privadas» a un tercero, fuera del contrato del token? ¿Se puede obtener la clave de anulación por aplicación del token desde el PXE de forma soportada, o hay que hacerlo con un contrato o una utilidad de historial?
    2. ¿Qué raíz de estado de un bloque está autenticada en L1 y cuál recomiendan que use un verificador fuera de la cadena?
    3. ¿Cuándo y cómo llegará ML-KEM-768 a la entrega de notas y al PXE? ¿Afectará al formato de las notas o de los nullifiers?
@@ -458,7 +458,7 @@ Revísalos con `check:copy`. Ejemplos:
 
 ## 11. Rendimiento y dispositivos
 
-Dispositivos de Stefan: iPhone 16e, Redmi Note 13 Pro 4G, un Samsung Galaxy de gama baja y dos portátiles ASUS gaming. En la sandbox, usa además emulación de CPU lenta (×4 y ×6) en Chromium.
+Dispositivos del operador: iPhone 16e, Redmi Note 13 Pro 4G, un Samsung Galaxy de gama baja y dos portátiles ASUS gaming. En la sandbox, usa además emulación de CPU lenta (×4 y ×6) en Chromium.
 
 | Operación | Objetivo en Samsung de gama baja | Medir también |
 |---|---|---|
@@ -523,7 +523,7 @@ Si un objetivo no se cumple, no se baja la seguridad: se dice, se propone una al
 - Propón (sin publicarla) la ampliación del alcance de `docs/BUG_BOUNTY.md` a los circuitos y al sobre PQ.
 
 **Privacidad y legal**
-- Borrador de evaluación de impacto (RGPD) en `docs/privacy/` para las pruebas de atributos y de solvencia: qué datos, dónde se procesan (en el dispositivo), quién los ve y cuánto tiempo se guardan. El texto de la política de privacidad solo como propuesta para el abogado y Stefan (OD-8).
+- Borrador de evaluación de impacto (RGPD) en `docs/privacy/` para las pruebas de atributos y de solvencia: qué datos, dónde se procesan (en el dispositivo), quién los ve y cuánto tiempo se guardan. El texto de la política de privacidad solo como propuesta para el abogado y el operador (OD-8).
 
 ---
 
@@ -572,7 +572,7 @@ Cada pantalla y tarjeta nueva o tocada (botón de valor, `ZkMoneyModal` con sus 
 - Lectores de pantalla (VoiceOver y TalkBack): cada botón con nombre, cada estado anunciado y los importes leídos como cantidades.
 
 **Herramientas**
-- `check:chrome`, `lighthouserc.mobile.json` (Lighthouse móvil sin regresiones) y revisión manual en los dispositivos reales de Stefan antes de dar una parte por terminada.
+- `check:chrome`, `lighthouserc.mobile.json` (Lighthouse móvil sin regresiones) y revisión manual en los dispositivos reales del operador antes de dar una parte por terminada.
 
 ---
 
@@ -587,7 +587,7 @@ Cada pantalla y tarjeta nueva o tocada (botón de valor, `ZkMoneyModal` con sus 
 3. PROTOCOLO_MAESTRO §8: gates de `MASTER_PROMPT_5_ESTRELLAS` Parte VII, matriz de flujos §6, casos límite y extremo a extremo.
 4. Informe `docs/audit/VERIFICATION_<fecha>.md` con evidencia por cada frase F1 a F6 y su clase (a) a (d).
 5. Capturas en 320, 390, 768 y 1440 px, en claro y oscuro, con texto grande.
-6. `git diff --stat` revisado: ningún archivo protegido tocado (`keys.ts`, `passkey.ts`, `deployments/aztec-mainnet.json` salvo que Stefan lo pida, `lib/docs/pages/legal.ts`).
+6. `git diff --stat` revisado: ningún archivo protegido tocado (`keys.ts`, `passkey.ts`, `deployments/aztec-mainnet.json` salvo que el operador lo pida, `lib/docs/pages/legal.ts`).
 
 ---
 
@@ -597,7 +597,7 @@ Cada pantalla y tarjeta nueva o tocada (botón de valor, `ZkMoneyModal` con sus 
 2. A.2 a A.4 → PR A.
 3. C.0 ADR (en paralelo con B, porque B y C comparten `lib/attest`).
 4. B completo → PR B.
-5. C.1 a C.5 según la opción que apruebe Stefan → PR C.
+5. C.1 a C.5 según la opción que apruebe el operador → PR C.
 6. D.1 y D.2 → D.3 a D.5 detrás del flag → PR D.
 7. D.7 y E → PR E.
 
@@ -607,11 +607,11 @@ Commits pequeños con mensajes claros, por ejemplo `feat(pay): entrada fija de p
 
 ## 15. Definición de terminado
 
-Una parte está terminada cuando sus frases F tienen evidencia, sus tests están en verde, el informe existe, `/docs` dice lo que el código hace y Stefan tiene en §16 todas las decisiones que le tocan, escritas para decidir en un minuto.
+Una parte está terminada cuando sus frases F tienen evidencia, sus tests están en verde, el informe existe, `/docs` dice lo que el código hace y el operador tiene en §16 todas las decisiones que le tocan, escritas para decidir en un minuto.
 
 ---
 
-## 16. Decisiones que esperan a Stefan
+## 16. Decisiones que esperan al operador
 
 Prepáralas con opciones, consecuencias y cómo revertir cada una, como en `docs/beta/BN254_DECISION_2026-12.md`:
 
@@ -629,7 +629,7 @@ Prepáralas con opciones, consecuencias y cómo revertir cada una, como en `docs
 12. Activar COOP/COEP para el prover multihilo, si rompe algo de otro origen.
 13. Ampliar el alcance del bug bounty a circuitos y sobre PQ.
 
-Escribe todas en `docs/PENDING_STEFAN.md`, con enlace a su ADR o ficha.
+Escribe todas en `docs/PENDING_OPERATOR.md`, con enlace a su ADR o ficha.
 
 ---
 
@@ -638,13 +638,13 @@ Escribe todas en `docs/PENDING_STEFAN.md`, con enlace a su ADR o ficha.
 | Parte | Estado | PR | Evidencia | Notas |
 |---|---|---|---|---|
 | A.1 Diagnóstico | pendiente | — | — | — |
-| A Pagos en el chat | pendiente | — | — | Mainnet: espera a Stefan |
+| A Pagos en el chat | pendiente | — | — | Mainnet: espera al operador |
 | B Atributos | pendiente | — | — | — |
 | C.0 ADR solvencia | pendiente | — | — | — |
 | C Solvencia | pendiente | — | — | Depende de la decisión 2 |
 | D Post-cuántico | pendiente | — | — | Flag apagado |
 | D.7 PQ-ZK | pendiente | — | — | Solo investigación |
-| E Investigación | pendiente | — | — | Publicar: espera a Stefan |
+| E Investigación | pendiente | — | — | Publicar: espera al operador |
 | §12A Seguridad transversal | pendiente | — | — | Se revisa en cada PR |
 | §12B Visualización | pendiente | — | — | Capturas en `docs/evidence/` |
 

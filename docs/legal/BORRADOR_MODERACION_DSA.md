@@ -1,6 +1,6 @@
 # Borrador para el abogado: moderación, notificación y acción, y recursos (16-12-2026)
 
-**Estado:** borrador para el abogado y Stefan Antonio Cirisanu (OD-8). **No es texto vinculante.** No cambia `lib/docs/pages/legal.ts` ni ninguna página pública. Describe lo que el código hace desde la rama `claude/moderation-and-support` y propone texto para revisar.
+**Estado:** borrador para el abogado y el operador (OD-8). **No es texto vinculante.** No cambia `lib/docs/pages/legal.ts` ni ninguna página pública. Describe lo que el código hace desde la rama `claude/moderation-and-support` y propone texto para revisar.
 
 ## 1. Por qué
 
@@ -37,11 +37,11 @@ Las micro y pequeñas empresas quedan exentas de algunas obligaciones (por ejemp
 
 **Para una página pública de contacto (art. 11 y 12)**
 
-> Point of contact for authorities and users: [dirección de correo que decida Stefan]. Languages: English, Spanish. To report illegal content, use Report in the app or write to that address with: where the content is (link or community name), why you believe it is illegal, your name and email (optional for reports of child sexual abuse material), and a statement that you believe the report is accurate and complete.
+> Point of contact for authorities and users: [dirección de correo que decida el operador]. Languages: English, Spanish. To report illegal content, use Report in the app or write to that address with: where the content is (link or community name), why you believe it is illegal, your name and email (optional for reports of child sexual abuse material), and a statement that you believe the report is accurate and complete.
 
 **Para la política de privacidad**
 
-> When you report a message, we receive a fingerprint of it and the reason. We receive its text only if you choose to attach it. Support tickets are read by Ledger Chat and are not end-to-end encrypted. We keep reports, tickets and moderation decisions for [plazo que decida Stefan; propuesta: 180 días tras resolver, salvo obligación legal o recurso pendiente].
+> When you report a message, we receive a fingerprint of it and the reason. We receive its text only if you choose to attach it. Support tickets are read by Ledger Chat and are not end-to-end encrypted. We keep reports, tickets and moderation decisions for [plazo que decida el operador; propuesta: 180 días tras resolver, salvo obligación legal o recurso pendiente].
 
 ## 4. Decisiones abiertas
 

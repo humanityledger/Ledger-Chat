@@ -107,7 +107,7 @@
 }
 
 .mono {
-  font-family: var(--hl-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--hl-font-mono);
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 0;

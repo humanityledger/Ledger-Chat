@@ -116,14 +116,14 @@ export function PublicTipTokenPicker({
               tabIndex={on ? 0 : -1}
               onClick={() => void choose(t.symbol)}
               onKeyDown={e => onKeyDown(e, i)}
-              className={`w-full min-h-[52px] flex items-center gap-3 px-2 -mx-2 my-0.5 rounded-xl text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#15171c]/30 ${
-                on ? 'lg-recessed' : 'hover:bg-[#f7f8fa] active:bg-[#eef0f3]'
+              className={`w-full min-h-[52px] flex items-center gap-3 px-2 -mx-2 my-0.5 rounded-xl text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#141900]/30 ${
+                on ? 'lg-recessed' : 'hover:bg-[#f9f3ea] active:bg-[#f2ede4]'
               }`}
             >
               <TokenLogo symbol={t.symbol} size={32} />
               <span className="flex-1 min-w-0">
-                <span className="block text-[15px] font-semibold text-[#15171c] leading-tight">{t.symbol}</span>
-                <span className="block text-[12.5px] text-[#5b606b] leading-tight mt-0.5">
+                <span className="block text-[15px] font-semibold text-[#141900] leading-tight">{t.symbol}</span>
+                <span className="block text-[12.5px] text-[#626554] leading-tight mt-0.5">
                   {t.name}{bal !== null ? ` · ${tr("Balance {value}", { value: bal })}` : ''}
                 </span>
               </span>
@@ -131,7 +131,7 @@ export function PublicTipTokenPicker({
                 aria-hidden="true"
                 // 24 px in px, not rem: with large text the rem circle grew and squeezed the coin's name (16 Dec 2026).
                 className={`w-[24px] h-[24px] rounded-full flex items-center justify-center shrink-0 transition-all ${
-                  on ? 'bg-[#15171c] scale-100' : 'border-2 border-[#d0d5dd] scale-90'
+                  on ? 'bg-[#141900] scale-100' : 'border-2 border-[#d3d4ce] scale-90'
                 }`}
               >
                 {on && <Check size={14} className="text-white" strokeWidth={3} />}
@@ -140,7 +140,7 @@ export function PublicTipTokenPicker({
           );
         })}
       </div>
-      <p className="text-[12.5px] text-[#475467] pb-3 pt-1" aria-live="polite">
+      <p className="text-[12.5px] text-[#4b4f3b] pb-3 pt-1" aria-live="polite">
         {tr("Tip and /pay open in {symbol}. You can still switch coin in the sheet.", { symbol: selected })}
       </p>
     </div>

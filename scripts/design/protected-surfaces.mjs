@@ -7,7 +7,7 @@
  *   node scripts/design/protected-surfaces.mjs          prints the current hashes
  *   node scripts/design/protected-surfaces.mjs --write  records them in test/unit/design/protected-surfaces.json
  *
- * Only write after Stefan asks for a change to one of these files.
+ * Only write after the operator asks for a change to one of these files.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';

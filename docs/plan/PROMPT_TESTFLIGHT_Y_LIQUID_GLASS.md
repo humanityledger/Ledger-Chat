@@ -27,7 +27,7 @@ de principio a fin antes de tocar nada.
 2. Abre las fuentes de §14 y apunta en ESTADO.md qué ha cambiado desde el 15-dic-2026.
 3. Haz SOLO la fase que toque según ESTADO.md, con sus puertas (§8). Si una puerta falla, para:
    escribe qué falló y qué hace falta, y no sigas a la fase siguiente.
-4. PRs pequeños, cada uno con su evidencia. Sin push ni PR si Stefan no lo ha pedido en la sesión.
+4. PRs pequeños, cada uno con su evidencia. Sin push ni PR si el operador no lo ha pedido en la sesión.
 No pagues nada, no envíes nada a revisión de Apple, no hagas transacciones en Aztec Alpha, no
 toques keys.ts, passkey.ts ni la derivación de cuentas, y no escondas ninguna función a la revisión.
 ```
@@ -76,11 +76,11 @@ Lo primero de la fase F0 es mirarlo en developer.apple.com › Account › Membe
 **Recomendación (propuesta nuestra, clase d):**
 - **Ahora, vía I.** Con una cuenta individual es la única forma honesta de probar la app entera en iPhones reales sin pasar por revisión.
 - **Para externos y App Store, vía O.** Cuando exista la S.L., se pide a Apple pasar la membresía de individual a organización. Confirmar el trámite con Apple Developer Support; no suponerlo.
-- **La vía M** solo si Stefan la elige sabiendo que el pasaporte sigue siendo un riesgo con cuenta individual.
+- **La vía M** solo si el operador la elige sabiendo que el pasaporte sigue siendo un riesgo con cuenta individual.
 
 **Prohibido en cualquier vía:** una «edición de revisión» que esconda la wallet con un flag del servidor y la encienda después. Es exactamente lo que castiga 2.5.19.
 
-**Internos y privacidad:** un tester interno es un usuario del equipo en App Store Connect. Dale el rol con menos acceso que permita probar y apunta quién es en ESTADO.md. Cincuenta personas de la beta como usuarios del equipo es una decisión de Stefan (T4).
+**Internos y privacidad:** un tester interno es un usuario del equipo en App Store Connect. Dale el rol con menos acceso que permita probar y apunta quién es en ESTADO.md. Cincuenta personas de la beta como usuarios del equipo es una decisión del operador (T4).
 
 ---
 
@@ -111,7 +111,7 @@ Lo primero de la fase F0 es mirarlo en developer.apple.com › Account › Membe
 
 ---
 
-## 4. Decisiones de Stefan
+## 4. Decisiones del operador
 
 La sesión prepara cada una con sus opciones y su coste. No elige por él. Ninguna fase que dependa de una decisión empieza sin ella por escrito, con fecha, en el chat o en `docs/audit/IOS/DECISIONES.md`.
 
@@ -120,9 +120,9 @@ La sesión prepara cada una con sus opciones y su coste. No elige por él. Ningu
 | T1 | **Vía** (§2) | I, O, M | I ahora; O con la S.L. |
 | T2 | **Identidad de la app** | Nombre en la tienda, bundle ID (p. ej. `org.ledgerchat.app`; no se puede cambiar después), SKU | Un bundle ID del dominio propio. No usar «Ledger» solo: comprobar marcas (`TRADEMARKS.md`; el proyecto no está afiliado a Ledger SAS). |
 | T3 | **Dónde vive la interfaz** (§5.2) | Empaquetada en la app, o cargada desde `ledgerchat.org` | Decidir tras el pico de F1 con medidas, no antes. |
-| T4 | **Quién prueba en interno** | Solo Stefan y dispositivos propios; o personas de la beta como usuarias del equipo | Empezar con Stefan y 2–3 personas de confianza. |
+| T4 | **Quién prueba en interno** | Solo el operador y dispositivos propios; o personas de la beta como usuarias del equipo | Empezar con el operador y 2–3 personas de confianza. |
 | T5 | **Cómo se compila** | Mac propio; Xcode Cloud (25 horas al mes incluidas, pero el flujo se configura desde Xcode en un Mac); GitHub Actions con macOS 26 o la imagen de Xcode 27 | GitHub Actions para builds repetibles, que ya es el CI del proyecto. Un Mac sigue haciendo falta para depurar en el dispositivo. |
-| T6 | **El dock en la app de iPhone** | Mantener el dock web (decisión vigente: 058 bloqueada, «se queda el dock»); o en iOS, la barra de pestañas nativa de Liquid Glass | La barra nativa en iOS (§6.2), solo en la app nativa y con su captura delante. Necesita que Stefan cambie la decisión para esa plataforma. |
+| T6 | **El dock en la app de iPhone** | Mantener el dock web (decisión vigente: 058 bloqueada, «se queda el dock»); o en iOS, la barra de pestañas nativa de Liquid Glass | La barra nativa en iOS (§6.2), solo en la app nativa y con su captura delante. Necesita que el operador cambie la decisión para esa plataforma. |
 | T7 | **Llamadas con CallKit y China** | CallKit en todo el mundo excepto el App Store de China, o sin CallKit | CallKit fuera de China: en China se exige desactivarlo. |
 | T8 | **Francia y cifrado** | Declaración francesa o excluir Francia al principio | Como en el prompt de tiendas (D4). |
 | T9 | **Edad** | 16 (términos actuales) con la Declared Age Range API donde la ley lo pida, o 18 | 16, con la API donde haga falta. El texto legal solo cambia por OD-8. |
@@ -169,7 +169,7 @@ La sesión prepara cada una con sus opciones y su coste. No elige por él. Ningu
 - arranque en frío;
 - memoria, y una prueba de Aztec (crear la cuenta o una prueba de pago en modo lectura) sin que el sistema mate la vista web.
 
-Con esos datos Stefan decide T3. Una mezcla (interfaz empaquetada que llama a la API remota con la sesión resuelta de forma nativa) es válida si pasa las mismas medidas.
+Con esos datos el operador decide T3. Una mezcla (interfaz empaquetada que llama a la API remota con la sesión resuelta de forma nativa) es válida si pasa las mismas medidas.
 
 ### 5.3 Passkeys sin tocar `passkey.ts` (puerta P2)
 
@@ -186,12 +186,12 @@ Con esos datos Stefan decide T3. Una mezcla (interfaz empaquetada que llama a la
 
   La API nativa de PRF existe desde iOS 18 (T12). Se prueba también con una passkey sincronizada desde otro dispositivo por iCloud.
 
-  Se guarda el hash del resultado, nunca el resultado. Si no coincide, **para todo** y avisa a Stefan: es el riesgo abierto de `PROTOCOLO_MAESTRO` §11.1.
+  Se guarda el hash del resultado, nunca el resultado. Si no coincide, **para todo** y avisa al operador: es el riesgo abierto de `PROTOCOLO_MAESTRO` §11.1.
 - **Sesión y secretos nativos:** en el Llavero de iOS, según `docs/mobile/secure-storage.md`, nunca en `localStorage` de la vista web.
 
 ### 5.4 Mensajes, medios y llamadas (puerta P3)
 
-- **XMTP en WKWebView:** WASM, OPFS con la `SyncAccessHandle`, un solo «tab». Probar historial grande, cerrar y abrir, poca memoria y la app matada a mitad de un envío. Si OPFS falla en WKWebView, no se inventa un parche: se documenta y se evalúan alternativas (SDK nativo de XMTP para iOS) como decisión de Stefan.
+- **XMTP en WKWebView:** WASM, OPFS con la `SyncAccessHandle`, un solo «tab». Probar historial grande, cerrar y abrir, poca memoria y la app matada a mitad de un envío. Si OPFS falla en WKWebView, no se inventa un parche: se documenta y se evalúan alternativas (SDK nativo de XMTP para iOS) como decisión del operador.
 - **La app es un dispositivo nuevo.** No hereda nada de la PWA de Safari: entra por «Añadir este dispositivo» o con la passkey, y crea otra instalación de XMTP. XMTP admite 10 instalaciones por persona (`lib/xmtp/client.ts` ya trata «10/10 installations»): la pantalla lo explica antes de revocar ninguna, como hoy.
 - **La vista web puede morir.** iOS mata el proceso de la vista web si usa demasiada memoria (pruebas de Aztec, historiales grandes). La app nativa lo detecta (`webViewWebContentProcessDidTerminate`), recarga sin perder la sesión y no repite ningún envío ni ninguna transacción a medias.
 - **Vuelta desde ZKPassport:** el `returnDeepLink` abre la app por enlace universal y retoma la verificación. Probado con la app de ZKPassport instalada y sin ella.
@@ -237,7 +237,7 @@ De «Adopting Liquid Glass» (§14):
 
 - **Barra de pestañas** con `UITabBarController` (o `TabView` en SwiftUI). Se encoge al hacer scroll (`tabBarMinimizeBehavior = .onScrollDown`) y la búsqueda es una pestaña con su rol (`UISearchTab`).
   - **Pestañas:** las del dock actual, en el mismo orden.
-  - **Sujeto a T6:** si Stefan mantiene el dock web también en iOS, esta sección se queda en la barra de navegación y los botones.
+  - **Sujeto a T6:** si el operador mantiene el dock web también en iOS, esta sección se queda en la barra de navegación y los botones.
 - **Barra de navegación** con `UINavigationBar` y el efecto de borde de scroll del sistema. Para barras propias: `UIScrollEdgeElementContainerInteraction`.
 - **Botones del sistema:** `UIButton.Configuration.glass()` / `.prominentGlass()`, o en SwiftUI `.buttonStyle(.glass)` / `.glassProminent`. Nada de cristales pintados a mano en lo nativo.
 - **Hojas nativas** solo donde aporten (compartir, selector de fotos, permisos). Las hojas de la app siguen en la web con nuestro cristal (§6.3).
@@ -324,7 +324,7 @@ Cada fila acaba con su evidencia en `docs/audit/IOS/cumplimiento.md`, con el com
 Ninguna sesión hace nada de eso, y si alguien lo pide, se dice que no y por qué.
 
 **La cuenta de Apple, protegida:**
-- verificación en dos pasos en la cuenta del titular, que solo usa Stefan;
+- verificación en dos pasos en la cuenta del titular, que solo usa el operador;
 - a cada persona del equipo, el rol con menos acceso que le sirva;
 - la clave de API de App Store Connect solo para subir builds, en los secretos del CI, y se revoca si se filtra o si cambia quién tiene acceso;
 - cuando Apple publica un acuerdo nuevo del programa, el titular lo acepta pronto: hasta entonces no se pueden subir builds;
@@ -345,9 +345,9 @@ Cada fase acaba con su evidencia en `docs/audit/IOS/ESTADO.md`. Una puerta falli
 | **F4** | Liquid Glass (§6): capa del sistema, puente con la web y capa del contenido alineada; icono. | **P4:** capturas en claro y oscuro, con Reducir transparencia, Aumentar contraste, Reducir movimiento y texto al máximo, revisadas a mano. Instruments sin fotogramas perdidos al hacer scroll. |
 | **F5** | Push de mensajes y llamadas (con su parte en el servidor y en el borrado de la cuenta), CallKit, enlaces universales, compartir, Face ID (214). | **P5:** notificación sin texto con la app cerrada; llamada entrante que suena con la app cerrada y siempre llega a CallKit; borrar la cuenta borra sus tokens. |
 | **F6** | Cumplimiento de §7: manifiesto de privacidad, etiquetas, cifrado, edad, cuenta de demostración, notas de revisión, licencias, soporte, DSA, seguridad de la cuenta de Apple. | **P6:** cada fila de §7 con su evidencia. |
-| **F7** | TestFlight interno (§9). | **P7:** Stefan instala desde TestFlight en su iPhone y entra con su cuenta real. |
+| **F7** | TestFlight interno (§9). | **P7:** El operador instala desde TestFlight en su iPhone y entra con su cuenta real. |
 | **F8** | Matriz de flujos (`PROTOCOLO_MAESTRO` §6) en al menos dos iPhones con iOS distintos (el último y el anterior soportado). | **P8:** la matriz completa en verde, con informe en `docs/audit/VERIFICATION_<fecha>.md`. |
-| **F9** | Externo o App Store: ficha en los cinco idiomas, capturas reales en los tamaños que pida App Store Connect, descripción comprobada contra el código. | Solo si la vía de §2 lo permite (O, o M decidida) y P1–P8 están en verde. Lo envía Stefan, no una sesión. |
+| **F9** | Externo o App Store: ficha en los cinco idiomas, capturas reales en los tamaños que pida App Store Connect, descripción comprobada contra el código. | Solo si la vía de §2 lo permite (O, o M decidida) y P1–P8 están en verde. Lo envía el operador, no una sesión. |
 
 ---
 
@@ -382,7 +382,7 @@ Cada fase acaba con su evidencia en `docs/audit/IOS/ESTADO.md`. Una puerta falli
 ## 10. Cómo convive con las olas de diseño
 
 - **Lo nativo vive en `ios/`, `lib/native/` y el puente de §6.2.** Lo que toque archivos compartidos (`LedgerChatV2.tsx`, `lib/i18n/messages/*.json`, `EXECUTION_LEDGER.md`) sigue la regla de §8 de `PROMPT_INTEGRACION_TOTAL.md`: `git merge origin/main` antes del PR, sumando los dos lados.
-- **Prioridad:** si Stefan quiere TestFlight primero, la ejecución programada de las olas se pausa durante F1–F3, que son las que más tocan el arranque y la sesión. Las olas de diseño no deben cambiar la entrada (001–023) mientras F2 esté abierta.
+- **Prioridad:** si el operador quiere TestFlight primero, la ejecución programada de las olas se pausa durante F1–F3, que son las que más tocan el arranque y la sesión. Las olas de diseño no deben cambiar la entrada (001–023) mientras F2 esté abierta.
 - **Lo que la app añade al catálogo** (barra de pestañas nativa, notificación del sistema, CallKit) se anota en `docs/design/INTEGRATION_MAP.md` con su pantalla, o como «solo iOS».
 
 ---
@@ -422,7 +422,7 @@ The app sells nothing. [If the wallet ships: it is non-custodial, test tokens ha
 and no feature is unlocked with cryptocurrency.]
 ```
 
-Va en inglés porque la revisión es en inglés. La sesión la traduce para Stefan antes de enviarla.
+Va en inglés porque la revisión es en inglés. La sesión la traduce para el operador antes de enviarla.
 
 ---
 
@@ -440,12 +440,12 @@ Todas las de `CLAUDE.md` y `PROTOCOLO_MAESTRO`, y además:
   - `check:copy` y `check:patterns`.
 
   Ninguna «facilidad para la revisión» se salta ninguno.
-- **Ninguna transacción** en Aztec Alpha sin la aprobación explícita de Stefan (cantidad y destino), tampoco para probar la app.
+- **Ninguna transacción** en Aztec Alpha sin la aprobación explícita del operador (cantidad y destino), tampoco para probar la app.
 - **Secretos** (claves de API de App Store Connect, certificados, `.p8`, `.env`): solo en los secretos del CI. Nunca se leen, se imprimen ni se guardan en el repositorio.
-- **Textos legales:** solo propuestas para Stefan y su abogado (OD-8).
+- **Textos legales:** solo propuestas para el operador y su abogado (OD-8).
 - **Wallet e ID card protegidos:** ni el cristal del sistema ni la integración nativa cambian su aspecto.
 - **Evidencia o nada:** «funciona» es un test, un comando, una captura o un hash. Si no, «no verificado».
-- **Push a ramas y PR** solo si Stefan lo ha pedido en la sesión. **Nunca** enviar a revisión de Apple desde una sesión: lo hace Stefan.
+- **Push a ramas y PR** solo si el operador lo ha pedido en la sesión. **Nunca** enviar a revisión de Apple desde una sesión: lo hace el operador.
 
 ---
 

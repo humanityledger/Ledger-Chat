@@ -17,7 +17,7 @@ describe('Aztec questions Q1, Q2, Q4, Q5', () => {
   });
   it('the forum draft asks; it implies no relationship with Aztec Labs', () => {
     const draft = fs.readFileSync('docs/aztec/FORUM_DRAFT_2026-11-19.md', 'utf8');
-    expect(draft).toMatch(/Stefan posts this/);
+    expect(draft).toMatch(/The operator posts this/i);
     const body = draft.slice(draft.indexOf('**Title:**'));
     expect(body).not.toMatch(/partner|official|endorse|backed by|in collaboration with|anonymous|untraceable|audited/i);
   });

@@ -25,8 +25,8 @@ export function overflowEdges(scrollLeft: number, clientWidth: number, scrollWid
 /** The mask that fades the edges with more content. Empty string when nothing is hidden. */
 export function edgeMask(start: boolean, end: boolean, fade = 28): string {
   if (!start && !end) return '';
-  const a = start ? `transparent 0, #000 ${fade}px` : '#000 0';
-  const b = end ? `#000 calc(100% - ${fade}px), transparent 100%` : '#000 100%';
+  const a = start ? `transparent 0, #141900 ${fade}px` : '#141900 0';
+  const b = end ? `#141900 calc(100% - ${fade}px), transparent 100%` : '#141900 100%';
   return `linear-gradient(to right, ${a}, ${b})`;
 }
 
@@ -98,7 +98,7 @@ export function ScrollRow({ children, className = '', rowClassName = '', role, a
   };
 
   const mask = edgeMask(edges.start, edges.end);
-  const arrow = `absolute top-1/2 -translate-y-1/2 z-[1] w-8 h-8 grid place-items-center rounded-full bg-white text-[#3d424b] shadow-[0_1px_4px_rgba(16,24,40,0.18)] border border-black/[0.06] hover:bg-[#f2f3f5] ${arrowClassName}`;
+  const arrow = `absolute top-1/2 -translate-y-1/2 z-[1] w-8 h-8 grid place-items-center rounded-full bg-white text-[#4b4f3b] shadow-[0_1px_4px_rgba(16,24,40,0.18)] border border-black/[0.06] hover:bg-[#f2ede4] ${arrowClassName}`;
 
   return (
     <div className={`relative min-w-0 ${className}`} data-testid={testId} data-overflow-start={edges.start || undefined} data-overflow-end={edges.end || undefined}>

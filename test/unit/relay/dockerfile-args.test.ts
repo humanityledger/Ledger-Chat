@@ -12,7 +12,7 @@ const declared = new Set([...dockerfile.matchAll(/^(?:ARG|ENV)\s+([A-Z0-9_]+)/gm
 
 /**
  * Read by the code but deliberately not passed to the build. Each needs a reason: either the value
- * must never reach a production bundle, or it could carry a provider key (docs/PENDING_STEFAN.md,
+ * must never reach a production bundle, or it could carry a provider key (docs/PENDING_OPERATOR.md,
  * P-04), or only code being retired reads it (docs/plan/status-and-phases.md, B11).
  */
 const NOT_PASSED: Record<string, string> = {

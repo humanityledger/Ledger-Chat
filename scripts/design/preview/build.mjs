@@ -83,7 +83,7 @@ const css = ['app/ledger-ds.css', 'app/glassmorphism.css', 'app/liquid-glass.css
 writeFileSync(join(out, 'extra.css'), css);
 writeFileSync(join(out, 'index.html'), `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>:root{--font-inter:Inter}html,body{margin:0}#root{position:fixed;inset:0;display:flex;flex-direction:column}body{font-family:Inter,system-ui,sans-serif}</style>
+<style>:root{--font-text:Inter}html,body{margin:0}#root{position:fixed;inset:0;display:flex;flex-direction:column}body{font-family:Inter,system-ui,sans-serif}</style>
 <link rel="stylesheet" href="tw.css"><link rel="stylesheet" href="extra.css"><link rel="stylesheet" href="app.css">
 </head><body><div id="root"></div><script src="app.js"></script></body></html>`);
 (await import('node:fs')).unlinkSync(wrapper);

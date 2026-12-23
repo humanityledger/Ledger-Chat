@@ -13,11 +13,11 @@ export function AgentLinkPage() {
     if (window.location.hash) window.history.replaceState({}, '', window.location.pathname);
   }, []);
   return (
-    <main className="min-h-dvh bg-[#f7f8fa] px-4 py-8">
+    <main className="min-h-dvh bg-[#f9f3ea] px-4 py-8">
       <div className="mx-auto w-full max-w-md space-y-4">
-        <h1 className="text-[22px] font-semibold text-[#15171c]">{t('AI agents')}</h1>
+        <h1 className="text-[22px] text-[#141900] font-display font-normal leading-[1.06] tracking-[-0.045em]">{t('AI agents')}</h1>
         {code !== null && <AgentLinkByCode initialCode={code} />}
-        <Link href="/chat" className="inline-flex min-h-[44px] items-center text-[14px] font-semibold text-[#15171c] underline underline-offset-4">{t('Open Ledger Chat')}</Link>
+        <Link href="/chat" className="inline-flex min-h-[44px] items-center text-[14px] font-semibold text-[#141900] underline underline-offset-4">{t('Open Ledger Chat')}</Link>
       </div>
     </main>
   );

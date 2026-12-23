@@ -22,16 +22,16 @@ export function ChatCredit({ align = 'start', className = '' }: { align?: 'start
   const end = align === 'end';
   return (
     <footer className={`flex flex-col gap-2 ${end ? 'items-end text-right' : 'items-start'} ${className}`}>
-      <p className="m-0 text-[12.5px] leading-[1.5] text-[#475467]">
-        {t("{0}, made by {MAKER}. Built on{value}{1}.", { 0: <span className="font-semibold text-[#15171c]">{t("Ledger Chat")}</span>, MAKER, value: ' ', 1: <a
+      <p className="m-0 text-[12.5px] leading-[1.5] text-[#4b4f3b]">
+        {t("{0}, made by {MAKER}. Built on{value}{1}.", { 0: <span className="font-semibold text-[#141900]">{t("Ledger Chat")}</span>, MAKER, value: ' ', 1: <a
           href={EXTERNAL_LINKS.aztec}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-[#15171c] underline decoration-[rgba(16,24,40,0.25)] underline-offset-[3px] hover:decoration-current"
+          className="font-semibold text-[#141900] underline decoration-[rgba(20,25,0,0.25)] underline-offset-[3px] hover:decoration-current"
         >
           {t("Aztec Network")}
         </a> })}</p>
-      <p className="m-0 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#475467]">
+      <p className="m-0 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#4b4f3b]">
         <HLLogo size={20} variant="mark" />
         <span>© 2026 {t(LEGAL_ENTITY.tradingName)}</span>
       </p>

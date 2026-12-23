@@ -145,7 +145,7 @@ export type PersonhoodStatus = {
   since?: string | null;
   /** The signed-in account the answer is about. */
   wallet?: string;
-  /** The verified name shown with the gold tick ("Stefan C."). */
+  /** The verified name shown with the gold tick ("Ana G."). */
   name?: string | null;
   /** Verified before the name was kept: one more scan adds it (/connect?verify=1&name=1). */
   needsName?: boolean;

@@ -206,7 +206,7 @@ describe('identity card, welcome, wallet and landing (28 Nov 2026)', () => {
 
   it('the landing has no blue accent and no dark section, and explains sign-up with ZKPassport', () => {
     const css = read('components/landing/site/site.module.css');
-    expect(css).toContain('--violet: #15171c;');
+    expect(css).toContain('--violet: #141900;');
     expect(css).not.toMatch(/#2754d6/i);
     const page = read('components/landing/site/SiteLanding.tsx');
     expect(page).not.toContain('tone="ink"');

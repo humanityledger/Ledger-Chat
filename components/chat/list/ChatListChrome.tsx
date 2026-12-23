@@ -31,7 +31,7 @@ export function ChatListFilters({ value, onChange, unreadChats = 0, folders, onF
   onFolders?: () => void;
 }) {
   const tr = useT();
-  const chip = (on: boolean) => `icon-btn shrink-0 h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap transition-colors ${on ? 'bg-[#15171c] lg-ink text-white font-semibold' : 'lg-card text-[#15171c] font-medium hover:bg-[#f7f8fa]'}`;
+  const chip = (on: boolean) => `icon-btn shrink-0 h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap transition-colors ${on ? 'bg-[#141900] lg-ink text-white font-semibold' : 'lg-card text-[#141900] font-medium hover:bg-[#f9f3ea]'}`;
   return (
     <GlassTabs tone="ink" drag={false} items="button" role="group" aria-label={tr("Filter chats")} className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 md:-mx-5 md:px-5 py-1" data-chat-filters="">
       {CHAT_FILTERS.map(([id, label]) => (
@@ -40,7 +40,7 @@ export function ChatListFilters({ value, onChange, unreadChats = 0, folders, onF
           type="button"
           aria-pressed={value === id}
           onClick={() => onChange(id)}
-          className={`icon-btn shrink-0 h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap transition-colors ${value === id ? 'bg-[#15171c] lg-ink text-white font-semibold' : 'lg-card text-[#15171c] font-medium hover:bg-[#f7f8fa]'}`}
+          className={`icon-btn shrink-0 h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap transition-colors ${value === id ? 'bg-[#141900] lg-ink text-white font-semibold' : 'lg-card text-[#141900] font-medium hover:bg-[#f9f3ea]'}`}
         >
           {tr(label)}
           {id === 'unread' && unreadChats > 0 ? <span className="tabular-nums">{' · '}{unreadChats > 99 ? '99+' : unreadChats}</span> : null}
@@ -74,7 +74,7 @@ export function ChatListSection({ label, count, children }: { label: 'Pinned' | 
       {label && (
         <p className="ld-label px-1 pb-2">{tr(label)}{typeof count === 'number' ? <span className="tabular-nums">{' · '}{count}</span> : null}</p>
       )}
-      <div className="ld-card [&>.hl-row+.hl-row]:border-t [&>.hl-row+.hl-row]:border-[#eceef2]" data-chat-card="">
+      <div className="ld-card [&>.hl-row+.hl-row]:border-t [&>.hl-row+.hl-row]:border-[#e8e8e6]" data-chat-card="">
         {children}
       </div>
     </section>
@@ -91,11 +91,11 @@ export function ChatListLoading() {
     <div className="px-4 md:px-3 pt-3" role="status" aria-live="polite" data-chat-list-loading="">
       <div className="ld-card" aria-hidden="true">
         {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className={`flex items-center gap-3 px-4 h-[72px] ${i ? 'border-t border-[#eceef2]' : ''}`}>
-            <span className="w-12 h-12 rounded-full bg-[#eceef2] shrink-0" />
+          <div key={i} className={`flex items-center gap-3 px-4 h-[72px] ${i ? 'border-t border-[#e8e8e6]' : ''}`}>
+            <span className="w-12 h-12 rounded-full bg-[#e8e8e6] shrink-0" />
             <span className="flex-1 min-w-0 flex flex-col gap-2">
-              <span className="h-3 w-2/5 rounded-full bg-[#eceef2]" />
-              <span className="lg-recessed h-3 w-3/5 rounded-full bg-[#f2f4f7]" />
+              <span className="h-3 w-2/5 rounded-full bg-[#e8e8e6]" />
+              <span className="lg-recessed h-3 w-3/5 rounded-full bg-[#f2ede4]" />
             </span>
           </div>
         ))}
@@ -113,7 +113,7 @@ export function ChatListInboxEmpty({ onSearch, onShowCode }: { onSearch?: () => 
   const tr = useT();
   return (
     <div className="flex flex-col flex-1 items-center justify-center text-center px-6 py-10" data-chat-list-empty="inbox">
-      <div className="ld-row__icon w-16 h-16 rounded-[18px] mb-4 text-[#15171c]" aria-hidden="true">
+      <div className="ld-row__icon w-16 h-16 rounded-[18px] mb-4 text-[#141900]" aria-hidden="true">
         <MessagesSquare size={28} strokeWidth={1.6} />
       </div>
       <h2 className="ld-title">{tr("You have no chats yet")}</h2>
@@ -121,12 +121,12 @@ export function ChatListInboxEmpty({ onSearch, onShowCode }: { onSearch?: () => 
       {(onSearch || onShowCode) && (
         <div className="w-full max-w-[320px] mt-6 flex flex-col gap-2">
           {onSearch && (
-            <button type="button" onClick={onSearch} className="h-12 rounded-xl bg-[#15171c] lg-ink text-white text-[15px] font-semibold hover:bg-[#2b2f38] transition-colors">
+            <button type="button" onClick={onSearch} className="h-12 rounded-xl bg-[#141900] lg-ink text-white text-[15px] font-semibold hover:bg-[#292e17] transition-colors">
               {tr("Search for someone")}
             </button>
           )}
           {onShowCode && (
-            <button type="button" onClick={onShowCode} className="h-11 rounded-xl lg-card text-[#15171c] text-[15px] font-semibold hover:bg-[#f7f8fa] transition-colors">
+            <button type="button" onClick={onShowCode} className="h-11 rounded-xl lg-card text-[#141900] text-[15px] font-semibold hover:bg-[#f9f3ea] transition-colors">
               {tr("Show my code")}
             </button>
           )}
@@ -143,13 +143,13 @@ export function ChatListFilterEmpty({ filter, onAddChats }: { filter: ListFilter
   if (filter.startsWith('folder:')) {
     return (
       <div className="px-6 py-10 flex flex-col items-center text-center gap-3" data-chat-list-empty="folder">
-        <p className="text-[14px] text-[#475061]">{tr("No chats in this folder.")}</p>
+        <p className="text-[14px] text-[#4b4f3b]">{tr("No chats in this folder.")}</p>
         {onAddChats && <button type="button" className="ld-btn ld-btn--secondary" onClick={onAddChats}>{tr("Add chats")}</button>}
       </div>
     );
   }
   return (
-    <p className="px-6 py-10 text-center text-[14px] text-[#475061]" data-chat-list-empty={filter}>
+    <p className="px-6 py-10 text-center text-[14px] text-[#4b4f3b]" data-chat-list-empty={filter}>
       {filter === 'unread' ? tr("You are all caught up.") : filter === 'groups' ? tr("No group chats yet.") : filter === 'payments' ? tr("No chats with a recent payment.") : tr("No chats here.")}
     </p>
   );

@@ -6,7 +6,7 @@ Pantallas: 163, 172 (y la barra de llamada de grupo del tablero 168)
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Escrita en la ola 42 (16-dic-2026). Hasta que Stefan la apruebe no hay código de esta función.
+Escrita en la ola 42 (16-dic-2026). Hasta que el operador la apruebe no hay código de esta función.
 
 ## 1. Hoy
 
@@ -27,7 +27,7 @@ Una llamada de voz o de vídeo dentro de un grupo o un canal de comunidad, para 
 ## 3. Datos
 
 - **Sin sala en el servidor, si se puede:** malla WebRTC (cada persona con cada una), con la señal como mensajes XMTP del propio grupo. Funciona hasta unas 4 personas; más allá el ancho de subida de un teléfono no alcanza.
-- **Con más personas** haría falta un servidor de medios (SFU). Eso cambia la privacidad (ver §5) y el coste, y es una decisión de Stefan.
+- **Con más personas** haría falta un servidor de medios (SFU). Eso cambia la privacidad (ver §5) y el coste, y es una decisión del operador.
 - Nada nuevo en Prisma en la opción de malla. Si se eligiera una sala en el servidor, el modelo sería aditivo, con caducidad, y sustituiría a las rutas retiradas en lugar de reabrirlas.
 
 ## 4. API
@@ -42,7 +42,7 @@ Una llamada de voz o de vídeo dentro de un grupo o un canal de comunidad, para 
 
 ## 6. Ajustes
 
-Ninguno nuevo en la opción de malla. Si hiciera falta un tope de personas, va con su valor por defecto en `lib/settings/schema.ts` solo si es de la persona; si es del servicio, es una constante del servidor que decide Stefan.
+Ninguno nuevo en la opción de malla. Si hiciera falta un tope de personas, va con su valor por defecto en `lib/settings/schema.ts` solo si es de la persona; si es del servicio, es una constante del servidor que decide el operador.
 
 ## 7. Tests y criterio de aceptación
 
@@ -59,4 +59,4 @@ Ninguno nuevo en la opción de malla. Si hiciera falta un tope de personas, va c
 
 - No se reabren las rutas retiradas de salas: tenían su propio modelo de contraseña y moderación, y nadie las usa.
 - No se promete un número de personas sin probarlo en teléfonos reales.
-- **Necesita decisión de Stefan:** malla para pocas personas o servidor de medios, y el tope de personas.
+- **Necesita decisión del operador:** malla para pocas personas o servidor de medios, y el tope de personas.

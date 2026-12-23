@@ -11,7 +11,7 @@ Reglas
     ◦ Ninguna recompensa de bug bounty, plazo de respuesta, auditoría o certificación que no exista por escrito. Si no hay programa de recompensas, la página dice "responsible disclosure, no paid bounty yet".
 2.  Archivos protegidos.
     ◦ No edites el texto de lib/docs/pages/legal.ts ni de lib/docs/pages/protocol.ts. Sí puedes cambiar cómo se pintan: componentes, estilos y plantilla.
-    ◦ Si encuentras algo desactualizado o contradictorio en esos dos, escríbelo en docs/proposals/legal-protocol-changes.md con la línea, la fuente y el texto propuesto, para que lo apruebe Stefan (y el abogado en lo legal).
+    ◦ Si encuentras algo desactualizado o contradictorio en esos dos, escríbelo en docs/proposals/legal-protocol-changes.md con la línea, la fuente y el texto propuesto, para que lo apruebe el operador (y el abogado en lo legal).
 3.  Cifrado y alpha con su alcance exacto:
     ◦ mensajes directos E2E con MLS por XMTP; comunidades legibles por el servidor;
     ◦ sin auditoría externa ("internal security review");
@@ -117,7 +117,7 @@ Confianza
     ◦ el canal real (correo o GitHub Private Vulnerability Reporting del repositorio, si está activo);
     ◦ la clave PGP si existe;
     ◦ y /.well-known/security.txt según RFC 9116, con fecha de caducidad.
-  Para fallos del protocolo de Aztec, su vía oficial. Plazos y recompensas, solo los que Stefan escriba.
+  Para fallos del protocolo de Aztec, su vía oficial. Plazos y recompensas, solo los que el operador escriba.
 • Audits:
     ◦ la revisión interna del 18/11/2026 (docs/audit/INTERNAL_SECURITY_REVIEW_2026-11-18.md), con sus hallazgos y su estado;
     ◦ la frase "no external audit yet";
@@ -125,7 +125,7 @@ Confianza
 • Status: el estado real de la app, de la API y de la red de Aztec (bloque actual), la prueba de entrega del prompt 3 cuando exista, y el historial de incidencias publicado.
 • Protocol metrics (/protocol): las métricas reales con su fuente y su hora.
 Empresa y legal
-• About: quién construye Ledger Chat y por qué, con lo que Stefan apruebe. Sin equipo inventado.
+• About: quién construye Ledger Chat y por qué, con lo que el operador apruebe. Sin equipo inventado.
 • Brand:
     ◦ el kit descargable de Ledger Chat: logo en SVG y PNG, colores, tipografía, el QR con marca y capturas reales;
     ◦ las reglas de uso;
@@ -229,7 +229,7 @@ Control de calidad
 3.  Diagramas. Cada .mmd tiene su SVG actualizado, su accDescr y su lista de archivos.
 4.  Capturas de cada página a 390, 1024 y 1440 px en la PR, revisadas contra el sistema de diseño.
 5.  La tabla del inventario, con cada fila marcada como resuelta.
-Lo que hace Stefan
+Lo que hace el operador
 • Aprobar los textos de About, Contact, Security (plazos, PGP y, si los hay, recompensas) y Brand.
 • Revisar con el abogado la propuesta de cambios en lo legal.
 • Activar GitHub Private Vulnerability Reporting en el repositorio si quiere ese canal.
@@ -240,4 +240,4 @@ Definición de terminado
 [ ] Glosario de Aztec, versiones visibles y riesgos de Alpha enlazados.
 [ ] security.txt, SECURITY.md, CONTRIBUTING.md, plantillas, sitemap.xml, llms.txt y RSS del changelog.
 [ ] Comprobador de enlaces, test de afirmaciones y test de diagramas en la CI. Las cuatro comprobaciones obligatorias en verde.
-[ ] Propuesta de cambios para legal.ts y protocol.ts escrita para Stefan, sin editar esos archivos.
+[ ] Propuesta de cambios para legal.ts y protocol.ts escrita para el operador, sin editar esos archivos.

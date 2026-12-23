@@ -33,13 +33,13 @@ Shield's v5 addresses are for withdrawals only and are never used.
 
 ## Switching it on: the steps, in order
 
-Each step is a pull request on a `claude/` branch. Stefan merges it. No agent signs or broadcasts.
+Each step is a pull request on a `claude/` branch. The operator merges it. No agent signs or broadcasts.
 
 1. **Gate `legal`:** a written note from counsel. It covers that Ledger Chat is non-custodial software and is not a crypto-asset service provider for cUSDC payments, plus the terms for real payments. Agents do not write legal texts (OD-8).
 2. **Gate `entity`:** the S.L. exists. Its terms of use and privacy policy are published.
 3. **Gate `onchain`:** extend the read-only preflight (`test/live/aztec-mainnet-preflight.live.test.ts`) to read the cUSDC instance from the v6 node. It records the class ID and the deployment, and the token's name, symbol and decimals from public storage. If all of that matches, `verifiedOnChain` becomes true with the run number.
 4. **Wallet slot:** add a `CUSDC` slot to `TokenKey` and `TOKEN_ORDER` (`lib/aztec/wallet/config.ts`) and to `SLOTS` (`scripts/aztec/check-alpha-config.mjs`). Move cUSDC from `plannedTokens` to `tokens`. The test `never names an operator token like a real asset` keeps refusing operator tokens named USDC; give it an `issuer` exception for third-party tokens.
-5. **Caps:** a cap per payment in cUSDC in `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS`, signed by Stefan (gate `operator`).
+5. **Caps:** a cap per payment in cUSDC in `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS`, signed by the operator (gate `operator`).
 6. **Fees:** optional. Use Shield's Bridged FPC so users can pay fees without bridging AZTEC. This is a separate decision, because Ledger Chat sponsors no fee today.
 7. **Words:** the wallet labels cUSDC "Issued by human.tech" and links to Shield to bridge in and out. The landing FAQ answer changes from "planned" to "available" only in this PR.
 8. **Gate `alpha`:** the HLC alpha has finished within the targets in `docs/alpha/TESTER_MISSIONS.md`.
@@ -69,5 +69,5 @@ While any gate is unmet, the wallet drops cUSDC from its token list even if it i
 - **Still to do, each behind its gate:**
   - the preflight confirming the address on the node (`onchain`);
   - a token record in `tokens` with its class;
-  - Stefan's PR turning each gate's `met` to true, with evidence.
+  - The operator's PR turning each gate's `met` to true, with evidence.
 

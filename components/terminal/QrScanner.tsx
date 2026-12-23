@@ -248,15 +248,15 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
         return (
             <div className={`w-full flex flex-col items-center gap-6 ${className ?? ''}`}>
                 <div className="flex flex-col items-center gap-4 text-center">
-                    <h3 className="font-mono text-xl font-semibold tracking-[0.2em] text-[#15171c]">{projectTitle || t("Link Device")}</h3>
-                    <p className="text-xs text-[#5b606b] max-w-xs leading-relaxed font-serif">
+                    <h3 className="font-mono text-xl font-semibold tracking-[0.2em] text-[#141900]">{projectTitle || t("Link Device")}</h3>
+                    <p className="text-xs text-[#626554] max-w-xs leading-relaxed font-serif">
                         {projectDescription || t("Scan this QR code from the HumanID mobile terminal to securely link your sovereign session.")}
                     </p>
                 </div>
                 
                 {projectLoading ? (
                     <div className="w-64 h-64 flex items-center justify-center border border-black/10 rounded-3xl bg-black/5">
-                        <Loader size={36} className="animate-spin text-[#5b606b]" />
+                        <Loader size={36} className="animate-spin text-[#626554]" />
                     </div>
                 ) : projectData ? (
                     <div className="p-3 bg-white rounded-3xl border border-black/10 shadow-xl overflow-hidden">
@@ -269,7 +269,7 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                 )}
                 
                 {projectData && !projectValue && (
-                    <button onClick={generateQr} className="text-[12px] tabular-nums text-[#5b606b] hover:opacity-80 transition-opacity flex items-center gap-2">
+                    <button onClick={generateQr} className="text-[12px] tabular-nums text-[#626554] hover:opacity-80 transition-opacity flex items-center gap-2">
                         <RefreshCcw size={12} />{" "}{t("Refresh QR Code")}
                     </button>
                 )}
@@ -291,7 +291,7 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                             <div className="absolute bottom-3 left-3 w-7 h-7 border-b-2 border-l-2 border-black/20 rounded-bl-2xl" />
                             <div className="absolute bottom-3 right-3 w-7 h-7 border-b-2 border-r-2 border-black/20 rounded-br-2xl" />
                             <Camera size={36} className="text-black/10 mb-2" />
-                            <span className="text-[12px] tabular-nums text-[#5b606b]">{t("Awaiting Activation")}</span>
+                            <span className="text-[12px] tabular-nums text-[#626554]">{t("Awaiting Activation")}</span>
                         </div>
                         <div className="w-full space-y-3">
                             <button onClick={startCamera}
@@ -311,7 +311,7 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                     <motion.div key="requesting" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                         className="flex flex-col items-center gap-4 py-16">
                         <div className="w-14 h-14 rounded-full border-2 border-black/20 border-t-black animate-spin" />
-                        <p className="font-mono text-[12px] text-[#5b606b]">{t("Requesting camera access")}</p>
+                        <p className="font-mono text-[12px] text-[#626554]">{t("Requesting camera access")}</p>
                     </motion.div>
                 )}
 
@@ -319,8 +319,8 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                 {state === 'validating' && (
                     <motion.div key="validating" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                         className="flex flex-col items-center gap-4 py-16">
-                        <Loader size={36} className="animate-spin text-[#5b606b]" />
-                        <p className="font-mono text-[12px] text-[#5b606b]">{t("Validating QR token")}</p>
+                        <Loader size={36} className="animate-spin text-[#626554]" />
+                        <p className="font-mono text-[12px] text-[#626554]">{t("Validating QR token")}</p>
                     </motion.div>
                 )}
 
@@ -341,7 +341,7 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                                     className="absolute left-6 right-6 h-0.5 bg-white/20 shadow-[0_0_16px_rgba(255,255,255,0.2)]" />
                             </div>
                         </div>
-                        <p className="font-mono text-[12px] text-[#5b606b]">
+                        <p className="font-mono text-[12px] text-[#626554]">
                             {t("Point at the QR code on your PC screen")}
                         </p>
                         <div className="w-full space-y-3 pt-2">
@@ -349,7 +349,7 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                                 <Camera size={14} />{" "}{t("Upload QR Image")}
                                 <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
                             </label>
-                            <button onClick={reset} className="w-full text-[#5b606b] text-xs tabular-nums hover:text-black/60 transition-colors">
+                            <button onClick={reset} className="w-full text-[#626554] text-xs tabular-nums hover:text-black/60 transition-colors">
                                 {t("Cancel")}
                             </button>
                         </div>
@@ -362,12 +362,12 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                         className="flex flex-col items-center gap-5 text-center py-8">
                         <motion.div animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 0.6, type: 'spring' }}
                             className="w-20 h-20 rounded-full bg-black/5 border border-black/10 flex items-center justify-center">
-                            <CheckCircle size={40} className="text-[#5b606b]" />
+                            <CheckCircle size={40} className="text-[#626554]" />
                         </motion.div>
-                        <h3 className="font-mono text-xl font-semibold text-[#15171c]">{t("Bridge Established")}</h3>
+                        <h3 className="font-mono text-xl font-semibold text-[#141900]">{t("Bridge Established")}</h3>
                         <p className="text-xs text-black/60 max-w-xs leading-relaxed font-serif">{message}</p>
                         <button onClick={reset}
-                            className="mt-2 px-6 py-2 rounded-lg border border-black/10 text-[#5b606b] text-[12px] font-semibold hover:bg-black/5 transition-colors flex items-center gap-2">
+                            className="mt-2 px-6 py-2 rounded-lg border border-black/10 text-[#626554] text-[12px] font-semibold hover:bg-black/5 transition-colors flex items-center gap-2">
                             <RefreshCcw size={12} />{" "}{t("Scan another")}
                         </button>
                     </motion.div>
@@ -380,7 +380,7 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                         <div className="w-20 h-20 rounded-full bg-[#e5484d]/10 border border-red-500/30 flex items-center justify-center">
                             <XCircle size={40} className="text-red-400" />
                         </div>
-                        <h3 className="font-mono text-xl font-semibold text-[#15171c]">
+                        <h3 className="font-mono text-xl font-semibold text-[#141900]">
                             {mode === 'scan' ? t("Scan Failed") : t("Link Failed")}
                         </h3>
                         <p className="text-xs text-black/60 max-w-xs leading-relaxed font-serif">{message}</p>

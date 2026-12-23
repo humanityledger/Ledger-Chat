@@ -2,6 +2,7 @@ import type { Config } from "tailwindcss";
 // An import rather than require(): Node 22 and later load this file as an ES
 // module, where require is not defined and the whole CSS build fails.
 import typography from "@tailwindcss/typography";
+import { ACCENT, GREENS, GREY, INK, LIME, LIME_SOFT, LIME_TINT, NEUTRALS, PAPER } from "./scripts/brand/palette.mjs";
 
 const config: Config = {
     content: [
@@ -25,8 +26,11 @@ const config: Config = {
     theme: {
         extend: {
             fontFamily: {
-                sans: ["Inter", "sans-serif"],
-                mono: ["JetBrains Mono", "Fira Code", "monospace"],
+                // The brand's typefaces (app/fonts.ts, app/ledger-tokens.css).
+                sans: ["var(--font-text)"],
+                serif: ["var(--font-display)"],
+                display: ["var(--font-display)"],
+                mono: ["var(--font-code)"],
             },
             fontSize: {
                 "ledger-xs": ["var(--ledger-text-xs)", { lineHeight: "1" }],
@@ -57,10 +61,19 @@ const config: Config = {
                 slow: "var(--ledger-dur-slow)",
             },
             colors: {
+                // The palette of the brand (docs/design/BRAND.md). White is Paper, black is Ink, and every cold grey
+                // and blue of Tailwind is a tone of the line between them, or lime: a class written from habit
+                // (text-gray-500, bg-blue-50) still comes out right. Reds, ambers and pinks keep their meaning.
+                paper: PAPER, ink: INK, lime: { ...ACCENT, DEFAULT: LIME, tint: LIME_TINT, soft: LIME_SOFT },
+                white: PAPER, black: INK,
+                gray: NEUTRALS, slate: NEUTRALS, zinc: NEUTRALS, neutral: NEUTRALS, stone: NEUTRALS,
+                blue: ACCENT, indigo: ACCENT, violet: ACCENT, purple: ACCENT, sky: ACCENT, cyan: ACCENT,
+                green: GREENS, emerald: GREENS, teal: GREENS,
+
                 // Sistema Void
-                void: "#000000",
-                obsidian: "#050505",
-                surface: "#0a0a0c",
+                void: INK,
+                obsidian: INK,
+                surface: INK,
 
                 // Sistema Glass
                 "glass-border": "rgba(255, 255, 255, 0.08)",
@@ -69,11 +82,11 @@ const config: Config = {
 
                 // Semantic Accents
                 midgard: { // Monochrome Identity
-                    DEFAULT: "#ffffff", // Pure White
-                    glow: "rgba(255, 255, 255, 0.5)",
+                    DEFAULT: PAPER,
+                    glow: "rgba(255, 249, 242, 0.5)",
                 },
                 asgard: { // Monochrome Accent
-                    DEFAULT: "#cccccc", // Light Gray
+                    DEFAULT: GREY[100],
                     glow: "rgba(204, 204, 204, 0.5)",
                 },
 

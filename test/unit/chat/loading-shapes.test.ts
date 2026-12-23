@@ -26,6 +26,6 @@ describe('loading a chat', () => {
     expect(block).not.toMatch(/animate-|rounded-\[/);
   });
   it('on a dark wallpaper the line is light', () => {
-    expect(css).toMatch(/\[data-wallpaper-tone="dark"\] \.msg-loading-line \{ color: rgba\(255, 255, 255, 0\.78\)/);
+    expect(css).toMatch(/\[data-wallpaper-tone="dark"\] \.msg-loading-line \{ color: rgba\(255, 249, 242, 0\.78\)/);
   });
 });

@@ -2,7 +2,7 @@
 
 > 12-dic-2026. Complementa `PROTOCOLO_MAESTRO.md`, `ERRORES_ENTRE_PERSONAS.md` y `JANUARY_SCALE_READINESS.md`; no los sustituye. Cuando una mejora ya tiene identificador en esos documentos (E-…, R-…, A-…), se cita.
 >
-> **Reglas que esta lista no cambia** (`CLAUDE.md` y `PROTOCOLO_MAESTRO.md` §1): la beta de cUSDC sigue en 100 personas y sus topes; ninguna mejora desactiva `CUSDC_GATES`, exits-only, G7, `ETHEREUM_ACCESS_UNTIL`, ZKPassport en el servidor, `check:copy` ni `check:patterns`; nada toca `keys.ts`, `passkey.ts` ni la derivación de cuentas sin una migración aprobada; no hay transacciones en Alpha sin la aprobación de Stefan.
+> **Reglas que esta lista no cambia** (`CLAUDE.md` y `PROTOCOLO_MAESTRO.md` §1): la beta de cUSDC sigue en 100 personas y sus topes; ninguna mejora desactiva `CUSDC_GATES`, exits-only, G7, `ETHEREUM_ACCESS_UNTIL`, ZKPassport en el servidor, `check:copy` ni `check:patterns`; nada toca `keys.ts`, `passkey.ts` ni la derivación de cuentas sin una migración aprobada; no hay transacciones en Alpha sin la aprobación del operador.
 
 ## Cómo se lee
 
@@ -11,13 +11,13 @@
   - ✅ repo: ya existe (con referencia);
   - 🔜: siguiente, con su criterio de aceptación;
   - ⛔: depende de Aztec, de una auditoría o de un tercero;
-  - 🧑‍⚖️: decisión de Stefan.
+  - 🧑‍⚖️: decisión del operador.
 - **Aztec:** cómo encaja con lo que publica Aztec Labs. "Neutral" significa que no toca la red.
 - **Criterio:** cuándo se puede dar por hecha. Nada se anuncia antes de cumplirlo.
 
 ## Camino a cientos de miles de personas
 
-Ledger Chat no pasa de 100 a 100.000 personas con un cambio de código. Cada escalón exige cumplir su criterio, y la decisión de abrirlo es de Stefan.
+Ledger Chat no pasa de 100 a 100.000 personas con un cambio de código. Cada escalón exige cumplir su criterio, y la decisión de abrirlo es del operador.
 
 | Escalón | Personas | Condición para abrirlo |
 |---|---|---|

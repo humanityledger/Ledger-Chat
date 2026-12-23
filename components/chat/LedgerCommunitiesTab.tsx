@@ -42,7 +42,7 @@ function CommunityMark({ c, size = 44 }: { c: Community; size?: number }) {
   return (
     <span
       className="rounded-[14px] flex items-center justify-center font-semibold shrink-0 select-none"
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.36), ...tintFor(Array.from(c.id).map(ch => ch.charCodeAt(0).toString(16)).join('').slice(0, 6)), color: '#15171c' }}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.36), ...tintFor(Array.from(c.id).map(ch => ch.charCodeAt(0).toString(16)).join('').slice(0, 6)), color: '#141900' }}
       aria-hidden="true"
     >
       {letters}
@@ -81,7 +81,7 @@ function CommunityRow({ c, onOpen, onManage, onLeave, onDelete }: { c: Community
   return (
     <li>
       {menu && <ContextMenu at={menu} items={rowMenu(c, onOpen, onManage, onLeave, onDelete)} label={t("{name} actions", { name: c.name })} onClose={() => setMenu(null)} />}
-      <button type="button" {...handlers} style={{ WebkitTouchCallout: 'none' }} onClick={() => { if (!consumeLongPress()) onOpen(); }} aria-label={t("Open {name}", { name: c.name })} className="ld-row w-full focus:outline-none focus-visible:ring-4 focus-visible:ring-[#15171c]/20 transition-colors text-left">
+      <button type="button" {...handlers} style={{ WebkitTouchCallout: 'none' }} onClick={() => { if (!consumeLongPress()) onOpen(); }} aria-label={t("Open {name}", { name: c.name })} className="ld-row w-full focus:outline-none focus-visible:ring-4 focus-visible:ring-[#141900]/20 transition-colors text-left">
         <CommunityMark c={c} size={44} />
         <span className="flex-1 min-w-0">
           <span className="block ld-body truncate" style={{ fontWeight: 600 }}>{c.name}</span>
@@ -221,7 +221,7 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
 
   const q = search.trim().toLowerCase();
   const visiblePublic = publicOnes.filter(c => !q || c.name.toLowerCase().includes(q) || c.description?.toLowerCase().includes(q));
-  const field = 'w-full min-h-[48px] px-4 py-3 rounded-[12px] lg-recessed border-2 border-transparent text-[15px] text-[#15171c] placeholder:text-[#4a505c] outline-none focus:border-[#15171c] focus:ring-2 focus:ring-[#15171c]/10';
+  const field = 'w-full min-h-[48px] px-4 py-3 rounded-[12px] lg-recessed border-2 border-transparent text-[15px] text-[#141900] placeholder:text-[#4b4f3b] outline-none focus:border-[#141900] focus:ring-2 focus:ring-[#141900]/10';
 
   return (
     <div className="flex-1 overflow-y-auto flex flex-col bg-transparent">
@@ -234,7 +234,7 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
               role="tab"
               aria-selected={view === id}
               onClick={() => setView(id)}
-              className={`flex-1 min-h-[40px] text-[14px] font-semibold rounded-full transition-colors ${view === id ? 'lg-active-capsule text-[#15171c]' : 'text-[#3d424b] hover:text-[#15171c]'}`}
+              className={`flex-1 min-h-[40px] text-[14px] font-semibold rounded-full transition-colors ${view === id ? 'lg-active-capsule text-[#141900]' : 'text-[#4b4f3b] hover:text-[#141900]'}`}
             >
               {t(label)}
             </button>

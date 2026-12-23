@@ -52,13 +52,13 @@ export function StoryQuote({ kind, snippet, mine, authorName, onDark }: {
       className={`flex items-center gap-2.5 mb-1.5 -mx-1 p-2 rounded-[10px] text-left max-w-[260px] ${onDark ? 'bg-white/10' : 'lg-recessed'}`}
     >
       <span
-        className={`w-9 h-[54px] rounded-md shrink-0 flex items-center justify-center ${onDark ? 'bg-white/15 text-white/85' : 'bg-[#e4e7ec] text-[#475061]'}`}
+        className={`w-9 h-[54px] rounded-md shrink-0 flex items-center justify-center ${onDark ? 'bg-white/15 text-white/85' : 'bg-[#e8e8e6] text-[#4b4f3b]'}`}
       >
         <KindGlyph kind={kind} />
       </span>
       <span className="flex flex-col min-w-0">
-        <span className={`text-[12.5px] font-semibold truncate ${onDark ? 'text-white/90' : 'text-[#15171c]'}`}>{label}</span>
-        <span className={`text-[12.5px] line-clamp-2 ${onDark ? 'text-white/75' : 'text-[#5b606b]'}`}>{body(kind, snippet)}</span>
+        <span className={`text-[12.5px] font-semibold truncate ${onDark ? 'text-white/90' : 'text-[#141900]'}`}>{label}</span>
+        <span className={`text-[12.5px] line-clamp-2 ${onDark ? 'text-white/75' : 'text-[#626554]'}`}>{body(kind, snippet)}</span>
       </span>
     </div>
   );
@@ -73,21 +73,21 @@ export function StoryReplyBanner({ kind, snippet, authorName, onCancel }: {
   const t = useT();
   const body = useQuoteBody();
   return (
-    <div data-testid="story-reply-banner" className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[#e4e7ec] rounded-xl flex items-start gap-2">
-      <span className="w-9 h-[54px] rounded-md shrink-0 flex items-center justify-center bg-[#e4e7ec] text-[#475061]">
+    <div data-testid="story-reply-banner" className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[#e8e8e6] rounded-xl flex items-start gap-2">
+      <span className="w-9 h-[54px] rounded-md shrink-0 flex items-center justify-center bg-[#e8e8e6] text-[#4b4f3b]">
         <KindGlyph kind={kind} />
       </span>
       <div className="flex-1 min-w-0">
-        <p className="text-[12.5px] font-medium text-[#15171c]">{t("Replying to {name}'s story", { name: authorName })}</p>
-        <p className="text-[13.5px] text-[#5b606b] truncate">{body(kind, snippet)}</p>
-        <p className="mt-1 text-[12.5px] leading-[17px] text-[#5b606b]">
+        <p className="text-[12.5px] font-medium text-[#141900]">{t("Replying to {name}'s story", { name: authorName })}</p>
+        <p className="text-[13.5px] text-[#626554] truncate">{body(kind, snippet)}</p>
+        <p className="mt-1 text-[12.5px] leading-[17px] text-[#626554]">
           {t('The story disappears after 24 hours. Your reply stays in this chat like any other message, with a short quote of the story.')}
         </p>
       </div>
       <button
         type="button"
         onClick={onCancel}
-        className="icon-btn w-11 h-11 rounded-full hover:bg-[#eff1f4] flex items-center justify-center text-[#475061] shrink-0"
+        className="icon-btn w-11 h-11 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#4b4f3b] shrink-0"
         aria-label={t('Cancel reply')}
       >
         <X size={16} strokeWidth={1.9} />

@@ -94,7 +94,7 @@
   bottom: 14px;
   width: 2px;
   border-radius: 2px;
-  background: rgba(16, 24, 40, 0.08);
+  background: rgba(20, 25, 0, 0.08);
 }
 
 .step::after {
@@ -218,13 +218,13 @@
   overflow: hidden;
   border-radius: 26px;
   background:
-    radial-gradient(110% 70% at 50% -5%, #ffffff 0%, rgba(255, 255, 255, 0) 62%),
-    radial-gradient(90% 55% at 50% 108%, rgba(82, 0, 255, 0.07) 0%, rgba(82, 0, 255, 0) 70%),
-    linear-gradient(180deg, #f3f4f6 0%, #e4e6ea 100%);
+    radial-gradient(110% 70% at 50% -5%, #fff9f2 0%, rgba(255, 249, 242, 0) 62%),
+    radial-gradient(90% 55% at 50% 108%, rgba(20, 25, 0, 0.07) 0%, rgba(20, 25, 0, 0) 70%),
+    linear-gradient(180deg, #f2ede4 0%, #e8e8e6 100%);
   box-shadow:
-    0 60px 110px -50px rgba(16, 24, 40, 0.55),
-    0 18px 40px -24px rgba(16, 24, 40, 0.35),
-    0 0 0 1px rgba(16, 24, 40, 0.06);
+    0 60px 110px -50px rgba(20, 25, 0, 0.55),
+    0 18px 40px -24px rgba(20, 25, 0, 0.35),
+    0 0 0 1px rgba(20, 25, 0, 0.06);
   isolation: isolate;
 }
 
@@ -249,6 +249,7 @@
   width: 100%;
   height: 100%;
   border-radius: inherit;
+  background: none; /* the page gives it its ground */
   box-shadow: none;
 }
 
@@ -365,8 +366,8 @@
 }
 
 .screenLight {
-  background: #fff;
-  color: #0b0c0f;
+  background: #fff9f2;
+  color: #141900;
 }
 
 .screenLight::after,
@@ -380,13 +381,13 @@
   width: 140px;
   height: 5px;
   border-radius: 3px;
-  background: #0b0c0f;
+  background: #141900;
   transform: translateX(-50%);
 }
 
 .screenDark::after,
 .screenVideo::after {
-  background: #fff;
+  background: #fff9f2;
 }
 
 /* Status bar */
@@ -401,11 +402,11 @@
   padding: 4px 30px 0 46px;
   font-size: 17px;
   font-weight: 600;
-  color: #0b0c0f;
+  color: #141900;
 }
 
 .statusDark {
-  color: #fff;
+  color: #fff9f2;
 }
 
 .statusTime {
@@ -425,8 +426,8 @@
   align-items: center;
   gap: 14px;
   padding: 6px 22px 12px 14px;
-  border-bottom: 1px solid #eceef1;
-  color: #0b0c0f;
+  border-bottom: 1px solid #e8e8e6;
+  color: #141900;
 }
 
 .chatAvatar {
@@ -436,8 +437,8 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: linear-gradient(140deg, #eceef2, #d5d9e0);
-  color: #3b414c;
+  background: linear-gradient(140deg, #e8e8e6, #d3d4ce);
+  color: #4b4f3b;
   font-size: 15px;
   font-weight: 650;
 }
@@ -458,7 +459,7 @@
 
 .chatSub {
   font-size: 13.5px;
-  color: #7a808c;
+  color: #757869;
 }
 
 /* Chat body */
@@ -471,7 +472,7 @@
   gap: 10px;
   padding: 16px 16px 14px;
   overflow: hidden;
-  background: #f5f6f8;
+  background: #f9f3ea;
 }
 
 .e2ee {
@@ -482,8 +483,8 @@
   margin-bottom: 4px;
   padding: 7px 12px;
   border-radius: 12px;
-  background: #e9ebef;
-  color: #5b6270;
+  background: #e8e8e6;
+  color: #626554;
   font-size: 13px;
   font-weight: 500;
 }
@@ -494,7 +495,7 @@
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #8a909c;
+  color: #93958a;
 }
 
 .msgIn,
@@ -509,16 +510,16 @@
 
 .msgIn {
   align-self: flex-start;
-  background: #fff;
-  color: #0b0c0f;
+  background: #fff9f2;
+  color: #141900;
   border-bottom-left-radius: 6px;
-  box-shadow: 0 1px 1px rgba(16, 24, 40, 0.06);
+  box-shadow: 0 1px 1px rgba(20, 25, 0, 0.06);
 }
 
 .msgOut {
   align-self: flex-end;
-  background: #111318;
-  color: #fff;
+  background: #141900;
+  color: #fff9f2;
   border-bottom-right-radius: 6px;
 }
 
@@ -540,15 +541,15 @@
   padding: 15px 16px;
   border-radius: 20px;
   border-bottom-left-radius: 6px;
-  background: #fff;
-  box-shadow: 0 1px 1px rgba(16, 24, 40, 0.06);
+  background: #fff9f2;
+  box-shadow: 0 1px 1px rgba(20, 25, 0, 0.06);
 }
 
 .typing i {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #9aa0aa;
+  background: #93958a;
   animation: dot 1.2s ease-in-out infinite;
 }
 
@@ -580,9 +581,9 @@
   align-items: center;
   gap: 10px;
   padding: 10px 14px 36px;
-  background: #fff;
-  border-top: 1px solid #eceef1;
-  color: #0b0c0f;
+  background: #fff9f2;
+  border-top: 1px solid #e8e8e6;
+  color: #141900;
 }
 
 .composerPlus {
@@ -592,7 +593,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #f0f1f4;
+  background: #f2ede4;
 }
 
 .composerField {
@@ -601,9 +602,9 @@
   display: flex;
   align-items: center;
   padding: 0 16px;
-  border: 1px solid #e3e5ea;
+  border: 1px solid #e8e8e6;
   border-radius: 21px;
-  color: #9aa0aa;
+  color: #93958a;
   font-size: 16.5px;
 }
 
@@ -614,17 +615,17 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #111318;
-  color: #fff;
+  background: #141900;
+  color: #fff9f2;
 }
 
 /* ── Voice call ── */
 .screenDark {
   align-items: center;
-  color: #fff;
+  color: #fff9f2;
   background:
-    radial-gradient(120% 60% at 50% 28%, #2c313b 0%, rgba(44, 49, 59, 0) 70%),
-    linear-gradient(180deg, #181a20 0%, #0e0f13 100%);
+    radial-gradient(120% 60% at 50% 28%, #292e17 0%, rgba(41, 46, 23, 0) 70%),
+    linear-gradient(180deg, #141900 0%, #141900 100%);
 }
 
 .callTop {
@@ -636,8 +637,8 @@
 }
 
 .callBadgeSoft {
-  background: rgba(48, 209, 88, 0.14);
-  color: #7ee2a0;
+  background: rgba(111, 148, 0, 0.14);
+  color: #ecffa8;
 }
 
 .callBadge {
@@ -646,8 +647,8 @@
   gap: 6px;
   padding: 7px 13px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.09);
-  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 249, 242, 0.09);
+  color: rgba(255, 249, 242, 0.78);
   font-size: 13.5px;
   font-weight: 500;
 }
@@ -665,7 +666,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border: 1.5px solid rgba(255, 249, 242, 0.28);
   opacity: 0;
 }
 
@@ -695,8 +696,8 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg, #555c6a, #2a2e37);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(145deg, #626554, #292e17);
+  box-shadow: 0 20px 50px rgba(20, 25, 0, 0.45);
   font-size: 48px;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -712,7 +713,7 @@
 .callState {
   margin-top: 6px;
   font-size: 18px;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 249, 242, 0.62);
   font-variant-numeric: tabular-nums;
 }
 
@@ -728,7 +729,7 @@
   width: 4px;
   height: 38px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 249, 242, 0.45);
   /* The bar is drawn at full height and scaled: scaleY runs on the compositor, height relaid out
      the whole row on every frame. */
   scale: 1 0.158;
@@ -764,7 +765,7 @@
   text-align: center;
   font-size: 14.5px;
   line-height: 1.45;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 249, 242, 0.5);
 }
 
 .callControls {
@@ -783,7 +784,7 @@
   align-items: center;
   gap: 9px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 249, 242, 0.72);
 }
 
 .ctlBtn {
@@ -792,27 +793,27 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.13);
-  color: #fff;
+  background: rgba(255, 249, 242, 0.13);
+  color: #fff9f2;
   transition:
     background 0.3s ease,
     color 0.3s ease;
 }
 
 .ctlOn {
-  background: #fff;
-  color: #111318;
+  background: #fff9f2;
+  color: #141900;
 }
 
 .ctlEnd {
   background: #e5484d !important;
-  color: #fff;
+  color: #fff9f2;
 }
 
 /* ── Video call ── */
 .screenVideo {
-  color: #fff;
-  background: #1a1d24;
+  color: #fff9f2;
+  background: #141900;
   overflow: hidden;
 }
 
@@ -825,10 +826,10 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.5) 0%,
-    rgba(0, 0, 0, 0) 24%,
-    rgba(0, 0, 0, 0) 66%,
-    rgba(0, 0, 0, 0.55) 100%
+    rgba(20, 25, 0, 0.5) 0%,
+    rgba(20, 25, 0, 0) 24%,
+    rgba(20, 25, 0, 0) 66%,
+    rgba(20, 25, 0, 0.55) 100%
   );
 }
 
@@ -838,7 +839,7 @@
   inset: 0;
   background:
     radial-gradient(60% 42% at 72% 24%, #f6ead8 0%, rgba(246, 234, 216, 0) 72%),
-    radial-gradient(48% 38% at 16% 30%, #dde3ec 0%, rgba(221, 227, 236, 0) 70%),
+    radial-gradient(48% 38% at 16% 30%, #e8e8e6 0%, rgba(232, 232, 230, 0) 70%),
     linear-gradient(180deg, #bdb6ab 0%, #948e86 52%, #5f5c58 100%);
 }
 
@@ -862,7 +863,7 @@
   height: 80px;
   top: 250px;
   left: 30px;
-  background: rgba(230, 238, 250, 0.55);
+  background: rgba(250, 255, 230, 0.55);
 }
 
 .videoLive .bokeh {
@@ -910,7 +911,7 @@
 
 .videoMeta {
   font-size: 15px;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 249, 242, 0.78);
   font-variant-numeric: tabular-nums;
 }
 
@@ -928,7 +929,7 @@
   gap: 5px;
   padding: 6px 11px;
   border-radius: 999px;
-  background: rgba(10, 12, 16, 0.42);
+  background: rgba(20, 25, 0, 0.42);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   font-size: 12.5px;
@@ -944,8 +945,8 @@
   height: 152px;
   border-radius: 20px;
   overflow: hidden;
-  border: 1.5px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  border: 1.5px solid rgba(255, 249, 242, 0.4);
+  box-shadow: 0 10px 28px rgba(20, 25, 0, 0.35);
 }
 
 .self svg {
@@ -965,7 +966,7 @@
   justify-content: space-between;
   padding: 12px 16px;
   border-radius: 36px;
-  background: rgba(18, 20, 26, 0.55);
+  background: rgba(20, 25, 0, 0.55);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -976,16 +977,16 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  background: rgba(255, 249, 242, 0.15);
+  color: #fff9f2;
 }
 
 .spinner {
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  border-top-color: #fff;
+  border: 2px solid rgba(255, 249, 242, 0.25);
+  border-top-color: #fff9f2;
   animation: spin 0.8s linear infinite;
 }
 
@@ -1054,7 +1055,7 @@
   border-radius: 72px / 85px;
   background:
     radial-gradient(ellipse 60% 50% at 50% 40%, #ffeedd 0%, #f1be9e 45%, #d89976 80%, #aa6d4c 100%);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 10px 30px rgba(20, 25, 0, 0.25);
   filter: blur(3.5px);
 }
 
@@ -1074,7 +1075,7 @@
   width: 380px;
   height: 240px;
   border-radius: 190px 190px 0 0;
-  background: linear-gradient(180deg, #242b36 0%, #161a22 100%);
+  background: linear-gradient(180deg, #292e17 0%, #141900 100%);
   filter: blur(5px);
 }
 
@@ -1082,7 +1083,7 @@
   width: 100%;
   height: 100%;
   border-radius: 16px;
-  background: #2b303c;
+  background: #292e17;
   overflow: hidden;
   position: relative;
   display: flex;
@@ -1102,11 +1103,11 @@
 .ledgerInvoiceCard {
   align-self: flex-start;
   width: 88%;
-  background: #ffffff;
+  background: #fff9f2;
   border-radius: 18px;
   padding: 16px 18px 14px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 20px rgba(20, 25, 0, 0.06);
+  border: 1px solid rgba(20, 25, 0, 0.06);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1126,7 +1127,7 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 500;
-  color: #667085;
+  color: #626554;
 }
 
 .invStatusTag {
@@ -1140,13 +1141,13 @@
 }
 
 .invStatusUnpaid {
-  background: #f2f4f7;
-  color: #667085;
+  background: #f2ede4;
+  color: #626554;
 }
 
 .invStatusPaid {
-  background: #ecfdf3;
-  color: #027a48;
+  background: #faffe6;
+  color: #3d6b00;
 }
 
 .invDot {
@@ -1159,13 +1160,13 @@
 .invTitle {
   font-size: 17px;
   font-weight: 700;
-  color: #101828;
+  color: #141900;
   letter-spacing: -0.015em;
 }
 
 .invParties {
   font-size: 12.5px;
-  color: #667085;
+  color: #626554;
   font-family: var(--font-mono, monospace);
 }
 
@@ -1174,13 +1175,13 @@
   justify-content: space-between;
   align-items: center;
   font-size: 14px;
-  color: #344054;
+  color: #292e17;
   margin-top: 4px;
 }
 
 .invDivider {
   height: 1px;
-  background: #f2f4f7;
+  background: #f2ede4;
   margin: 4px 0;
 }
 
@@ -1193,13 +1194,13 @@
 .invTotalRow span:first-child {
   font-size: 14px;
   font-weight: 500;
-  color: #475467;
+  color: #4b4f3b;
 }
 
 .invTotalVal {
   font-size: 20px;
   font-weight: 700;
-  color: #101828;
+  color: #141900;
   letter-spacing: -0.02em;
 }
 
@@ -1212,12 +1213,12 @@
 
 .invDue {
   font-size: 12px;
-  color: #98a2b3;
+  color: #93958a;
 }
 
 .invActionBtn {
-  background: #111318;
-  color: #fff;
+  background: #141900;
+  color: #fff9f2;
   border-radius: 12px;
   padding: 6px 14px;
   font-size: 13px;
@@ -1226,8 +1227,8 @@
 }
 
 .invActionDone {
-  background: #f2f4f7;
-  color: #344054;
+  background: #f2ede4;
+  color: #292e17;
 }
 
 /* ── Communities Screen ── */
@@ -1236,24 +1237,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid rgba(20, 25, 0, 0.06);
 }
 
 .commTitle {
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #101828;
+  color: #141900;
 }
 
 .commAction {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #f2f4f7;
+  background: #f2ede4;
   display: grid;
   place-items: center;
-  color: #344054;
+  color: #292e17;
 }
 
 .commList {
@@ -1276,13 +1277,13 @@
 
 .commSub {
   font-size: 12px;
-  color: #667085;
+  color: #626554;
 }
 
 .updateTitle {
   font-size: 14.5px;
   font-weight: 650;
-  color: #101828;
+  color: #141900;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1297,7 +1298,7 @@
 
 /* ── Shared details ── */
 .mono {
-  font-family: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  font-family: var(--font-code);
   font-size: 12.5px;
   letter-spacing: 0;
 }
@@ -1308,8 +1309,8 @@
 
 /* ── Private invoice states ── */
 .invStatusProving {
-  background: #f1ebff;
-  color: #5200ff;
+  background: #faffe6;
+  color: #141900;
 }
 
 .invBtnInner {
@@ -1341,10 +1342,10 @@
   display: flex;
   gap: 18px;
   padding: 12px 20px 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid rgba(20, 25, 0, 0.06);
   font-size: 14px;
   font-weight: 500;
-  color: #667085;
+  color: #626554;
   white-space: nowrap;
 }
 
@@ -1353,9 +1354,9 @@
 }
 
 .commTabOn {
-  color: #101828;
+  color: #141900;
   font-weight: 600;
-  box-shadow: inset 0 -2px 0 #15171c;
+  box-shadow: inset 0 -2px 0 #141900;
 }
 
 .chanRow {
@@ -1363,13 +1364,13 @@
   align-items: center;
   gap: 10px;
   padding: 10px 6px;
-  color: #475467;
+  color: #4b4f3b;
   font-size: 16px;
 }
 
 .chanName {
   flex: 1;
-  color: #101828;
+  color: #141900;
   font-weight: 500;
 }
 
@@ -1378,8 +1379,8 @@
   height: 22px;
   padding: 0 7px;
   border-radius: 11px;
-  background: #15171c;
-  color: #fff;
+  background: #141900;
+  color: #fff9f2;
   font-size: 12px;
   font-weight: 600;
   display: grid;
@@ -1393,22 +1394,22 @@
   gap: 4px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #f7f8fa;
-  border: 1px solid #e4e7ec;
+  background: #f9f3ea;
+  border: 1px solid #e8e8e6;
 }
 
 .pinTag,
 .propTag {
   font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-weight: 560;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #667085;
+  color: #626554;
 }
 
 .pinText {
   font-size: 15px;
-  color: #101828;
+  color: #141900;
 }
 
 .propCard {
@@ -1417,9 +1418,9 @@
   gap: 9px;
   padding: 14px 16px 16px;
   border-radius: 16px;
-  background: #fff;
-  border: 1px solid #e4e7ec;
-  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.04);
+  background: #fff9f2;
+  border: 1px solid #e8e8e6;
+  box-shadow: 0 2px 10px rgba(20, 25, 0, 0.04);
 }
 
 .propTop {
@@ -1431,8 +1432,8 @@
 .propRule {
   font-size: 12px;
   font-weight: 600;
-  color: #5200ff;
-  background: #f1ebff;
+  color: #141900;
+  background: #faffe6;
   padding: 2px 8px;
   border-radius: 10px;
 }
@@ -1441,13 +1442,13 @@
   font-size: 17px;
   font-weight: 650;
   letter-spacing: -0.015em;
-  color: #101828;
+  color: #141900;
 }
 
 .propBar {
   height: 8px;
   border-radius: 4px;
-  background: #f2f4f7;
+  background: #f2ede4;
   overflow: hidden;
 }
 
@@ -1455,7 +1456,7 @@
   display: block;
   height: 100%;
   border-radius: 4px;
-  background: #10b981;
+  background: #6f9400;
   transition: width 0.4s ease;
 }
 
@@ -1463,7 +1464,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 13px;
-  color: #475467;
+  color: #4b4f3b;
 }
 
 .propVote {
@@ -1474,15 +1475,15 @@
   margin-top: 2px;
   padding: 8px 16px;
   border-radius: 12px;
-  background: #15171c;
-  color: #fff;
+  background: #141900;
+  color: #fff9f2;
   font-size: 14px;
   font-weight: 600;
 }
 
 .propVoted {
-  background: #ecfdf3;
-  color: #027a48;
+  background: #faffe6;
+  color: #3d6b00;
 }
 
 /* Communities: the reading screen (one field, Send), with Manage as the only other control. */
@@ -1490,22 +1491,22 @@
   min-height: 36px;
   padding: 0 14px;
   border-radius: 12px;
-  border: 2px solid #15171c;
+  border: 2px solid #141900;
   display: grid;
   place-items: center;
   font-size: 15px;
   font-weight: 600;
-  color: #15171c;
+  color: #141900;
 }
 
 .commNote {
   margin: 0;
   padding: 10px 20px;
-  background: #f2f4f7;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background: #f2ede4;
+  border-bottom: 1px solid rgba(20, 25, 0, 0.06);
   font-size: 14px;
   line-height: 1.4;
-  color: #15171c;
+  color: #141900;
 }
 
 .commField {
@@ -1520,19 +1521,19 @@
   min-height: 44px;
   padding: 0 14px;
   border-radius: 14px;
-  border: 2px solid #9aa1ac;
+  border: 2px solid #93958a;
   display: flex;
   align-items: center;
   font-size: 15px;
-  color: #4a505c;
+  color: #4b4f3b;
 }
 
 .commSend {
   min-height: 44px;
   padding: 0 16px;
   border-radius: 14px;
-  background: #15171c;
-  color: #fff;
+  background: #141900;
+  color: #fff9f2;
   display: grid;
   place-items: center;
   font-size: 15px;

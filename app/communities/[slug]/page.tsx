@@ -19,8 +19,8 @@ export default function CommunityRedirectPage() {
   }, [params, router]);
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center">
-      <p className="text-[13px] text-[#5d6574]" role="status">{t("Opening community…")}</p>
+    <div className="min-h-screen bg-[#F9F3EA] flex items-center justify-center">
+      <p className="text-[13px] text-[#626554]" role="status">{t("Opening community…")}</p>
     </div>
   );
 }

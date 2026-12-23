@@ -30,8 +30,8 @@ export type PremiumSticker = {
   glyph: () => React.ReactNode;
 };
 
-const W = '#ffffff';
-const FILL = 'rgba(255,255,255,0.16)';
+const W = '#fff9f2';
+const FILL = 'rgba(255,249,242,0.16)';
 const S = { stroke: W, strokeWidth: 4.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
 
 const star4 = (cx: number, cy: number, r: number) =>
@@ -50,7 +50,7 @@ const star5 = (cx: number, cy: number, ro: number, ri: number) => {
 export const PREMIUM_STICKERS: PremiumSticker[] = [
   // Replies
   {
-    id: 'agreed', code: '[PREMIUM:agreed]', label: 'Agreed', group: 'replies', d: '#0f5c46', l: '#1f8a68',
+    id: 'agreed', code: '[PREMIUM:agreed]', label: 'Agreed', group: 'replies', d: '#3d6b00', l: '#3d6b00',
     glyph: () => (
       <g className="a-breathe">
         <circle cx="64" cy="54" r="29" {...S} fill={FILL} />
@@ -59,7 +59,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'thanks', code: '[PREMIUM:thanks]', label: 'Thank you', group: 'replies', d: '#2b2f7a', l: '#4a52c4',
+    id: 'thanks', code: '[PREMIUM:thanks]', label: 'Thank you', group: 'replies', d: '#141900', l: '#141900',
     glyph: () => (
       <g className="a-float">
         <rect x="40" y="50" width="48" height="32" rx="6" {...S} fill={FILL} />
@@ -71,7 +71,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'noted', code: '[PREMIUM:noted]', label: 'Noted', group: 'replies', d: '#1d2638', l: '#3a4660',
+    id: 'noted', code: '[PREMIUM:noted]', label: 'Noted', group: 'replies', d: '#292e17', l: '#4b4f3b',
     glyph: () => (
       <g className="a-breathe">
         <path d="M46 24 H72 L88 40 V80 H46Z" {...S} fill={FILL} />
@@ -83,7 +83,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'on-it', code: '[PREMIUM:on-it]', label: 'On it', group: 'replies', d: '#0b4f5c', l: '#1b8398',
+    id: 'on-it', code: '[PREMIUM:on-it]', label: 'On it', group: 'replies', d: '#3d6b00', l: '#626554',
     glyph: () => (
       <g>
         <circle cx="64" cy="55" r="28" {...S} fill={FILL} />
@@ -98,7 +98,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'apologies', code: '[PREMIUM:apologies]', label: 'Apologies', group: 'replies', d: '#3b4a1e', l: '#6b8236',
+    id: 'apologies', code: '[PREMIUM:apologies]', label: 'Apologies', group: 'replies', d: '#3d6b00', l: '#6b8236',
     glyph: () => (
       <g className="a-float">
         <path d="M36 80 C52 72 70 58 86 38" {...S} strokeWidth={4} />
@@ -112,7 +112,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'hello', code: '[PREMIUM:hello]', label: 'Hello', group: 'replies', d: '#1f3a5f', l: '#3b6ea5',
+    id: 'hello', code: '[PREMIUM:hello]', label: 'Hello', group: 'replies', d: '#141900', l: '#141900',
     glyph: () => (
       <g className="a-breathe">
         <path d="M40 28 H88 A8 8 0 0 1 96 36 V60 A8 8 0 0 1 88 68 H66 L52 80 V68 H40 A8 8 0 0 1 32 60 V36 A8 8 0 0 1 40 28Z" {...S} fill={FILL} />
@@ -125,19 +125,19 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
 
   // Private
   {
-    id: 'sealed', code: '[PREMIUM:sealed]', label: 'Sealed', group: 'private', d: '#10141f', l: '#2c3550',
+    id: 'sealed', code: '[PREMIUM:sealed]', label: 'Sealed', group: 'private', d: '#141900', l: '#292e17',
     glyph: () => (
       <g className="a-float">
         <rect x="32" y="32" width="60" height="42" rx="7" {...S} fill={FILL} />
         <path d="M35 37 L62 58 L89 37" {...S} strokeWidth={4} />
-        <circle cx="88" cy="72" r="15" fill="#10141f" stroke={W} strokeWidth="3.5" />
+        <circle cx="88" cy="72" r="15" fill="#141900" stroke={W} strokeWidth="3.5" />
         <rect x="81" y="72" width="14" height="10" rx="2.5" fill={W} />
         <path d="M84 72 V69 A4 4 0 0 1 92 69 V72" stroke={W} strokeWidth="3" fill="none" strokeLinecap="round" />
       </g>
     ),
   },
   {
-    id: 'verified', code: '[PREMIUM:verified]', label: 'Verified', group: 'private', d: '#0b4a3a', l: '#17896b',
+    id: 'verified', code: '[PREMIUM:verified]', label: 'Verified', group: 'private', d: '#3d6b00', l: '#3d6b00',
     glyph: () => (
       <g className="a-breathe">
         <path d="M64 22 L91 32 V54 C91 71 79 80 64 87 C49 80 37 71 37 54 V32Z" {...S} fill={FILL} />
@@ -160,17 +160,17 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'proof', code: '[PREMIUM:proof]', label: 'Proof', group: 'private', d: '#3a2373', l: '#6d4fc9',
+    id: 'proof', code: '[PREMIUM:proof]', label: 'Proof', group: 'private', d: '#141900', l: '#141900',
     glyph: () => (
       <g>
         <path className="a-ring" d="M64 24 L89 38 V68 L64 82 L39 68 V38Z" {...S} fill={FILL} />
         <path d="M64 40 L76 47 V61 L64 68 L52 61 V47Z" fill={W} fillOpacity="0.92" />
-        <circle cx="64" cy="54" r="4" fill="#3a2373" />
+        <circle cx="64" cy="54" r="4" fill="#141900" />
       </g>
     ),
   },
   {
-    id: 'vanishing', code: '[PREMIUM:vanishing]', label: 'Vanishing', group: 'private', d: '#2a3342', l: '#5d6b84',
+    id: 'vanishing', code: '[PREMIUM:vanishing]', label: 'Vanishing', group: 'private', d: '#292e17', l: '#141900',
     glyph: () => (
       <g>
         <path d="M46 24 H82 M46 84 H82" {...S} strokeWidth={4.5} />
@@ -182,7 +182,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'anonymous', code: '[PREMIUM:anonymous]', label: 'Anonymous', group: 'private', d: '#1b1d22', l: '#454a55',
+    id: 'anonymous', code: '[PREMIUM:anonymous]', label: 'Anonymous', group: 'private', d: '#141900', l: '#4b4f3b',
     glyph: () => (
       <g className="a-dashrun">
         <circle cx="64" cy="42" r="14" stroke={W} strokeWidth="4" strokeDasharray="5 6" strokeLinecap="round" fill={FILL} />
@@ -193,7 +193,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
 
   // Money
   {
-    id: 'sent', code: '[PREMIUM:sent]', label: 'Sent', group: 'money', d: '#15397a', l: '#2f6fd6',
+    id: 'sent', code: '[PREMIUM:sent]', label: 'Sent', group: 'money', d: '#141900', l: '#141900',
     glyph: () => (
       <g>
         <path className="a-trail" d="M24 66 H40 M30 76 H46" stroke={W} strokeOpacity="0.55" strokeWidth="3.5" strokeLinecap="round" fill="none" />
@@ -205,7 +205,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'received', code: '[PREMIUM:received]', label: 'Received', group: 'money', d: '#0e5a3a', l: '#25a06b',
+    id: 'received', code: '[PREMIUM:received]', label: 'Received', group: 'money', d: '#3d6b00', l: '#6f9400',
     glyph: () => (
       <g>
         <path d="M36 62 V76 A4 4 0 0 0 40 80 H88 A4 4 0 0 0 92 76 V62" {...S} />
@@ -234,7 +234,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'invoice', code: '[PREMIUM:invoice]', label: 'Invoice', group: 'money', d: '#173f4a', l: '#2f7f94',
+    id: 'invoice', code: '[PREMIUM:invoice]', label: 'Invoice', group: 'money', d: '#292e17', l: '#141900',
     glyph: () => (
       <g className="a-float">
         <rect x="42" y="24" width="44" height="60" rx="6" {...S} fill={FILL} />
@@ -256,7 +256,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'split', code: '[PREMIUM:split]', label: 'Split', group: 'money', d: '#2a2f6e', l: '#5560c9',
+    id: 'split', code: '[PREMIUM:split]', label: 'Split', group: 'money', d: '#141900', l: '#141900',
     glyph: () => (
       <g>
         <path className="a-flow" d="M32 54 H52 C66 54 66 34 80 34 H92 M52 54 C66 54 66 74 80 74 H92" {...S} strokeWidth={4} />
@@ -311,7 +311,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'night', code: '[PREMIUM:night]', label: 'Good night', group: 'moments', d: '#0f1740', l: '#3a4690',
+    id: 'night', code: '[PREMIUM:night]', label: 'Good night', group: 'moments', d: '#141900', l: '#141900',
     glyph: () => (
       <g>
         <path className="a-float" d="M74 28 A28 28 0 1 0 92 64 A23 23 0 0 1 74 28Z" {...S} fill={FILL} />
@@ -322,7 +322,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'well-done', code: '[PREMIUM:well-done]', label: 'Well done', group: 'moments', d: '#5a1f6b', l: '#a04cc0',
+    id: 'well-done', code: '[PREMIUM:well-done]', label: 'Well done', group: 'moments', d: '#141900', l: '#626554',
     glyph: () => (
       <g>
         <path className="a-breathe" d="M64 22 C66 40 72 46 91 54 C72 62 66 68 64 86 C62 68 56 62 37 54 C56 46 62 40 64 22Z" {...S} strokeWidth={4} fill={FILL} />
@@ -332,7 +332,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'welcome', code: '[PREMIUM:welcome]', label: 'Welcome', group: 'moments', d: '#0b4f4a', l: '#1fa092',
+    id: 'welcome', code: '[PREMIUM:welcome]', label: 'Welcome', group: 'moments', d: '#3d6b00', l: '#6f9400',
     glyph: () => (
       <g>
         <path d="M42 84 V50 A22 22 0 0 1 86 50 V84Z" {...S} fill={FILL} />
@@ -346,7 +346,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
 const STICKER_BY_CODE = new Map(PREMIUM_STICKERS.map(s => [s.code, s]));
 
 const STICKER_CSS = `
-.stk { display:block; overflow:visible; filter: drop-shadow(0 10px 14px rgba(21,23,28,0.22)) drop-shadow(0 2px 3px rgba(21,23,28,0.14)); }
+.stk { display:block; overflow:visible; filter: drop-shadow(0 10px 14px rgba(20,25,0,0.22)) drop-shadow(0 2px 3px rgba(20,25,0,0.14)); }
 .stk .a-breathe, .stk .a-float, .stk .a-glow, .stk .a-ring, .stk .a-drop, .stk .a-fly, .stk .a-twinkle, .stk .a-dot { transform-box: fill-box; transform-origin: center; }
 .stk .a-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
 .stk .sheen { opacity: 0; }
@@ -397,7 +397,7 @@ const STICKER_CSS = `
 }
 
 .stk-scroll::-webkit-scrollbar { width: 6px; }
-.stk-scroll::-webkit-scrollbar-thumb { background: rgba(21,23,28,0.14); border-radius: 10px; }
+.stk-scroll::-webkit-scrollbar-thumb { background: rgba(20,25,0,0.14); border-radius: 10px; }
 `;
 
 function StickerArt({ sticker, size, live }: { sticker: PremiumSticker; size: number; live: boolean }) {
@@ -421,8 +421,8 @@ function StickerArt({ sticker, size, live }: { sticker: PremiumSticker; size: nu
           <stop offset="1" stopColor={sticker.d} />
         </linearGradient>
         <linearGradient id={gloss} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.26" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0" stopColor="#fff9f2" stopOpacity="0.26" />
+          <stop offset="1" stopColor="#fff9f2" stopOpacity="0" />
         </linearGradient>
         <clipPath id={clip}>
           <rect x="6" y="6" width="116" height="116" rx="34" />
@@ -431,11 +431,11 @@ function StickerArt({ sticker, size, live }: { sticker: PremiumSticker; size: nu
       <rect x="6" y="6" width="116" height="116" rx="34" fill={`url(#${grad})`} />
       <g clipPath={`url(#${clip})`}>
         <rect x="6" y="6" width="116" height="58" fill={`url(#${gloss})`} />
-        <rect className="sheen" x="-20" y="-10" width="26" height="150" fill="#fff" transform="rotate(20 64 64)" />
+        <rect className="sheen" x="-20" y="-10" width="26" height="150" fill="#fff9f2" transform="rotate(20 64 64)" />
       </g>
-      <rect x="6.75" y="6.75" width="114.5" height="114.5" rx="33.25" fill="none" stroke="#fff" strokeOpacity="0.22" strokeWidth="1.5" />
+      <rect x="6.75" y="6.75" width="114.5" height="114.5" rx="33.25" fill="none" stroke="#fff9f2" strokeOpacity="0.22" strokeWidth="1.5" />
       {sticker.glyph()}
-      <text x="64" y="107" textAnchor="middle" fontSize="12.5" fontWeight="600" fill="#fff" fillOpacity="0.95" style={{ letterSpacing: '0.01em', fontFamily: 'var(--font-inter), Inter, system-ui, sans-serif' }}>
+      <text x="64" y="107" textAnchor="middle" fontSize="12.5" fontWeight="600" fill="#fff9f2" fillOpacity="0.95" style={{ letterSpacing: '0.01em', fontFamily: 'var(--font-text), Inter, system-ui, sans-serif' }}>
         {sticker.label}
       </text>
     </svg>
@@ -476,7 +476,7 @@ export function RenderPremiumSticker({ code, size = '96px', fresh = false }: { c
   const sticker = STICKER_BY_CODE.get(code.trim());
   if (!sticker) {
     return (
-      <div className="inline-flex items-center gap-2 px-3 py-2 rounded-2xl lg-recessed text-[13.5px] text-[#5b606b]">
+      <div className="inline-flex items-center gap-2 px-3 py-2 rounded-2xl lg-recessed text-[13.5px] text-[#626554]">
         <ImageOff size={15} strokeWidth={1.8} aria-hidden="true" />
         {t("Retired sticker")}
       </div>
@@ -510,7 +510,7 @@ function StickerTile({ sticker, onSend }: { sticker: PremiumSticker; onSend: (co
       onBlur={() => setLive(false)}
       onClick={() => onSend(sticker.code)}
       aria-label={t("Send {label} sticker", { label: sticker.label })}
-      className="flex items-center justify-center p-1.5 rounded-2xl hover:bg-[#f2f4f7] active:scale-95 transition duration-150 select-none"
+      className="flex items-center justify-center p-1.5 rounded-2xl hover:bg-[#f2ede4] active:scale-95 transition duration-150 select-none"
     >
       <StickerArt sticker={sticker} size={84} live={live} />
     </button>
@@ -545,13 +545,13 @@ export const StickerPicker = React.memo(({ onSend, onClose }: {
         role="dialog"
         aria-label={t("Stickers")}
       >
-        <div className="px-4 py-3 flex items-center justify-between border-b border-[#eceef2]">
-          <span className="text-[15px] font-semibold text-[#15171c]">{t("Stickers")}</span>
+        <div className="px-4 py-3 flex items-center justify-between border-b border-[#e8e8e6]">
+          <span className="text-[15px] font-semibold text-[#141900]">{t("Stickers")}</span>
           <button
             type="button"
             onClick={onClose}
             aria-label={t("Close stickers")}
-            className="icon-btn w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#eff1f4] text-[#4a505c] hover:text-[#15171c] transition-colors"
+            className="icon-btn w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#f2ede4] text-[#4b4f3b] hover:text-[#141900] transition-colors"
           >
             <X size={16} strokeWidth={1.9} />
           </button>
@@ -568,7 +568,7 @@ export const StickerPicker = React.memo(({ onSend, onClose }: {
                 aria-selected={active}
                 onClick={() => setActiveGroup(id)}
                 className={`flex-1 min-w-0 rounded-[14px] flex flex-col items-center gap-1 py-2 text-[12px] font-medium transition-colors ${
-                  active ? 'text-[#15171c]' : 'text-[#5b606b] hover:text-[#15171c]'
+                  active ? 'text-[#141900]' : 'text-[#626554] hover:text-[#141900]'
                 }`}
               >
                 <Icon size={17} strokeWidth={active ? 2.1 : 1.8} />

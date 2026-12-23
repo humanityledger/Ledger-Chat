@@ -31,7 +31,7 @@ const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 export function G8LevelBadge({ level, compact = false }: { level: G8Level; compact?: boolean }) {
   const t = useT();
   const label = [t('Not verified'), t('Not verified'), t('Verified identity')][level];
-  const tone = ['bg-[#eff1f4] text-[#3b404a]', 'bg-[#eef0f3] text-[#15171c]', 'bg-gradient-to-b from-[#fff8e6] to-[#f6e7bf] text-[#6e470c] ring-1 ring-[#e2c67f]'][level];
+  const tone = ['bg-[#f2ede4] text-[#4b4f3b]', 'bg-[#f2ede4] text-[#141900]', 'bg-gradient-to-b from-[#fff8e6] to-[#f6e7bf] text-[#6e470c] ring-1 ring-[#e2c67f]'][level];
   return (
     <span className={`inline-flex items-center gap-1 rounded-full font-semibold ${compact ? 'px-1.5 py-0.5 text-[12px]' : 'px-2.5 py-1 text-[12px]'} ${tone}`} title={label}>
       {level === G8Level.UniqueHuman ? <GoldTick size={compact ? 12 : 14} /> : level === G8Level.Hardware ? <Fingerprint size={compact ? 11 : 13} aria-hidden="true" /> : <Ticket size={compact ? 11 : 13} aria-hidden="true" />}
@@ -42,14 +42,14 @@ export function G8LevelBadge({ level, compact = false }: { level: G8Level; compa
 
 function Check2({ done, icon, title, body, limit }: { done: boolean; icon: React.ReactNode; title: string; body: string; limit: string }) {
   return (
-    <li className="flex gap-3.5 py-3 first:pt-0 last:pb-0 border-b border-[#f0f1f4] last:border-0">
+    <li className="flex gap-3.5 py-3 first:pt-0 last:pb-0 border-b border-[#f2ede4] last:border-0">
       <span className={`shrink-0 ${done ? '' : 'opacity-55'}`}>
         <Medallion tone={done ? 'gold' : 'ink'} size={40}>{done ? <Check size={18} strokeWidth={2.2} /> : icon}</Medallion>
       </span>
       <div className="min-w-0 flex-1 pt-0.5">
-        <p className="text-[15px] font-semibold text-[#15171c]">{title}</p>
-        <p className="text-[13px] text-[#4a505c] mt-1 leading-snug">{body}</p>
-        <p className="text-[12px] text-[#8a919c] mt-1 leading-snug">{limit}</p>
+        <p className="text-[15px] font-semibold text-[#141900]">{title}</p>
+        <p className="text-[13px] text-[#4b4f3b] mt-1 leading-snug">{body}</p>
+        <p className="text-[12px] text-[#93958a] mt-1 leading-snug">{limit}</p>
       </div>
     </li>
   );
@@ -134,7 +134,7 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
         ) : null}
       </div>
 
-      <div className="lg-card bg-white rounded-2xl border border-[#e6e8ec] p-5 mb-4">
+      <div className="lg-card bg-white rounded-2xl border border-[#e8e8e6] p-5 mb-4">
         {/* 29 Nov 2026: what was checked and what is kept, instead of the Level 0-2 ladder. Since the
             ZKPassport gate (PERSONHOOD_REQUIRED) every account in the app has passed the check, so
             "Invited" and "Verified device" were never a place anyone could be. */}
@@ -146,53 +146,53 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
         </ul>
       </div>
 
-      <div className="lg-card bg-white rounded-2xl border border-[#e6e8ec] px-4 mb-2">
+      <div className="lg-card bg-white rounded-2xl border border-[#e8e8e6] px-4 mb-2">
         <div role="button" tabIndex={0} onClick={() => onShield(!shieldOn)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onShield(!shieldOn); } }} className="flex items-center gap-3 py-3 cursor-pointer select-none">
           <Medallion size={36}><Lock size={17} /></Medallion>
           <div className="flex-1 min-w-0">
-            <p className="text-[15px] font-medium text-[#15171c] leading-tight">{t('Privacy shield')}</p>
-            <p className="text-[13px] text-[#5b606b] mt-0.5 leading-snug">{t('People you have never talked to wait in Requests: their calls do not ring and their messages do not alert you until you accept.')}</p>
+            <p className="text-[15px] font-medium text-[#141900] leading-tight">{t('Privacy shield')}</p>
+            <p className="text-[13px] text-[#626554] mt-0.5 leading-snug">{t('People you have never talked to wait in Requests: their calls do not ring and their messages do not alert you until you accept.')}</p>
           </div>
-          <span role="switch" aria-checked={shieldOn} aria-label={t('Privacy shield')} className={`relative w-[46px] h-[28px] rounded-full transition-colors shrink-0 ${shieldOn ? 'bg-[#15171c]' : 'bg-[#d5d9e0]'}`}>
+          <span role="switch" aria-checked={shieldOn} aria-label={t('Privacy shield')} className={`relative w-[46px] h-[28px] rounded-full transition-colors shrink-0 ${shieldOn ? 'bg-[#141900]' : 'bg-[#d3d4ce]'}`}>
             <span className={`absolute top-[3px] left-[3px] w-[22px] h-[22px] bg-white rounded-full shadow-sm transition-transform ${shieldOn ? 'translate-x-[18px]' : ''}`} />
           </span>
         </div>
       </div>
-      <p className="text-[12.5px] text-[#5b606b] px-1 mb-4 leading-relaxed">{t('Your contacts and people who used your invite always reach you. Blocking stays separate and stronger.')}</p>
+      <p className="text-[12.5px] text-[#626554] px-1 mb-4 leading-relaxed">{t('Your contacts and people who used your invite always reach you. Blocking stays separate and stronger.')}</p>
 
-      <div className="lg-card bg-white rounded-2xl border border-[#e6e8ec] p-4 mb-4">
+      <div className="lg-card bg-white rounded-2xl border border-[#e8e8e6] p-4 mb-4">
         <div className="flex items-center gap-2 mb-2">
           <Users size={16} aria-hidden="true" />
-          <p className="text-[13px] font-semibold text-[#15171c]">{t('Requests')}</p>
-          {requests.length > 0 && <span className="lg-ink ml-auto bg-[#15171c] text-white text-[12px] font-semibold rounded-full px-2 py-0.5">{requests.length}</span>}
+          <p className="text-[13px] font-semibold text-[#141900]">{t('Requests')}</p>
+          {requests.length > 0 && <span className="lg-ink ml-auto bg-[#141900] text-white text-[12px] font-semibold rounded-full px-2 py-0.5">{requests.length}</span>}
         </div>
         {requests.length === 0 ? (
-          <p className="text-[13px] text-[#5b606b]">{shieldOn ? t('No one is waiting.') : t('Turn on the privacy shield to hold first messages from strangers here.')}</p>
+          <p className="text-[13px] text-[#626554]">{shieldOn ? t('No one is waiting.') : t('Turn on the privacy shield to hold first messages from strangers here.')}</p>
         ) : (
           <ul className="list-none m-0 p-0">
             {requests.map(p => (
-              <li key={p} className="flex items-center gap-2 py-2 border-b border-[#f0f1f4] last:border-0">
-                <span className="font-mono text-[13px] text-[#15171c] flex-1 truncate">{short(p)}</span>
-                <button type="button" onClick={() => { acceptRequest(address!, p); toast.success(t('Accepted. Their calls and messages now reach you normally.')); }} className="lg-ink min-h-[36px] px-3 rounded-lg bg-[#15171c] text-white text-[13px] font-semibold inline-flex items-center gap-1"><UserCheck size={14} />{t('Accept')}</button>
-                <button type="button" onClick={() => dismissRequest(address!, p)} className="lg-recessed min-h-[36px] px-3 rounded-lg bg-[#f2f3f5] text-[#15171c] text-[13px] font-semibold inline-flex items-center gap-1"><UserX size={14} />{t('Dismiss')}</button>
+              <li key={p} className="flex items-center gap-2 py-2 border-b border-[#f2ede4] last:border-0">
+                <span className="font-mono text-[13px] text-[#141900] flex-1 truncate">{short(p)}</span>
+                <button type="button" onClick={() => { acceptRequest(address!, p); toast.success(t('Accepted. Their calls and messages now reach you normally.')); }} className="lg-ink min-h-[36px] px-3 rounded-lg bg-[#141900] text-white text-[13px] font-semibold inline-flex items-center gap-1"><UserCheck size={14} />{t('Accept')}</button>
+                <button type="button" onClick={() => dismissRequest(address!, p)} className="lg-recessed min-h-[36px] px-3 rounded-lg bg-[#f2ede4] text-[#141900] text-[13px] font-semibold inline-flex items-center gap-1"><UserX size={14} />{t('Dismiss')}</button>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <div className="lg-card bg-white rounded-2xl border border-[#e6e8ec] p-4">
+      <div className="lg-card bg-white rounded-2xl border border-[#e8e8e6] p-4">
         <div className="flex items-center gap-2 mb-1">
           <Link2 size={16} aria-hidden="true" />
-          <p className="text-[13px] font-semibold text-[#15171c]">{t('Invite someone')}</p>
+          <p className="text-[13px] font-semibold text-[#141900]">{t('Invite someone')}</p>
         </div>
-        <p className="text-[13px] text-[#5b606b] mb-3 leading-snug">{t('A signed link that works once, for 7 days. The person still verifies with ZKPassport to join, then reaches you even with the shield on.')}</p>
-        <button type="button" onClick={makeInvite} disabled={!address || busy} className="lg-ink w-full min-h-[44px] rounded-xl bg-[#15171c] text-white text-[14px] font-semibold disabled:opacity-50">
+        <p className="text-[13px] text-[#626554] mb-3 leading-snug">{t('A signed link that works once, for 7 days. The person still verifies with ZKPassport to join, then reaches you even with the shield on.')}</p>
+        <button type="button" onClick={makeInvite} disabled={!address || busy} className="lg-ink w-full min-h-[44px] rounded-xl bg-[#141900] text-white text-[14px] font-semibold disabled:opacity-50">
           {busy ? t('Waiting for your signature…') : t('Create a one-time invite')}
         </button>
         {link && (
-          <button type="button" onClick={() => navigator.clipboard?.writeText(link).then(() => toast.success(t('Copied')), () => {})} className="mt-2 w-full flex items-center gap-2 rounded-xl border border-[#e6e8ec] px-3 py-2 text-left">
-            <span className="font-mono text-[12px] text-[#4a505c] truncate flex-1">{link}</span>
+          <button type="button" onClick={() => navigator.clipboard?.writeText(link).then(() => toast.success(t('Copied')), () => {})} className="mt-2 w-full flex items-center gap-2 rounded-xl border border-[#e8e8e6] px-3 py-2 text-left">
+            <span className="font-mono text-[12px] text-[#4b4f3b] truncate flex-1">{link}</span>
             <Copy size={14} aria-hidden="true" />
           </button>
         )}

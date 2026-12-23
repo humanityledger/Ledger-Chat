@@ -1,7 +1,7 @@
 /**
  * lib/sync/history-relay.ts — a person's own devices hand each other the chat history, end to end
  * encrypted, so a phone or computer that joined later sees the messages sent before it joined
- * (23 Dec 2026, Stefan: "the phone shows one message, the computer the whole chat").
+ * (23 Dec 2026, the operator: "the phone shows one message, the computer the whole chat").
  *
  * Why it is needed: chats are MLS groups (RFC 9420) with forward secrecy per epoch. A device added
  * to a conversation after a message was sent never holds that epoch's keys and cannot decrypt it.

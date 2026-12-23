@@ -105,7 +105,7 @@ export function PWAInstallBanner() {
           display: "flex",
           alignItems: "center",
           gap: "12px",
-          boxShadow: "0 12px 32px rgba(16, 24, 40, 0.16)",
+          boxShadow: "0 12px 32px rgba(20, 25, 0, 0.16)",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}

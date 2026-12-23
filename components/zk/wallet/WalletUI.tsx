@@ -8,12 +8,12 @@
  * failure, the unaudited warning). Every text colour on white is at least 4.5:1
  * and body text at least 7:1:
  *
- *   INK      #15171C  17.9:1   amounts, titles, primary buttons
- *   INK_2    #3D424B  10.4:1   body text
- *   INK_3    #5B606B   6.4:1   labels and secondary lines (13 px and up)
- *   LINE     #E4E7EC           hairlines
- *   SURFACE  #F7F8FA           quiet fills
- *   OK       #0A7A55   5.9:1   settled
+ *   INK      #141900  17.9:1   amounts, titles, primary buttons
+ *   INK_2    #4B4F3B  10.4:1   body text
+ *   INK_3    #626554   6.4:1   labels and secondary lines (13 px and up)
+ *   LINE     #E8E8E6           hairlines
+ *   SURFACE  #F9F3EA           quiet fills
+ *   OK       #3D6B00   5.9:1   settled
  *   BAD      #B42318   6.6:1   failed
  *
  * Nothing here reads the wallet. These are pieces; ZkWalletPanel and the sheets
@@ -36,16 +36,16 @@ import { MaterialGuilloche, materialClass, pieceClass } from './WalletCard';
 
 export { cleanAmount };
 
-export const INK = '#15171c';
-export const INK_2 = '#3d424b';
-export const INK_3 = '#5b606b';
-export const LINE = '#e4e7ec';
-export const SURFACE = '#f7f8fa';
-export const OK = '#0a7a55';
+export const INK = '#141900';
+export const INK_2 = '#4b4f3b';
+export const INK_3 = '#626554';
+export const LINE = '#e8e8e6';
+export const SURFACE = '#f9f3ea';
+export const OK = '#3d6b00';
 export const BAD = '#b42318';
 
 /** Ring shown on keyboard focus only. */
-export const FOCUS = 'focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#15171c]/25 focus-visible:ring-offset-1';
+export const FOCUS = 'focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#141900]/25 focus-visible:ring-offset-1';
 
 /* ─── amounts ──────────────────────────────────────────────────────────────── */
 
@@ -96,7 +96,7 @@ export function BigAmount({ text, symbol, hidden, muted }: { text: string; symbo
     <span className="inline-flex items-baseline gap-2 min-w-0 max-w-full" aria-label={hidden ? tr("Balance hidden, {symbol}", { symbol }) : `${text} ${symbol}`}>
       <span
         className="font-semibold tracking-[-0.04em] tabular-nums leading-none truncate text-[44px] sm:text-[52px]"
-        style={{ color: muted ? '#a3a9b4' : INK }}
+        style={{ color: muted ? '#93958a' : INK }}
         aria-hidden="true"
       >
         {hidden ? MASK : whole}
@@ -121,9 +121,9 @@ export function Figure({ text, hidden, strong, className = '' }: { text: string;
 /* ─── marks ────────────────────────────────────────────────────────────────── */
 
 const TOKEN_TINT: Record<string, string> = {
-  USD: '#3b6cf6',
-  HLC: '#15171c',
-  ETH: '#6b7bf2',
+  USD: '#626554',
+  HLC: '#141900',
+  ETH: '#b6b8b0',
 };
 
 /**
@@ -226,11 +226,11 @@ export function ActionTile({
       onClick={onClick}
       disabled={disabled}
       className={`group h-[76px] rounded-2xl flex flex-col items-center justify-center gap-1.5 transition-colors duration-150 disabled:opacity-40 ${FOCUS} ${
-        primary ? 'lg-lens lg-lens-dark bg-[#15171c] text-white hover:bg-[#262932] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_24px_-14px_rgba(13,15,20,0.7)]' : 'lg-tile text-[#15171c]'
+        primary ? 'lg-lens lg-lens-dark bg-[#141900] text-white hover:bg-[#292e17] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_24px_-14px_rgba(13,15,20,0.7)]' : 'lg-tile text-[#141900]'
       }`}
     >
       <span
-        className={`w-9 h-9 rounded-full flex items-center justify-center ${primary ? 'bg-white/[0.12]' : 'bg-white border border-[#e4e7ec]'}`}
+        className={`w-9 h-9 rounded-full flex items-center justify-center ${primary ? 'bg-white/[0.12]' : 'bg-white border border-[#e8e8e6]'}`}
         aria-hidden="true"
       >
         {icon}
@@ -261,8 +261,8 @@ export function PrimaryButton({
       onClick={onClick}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      className={`lg-lens lg-lens-wide lg-lens-dark w-full min-h-[56px] px-5 rounded-[18px] text-[16px] font-semibold tracking-[-0.01em] flex items-center justify-center gap-2 transition-colors disabled:bg-[#f1f2f4] disabled:text-[#8a909c] ${FOCUS} ${
-        tone === 'danger' ? 'bg-[#b42318] hover:bg-[#962018] text-white' : `bg-[#0d0f14] hover:bg-[#2a2d34] text-white ${pieceClass.primary}`
+      className={`lg-lens lg-lens-wide lg-lens-dark w-full min-h-[56px] px-5 rounded-[18px] text-[16px] font-semibold tracking-[-0.01em] flex items-center justify-center gap-2 transition-colors disabled:bg-[#f2ede4] disabled:text-[#93958a] ${FOCUS} ${
+        tone === 'danger' ? 'bg-[#b42318] hover:bg-[#962018] text-white' : `bg-[#141900] hover:bg-[#292e17] text-white ${pieceClass.primary}`
       }`}
     >
       {busy && <Spinner />}
@@ -293,7 +293,7 @@ export function TextButton({ children, onClick, disabled, label }: { children: R
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className={`lg-lens min-h-[40px] px-3 -mr-2 rounded-full text-[14px] font-semibold hover:bg-[#f2f4f7] disabled:opacity-40 ${FOCUS}`}
+      className={`lg-lens min-h-[40px] px-3 -mr-2 rounded-full text-[14px] font-semibold hover:bg-[#f2ede4] disabled:opacity-40 ${FOCUS}`}
       style={{ color: INK }}
     >
       {children}
@@ -316,10 +316,10 @@ export function Spinner({ size = 16 }: { size?: number }) {
 /** The network, with a live dot when the wallet is open. */
 export function NetworkChip({ label, live }: { label: string; live: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-full border border-[#e4e7ec] bg-white text-[12.5px] font-medium max-w-full" style={{ color: INK_2 }}>
+    <span className="inline-flex items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-full border border-[#e8e8e6] bg-white text-[12.5px] font-medium max-w-full" style={{ color: INK_2 }}>
       <span className="relative flex w-2 h-2 shrink-0" aria-hidden="true">
-        {live && <span className="absolute inset-0 rounded-full bg-[#10b981] opacity-60 animate-ping motion-reduce:hidden" />}
-        <span className={`relative w-2 h-2 rounded-full ${live ? 'bg-[#10b981]' : 'bg-[#c3c8d0]'}`} />
+        {live && <span className="absolute inset-0 rounded-full bg-[#6f9400] opacity-60 animate-ping motion-reduce:hidden" />}
+        <span className={`relative w-2 h-2 rounded-full ${live ? 'bg-[#6f9400]' : 'bg-[#b6b8b0]'}`} />
       </span>
       <span className="truncate">{label}</span>
     </span>
@@ -330,14 +330,14 @@ export type PillTone = 'neutral' | 'ok' | 'bad' | 'wait';
 
 export function Pill({ tone = 'neutral', children }: { tone?: PillTone; children: React.ReactNode }) {
   const style: Record<PillTone, string> = {
-    neutral: 'bg-[#f2f4f7] text-[#3d424b]',
-    ok: 'bg-[#e8f6f0] text-[#0a7a55]',
+    neutral: 'bg-[#f2ede4] text-[#4b4f3b]',
+    ok: 'bg-[#faffe6] text-[#3d6b00]',
     bad: 'bg-[#fdecea] text-[#b42318]',
-    wait: 'bg-[#f2f4f7] text-[#15171c]',
+    wait: 'bg-[#f2ede4] text-[#141900]',
   };
   return (
     <span className={`inline-flex items-center gap-1 h-[22px] px-2 rounded-full text-[11.5px] font-semibold whitespace-nowrap ${style[tone]}`}>
-      {tone === 'wait' && <span className="w-1.5 h-1.5 rounded-full bg-[#15171c] animate-pulse motion-reduce:animate-none" aria-hidden="true" />}
+      {tone === 'wait' && <span className="w-1.5 h-1.5 rounded-full bg-[#141900] animate-pulse motion-reduce:animate-none" aria-hidden="true" />}
       {children}
     </span>
   );
@@ -385,7 +385,7 @@ export function Segmented<T extends string>({
               if (e.key === 'ArrowLeft') move(i - 1);
             }}
             className={`relative flex-1 min-w-0 min-h-[40px] px-1.5 sm:px-3 rounded-xl text-[13.5px] sm:text-[14px] font-semibold whitespace-nowrap tracking-[-0.005em] flex items-center justify-center gap-1.5 transition-colors duration-150 ${FOCUS} ${
-              on ? 'text-[#15171c]' : 'text-[#5b606b] hover:text-[#15171c]'
+              on ? 'text-[#141900]' : 'text-[#626554] hover:text-[#141900]'
             }`}
           >
             {on && (
@@ -398,7 +398,7 @@ export function Segmented<T extends string>({
             )}
             <span className="relative z-[1] min-w-0 truncate">{tr(o.label)}</span>
             {o.badge ? (
-              <span className={`relative z-[1] min-w-[20px] h-5 px-1.5 rounded-full text-[12px] font-semibold tabular-nums flex items-center justify-center ${on ? 'bg-[#15171c] text-white' : 'bg-white text-[#15171c]'}`}>
+              <span className={`relative z-[1] min-w-[20px] h-5 px-1.5 rounded-full text-[12px] font-semibold tabular-nums flex items-center justify-center ${on ? 'bg-[#141900] text-white' : 'bg-white text-[#141900]'}`}>
                 {o.badge > 99 ? '99+' : o.badge}
               </span>
             ) : null}
@@ -433,7 +433,7 @@ export function TokenChips<T extends string>({
             aria-checked={on}
             onClick={() => onChange(t.key)}
             className={`min-h-[44px] pl-1.5 pr-4 rounded-full text-[15px] font-semibold border inline-flex items-center gap-2 transition-[background-color,border-color] ${FOCUS} ${
-              on ? 'bg-white border-[#0d0f14] text-[#0d0f14]' : 'bg-[#f4f5f7] border-transparent text-[#3d424b] hover:bg-[#eceef1]'
+              on ? 'bg-white border-[#141900] text-[#141900]' : 'bg-[#f2ede4] border-transparent text-[#4b4f3b] hover:bg-[#e8e8e6]'
             }`}
           >
             <TokenMark symbol={t.symbol} size={28} />
@@ -478,7 +478,7 @@ export function CardHead({ title, sub, action }: { title: string; sub?: string; 
 /** A label and a value on one line; the value never pushes the label off screen. */
 export function KV({ k, v, mono, hint }: { k: string; v: React.ReactNode; mono?: boolean; hint?: string }) {
   return (
-    <div className="flex items-center justify-between gap-4 min-h-[52px] py-2.5 border-t border-[#eef0f3] first:border-t-0">
+    <div className="flex items-center justify-between gap-4 min-h-[52px] py-2.5 border-t border-[#f2ede4] first:border-t-0">
       <span className="min-w-0">
         <span className="block text-[15px]" style={{ color: INK_2 }}>
           {k}
@@ -529,7 +529,7 @@ export function CopyKV({ k, v, display }: { k: string; v: string; display?: stri
     <button
       type="button"
       onClick={async () => setState((await copyText(v)) ? 'yes' : 'no')}
-      className={`w-full flex items-center justify-between gap-4 min-h-[52px] py-2.5 border-t border-[#eef0f3] first:border-t-0 text-left rounded-lg ${FOCUS}`}
+      className={`w-full flex items-center justify-between gap-4 min-h-[52px] py-2.5 border-t border-[#f2ede4] first:border-t-0 text-left rounded-lg ${FOCUS}`}
       aria-label={tr("Copy {k}", { k })}
     >
       <span className="text-[15px] shrink-0" style={{ color: INK_2 }}>
@@ -555,7 +555,7 @@ export function AddressBox({ label, value }: { label: string; value: string }) {
     return () => clearTimeout(t);
   }, [state]);
   return (
-    <div className="rounded-[20px] bg-[#f7f8fa] px-4 py-3">
+    <div className="rounded-[20px] bg-[#f9f3ea] px-4 py-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[14px] font-medium" style={{ color: INK_3 }}>
           {label}
@@ -577,7 +577,7 @@ export function AddressBox({ label, value }: { label: string; value: string }) {
 /** A one-line notice. `warn` for something that needs attention, `bad` for a failure. */
 export function Notice({ tone = 'info', children, action }: { tone?: 'info' | 'warn' | 'bad'; children: React.ReactNode; action?: React.ReactNode }) {
   const style = {
-    info: 'bg-[#f7f8fa] border-[#e4e7ec] text-[#3d424b]',
+    info: 'bg-[#f9f3ea] border-[#e8e8e6] text-[#4b4f3b]',
     warn: 'bg-[#fff8eb] border-[#f2dcae] text-[#6b4a00]',
     bad: 'bg-[#fdf3f2] border-[#f3c9c4] text-[#b42318]',
   }[tone];
@@ -626,7 +626,7 @@ export function AmountInput({
   return (
     <div
       className={`rounded-[24px] border px-5 pt-4 pb-4 transition-colors ${
-        invalid ? 'border-[#f3c9c4] bg-[#fffafa]' : 'border-transparent bg-[#f7f8fa] focus-within:bg-white focus-within:border-[#e4e7ec]'
+        invalid ? 'border-[#f3c9c4] bg-[#f9f3ea]' : 'border-transparent bg-[#f9f3ea] focus-within:bg-white focus-within:border-[#e8e8e6]'
       }`}
     >
       <label htmlFor={id} className="block text-[14px] font-medium" style={{ color: INK_3 }}>
@@ -644,10 +644,10 @@ export function AmountInput({
           onChange={(e) => onChange(cleanAmount(e.target.value, decimals))}
           aria-invalid={invalid ? true : undefined}
           aria-describedby={`${id}-help`}
-          className="flex-1 min-w-0 bg-transparent font-medium tracking-[-0.035em] tabular-nums outline-none placeholder:text-[#c3c8d0] h-[56px]"
+          className="flex-1 min-w-0 bg-transparent font-medium tracking-[-0.035em] tabular-nums outline-none placeholder:text-[#b6b8b0] h-[56px]"
           style={{ color: INK, fontSize: size }}
         />
-        <span className="inline-flex items-center gap-2 h-10 pl-1 pr-3.5 rounded-full bg-white border border-[#eef0f3] text-[15px] font-semibold shrink-0" style={{ color: INK }}>
+        <span className="inline-flex items-center gap-2 h-10 pl-1 pr-3.5 rounded-full bg-white border border-[#f2ede4] text-[15px] font-semibold shrink-0" style={{ color: INK }}>
           <TokenMark symbol={symbol} size={30} />
           {symbol}
         </span>
@@ -659,7 +659,7 @@ export function AmountInput({
         <button
           type="button"
           onClick={onMax}
-          className={`min-h-[32px] px-3 rounded-full text-[13px] font-semibold hover:bg-[#eceef1] shrink-0 ${FOCUS}`}
+          className={`min-h-[32px] px-3 rounded-full text-[13px] font-semibold hover:bg-[#e8e8e6] shrink-0 ${FOCUS}`}
           style={{ color: INK }}
         >
           {tr("Max")}
@@ -726,7 +726,7 @@ export function Sheet({
       >
         <MaterialGuilloche />
         <div className="shrink-0 px-5 pt-3">
-          <div className={`mx-auto mb-2 h-1 w-10 rounded-full bg-[#d4d8de] ${pieceClass.handle}`} aria-hidden="true" />
+          <div className={`mx-auto mb-2 h-1 w-10 rounded-full bg-[#d3d4ce] ${pieceClass.handle}`} aria-hidden="true" />
           <div className="flex items-center gap-1 min-h-[48px]">
             {onBack && (
               <IconButton label={tr("Back")} onClick={onBack}>
@@ -765,9 +765,9 @@ export function StepDots({ steps, at }: { steps: string[]; at: number }) {
     <ol className="grid gap-2 mb-4" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label={tr("Steps")}>
       {steps.map((s, i) => (
         <li key={s} className="min-w-0" aria-current={i === at ? 'step' : undefined}>
-          <span className="block h-1 rounded-full overflow-hidden bg-[#eceef2]" aria-hidden="true">
+          <span className="block h-1 rounded-full overflow-hidden bg-[#e8e8e6]" aria-hidden="true">
             <span
-              className="block h-full rounded-full bg-[#15171c] transition-[width] duration-300 ease-out motion-reduce:transition-none"
+              className="block h-full rounded-full bg-[#141900] transition-[width] duration-300 ease-out motion-reduce:transition-none"
               style={{ width: i <= at ? '100%' : '0%' }}
             />
           </span>

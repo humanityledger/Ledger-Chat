@@ -41,8 +41,8 @@ Causa: en un teléfono no había ninguna entrada visible en la conversación. La
 - El botón del compositor no se ha visto en un navegador ni en los dispositivos reales: aquí no se puede compilar Next sin el cliente de Prisma. Falta la lista §12B: capturas en 320 a 1920 px, teclado iOS, Capacitor, texto grande.
 - X-Wing no está contrastado con los vectores oficiales del draft-06 (sin red en la sandbox). Es la condición previa a cualquier uso.
 - El prompt v3 pedía aceptar coma decimal según el idioma. El código lo rechaza a propósito (IR-03, revisión del 18-11-2026) y se mantiene así: manda el código.
-- Partes no empezadas: B en la interfaz (tarjetas, ZKPassport, registro en `agreement-message.ts` con un límite de tamaño adecuado), C.1 y siguientes (esperan a Stefan y a Aztec), D.1 (inventario en `/docs/post-quantum`, que necesita traducciones), D.4 y D.5, E.
-- `CLAUDE.md` §5 todavía dice «migración completa a finales de 2030»; Aztec anunció el 3-12-2026 el objetivo de finales de 2027. Propuesta de cambio para Stefan, no aplicada.
+- Partes no empezadas: B en la interfaz (tarjetas, ZKPassport, registro en `agreement-message.ts` con un límite de tamaño adecuado), C.1 y siguientes (esperan al operador y a Aztec), D.1 (inventario en `/docs/post-quantum`, que necesita traducciones), D.4 y D.5, E.
+- `CLAUDE.md` §5 todavía dice «migración completa a finales de 2030»; Aztec anunció el 3-12-2026 el objetivo de finales de 2027. Propuesta de cambio para el operador, no aplicada.
 
 ## Segunda verificación (17-12-2026, 09:10–09:45)
 
@@ -96,10 +96,10 @@ En la CI de `main` fallaban 6 archivos de test y 11 comprobaciones. Se investig�
 
 **Resultado:** `vitest run` completo en local da **557 archivos aprobados y 0 fallidos** (5.164 tests), frente a 6 archivos fallidos en `main`. `tsc` no da errores nuevos: el único distinto sale de `.next/types`, que genera la compilación local y no está en git. `eslint` no da errores en los archivos tocados.
 
-### Hallazgos que se dejan para Stefan (no se cambian)
+### Hallazgos que se dejan para el operador (no se cambian)
 - `lib/moderation/store.ts` deja pasar a la persona si falla la consulta de suspensiones (*fails open*, documentado en el código). Cambiarlo a bloquear haría que un fallo de la base de datos bloqueara a todo el mundo. Es una decisión de producto.
 - «Static Security Analysis» marca `new Function()` en `docs/design/canvas/verify/dcshim.js`, una herramienta del lienzo de diseño que no se publica. Opciones: excluir `docs/` del escaneo o mover la herramienta fuera del repo.
-- «IP and Watermark Verification» marca tu nombre completo en `CLAUDE.md` como dato personal en un archivo versionado. Opciones: añadir `CLAUDE.md` a las excepciones o escribir allí solo «Stefan».
+- «IP and Watermark Verification» marca tu nombre completo en `CLAUDE.md` como dato personal en un archivo versionado. Opciones: añadir `CLAUDE.md` a las excepciones o escribir allí solo «el operador».
 - 15 vulnerabilidades moderadas que solo se arreglan subiendo de versión mayor (AppKit, BullMQ, Cheerio, PM2, Ledger) o que no tienen arreglo (RainbowKit).
 - Lighthouse: presupuesto de rendimiento que ya fallaba en `main`.
 

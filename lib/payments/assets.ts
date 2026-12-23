@@ -74,7 +74,7 @@ export const CUSDC_GATES: readonly Gate[] = [
   { id: 'entity', label: 'The operating company (S.L.) exists and its terms of use and privacy policy cover real payments', met: false, evidence: 'none yet' },
   { id: 'onchain', label: 'The cUSDC address read from Shield is confirmed on the Aztec v6 node by the read-only preflight (class and instance)', met: false, evidence: 'none yet' },
   { id: 'alpha', label: 'Closed alpha with HLC finished: delivery and payment metrics within their targets (docs/alpha/TESTER_MISSIONS.md)', met: false, evidence: 'none yet' },
-  { id: 'operator', label: 'Stefan signs the switch-on, with a cap per payment in cUSDC', met: false, evidence: 'none yet' },
+  { id: 'operator', label: 'The operator signs the switch-on, with a cap per payment in cUSDC', met: false, evidence: 'none yet' },
   // Gate 3 of the preliminary legal note (19/11/2026, B.7 and the action plan):
   { id: 'issuerWrittenClassification', label: 'Written answer from human.tech: how cUSDC qualifies under MiCA, which entity issues it, and who guarantees redemption 1:1', met: false, evidence: 'none yet' },
   { id: 'legalNoteNotCasp', label: 'Note from counsel: the integration does not make the company a crypto-asset service provider or a payment service provider', met: false, evidence: 'none yet' },

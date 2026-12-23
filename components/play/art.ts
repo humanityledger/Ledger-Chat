@@ -6,14 +6,14 @@
 import { RADIUS, TOP, type Kind } from '@/lib/play/engine';
 import type { Skin } from '@/lib/play/progress';
 
-export const INK = '#15171c';
+export const INK = '#141900';
 export const GOLD = '#f2b83a';
-const PORCELAIN = '#f5f4f0';
+const PORCELAIN = '#fff9f2';
 const TAU = Math.PI * 2;
 
 /** Eleven colours a skin, apart enough to tell the sizes at a glance. */
 export const SKIN_COLORS: Readonly<Record<Skin, readonly string[]>> = {
-  classic: ['#f1ede2', '#8fd6bd', '#ff9d94', '#ffb867', '#7fb8ff', '#c9a2f5', '#5fc983', '#ff7a55', '#5a80f0', '#8d54db', '#15171c'],
+  classic: ['#f1ede2', '#8fd6bd', '#ff9d94', '#ffb867', '#7fb8ff', '#c9a2f5', '#5fc983', '#ff7a55', '#5a80f0', '#8d54db', '#141900'],
   candy: ['#fff4fa', '#a8f0dc', '#ffb3d1', '#ffd98a', '#a6d8ff', '#e2bcff', '#a4eda0', '#ff94a8', '#8fa8ff', '#d58bff', '#4a1f4e'],
   glass: ['#ffffff', '#a4e6d2', '#ffb4ad', '#ffcb91', '#a3ccff', '#d9bcfa', '#8fdcaa', '#ff9d82', '#89a5f7', '#ac80ea', '#3a3f4c'],
   ink: ['#fbfaf6', '#23262e', '#e9e6dc', '#3a3f4b', '#d6d2c4', '#4f5666', '#c2bdab', '#262932', '#efece3', '#33363f', '#0b0c0f'],

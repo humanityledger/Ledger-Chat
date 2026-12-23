@@ -428,7 +428,7 @@ model PersonhoodBinding {
   personKey String?  @unique // 64 hex; null when the name has a single token
   method    String   @default("zkpassport")
   facematch Boolean  @default(true)
-  /// Shown with the gold tick: given name + surname initial ("Stefan C."), from the proof, never editable.
+  /// Shown with the gold tick: given name + surname initial ("Ana G."), from the proof, never editable.
   displayName String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2072,7 +2072,7 @@ model AlphaMember {
   retainUntil           DateTime?
 }
 
-/// A Fee Juice grant to a tester (package 5, OD-9). Stefan makes the grant with his own keys; this
+/// A Fee Juice grant to a tester (package 5, OD-9). The operator makes the grant with his own keys; this
 /// row records what he reports, after the transaction is found on the network, read-only.
 /// Admins only (/api/alpha/fee-juice-grants). Exported as CSV for the tax adviser.
 model FeeJuiceGrant {

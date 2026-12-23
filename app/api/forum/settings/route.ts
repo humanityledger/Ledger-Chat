@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
                 if (!name || !slug) return NextResponse.json({ error: 'name and slug are required' }, { status: 400 });
 
                 const cat = await (prisma as any).forumCategory.create({
-                    data: { name, slug, description: description ?? '', color: color ?? '#6366f1', orderIndex: orderIndex ?? 99 },
+                    data: { name, slug, description: description ?? '', color: color ?? '#626554', orderIndex: orderIndex ?? 99 },
                 });
                 return NextResponse.json({ ok: true, category: cat });
             }
