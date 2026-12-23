@@ -2,6 +2,7 @@ import { vault } from '@/lib/core/SecureVault';
 import { announceLocalSettingsChange } from '@/lib/sync/bus';
 import { registerRemoteSettingsSink, setSynced, syncDeviceSync } from '@/lib/sync/runtime';
 import { chatTextPx } from '@/lib/chat/textSize';
+import { applyHighContrast } from '@/lib/chat/contrast';
 import { sanitizeSyncedSettings } from '@/lib/settings/sanitize';
 
 /**
@@ -584,6 +585,9 @@ class SettingsEnginePXE {
       case 'show_read_receipts':
         if (!value) html.classList.add('hide-receipts');
         else html.classList.remove('hide-receipts');
+        break;
+      case 'high_contrast':
+        applyHighContrast(html, value);
         break;
     }
   }

@@ -7470,5 +7470,15 @@
  "Write to us from Support and reports and tell us what you tried.": "请通过“支持与举报”联系我们，并告诉我们你已经尝试过什么。",
  "Your answer is not sent anywhere.": "你的回答不会发送到任何地方。",
  "No articles yet.": "暂无文章。",
- "These articles are part of the app: they open without a connection and nothing is sent when you read them.": "这些文章是应用的一部分：无需联网即可打开，阅读时不会发送任何内容。"
+ "These articles are part of the app: they open without a connection and nothing is sent when you read them.": "这些文章是应用的一部分：无需联网即可打开，阅读时不会发送任何内容。",
+ "Accessibility": "无障碍",
+ "More contrast": "增强对比度",
+ "Darker borders and secondary text": "边框和次要文字更深",
+ "Main text": "主要文字",
+ "Secondary text": "次要文字",
+ "Secondary text with more contrast": "对比度更高的次要文字",
+ "Useful in bright light or with low vision. The status colours do not change, and the setting reaches your other devices.": "适合强光下或视力较弱时使用。状态颜色不变，此设置也会同步到你的其他设备。",
+ "Reduce motion": "减少动态效果",
+ "Follows your device's setting.": "跟随设备的设置。",
+ "If something does not work with a screen reader or the keyboard, tell us.": "如果使用屏幕阅读器或键盘时有功能无法使用，请告诉我们。"
 }
