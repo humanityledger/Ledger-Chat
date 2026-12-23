@@ -52,6 +52,7 @@ export const SERVER_CAN_READ: readonly ServerSeesRow[] = [
   { label: 'Contact requests and who sends them', evidence: ['app/api/chat/contacts/request/route.ts'] },
   { label: 'Your contact list', evidence: ['app/api/chat/contacts/route.ts'] },
   { label: 'Status updates', note: 'Status is stored on our server for 24 hours and is not end to end encrypted.', evidence: ['app/api/chat/stories/route.ts'] },
+  { label: 'Your settings', note: 'So your devices share them. Stories you archive stay on your devices.', evidence: ['app/api/chat/settings/route.ts', 'lib/settings/store.ts'] },
   { label: 'Gifts: who gives each one, who has it and since when', note: 'The note that goes with a gift only travels in the encrypted chat.', evidence: ['app/api/gifts/free/route.ts', 'lib/gifts/free.ts'] },
   { label: 'Posts in public communities, and in those made before 24 November 2026', note: 'Private communities are encrypted groups that our server cannot read.', evidence: ['lib/communities/open.ts', 'lib/communities/legacy.ts'] },
   { label: 'Support tickets you write, and the technical data you choose to add to a problem', note: 'We read them to answer you: they are not end to end encrypted.', evidence: ['app/api/support/tickets/route.ts', 'lib/support/diagnostics.ts'] },
