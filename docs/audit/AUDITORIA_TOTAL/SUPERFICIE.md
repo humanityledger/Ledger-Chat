@@ -160,8 +160,6 @@ Generada con `node scripts/audit/surface.mjs` el 23-dic-2026: 258 métodos en 18
 | `/api/communities` | GET | ninguna | no |  | 2 |  |  |
 | `/api/communities` | POST | 410 |  |  |  |  |  |
 | `/api/docs/whats-new` | GET | requireWallet | sí |  |  |  |  |
-| `/api/forum/settings` | GET | validateSecureRequest | no | sí | 3 |  | GET que escribe |
-| `/api/forum/settings` | POST | validateSecureRequest | no | sí | 6 |  | sin límite propio |
 | `/api/g8/blocks` | GET | requireWallet | sí |  |  |  |  |
 | `/api/g8/blocks` | POST | requireWallet | sí |  |  |  |  |
 | `/api/g8/blocks` | DELETE | requireWallet | sí |  |  |  |  |
@@ -255,9 +253,9 @@ Generada con `node scripts/audit/surface.mjs` el 23-dic-2026: 258 métodos en 18
 | `/api/user/profiles` | POST | ninguna | no |  |  |  | sin límite propio; escritura sin extractor de identidad |
 | `/api/user/register` | POST | requireWallet | sí | sí | 2 |  |  |
 | `/api/user/settings/apply` | POST | requireWallet | no | sí |  |  | sin límite propio |
-| `/api/user/settings` | GET | requireWallet | no | sí |  |  | GET que escribe |
-| `/api/user/settings` | PATCH | requireWallet | no |  |  |  | sin límite propio |
-| `/api/user/settings` | PUT | requireWallet | no |  |  |  | sin límite propio |
+| `/api/user/settings` | GET | requireWallet | sí | sí |  |  | GET que escribe |
+| `/api/user/settings` | PATCH | requireWallet | sí |  |  |  |  |
+| `/api/user/settings` | PUT | requireWallet | sí |  |  |  |  |
 | `/api/v1/ledger/export` | GET | ninguna | no |  | 1 |  |  |
 | `/api/v1/ledger` | GET | ninguna | no | sí | 2 |  | GET que escribe |
 | `/api/v1/user/keys/update` | POST | ninguna | no | sí | 1 |  | sin límite propio; escritura sin extractor de identidad |

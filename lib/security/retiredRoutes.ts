@@ -433,6 +433,8 @@ export const RETIRED_API_ROUTES: readonly string[] = [
   '/api/aztec/deploy',
   '/api/auth/siwe/verify',
   '/api/auth/siwe/session',
+  // 23 Dec 2026: the forum is gone (/forum goes to /communities) and nothing called its settings route.
+  '/api/forum/settings',
 ];
 
 const PATTERNS = RETIRED_API_ROUTES.map(u => new RegExp("" + toRegex(u)));
