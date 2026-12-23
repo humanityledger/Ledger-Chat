@@ -42,10 +42,11 @@ describe('contact requests', () => {
     expect(requests).not.toMatch(/initial=\{\{ y: 24, opacity: 0\.6 \}\}/);
   });
   it('closes with its exit animation: the chat keeps it inside AnimatePresence', () => {
-    const at = chat.indexOf('<ContactRequestsPanel');
-    const before = chat.slice(Math.max(0, at - 260), at);
-    expect(before).toMatch(/<AnimatePresence>\s*\{showContactRequests && address && \(/);
-    expect(chat.slice(at, at + 80)).toMatch(/key="contact-requests"/);
+    // The keyed child of AnimatePresence is its error boundary since X-40 (23 Dec 2026); the panel's exit runs inside it.
+    const at = chat.indexOf('<SafeErrorBoundary key="contact-requests"');
+    expect(at).toBeGreaterThan(0);
+    expect(chat.slice(Math.max(0, at - 260), at)).toMatch(/<AnimatePresence>\s*\{showContactRequests && address && \(\s*$/);
+    expect(chat.slice(at, at + 200)).toMatch(/^<SafeErrorBoundary [^\n]*>\s*<ContactRequestsPanel/);
   });
 });
 

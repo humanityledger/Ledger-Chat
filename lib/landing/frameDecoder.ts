@@ -1,8 +1,8 @@
 /**
- * Frames to pixels, away from the scroll (23 Dec 2026). createImageBitmap answers later, but WebKit does the work on the
- * thread that called it: on an iPhone, turning the folding phone of the landing decoded several frames between two frames
- * of the scroll, and those were the slow ones ("Landing in WebKit"). A worker of our own does it; where there is none, or it
- * fails, the page decodes as before, so no frame is ever lost.
+ * Frames to pixels, away from the scroll (23 Dec 2026). Turning the folding phone of the landing decodes several frames
+ * between two frames of the scroll; a worker of our own does it, so that work is not the page's. Where there is no worker, or
+ * it fails, the page decodes as before, so no frame is ever lost. What it changed, and what it did not:
+ * docs/audit/VERIFICATION_2026-12-23_PORTADA.md.
  */
 export interface FrameDecoder {
   decode(blob: Blob, options?: ImageBitmapOptions): Promise<ImageBitmap>;
