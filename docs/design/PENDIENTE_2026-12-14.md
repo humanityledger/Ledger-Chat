@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 23-dic, ola 62 (hilo de respuestas, bloque C):** integrada 081 con su ficha (una vista sobre las citas y las respuestas en hilo que ya existían; nada nuevo sale del dispositivo). 087 (editor de fotos), la otra de la ola 57 del plan, queda para su propia ola. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 175 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` c29ceb7.
+
 **Actualización 22-dic, ola 56 (Novedades, bloque C):** integrada 048 con su ficha. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta; las «Falta una parte» siguen fuera con el motivo de su fila; 045 y 046 están en el PR #639. 172 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` acdc001.
 **Actualización 22-dic, ola 55 (buscar en este dispositivo):** integradas 045 y 046, la primera función nueva del bloque C, con su ficha aprobada por la delegación del 16-12-2026. Las «Solo diseño» y «Falta una parte» que quedan siguen fuera con el motivo de su fila (040 está en el PR #638 de la ola 54). 172 filas en «Integrado» según `scripts/design/map-status.py`.
 
