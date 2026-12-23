@@ -48,6 +48,13 @@ En la rama de #680, «Landing in WebKit» dio 41 ms en el percentil 95 (antes, e
 
 Ahora los descodifica un proceso aparte (`lib/landing/frameDecoder.ts`), pocos a la vez y primero el que se ve. Si el navegador no puede, la página los descodifica como antes. Comprobado en Chromium: ningún fotograma se descodifica en la página y el pliegue enseña los mismos ángulos.
 
+La historia del registro también volvía a dibujar sus cuatro imágenes en cada paso; ya no.
+
+## Dos comprobaciones que no comprobaban
+
+- `scripts/ui/mobile-budget.mjs` seguía pidiendo la portada aparte del móvil, retirada el 21 de noviembre, y se paraba antes de medir. «Landing in WebKit» no podía salir en verde desde ese día. Ahora mide la portada que hay: JavaScript propio 55,8 KB (límite 60), foto 49,8 KB (límite 120) y **CSS 65,1 KB, por encima de su límite de 25**.
+- La rama de laboratorio `claude/lab-webkit-frames`, que solo servía para medir, se fusionó en `main` por error (#691) y dejó `scripts/ui/landing-webkit.mjs` sin sus comprobaciones. Se restaura entero, y ahora además dice dónde están los fotogramas más lentos.
+
 ## Que el CSS minimizado pinta lo mismo
 
 Se abrieron 12 páginas y pantallas a 390 px y 6 a 1440 px con las hojas sin minimizar y con las minimizadas, y se comparó cada propiedad calculada de cada elemento. Las diferencias son la hora de `/status`, un contador del tablero, dos maneras de escribir el mismo degradado y los dos estilos de `/connect` de arriba.

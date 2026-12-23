@@ -69,7 +69,7 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
   - Causa de lo que pesaba: `next.config.js` cambiaba la lista entera de minimizadores de Next por Terser, así que el CSS de toda la app salía sin minimizar. Vuelve el de CSS.
   - Portada: selector de idioma ligero (el completo traía framer-motion, el motor de ajustes y la sincronización), máscaras en WebP sin pérdida, foto del héroe para pantallas de 1,75 a 2x, fotogramas del plegable después de cargar y en pequeño en cualquier móvil, póster de la película al acercarse, y el movimiento al desplazar lee antes de escribir.
   - De paso: con movimiento reducido el carné del registro no se veía; en el móvil el texto de los pasos se transparentaba tras la escena; contraste de los pasos por encima de 4,5:1.
-  - Segunda parte (claude/landing-fold-worker): los fotogramas del plegable se descodifican en un worker; en WebKit era lo que hacía lentos los fotogramas del desplazamiento.
+  - Segunda parte (claude/landing-fold-worker): los fotogramas del plegable se descodifican en un worker; en WebKit era lo que hacía lentos los fotogramas del desplazamiento. Se restaura `scripts/ui/landing-webkit.mjs`, que la rama de laboratorio (#691) había sustituido en main, y `mobile-budget.mjs` mide la portada actual.
   - Evidencia: docs/audit/VERIFICATION_2026-12-23_PORTADA.md.
 - [~] SESSION 23-Dic-LogoAztec (Claude, a petición del operador) | claude/aztec-logo-on
   - Logo de Aztec encendido por decisión del operador (23-dic-2026, 13:36): D-1 cerrada. Un componente (`components/brand/AztecWordmark.tsx`) lo dibuja con las reglas de https://aztec.network/media; registro en `public/brand/README.md`, que dice que no hay permiso escrito archivado. Sigue la frase de no afiliación.
