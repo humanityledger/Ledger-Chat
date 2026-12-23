@@ -21,8 +21,9 @@
 //     non-passive touchstart / touchmove / wheel listener on window, document or body, and layout
 //     work in the trace bounded by the number of sections;
 //   - both say where their eight slowest frames were (`slowest`): reported, not judged;
-//   - iPhone 15 (WebKit), five passes: the middle rAF interval p95 at or below 40 ms, layout shifts and long
-//     tasks where WebKit reports them (23/12/2026; it was one pass and 1.5x its frame interval).
+//   - iPhone 15 (WebKit), five passes: the middle rAF interval p95 at or below 2.5 times what the same machine
+//     takes to scroll the page hidden (40 ms at least), layout shifts and long tasks where WebKit reports them
+//     (23/12/2026; it was one pass and 1.5x its frame interval).
 //   node scripts/ui/landing-webkit.mjs <baseUrl> <outDir>
 import { chromium, webkit, devices } from 'playwright';
 import fs from 'node:fs';
@@ -150,8 +151,15 @@ async function nonPassiveListeners(cdp) {
 const middle = (passes) => [...passes].sort((a, b) => a.p95 - b.p95)[Math.floor(passes.length / 2)];
 const CHROMIUM_PASSES = 3;
 const WEBKIT_PASSES = 5;
-/** WebKit without a graphics card: two frames of its own pace (19 to 20 ms). With the whole page hidden it already gives 22. */
+/**
+ * WebKit has no graphics card in CI, and one machine is slower than the next: the same page gave a middle pass of 34, 39 and 44
+ * ms on three of them (23/12/2026). So the machine is measured too: the same scroll with the page hidden (EMPTY), and the
+ * landing may take two and a half times that, or 40 ms where that is more.
+ */
 const WEBKIT_P95 = 40;
+const WEBKIT_TIMES_EMPTY = 2.5;
+const EMPTY_PASSES = 3;
+const EMPTY = 'main, footer, main *, footer * { visibility: hidden !important }';
 
 async function chromiumPerf(page, ctx, label) {
   const passes = [];
@@ -215,13 +223,20 @@ async function webkitPerf(page) {
   const passes = [];
   for (let n = 0; n < WEBKIT_PASSES; n++) passes.push(await webkitPass(page));
   const r = middle(passes);
+  const hide = await page.addStyleTag({ content: EMPTY });
+  await page.waitForTimeout(400);
+  const empty = [];
+  for (let n = 0; n < EMPTY_PASSES; n++) empty.push(await webkitPass(page));
+  await hide.evaluate((el) => el.remove());
+  const floor = middle(empty).p95;
+  const limit = Math.round(Math.max(WEBKIT_P95, WEBKIT_TIMES_EMPTY * floor));
   const fails = [];
-  if (r.p95 > WEBKIT_P95) fails.push(`rAF p95 ${r.p95} ms > ${WEBKIT_P95}, the middle of ${passes.map((x) => x.p95).join(', ')}`);
+  if (r.p95 > limit) fails.push(`rAF p95 ${r.p95} ms > ${limit}, the middle of ${passes.map((x) => x.p95).join(', ')}; with the page hidden, ${floor}`);
   const shifts = passes.reduce((n, x) => n + (typeof x.shifts === 'number' ? x.shifts : 0), 0);
   if (shifts > 0) fails.push(`${shifts} layout shift(s)`);
   if (typeof r.longtask === 'number' && r.longtask > 0) fails.push(`${r.longtask} long task(s)`);
   if (fails.length) slow++;
-  report.push({ check: 'perf', run: 'webkit-iphone-15', ...r, passes: passes.map((x) => x.p95), limits: { rafP95: WEBKIT_P95 }, fails });
+  report.push({ check: 'perf', run: 'webkit-iphone-15', ...r, passes: passes.map((x) => x.p95), empty: empty.map((x) => x.p95), limits: { rafP95: limit }, fails });
 }
 for (const [bName, engine, dName, cfg, phone] of RUNS) {
   const { defaultBrowserType, ...opts } = cfg; // eslint-disable-line no-unused-vars

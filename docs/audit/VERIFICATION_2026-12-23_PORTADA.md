@@ -77,6 +77,8 @@ Por decisión del operador. Los de antes eran de la portada aparte del móvil, r
 
 Con 39 sobre 40 no sobra margen, así que la historia del registro hace menos: cada valor se escribe en la imagen que lo usa y no en toda la historia, la imagen que no se ve no se pinta, y los 64 puntos de la prueba ya no piden una capa cada uno (`translate` en lugar de `translate3d`). Se ve igual en las diez posiciones comparadas a 390 px.
 
+En #710, con la historia ya más ligera, la pasada del medio dio 44 en otra máquina (49, 43, 44, 42, 50) y la comprobación salió en rojo: 40 ms fijos no distinguen una página más lenta de una máquina más lenta. Desde entonces se mide también la máquina, desplazando la página oculta, y la portada puede tardar 2,5 veces eso (40 ms como mínimo). **No se puede afirmar que #710 mejore el iPhone:** en esa pasada los fotogramas lentos ya no caían en la historia del registro, pero el total no bajó.
+
 ## Que el CSS minimizado pinta lo mismo
 
 Se abrieron 12 páginas y pantallas a 390 px y 6 a 1440 px con las hojas sin minimizar y con las minimizadas, y se comparó cada propiedad calculada de cada elemento. Las diferencias son la hora de `/status`, un contador del tablero, dos maneras de escribir el mismo degradado y los dos estilos de `/connect` de arriba.
