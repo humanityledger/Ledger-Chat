@@ -7403,5 +7403,14 @@
  "{name} removed a device": "{name} удаляет устройство",
  "{name} removed {count} devices": "{name}: удалено устройств — {count}",
  "{name} changed devices": "{name} меняет устройства",
- "Your safety numbers have changed. If it matters, compare them again.": "Ваши коды безопасности изменились. Если это важно, сравните их ещё раз."
+ "Your safety numbers have changed. If it matters, compare them again.": "Ваши коды безопасности изменились. Если это важно, сравните их ещё раз.",
+ "Thread": "Ветка",
+ "1 reply": "1 ответ",
+ "{count} replies": "Ответов: {count}",
+ "View thread": "Открыть ветку",
+ "First message": "Первое сообщение",
+ "Someone in this chat": "Участник этого чата",
+ "The message that started this thread is not loaded on this device.": "Сообщение, с которого началась эта ветка, не загружено на этом устройстве.",
+ "Replies": "Ответы",
+ "No replies yet.": "Ответов пока нет."
 }

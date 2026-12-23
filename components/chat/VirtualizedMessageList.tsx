@@ -6,6 +6,7 @@ import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
 import { isTombstone } from '@/lib/chat/revoked-tombstone';
 import { Trash2 } from 'lucide-react';
+import { isOwnMessage } from '@/lib/chat/reply-thread';
 
 /** Design 077: where a message deleted for everyone was. No words, no menu, no reactions. */
 function RevokedLine({ mine, name }: { mine: boolean; name?: string }) {
@@ -81,13 +82,8 @@ const MemoizedMessageRow = React.memo(({
   renderVersion?: string;
 }) => {
   const tr = useT();
-  const senderLower = (msg.senderInboxId ?? '').toLowerCase();
-  const isMe =
-    (typeof msg.isMe === 'boolean' ? msg.isMe : false) ||
-    (typeof msg.fromPeer === 'boolean' ? !msg.fromPeer : false) ||
-    (clientInboxIdLower && !!senderLower && senderLower === clientInboxIdLower) ||
-    (!!senderLower && senderLower === myAddressLower) ||
-    (!!msg.senderAddress && msg.senderAddress.toLowerCase() === myAddressLower);
+  // One rule for "mine", shared with the thread view (design 081).
+  const isMe = isOwnMessage(msg, clientInboxIdLower, myAddressLower);
 
   return (
     <div className="ledger-msg-row w-full pb-1">

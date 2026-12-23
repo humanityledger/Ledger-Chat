@@ -215,7 +215,8 @@ describe('078 several messages at once', () => {
   it('rows draw again when the selection changes (they are memoised on the message)', () => {
     const list = read('components/chat/VirtualizedMessageList.tsx');
     expect(list).toContain('prev.renderVersion === next.renderVersion &&');
-    expect(v2).toContain("renderVersion={selection ? `sel:${[...selection].sort().join(',')}` : ''}");
+    // Wave 62 (081): the thread counts under the messages ride on the same version.
+    expect(v2).toContain("renderVersion={`${selection ? `sel:${[...selection].sort().join(',')}` : ''}|${threads.signature}`}");
   });
   it('forwarding several sends one forwarded message per selected message, with { to }', () => {
     expect(v2).toContain('for (const text of list) ok = (await executeSendRef.current?.(`[Forwarded] ${text}`, { to })) !== false && ok;');
