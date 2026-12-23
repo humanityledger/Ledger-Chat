@@ -153,6 +153,7 @@ const HARNESS = [
   ['harness-chatlist-search', '/chat?e2e=chatlist&q=planos'],
   ['harness-chatlist-search-empty', '/chat?e2e=chatlist&q=presupuesto%20obra'],
   ['harness-chatlist-stories', '/chat?e2e=chatlist&state=stories'],
+  ['harness-chatlist-select', '/chat?e2e=chatlist&state=select'],
   ['harness-conversation', '/chat?e2e=conversation'],
   ['harness-conversation-typing', '/chat?e2e=conversation&state=typing'],
   ['harness-conversation-media', '/chat?e2e=conversation&state=media'],

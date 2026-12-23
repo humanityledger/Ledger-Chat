@@ -7358,5 +7358,21 @@
  "A link opens in your browser. That site sees your IP address, as on any visit.": "Ein Link öffnet sich in deinem Browser. Die Website sieht deine IP-Adresse, wie bei jedem Besuch.",
  "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "Aus den Nachrichten, die schon auf diesem Gerät sind. Fotos und Dateien werden verschlüsselt geladen und hier entschlüsselt.",
  "Link previews": "Linkvorschauen",
- "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "Unser Server liest die Seite. Bild und Symbol werden von dieser Website geladen, die deine IP-Adresse sieht."
+ "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "Unser Server liest die Seite. Bild und Symbol werden von dieser Website geladen, die deine IP-Adresse sieht.",
+ "Select chats": "Chats auswählen",
+ "1 chat selected": "1 ausgewählt",
+ "{count} chats selected": "{count} ausgewählt",
+ "Selected chats": "Ausgewählte Chats",
+ "Actions for the selected chats": "Aktionen für die ausgewählten Chats",
+ "Mark read": "Gelesen",
+ "{count} chats archived": "{count} Chats archiviert",
+ "{count} chats moved to your inbox": "{count} Chats in den Posteingang verschoben",
+ "{count} chats muted": "{count} Chats stummgeschaltet",
+ "{count} chats unmuted": "Ton für {count} Chats wieder an",
+ "{count} chats marked as read": "{count} Chats als gelesen markiert",
+ "{count} chats deleted": "{count} Chats gelöscht",
+ "Delete {count} chats?": "{count} Chats löschen?",
+ "The chats and their messages are removed from your devices. The other people keep their copy. If someone writes again, their chat comes back.": "Die Chats und ihre Nachrichten werden von deinen Geräten entfernt. Die anderen behalten ihre Kopie. Wenn jemand wieder schreibt, kommt sein Chat zurück.",
+ "Delete chats": "Chats löschen",
+ "Some chats could not be deleted on this device. They are still in your list.": "Einige Chats konnten auf diesem Gerät nicht gelöscht werden. Sie sind noch in deiner Liste."
 }

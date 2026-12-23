@@ -7358,5 +7358,21 @@
  "A link opens in your browser. That site sees your IP address, as on any visit.": "Un enlace se abre en tu navegador. Esa web ve tu IP, como en cualquier visita.",
  "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "Sale de los mensajes que ya están en este dispositivo. Las fotos y los archivos se descargan cifrados y se descifran aquí.",
  "Link previews": "Vistas previas de enlaces",
- "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "Nuestro servidor lee la página. Su imagen y su icono se cargan desde esa web, que ve tu IP."
+ "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "Nuestro servidor lee la página. Su imagen y su icono se cargan desde esa web, que ve tu IP.",
+ "Select chats": "Seleccionar chats",
+ "1 chat selected": "1 seleccionado",
+ "{count} chats selected": "{count} seleccionados",
+ "Selected chats": "Chats seleccionados",
+ "Actions for the selected chats": "Acciones para los chats seleccionados",
+ "Mark read": "Leídos",
+ "{count} chats archived": "{count} chats archivados",
+ "{count} chats moved to your inbox": "{count} chats movidos a tu bandeja de entrada",
+ "{count} chats muted": "{count} chats silenciados",
+ "{count} chats unmuted": "{count} chats con sonido",
+ "{count} chats marked as read": "{count} chats marcados como leídos",
+ "{count} chats deleted": "{count} chats eliminados",
+ "Delete {count} chats?": "¿Eliminar {count} chats?",
+ "The chats and their messages are removed from your devices. The other people keep their copy. If someone writes again, their chat comes back.": "Los chats y sus mensajes se quitan de tus dispositivos. Las otras personas conservan su copia. Si alguien vuelve a escribir, su chat reaparece.",
+ "Delete chats": "Eliminar chats",
+ "Some chats could not be deleted on this device. They are still in your list.": "Algunos chats no se pudieron eliminar en este dispositivo. Siguen en tu lista."
 }
