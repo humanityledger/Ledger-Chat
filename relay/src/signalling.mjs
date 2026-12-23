@@ -21,6 +21,8 @@ import { randomUUID } from 'node:crypto';
 const FORWARD = new Set(['OFFER', 'ANSWER', 'CANDIDATE', 'LEAVE', 'EXPIRE']);
 const MAX_MESSAGE = 64 * 1024;
 const MAX_QUEUE = 64;
+/** All the waiting messages together: MAX_QUEUE bounds one recipient, not how many recipients a client invents. */
+const MAX_WAITING_BYTES = 32 * 1024 * 1024;
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
 
 /** @typedef {{ send: (data: string) => void; close: (code?: number, reason?: string) => void }} Sock */
@@ -35,8 +37,10 @@ export class PeerHub {
     this.clock = clock;
     /** @type {Map<string, { sock: Sock; token: string; seen: number; budget: number; refill: number }>} */
     this.clients = new Map();
-    /** @type {Map<string, { msg: any; at: number }[]>} */
+    /** @type {Map<string, { msg: any; at: number; size: number }[]>} */
     this.queues = new Map();
+    /** Bytes waiting for peers that are not connected yet. */
+    this.waitingBytes = 0;
   }
 
   newId() {
@@ -80,7 +84,7 @@ export class PeerHub {
     const queued = this.queues.get(q.id);
     if (queued) {
       this.queues.delete(q.id);
-      for (const { msg } of queued) send(msg);
+      for (const { msg, size } of queued) { this.waitingBytes -= size; send(msg); }
     }
     return true;
   }
@@ -132,9 +136,10 @@ export class PeerHub {
     }
     if (msg.type === 'LEAVE' || msg.type === 'EXPIRE' || !dst) return false;
     const q = this.queues.get(dst) ?? [];
-    if (q.length >= MAX_QUEUE) return false;
-    q.push({ msg: out, at: now });
+    if (q.length >= MAX_QUEUE || this.waitingBytes + raw.length > MAX_WAITING_BYTES) return false;
+    q.push({ msg: out, at: now, size: raw.length });
     this.queues.set(dst, q);
+    this.waitingBytes += raw.length;
     return true;
   }
 
@@ -149,6 +154,7 @@ export class PeerHub {
           keep.push(item);
           continue;
         }
+        this.waitingBytes -= item.size;
         const src = item.msg.src;
         if (told.has(src)) continue;
         told.add(src);

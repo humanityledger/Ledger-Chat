@@ -36,11 +36,17 @@ export async function giveFree(db: FreeDb, o: { me: string; to: string; gift: st
   const again = (r: FreeGiftRow): FreeGiftRow => (r.giverAddress === o.me && r.ownerAddress === o.to && r.turn === 0 ? r : no('TAKEN'));
   const there = await db.freeGift.findUnique({ where: { id: o.gift } }); if (there) return again(there);
   if (await o.blocked(o.me, o.to)) no('BLOCKED');
-  if ((await db.freeGift.count({ where: { giverAddress: o.me, givenAt: { gt: new Date(now.getTime() - DAY) } } })) >= FREE_A_DAY) no('DAILY');
+  const today = { where: { giverAddress: o.me, givenAt: { gt: new Date(now.getTime() - DAY) } } };
+  if ((await db.freeGift.count(today)) >= FREE_A_DAY) no('DAILY');
   const cap = GIFTS[g.gift].finishes[g.finish].cap, series = g.gift + 1, { finish } = g;
   for (let tries = 0; tries < 8; tries++) {
     try {
       return await db.$transaction(async (tx) => {
+        // One at a time for each giver, and counted again behind that lock: requests sent together all read the count
+        // above before any of them wrote, so one person could give far more than the day allows and corner a small
+        // edition (AT-006, 24 Dec 2026). Always giver first and series second, so two transactions cannot deadlock.
+        if (tx.$executeRaw) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`free-gift:${o.me}`}, 0))`;
+        if ((await tx.freeGift.count(today)) >= FREE_A_DAY) no('DAILY');
         // One at a time in each series, so many people giving at once wait their turn instead of failing
         if (tx.$executeRaw) await tx.$executeRaw`SELECT pg_advisory_xact_lock(${73_100_000 + series}::bigint)`;
         const [last, lastOf] = await Promise.all([tx.freeGift.findFirst({ where: { series }, orderBy: { serial: 'desc' } }), tx.freeGift.findFirst({ where: { series, finish }, orderBy: { finishNo: 'desc' } })]);

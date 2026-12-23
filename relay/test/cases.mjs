@@ -292,4 +292,51 @@ export const CASES = [
       }
     },
   },
+  {
+    name: 'a client cannot choose the address its limit is counted on (AT-008)',
+    async fn() {
+      const ask = async (/** @type {any} */ env, /** @type {(i: number) => string} */ xff) => {
+        const relay = createRelay(readConfig({ RELAY_TRUST_PROXY: '1', RELAY_SIGNALLING: '0', ...env }), { clock: () => 1_000_000 });
+        await new Promise((r) => relay.server.listen(0, '127.0.0.1', () => r(undefined)));
+        const { port } = /** @type {any} */ (relay.server.address());
+        let refused = 0;
+        try {
+          for (let i = 0; i < 260; i++) {
+            const res = await fetch(`http://127.0.0.1:${port}/v0/info`, { headers: { 'X-Forwarded-For': xff(i) } });
+            if (res.status === 429) refused++;
+            await res.arrayBuffer();
+          }
+        } finally { await relay.close(); }
+        return refused;
+      };
+      // 240 a minute: a header that changes every time used to pass all 260.
+      assert.equal(await ask({}, (i) => `10.0.${i >> 8}.${i & 255}, 203.0.113.7`), 20);
+      // Two different people behind the proxy still have a limit each.
+      assert.equal(await ask({}, (i) => (i % 2 ? '203.0.113.7' : '203.0.113.8')), 0);
+      // Behind a CDN and a load balancer, the person is the one before last.
+      assert.equal(await ask({ RELAY_PROXY_HOPS: '2' }, (i) => `10.0.0.${i & 255}, 203.0.113.7, 198.51.100.${i & 255}`), 20);
+    },
+  },
+  {
+    name: 'offers to recipients who never come cannot fill the memory',
+    async fn() {
+      let now = 0;
+      const hub = new PeerHub({ key: 'peerjs', expireMs: 5000, aliveMs: 600000, maxClients: 100 }, () => now);
+      const payload = 'x'.repeat(60_000);
+      let kept = 0;
+      for (let c = 0; c < 10; c++) {
+        hub.connect(sock(), { key: 'peerjs', id: `flood-${c}`, token: 't' });
+        for (let i = 0; i < 100; i++) if (hub.message(`flood-${c}`, JSON.stringify({ type: 'OFFER', dst: `nobody-${c}-${i}`, payload }))) kept++;
+      }
+      assert.ok(kept > 100 && hub.waitingBytes <= 32 * 1024 * 1024, `${kept} kept, ${hub.waitingBytes} bytes`);
+      assert.ok(kept < 1000);
+      now = 6000; hub.tick();
+      assert.equal(hub.waitingBytes, 0);
+      // And what waited for somebody who does come is delivered and no longer counted.
+      hub.message('flood-0', JSON.stringify({ type: 'OFFER', dst: 'late', payload: 'hi' }));
+      const late = sock(); hub.connect(late, { key: 'peerjs', id: 'late', token: 't' });
+      assert.equal(late.sent.at(-1).payload, 'hi');
+      assert.equal(hub.waitingBytes, 0);
+    },
+  },
 ];
