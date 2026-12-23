@@ -6,7 +6,7 @@ Revisión interna. **No es una auditoría externa.** Clase (d), propuesta nuestr
 
 | Afirmación | Evidencia |
 |---|---|
-| Un dispositivo nuevo no está confirmado hasta que alguien habla por él | `test/unit/same-person/core.test.ts` y `service.test.ts`: 35 pruebas con Ana, Bruno, Carla y Darío, cada uno con su teléfono y su disco |
+| Un dispositivo nuevo no está confirmado hasta que alguien habla por él | `test/unit/same-person/core.test.ts` y `service.test.ts`: 31 pruebas con Ana, Bruno, Carla y Darío, cada uno con su teléfono y su disco |
 | La firma es la de XMTP y la comprueba el teléfono del contacto | Motor real de XMTP (`@xmtp/wasm-bindings` de `browser-sdk` 5.2.0) en Chromium, sin red: el identificador del dispositivo es su clave pública; otro cliente acepta la firma; con el texto cambiado o con otra clave, la rechaza |
 | El texto que firma el teléfono al enlazar un ordenador nombra ese ordenador | El mismo motor: «Grant messaging access to app (ID: …)» lleva el identificador exacto |
 | Los ladrones de la sección 4 del diseño no pasan | Pruebas «a thief»: clave robada, dispositivos expulsados, frases repetidas o cambiadas, teléfono robado, cuentas falsas, dos amigos engañados, otro buzón detrás de la misma dirección |
