@@ -92,9 +92,9 @@ describe('map and PENDIENTE', () => {
       expect(pendingRow(n), n).toContain('Integrado');
     }
   });
-  it('230 is «Falta una parte»: the dark themes do not reach the header or the composer', () => {
-    expect(themes).toMatch(/chrome \(sidebar, headers, composer\) stays in the light world/);
-    expect(pendingRow('230')).toContain('Falta una parte');
-    expect(mapRow('230')).toMatch(/ \| Diseñado \|$/);
+  it('230 was «Falta una parte» here; wave 76 integrated it (test/unit/chat/dark-theme-board-230.test.ts)', () => {
+    expect(themes).toMatch(/A dark theme also reaches the conversation's own\n \* bar and composer \(design 230/);
+    expect(pendingRow('230')).toContain('Integrado');
+    expect(mapRow('230')).toMatch(/ \| Integrado \|$/);
   });
 });

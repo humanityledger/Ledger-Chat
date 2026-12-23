@@ -39,26 +39,31 @@ export interface ConversationHeaderProps {
    * because the safety number compares two people (lib/chat/verified-contacts.ts).
    */
   group?: boolean;
+  /**
+   * Design 230: 'dark' under a dark chat theme (lib/chat/themes.ts chromeTone). The bar's glass and
+   * its colours follow the --ld-* and --lg-* tokens, which data-ld-tone turns dark for this bar only.
+   */
+  tone?: 'dark';
 }
 
 export function ConversationHeader(p: ConversationHeaderProps) {
   const tr = useT();
   return (
-    <div className="lg-bar h-[72px] pl-2 pr-3 md:pl-5 md:pr-5 flex items-center justify-between gap-2 shrink-0 z-30 relative" data-conversation-header="">
+    <div className="lg-bar h-[72px] pl-2 pr-3 md:pl-5 md:pr-5 flex items-center justify-between gap-2 shrink-0 z-30 relative" data-conversation-header="" data-ld-tone={p.tone}>
       <div className="flex items-center gap-1 min-w-0">
-        <button type="button" onClick={p.onBack} className="icon-btn min-[900px]:hidden w-9 h-9 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#141900]" aria-label={tr("Back to chats")}>
+        <button type="button" onClick={p.onBack} className="icon-btn min-[900px]:hidden w-9 h-9 rounded-full hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-ink)]" aria-label={tr("Back to chats")}>
           <ChevronLeft size={22} strokeWidth={1.9} />
         </button>
-        <button type="button" onClick={p.onOpenContactInfo} className="flex items-center gap-3 min-w-0 rounded-xl px-1.5 py-1 hover:bg-[#f2ede4] transition-colors text-left" aria-label={p.group ? tr("Group info for {name}", { name: p.displayName }) : tr("Contact info for {getDisplayName}", { getDisplayName: p.displayName })}>
+        <button type="button" onClick={p.onOpenContactInfo} className="flex items-center gap-3 min-w-0 rounded-xl px-1.5 py-1 hover:bg-[var(--ld-subtle)] transition-colors text-left" aria-label={p.group ? tr("Group info for {name}", { name: p.displayName }) : tr("Contact info for {getDisplayName}", { getDisplayName: p.displayName })}>
           <div className="relative shrink-0 flex items-center justify-center leading-none">
             {p.avatar}
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-[16px] font-semibold tracking-[-0.01em] text-[#141900] flex items-center gap-1.5 truncate">
+            <span className="text-[16px] font-semibold tracking-[-0.01em] text-[var(--ld-ink)] flex items-center gap-1.5 truncate">
               <span className="truncate">{p.displayName}</span>
               {p.verified ? <GoldTick size={16} /> : null}
               {p.disappearing && (
-                <Timer size={13} strokeWidth={2} className="text-[#626554] shrink-0" aria-label={tr("Disappearing messages on")} />
+                <Timer size={13} strokeWidth={2} className="text-[var(--ld-text-3)] shrink-0" aria-label={tr("Disappearing messages on")} />
               )}
               {p.secret && (
                 <Flame size={13} strokeWidth={2} className="text-[#c0362c] shrink-0" aria-label={tr("Secret chat on")} />
@@ -72,14 +77,14 @@ export function ConversationHeader(p: ConversationHeaderProps) {
       {/* Voice and video in bordered squares, then Pay; round icons on phones. */}
       <div className="flex items-center gap-0.5 md:gap-2 shrink-0">
         {/* Verify: compare the safety number with this person (lib/chat/verified-contacts.ts). */}
-        {!p.group && <button type="button" onClick={p.onVerify} className="icon-btn h-10 md:h-[42px] px-2.5 md:px-3 rounded-full lg-orb hover:bg-[#f2ede4] inline-flex items-center gap-1.5 text-[#141900] text-[13.5px] font-semibold transition-colors" title={tr("Verify encryption")} aria-label={tr("Verify encryption with this person")} data-testid="verify-button">
-          <ShieldCheck size={18} strokeWidth={1.8} className={p.verifiedE2E ? 'text-[#3d6b00]' : ''} />
+        {!p.group && <button type="button" onClick={p.onVerify} className="icon-btn h-10 md:h-[42px] px-2.5 md:px-3 rounded-full lg-orb hover:bg-[var(--ld-subtle)] inline-flex items-center gap-1.5 text-[var(--ld-ink)] text-[13.5px] font-semibold transition-colors" title={tr("Verify encryption")} aria-label={tr("Verify encryption with this person")} data-testid="verify-button">
+          <ShieldCheck size={18} strokeWidth={1.8} className={p.verifiedE2E ? 'ld-mark-ok' : ''} />
           <span className="hidden sm:inline">{p.verifiedE2E ? tr("Verified") : tr("Verify")}</span>
         </button>}
-        <button type="button" onClick={p.onVoiceCall} className="icon-btn w-10 h-10 md:w-[42px] md:h-[42px] rounded-full lg-orb hover:bg-[#f2ede4] flex items-center justify-center text-[#141900] transition-colors" title={tr("Voice call")} aria-label={tr("Voice call")}>
+        <button type="button" onClick={p.onVoiceCall} className="icon-btn w-10 h-10 md:w-[42px] md:h-[42px] rounded-full lg-orb hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-ink)] transition-colors" title={tr("Voice call")} aria-label={tr("Voice call")}>
           <Phone size={19} strokeWidth={1.8} />
         </button>
-        <button type="button" onClick={p.onVideoCall} className="icon-btn w-10 h-10 md:w-[42px] md:h-[42px] rounded-full lg-orb hover:bg-[#f2ede4] flex items-center justify-center text-[#141900] transition-colors" title={tr("Video call")} aria-label={tr("Video call")}>
+        <button type="button" onClick={p.onVideoCall} className="icon-btn w-10 h-10 md:w-[42px] md:h-[42px] rounded-full lg-orb hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-ink)] transition-colors" title={tr("Video call")} aria-label={tr("Video call")}>
           <Video size={20} strokeWidth={1.8} />
         </button>
         {p.pay && (
@@ -91,7 +96,7 @@ export function ConversationHeader(p: ConversationHeaderProps) {
           <button
             type="button"
             onClick={p.onToggleMenu}
-            className={`icon-btn w-10 h-10 md:w-[42px] md:h-[42px] rounded-full flex items-center justify-center text-[#141900] transition-colors ${p.menuOpen ? 'lg-orb lg-orb-active' : 'lg-orb'}`}
+            className={`icon-btn w-10 h-10 md:w-[42px] md:h-[42px] rounded-full flex items-center justify-center text-[var(--ld-ink)] transition-colors ${p.menuOpen ? 'lg-orb lg-orb-active' : 'lg-orb'}`}
             title={tr("More")}
             aria-label={tr("More options")}
             aria-haspopup="menu"

@@ -64,30 +64,32 @@ export function StoryQuote({ kind, snippet, mine, authorName, onDark }: {
   );
 }
 
-export function StoryReplyBanner({ kind, snippet, authorName, onCancel }: {
+export function StoryReplyBanner({ kind, snippet, authorName, onCancel, tone }: {
   kind: StoryQuoteKind;
   snippet: string;
   authorName: string;
   onCancel: () => void;
+  /** Design 230: 'dark' under a dark chat theme, like the other strips over the composer. */
+  tone?: 'dark';
 }) {
   const t = useT();
   const body = useQuoteBody();
   return (
-    <div data-testid="story-reply-banner" className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[#e8e8e6] rounded-xl flex items-start gap-2">
-      <span className="w-9 h-[54px] rounded-md shrink-0 flex items-center justify-center bg-[#e8e8e6] text-[#4b4f3b]">
+    <div data-testid="story-reply-banner" className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[var(--ld-line)] rounded-xl flex items-start gap-2" data-ld-tone={tone}>
+      <span className="w-9 h-[54px] rounded-md shrink-0 flex items-center justify-center bg-[var(--ld-line)] text-[var(--ld-text-2)]">
         <KindGlyph kind={kind} />
       </span>
       <div className="flex-1 min-w-0">
-        <p className="text-[12.5px] font-medium text-[#141900]">{t("Replying to {name}'s story", { name: authorName })}</p>
-        <p className="text-[13.5px] text-[#626554] truncate">{body(kind, snippet)}</p>
-        <p className="mt-1 text-[12.5px] leading-[17px] text-[#626554]">
+        <p className="text-[12.5px] font-medium text-[var(--ld-ink)]">{t("Replying to {name}'s story", { name: authorName })}</p>
+        <p className="text-[13.5px] text-[var(--ld-text-3)] truncate">{body(kind, snippet)}</p>
+        <p className="mt-1 text-[12.5px] leading-[17px] text-[var(--ld-text-3)]">
           {t('The story disappears after 24 hours. Your reply stays in this chat like any other message, with a short quote of the story.')}
         </p>
       </div>
       <button
         type="button"
         onClick={onCancel}
-        className="icon-btn w-11 h-11 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#4b4f3b] shrink-0"
+        className="icon-btn w-11 h-11 rounded-full hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-text-2)] shrink-0"
         aria-label={t('Cancel reply')}
       >
         <X size={16} strokeWidth={1.9} />

@@ -138,7 +138,7 @@ import { CrystalNavBar, NavTab } from '@/components/chat/CrystalNavBar';
 import { GlassTabs } from '@/components/ui/GlassTabs';
 import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow';
 import { ThemePickerSheet, chatThemeStyle, canvasStyle, canvasTone, type AppearanceTab } from '@/components/chat/ThemePickerSheet';
-import { findChatTheme, isChatThemeId, type ChatTheme } from '@/lib/chat/themes';
+import { chromeTone, findChatTheme, isChatThemeId, type ChatTheme } from '@/lib/chat/themes';
 import { isBubbleStyleId } from '@/lib/chat/bubbleStyles';
 import { resolveWallpaper } from '@/lib/chat/wallpapers';
 import { StickerSceneHost } from '@/components/chat/StickerSceneHost';
@@ -1403,6 +1403,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   }, [pxeLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
   const chatThemeId = isChatThemeId(ledgerSettings?.chat_theme) ? ledgerSettings.chat_theme : 'default';
   const chatTheme = findChatTheme(chatThemeId);
+  // Design 230: a dark theme also darkens the conversation's bar, composer and composer strips.
+  const chromeDark = chromeTone(chatTheme, isSecretChat);
   const [pinnedPeers, setPinnedPeers] = useState<Set<string>>(new Set());
   const [mutedPeers, setMutedPeers] = useState<Set<string>>(new Set());
   // Design 112: the open group no longer counts this device as a member (removed by an admin).
@@ -10169,6 +10171,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               group={!!activeGroup}
               disappearing={!!ledgerSettings?.disappearing_messages && ledgerSettings?.disappearing_messages !== 'off'}
               secret={isSecretChat}
+              tone={chromeDark}
               verifiedE2E={!!activePeer && wasVerified(activePeer)}
               pay={ledgerSettings?.payments_enabled !== false ? { title: tr("Private payment on {networkLabel}", { networkLabel: networkLabel() }), onPay: () => (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)) } : null}
               menuOpen={showHeaderMenu}
@@ -10663,31 +10666,31 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               )}
               {/* Hito 4: Link Preview Card */}
               {linkPreview && !isRecording && (
-                <div className="flex items-start gap-3 mx-3 mt-2 p-2.5 rounded-xl lg-recessed border border-[#e8e8e6]">
+                <div className="flex items-start gap-3 mx-3 mt-2 p-2.5 rounded-xl lg-recessed border border-[var(--ld-line)]" data-ld-tone={chromeDark}>
                   {linkPreview.image && <img src={linkPreview.image} alt="" className="w-14 h-14 object-cover rounded-lg shrink-0" />}
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13.5px] font-medium text-[#141900] truncate">{tr(linkPreview.title)}</p>
-                    <p className="text-[12.5px] text-[#626554] line-clamp-2">{tr(linkPreview.description)}</p>
-                    <p className="text-[12px] text-[#626554] truncate mt-0.5">{linkPreview.url}</p>
+                    <p className="text-[13.5px] font-medium text-[var(--ld-ink)] truncate">{tr(linkPreview.title)}</p>
+                    <p className="text-[12.5px] text-[var(--ld-text-3)] line-clamp-2">{tr(linkPreview.description)}</p>
+                    <p className="text-[12px] text-[var(--ld-text-3)] truncate mt-0.5">{linkPreview.url}</p>
                   </div>
-                  <button type="button" onClick={() => setLinkPreview(null)} className="icon-btn w-7 h-7 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#626554] shrink-0" aria-label={tr("Remove link preview")}>
+                  <button type="button" onClick={() => setLinkPreview(null)} className="icon-btn w-7 h-7 rounded-full hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-text-3)] shrink-0" aria-label={tr("Remove link preview")}>
                     <X size={15} strokeWidth={1.9} />
                   </button>
                 </div>
               )}
               {/* Phase 4: Editing UI */}
               {editingMsg && (
-                <div className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[#e8e8e6] rounded-xl flex items-center gap-2">
-                  <div className="w-0.5 self-stretch rounded-full bg-[#141900]" aria-hidden="true" />
+                <div className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[var(--ld-line)] rounded-xl flex items-center gap-2" data-ld-tone={chromeDark}>
+                  <div className="w-0.5 self-stretch rounded-full bg-[var(--ld-ink)]" aria-hidden="true" />
                   <div className="flex flex-col min-w-0 flex-1">
-                    <span className="text-[12.5px] font-medium text-[#141900] mb-0.5">{tr("Edit message")}</span>
+                    <span className="text-[12.5px] font-medium text-[var(--ld-ink)] mb-0.5">{tr("Edit message")}</span>
                     <input
                       type="text"
                       inputMode="text"
                       autoComplete="off"
                       spellCheck={true}
                       aria-label={tr("Edited message")}
-                      className="text-[14.5px] bg-transparent outline-none text-[#141900] w-full placeholder:text-[#626554]"
+                      className="text-[14.5px] bg-transparent outline-none text-[var(--ld-ink)] w-full placeholder:text-[var(--ld-text-3)]"
                       value={editingMsg.content}
                       onChange={e => setEditingMsg({ ...editingMsg, content: e.target.value })}
                       onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); submitEditMessage(); } if (e.key === 'Escape') setEditingMsg(null); }}
@@ -10695,7 +10698,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     />
                   </div>
                   <button type="button" onClick={submitEditMessage} className="icon-btn w-8 h-8 rounded-full bg-[#141900] lg-ink text-white flex items-center justify-center hover:bg-[#292e17] shrink-0" aria-label={tr("Save edit")}><Check size={16} strokeWidth={2.2} /></button>
-                  <button type="button" onClick={() => setEditingMsg(null)} className="icon-btn w-8 h-8 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#4b4f3b] shrink-0" aria-label={tr("Cancel edit")}><X size={16} strokeWidth={1.9} /></button>
+                  <button type="button" onClick={() => setEditingMsg(null)} className="icon-btn w-8 h-8 rounded-full hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-text-2)] shrink-0" aria-label={tr("Cancel edit")}><X size={16} strokeWidth={1.9} /></button>
                 </div>
               )}
               {replyingTo && !editingMsg && parseStoryReplyId(replyingTo.id) && (
@@ -10704,18 +10707,19 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   snippet={String(replyingTo.content || '')}
                   authorName={getDisplayName(activePeer!)}
                   onCancel={() => setReplyingTo(null)}
+                  tone={chromeDark}
                 />
               )}
               {replyingTo && !editingMsg && !parseStoryReplyId(replyingTo.id) && (
-                <div className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[#e8e8e6] rounded-xl flex items-center gap-2">
-                  <div className="w-0.5 self-stretch rounded-full bg-[#141900]" aria-hidden="true" />
+                <div className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[var(--ld-line)] rounded-xl flex items-center gap-2" data-ld-tone={chromeDark}>
+                  <div className="w-0.5 self-stretch rounded-full bg-[var(--ld-ink)]" aria-hidden="true" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12.5px] font-medium text-[#141900]">{replyingTo.isMe || replyingTo.senderInboxId === client?.inboxId ? tr("Replying to yourself") : tr("Replying to {value}", { value: getDisplayName(activePeer!) })}</p>
-                    <p className="text-[13.5px] text-[#626554] truncate">{
+                    <p className="text-[12.5px] font-medium text-[var(--ld-ink)]">{replyingTo.isMe || replyingTo.senderInboxId === client?.inboxId ? tr("Replying to yourself") : tr("Replying to {value}", { value: getDisplayName(activePeer!) })}</p>
+                    <p className="text-[13.5px] text-[var(--ld-text-3)] truncate">{
                       replyingTo.content ? formatMessagePreview(replyingTo.content) : tr("Message")
                     }</p>
                   </div>
-                  <button type="button" onClick={() => setReplyingTo(null)} className="icon-btn w-8 h-8 rounded-full hover:bg-[#f2ede4] flex items-center justify-center text-[#4b4f3b] shrink-0" aria-label={tr("Cancel reply")}>
+                  <button type="button" onClick={() => setReplyingTo(null)} className="icon-btn w-8 h-8 rounded-full hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-text-2)] shrink-0" aria-label={tr("Cancel reply")}>
                     <X size={16} strokeWidth={1.9} />
                   </button>
                 </div>
@@ -10735,19 +10739,19 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 const mine = scheduledForPeer(scheduledList, activePeer);
                 if (!mine.length) return null;
                 return (
-                  <div className="mx-3 mt-2 pl-3 pr-1.5 py-1 lg-recessed border border-[#e8e8e6] rounded-xl flex flex-col" aria-label={tr("Scheduled messages")}>
+                  <div className="mx-3 mt-2 pl-3 pr-1.5 py-1 lg-recessed border border-[var(--ld-line)] rounded-xl flex flex-col" aria-label={tr("Scheduled messages")} data-ld-tone={chromeDark}>
                     {mine.slice(0, 3).map(m => (
                       <div key={m.id} className="flex items-center justify-between gap-2 min-h-9">
-                        <span className="flex items-center gap-2 min-w-0 text-[13.5px] text-[#141900]">
-                          <CalendarClock size={15} strokeWidth={1.9} className="text-[#4b4f3b] shrink-0" aria-hidden="true" />
+                        <span className="flex items-center gap-2 min-w-0 text-[13.5px] text-[var(--ld-ink)]">
+                          <CalendarClock size={15} strokeWidth={1.9} className="text-[var(--ld-text-2)] shrink-0" aria-hidden="true" />
                           <span className="shrink-0 font-medium">{(() => { const w = whenLabel(m.sendAt, tr); return w.charAt(0).toUpperCase() + w.slice(1); })()}</span>
-                          <span className="truncate text-[#626554]">{formatMessagePreview(m.content)}</span>
+                          <span className="truncate text-[var(--ld-text-3)]">{formatMessagePreview(m.content)}</span>
                         </span>
-                        <button type="button" onClick={() => removeScheduled(address, m.id)} className="icon-btn px-3 h-8 rounded-full text-[13px] font-medium text-[#4b4f3b] hover:bg-[#f2ede4] shrink-0" aria-label={tr("Cancel the message scheduled for {describeSendTime}", { describeSendTime: describeSendTime(m.sendAt) })}>{tr("Cancel")}</button>
+                        <button type="button" onClick={() => removeScheduled(address, m.id)} className="icon-btn px-3 h-8 rounded-full text-[13px] font-medium text-[var(--ld-text-2)] hover:bg-[var(--ld-subtle)] shrink-0" aria-label={tr("Cancel the message scheduled for {describeSendTime}", { describeSendTime: describeSendTime(m.sendAt) })}>{tr("Cancel")}</button>
                       </div>
                     ))}
                     {mine.length > 3 && (
-                      <button type="button" onClick={() => setShowScheduledList(true)} className="self-start min-h-[36px] text-[13px] font-semibold text-[#141900] underline underline-offset-2 decoration-[#d3d4ce]">
+                      <button type="button" onClick={() => setShowScheduledList(true)} className="self-start min-h-[36px] text-[13px] font-semibold text-[var(--ld-ink)] underline underline-offset-2 decoration-[#d3d4ce]">
                         {tr("See all {count}", { count: mine.length })}
                       </button>
                     )}
@@ -10939,12 +10943,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   {/* ── Main input row ── */}
                   <div
                     className="lg-composer-row flex items-end gap-2.5 px-3 pt-2 w-full relative z-40 md:px-6 md:pt-3"
+                    data-ld-tone={chromeDark}
                     style={{ paddingBottom: 'max(12px, calc(0.5rem + env(safe-area-inset-bottom, 0px)))' }}
                   >
                     <button
                       type="button"
                       onClick={() => { setShowHeaderMenu(false); setShowAppDrawer(d => !d); }}
-                      className={`lg-orb w-[46px] h-[46px] shrink-0 rounded-full flex items-center justify-center text-[#141900] transition-transform duration-200 active:scale-95 ${showAppDrawer ? 'lg-orb-active' : ''}`}
+                      className={`lg-orb w-[46px] h-[46px] shrink-0 rounded-full flex items-center justify-center text-[var(--ld-ink)] transition-transform duration-200 active:scale-95 ${showAppDrawer ? 'lg-orb-active' : ''}`}
                       aria-label={showAppDrawer ? tr("Close attachments") : tr("Attach")}
                       aria-expanded={showAppDrawer}
                     >
@@ -10968,7 +10973,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       <button
                         type="button"
                         onClick={() => { setShowAppDrawer(false); (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)); }}
-                        className="hidden min-[375px]:flex lg:hidden lg-orb w-[46px] h-[46px] shrink-0 rounded-full items-center justify-center text-[#141900] transition-transform duration-200 active:scale-95"
+                        className="hidden min-[375px]:flex lg:hidden lg-orb w-[46px] h-[46px] shrink-0 rounded-full items-center justify-center text-[var(--ld-ink)] transition-transform duration-200 active:scale-95"
                         aria-label={tr("Send a private payment")}
                         title={tr("Send a private payment")}
                         data-testid="composer-pay"
@@ -11045,16 +11050,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             aria-label={tr("Message")}
                             rows={1}
                             // 16px stops iOS Safari from zooming in when the field is focused.
-                            className="flex-1 min-w-0 w-0 bg-transparent pl-[18px] pr-1 py-[11px] text-[#141900] focus:outline-none placeholder:text-[#757869] disabled:opacity-50 text-[16px] resize-none max-h-[184px] scrollbar-none leading-[1.5] min-h-[46px]"
+                            className="flex-1 min-w-0 w-0 bg-transparent pl-[18px] pr-1 py-[11px] text-[var(--ld-ink)] focus:outline-none placeholder:text-[var(--ld-text-3)] disabled:opacity-50 text-[16px] resize-none max-h-[184px] scrollbar-none leading-[1.5] min-h-[46px]"
                           />
                           {/* Character counter — appears when approaching long message */}
                           {inputText.length > 400 && (
-                            <span className={`text-[12px] tabular-nums font-medium shrink-0 mr-2 mb-[6px] self-end ${inputText.length > 900 ? 'text-[#c0362c]' : inputText.length > 700 ? 'text-[#8f5b00]' : 'text-[#626554]'}`}>
+                            <span className={`ld-counter text-[12px] tabular-nums font-medium shrink-0 mr-2 mb-[6px] self-end ${inputText.length > 900 ? 'ld-counter--over' : inputText.length > 700 ? 'ld-counter--near' : ''}`}>
                               {1000 - inputText.length}
                             </span>
                           )}
                           {/* Inside the pill, right: stickers (always), camera and microphone while empty. */}
-                          <div className="flex items-center self-end mb-[4px] mr-1 shrink-0 text-[#141900]">
+                          <div className="flex items-center self-end mb-[4px] mr-1 shrink-0 text-[var(--ld-ink)]">
                             <button
                               type="button"
                               data-expression-toggle=""

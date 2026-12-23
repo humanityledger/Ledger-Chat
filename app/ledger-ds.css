@@ -43,6 +43,9 @@
   --ld-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* data-ld-tone="dark": the conversation's bar, composer and composer strips under a dark chat theme
+ * (design 230, lib/chat/themes.ts chromeTone). Same values as the dark sheets. */
+[data-ld-tone="dark"],
 [data-chat-theme="dark"] {
   --ld-ink: #fff9f2;
   --ld-text-2: #d3d4ce;
@@ -72,6 +75,7 @@
   --ld-divider: #b6b8b0;
   --ld-control-line: #757869;
 }
+.ld-contrast-more [data-ld-tone="dark"],
 .ld-contrast-more [data-chat-theme="dark"] {
   --ld-text-2: #e8e8e6;
   --ld-text-3: #d3d4ce;
@@ -79,6 +83,19 @@
   --ld-divider: #626554;
   --ld-control-line: #757869;
 }
+
+/* ── States drawn on the conversation's bar and composer (design 230) ─────────
+ * The ok, warn and danger colours keep their single value (NORMA §3); on the dark bar and composer
+ * they read under 3:1, so there the verified shield turns lit (lime on ink, as the read tick of the Ink
+ * theme) and the character counter turns ink, heavier once it passes the limit. */
+.ld-mark-ok { color: var(--ld-ok); }
+.ld-counter { color: var(--ld-text-3); }
+.ld-counter--near { color: var(--ld-warn); }
+.ld-counter--over { color: var(--ld-danger); }
+[data-ld-tone="dark"] .ld-mark-ok { color: var(--ld-lit); }
+[data-ld-tone="dark"] .ld-counter--near,
+[data-ld-tone="dark"] .ld-counter--over { color: var(--ld-ink); }
+[data-ld-tone="dark"] .ld-counter--over { font-weight: 600; }
 
 /* ── Type ─────────────────────────────────────────────────────────────── */
 .ld-display { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 1.06; font-weight: 400; letter-spacing: -0.045em; color: var(--ld-ink); text-wrap: balance; }

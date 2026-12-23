@@ -20,6 +20,8 @@
  *   /chat?e2e=chatlist&state=folder-edit  editing a folder: its name and its chats (052)
  *   /chat?e2e=conversation             a conversation with every message kind (and, from 1400 px,
  *                                      the details column, design 061)
+ *   /chat?e2e=conversation&theme=<id>  the same under a chat theme (lib/chat/themes.ts); a dark one
+ *                                      also darkens the bar (design 230, chromeTone)
  *   /chat?e2e=conversation&sheet=<n>   with a sheet open over it (ChatSheetsHarness: burn, safety,
  *                                      saved, schedule, search, notes, contact, …, article,
  *                                      article-editor, story)
@@ -34,7 +36,7 @@ import { MessageBubble } from '@/components/chat/MessageBubble';
 import { StoryReplyBanner } from '@/components/chat/status/StoryQuote';
 import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow';
 import { canvasStyle, canvasTone, chatThemeStyle } from '@/components/chat/ThemePickerSheet';
-import { DEFAULT_CHAT_THEME_ID, findChatTheme } from '@/lib/chat/themes';
+import { DEFAULT_CHAT_THEME_ID, chromeTone, findChatTheme, isChatThemeId } from '@/lib/chat/themes';
 import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ListFilter } from '@/components/chat/list/ChatListChrome';
 import { ChatFolderEditor, ChatFoldersSheet } from '@/components/chat/list/ChatFolders';
@@ -230,10 +232,11 @@ function ChatList({ empty, loading, archived = false, stories = false, select = 
   );
 }
 
-const THEME = findChatTheme(DEFAULT_CHAT_THEME_ID);
-
 function Conversation() {
   const [menuOpen, setMenuOpen] = useState(false);
+  // &theme=<id>: a chat theme, as Settings › Appearance sets it; unknown ids fall back to Classic.
+  const themeParam = param('theme');
+  const THEME = findChatTheme(isChatThemeId(themeParam) ? themeParam : DEFAULT_CHAT_THEME_ID);
   const sheet = param('sheet');
   const tr = useT();
   // &state=typing: the other person is writing (103), in the header and at the end of the thread.
@@ -258,6 +261,7 @@ function Conversation() {
         idle=""
         disappearing={false}
         secret={false}
+        tone={chromeTone(THEME)}
         verifiedE2E
         pay={{ title: 'Private payment', onPay: () => undefined }}
         menuOpen={menuOpen}
@@ -269,7 +273,7 @@ function Conversation() {
         onVideoCall={() => undefined}
         onToggleMenu={() => setMenuOpen(v => !v)}
       />
-      {/* The same container as LedgerChatV2's thread (default theme, recessed glass). */}
+      {/* The same container as LedgerChatV2's thread (the theme of &theme=, Classic by default; recessed glass). */}
       <div data-chat-theme={THEME.id} className="ledger-chat-container flex-1 overflow-hidden flex flex-col min-h-0 relative lg-recessed" data-wallpaper-tone={canvasTone(THEME, null)} style={{ ...chatThemeStyle(THEME), ...canvasStyle(THEME, null) }}>
       <div className="flex-1 overflow-y-auto px-3 md:px-8 py-4 flex flex-col gap-1.5" role="log" aria-label="Messages">
         {timeline.map(m => {

@@ -2,9 +2,10 @@
  * lib/chat/themes.ts
  *
  * Colour themes for the conversation canvas: the chat background, the two
- * kinds of bubble, the time under a message and the read tick. The app's own
- * chrome (sidebar, headers, composer) stays in the light world of
- * app/ledger-tokens.css whichever theme is picked.
+ * kinds of bubble, the time under a message and the read tick. The chat list,
+ * the rail and the sheets stay in the light world of app/ledger-tokens.css
+ * whichever theme is picked. A dark theme also reaches the conversation's own
+ * bar and composer (design 230, 23 Dec 2026): see chromeTone below.
  *
  * Every pair below is checked in test/unit/chat/theme-contrast.test.ts:
  *   - text on its bubble, and white on the sent bubble: at least 4.5:1 (WCAG AA)
@@ -128,6 +129,18 @@ export function chatThemeHint(theme: Pick<ChatTheme, 'id'>): string {
  * theme, light or dark, against the same 4.5:1 minimum for text.
  */
 export const DARK_THEMES_NOTE = 'Dark themes keep the same minimum contrast as the light ones: 4.5:1 for text.';
+
+/**
+ * Design 230 (23 Dec 2026): with a dark theme the conversation's bar, its composer and the strips over
+ * the composer (reply, edit, link preview, scheduled) turn dark as well, so they no longer sit as light
+ * glass on a dark canvas, where ink on the translucent strips could not be read. The value goes on
+ * `data-ld-tone`, which turns the --ld-* tokens (app/ledger-ds.css) and the --lg-* glass
+ * (app/glassmorphism.css) dark for that element only. A secret chat keeps its own light look, as its
+ * canvas does. Light is still the default: Classic is light, and nothing turns dark by itself.
+ */
+export function chromeTone(theme: Pick<ChatTheme, 'dark'> | null | undefined, secret = false): 'dark' | undefined {
+  return theme?.dark === true && !secret ? 'dark' : undefined;
+}
 
 /** CSS custom properties for a theme, set on the conversation container. */
 export function chatThemeVars(theme: ChatTheme): Record<string, string> {

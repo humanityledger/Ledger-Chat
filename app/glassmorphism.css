@@ -374,6 +374,36 @@ html[data-hl-device="phone"] [data-hl-list-col] .overflow-y-auto .overflow-y-aut
 .lg-gem-delete  { --gem-hi: #c0362c; --gem-lo: #a82e25; --gem-halo: rgba(192, 54, 44, 0.45); }
 
 
+/* Dark chrome (design 230, 23 Dec 2026). Under a dark chat theme the conversation's bar, composer and
+   the strips over the composer carry data-ld-tone="dark" (lib/chat/themes.ts chromeTone): the same
+   materials, tinted with the dark surfaces of app/ledger-ds.css, and the obsidian "ink" turns to paper,
+   so the primary action keeps its contrast. Only those elements: the list, the rail, the sheets and
+   the menus stay light. Contrast is checked in test/unit/chat/dark-theme-board-230.test.ts. */
+[data-ld-tone="dark"] {
+  --lg-surface-1: rgba(28, 34, 10, 0.86);
+  --lg-composer: rgba(41, 46, 23, 0.90);
+  --lg-active-capsule: rgba(255, 249, 242, 0.16);
+  /* Nearly opaque, so the strips read the same over a light wallpaper or a photo behind them. */
+  --lg-recessed: rgba(41, 46, 23, 0.90);
+  --lg-ink-glass: rgba(255, 249, 242, 0.94);
+  --lg-caustic: inset 0 1px 0 0 rgba(255, 249, 242, 0.10), inset 0 0 0 0.5px rgba(255, 249, 242, 0.12);
+  --lg-sheen: none;
+  --lg-shine-border: 0 0 0 0.5px rgba(255, 249, 242, 0.10);
+  --lg-float: 0 8px 30px -6px rgba(20, 25, 0, 0.45);
+}
+[data-ld-tone="dark"].lg-bar { background-image: none; box-shadow: inset 0 -0.5px 0 rgba(255, 249, 242, 0.10); }
+[data-ld-tone="dark"].lg-recessed { box-shadow: inset 0 0 0 0.5px rgba(255, 249, 242, 0.10); }
+[data-ld-tone="dark"] .lg-orb { box-shadow: var(--lg-caustic), var(--lg-shine-border), 0 4px 18px rgba(20, 25, 0, 0.35); }
+[data-ld-tone="dark"] .lg-orb:hover { background-color: rgba(75, 79, 59, 0.92); }
+[data-ld-tone="dark"] .lg-orb:active { box-shadow: inset 0 0 0 1px rgba(255, 249, 242, 0.18); }
+[data-ld-tone="dark"] .lg-composer:focus-within {
+  background-color: rgba(41, 46, 23, 0.96);
+  box-shadow: var(--lg-caustic), 0 0 0 0.5px rgba(255, 249, 242, 0.22), 0 0 0 4px rgba(255, 249, 242, 0.08);
+}
+[data-ld-tone="dark"] .lg-orb-active { color: var(--ld-on-ink) !important; box-shadow: none !important; }
+[data-ld-tone="dark"] .lg-ink { color: var(--ld-on-ink); box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.4); }
+[data-ld-tone="dark"] .lg-ink:hover { background: rgba(255, 249, 242, 0.82); }
+
 /* iOS / iPadOS WebKit: same look, a lower blur radius per layer. */
 @supports (-webkit-touch-callout: none) {
   .lg-bar { -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
@@ -386,6 +416,7 @@ html[data-hl-device="phone"] [data-hl-list-col] .overflow-y-auto .overflow-y-aut
 /* No backdrop-filter support: the materials turn opaque porcelain, never see-through grey. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .lg-bar, .lg-dock, .lg-composer, .lg-orb, .lg-sheet, .lg-drawer { background: #f9f3ea; }
+  [data-ld-tone="dark"].lg-bar, [data-ld-tone="dark"] .lg-composer, [data-ld-tone="dark"] .lg-orb { background: #1c220a; }
   .lg-scrim { background: rgba(20, 25, 0, 0.32); }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -394,6 +425,7 @@ html[data-hl-device="phone"] [data-hl-list-col] .overflow-y-auto .overflow-y-aut
   }
   .lg-bar, .lg-dock, .lg-composer, .lg-orb, .lg-sheet, .lg-drawer { background: #f9f3ea; }
   .lg-scrim { background: rgba(20, 25, 0, 0.38); }
+  [data-ld-tone="dark"].lg-bar, [data-ld-tone="dark"] .lg-composer, [data-ld-tone="dark"] .lg-orb { background: #1c220a; }
   .lg-smoke { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(20, 25, 0, 0.78); }
 }
 @media (prefers-reduced-motion: reduce) {
