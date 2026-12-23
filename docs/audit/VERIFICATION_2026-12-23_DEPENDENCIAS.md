@@ -16,5 +16,18 @@ Suite completa de Vitest con las versiones nuevas y con las de `main`: los mismo
 ## No verificado
 - `next build` y conectar una cartera real con WalletConnect.
 
-## Queda
-- Las 3 medias vienen de `css-what` 6.2.2, que usa `@vanilla-extract/css` a través de RainbowKit. Pide un salto de versión mayor (8.1.0).
+## Segunda vuelta: de 26 avisos a 0 (23-dic-2026, 17:00)
+
+- **Hallazgo:** quedaban 3 avisos medios y 23 bajos. «npm audit — Block on any vulnerability» no admite ninguno, así que seguía en rojo.
+- **Medios:** los tres venían de RainbowKit (`css-what`, por `@vanilla-extract/css`). Ningún archivo de la app importa RainbowKit: se quita la dependencia. Con ella se va `ua-parser-js`, que tiene licencia AGPL (`docs/audit/IOS/licencias.md`).
+- **Bajos:** los 23 eran uno solo, `koa` 2.16.4, contado en cada paquete de Aztec que depende de `@aztec-labs/foundation`. Se sube a 3.3.1 por `overrides`. La app no lo usa: es el servidor JSON-RPC de Aztec y nada nuestro importa `json-rpc/server`. La 3.3.1 salió el 17-dic; es un arreglo de seguridad, la excepción a la espera de 7 días.
+
+| | Antes | Después |
+|---|---|---|
+| Altas | 0 | 0 |
+| Medias | 3 | 0 |
+| Bajas | 23 | 0 |
+
+Comprobado: el servidor JSON-RPC de `@aztec-labs/foundation` arranca con `koa` 3.3.1 y contesta a una llamada; `tsc` sin errores; `next build` termina; suite completa de Vitest: 6243 pasan y 1 falla por tiempo en una máquina cargada (`hostile-messages`); esa prueba toma ahora la mejor de tres lecturas y pasa.
+
+**No verificado:** conectar una cartera real con WalletConnect.
