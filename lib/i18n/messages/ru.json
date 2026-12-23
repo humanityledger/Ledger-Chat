@@ -7397,5 +7397,11 @@
  "Add chats": "Добавить чаты",
  "Folder created": "Папка создана",
  "Folder saved": "Папка сохранена",
- "Folder deleted": "Папка удалена"
+ "Folder deleted": "Папка удалена",
+ "{name} added a device": "{name} добавляет устройство",
+ "{name} added {count} devices": "{name}: добавлено устройств — {count}",
+ "{name} removed a device": "{name} удаляет устройство",
+ "{name} removed {count} devices": "{name}: удалено устройств — {count}",
+ "{name} changed devices": "{name} меняет устройства",
+ "Your safety numbers have changed. If it matters, compare them again.": "Ваши коды безопасности изменились. Если это важно, сравните их ещё раз."
 }

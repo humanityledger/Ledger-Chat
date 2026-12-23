@@ -7397,5 +7397,11 @@
  "Add chats": "Chats hinzufügen",
  "Folder created": "Ordner angelegt",
  "Folder saved": "Ordner gespeichert",
- "Folder deleted": "Ordner gelöscht"
+ "Folder deleted": "Ordner gelöscht",
+ "{name} added a device": "{name} hat ein Gerät hinzugefügt",
+ "{name} added {count} devices": "{name} hat {count} Geräte hinzugefügt",
+ "{name} removed a device": "{name} hat ein Gerät entfernt",
+ "{name} removed {count} devices": "{name} hat {count} Geräte entfernt",
+ "{name} changed devices": "{name} hat die Geräte gewechselt",
+ "Your safety numbers have changed. If it matters, compare them again.": "Eure Sicherheitsnummern haben sich geändert. Wenn es wichtig ist, vergleicht sie noch einmal."
 }

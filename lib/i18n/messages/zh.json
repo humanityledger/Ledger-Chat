@@ -7397,5 +7397,11 @@
  "Add chats": "添加聊天",
  "Folder created": "文件夹已创建",
  "Folder saved": "文件夹已保存",
- "Folder deleted": "文件夹已删除"
+ "Folder deleted": "文件夹已删除",
+ "{name} added a device": "{name} 添加了一台设备",
+ "{name} added {count} devices": "{name} 添加了 {count} 台设备",
+ "{name} removed a device": "{name} 移除了一台设备",
+ "{name} removed {count} devices": "{name} 移除了 {count} 台设备",
+ "{name} changed devices": "{name} 更换了设备",
+ "Your safety numbers have changed. If it matters, compare them again.": "你们的安全码已更改。如有必要，请再次核对。"
 }

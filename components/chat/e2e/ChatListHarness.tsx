@@ -51,10 +51,12 @@ import { liveSelection, planSelection, toggleChatSelection } from '@/lib/chat/li
 import { buildStoryStrip } from '@/lib/chat/story-strip';
 import { ChatDetailsPanel } from '@/components/chat/ChatDetailsPanel';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
+import { DeviceChangeLine } from '@/components/chat/conversation/DeviceChangeLine';
+import { isDeviceNotice, withDeviceNotices } from '@/lib/chat/device-change';
 import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
 import { ChatSheetsHarness, isHarnessSheet } from './ChatSheetsHarness';
-import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_SEARCH_CHATS, FIXTURE_SEARCH_ITEMS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, FIXTURE_SEEN_STORIES, FIXTURE_STORIES, HARNESS_INBOX_ME, HARNESS_ME, fixtureVerifiedName, type FixtureChat } from './chatFixtures';
+import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_SEARCH_CHATS, FIXTURE_SEARCH_ITEMS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, FIXTURE_SEEN_STORIES, FIXTURE_STORIES, HARNESS_INBOX_ME, HARNESS_ME, fixtureDeviceChange, fixtureVerifiedName, type FixtureChat } from './chatFixtures';
 
 const param = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
 
@@ -237,6 +239,9 @@ function Conversation() {
   const typing = param('state') === 'typing';
   // &state=media: the thread ends with a file sent in encrypted pieces (059).
   const messages = param('state') === 'media' ? FIXTURE_MEDIA_MESSAGES : FIXTURE_MESSAGES;
+  // &state=devices: the other person added a device, as a line in the thread (083).
+  const [deviceChanges] = useState(() => (param('state') === 'devices' ? [fixtureDeviceChange()] : []));
+  const timeline = withDeviceNotices(messages, deviceChanges, `dm-${FIXTURE_PEER.peerAddress.toLowerCase()}`);
   // &state=viewer: the photo viewer (067) open over the thread, with a drawn placeholder (no network).
   const [viewer, setViewer] = useState<string | null>(() => (param('state') === 'viewer' ? HARNESS_PHOTO : null));
   return (
@@ -264,7 +269,8 @@ function Conversation() {
       {/* The same container as LedgerChatV2's thread (default theme, recessed glass). */}
       <div data-chat-theme={THEME.id} className="ledger-chat-container flex-1 overflow-hidden flex flex-col min-h-0 relative lg-recessed" data-wallpaper-tone={canvasTone(THEME, null)} style={{ ...chatThemeStyle(THEME), ...canvasStyle(THEME, null) }}>
       <div className="flex-1 overflow-y-auto px-3 md:px-8 py-4 flex flex-col gap-1.5" role="log" aria-label="Messages">
-        {messages.map(m => {
+        {timeline.map(m => {
+          if (isDeviceNotice(m)) return <DeviceChangeLine key={m.id} name={FIXTURE_PEER.displayLabel} change={m} onCompare={() => undefined} />;
           const isMe = m.senderInboxId === HARNESS_INBOX_ME;
           return (
             <MessageBubble
