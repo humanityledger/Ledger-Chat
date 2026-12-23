@@ -134,10 +134,15 @@ export function uploadErrorText(status: number, error: unknown): string {
   return 'The upload did not finish. Try again.';
 }
 
-/** Fetches the same-origin ciphertext, checks it and decrypts it into a blob: URL. */
-export async function loadStatusMedia(m: StatusMedia, fetchImpl: typeof fetch = fetch): Promise<string> {
+/** Fetches the same-origin ciphertext, checks it and decrypts it: the photo or video as bytes (the archive of design 154 keeps these). */
+export async function loadStatusMediaBlob(m: StatusMedia, fetchImpl: typeof fetch = fetch): Promise<Blob> {
   const res = await fetchImpl(m.path, { credentials: 'same-origin', cache: 'force-cache' });
   if (!res.ok) throw new Error('This status is no longer available');
   const plain = await decryptAttachment(new Uint8Array(await res.arrayBuffer()), m);
-  return URL.createObjectURL(new Blob([plain as BlobPart], { type: m.mime }));
+  return new Blob([plain as BlobPart], { type: m.mime });
+}
+
+/** The same, as a blob: URL for the viewer. */
+export async function loadStatusMedia(m: StatusMedia, fetchImpl: typeof fetch = fetch): Promise<string> {
+  return URL.createObjectURL(await loadStatusMediaBlob(m, fetchImpl));
 }

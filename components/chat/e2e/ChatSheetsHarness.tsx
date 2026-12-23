@@ -31,6 +31,8 @@ import { setSynced } from '@/lib/sync/runtime';
 import ArticleReader from '@/components/chat/article/ArticleReader';
 import ArticleEditor from '@/components/chat/article/ArticleEditor';
 import { StoryViewer } from '@/components/chat/status/StoryViewer';
+import { StoryArchiveSheet } from '@/components/chat/status/StoryArchiveSheet';
+import type { ArchivedStory } from '@/lib/chat/story-archive';
 import { groupStoryReplies, storyRepliesFrom } from '@/lib/chat/story-replies';
 import { ReplyThreadSheet } from '@/components/chat/conversation/ReplyThreadSheet';
 import { PhotoEditorSheet } from '@/components/chat/conversation/PhotoEditorSheet';
@@ -42,7 +44,7 @@ import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 import { ChatFilesSheet } from '@/components/chat/ChatFilesSheet';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-archive', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -267,6 +269,9 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
     // Design 156 (wave 64): the story viewer with Options open, "Mute their stories" off; tapping it works.
     case 'story-mute':
       return <StoryMuteHarness />;
+    // Design 154 (wave 72): Archived stories with six expired copies and the switch on; deleting asks first.
+    case 'story-archive':
+      return <StoryArchiveHarness />;
     case 'contact':
       return (
         <ContactInfoPanel
@@ -352,6 +357,37 @@ function StoryMuteHarness() {
       muted={muted}
       onToggleMute={setMuted}
       defaultOptionsOpen
+    />
+  );
+}
+
+/** Six expired copies (four texts and two drawn photos), the oldest a month back, as on board 154. */
+function StoryArchiveHarness() {
+  const [now] = React.useState(() => Date.now());
+  const [on, setOn] = React.useState(true);
+  const [entries, setEntries] = React.useState<ArchivedStory[]>(() => {
+    const day = 86_400_000;
+    const photo = (ground: string, ink: string) => new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 40"><rect width="30" height="40" fill="${ground}"/><circle cx="15" cy="16" r="7" fill="${ink}"/><rect x="5" y="28" width="20" height="4" rx="2" fill="${ink}"/></svg>`], { type: 'image/svg+xml' });
+    const at = (d: number) => ({ createdAt: now - d * day, expiresAt: now - d * day + day, savedAt: now - d * day });
+    return [
+      { id: 'a1', kind: 'text', text: 'Primer día en la obra nueva.', ...at(10) },
+      { id: 'a2', kind: 'image', blob: photo('#f2ede4', '#4b4f3b'), mime: 'image/svg+xml', ...at(13) },
+      { id: 'a3', kind: 'text', text: 'Cerrado por vacaciones hasta el lunes.', ...at(21) },
+      { id: 'a4', kind: 'image', blob: photo('#e8e8e6', '#141900'), mime: 'image/svg+xml', ...at(25) },
+      { id: 'a5', kind: 'text', text: 'Gracias por venir ayer.', ...at(32) },
+      { id: 'a6', kind: 'text', text: 'Nueva dirección del taller en el perfil.', ...at(39) },
+    ];
+  });
+  return (
+    <StoryArchiveSheet
+      open
+      onClose={noop}
+      entries={entries}
+      enabled={on}
+      onToggle={setOn}
+      onForget={(id) => setEntries((prev) => prev.filter((e) => e.id !== id))}
+      onClearAll={() => setEntries([])}
+      now={now}
     />
   );
 }

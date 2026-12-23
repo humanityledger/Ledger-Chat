@@ -96,6 +96,11 @@ export interface LedgerProtocolSettings {
   /** More contrast: darker borders and secondary text (lib/chat/contrast.ts, design 232) */
   high_contrast: boolean;
   // ───────────────────────────────────
+  //  STORIES
+  // ───────────────────────────────────
+  /** Keep a copy of your own stories on each device that opens Stories (lib/chat/story-archive.ts, design 154) */
+  story_archive: boolean;
+  // ───────────────────────────────────
   //  LANGUAGE
   // ───────────────────────────────────
   /**
@@ -186,6 +191,8 @@ export const DEFAULT_PXE_SETTINGS: LedgerProtocolSettings = {
   watermark_enabled: false,
   sticker_effects: false,
   high_contrast: false,
+  // Stories: off until you turn it on (design 154)
+  story_archive: false,
   // Language: '' = never chosen, each device keeps its own
   language: '',
   // Composer
