@@ -56,6 +56,28 @@
   --ld-on-ink: #15171c;
 }
 
+/* ── More contrast (designs 221 and 232) ──────────────────────────────────
+ * The synced setting high_contrast puts .ld-contrast-more on <html> (lib/chat/contrast.ts).
+ * Borders and secondary text get darker; ink, surfaces, the status colours and gold stay as they
+ * are. Text ≥ 10:1 on white, borders and switch tracks ≥ 3:1 (test/unit/settings/
+ * accessibility-contrast-boards-221-232.test.ts). Tokens only: greys written as literal classes
+ * are not restyled from here, because the protected wallet uses them too
+ * (test/unit/design/protected-surfaces.test.ts). */
+.ld-contrast-more {
+  --ld-text-2: #323946;
+  --ld-text-3: #3d424c;
+  --ld-line: #8d94a0;
+  --ld-divider: #a9afba;
+  --ld-control-line: #7c8492;
+}
+.ld-contrast-more [data-chat-theme="dark"] {
+  --ld-text-2: #e3e6eb;
+  --ld-text-3: #cdd1d8;
+  --ld-line: #69707d;
+  --ld-divider: #565c68;
+  --ld-control-line: #69707d;
+}
+
 /* ── Type ─────────────────────────────────────────────────────────────── */
 .ld-display { margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; color: var(--ld-ink); }
 .ld-title { margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; color: var(--ld-ink); }

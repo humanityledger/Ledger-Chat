@@ -61,6 +61,7 @@ export const SETTING_EFFECTS: Partial<Record<keyof LedgerProtocolSettings, Setti
   ui_density: { effect: 'lib/wallet/SettingsEnginePXE.ts', what: 'Chat density (design 228): ui-<value> on <html>; "dense" (Compact) tightens the conversation in app/globals.css.' },
   watermark_enabled: { effect: 'lib/hooks/useSettingsEffect.ts', what: 'Faint watermark behind the conversation (CSS variable).' },
   sticker_effects: { effect: 'components/chat/LedgerSettingsFull.tsx', what: 'Full-screen sticker effects; the synced value is applied to the sticker scene (StickerSceneHost).' },
+  high_contrast: { effect: 'lib/wallet/SettingsEnginePXE.ts', what: 'More contrast (design 232): ld-contrast-more on <html>; app/ledger-ds.css darkens borders and secondary text, not the status colours.' },
   language: { effect: 'lib/wallet/SettingsEnginePXE.ts', what: 'The language chosen on one device is applied on the others; empty = each device keeps its own.' },
 
   // Composer and assistance

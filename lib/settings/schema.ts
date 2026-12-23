@@ -91,6 +91,8 @@ export interface LedgerProtocolSettings {
   watermark_enabled: boolean;
   /** Full-screen sticker effects */
   sticker_effects?: boolean;
+  /** More contrast: darker borders and secondary text (lib/chat/contrast.ts, design 232) */
+  high_contrast: boolean;
   // ───────────────────────────────────
   //  LANGUAGE
   // ───────────────────────────────────
@@ -180,6 +182,7 @@ export const DEFAULT_PXE_SETTINGS: LedgerProtocolSettings = {
   font_family: 'inter',
   watermark_enabled: false,
   sticker_effects: false,
+  high_contrast: false,
   // Language: '' = never chosen, each device keeps its own
   language: '',
   // Composer
