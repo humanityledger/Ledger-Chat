@@ -18,7 +18,7 @@ type GateState = 'INTRO' | 'AUTH' | 'APP';
 // visitors since #242) and the informational pages were missing (23/11/2026).
 const PUBLIC_PAGES = [
     '/', '/connect', '/terms', '/privacy', '/chat', '/docs',
-    '/beta', '/alpha', '/u', '/status', '/protocol', '/record', '/brief', '/security', '/trust', '/how-it-works', '/legal', '/dashboard', '/play',
+    '/beta', '/alpha', '/u', '/status', '/protocol', '/record', '/brief', '/security', '/trust', '/how-it-works', '/legal', '/dashboard', '/play', '/lab',
     // Opened in a wallet app's own browser, where nobody is signed in (middleware.ts, 3 Dec 2026).
     '/fees',
     // Google Play asks for both without signing in. The server let people in and this gate sent them to /connect (23 Dec 2026).
