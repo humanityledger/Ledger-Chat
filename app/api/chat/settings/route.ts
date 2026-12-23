@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { readSettings, writeSettings } from '@/lib/settings/store';
 import { publishUserEvent } from '@/lib/events/publish';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,11 +21,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const auth = await requireWallet(req);
   if (auth.errorResponse) return auth.errorResponse;
-  const rawText = await req.text();
-  if (rawText.length > MAX_SETTINGS_SIZE) return NextResponse.json({ error: 'Payload too large' }, { status: 413 });
-  let body: { settings?: unknown };
-  try { body = JSON.parse(rawText); } catch { return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 }); }
-  const { settings } = body ?? {};
+  const { body, refused } = await readJson<{ settings?: unknown }>(req, { maxBytes: MAX_SETTINGS_SIZE });
+  if (refused) return refused;
+  const { settings } = body;
   if (typeof settings !== 'object' || Array.isArray(settings) || settings === null) {
     return NextResponse.json({ error: 'Invalid settings format' }, { status: 400 });
   }

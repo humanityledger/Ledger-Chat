@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/admin-guard';
 import crypto from 'crypto';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +32,8 @@ export async function POST(req: NextRequest) {
   if (deny) return deny;
 
   try {
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
 
     if (body?.confirm !== 'EMERGENCY_UNLOCK') {
       return NextResponse.json({

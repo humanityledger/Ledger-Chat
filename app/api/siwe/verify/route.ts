@@ -8,6 +8,7 @@ import { openNonce, resolveSiweDomainForVerification, consumeNonceLocally, NONCE
 import { verifyContractWalletSiwe } from '@/lib/security/siweContractWallet';
 import { signInLimited } from '@/lib/security/signInLimit';
 import { HUMAN_GATE_COOKIE, consumeHumanGateReceipt, humanGateRequiredFor, peekHumanGateCookie } from '@/lib/g8/humanGate';
+import { readJson } from '@/lib/security/readJson';
 
 // Normalizes Secp256k1 malleable (non-canonical) signatures from various wallets (MetaMask, Rabby, Ledger)
 function normalizeSignature(sig: string): string {
@@ -47,7 +48,8 @@ export async function POST(req: NextRequest) {
         { status: 429, headers: { 'Retry-After': String(wait) } },
       );
     }
-    const body = await req.json();
+    const { body, refused } = await readJson<any>(req);
+    if (refused) return refused;
     const { message, signature } = body ?? {};
     // G8 HumanGate (lib/g8/humanGate.ts): when the server requires it, or the new /connect flow
     // says it ran, a valid single-use receipt cookie must be present. Consumed right before the

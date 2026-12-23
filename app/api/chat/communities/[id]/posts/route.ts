@@ -7,6 +7,7 @@ import { memberNames } from '@/lib/communities/member-names';
 import { legacyPostsClosed, legacyReadOnlyBody } from '@/lib/communities/legacy';
 import { isOpenCommunity } from '@/lib/communities/open';
 import { deleteOpenPost, listOpenPosts, writeOpenPost } from '@/lib/communities/open-posts';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -145,7 +146,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: 'Not a member of this community' }, { status: 403 });
     }
 
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { maxBytes: 128 * 1024, allowEmpty: true });
+    if (refused) return refused;
     // contentHtml from the client is ignored: posts are plain text (lib/communities/postBody.ts).
     const { title, content, channelId } = body;
     if (typeof content === 'string' && content.length > MAX_BODY) {

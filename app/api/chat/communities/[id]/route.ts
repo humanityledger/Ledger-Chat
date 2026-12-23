@@ -8,6 +8,7 @@ import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { getInMemoryCommunityBySlugOrId } from '@/lib/communities/in-memory-communities';
 import { legacyPostsClosed } from '@/lib/communities/legacy';
 import { isOpenCommunity, OPEN_CODE, OPEN_STAYS_OPEN } from '@/lib/communities/open';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -134,7 +135,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       if (mem.ownerAddress?.toLowerCase() !== caller) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       }
-      const body = await req.json().catch(() => ({}));
+      const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+      if (refused) return refused;
       if (body.name) mem.name = clean(body.name, 60);
       if (body.description !== undefined) mem.description = clean(body.description, 280);
       if (body.isPrivate !== undefined) mem.isPrivate = Boolean(body.isPrivate);
@@ -154,7 +156,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       where: { communityId, walletAddress: caller },
     }).catch(() => null);
     const isAdmin = community.ownerAddress?.toLowerCase() === caller || membership?.role === 'ADMIN';
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
     if (!isAdmin) {
       // "Members can change the name and description" (changeInfo): members change those two
       // fields only, never privacy or the picture.

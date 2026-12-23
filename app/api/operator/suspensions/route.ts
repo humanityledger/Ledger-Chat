@@ -4,6 +4,7 @@ import { requireOperator, NO_STORE } from '@/lib/moderation/operator';
 import { cleanReason, isAddress, suspensionIsLive, suspensionUntil } from '@/lib/moderation/policy';
 import { suspendWallet, findSuspensionForWallet } from '@/lib/moderation/store';
 import { cascadeOwnedCommunities } from '@/lib/moderation/raidStore';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * Suspensions (16 Dec 2026). Operators only.
@@ -35,7 +36,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const gate = await requireOperator(req);
   if ('response' in gate) return gate.response;
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+  if (refused) return refused;
   if (!isAddress(body?.wallet)) return NextResponse.json({ error: 'A valid wallet address is required.' }, { status: 400, headers: NO_STORE });
   const wallet = String(body.wallet).toLowerCase();
   if (gate.operator === wallet) return NextResponse.json({ error: 'You cannot suspend yourself.' }, { status: 400, headers: NO_STORE });

@@ -3,6 +3,7 @@ import { redisClient as redis } from '@/lib/redis/client';
 import { OmnichannelAlertEvent } from '@/lib/types/alerts';
 import crypto, { createHash, timingSafeEqual } from 'crypto';
 import { getClientIP } from '@/lib/security/rateLimiter';
+import { readJson } from '@/lib/security/readJson';
 
 const STREAM_KEY = 'global_crypto_alerts';
 const MIN_KEY_LENGTH = 16;
@@ -31,7 +32,8 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Omega Clearance Level Required' }, { status: 401 });
         }
 
-        const body = await request.json();
+        const { body, refused } = await readJson<any>(request);
+        if (refused) return refused;
         const { type, chain, severity, payload, targetAudience, userIds, channels } = body;
 
         // Basic validation

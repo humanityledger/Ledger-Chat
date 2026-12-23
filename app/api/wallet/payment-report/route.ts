@@ -11,6 +11,7 @@ import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { PAYMENT_REASONS, PAYMENT_STAGES } from '@/lib/aztec/wallet/payment-report';
 import { bumpCounter } from '@/lib/ops/counters';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +25,8 @@ export async function POST(req: NextRequest) {
   if (auth.errorResponse) return new NextResponse(null, { status: 204 });
   const rl = await checkRateLimit(auth.walletAddress.toLowerCase(), { max: 30, windowSec: 60, prefix: 'rl:payment-report' });
   if (!rl.allowed) return new NextResponse(null, { status: 204 });
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+  if (refused) return refused;
   if (!STAGES.has(body?.stage)) return new NextResponse(null, { status: 204 });
   const kind = KINDS.has(body?.kind) ? body.kind : 'other';
   const network = NETWORKS.has(body?.network) ? body.network : 'other';

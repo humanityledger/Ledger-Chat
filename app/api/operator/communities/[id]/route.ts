@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireOperator, NO_STORE } from '@/lib/moderation/operator';
 import { COMMUNITY_ACTIONS, cleanReason, isCommunityId, type CommunityAction } from '@/lib/moderation/policy';
 import { moderateCommunity } from '@/lib/moderation/store';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * POST /api/operator/communities/:id { action: hide|unhide|freeze|unfreeze|remove|restore, reason }
@@ -15,7 +16,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if ('response' in gate) return gate.response;
   const { id } = await params;
   if (!isCommunityId(id)) return NextResponse.json({ error: 'Not found' }, { status: 404, headers: NO_STORE });
-  const body = await req.json().catch(() => ({}));
+  const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+  if (refused) return refused;
   const action = body?.action as CommunityAction;
   if (!(COMMUNITY_ACTIONS as readonly string[]).includes(action)) {
     return NextResponse.json({ error: `action must be one of ${COMMUNITY_ACTIONS.join(', ')}` }, { status: 400, headers: NO_STORE });

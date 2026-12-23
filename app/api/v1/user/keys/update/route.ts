@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { validateApiKey, logApiRequest } from '@/lib/api-guard';
 import { createHash, randomBytes } from 'crypto';
 import { checkWebhookUrl, parseIpWhitelist } from '@/lib/security/webhookTarget';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,8 @@ export async function POST(req: NextRequest) {
 
   try {
     const { subscription } = auth;
-    const body = await req.json();
+    const { body, refused } = await readJson<any>(req);
+    if (refused) return refused;
     const { webhookUrl, ipWhitelist, generateHmacSecret } = body;
 
     const updateData: any = { updatedAt: new Date() };

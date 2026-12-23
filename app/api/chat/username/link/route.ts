@@ -11,6 +11,7 @@ import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { LINK_TOKEN_RE } from '@/lib/chat/usernames';
 import { guardUsernameStore } from '@/lib/chat/usernameRouteGuard';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,12 +20,8 @@ async function handlePOST(req: NextRequest) {
   if (!who) return NextResponse.json({ error: 'Sign in first.' }, { status: 401 });
   const rl = await checkRateLimit(who, { max: 30, windowSec: 60, prefix: 'rl:username-link-open' });
   if (!rl.allowed) return NextResponse.json({ error: 'Too many requests. Wait a minute.' }, { status: 429 });
-  let body: { token?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
+  const { body, refused } = await readJson<{ token?: unknown }>(req, { maxBytes: 4_096 });
+  if (refused) return refused;
   const token = typeof body.token === 'string' ? body.token : '';
   if (!LINK_TOKEN_RE.test(token)) return NextResponse.json({ found: false }, { status: 404 });
   const row = await prisma.chatUsername.findUnique({ where: { linkToken: token } });

@@ -15,6 +15,7 @@ import { isMutuallyBlocked } from '@/lib/chat/blockFirewall';
 import { publishUserEvent } from '@/lib/events/publish';
 import { inboxCacheKey } from '@/lib/notifications/inbox';
 import { safeRedisDel } from '@/lib/redis/client';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,9 @@ export async function POST(
       return NextResponse.json({ error: 'Invalid action. Use accept or reject.' }, { status: 400 });
     }
 
-    const { requestId } = await req.json();
+    const read = await readJson<any>(req);
+    if (read.refused) return read.refused;
+    const { requestId } = read.body;
     if (typeof requestId !== 'string' || !requestId || requestId.length > 64) {
       return NextResponse.json({ error: 'requestId required' }, { status: 400 });
     }

@@ -5,6 +5,7 @@ import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { cleanEvidence, isCommunityId, REPORT_REASON_VALUES } from '@/lib/moderation/policy';
 import { createTicket, notifyOperator } from '@/lib/support/store';
+import { readJson } from '@/lib/security/readJson';
 
 /**
  * POST /api/moderation/report
@@ -42,7 +43,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Too many reports. Try again later.' }, { status: 429 });
     }
 
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true, allowNul: true });
+    if (refused) return refused;
     const { timestamp, reason, reportedAddress } = body ?? {};
     const kind: 'message' | 'account' | 'community' = body?.kind === 'account' ? 'account' : body?.kind === 'community' ? 'community' : 'message';
     const reportedValid = typeof reportedAddress === 'string' && /^0x[0-9a-fA-F]{40,64}$/.test(reportedAddress);

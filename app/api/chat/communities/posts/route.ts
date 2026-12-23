@@ -5,6 +5,7 @@ import { isOpenCommunity, OPEN_CODE } from '@/lib/communities/open';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,11 +15,12 @@ export async function POST(req: Request) {
     if (auth.errorResponse) return auth.errorResponse;
     const authorAddress = auth.walletAddress;
 
-    const body = await req.json();
+    const { body, refused } = await readJson<any>(req, { maxBytes: 128 * 1024 });
+    if (refused) return refused;
     // contentHtml from the client is ignored: posts are plain text (lib/communities/postBody.ts).
     const { communityId, channelId, title, content } = body;
 
-    if (!communityId || !content) {
+    if (!communityId || typeof communityId !== 'string' || !content) {
       return NextResponse.json(
         { error: 'Missing fields: communityId and content are required' },
         { status: 400 }

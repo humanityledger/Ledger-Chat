@@ -10,6 +10,7 @@ function getPresenceReadDb() {
 }
 import { safeRedisGet, safeRedisSet } from '@/lib/redis';
 import { normalizeAudience, encodePresence, visiblePresence, PRESENCE_TTL_S } from '@/lib/chat/presencePolicy';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,8 @@ export async function POST(req: NextRequest) {
     if (auth.errorResponse) return auth.errorResponse;
     const callerAddress = auth.walletAddress.toLowerCase();
 
-    const body = await req.json().catch(() => ({}));
+    const { body, refused } = await readJson<any>(req, { allowEmpty: true });
+    if (refused) return refused;
     const { peerAddress } = body;
     const callerAudience = normalizeAudience(body?.visibility);
 

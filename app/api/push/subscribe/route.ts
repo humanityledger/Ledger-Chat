@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,9 @@ export async function POST(req: NextRequest) {
     if (auth.errorResponse) return auth.errorResponse;
     const caller = auth.walletAddress;
 
-    const { subscription, walletAddress } = await req.json().catch(() => ({}));
+    const read = await readJson<any>(req, { allowEmpty: true });
+    if (read.refused) return read.refused;
+    const { subscription, walletAddress } = read.body;
     if (typeof walletAddress === 'string' && walletAddress.toLowerCase() !== caller) {
       return NextResponse.json({ error: 'You can only register notifications for your own account.' }, { status: 403 });
     }

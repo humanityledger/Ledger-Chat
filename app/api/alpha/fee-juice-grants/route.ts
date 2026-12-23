@@ -16,6 +16,7 @@ import { parseAlphaAdmins } from '@/lib/alpha/invites';
 import { FEE_JUICE_DECIMALS, grantProblem, grantsCsv, parseBudget, type GrantInput } from '@/lib/alpha/fee-juice-grants';
 import { formatUnits, parseUnits } from '@/lib/aztec/wallet/amounts';
 import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
@@ -76,7 +77,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const by = await admin(req);
   if (!by) return NextResponse.json({ error: 'Admins only.' }, { status: 403, headers: NO_STORE });
-  const body = (await req.json().catch(() => ({}))) as Partial<GrantInput>;
+  const { body, refused } = await readJson<Partial<GrantInput>>(req, { allowEmpty: true });
+  if (refused) return refused;
   const { spent } = await totals();
   const problem = grantProblem(body, parseBudget(process.env.ALPHA_FEE_JUICE_BUDGET), spent);
   if (problem) return NextResponse.json({ error: problem }, { status: 400, headers: NO_STORE });

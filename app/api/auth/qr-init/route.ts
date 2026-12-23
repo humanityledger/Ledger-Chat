@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { qrEphKey, setOnce, QR_UUID_RE } from '@/lib/security/qrLogin';
 import { describeUserAgent } from '@/lib/auth/linkedDevices';
 import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,9 @@ export async function POST(req: NextRequest) {
     const rl = await checkRateLimit(getClientIP(req), { max: 30, windowSec: 600, prefix: 'rl:qr-init' });
     if (!rl.allowed) return NextResponse.json({ error: 'Too many codes from this network. Wait a few minutes.' }, { status: 429 });
 
-    const { uuid, pub, ecdh, exp } = await req.json().catch(() => ({}));
+    const read = await readJson<any>(req, { allowEmpty: true });
+    if (read.refused) return read.refused;
+    const { uuid, pub, ecdh, exp } = read.body;
     if (typeof uuid !== 'string' || !QR_UUID_RE.test(uuid)) {
       return NextResponse.json({ error: 'Invalid uuid format' }, { status: 400 });
     }

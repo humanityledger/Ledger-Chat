@@ -8,6 +8,7 @@ import { safeRedisGet, safeRedisSet } from '@/lib/redis';
 import { isR2Enabled, parseAvatarDataUrl, putAvatarObject } from '@/lib/storage/chat-attachment-store';
 import { audiencesFrom, cachedAudiences, type Audiences } from '@/lib/privacy/visibility';
 import { applyProfilePrivacy } from '@/lib/privacy/visibility-server';
+import { readJson } from '@/lib/security/readJson';
 
 /** Someone else's profile as this viewer may see it (Settings → Privacy: photo, info). */
 async function forViewer(owner: string, viewer: string | null, profile: Record<string, any>, aud: Audiences | null) {
@@ -141,7 +142,8 @@ export async function PUT(req: NextRequest) {
         return NextResponse.json({ error: 'Unauthorized: Authentication required to modify profile.' }, { status: 401 });
     }
 
-    const body = await req.json();
+    const { body, refused } = await readJson<any>(req, { maxBytes: 600_000 });
+    if (refused) return refused;
     const result = updateProfileSchema.safeParse(body);
     if (!result.success) return NextResponse.json({ error: 'Invalid payload', details: result.error.format() }, { status: 400 });
 
