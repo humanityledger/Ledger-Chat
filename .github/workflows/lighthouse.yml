@@ -27,8 +27,8 @@ permissions:
 
 jobs:
   lighthouse:
-    # The same image ubuntu-latest points to, by its own name: jobs that asked for ubuntu-latest waited two hours on
-    # 23 December 2026 while the ones that named their image started in twenty seconds.
+    # By its name: ubuntu-latest is ubuntu-26.04 now, and on 23 December 2026 its jobs waited two hours for a machine while
+    # the ones that asked for 22.04 or 24.04 started in seconds.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
