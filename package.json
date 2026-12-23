@@ -356,7 +356,7 @@
     "pbkdf2": "^3.1.7",
     "stream-json": "^3.7.0",
     "decode-uri-component": "^0.5.1",
-    "postcss-selector-parser": "^7.1.7",
+    "postcss-selector-parser": "^7.2.1",
     "@coinbase/wallet-sdk": "^4.3.7",
     "@metamask/sdk": "^0.34.0",
     "@metamask/sdk-communication-layer": "^0.33.1",
