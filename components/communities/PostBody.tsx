@@ -73,7 +73,7 @@ function Lightbox({ url, onClose }: { url: string; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[260] bg-black/95 grid place-items-center p-3" role="dialog" aria-modal="true" onClick={onClose}>
       <button type="button" onClick={onClose} className="absolute right-3 top-[max(10px,env(safe-area-inset-top))] w-11 h-11 grid place-items-center rounded-full text-white hover:bg-white/10" aria-label={t('Close')}><X size={22} /></button>
-      <img src={url} alt="" className="max-w-full max-h-full object-contain" onClick={(e) => e.stopPropagation()} />
+      <img decoding="async" src={url} alt="" className="max-w-full max-h-full object-contain" onClick={(e) => e.stopPropagation()} />
     </div>
   );
 }
@@ -151,7 +151,7 @@ export function PostBody({ content, author, messages, me, onVote, nameFor, onMem
   const large = parseLargeFileMessage(c);
   if (large) return <div className="mt-2 max-w-[340px]"><LargeFileBubble file={large} isMe={false} /></div>;
   if (c.startsWith('[GIF]') && /^https:\/\/\S+$/.test(c.slice(5).trim())) {
-    return <img src={c.slice(5).trim()} alt="GIF" loading="lazy" referrerPolicy="no-referrer" className="mt-2 rounded-2xl max-w-[280px] w-full" />;
+    return <img decoding="async" src={c.slice(5).trim()} alt="GIF" loading="lazy" referrerPolicy="no-referrer" className="mt-2 rounded-2xl max-w-[280px] w-full" />;
   }
   if (c.startsWith('__AUDIO__data:audio/')) return <audio src={c.slice(9)} controls preload="none" className="mt-2 w-full max-w-[340px]" />;
   const poll = parsePoll(c);

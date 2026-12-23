@@ -59,7 +59,7 @@ function StatusBody({ story, compact = false }: { story: Story; compact?: boolea
   const cls = `block rounded-xl lg-card object-cover ${compact ? 'h-24 w-24' : 'max-h-[60vh] w-full object-contain'}`;
   return story.mediaType === 'video'
     ? <video src={src} className={cls} controls={!compact} muted playsInline preload="metadata" />
-    : <img src={src} alt={t("Status photo")} className={cls} />;
+    : <img decoding="async" loading="lazy" src={src} alt={t("Status photo")} className={cls} />;
 }
 
 interface Story {
@@ -478,7 +478,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                 <div className="ld-card mb-2">
                   {mode === 'video'
                     ? <video src={preview} className="block w-full max-h-64 object-contain" controls muted playsInline />
-                    : <img src={preview} alt={t("Selected photo")} className="block w-full max-h-64 object-contain" />}
+                    : <img decoding="async" src={preview} alt={t("Selected photo")} className="block w-full max-h-64 object-contain" />}
                 </div>
               ) : null}
               <button type="button" onClick={() => fileRef.current?.click()} className="ld-btn ld-btn--secondary w-full" style={{ minHeight: 44 }}>

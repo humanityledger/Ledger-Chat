@@ -63,7 +63,7 @@ export function MediaViewer({ url, title, meta, onClose, onReply }: MediaViewerP
       </header>
 
       <div className="flex-1 min-h-0 flex items-center justify-center p-4">
-        <img src={url} alt={t('Photo')} className="max-w-full max-h-full object-contain rounded-xl select-none" onClick={stop} />
+        <img decoding="async" src={url} alt={t('Photo')} className="max-w-full max-h-full object-contain rounded-xl select-none" onClick={stop} />
       </div>
 
       <div

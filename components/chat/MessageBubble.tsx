@@ -1092,7 +1092,7 @@ export const MessageBubble = React.memo(({
                 aria-label={tr("Open GIF")}
                 className={`block rounded-2xl overflow-hidden border border-[#e8e8e6] ${isMe ? 'rounded-br-[6px]' : 'rounded-bl-[6px]'} active:scale-[0.99] transition-transform`}
               >
-                <img src={gifUrl} alt="" className="max-w-[240px] max-h-[220px] object-cover block" loading="lazy" />
+                <img decoding="async" src={gifUrl} alt="" className="max-w-[240px] max-h-[220px] object-cover block" loading="lazy" />
               </button>
             ) : isPremium ? (
               <RenderPremiumSticker
@@ -1116,7 +1116,7 @@ export const MessageBubble = React.memo(({
                   <video src={mediaUrl} controls playsInline preload="metadata" className="max-w-[260px] max-h-[260px] rounded-2xl border border-[#e8e8e6] bg-[#141900] block" />
                 ) : (
                   <button type="button" onClick={() => onOpenLightbox(mediaUrl)} aria-label={tr("Open photo")} className="block rounded-2xl overflow-hidden border border-[#e8e8e6]">
-                    <img src={mediaUrl} alt="" className="max-w-[260px] max-h-[300px] object-cover block" />
+                    <img decoding="async" src={mediaUrl} alt="" className="max-w-[260px] max-h-[300px] object-cover block" />
                   </button>
                 )
               ) : (
@@ -1139,7 +1139,7 @@ export const MessageBubble = React.memo(({
                   <InlineVideo src={attachment.url} className="max-w-[260px] max-h-[240px] block bg-[#141900]" />
                 ) : isImageFile ? (
                   <button type="button" onClick={() => onOpenLightbox(attachment.url)} aria-label={tr("Open {name}", { name: attachment.name })} className="block">
-                    <img src={attachment.url} alt={attachment.name} className="max-w-[260px] max-h-[300px] object-cover block" />
+                    <img decoding="async" src={attachment.url} alt={attachment.name} className="max-w-[260px] max-h-[300px] object-cover block" />
                   </button>
                 ) : (
                   <a
