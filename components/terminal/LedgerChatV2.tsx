@@ -87,7 +87,6 @@ import { sendBurnSeconds } from '@/lib/chat/autoDelete';
 import { deriveCallLog, callLogMessages, decodeCallEntry, callEntryLabel, isCallSignal, CALL_LOG_PREFIX, latestCall, callEntryAt, encodeCallEntry, type CallSignal } from '@/lib/chat/callLog';
 import { startDeviceSync, stopDeviceSync, handleDeviceSyncMessage, syncDeviceSync, setSynced, getSynced, getDeviceStore, DEVICE_SYNC_EVENT, type DeviceSyncEventDetail } from '@/lib/sync/runtime';
 import { bellCount } from '@/lib/notifications/inbox';
-import { SafeErrorBoundary } from '@/components/ui/SafeErrorBoundary';
 import { HISTORY_RELAYED_EVENT, HISTORY_REQUEST_EVENT, type HistoryRelayedDetail, type HistoryRequestDetail } from '@/lib/sync/history-relay-runtime';
 import { vault } from '@/lib/core/SecureVault';
 import { getLocalContacts, saveLocalContact, resolveContactName, LocalContact } from '@/lib/wallet/localAddressBook';
@@ -95,6 +94,7 @@ import { collapseCallRecords, getCallHistory, saveCallRecord, CallRecord } from 
 // Rarely shown: fetched on first use, not parsed with /chat.
 const LedgerChatOnboarding = dynamic(() => import('@/components/chat/LedgerChatOnboarding').then(m => ({ default: m.LedgerChatOnboarding })), { ssr: false });
 import { LedgerChatStatusBar } from '@/components/chat/LedgerChatStatusBar';
+import { SafeErrorBoundary } from '@/components/ui/SafeErrorBoundary';
 import { useLedgerChatPresence } from '@/hooks/useLedgerChatPresence';
 import { useBackLayer } from '@/hooks/useMobileBackStack';
 import { useCommunityWelcomer } from '@/hooks/useCommunityWelcomer';
