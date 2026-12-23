@@ -702,7 +702,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     <button
                       type="button"
                       onClick={() => avatarFileRef.current?.click()}
-                      className="w-[88px] h-[88px] flex items-center justify-center p-0 leading-none overflow-hidden transition-all active:scale-95 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900]"
+                      className="w-[88px] h-[88px] flex items-center justify-center p-0 leading-none overflow-hidden transition active:scale-95 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900]"
                       style={{ borderRadius: AVATAR_RADIUS }}
                       title={tr("Change profile photo")}
                     >

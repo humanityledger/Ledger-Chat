@@ -204,7 +204,7 @@ export function LedgerChatVaultManager({ onClose }: VaultManagerProps) {
                   <div
                     key={file.id}
                     onClick={() => toggleSelect(file.id)}
-                    className={`flex items-center gap-4 p-3 rounded-2xl cursor-pointer transition-all border ${
+                    className={`flex items-center gap-4 p-3 rounded-2xl cursor-pointer transition border ${
                       isSelected ? 'lg-recessed border-[#141900]' : 'bg-white border-transparent hover:bg-black/5'
                     }`}
                   >
