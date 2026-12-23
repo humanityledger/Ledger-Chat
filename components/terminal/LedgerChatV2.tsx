@@ -14,6 +14,8 @@ import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
 import { ForwardSheet } from '@/components/chat/ForwardSheet';
 import { PhotoEditorSheet } from '@/components/chat/conversation/PhotoEditorSheet';
 import { opensPhotoEditor } from '@/lib/chat/photo-edit';
+import { CameraSheet } from '@/components/chat/conversation/CameraSheet';
+import { usesInAppCamera } from '@/lib/chat/in-app-camera';
 import { ScheduledMessagesSheet } from '@/components/chat/ScheduledMessagesSheet';
 import { whenLabel } from '@/components/chat/ScheduleMessageSheet';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
@@ -1209,6 +1211,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const galleryRef = useRef<HTMLInputElement>(null);
   // Design 087: a photo from the camera or the library opens the editor first, for the chat it was picked in.
   const [photoEdit, setPhotoEdit] = useState<{ file: File; peer?: string } | null>(null);
+  // Design 086: the camera inside the chat, open for the chat it was opened from.
+  const [cameraFor, setCameraFor] = useState<{ peer?: string } | null>(null);
 
   // Telegram-style features
   const [showProfile, setShowProfile] = useState(false);
@@ -1851,6 +1855,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useEffect(() => { if (activePeer) setPrivateNotesOpen(false); }, [activePeer]);
   // Changing chat closes the photo editor: nothing was sent, and the photo belongs to the chat it was picked in.
   useEffect(() => { setPhotoEdit(null); }, [activePeer]);
+  useEffect(() => { setCameraFor(null); }, [activePeer]);
   useEffect(() => { if (sidebarTab !== 'chats') setPrivateNotesOpen(false); }, [sidebarTab]);
   useBackLayer(privateNotesOpen, () => setPrivateNotesOpen(false), compactLayout);
   useBackLayer(sidebarTab !== 'communities' && !showList, () => setShowList(true), compactLayout);
@@ -8990,6 +8995,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
   };
 
+  // Design 086: on a phone the chat's own camera opens (components/chat/conversation/CameraSheet.tsx);
+  // on a computer, or without getUserMedia, the system picker as before.
+  const openCamera = () => {
+    const hasGetUserMedia = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+    const secure = typeof window !== 'undefined' ? window.isSecureContext : undefined;
+    if (!usesInAppCamera({ isMobile, secure, hasGetUserMedia })) { cameraRef.current?.click(); return; }
+    if (isOffline) { toast.error(tr("You are offline. Attachments are only sent while connected.")); return; }
+    setCameraFor({ peer: activePeer || activePeerRef.current || undefined });
+  };
+
   const sendPickedFile = async (file: File, targetPeer: string | undefined) => {
     if (isOffline) {
       toast.error(tr("You are offline. Attachments are only sent while connected."));
@@ -10862,7 +10877,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           const hasDraft = inputText.trim().length > 0;
                           type Item = { id: string; group: 'Share' | 'Plan' | 'Pay' | 'Privacy'; icon: React.ReactNode; label: string; sublabel?: string; onClick: () => void; disabled?: boolean };
                           const allItems: Item[] = [
-                            { id: 'camera', group: 'Share', icon: <Camera size={19} strokeWidth={1.8} />, label: tr("Camera"), sublabel: tr("Take a photo or video"), onClick: () => { cameraRef.current?.click(); setShowAppDrawer(false); } },
+                            { id: 'camera', group: 'Share', icon: <Camera size={19} strokeWidth={1.8} />, label: tr("Camera"), sublabel: tr("Take a photo or video"), onClick: () => { openCamera(); setShowAppDrawer(false); } },
                             { id: 'gallery', group: 'Share', icon: <ImageIcon size={19} strokeWidth={1.8} />, label: tr("Photos and videos"), sublabel: tr("Choose from your library"), onClick: () => { galleryRef.current?.click(); setShowAppDrawer(false); } },
                             { id: 'attach', group: 'Share', icon: <FileText size={19} strokeWidth={1.8} />, label: tr("File"), sublabel: tr("Any file up to 32 GB, encrypted here"), onClick: () => { fileRef.current?.click(); setShowAppDrawer(false); } },
                             { id: 'record-note', group: 'Share', icon: <Lock size={19} strokeWidth={1.8} />, label: tr("Seal this note"), sublabel: hasDraft ? tr("A record of the text you wrote") : tr("Write the note in the field first"), disabled: !hasDraft, onClick: () => { void sealDraftAsRecord(); } },
@@ -11077,7 +11092,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             </button>
                             {!inputText.trim() && (
                               <>
-                                <button type="button" onClick={() => cameraRef.current?.click()} aria-label={tr("Camera")} title={tr("Camera")}
+                                <button type="button" onClick={openCamera} aria-label={tr("Camera")} title={tr("Camera")}
                                   className="icon-btn w-[38px] h-[38px] rounded-full flex items-center justify-center hover:bg-black/[0.05] transition-colors">
                                   <CameraIcon size={22} strokeWidth={1.9} />
                                 </button>
@@ -12010,6 +12025,24 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           />
         )}
 
+        {/* The camera inside the chat (design 086): a photo goes on to the editor (087), a video to the usual send. */}
+        {cameraFor && (
+          <CameraSheet
+            title={activePeer ? tr("Photo for {name}", { name: getDisplayName(activePeer) }) : tr("Camera")}
+            onClose={() => setCameraFor(null)}
+            onPhoto={(file) => {
+              const peer = cameraFor.peer;
+              setCameraFor(null);
+              if (opensPhotoEditor(file.type, file.size)) setPhotoEdit({ file, peer });
+              else void sendPickedFile(file, peer);
+            }}
+            onVideo={(file) => { const peer = cameraFor.peer; setCameraFor(null); void sendPickedFile(file, peer); }}
+            onGallery={() => galleryRef.current?.click()}
+            onSystemCamera={() => cameraRef.current?.click()}
+            onDenied={() => { setCameraFor(null); setPermissionAsk({ kind: 'camera' }); }}
+          />
+        )}
+
         {/* Forward a message (design 068): one or several chats, sent with { to }, no chat switching. */}
         <ForwardSheet
           open={!!forwardMsg}
@@ -12694,12 +12727,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           const a = permissionAsk;
           setPermissionAsk(null);
           if (a?.kind === 'voice') void startRecording();
+          else if (a?.kind === 'camera') openCamera();
           else if (lastCallAskRef.current) void startCall(lastCallAskRef.current.type, lastCallAskRef.current.peer);
         }}
         onAudioOnly={() => {
           setPermissionAsk(null);
           if (lastCallAskRef.current) void startCall('audio', lastCallAskRef.current.peer);
         }}
+        onSystemCamera={() => { setPermissionAsk(null); cameraRef.current?.click(); }}
       />
 
       {/* Contact Requests Panel */}
