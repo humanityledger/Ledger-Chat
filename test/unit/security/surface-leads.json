@@ -12,14 +12,12 @@
  "GET /api/auth/nonce: GET que escribe",
  "GET /api/chat/direct: GET que escribe",
  "GET /api/chat/queue: GET que escribe",
- "GET /api/forum/settings: GET que escribe",
  "GET /api/user/settings: GET que escribe",
  "GET /api/v1/ledger: GET que escribe",
  "PATCH /api/chat/communities/[id]/members: sin límite propio",
  "PATCH /api/chat/communities/[id]: sin límite propio",
  "PATCH /api/chat/communities: sin límite propio",
  "PATCH /api/operator/tickets/[id]: sin límite propio",
- "PATCH /api/user/settings: sin límite propio",
  "PATCH /api/wallet/address-book: sin límite propio",
  "POST /api/admin/clean-posts: sin límite propio",
  "POST /api/admin/enclave-emergency-unlock: sin límite propio",
@@ -49,7 +47,6 @@
  "POST /api/chat/presence: sin límite propio",
  "POST /api/chat/settings: sin límite propio",
  "POST /api/chat/stories: sin límite propio",
- "POST /api/forum/settings: sin límite propio",
  "POST /api/g8/humangate/verify: escritura sin extractor de identidad",
  "POST /api/internal/audit: sin límite propio",
  "POST /api/internal/cleanup: sin límite propio",
@@ -88,6 +85,5 @@
  "POST /api/webhooks/stripe: devuelve el texto del error",
  "POST /api/webhooks/stripe: sin límite propio",
  "POST /api/webhooks/sumsub: sin límite propio",
- "PUT /api/user/profile: sin límite propio",
- "PUT /api/user/settings: sin límite propio"
+ "PUT /api/user/profile: sin límite propio"
 ]
