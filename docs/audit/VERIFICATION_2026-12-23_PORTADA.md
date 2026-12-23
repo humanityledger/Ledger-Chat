@@ -42,11 +42,17 @@ Lighthouse 0.14 en este equipo de dos núcleos, móvil simulado. El de GitHub es
 - Desplazamiento en un Pixel 7 con el procesador cuatro veces más lento (`scripts/ui/landing-webkit.mjs`, solo la parte de Chromium): 95 % de los fotogramas en 16,8 ms, ninguno largo, dos cálculos de disposición, ninguna pantalla en blanco.
 - **El límite de 2 s de LCP sigue sin cumplirse.** Se fijó el 19 de noviembre para una portada aparte, mínima, solo para el móvil, que se retiró dos días después. Con la portada actual (tipografías, estilos, React y la foto) no se llega solo ajustando. No se ha tocado el límite.
 
+## WebKit: de dónde salían los fotogramas lentos
+
+En la rama de #680, «Landing in WebKit» dio 41 ms en el percentil 95 (antes, entre 39 y 59; el límite es 28,5). Se midió la misma página quitando una cosa cada vez (máscaras, sombras, fondo, imágenes, animaciones, cada sección): los fotogramas lentos caen casi todos en el teléfono plegable, y siguen ahí aunque la sección no se vea. No era pintar: era descodificar los fotogramas, que WebKit hace en el hilo de la página.
+
+Ahora los descodifica un proceso aparte (`lib/landing/frameDecoder.ts`), pocos a la vez y primero el que se ve. Si el navegador no puede, la página los descodifica como antes. Comprobado en Chromium: ningún fotograma se descodifica en la página y el pliegue enseña los mismos ángulos.
+
 ## Que el CSS minimizado pinta lo mismo
 
 Se abrieron 12 páginas y pantallas a 390 px y 6 a 1440 px con las hojas sin minimizar y con las minimizadas, y se comparó cada propiedad calculada de cada elemento. Las diferencias son la hora de `/status`, un contador del tablero, dos maneras de escribir el mismo degradado y los dos estilos de `/connect` de arriba.
 
 ## No verificado
 
-- WebKit: no hay motor aquí. Lo dice «Landing in WebKit» al subir la rama.
+- WebKit: no hay motor aquí. Los números de WebKit son los de «Landing in WebKit» en GitHub.
 - Un iPhone y un Android de verdad, y una red móvil de verdad.
