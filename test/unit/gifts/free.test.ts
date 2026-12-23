@@ -30,6 +30,12 @@ describe('what each person sees', () => {
     await showFree(db, { me: BOB, gift: gift(), shown: true }); expect(await freeOf(db, EVE, BOB)).toEqual({ ids: [gift()], total: 1, sealed: [] }); expect((await lookFree(db, EVE, [gift()]))[0]).toMatchObject({ owner: BOB, giver: ANA, serial: 1 });
     await showFree(db, { me: BOB, gift: gift(), shown: false }); expect((await freeOf(db, EVE, BOB)).total).toBe(0);
   });
+  it('whoever gave it sees it on their profile while it is wrapped, every one and not only the first; once opened, its owner decides', async () => {
+    await giveFree(db, { me: ANA, to: BOB, gift: gift(1), blocked }); await showFree(db, { me: BOB, gift: gift(), shown: true });
+    expect(await freeOf(db, ANA, BOB)).toEqual({ ids: expect.arrayContaining([gift(), gift(1)]), total: 2, sealed: [] }); expect((await freeOf(db, EVE, BOB)).ids).toEqual([gift()]);
+    await showFree(db, { me: BOB, gift: gift(1), shown: false }); expect((await freeOf(db, ANA, BOB)).ids).toEqual([gift()]);
+    await showFree(db, { me: BOB, gift: gift(), shown: false }); await passFree(db, { me: BOB, to: EVE, gift: gift(), blocked }); expect((await freeOf(db, ANA, EVE)).total).toBe(0);
+  });
   it('its owner sees it wrapped until opening it, once, and wrapped again for whoever gets it next', async () => { expect((await freeOf(db, BOB, BOB)).sealed).toEqual([gift()]); await showFree(db, { me: BOB, gift: gift(), shown: true }); await showFree(db, { me: BOB, gift: gift(), shown: false }); expect((await freeOf(db, BOB, BOB)).sealed).toEqual([]); await passFree(db, { me: BOB, to: EVE, gift: gift(), blocked }); expect((await freeOf(db, EVE, EVE)).sealed).toEqual([gift()]); });
   it('only its owner shows it or passes it on', async () => { expect(await code(showFree(db, { me: ANA, gift: gift(), shown: true }))).toBe('CHANGED'); expect(await code(passFree(db, { me: ANA, to: EVE, gift: gift(), blocked }))).toBe('CHANGED'); });
   it('passed on, it leaves the profile, keeps who gave it first and everybody who had it', async () => {
@@ -59,6 +65,6 @@ describe('the route', () => {
     for (const bad of [null, {}, { kind: 'give', gift: gift() }, { kind: 'give', gift: gift(), to: 'x' }, { kind: 'show', gift: gift(), shown: 'yes' }, { kind: 'buy', gift: gift(), to: BOB }]) expect((await send(bad)).status).toBe(400);
     isBlocked.mockResolvedValue(true); const r = await send({ kind: 'give', gift: gift(), to: BOB }); expect(r.status).toBe(409); expect(await r.json()).toEqual({ error: 'BLOCKED' });
   });
-  it('looks, lists and tells the history', async () => { await send({ kind: 'give', gift: gift(), to: BOB }); expect((await (await ask('ids=' + gift() + ',nonsense')).json()).gifts).toHaveLength(1); expect((await (await ask('history=' + gift())).json()).hands).toHaveLength(1); expect(await (await ask('of=' + BOB)).json()).toEqual({ ids: [], total: 0, sealed: [] }); expect(await (await ask('')).json()).toEqual({ given: 1, left: 2 }); expect((await ask('of=x')).status).toBe(400); });
+  it('looks, lists and tells the history', async () => { await send({ kind: 'give', gift: gift(), to: BOB }); expect((await (await ask('ids=' + gift() + ',nonsense')).json()).gifts).toHaveLength(1); expect((await (await ask('history=' + gift())).json()).hands).toHaveLength(1); expect(await (await ask('of=' + BOB)).json()).toEqual({ ids: [gift()], total: 1, sealed: [] }); expect(await (await ask('')).json()).toEqual({ given: 1, left: 2 }); expect((await ask('of=x')).status).toBe(400); });
   it('an error of the database says nothing of the database', async () => { const quiet = vi.spyOn(console, 'error').mockImplementation(() => {}); db.freeGift.findMany = async () => { throw new Error('password=secret'); }; const r = await ask('ids=' + gift()); expect(r.status).toBe(503); expect(await r.text()).not.toContain('secret'); quiet.mockRestore(); });
 });

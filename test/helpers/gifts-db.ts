@@ -2,7 +2,7 @@
 import type { FreeDb, FreeGiftRow } from '@/lib/gifts/free';
 
 type Row = Record<string, unknown>;
-const hit = (r: Row, w: Row = {}): boolean => Object.entries(w).every(([k, v]) => { const x = r[k]; if (v && typeof v === 'object' && !(v instanceof Date)) { const c = v as { in?: unknown[]; gt?: Date }; return c.in ? c.in.includes(x) : (x as Date) > c.gt!; } return x === v; });
+const hit = (r: Row, w: Row = {}): boolean => Object.entries(w).every(([k, v]) => { if (k === 'OR') return (v as Row[]).some((o) => hit(r, o)); const x = r[k]; if (v && typeof v === 'object' && !(v instanceof Date)) { const c = v as { in?: unknown[]; gt?: Date }; return c.in ? c.in.includes(x) : (x as Date) > c.gt!; } return x === v; });
 function table(keys: string[][], defaults: () => Row): { rows: Row[]; api: Record<string, unknown> } {
   const rows: Row[] = [], sort = (l: Row[], o?: Row): Row[] => { if (!o) return l; const [[k, d]] = Object.entries(o); return [...l].sort((a, b) => (Number(a[k]) - Number(b[k])) * (d === 'desc' ? -1 : 1)); };
   const list = (a: Row = {}): Row[] => sort(rows.filter((r) => hit(r, a.where as Row)), a.orderBy as Row).slice(Number(a.skip ?? 0), Number(a.skip ?? 0) + Number(a.take ?? 1e9)).map((r) => ({ ...r }));
