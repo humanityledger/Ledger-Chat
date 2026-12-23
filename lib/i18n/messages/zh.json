@@ -7434,5 +7434,11 @@
  "The photo could not be prepared. Nothing was sent.": "无法准备这张照片。未发送任何内容。",
  "Encrypted on this device before it leaves.": "在离开此设备前于本机加密。",
  "Encrypted on this device before it leaves. With changes, a new picture is sent, without the camera's data.": "在离开此设备前于本机加密。有修改时，发送的是一张新图片，不含相机数据。",
- "Photo you are about to send": "你将要发送的照片"
+ "Photo you are about to send": "你将要发送的照片",
+ "Options for stories from {name}": "{name} 的动态选项",
+ "Stories from {name}": "{name} 的动态",
+ "Mute their stories": "静音其动态",
+ "They won't appear at the top of your chats": "不会再显示在聊天列表顶部",
+ "{name} isn't told that you muted their stories. Your chat doesn't change.": "{name} 不会知道你静音了其动态。你们的聊天不受影响。",
+ "Muted stories": "已静音的动态"
 }

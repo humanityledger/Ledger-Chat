@@ -7,6 +7,11 @@
  * third for the previous one and the rest for the next, Esc or the cross to close. Opening someone
  * else's Status records a view (unless read receipts are off); on your own you see how many people
  * saw each one and who, newest first (lib/chat/story-views.ts, app/api/chat/stories/[id]/views).
+ *
+ * Design 156 (23 Dec 2026): on someone else's stories, Options opens "Stories from <name>" with
+ * "Mute their stories" (lib/chat/story-mute.ts, synced only between your own devices). The story
+ * pauses while it is open. Muting hides the person from the stories row and moves them to "Muted"
+ * in the Stories tab; it changes nothing in the chat and nothing the other person can see.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { loadStatusMedia, parseStatusMedia } from '@/lib/chat/status-media';
@@ -15,6 +20,7 @@ import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { PeerAvatar } from '@/components/chat/ui/kit';
 import type { ViewerRow } from '@/lib/chat/story-views';
+import { LdToggleRow } from '@/components/ledger-ds';
 import s from './StoryViewer.module.css';
 
 export interface ViewerStory {
@@ -40,6 +46,9 @@ const ClockGlyph = () => (
 );
 const ChevronGlyph = ({ dir }: { dir: 'left' | 'right' }) => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d={dir === 'left' ? 'M12.5 4.5L7 10l5.5 5.5' : 'M7.5 4.5L13 10l-5.5 5.5'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+const MoreGlyph = () => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="4.5" cy="10" r="1.6" fill="currentColor" /><circle cx="10" cy="10" r="1.6" fill="currentColor" /><circle cx="15.5" cy="10" r="1.6" fill="currentColor" /></svg>
 );
 const ReplyGlyph = () => (
   <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 15.5l1.1-3.3A6.5 6.5 0 1 1 7.8 15l-4.3.5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
@@ -82,7 +91,7 @@ function Media({ story, onDuration, paused }: { story: ViewerStory; onDuration: 
     : <img src={src} alt={t('Status photo')} className={s.media} />;
 }
 
-export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onClose, onReply, onSeen, onDelete }: {
+export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onClose, onReply, onSeen, onDelete, muted = false, onToggleMute, defaultOptionsOpen = false }: {
   stories: ViewerStory[];
   authorName: string;
   isMine: boolean;
@@ -93,6 +102,12 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   onSeen?: (storyId: string) => void;
   /** Your own story: delete it for everyone (DELETE /api/chat/stories). */
   onDelete?: (storyId: string) => void;
+  /** Design 156: this person's stories are muted on your devices. */
+  muted?: boolean;
+  /** Design 156: mute or unmute this person's stories. Without it there is no Options button. */
+  onToggleMute?: (muted: boolean) => void;
+  /** The e2e harness opens Options straight away (design 156). */
+  defaultOptionsOpen?: boolean;
 }) {
   const t = useT();
   const [index, setIndex] = useState(0);
@@ -102,11 +117,13 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   const [viewers, setViewers] = useState<ViewerRow[] | null>(null);
   const [viewersOpen, setViewersOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const canMute = !isMine && Boolean(onToggleMute);
+  const [optionsOpen, setOptionsOpen] = useState(defaultOptionsOpen && canMute);
   const recorded = useRef<Set<string>>(new Set());
   const story = stories[index];
   // Checked on every render: the progress ticks re-render, so a story that runs out while open turns into 153.
   const expired = story ? isExpired(story.createdAt) : false;
-  const paused = held || viewersOpen || expired;
+  const paused = held || viewersOpen || optionsOpen || expired;
 
   const next = useCallback(() => {
     setProgress(0);
@@ -148,13 +165,13 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { if (viewersOpen) setViewersOpen(false); else onClose(); }
+      if (e.key === 'Escape') { if (optionsOpen) setOptionsOpen(false); else if (viewersOpen) setViewersOpen(false); else onClose(); }
       else if (e.key === 'ArrowRight') next();
       else if (e.key === 'ArrowLeft') prev();
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [next, prev, onClose, viewersOpen]);
+  }, [next, prev, onClose, viewersOpen, optionsOpen]);
 
   const openViewers = async () => {
     if (!story) return;
@@ -195,6 +212,19 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
           <div className={s.name}><span className={s.nameText}>{isMine ? t('My status') : authorName}</span><GoldTickFor address={story.authorAddress} size={14} /></div>
           <div className={s.time}>{since(story.createdAt, t)}</div>
         </div>
+        {canMute && (
+          <button
+            type="button"
+            className={s.iconBtn}
+            onClick={() => setOptionsOpen(true)}
+            aria-label={t('Options for stories from {name}', { name: authorName })}
+            aria-haspopup="dialog"
+            aria-expanded={optionsOpen}
+            data-testid="story-options"
+          >
+            <MoreGlyph />
+          </button>
+        )}
         <button type="button" className={s.iconBtn} onClick={onClose} aria-label={t('Close')}><Cross size={20} /></button>
       </div>
 
@@ -281,6 +311,30 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
               )}
             </div>
           ) : null}
+        </div>
+      )}
+
+      {/* Design 156: the board's sheet. White, like the viewers list, over the paused story. */}
+      {optionsOpen && canMute && (
+        <div className={s.viewers} role="dialog" aria-modal="true" aria-labelledby="story-options-title" data-testid="story-options-sheet">
+          <div className={s.viewersHead}>
+            <h2 id="story-options-title" className={s.viewersTitle}>{t('Stories from {name}', { name: authorName })}</h2>
+            <button type="button" className={s.closeDark} onClick={() => setOptionsOpen(false)} aria-label={t('Close')}><Cross size={18} /></button>
+          </div>
+          <div className={s.optionsBody}>
+            <div className="ld-card" data-testid="story-mute-toggle">
+              <LdToggleRow
+                title={t('Mute their stories')}
+                subtitle={t("They won't appear at the top of your chats")}
+                checked={muted}
+                onChange={(on) => onToggleMute?.(on)}
+              />
+            </div>
+            <p className="ld-note" data-testid="story-mute-note">
+              <span style={{ flex: 'none', marginTop: 1 }}><EyeGlyph /></span>
+              <span>{t("{name} isn't told that you muted their stories. Your chat doesn't change.", { name: authorName })}</span>
+            </p>
+          </div>
         </div>
       )}
       </div>

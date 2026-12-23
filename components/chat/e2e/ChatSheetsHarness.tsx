@@ -39,7 +39,7 @@ import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 import { ChatFilesSheet } from '@/components/chat/ChatFilesSheet';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'story-mute', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -245,6 +245,9 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
     // Design 087 (wave 63): the editor over a picture drawn here, with «Cover» chosen as on the board.
     case 'photo-edit':
       return <PhotoEditHarness />;
+    // Design 156 (wave 64): the story viewer with Options open, "Mute their stories" off; tapping it works.
+    case 'story-mute':
+      return <StoryMuteHarness />;
     case 'contact':
       return (
         <ContactInfoPanel
@@ -292,6 +295,23 @@ function PhotoEditHarness() {
 }
 
 /** Seeds the harness account's device store (this browser only) before the sheet reads it. */
+function StoryMuteHarness() {
+  const [muted, setMuted] = React.useState(false);
+  return (
+    <StoryViewer
+      stories={[{ id: 'e2e-story-1', authorAddress: FIXTURE_PEER.peerAddress, contentUrl: 'Primer día en la obra nueva.', mediaType: 'text', createdAt: Date.now() - 2 * 3_600_000 }]}
+      authorName={FIXTURE_PEER.displayLabel}
+      isMine={false}
+      sendViewReceipts={false}
+      onClose={noop}
+      onReply={noop}
+      muted={muted}
+      onToggleMute={setMuted}
+      defaultOptionsOpen
+    />
+  );
+}
+
 function MutedHarness() {
   const [ready] = React.useState(() => {
     const tomorrow8 = new Date(); tomorrow8.setDate(tomorrow8.getDate() + 1); tomorrow8.setHours(8, 0, 0, 0);
