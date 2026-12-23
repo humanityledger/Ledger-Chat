@@ -4,7 +4,7 @@ Para la siguiente sesión que siga integrando diseños. Lo manda `docs/plan/PROM
 
 ## Una sola sesión produce olas
 
-Stefan lo pidió el 16-12 (10:28): una sola sesión hace olas. Dos sesiones a la vez abrieron la misma ola dos veces (#567 y una copia descartada). Antes de empezar: `gh api 'repos/humanityledger/Ledger-Chat/pulls?state=open'` y `git ls-remote origin 'refs/heads/claude/wave-*'`. Si hay una rama de ola abierta que no es tuya, para y pregunta.
+El operador lo pidió el 16-12 (10:28): una sola sesión hace olas. Dos sesiones a la vez abrieron la misma ola dos veces (#567 y una copia descartada). Antes de empezar: `gh api 'repos/humanityledger/Ledger-Chat/pulls?state=open'` y `git ls-remote origin 'refs/heads/claude/wave-*'`. Si hay una rama de ola abierta que no es tuya, para y pregunta.
 
 ## Estado al cerrar (tras #570)
 

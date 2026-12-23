@@ -1,11 +1,11 @@
 # Anexo I. Borrador de condiciones de participación en la alpha cerrada
 
-Estado: borrador, no vigente · Fecha: 19/11/2026 · Dueño: Stefan Antonio Cirisanu · Fuente de verdad: docs/legal/NOTA_PRELIMINAR_2026-11-19.md
+Estado: borrador, no vigente · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: docs/legal/NOTA_PRELIMINAR_2026-11-19.md
 
 **BORRADOR. No vigente hasta la firma del abogado (OD-8).**
 
 Borrador para revisión y firma del abogado. Los corchetes son datos por completar. Versión 0.1, 19/11/2026.
-1. Quién organiza la prueba. La alpha cerrada de Ledger Chat la organiza [Stefan Antonio Cirisanu, NIF [·], con domicilio a efectos de notificaciones en [·] / [Razón social] S.L., NIF [·], domicilio social en [·], inscrita en el Registro Mercantil de [·]] («el Organizador»). Contacto: [correo].
+1. Quién organiza la prueba. La alpha cerrada de Ledger Chat la organiza [Nombre del titular (`lib/constants/legalEntity.ts`), NIF [·], con domicilio a efectos de notificaciones en [·] / [Razón social] S.L., NIF [·], domicilio social en [·], inscrita en el Registro Mercantil de [·]] («el Organizador»). Contacto: [correo].
 2. Qué es la alpha. Es una prueba de software gratuita y por invitación. Dura 8 semanas desde la fecha de tu invitación. Participan como máximo 50 personas. Su fin es comprobar que la mensajería y los pagos privados de Ledger Chat funcionan, y recoger fallos y opiniones. No es un servicio comercial. No recibes ninguna retribución por participar.
 3. Quién puede participar. Para participar declaras que:
 • tienes 18 años o más;

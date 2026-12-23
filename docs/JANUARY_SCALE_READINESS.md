@@ -51,7 +51,7 @@ Estado a 1 de diciembre de 2026. Este documento recoge solo lo que existe en el 
    - si saturan las conexiones, revisar `pg_stat_statements` y PgBouncer;
    - si hay que restaurar, seguir `docs/ops/alerts.md`: siempre en un entorno aparte y anotándolo en `docs/ops/restore-log.md`.
 4. **Redis caído:** los límites de peticiones fallan en abierto y la cola de bienvenida pasa a la memoria de cada instancia. Con varias réplicas, la entrada a comunidades se vuelve lenta hasta que Redis vuelve.
-5. **Pagos:** consultar `docs/INCIDENT_RESPONSE.md`. Los contratos no se despliegan ni se cambian desde aquí; los firma Stefan.
+5. **Pagos:** consultar `docs/INCIDENT_RESPONSE.md`. Los contratos no se despliegan ni se cambian desde aquí; los firma el operador.
 
 ## 5. Lo que queda y lo que necesita
 
@@ -61,10 +61,10 @@ Estado a 1 de diciembre de 2026. Este documento recoge solo lo que existe en el 
   - pasar los tests de dos instalaciones contra staging.
   - **Condición para mover usuarios:** las versiones estables y la revisión externa de `docs/xmtp/SELF_HOSTED_MIGRATION.md` §5.
 - **`npm audit`** (con red): actualizar las dependencias vulnerables y comprobarlo con `npm audit --audit-level=high`, `tsc` y los tests, con `@aztec/*` fijado.
-- **De pago, a decidir por Stefan:**
+- **De pago, a decidir por el operador:**
   - la réplica de Postgres;
   - las réplicas de la app;
   - coturn en más regiones si no se usa Cloudflare TURN;
   - el SFU de grupo.
-- **Decisión de Stefan bajo OD-8:** el check de autoría (*IP and Watermark Verification*) falla por un nombre personal en archivos legales y de marca.
+- **Decisión del operador bajo OD-8:** el check de autoría (*IP and Watermark Verification*) falla por un nombre personal en archivos legales y de marca.
 - **Fuera de nuestro control:** el aviso de *lighthouse* depende de la página publicada. Por ahora el job de PXE ha fallado una vez, al compilar `node-datachannel` durante `npm install`.

@@ -1,6 +1,6 @@
 # Draft Grant / Public-Good Proposal — Aztec Ecosystem Open-Source Kit
 
-> **Status: DRAFT for Stefan.** Do NOT post until forum thread `#8702` is corrected and `X_LAUNCH_THREAD.md` is live. Fill `[BUDGET_BY_STEFAN]` before publishing. Never complain about airdrops — pitch reusable public goods with verifiable milestones.
+> **Status: DRAFT for the operator.** Do NOT post until forum thread `#8702` is corrected and `X_LAUNCH_THREAD.md` is live. Fill `[BUDGET_BY_OPERATOR]` before publishing. Never complain about airdrops — pitch reusable public goods with verifiable milestones.
 
 ## Title
 
@@ -14,10 +14,10 @@ Ledger Chat already runs in-browser Aztec 6.0.0 ("Tierra") private payments, ZKP
 
 | # | Milestone | Public Deliverable | Verification Criteria | Budget |
 |---|---|---|---|---|
-| 1 | Standalone `oxide-browser-verify` package | Decoupled TS library implementing CBOR/X.509/ES384/PCR0 Nitro attestation verification, RFC 9180 HPKE, pre-prove enclave signature checking, and single-block pipeline (`docs/ecosystem/OXIDE_BROWSER_VERIFY_KIT.md`) | Published repo/package, CI green against live read-only enclave check, written integration guide (aligned with upstream B3 licence reply) | `[BUDGET_BY_STEFAN]` |
-| 2 | `g7-aztec-binding` v3 + AIP-20 `A-06` RFC | Standardized spec + TS reference binding any messaging/social identity to an Aztec address, including IVSK possession proof (`docs/aztec/G7_V3_IVSK_POSSESSION.md`), plus upstream PR/RFC for AIP-20 private transfer events | Spec, test vectors, reference package, upstream issue/PR tracked openly | `[BUDGET_BY_STEFAN]` |
-| 3 | External security review of `aztec-nr` primitives + ZKPassport Phase B design | Third-party audit of `PrivateEscrow`, `PaymentStream`, and `IdentityCredential` (artifacts pinned in `docs/audit/EXTERNAL_REVIEW_PACKAGE.md`) + design note for recursive ZKPassport outer-proof verification on Aztec | Signed external auditor report published in full at `/docs/audits`, remediations merged and TXE-verified | `[BUDGET_BY_STEFAN]` |
-| 4 | Mobile client-side proving benchmarks (CHONK → PQ readiness) | Open benchmark suite measuring proof time, peak RAM, wake-lock recovery, and SRS profiles on real iOS/Android hardware (3–4 GB class) to inform Aztec's 2027 PQ transition | Reproducible benchmark repo + public report with raw numbers and device specs | `[BUDGET_BY_STEFAN]` |
+| 1 | Standalone `oxide-browser-verify` package | Decoupled TS library implementing CBOR/X.509/ES384/PCR0 Nitro attestation verification, RFC 9180 HPKE, pre-prove enclave signature checking, and single-block pipeline (`docs/ecosystem/OXIDE_BROWSER_VERIFY_KIT.md`) | Published repo/package, CI green against live read-only enclave check, written integration guide (aligned with upstream B3 licence reply) | `[BUDGET_BY_OPERATOR]` |
+| 2 | `g7-aztec-binding` v3 + AIP-20 `A-06` RFC | Standardized spec + TS reference binding any messaging/social identity to an Aztec address, including IVSK possession proof (`docs/aztec/G7_V3_IVSK_POSSESSION.md`), plus upstream PR/RFC for AIP-20 private transfer events | Spec, test vectors, reference package, upstream issue/PR tracked openly | `[BUDGET_BY_OPERATOR]` |
+| 3 | External security review of `aztec-nr` primitives + ZKPassport Phase B design | Third-party audit of `PrivateEscrow`, `PaymentStream`, and `IdentityCredential` (artifacts pinned in `docs/audit/EXTERNAL_REVIEW_PACKAGE.md`) + design note for recursive ZKPassport outer-proof verification on Aztec | Signed external auditor report published in full at `/docs/audits`, remediations merged and TXE-verified | `[BUDGET_BY_OPERATOR]` |
+| 4 | Mobile client-side proving benchmarks (CHONK → PQ readiness) | Open benchmark suite measuring proof time, peak RAM, wake-lock recovery, and SRS profiles on real iOS/Android hardware (3–4 GB class) to inform Aztec's 2027 PQ transition | Reproducible benchmark repo + public report with raw numbers and device specs | `[BUDGET_BY_OPERATOR]` |
 
 ## Track Record Already Shipped (Zero Grant Funding Used So Far)
 

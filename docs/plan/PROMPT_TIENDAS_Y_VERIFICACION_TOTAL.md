@@ -15,7 +15,7 @@ Y una regla que manda sobre las dos: **no se paga ninguna cuota de tienda hasta 
 
 Copia esto al empezar una sesión nueva en el repositorio:
 
-> Lee `CLAUDE.md`, `docs/plan/PROTOCOLO_MAESTRO.md` (§5, §8, §11, §12) y `docs/plan/PROMPT_TIENDAS_Y_VERIFICACION_TOTAL.md`. Abre las fuentes de §13 y anota qué ha cambiado desde el 14-dic-2026. Después haz la fase que toque según `docs/audit/VERIFICACION_TOTAL/ESTADO.md` (si no existe, empieza por la Fase A1). Trabaja en PRs pequeños, con evidencia en cada uno. No pagues nada, no envíes nada a una tienda, no hagas transacciones en Aztec Alpha y no cambies textos legales vinculantes: todo eso lo decide Stefan.
+> Lee `CLAUDE.md`, `docs/plan/PROTOCOLO_MAESTRO.md` (§5, §8, §11, §12) y `docs/plan/PROMPT_TIENDAS_Y_VERIFICACION_TOTAL.md`. Abre las fuentes de §13 y anota qué ha cambiado desde el 14-dic-2026. Después haz la fase que toque según `docs/audit/VERIFICACION_TOTAL/ESTADO.md` (si no existe, empieza por la Fase A1). Trabaja en PRs pequeños, con evidencia en cada uno. No pagues nada, no envíes nada a una tienda, no hagas transacciones en Aztec Alpha y no cambies textos legales vinculantes: todo eso lo decide el operador.
 
 ---
 
@@ -34,7 +34,7 @@ El calendario de §10 sirve para no perder ningún aviso de las consolas ni ning
 
 ## 2. La regla del dinero
 
-Stefan paga las cuotas de su bolsillo. Cada euro cuenta, así que el orden es este:
+El operador paga las cuotas de su bolsillo. Cada euro cuenta, así que el orden es este:
 
 | Paso | Coste | Cuándo |
 |---|---|---|
@@ -49,7 +49,7 @@ Stefan paga las cuotas de su bolsillo. Cada euro cuenta, así que el orden es es
 
 No se paga ninguna cuota hasta que todo esto sea verdad, con evidencia en `docs/audit/VERIFICACION_TOTAL/`:
 
-1. Stefan ha decidido la vía de §4 (D1). Si incluye la wallet o la verificación con pasaporte, **la S.L. existe y tiene D-U-N-S**: Apple exige que una wallet cripto la publique un desarrollador inscrito como organización, y Google exige cuenta de organización para las wallets de software (§3, hallazgos 1 y 2).
+1. El operador ha decidido la vía de §4 (D1). Si incluye la wallet o la verificación con pasaporte, **la S.L. existe y tiene D-U-N-S**: Apple exige que una wallet cripto la publique un desarrollador inscrito como organización, y Google exige cuenta de organización para las wallets de software (§3, hallazgos 1 y 2).
 2. Todas las tareas P0 de la Fase B están en `main` con su test.
 3. La app nativa se ha probado gratis en dispositivo propio (Fase C) y pasa la matriz de flujos.
 4. Hay un acceso para la revisión que funciona sin pasaporte (D2) y está probado.
@@ -66,7 +66,7 @@ Cada fila tiene su evidencia en el repositorio. Ninguna está resuelta todavía.
 
 | # | Hallazgo | Evidencia en el código | Norma | Qué hacer |
 |---|---|---|---|---|
-| 1 | **La app incluye una wallet cripto y el operador es una persona física.** | `lib/constants/legalEntity.ts`: `name: "Stefan Antonio Cirisanu"`, `taxId: null`, `postalAddress: null`. Wallet privada en Aztec (`lib/aztec/wallet`), HLC de prueba y cUSDC previsto (`lib/payments/assets.ts`). | Apple 3.1.5(i): las wallets solo las ofrecen desarrolladores inscritos como organización. Google: la cuenta de organización es obligatoria para wallets de software y exchanges. | Decisión D1. Con wallet, solo como S.L. con D-U-N-S. |
+| 1 | **La app incluye una wallet cripto y el operador es una persona física.** | `lib/constants/legalEntity.ts`: `name: "El operador"`, `taxId: null`, `postalAddress: null`. Wallet privada en Aztec (`lib/aztec/wallet`), HLC de prueba y cUSDC previsto (`lib/payments/assets.ts`). | Apple 3.1.5(i): las wallets solo las ofrecen desarrolladores inscritos como organización. Google: la cuenta de organización es obligatoria para wallets de software y exchanges. | Decisión D1. Con wallet, solo como S.L. con D-U-N-S. |
 | 2 | **La entrada exige verificar el pasaporte (ZKPassport).** | `PERSONHOOD_REQUIRED`; `lib/docs/pages/legal.ts` (tabla de datos: nombres, fecha de nacimiento y nacionalidad en la prueba). | Apple 5.1.1(ix): las apps que piden información sensible del usuario las debe enviar una entidad legal, no un desarrollador individual. | Lo mismo que el 1: con persona física, Apple es un riesgo alto aunque se quite la wallet. |
 | 3 | **No se puede borrar la cuenta.** | «Delete all data» (`components/chat/LedgerSettingsFull.tsx`) solo borra este dispositivo. `/api/user/nuke` está retirado (`lib/security/retiredRoutes.ts`). Los términos dicen «pídenos que borremos tu cuenta». Pantalla 020 del catálogo, «Función nueva». | Apple 5.1.1(v): borrado de la cuenta dentro de la app, no solo desactivarla. Google: camino dentro de la app y enlace web, y borrar los datos asociados. | B1, P0. |
 | 4 | **No hay app nativa.** | `@capacitor/core` ^7, `@capacitor/ios` y `@capacitor/android` ^7.6.9, pero `@capacitor/cli` 8.7.1 (versiones mezcladas). Sin `capacitor.config.*`, sin `ios/` ni `android/`. | Apple 4.2: la app tiene que ser más que una web reempaquetada. Una vista web que solo carga una URL remota es un motivo de rechazo frecuente para apps hechas con Capacitor. | B2, P0. Alinear versiones y aportar funciones nativas reales. |
@@ -82,9 +82,9 @@ Cada fila tiene su evidencia en el repositorio. Ninguna está resuelta todavía.
 
 ---
 
-## 4. Decisiones de Stefan
+## 4. Decisiones del operador
 
-Antes de escribir código de tiendas, Stefan decide esto. La sesión prepara cada decisión con sus opciones y su coste; no elige por él.
+Antes de escribir código de tiendas, el operador decide esto. La sesión prepara cada decisión con sus opciones y su coste; no elige por él.
 
 | N.º | Decisión | Opciones | Recomendación |
 |---|---|---|---|
@@ -107,8 +107,8 @@ Todas las de `CLAUDE.md` y `PROTOCOLO_MAESTRO`, y además:
 - **Evidencia o nada.** «Verificado» = test, comando, captura o hash guardado. Si no, «no verificado».
 - **No tocar** `lib/aztec/wallet/keys.ts`, `passkey.ts` ni la derivación de cuentas. La wallet y el ID card dorado son superficies protegidas (`test/unit/design/protected-surfaces.test.ts`).
 - **No debilitar controles:** topes de la beta, `CUSDC_GATES`, exits-only, G7, `ETHEREUM_ACCESS_UNTIL`, ZKPassport en el servidor, `check:copy`, `check:patterns`. Ninguna «facilidad para la revisión» puede saltarse uno.
-- **Ninguna transacción** en Aztec Alpha sin aprobación explícita de Stefan (cantidad y destino).
-- **Textos legales:** solo propuestas (diff) para Stefan y su abogado (OD-8).
+- **Ninguna transacción** en Aztec Alpha sin aprobación explícita del operador (cantidad y destino).
+- **Textos legales:** solo propuestas (diff) para el operador y su abogado (OD-8).
 - **Antes de llamar a algo «función nueva»**, sigue el dato desde la red hasta la pantalla. La pantalla 092 se dio por función nueva y era una ventana sobre un historial que ya se cargaba entero.
 - **Nada en una ficha de tienda que el código no haga.** `"audit": null` mientras no haya informe firmado.
 
@@ -151,7 +151,7 @@ Guardar solo las últimas 25 líneas o los fallos (`CLAUDE.md` §2).
 Una área por PR. Para cada archivo, la lista de su tipo:
 
 **Ruta de API** (`app/api/**/route.ts`, unas 150 vivas):
-- ¿Está viva a propósito? Si nada la llama y no es webhook ni cron, proponer retirarla (`retiredRoutes.ts`, con test). Las de D-7 las decide Stefan.
+- ¿Está viva a propósito? Si nada la llama y no es webhook ni cron, proponer retirarla (`retiredRoutes.ts`, con test). Las de D-7 las decide el operador.
 - Identidad solo con `requireWallet(req)` y la IP solo con `getClientIP(req)` (`CLAUDE.md` §3). Nada de `x-forwarded-for` ni cabeceras de wallet.
 - Límite de frecuencia, validación de la entrada, errores sin datos internos, sin datos personales en los logs.
 - ¿Mueve dinero, cobra o promete algo? Hallazgo para §3.
@@ -192,7 +192,7 @@ Cada hallazgo va a `docs/audit/VERIFICACION_TOTAL/hallazgos.md` con: archivo y l
 
 **B1. Borrar la cuenta (pantalla 020).**
 - **Hoy:** solo se borra el dispositivo; la ruta antigua está retirada.
-- **Hacer:** una ruta nueva (`DELETE /api/user/account`) con `requireWallet`, `getClientIP`, límite de frecuencia y una confirmación reciente con la passkey. Borra lo que la tabla de privacidad dice que guardamos: perfil, contactos y solicitudes, hash del PIN, copias cifradas de la clave de cuenta, mensajes de respaldo, historias, suscripciones push, sesiones. Guarda solo lo que la ley obliga, con su plazo, y lo dice. Las huellas HMAC que impiden una segunda cuenta con el mismo documento: decisión legal de Stefan (OD-8), porque borrarlas cambia una protección.
+- **Hacer:** una ruta nueva (`DELETE /api/user/account`) con `requireWallet`, `getClientIP`, límite de frecuencia y una confirmación reciente con la passkey. Borra lo que la tabla de privacidad dice que guardamos: perfil, contactos y solicitudes, hash del PIN, copias cifradas de la clave de cuenta, mensajes de respaldo, historias, suscripciones push, sesiones. Guarda solo lo que la ley obliga, con su plazo, y lo dice. Las huellas HMAC que impiden una segunda cuenta con el mismo documento: decisión legal del operador (OD-8), porque borrarlas cambia una protección.
 - **Lo que no se puede borrar, se explica antes de confirmar:** mensajes ya entregados en los dispositivos de otras personas, el historial de la red XMTP y lo que esté en la cadena de Aztec.
 - **Una página web** (`/account/delete`) para pedir el borrado sin la app, como pide Google, con la misma ruta detrás.
 - **Pantalla:** la de 020 del lienzo, en Ajustes › Cuenta, con un paso de confirmación claro.
@@ -224,7 +224,7 @@ Cada hallazgo va a `docs/audit/VERIFICACION_TOTAL/hallazgos.md` con: archivo y l
 **B4. Seguridad infantil.**
 - Página pública `/child-safety` que prohíba de forma explícita el abuso y la explotación sexual infantil, nombre a Ledger Chat y diga cómo denunciar.
 - Punto de contacto designado para Google y para las autoridades.
-- Denuncia dentro de la app con esa categoría, y un procedimiento escrito de qué se hace al saber de un caso. El abogado de Stefan decide el aviso a las autoridades según la ley aplicable; el texto pasa por OD-8.
+- Denuncia dentro de la app con esa categoría, y un procedimiento escrito de qué se hace al saber de un caso. El abogado del operador decide el aviso a las autoridades según la ley aplicable; el texto pasa por OD-8.
 
 **B5. Inventario de datos y formularios de privacidad.**
 - `docs/audit/VERIFICACION_TOTAL/datos.md`, sacado del código y no de la política:
@@ -262,7 +262,7 @@ Cada hallazgo va a `docs/audit/VERIFICACION_TOTAL/hallazgos.md` con: archivo y l
 ## 8. Fase C: probar gratis antes de pagar
 
 - **Android:** Android Studio, emulador con Android 16 y un móvil real. APK de depuración instalada a mano.
-- **iOS:** Xcode 26 con el equipo personal gratuito, en el iPhone de Stefan. Los perfiles gratuitos duran poco y no permiten distribuir: sirven para probar.
+- **iOS:** Xcode 26 con el equipo personal gratuito, en el iPhone del operador. Los perfiles gratuitos duran poco y no permiten distribuir: sirven para probar.
 - **Matriz de flujos** (`PROTOCOLO_MAESTRO` §6), en los dos sistemas:
   - registro, entrar, recuperar la cuenta;
   - chat de texto, adjunto, nota de voz, llamada;
@@ -276,7 +276,7 @@ Cada hallazgo va a `docs/audit/VERIFICACION_TOTAL/hallazgos.md` con: archivo y l
 
 ---
 
-## 9. Fase D: envío (solo cuando Stefan pague, tras §2.1)
+## 9. Fase D: envío (solo cuando el operador pague, tras §2.1)
 
 ### 9.1 Google Play
 
@@ -326,7 +326,7 @@ Cada hallazgo va a `docs/audit/VERIFICACION_TOTAL/hallazgos.md` con: archivo y l
 - **Denuncias de usuarios sin respuesta:** cola de moderación con plazo y registro.
 - **Ficha que promete algo que la app no hace:** test que compare la descripción con `README.md` y `deployments/aztec-mainnet.json`.
 - **Un cambio de la wallet** que la convierta en custodia, o que active cUSDC: antes de fusionarlo, revisar de nuevo las normas cripto de las dos tiendas. Los gates de `CUSDC_GATES` siguen mandando.
-- **Funciones nuevas que cobren** algo digital: Apple 3.1.1, solo con compra dentro de la app. Hoy la app no vende nada (aparte de la ruta heredada de D3); si eso cambia, decisión de Stefan antes del código.
+- **Funciones nuevas que cobren** algo digital: Apple 3.1.1, solo con compra dentro de la app. Hoy la app no vende nada (aparte de la ruta heredada de D3); si eso cambia, decisión del operador antes del código.
 - **Datos personales nuevos sin declarar:** el test de B5.
 
 ### 10.3 Si la retiran

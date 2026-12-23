@@ -1,6 +1,6 @@
 # PROMPT — Todo lo que puede fallar entre dos personas, y cómo hacerlo fácil a escala
 
-> Para Claude Code en la raíz de `humanity-ledger`. Complementa `docs/plan/PROTOCOLO_MAESTRO.md`, cuyas reglas (§1) siguen vigentes: evidencia o nada, nada en Alpha sin aprobación de Stefan, no tocar la derivación de cuentas, no debilitar controles.
+> Para Claude Code en la raíz de `humanity-ledger`. Complementa `docs/plan/PROTOCOLO_MAESTRO.md`, cuyas reglas (§1) siguen vigentes: evidencia o nada, nada en Alpha sin aprobación del operador, no tocar la derivación de cuentas, no debilitar controles.
 > Preparado el 11-dic-2026 a partir del código público (`main`, 9-dic-2026) y de lo comprobado en Alpha ese día.
 
 ---
@@ -49,7 +49,7 @@ Leyenda de la columna "Hoy" (a confirmar por ti en el código):
 | E-103 | "Ya existe una cuenta para este documento" | Una persona, una cuenta | ✅ (por diseño) | Explicar cómo recuperar la cuenta existente (passkey, wallet, dispositivo vinculado), sin revelar datos |
 | E-104 | B no es miembro de la beta | Beta cerrada de 100 | 🟡 (aviso de destinatario por DM) | Antes de pagar: "B todavía no puede recibir cUSDC", y opción de invitarle si quedan plazas |
 | E-105 | A paga por QR o dirección a alguien fuera de la beta | La comprobación de destinatario (`checkBetaRecipient`) solo se usa en el chat (`components/chat/ZkMoneyModal.tsx:181`); el panel Send de la wallet (`WalletSheets.tsx`) no la hace | ❌ (verificado 11-dic) | Comprobar también en Send; si no se puede por dirección Aztec, avisar de que B podría no ver el saldo |
-| E-106 | A escribe al contacto equivocado con el mismo nombre visible | Nombres repetidos ("Stefan C.") | 🟡 (tick dorado verificado) | Mostrar siempre un elemento diferenciador (inicial, avatar, huella corta de la dirección) y aviso "primera vez que pagas a esta persona" |
+| E-106 | A escribe al contacto equivocado con el mismo nombre visible | Nombres repetidos ("Ana G.") | 🟡 (tick dorado verificado) | Mostrar siempre un elemento diferenciador (inicial, avatar, huella corta de la dirección) y aviso "primera vez que pagas a esta persona" |
 | E-107 | B no aparece en XMTP | Aún no ha abierto el chat en ningún dispositivo | ❓ | "Invitar a B"; el pago espera a que exista su buzón |
 | E-108 | Las cuentas usan redes distintas (Alpha y testnet) | Builds o enlaces cruzados | ✅ (solicitud de otra red rechazada) | Mensaje explícito con la red de cada lado, no "no es una solicitud de pago" |
 
@@ -189,7 +189,7 @@ Puntuación = frecuencia × gravedad × alcance, cada factor de 1 a 5. Ordenados
 | 2 | E-412 | Riesgo de pagar dos veces entre dispositivos | 3×5×4 = 60 | Buscar el `requestId` en el historial antes de pagar |
 | 3 | E-401b | Un pago por QR puede no verse nunca | 3×5×4 = 60 | Enlace "registrar al pagador" tras pagar por QR |
 | 4 | E-501/E-502 | B no puede devolver sin Fee Juice: rompe el ida y vuelta | 5×3×4 = 60 | Ofrecer `feeRequestLink` en el primer pago recibido |
-| 5 | E-703 | Puede dejar a alguien sin ver su saldo | 2×5×5 = 50 | Informe de wallets y migración segura (propuesta para Stefan) |
+| 5 | E-703 | Puede dejar a alguien sin ver su saldo | 2×5×5 = 50 | Informe de wallets y migración segura (propuesta para el operador) |
 | 6 | E-404 | Solicitudes cUSDC nunca marcadas como pagadas | 4×3×4 = 48 | "Probablemente pagada" con confirmación de B |
 | 7 | E-314 | Dinero sin mensaje: A cree que falló | 2×4×5 = 40 | Verificar en `LedgerChatV2.tsx`; bandeja de salida con reintento |
 | 8 | E-105 | Pago a quien no ve cUSDC | 2×4×4 = 32 | `checkBetaRecipient` también en Send |

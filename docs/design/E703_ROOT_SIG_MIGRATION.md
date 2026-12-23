@@ -1,6 +1,6 @@
 # E-703: normalising the root signature of Ethereum-wallet accounts
 
-Status: proposal (class d), PENDING STEFAN. No code in this document is written; `lib/aztec/wallet/keys.ts` and `lib/aztec/wallet/passkey.ts` are frozen (PROTOCOLO_MAESTRO §11.1).
+Status: proposal (class d), PENDING THE OPERATOR. No code in this document is written; `lib/aztec/wallet/keys.ts` and `lib/aztec/wallet/passkey.ts` are frozen (PROTOCOLO_MAESTRO §11.1).
 
 ## What the code does today
 
@@ -43,7 +43,7 @@ In that case the person opens an empty account at a different address. Their fun
 - Lookup cases with a fake node (only legacy deployed, only canonical, both, neither), asserting that no path switches accounts without the person choosing.
 - The "funds under your other key" state is shown instead of a zero balance.
 
-## Open questions for Stefan
+## Open questions for the operator
 
 - Should the canonical account become the default for new Ethereum-wallet accounts? After 31 December 2026 those accounts are exits-only (R6), so there may be none.
 - Is exits-only plus dual lookup enough, so that rotation is never offered?

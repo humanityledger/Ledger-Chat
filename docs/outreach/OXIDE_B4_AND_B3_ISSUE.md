@@ -1,6 +1,6 @@
 # Draft Upstream Issue / Discussion: Oxide Client Hardening, `master nullifier hiding key` Scope (B4) & Licensing (B3)
 
-> **Status: draft, not opened yet.** Stefan reviews and submits to `aztec-labs-eng/oxide` (or Aztec Forum).
+> **Status: draft, not opened yet.** The operator reviews and submits to `aztec-labs-eng/oxide` (or Aztec Forum).
 
 **Title:** Two integration findings from running a full mainnet Oxide cycle in a browser wallet (B3 licence + B4 key scope)
 

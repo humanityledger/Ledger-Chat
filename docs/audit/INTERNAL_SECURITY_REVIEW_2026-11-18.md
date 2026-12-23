@@ -68,7 +68,7 @@ Each actor below is followed by the invariants that bound it. The invariants are
 - **Counterparty** (escrow recipient, stream recipient or sender): wants to block the other side's exit, or take more than agreed.
   - Bounded by the settlement nullifier (one of claim or refund), `cancel_fee` never refusing (IA-01), and the per-party note sets (§6, the unreachable asserts).
 - **Guardian:** may only restrict. It must not move funds, raise caps, block exits for longer than MAX_WITHDRAW_PAUSE, or make a restriction get undone silently (IR-02).
-  - It cannot cancel a queued role change (IR-04, Stefan's decision).
+  - It cannot cancel a queued role change (IR-04, the operator's decision).
 - **Admin:** may relax only after a public 2-day TIMELOCK. It can never take locked funds: there is no function that moves tokens except `withdraw` (I2, Hardhat test), and none can rebind an asset's Aztec token (I3).
 - **Sequencer and prover:** may censor or delay.
   - Exits are bounded by `MAX_TX_LIFETIME` and deadlines in escrow and streams, and by withdrawals staying open after a sunset (I5).
@@ -306,7 +306,7 @@ await setSessionCookies(newAccessToken, newRefreshToken);
   3. Two days later, `executeAsset(DAI)` re-enables DAI with 1500 caps. No new public timelock started after the restriction.
 - **Fix:** both restrictions now delete a pending entry and emit `AssetQueueCancelled`. This grants no new power: the guardian could already call `cancelAsset`.
 - **Test:** Hardhat "IR-02: …" (×2) and Foundry `test_IR02_restriction_drops_the_queued_relaxation`.
-- **Commit:** `d3890e0`. It changes the behaviour of cap governance (fewer relaxations go through), so it is listed for Stefan to confirm (§8, B-2). If he disagrees, revert this one commit.
+- **Commit:** `d3890e0`. It changes the behaviour of cap governance (fewer relaxations go through), so it is listed for the operator to confirm (§8, B-2). If he disagrees, revert this one commit.
 
 ```solidity
 function _dropQueuedAsset(address token) private {
@@ -333,7 +333,7 @@ function _dropQueuedAsset(address token) private {
 if (clean.includes(',')) throw new Error('Use a dot for decimals, such as 1.5, without thousand separators.');
 ```
 
-### IR-04 — The guardian cannot cancel a queued admin, guardian or sunset change · Medium · Accepted with mitigations by Stefan, 18 Nov 2026 (B-1)
+### IR-04 — The guardian cannot cancel a queued admin, guardian or sunset change · Medium · Accepted with mitigations by the operator, 18 Nov 2026 (B-1)
 
 - **File:** `HLPortal.sol`, `queueAdmin`, `queueGuardian` and `queueSunset`.
 - **Problem:** the `cancelAsset` comment says that a compromised admin "cannot push one through", but that holds for assets only.
@@ -388,7 +388,7 @@ if (clean.includes(',')) throw new Error('Use a dot for decimals, such as 1.5, w
 ### IR-13 — LedgerDeadmanSwitch: an owner who pauses and then becomes unreachable locks the inheritance · Low · Out of the deploy script, 18 Nov 2026 (B-3c)
 
 - **Problem:** `pause()` has no expiry, and `triggerInheritance` is `whenNotPaused`.
-- **Possible fix:** a pause that expires. That changes when the backup can move funds, so it is a decision for Stefan.
+- **Possible fix:** a pause that expires. That changes when the backup can move funds, so it is a decision for the operator.
 
 **Summary:**
 - Critical: 0.
@@ -406,13 +406,13 @@ None of the open items affects HLC payments on Alpha. HLC is Aztec's standard To
 | Criterion | Status |
 |---|---|
 | Zero open critical or high findings | Met. |
-| Every medium fixed or accepted by Stefan in writing | **Met on 18 Nov 2026** (`docs/alpha/OPERATOR_DECISIONS.md`): IR-02 confirmed (B-2), IR-04 accepted with mitigations (B-1), IR-05 and IR-06 retired (B-3a, B-3b). |
+| Every medium fixed or accepted by the operator in writing | **Met on 18 Nov 2026** (`docs/alpha/OPERATOR_DECISIONS.md`): IR-02 confirmed (B-2), IR-04 accepted with mitigations (B-1), IR-05 and IR-06 retired (B-3a, B-3b). |
 | security-review.yml green, run ids here | §9. Aderyn is skipped because it was retired upstream (B-4). |
 | Hardhat, Aztec contracts, typecheck, unit tests green | §9. |
-| IA-08 resolved by Stefan or listed as the one blocker | **Listed: the one blocker.** IA-08 is `npm audit` (43 high), which Stefan clears on a machine with network access. (Corrected 18 Nov 2026: this row first described IA-09, the CI authorship check, as IA-08. IA-09 does not block Phase 0; Stefan decided to extend its exceptions, B-5.) |
+| IA-08 resolved by the operator or listed as the one blocker | **Listed: the one blocker.** IA-08 is `npm audit` (43 high), which the operator clears on a machine with network access. (Corrected 18 Nov 2026: this row first described IA-09, the CI authorship check, as IA-08. IA-09 does not block Phase 0; the operator decided to extend its exceptions, B-5.) |
 | `aztec-mainnet.json` keeps `"audit": null`; optional `internalReview` field; its test updated | Met. `internalReview` points here, and `test/unit/protocol/alpha-agreement-gates.test.ts` checks that the gate still refuses. |
 
-## 8. Decisions only Stefan can take
+## 8. Decisions only the operator can take
 
 | Id | Decision |
 |---|---|
@@ -420,14 +420,14 @@ None of the open items affects HLC payments on Alpha. HLC is Aztec's standard To
 | B-2 | IR-02 (applied): confirm it, or revert `d3890e0`. |
 | B-3 | IR-05, IR-06, IR-13: retire HumanityIdentityRegistry and StudioProvenance or fix them before any deploy, and decide on a pause that expires in LedgerDeadmanSwitch. |
 | B-4 | Replacement for the retired Aderyn, or accept Slither alone. |
-| B-5 | IA-08 (`npm audit`) and IA-09 (the CI authorship check), mislabelled together here at first. Decided on 18 Nov 2026: IA-08 by Stefan with network access; IA-09 by extending the check's exceptions. |
+| B-5 | IA-08 (`npm audit`) and IA-09 (the CI authorship check), mislabelled together here at first. Decided on 18 Nov 2026: IA-08 by the operator with network access; IA-09 by extending the check's exceptions. |
 | B-6 | Phase 2 needs OD-1…OD-10, each with a value and a date. **Filled and signed on 18 Nov 2026** (`docs/alpha/OPERATOR_DECISIONS.md`). |
 
-All of B-1…B-6 were decided by Stefan Antonio Cirisanu on 18 November 2026 (signed in writing in the chat, transcribed by the agent).
+All of B-1…B-6 were decided by the operator on 18 November 2026 (signed in writing in the chat, transcribed by the agent).
 
 ## 9. Final CI runs (head of `claude/security-review-phase0`)
 
-Head `a140569` (merged by Stefan as PR #140 at 09:39 UTC):
+Head `a140569` (merged by the operator as PR #140 at 09:39 UTC):
 
 | Workflow | Run | Result |
 |---|---|---|
@@ -452,4 +452,4 @@ The Gambit follow-up tests and `docs/alpha/OPERATOR_DECISIONS.md` are on the sam
   - Fuzzing and invariants explore random sequences (10,000 runs in CI, 1,000,000 nightly).
   - Halmos proves only the properties listed in §5.3, and not the sha256 precompile.
   - Gambit and Noir mutation measure the tests, not the code.
-- **Not of key management.** That is the operator's keys, the Safe and the guardian. Every deployment and on-chain call is Stefan's, with his own keys.
+- **Not of key management.** That is the operator's keys, the Safe and the guardian. Every deployment and on-chain call is the operator's, with his own keys.

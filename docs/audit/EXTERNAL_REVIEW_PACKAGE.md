@@ -76,4 +76,4 @@ Expected: the three scripts exit 0; Vitest has no failure; the TXE counts above.
   - one invariant list per contract;
   - the reproduction guide above, run once by someone outside the project and timed;
   - narrowing the CSP (R2-6).
-- Choosing and contracting a reviewer is Stefan's decision. Nothing in the repository names one.
+- Choosing and contracting a reviewer is the operator's decision. Nothing in the repository names one.

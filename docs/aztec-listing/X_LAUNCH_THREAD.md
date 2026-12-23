@@ -109,7 +109,7 @@ Links (code, evaluator guide, BN254 breakdown, and open specs) are in the first 
   `Show HN: Ledger Chat – MLS chat with browser-proved Aztec payments & Nitro check`
 - **URL:** `https://github.com/humanityledger/Ledger-Chat`
 - **First comment (author note — plain, humble, technical):**
-  Hi HN — I'm Stefan, solo builder behind Ledger Chat (MIT OR Apache-2.0). It pairs XMTP's implementation of MLS (RFC 9420) for encrypted messaging with an in-browser Aztec 6.0 ("Tierra") private wallet where UltraHonk proofs run locally in WebAssembly.
+  Hi HN — I'm the operator, solo builder behind Ledger Chat (MIT OR Apache-2.0). It pairs XMTP's implementation of MLS (RFC 9420) for encrypted messaging with an in-browser Aztec 6.0 ("Tierra") private wallet where UltraHonk proofs run locally in WebAssembly.
 
   Two things that may be interesting to systems/crypto folks here:
   1. G7 (`docs/aztec/G7_BINDING_SPEC.md`): binds a peer's Aztec address to their authenticated XMTP inbox and network version with a Schnorr signature over Grumpkin so a relay cannot swap payment destinations.

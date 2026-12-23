@@ -1,6 +1,6 @@
 # Integration map: one source of truth per fact
 
-Estado: vigente · Fecha: 19/11/2026 · Dueño: Stefan Antonio Cirisanu · Fuente de verdad: este archivo
+Estado: vigente · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: este archivo
 
 Each topic has one source. Every other file links to it or reads it in code. Inventory made with `git grep -n` on
 19/11/2026 over `app/`, `components/`, `lib/` and `docs/` (main `3cf7215`), for the terms listed in
@@ -10,7 +10,7 @@ Each topic has one source. Every other file links to it or reads it in code. Inv
 | --- | --- | --- | --- |
 | Contract instances on Alpha (HLC, classes, blocks, audit: null) | `deployments/aztec-mainnet.json` | `lib/landing/content.ts`, `lib/protocol/read.ts`, `docs/MAINNET_READINESS.md` | Code reads the JSON. Docs link to it |
 | Testnet instances | `deployments/aztec-testnet.json` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` | Link |
-| Operator decisions (OD-1 to OD-10, PA-1) | `docs/alpha/OPERATOR_DECISIONS.md` | `docs/PENDING_STEFAN.md`, `docs/MAINNET_READINESS.md` | Link |
+| Operator decisions (OD-1 to OD-10, PA-1) | `docs/alpha/OPERATOR_DECISIONS.md` | `docs/PENDING_OPERATOR.md`, `docs/MAINNET_READINESS.md` | Link |
 | What each asset is (HLC test, cUSDC planned, Fee Juice fees) | `lib/payments/assets.ts` | wallet, landing FAQ, `docs/payments/CUSDC_INTEGRATION.md`, `docs/TOKENOMICS.md` | Code reads it. Docs link |
 | HLC on-chain metadata (name, symbol, decimals) | `HLC_TOKEN_META` in `lib/payments/assets.ts` (package 1) | operator tool in `components/zk/ZkWalletPanel.tsx`, preflight | Read from the source |
 | HLC token model | Withdrawn (PA-1). `docs/TOKENOMICS.md` says so | `docs/protocol/FEE_CONTRACT_IMPLEMENTATION_LOG.md` | Kept as a historical record, marked |
@@ -24,7 +24,7 @@ Each topic has one source. Every other file links to it or reads it in code. Inv
 | What a private payment reveals on Alpha | `FEE_PRIVACY` in `lib/landing/content.ts` (package 5) | wallet, agreement composer, invoice, settings | Read from one place; tested |
 | Closed alpha gate enforcement | `GET /api/alpha/gate` + `lib/alpha/gate-client.ts` (package 7, R2-1) | `lib/aztec/chat-agreements.ts` | Asked before deploy and before funding |
 | Payment and delivery measures | `/api/wallet/payment-report`, `/api/chat/delivery-report`, `lib/ops/counters.ts` | `/status`, `/api/status/alpha`, "Alpha alerts" workflow | Package 6 |
-| Alert thresholds | `lib/ops/alerts.ts` | `docs/alpha/TESTER_MISSIONS.md` | Proposals for Stefan |
+| Alert thresholds | `lib/ops/alerts.ts` | `docs/alpha/TESTER_MISSIONS.md` | Proposals for the operator |
 | Signed terms served and hashed | `docs/alpha/TERMS_PUBLISHING.md` | `/alpha`, `/api/alpha/redeem` | Package 3 |
 | Admission data retention | `railway.purge.toml`, `docs/alpha/PURGE_CRON.md` | `scripts/alpha/purge.mjs` | Package 3 |
 | Wave 1 classes vs artifacts | `test/unit/aztec/wave1-classes.test.ts` | `closedAlpha.classes`, `DEPLOY_RUNBOOK.md` | Package 4 |

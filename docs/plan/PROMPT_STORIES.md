@@ -1,6 +1,6 @@
 # Prompt maestro: Historias de Ledger Chat, versión 2
 
-**16-12-2026 · pedido por Stefan Antonio Cirisanu.** Pégalo tal cual en una sesión de Claude Code abierta en este repositorio. Trabaja en la rama `claude/stories-v2`: una fase por PR, con commits pequeños. No empieces una fase sin haber cerrado la anterior con sus pruebas.
+**16-12-2026 · pedido por el operador.** Pégalo tal cual en una sesión de Claude Code abierta en este repositorio. Trabaja en la rama `claude/stories-v2`: una fase por PR, con commits pequeños. No empieces una fase sin haber cerrado la anterior con sus pruebas.
 
 ---
 
@@ -160,7 +160,7 @@ Eres el ingeniero responsable de las **Historias** (pestaña Novedades, «Estado
 
 ### Fase 4: cifradas de extremo a extremo
 
-**Diseño (escríbelo primero en `docs/design/STORIES_E2E.md` y pide el visto bueno de Stefan antes de programar)**
+**Diseño (escríbelo primero en `docs/design/STORIES_E2E.md` y pide el visto bueno del operador antes de programar)**
 - La clave de cada historia (ya se genera en el cliente) deja de ir en el registro `Story`.
 - La recibe cada persona de la audiencia **por XMTP**, en un mensaje de sistema del chat privado (`content type` propio, invisible en el hilo), como Signal con sus historias.
 - El servidor solo guarda el texto cifrado, la lista de audiencia y la caducidad.
@@ -279,12 +279,12 @@ Todo en los 7 tamaños, con letra grande y en oscuro.
   - cómo se verificó (tests, capturas y rendimiento);
   - migraciones;
   - riesgos;
-  - lista para el hardware de Stefan: iPhone 16e, Redmi Note 13 Pro 4G, Samsung de gama baja y los dos ASUS.
+  - lista para el hardware del operador: iPhone 16e, Redmi Note 13 Pro 4G, Samsung de gama baja y los dos ASUS.
 - **`docs/audit/VERIFICATION_<fecha>_stories.md`** por fase.
 - **`docs/design/INTEGRATION_MAP.md`:** cada ficha pasa a «Integrado» solo cuando está hecha y capturada.
 - **`docs/design/STORIES_E2E.md`** antes de la fase 4.
 
-## 10. Lo que decide Stefan
+## 10. Lo que decide el operador
 
 - Si las historias se pueden compartir a otros chats (propuesta: solo las propias, y las ajenas si el autor lo permite).
 - Si el archivo es solo local (propuesta) o también en la copia de seguridad cifrada.

@@ -5,7 +5,7 @@ Versión 2, 15 de diciembre de 2026, escrita sobre `main` en c217b20 (tras el PR
 **Qué cambia respecto a la v1:**
 - Se elige la ola sola: el mismo mensaje de arranque vale para todas las sesiones (§4).
 - Hay un plan cerrado hasta el final: olas 32 a 67 más las decisiones. Así no queda ninguna de las 300 sin destino (§6).
-- Las funciones nuevas van en dos pasos: primero la ficha, luego el código cuando Stefan la apruebe (§7).
+- Las funciones nuevas van en dos pasos: primero la ficha, luego el código cuando el operador la apruebe (§7).
 - Cada sesión deja su PR sin conflictos con `main` antes de terminar. Las olas 28 a 31 chocaron en los mismos cuatro sitios (§8).
 - Los recuentos salen de `scripts/design/map-status.py`, no de contar a mano (§3).
 
@@ -25,7 +25,7 @@ de principio a fin antes de tocar nada. Esta sesión hace UNA ola, la que elija 
 4. Integra pantalla por pantalla con la Definición de hecho de §5 (o escribe las fichas de §7
    si la ola es de funciones nuevas sin ficha aprobada).
 5. Cierra con §9: verificación, mapa, PENDIENTE y ledger con las cifras de map-status.py,
-   merge de origin/main sin conflictos y PR con la plantilla. Push y PR solo si Stefan lo ha
+   merge de origin/main sin conflictos y PR con la plantilla. Push y PR solo si el operador lo ha
    pedido o si esta sesión es una ejecución programada de este prompt.
 No inventes datos, no toques la wallet ni el ID card, y para a preguntar ante cualquier duda de
 dinero, claves, textos legales o decisiones de producto. En una ejecución programada sin nadie
@@ -50,10 +50,10 @@ Sin romper nada de lo que ya funciona y sin un solo texto que el código no resp
 |---|---|---|
 | **Integrado** | 110 hoy, hasta 240 | Olas 32 a 67 (§6) |
 | **Protegido** | 45 (236–280) | No se tocan: wallet e ID card |
-| **Integrado tras decisión** o **Retirado por decisión** | 15 | Stefan decide (§6, bloque D); luego se integra o se retira el tablero con su motivo |
+| **Integrado tras decisión** o **Retirado por decisión** | 15 | El operador decide (§6, bloque D); luego se integra o se retira el tablero con su motivo |
 | **Retirado: fuera de la web** | 229 (icono de la app) | Necesita app nativa; se deja anotado |
 
-Ninguna pantalla se da por integrada sin cumplir §5. Ninguna se retira sin una decisión escrita de Stefan.
+Ninguna pantalla se da por integrada sin cumplir §5. Ninguna se retira sin una decisión escrita del operador.
 
 Cuatro reglas por encima de cualquier pantalla:
 
@@ -90,7 +90,7 @@ Sale de `python3 scripts/design/map-status.py --list`. **Vuelve a ejecutarlo al 
 | **Solo diseño** (la función existe) | 73 | 001 002 004 007 008 009 010 015 019 022 023 027 028 037 039 041 044 045 046 049 053 054 061 064 065 066 067 075 086 094 095 101 106 107 108 119 120 121 122 124 125 127 128 130 131 134 140 143 145 157 162 163 164 165 166 168 170 171 172 176 177 180 188 200 202 209 210 212 213 219 220 230 233 |
 | **Falta una parte** | 12 | 029 030 040 043 088 123 193 195 214 221 228 291 |
 | **Función nueva** | 45 | 026 034 035 036 048 052 056 060 081 083 087 091 096 097 099 109 110 114 135 139 141 142 144 146 151 154 156 158 173 175 178 196 216 217 222 224 229 232 234 282 288 289 290 292 298 |
-| **Decisión de Stefan** | 8 | 003 016 017 018 021 113 138 207 |
+| **Decisión del operador** | 8 | 003 016 017 018 021 113 138 207 |
 | **Bloqueado por decisión** | 7 | 005 006 058 104 105 159 181 |
 | **Total** | 300 | |
 
@@ -171,7 +171,7 @@ Una pantalla que no cumple los 10 puntos se queda en «Diseñado» o «Base list
 
 ## 6. Plan de olas hasta el final
 
-Orden: primero **A** (solo diseño: poco riesgo, mucho impacto visible), luego **B** (una pieza cada una) y después **C** (funciones nuevas, ficha antes que código). **D** corre en paralelo: no es código hasta que Stefan decide.
+Orden: primero **A** (solo diseño: poco riesgo, mucho impacto visible), luego **B** (una pieza cada una) y después **C** (funciones nuevas, ficha antes que código). **D** corre en paralelo: no es código hasta que el operador decide.
 
 Antes de cada ola, comprueba las filas de sus pantallas en `PENDIENTE_2026-12-14.md`: allí está qué falta exactamente.
 
@@ -205,7 +205,7 @@ Antes de cada ola, comprueba las filas de sus pantallas en `PENDIENTE_2026-12-14
 - **001:** fuera el verde `#25D366` de los puntos de paso de `OnboardingFlow`.
 - **002 y 015:** el modelo vigente de recuperación es `docs/design/ACCOUNT_RECOVERY_PASSKEY.md`. Solo presentación: no toques `passkey.ts`, `keys.ts` ni la derivación.
 - **007 y 008:** la prueba del mosaico es G8 (`HumanGateCard`, `lib/g8/humanGate.ts`) y el recorrido se comprueba en el servidor. No se debilita.
-- **009:** hasta el 31-12-2026 se entra también con Ethereum, sin la marca de verificada (`lib/access/ethereum-wallet.ts`). Después de esa fecha ese texto debe desaparecer solo: test con la fecha simulada. `[FECHA DE FIN DE LA BETA]` es de Stefan: si falta, se queda entre corchetes.
+- **009:** hasta el 31-12-2026 se entra también con Ethereum, sin la marca de verificada (`lib/access/ethereum-wallet.ts`). Después de esa fecha ese texto debe desaparecer solo: test con la fecha simulada. `[FECHA DE FIN DE LA BETA]` es del operador: si falta, se queda entre corchetes.
 - **010:** `[MÁXIMO DE MIEMBROS]` sale de `cusdcBeta.maxTesters`; no lo escribas de memoria.
 - **023:** la sesión dura 7 días (compruébalo en el código antes de escribirlo).
 - **041 y 061:** escritorio en tres columnas (72 · 360 · contenido · 360) dentro del cristal, sin perder el dock.
@@ -217,7 +217,7 @@ Antes de cada ola, comprueba las filas de sus pantallas en `PENDIENTE_2026-12-14
 - **Llamadas (46 a 49):** solo por relay (`webrtc_ip_masking`); sin cifra de latencia (159 y 181 están bloqueadas por eso). **176** dice «calidad baja» con icono y palabra, sin números.
 - **188:** la pestaña Contactos vive dentro de `LedgerChatV2`: lecturas acotadas y un componente propio. «Cuenta de 3 días» necesita la edad de la cuenta (091, bloque C): fuera hasta entonces.
 - **209:** la huella del relay es `[FUNCIÓN PROPUESTA]`.
-- **219 y 220:** cada frase sobre qué ve el servidor debe tener su línea de código. `[PLAZO]` de la IP es de Stefan (207).
+- **219 y 220:** cada frase sobre qué ve el servidor debe tener su línea de código. `[PLAZO]` de la IP es del operador (207).
 - **230:** pendiente de captura desde la ola 25: revisa que la vista oscura se ve como el tablero.
 - **233:** texto al 200 % sin cortes, con `text_size`.
 
@@ -238,7 +238,7 @@ Antes de cada ola, comprueba las filas de sus pantallas en `PENDIENTE_2026-12-14
 | 088 | Visor de PDF dentro de la app (hoy se descarga desde `RemoteAttachmentBubble`), sin enviar el archivo a terceros. |
 | 123 | Cola de moderación de la comunidad sobre la denuncia que ya existe (090). Es moderación: PROTOCOLO §8 completo. |
 | 193 | Comprobar y demostrar con un test que el nombre propio que pones a un contacto solo lo ves tú. |
-| 195 | Lo que falta del tablero sobre lo que ya está (modo cuenta de `ReportMessageSheet`): ver la fila de PENDIENTE. `[PLAZO DE RESPUESTA]` es de Stefan. |
+| 195 | Lo que falta del tablero sobre lo que ya está (modo cuenta de `ReportMessageSheet`): ver la fila de PENDIENTE. `[PLAZO DE RESPUESTA]` es del operador. |
 | 214 | Bloqueo con cara o huella mediante una passkey, sobre `biometric_lock`, sin tocar `passkey.ts`. Si no se puede sin tocarlo, se para y se pregunta. |
 | 221 | Más contraste (en común con 232) y subtítulos de notas de voz, o marcarlos `[FUNCIÓN PROPUESTA]` en el tablero. |
 | 228 | Que `ui_density` tenga efecto visible: las burbujas no usan `.ledger-message-bubble`. Lo demás del tablero, fuera o propuesto. |
@@ -263,12 +263,12 @@ Antes de cada ola, comprueba las filas de sus pantallas en `PENDIENTE_2026-12-14
 | 64 | Contactos y seguridad | 196 091 216 | sí, las tres |
 | 65 | Ajustes | 217 222 224 232 234 | 222 sí |
 | 66 | Ayuda y sistema | 282 288 289 290 292 298 | 282, 289 y 290 sí |
-| 67 | Cambio de red de mensajes | 026 034 035 | sí; también necesita la `[FECHA DE CIERRE]` de Stefan |
-| — | Icono de la app | 229 | Necesita app nativa: se marca «Retirado: fuera de la web» cuando Stefan lo confirme |
+| 67 | Cambio de red de mensajes | 026 034 035 | sí; también necesita la `[FECHA DE CIERRE]` del operador |
+| — | Icono de la app | 229 | Necesita app nativa: se marca «Retirado: fuera de la web» cuando el operador lo confirme |
 
-### Bloque D: decisiones de Stefan (15 pantallas, sin ola de código hasta decidir)
+### Bloque D: decisiones del operador (15 pantallas, sin ola de código hasta decidir)
 
-En la primera sesión en la que no haya otra cosa que hacer, o cuando lo pida Stefan, crea o actualiza `docs/plan/DECISIONES_PENDIENTES.md`. Para cada tema pone:
+En la primera sesión en la que no haya otra cosa que hacer, o cuando lo pida el operador, crea o actualiza `docs/plan/DECISIONES_PENDIENTES.md`. Para cada tema pone:
 - qué hay hoy en el código, con la ruta;
 - las opciones, con lo que cuesta cada una;
 - la recomendación, marcada como propuesta nuestra (clase d del PROTOCOLO);
@@ -295,12 +295,12 @@ Con una decisión escrita (en el chat o en el doc, con fecha), la pantalla pasa 
 **Regla:** ninguna línea de UI de una función nueva sin su ficha aprobada. La ficha vive en `docs/plan/fichas/NNN-<tema>.md` (una por función; las pantallas que van juntas comparten ficha) y lleva al principio:
 
 ```
-Estado: Propuesta | Aprobada por Stefan (<fecha>) | Rechazada (<motivo>)
+Estado: Propuesta | Aprobada por el operador (<fecha>) | Rechazada (<motivo>)
 Pantallas: NNN, NNN
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Solo Stefan cambia «Propuesta» a «Aprobada», en el PR o en el chat (en ese caso se copia la cita con fecha). Una sesión programada nunca se aprueba sus propias fichas.
+Solo el operador cambia «Propuesta» a «Aprobada», en el PR o en el chat (en ese caso se copia la cita con fecha). Una sesión programada nunca se aprueba sus propias fichas.
 
 **Contenido de cada ficha:**
 1. **Hoy:** qué existe, con rutas verificadas con `git grep`. Lo que dice PENDIENTE es un punto de partida, no una prueba.
@@ -338,7 +338,7 @@ Solo Stefan cambia «Propuesta» a «Aprobada», en el PR o en el chat (en ese c
   - 290: «Solo el nombre» manda el nombre del remitente por nuestro servidor y el servicio de push, así que la ficha decide si se ofrece y cómo se cuenta;
   - 292 es un aviso dentro de la app de un mensaje de otro chat;
   - 298 avisa de la navegación privada sin huellas del navegador.
-- **026, 034 y 035 cambio de red:** dependen de `docs/xmtp/SELF_HOSTED_MIGRATION.md` y de la fecha de Stefan.
+- **026, 034 y 035 cambio de red:** dependen de `docs/xmtp/SELF_HOSTED_MIGRATION.md` y de la fecha del operador.
 
 ---
 
@@ -403,10 +403,10 @@ Evidence
 - Not run here: … (reason)
 
 Risks and limits: …
-Decisions needed from Stefan: …
+Decisions needed from the operator: …
 ```
 
-6. **Resumen en el chat,** de 10 líneas como máximo: qué quedó integrado, qué no y por qué, y qué decisión hace falta de Stefan.
+6. **Resumen en el chat,** de 10 líneas como máximo: qué quedó integrado, qué no y por qué, y qué decisión hace falta del operador.
 
 ---
 
@@ -415,12 +415,12 @@ Decisions needed from Stefan: …
 Valen además de `CLAUDE.md` y del PROTOCOLO, palabra por palabra.
 
 **Superficies y decisiones**
-- **Protegido:** la wallet privada (236–280, con sus animaciones) y el ID card dorado de persona verificada. `test/unit/design/protected-surfaces.test.ts` falla si cambias uno de sus archivos. Su línea base solo se reescribe si Stefan lo pide.
-- **Bloqueado por decisión y Decisión de Stefan** (bloque D): no se integran hasta tener la decisión por escrito.
+- **Protegido:** la wallet privada (236–280, con sus animaciones) y el ID card dorado de persona verificada. `test/unit/design/protected-surfaces.test.ts` falla si cambias uno de sus archivos. Su línea base solo se reescribe si el operador lo pide.
+- **Bloqueado por decisión y Decisión del operador** (bloque D): no se integran hasta tener la decisión por escrito.
 - **Funciones nuevas:** sin ficha aprobada no hay código (§7).
 
 **Dinero, claves e identidad**
-- Ninguna transacción en Aztec Alpha sin aprobación explícita de Stefan, con cantidad y destino.
+- Ninguna transacción en Aztec Alpha sin aprobación explícita del operador, con cantidad y destino.
 - No toques `lib/aztec/wallet/keys.ts`, `passkey.ts` ni la derivación de cuentas.
 - No debilites topes, `CUSDC_GATES`, exits-only, G7, `ETHEREUM_ACCESS_UNTIL`, ZKPassport en el servidor, `check:copy` ni `check:patterns`.
 - Nunca leas, imprimas ni guardes claves, firmas, frases, códigos de invitación ni `.env`.
@@ -435,7 +435,7 @@ Valen además de `CLAUDE.md` y del PROTOCOLO, palabra por palabra.
 **Textos**
 - Todo texto visible pasa por `t()` o `tr()` y entra en los cuatro diccionarios.
 - Nunca afirmaciones de auditoría (`audit: null`), entidades legales inventadas ni cifras sin fuente.
-- Los textos legales vinculantes solo se proponen para el abogado y Stefan (OD-8).
+- Los textos legales vinculantes solo se proponen para el abogado y el operador (OD-8).
 - Los placeholders que no están en el código se quedan entre corchetes y se preguntan.
 
 **Norma visual**
@@ -448,8 +448,8 @@ Valen además de `CLAUDE.md` y del PROTOCOLO, palabra por palabra.
 
 **Git**
 - Rama propia `claude/wave-<N>-<tema>`, commits pequeños y `EXECUTION_LEDGER.md` una sola vez, al cerrar.
-- Push y PR solo si Stefan lo ha pedido en la sesión o si es una ejecución programada de este prompt.
-- Nunca se fusiona a `main` desde una sesión: eso lo hace Stefan.
+- Push y PR solo si el operador lo ha pedido en la sesión o si es una ejecución programada de este prompt.
+- Nunca se fusiona a `main` desde una sesión: eso lo hace el operador.
 
 ---
 

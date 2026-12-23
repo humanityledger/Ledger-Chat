@@ -18,7 +18,7 @@ Demostrar con evidencia, no con opiniones, tres cosas:
 
 ## 1. Reglas (no se rompen)
 
-- Sin transacciones en Aztec Alpha sin la aprobación de Stefan (importe y destino).
+- Sin transacciones en Aztec Alpha sin la aprobación del operador (importe y destino).
 - Nunca leer, imprimir ni registrar firmas, raíces de cuenta, claves, registros de passkey, códigos de invitación ni `.env`.
 - No tocar `lib/aztec/wallet/keys.ts`, `passkey.ts` ni la derivación de cuentas.
 - No debilitar controles: topes de la beta (`MAX_BETA_TESTERS` = 100), `CUSDC_GATES`, exits-only, G7, `ETHEREUM_ACCESS_UNTIL`, ZKPassport en el servidor, `check:copy`, `check:patterns`.
@@ -114,9 +114,9 @@ CI: <check → PR / main>
 Veredicto: LISTO PARA FUSIONAR | BLOQUEADO (motivo y arreglo propuesto)
 ```
 
-## 9. Cuándo parar y preguntar a Stefan
+## 9. Cuándo parar y preguntar al operador
 
 - Un arreglo exigiría tocar claves, derivación de cuentas, topes o controles de la beta.
 - Una comprobación necesita una transacción en Alpha.
 - Un check de CI falla en el PR y en `main` de forma distinta y no se puede explicar.
-- Falta un dato que solo Stefan tiene (por ejemplo, un dispositivo físico para M-007).
+- Falta un dato que solo el operador tiene (por ejemplo, un dispositivo físico para M-007).

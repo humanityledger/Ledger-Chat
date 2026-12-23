@@ -72,7 +72,7 @@
 - Corrección: `cancel_fee` no cobra comisión al polvo y cobra `TX_CAP` cuando la comisión lo superaría (en ese caso `TX_CAP` es menor que la cantidad). Las retiradas no cambian: el receptor elige la cantidad.
 - Tests nuevos: `cancel_fee_never_refuses`, `cancel_with_dust_accrued_pays_it_without_fee` y `cancel_with_accrued_above_the_cap_charges_the_cap`. Los 32 tests del crate pasan.
 - La clase cambia: el nuevo class ID queda registrado en `deployments/aztec-testnet.json` y la clase anterior pasa a historial. No hay instancia en ninguna red.
-- Es una decisión de comisiones (ver D-1 a D-5) que Stefan debe confirmar.
+- Es una decisión de comisiones (ver D-1 a D-5) que el operador debe confirmar.
 
 **IA-02 — El registro de clics enviaba al servidor texto descifrado.** *Corregido.*
 - Dónde: `components/layout/ClientLayout.tsx` (versión anterior). En cada `mousedown`, si había sesión, enviaba a `/api/session-logs` los 40 primeros caracteres del botón pulsado. En la lista de chats ese texto incluye el nombre y la vista previa del último mensaje, ya descifrada en el dispositivo.
@@ -103,7 +103,7 @@
 
 **IA-16 — El último polvo de un stream no lo puede retirar el receptor.** *Abierto, documentado.* Dónde: `contracts/aztec/streams/src/main.nr` (`withdraw`). Si quedan menos de 10 unidades, la cotización rechaza la retirada. Tras IA-01 el emisor sí puede cancelar y ese polvo se paga sin comisión.
 
-**IA-09 — La CI de propiedad intelectual falla porque la licencia nombra al titular.** *Abierto, decisión del titular.* Dónde: `.github/workflows/advanced-hardening.yml:370-392`. `LICENSE-MIT`, `README.md`, `app/layout.tsx`, `lib/protocol/fees.ts` y el código del escrow nombran a Stefan Antonio Cirisanu. La licencia debe nombrar al titular del copyright. No se modificó el control: ampliar su lista de excepciones es decisión de Stefan.
+**IA-09 — La CI de propiedad intelectual falla porque la licencia nombra al titular.** *Abierto, decisión del titular.* Dónde: `.github/workflows/advanced-hardening.yml:370-392`. `LICENSE-MIT`, `README.md`, `app/layout.tsx`, `lib/protocol/fees.ts` y el código del escrow nombran al operador. La licencia debe nombrar al titular del copyright. No se modificó el control: ampliar su lista de excepciones es decisión del operador.
 
 **IA-17 — Textos legales.** Siguen diciendo "solo red de pruebas" (R2). Los cambia el titular con su abogado; los agentes no editan textos legales.
 

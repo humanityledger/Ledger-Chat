@@ -2,7 +2,7 @@
 
 Status on 23 November 2026: **switched on**. `cusdcBeta.enabled` is `true` in `deployments/aztec-mainnet.json`, `until` is `2027-02-23T23:59:59Z` (3 months). `plannedTokens[cUSDC].verifiedOnChain` is `true`, the 100 invitation codes are generated, and the wallet loads cUSDC since #239 (it runs the aztec-standards Token, not the reference Token). The first private transfer between two member accounts, both the operator's, is recorded in [`FIRST_CUSDC_TRANSFER.md`](FIRST_CUSDC_TRANSFER.md).
 
-This is a closed technical test for at most 100 invited people. Its only purpose is to check that private cUSDC payments in the chat work end to end for real users. It is not a launch: the landing keeps saying "Not enabled yet" for USDC (`lib/landing/claims.ts`, row `usdc`), and nothing public changes while the beta runs. Only Stefan switches it on.
+This is a closed technical test for at most 100 invited people. Its only purpose is to check that private cUSDC payments in the chat work end to end for real users. It is not a launch: the landing keeps saying "Not enabled yet" for USDC (`lib/landing/claims.ts`, row `usdc`), and nothing public changes while the beta runs. Only the operator switches it on.
 
 ## What is built
 
@@ -31,7 +31,7 @@ The operator decided on 22 November 2026 to run this beta before the legal and c
 | `entity` | The operating company exists; its terms and privacy policy cover real payments | Not met | Deferred by the operator |
 | `onchain` | The cUSDC address confirmed on the Aztec v6 node by the read-only preflight | Not met | **Required** (`verifiedOnChain`) |
 | `alpha` | Closed alpha with HLC finished within its targets | Not met | Deferred by the operator |
-| `operator` | Stefan signs the switch-on, with a cap per payment | Not met | **Required in part**: Stefan switches the beta on, and a cap is required |
+| `operator` | The operator signs the switch-on, with a cap per payment | Not met | **Required in part**: The operator switches the beta on, and a cap is required |
 | `issuerWrittenClassification` | Written answer from human.tech: MiCA classification, issuer, 1:1 redemption | Not met | Deferred by the operator |
 | `legalNoteNotCasp` | Counsel: the integration does not make the company a CASP or a payment service provider | Not met | Deferred by the operator |
 | `sanctionsPolicy` | Written policy on users from sanctioned countries, and how it is applied | Not met | Deferred. The beta keeps the per-person EU sanctions list check before each invitation |
@@ -59,7 +59,7 @@ A wallet sees and sends cUSDC only when all of these hold. They are checked by `
 
 Revoking someone never locks what they hold.
 
-## Before switching on: what Stefan needs
+## Before switching on: what the operator needs
 
 All of these are the operator's actions. Agents change no Railway variable, deploy nothing and merge nothing.
 
@@ -163,7 +163,7 @@ The Payments tab opens with "What works today":
 - **Private payments:** on Aztec Alpha in HLC, a test token with no monetary value; the network fee is Fee Juice.
 - **cUSDC private payments:** the closed beta, with the person's own state (invitation only with places left, member, notice to confirm, revoked, full, not open) and a link to `/beta`.
 
-## First real transfer between two beta wallets (Stefan)
+## First real transfer between two beta wallets (the operator)
 
 Two people, A and B, each with their own wallet and device, both redeemed at `/beta`, after the steps above are done and the switch is on.
 
@@ -211,7 +211,7 @@ What no code here can promise: the beta controls what Ledger Chat shows and send
 
 `cusdcPublic.enabled` in `deployments/aztec-mainnet.json` (off) replaces HLC with cUSDC for everyone in the private wallet (`lib/payments/cusdc-public.ts`). It does not mark any of the nine gates as met; they stay a factual record. The wallet lists cUSDC for everyone only when, together:
 
-1. `cusdcPublic.enabled` is `true` (a pull request by Stefan);
+1. `cusdcPublic.enabled` is `true` (a pull request by the operator);
 2. `plannedTokens[cUSDC].verifiedOnChain` is `true` after the preflight;
 3. the `CUSDC` slot in `NEXT_PUBLIC_AZTEC_TOKENS` is that address, symbol `cUSDC`, 6 decimals;
 4. a cUSDC cap is set in `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS`.
@@ -231,7 +231,7 @@ Then HLC disappears from the token list, the closed beta stops applying (no invi
 
 - **Unit tests** in `test/unit/beta/` and `test/unit/payments/`.
 - **The two-session test** (`scripts/ui/payments-e2e.mjs`) runs the real composer, cards, pay button, payment message and notifier between two browser sessions, against a simulated wallet and network.
-- **Proving and the Aztec network** are covered by the G6 two-account session on a real network (`docs/chat/G6_SESSION_CHECKLIST.md`), which Stefan records.
+- **Proving and the Aztec network** are covered by the G6 two-account session on a real network (`docs/chat/G6_SESSION_CHECKLIST.md`), which the operator records.
 
 ## Notice text
 

@@ -1,6 +1,6 @@
 # Proposal: two sentences on the external audit (8 December 2026)
 
-**Status:** proposal for Stefan Antonio Cirisanu and counsel (OD-8). Not applied: agents do not edit binding legal text.
+**Status:** proposal for the operator and counsel (OD-8). Not applied: agents do not edit binding legal text.
 
 **Why.** `lib/docs/pages/legal.ts` says in two places that a review by an independent auditor began on 25 November 2026. No external audit has started and no auditor is engaged (`deployments/aztec-mainnet.json` has `"audit": null`). The same claim was removed from every other public text on 8 December 2026. The change below only deletes it; it adds nothing.
 

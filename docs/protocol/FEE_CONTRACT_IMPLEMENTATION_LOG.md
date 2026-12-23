@@ -7,17 +7,17 @@
 **Estado:** Baseline authorized — source written under these parameters — not compiled, not deployed
 **Creado:** 15 noviembre 2026 · 23:10 CET
 **Agente:** Antigravity
-**Autorizado por:** Stefan Antonio Cirisanu (elección A — solo entregables pre-decisión)
+**Autorizado por:** El operador (elección A — solo entregables pre-decisión)
 
 > [!IMPORTANT]
 > Este log conserva el boceto viejo. **La baseline ya está en el fuente de `PrivateEscrow` y `PaymentStream`.**
 > Las citas siguientes son el texto viejo del boceto, no el contrato. No hay class id nuevo, no hay deploy, no hay dirección de `TREASURY`, no hay auditoría externa.
-> Cita literal del boceto: *"None of D1–D7 is decided. Stefan must approve each before implementation begins."*
-> Cita literal del encabezado viejo: *"No code may be written until the design decisions below are approved by Stefan."*
+> Cita literal del boceto: *"None of D1–D7 is decided. The operator must approve each before implementation begins."*
+> Cita literal del encabezado viejo: *"No code may be written until the design decisions below are approved by the operator."*
 
 > **Corrección 16 noviembre 2026.** Los bloques citados en la sección 1 no están en el texto actual de `FEE_CONTRACT_SPEC.md`. Eran un boceto (`HLFeeRouter`, parámetros públicos, `trigger_buyback`, fee dentro de `deposit`). La spec vigente es las secciones 1 a 6 y 8. El boceto no es la baseline.
 
-> **Baseline authorized — 16 November 2026.** Stefan autorizó las secciones 6 y 8 tal como están escritas, sin cambiar los valores. El fuente de los dos contratos cobra con esos números en la liquidación. No hay class id nuevo: `aztec compile` no se ejecutó. No hay dirección de `TREASURY` (el constante es cero). No hay auditoría externa. Los placeholders de la sección 3 de este log se conservan y no se compilan: los números autorizados están en la sección 8 del SPEC (`FEE_BPS` 50, `MIN_FEE` 1000 solo en escrow, `MAX_FEE_SHARE_BPS` 1000, stream `minFee` 0, `TX_CAP` 5_000_000 como rechazo, `DAILY_CAP` rechazado). El esqueleto documental sigue en `docs/protocol/fee-router-skeleton/` y no es el contrato.
+> **Baseline authorized — 16 November 2026.** El operador autorizó las secciones 6 y 8 tal como están escritas, sin cambiar los valores. El fuente de los dos contratos cobra con esos números en la liquidación. No hay class id nuevo: `aztec compile` no se ejecutó. No hay dirección de `TREASURY` (el constante es cero). No hay auditoría externa. Los placeholders de la sección 3 de este log se conservan y no se compilan: los números autorizados están en la sección 8 del SPEC (`FEE_BPS` 50, `MIN_FEE` 1000 solo en escrow, `MAX_FEE_SHARE_BPS` 1000, stream `minFee` 0, `TX_CAP` 5_000_000 como rechazo, `DAILY_CAP` rechazado). El esqueleto documental sigue en `docs/protocol/fee-router-skeleton/` y no es el contrato.
 
 ---
 
@@ -47,7 +47,7 @@
 > | D6 | Pause authority | 4-of-7 multisig directly, or multisig + timelock | Multisig + 48-hour timelock (consistent with treasury policy) |
 > | D7 | Fee extraction point | Inside `deposit` as a private note split, or as a separate `collectFee` step | Inside `deposit` (atomic; reveals no fee amount) |
 >
-> **None of D1–D7 is decided.** Stefan must approve each before implementation begins.
+> **None of D1–D7 is decided.** The operator must approve each before implementation begins.
 
 ### SPEC § 3 — Interface sketch (copia textual)
 
@@ -95,13 +95,13 @@ La sección 8 del SPEC es la baseline autorizada. Los valores de la columna dere
 
 | Decisión | Estado | Parámetro autorizado (sin cambio de valor) |
 |---|---|---|
-| D1 — Fee token | authorized by Stefan as baseline — 16 November 2026 | El token privado del acuerdo. No Fee Juice. No hay token de fee aparte |
-| D2 — Buyback | authorized by Stefan as baseline — 16 November 2026 | No dentro de la llamada privada. Sin nullifier de burn. Porcentaje en circuito: 0 |
-| D3 — Oráculo | authorized by Stefan as baseline — 16 November 2026 | Ninguno. Unidades nativas del token |
-| D4 — Burn vs treasury | authorized by Stefan as baseline — 16 November 2026 | 100% a treasury, 0% quemado en la llamada. Sin dirección de treasury inventada |
-| D5 — Caps | authorized by Stefan as baseline — 16 November 2026 | `FEE_BPS` 50, `MIN_FEE` 1000 en escrow, `TX_CAP` 5_000_000 como rechazo, `DAILY_CAP` rechazado |
-| D6 — Pausa | authorized by Stefan as baseline — 16 November 2026 | Sin pausa en el contrato Aztec. `Ownable2Step` solo si más adelante existe un contrato L1 |
-| D7 — Dónde se cobra | authorized by Stefan as baseline — 16 November 2026 | En la liquidación (claim / withdraw), no en el depósito. Reembolso sin fee |
+| D1 — Fee token | authorized by the operator as baseline — 16 November 2026 | El token privado del acuerdo. No Fee Juice. No hay token de fee aparte |
+| D2 — Buyback | authorized by the operator as baseline — 16 November 2026 | No dentro de la llamada privada. Sin nullifier de burn. Porcentaje en circuito: 0 |
+| D3 — Oráculo | authorized by the operator as baseline — 16 November 2026 | Ninguno. Unidades nativas del token |
+| D4 — Burn vs treasury | authorized by the operator as baseline — 16 November 2026 | 100% a treasury, 0% quemado en la llamada. Sin dirección de treasury inventada |
+| D5 — Caps | authorized by the operator as baseline — 16 November 2026 | `FEE_BPS` 50, `MIN_FEE` 1000 en escrow, `TX_CAP` 5_000_000 como rechazo, `DAILY_CAP` rechazado |
+| D6 — Pausa | authorized by the operator as baseline — 16 November 2026 | Sin pausa en el contrato Aztec. `Ownable2Step` solo si más adelante existe un contrato L1 |
+| D7 — Dónde se cobra | authorized by the operator as baseline — 16 November 2026 | En la liquidación (claim / withdraw), no en el depósito. Reembolso sin fee |
 
 ---
 
@@ -115,12 +115,12 @@ Cuando exista la cuenta del multisig, ese placeholder de dirección se sustituye
 
 ```noir
 // ⚠ PLACEHOLDER_PENDING_OPERATOR_DECISION — D1 no decidido
-// Reemplazar con la dirección real del treasury cuando D1 sea aprobado por Stefan.
+// Reemplazar con la dirección real del treasury cuando D1 sea aprobado por el operador.
 global TREASURY_PLACEHOLDER: AztecAddress = AztecAddress::from_field(0);
 // Verificación de seguridad: si TREASURY es zero en producción, el contrato NO debe desplegarse.
 
 // ⚠ PLACEHOLDER_PENDING_OPERATOR_DECISION — D1/D5 no decididos
-// fee_bps = 30 es el DEFAULT DEL SPEC si Stefan no decide otro valor.
+// fee_bps = 30 es el DEFAULT DEL SPEC si el operador no decide otro valor.
 // NO usar este valor en ningún deploy hasta que D1 y D5 estén aprobados.
 global FEE_BPS_PLACEHOLDER: u32 = 30; // 0.30 % — PENDIENTE DE DECISIÓN
 
@@ -187,16 +187,16 @@ Los siguientes principios de Path A + Aztec Labs se aplicarán en la implementac
 
 ## 6. Gate de implementación
 
-La implementación pasa a estado **ELIGIBLE** cuando Stefan registre en `docs/protocol/FEE_CONTRACT_SPEC.md § 8`:
+La implementación pasa a estado **ELIGIBLE** cuando el operador registre en `docs/protocol/FEE_CONTRACT_SPEC.md § 8`:
 
 ```
-D1 decision: [PENDING]  Decided: [DATE]  By: Stefan
-D2 decision: [PENDING]  Decided: [DATE]  By: Stefan
-D3 decision: [PENDING]  Decided: [DATE]  By: Stefan
-D4 decision: [PENDING]  Decided: [DATE]  By: Stefan
-D5 decision: [PENDING]  Decided: [DATE]  By: Stefan
-D6 decision: [PENDING]  Decided: [DATE]  By: Stefan
-D7 decision: [PENDING]  Decided: [DATE]  By: Stefan
+D1 decision: [PENDING]  Decided: [DATE]  By: The operator
+D2 decision: [PENDING]  Decided: [DATE]  By: The operator
+D3 decision: [PENDING]  Decided: [DATE]  By: The operator
+D4 decision: [PENDING]  Decided: [DATE]  By: The operator
+D5 decision: [PENDING]  Decided: [DATE]  By: The operator
+D6 decision: [PENDING]  Decided: [DATE]  By: The operator
+D7 decision: [PENDING]  Decided: [DATE]  By: The operator
 ```
 
 Hasta entonces, los únicos entregables autorizados son este log y el archivo de tests adversariales en `it.skip`.
@@ -216,4 +216,4 @@ Hasta entonces, los únicos entregables autorizados son este log y el archivo de
 
 ## 8. Declaración de alineación
 
-**Ningún contrato aztec-nr, ninguna función privada, ningún nullifier, ninguna nota, ningún archivo de producción ni ningún archivo protegido ha sido modificado. Se mantiene alineación total con Path A y con la visión de Aztec Labs. Las decisiones D1–D7 permanecen [PENDING] hasta aprobación explícita de Stefan.**
+**Ningún contrato aztec-nr, ninguna función privada, ningún nullifier, ninguna nota, ningún archivo de producción ni ningún archivo protegido ha sido modificado. Se mantiene alineación total con Path A y con la visión de Aztec Labs. Las decisiones D1–D7 permanecen [PENDING] hasta aprobación explícita del operador.**

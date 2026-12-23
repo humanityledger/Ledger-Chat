@@ -39,21 +39,21 @@
     "baseCommit": "6251a73",
     "workflow": "Security review (.github/workflows/security-review.yml)"
   },
-  "$closedAlphaComment": "Closed alpha, wave 1 (operator decisions OD-1 to OD-10, 18 November 2026, docs/alpha/OPERATOR_DECISIONS.md). lib/alpha/gate.ts lets an agreement be opened on Alpha only when enabled is true, before until, for a class listed here that is also a recorded deployment in contracts, for an AlphaMember who acknowledged the risk. Off until Stefan deploys the classes and records them; until is set then (8 weeks, OD-9). This is not an audit: audit stays null.",
+  "$closedAlphaComment": "Closed alpha, wave 1 (operator decisions OD-1 to OD-10, 18 November 2026, docs/alpha/OPERATOR_DECISIONS.md). lib/alpha/gate.ts lets an agreement be opened on Alpha only when enabled is true, before until, for a class listed here that is also a recorded deployment in contracts, for an AlphaMember who acknowledged the risk. Off until the operator deploys the classes and records them; until is set then (8 weeks, OD-9). This is not an audit: audit stays null.",
   "closedAlpha": {
     "enabled": false,
     "until": null,
     "scope": "value",
     "maxTesters": 50,
-    "$distributorComment": "Who distributes HLC to testers (MiCA art. 4(1)(a); preliminary legal note, A.2; decision D-3). null: nobody can create invitation codes, redeem them or issue HLC (lib/alpha/rules.mjs). Stefan fills it in a PR of his own once counsel decides: { kind: 'company', legalName, taxId, registry } or { kind: 'natural-person', legalNote: { ref, signedBy, signedOn } }.",
+    "$distributorComment": "Who distributes HLC to testers (MiCA art. 4(1)(a); preliminary legal note, A.2; decision D-3). null: nobody can create invitation codes, redeem them or issue HLC (lib/alpha/rules.mjs). The operator fills it in a PR of his own once counsel decides: { kind: 'company', legalName, taxId, registry } or { kind: 'natural-person', legalNote: { ref, signedBy, signedOn } }.",
     "distributor": null,
     "classes": [
       "0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f",
       "0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20"
     ]
   },
-  "$cusdcBetaComment": "Closed technical beta of private cUSDC payments, at most 100 members (docs/beta/CUSDC_BETA.md, lib/beta/cusdc-beta.ts). A separate path from CUSDC_GATES, which stay unmet. A wallet sees cUSDC only when enabled is true, before until, plannedTokens cUSDC has verifiedOnChain true, a cUSDC cap is configured, and it is an active member who confirmed the current notice. Stefan changes enabled and until in a PR.",
-  "$cusdcPublicComment": "cUSDC for everyone in the private wallet, replacing the HLC test token (lib/payments/cusdc-public.ts). Off by default; only Stefan turns it on, in a pull request. It does not mark any of CUSDC_GATES as met: those stay a record of facts. The wallet lists cUSDC for everyone only when enabled is true, plannedTokens cUSDC has verifiedOnChain true, the CUSDC slot in NEXT_PUBLIC_AZTEC_TOKENS is that address with symbol cUSDC and 6 decimals, and a cUSDC cap is configured.",
+  "$cusdcBetaComment": "Closed technical beta of private cUSDC payments, at most 100 members (docs/beta/CUSDC_BETA.md, lib/beta/cusdc-beta.ts). A separate path from CUSDC_GATES, which stay unmet. A wallet sees cUSDC only when enabled is true, before until, plannedTokens cUSDC has verifiedOnChain true, a cUSDC cap is configured, and it is an active member who confirmed the current notice. The operator changes enabled and until in a PR.",
+  "$cusdcPublicComment": "cUSDC for everyone in the private wallet, replacing the HLC test token (lib/payments/cusdc-public.ts). Off by default; only the operator turns it on, in a pull request. It does not mark any of CUSDC_GATES as met: those stay a record of facts. The wallet lists cUSDC for everyone only when enabled is true, plannedTokens cUSDC has verifiedOnChain true, the CUSDC slot in NEXT_PUBLIC_AZTEC_TOKENS is that address with symbol cUSDC and 6 decimals, and a cUSDC cap is configured.",
   "cusdcPublic": {
     "enabled": false
   },
@@ -72,7 +72,7 @@
       "role": "test",
       "monetaryValue": "none",
       "renamePending": true,
-      "$renamePendingComment": "The on-chain name sets out a company that does not exist (preliminary legal note, 19/11/2026, A.4). Stefan deploys a new instance named as HLC_TOKEN_META in lib/payments/assets.ts (docs/alpha/HLC_REDEPLOY_RUNBOOK.md); once the read-only preflight confirms it, this instance moves to retiredTokens and the new one replaces it here. Until then the preflight checks that the on-chain name equals the recorded name.",
+      "$renamePendingComment": "The on-chain name sets out a company that does not exist (preliminary legal note, 19/11/2026, A.4). The operator deploys a new instance named as HLC_TOKEN_META in lib/payments/assets.ts (docs/alpha/HLC_REDEPLOY_RUNBOOK.md); once the read-only preflight confirms it, this instance moves to retiredTokens and the new one replaces it here. Until then the preflight checks that the on-chain name equals the recorded name.",
       "decimals": 6,
       "address": "0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5",
       "admin": "0x1cf28fb5c786f5d7587c3a97790cef3d5e4dc453d485efd0b463cb1a8e81fe42",
@@ -120,7 +120,7 @@
       "verifiedOnChain": true
     }
   ],
-  "$oxideComment": "Oxide (Aztec Labs, open-sourced 6 Dec 2026): a 2-of-2 between Aztec's proof and an AWS Nitro enclave for funds bridged through it. stage: evaluating | spike | staged | live. Ledger Chat may say that funds go through Oxide only when enabled is true, stage is live and firstOperation holds a real transaction ({ tx, block }); lib/security/bn254.ts reads this entry and test/unit/security/bn254.test.ts enforces it. Only Stefan changes enabled, stage and firstOperation, in a pull request. Integration notes: docs/aztec/OXIDE_INTEGRATION.md.",
+  "$oxideComment": "Oxide (Aztec Labs, open-sourced 6 Dec 2026): a 2-of-2 between Aztec's proof and an AWS Nitro enclave for funds bridged through it. stage: evaluating | spike | staged | live. Ledger Chat may say that funds go through Oxide only when enabled is true, stage is live and firstOperation holds a real transaction ({ tx, block }); lib/security/bn254.ts reads this entry and test/unit/security/bn254.test.ts enforces it. Only the operator changes enabled, stage and firstOperation, in a pull request. Integration notes: docs/aztec/OXIDE_INTEGRATION.md.",
   "oxide": {
     "enabled": false,
     "stage": "spike",
@@ -150,7 +150,7 @@
       ]
     }
   },
-  "$portalProofGuardComment": "BN254 gate (7 Dec 2026, lib/portal/config.ts portalAllowedOnChain): HLPortal on Ethereum mainnet is offered only when this records a second, independent check of each withdrawal ({ kind: second-check, ref }) or a proof system that does not rely on BN254 ({ kind: post-bn254-proofs, ref }). ref names the document or PR that shows it. In addition to the internal release portal-l1 (ADR 007, which replaced the external audit), never instead of it. Only Stefan sets it, in a pull request.",
+  "$portalProofGuardComment": "BN254 gate (7 Dec 2026, lib/portal/config.ts portalAllowedOnChain): HLPortal on Ethereum mainnet is offered only when this records a second, independent check of each withdrawal ({ kind: second-check, ref }) or a proof system that does not rely on BN254 ({ kind: post-bn254-proofs, ref }). ref names the document or PR that shows it. In addition to the internal release portal-l1 (ADR 007, which replaced the external audit), never instead of it. Only the operator sets it, in a pull request.",
   "portalProofGuard": null,
   "firstPrivatePayment": {
     "$comment": "R1: the first private payment from Ledger Chat on Aztec Alpha, 14 November 2026, from the operator's account to a second account of the operator. Blocks are filled in from the preflight; nothing guessed.",

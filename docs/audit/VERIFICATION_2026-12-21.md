@@ -1,6 +1,6 @@
 # Verification Report — 21 December 2026 (Aztec Apps Coherence & P0/P1 Pass)
 
-- **Branch:** `claude/wallet-activity` (base HEAD `5d55c07ea`, changes uncommitted pending Stefan's review; no push, merge, or PR opened)
+- **Branch:** `claude/wallet-activity` (base HEAD `5d55c07ea`, changes uncommitted pending the operator's review; no push, merge, or PR opened)
 - **Canonical GitHub remote:** `https://github.com/humanityledger/Ledger-Chat.git`
 - **External audit status:** `null` (`deployments/aztec-mainnet.json`: `"audit": null`, no auditor engaged)
 - **Real value / Alpha txs executed by agent:** **0**
@@ -53,9 +53,9 @@
 
 ## 4. Open Items & Human Blockers (`H1–H6` / Operator Decisions)
 
-1. **Forum `#8702` (CRITICAL TODAY):** Stefan must edit post #1 to remove the false `"Peer Review"` line naming 4 Aztec Labs contributors, then publish `docs/aztec-listing/FORUM_UPDATE.md`.
-2. **R8 Level 2 Evidence:** Template ready at `docs/alpha/R8_LEVEL2_RECORD.md` — **no hashes invented**. Public docs stay strictly accurate until Stefan supplies the 8 required fields (non-operator wallets, hashes, L2 blocks, devices, G7 confirmation, written consent).
+1. **Forum `#8702` (CRITICAL TODAY):** The operator must edit post #1 to remove the false `"Peer Review"` line naming 4 Aztec Labs contributors, then publish `docs/aztec-listing/FORUM_UPDATE.md`.
+2. **R8 Level 2 Evidence:** Template ready at `docs/alpha/R8_LEVEL2_RECORD.md` — **no hashes invented**. Public docs stay strictly accurate until the operator supplies the 8 required fields (non-operator wallets, hashes, L2 blocks, devices, G7 confirmation, written consent).
 3. **OD-8 Legal Proposal:** `lib/docs/pages/legal.ts` lines 127 & 463 untouched (apply with counsel per `docs/legal/PROPOSAL_2026-12-08_AUDIT.md`, then drop `AUDIT_START_PENDING_COUNSEL` from `check-forbidden-copy.mjs`).
-4. **9 Zero-Caller Routes:** `UNWIRED_ROUTES_2026-12-11.md` §5 verified zero runtime callers (only `/api/studio/github/callback` appears in a comment); awaiting Stefan's approval to add to `lib/security/retiredRoutes.ts`.
+4. **9 Zero-Caller Routes:** `UNWIRED_ROUTES_2026-12-11.md` §5 verified zero runtime callers (only `/api/studio/github/callback` appears in a comment); awaiting the operator's approval to add to `lib/security/retiredRoutes.ts`.
 5. **Security / Config Debt:** `vite` critical dev-dep advisory (`npm audit`), `next.config.js:81` `dummy_moralis_key_to_pass_build`, `ignoreBuildErrors`/`ignoreDuringBuilds`, `docker-compose.yml:12` `6.0.0-rc.1` (A-07), `HLC` on-chain name (`renamePending: true`), `lib/payments/assets.ts:75` `CUSDC_GATES` (`onchain` vs `deployments/aztec-mainnet.json:96`), `docs/NLNET_DRAFT.md` status check, and `keys.ts` unnormalized `v`/`s` (§11.1).
 6. **External Actions (Never Executed by Agent):** `docs/aztec-listing/{EVALUATOR_GUIDE,AZTEC_APPS_SUBMISSION,FORUM_UPDATE,GRANT_RFGP_PROPOSAL,SIGNAL_TO_ZAC,X_LAUNCH_THREAD,PRE_LISTING_CHECKLIST}.md`, `docs/ecosystem/OXIDE_BROWSER_VERIFY_KIT.md`, `docs/outreach/{ZKPASSPORT_SDK_ISSUE,AZTEC_STANDARDS_A06_RFC,OXIDE_B4_AND_B3_ISSUE}.md`, `docs/xmtp/STAGING_MVP_RUNBOOK.md`.

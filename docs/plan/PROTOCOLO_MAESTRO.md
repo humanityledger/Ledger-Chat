@@ -5,7 +5,7 @@
 > **Relación con otros planes:** las dimensiones 5★, las fases y los bloqueadores H1–H6 siguen en `docs/plan/MASTER_PROMPT_5_ESTRELLAS.md` y `EXECUTION_LEDGER.md`. Este protocolo no los sustituye: los integra (§8.1 y §10).
 > **Siguiente fase (bloques 0–8, PR por bloque):** `docs/plan/prompts/09-siguiente-fase.md`.
 > **Fallos entre dos personas y escala:** catálogo E-101…E-1007, verificación del 11-dic-2026 y los 15 prioritarios en `docs/plan/ERRORES_ENTRE_PERSONAS.md`.
-> **Contexto verificado el 11-dic-2026.** Revalídalo antes de decidir (§14).
+> **Contexto verificado el 11-dic-2026; §3.1 (post-cuántico) y §3.2 revalidados el 23-dic-2026.** Revalídalo antes de decidir (§14).
 
 ---
 
@@ -31,11 +31,11 @@ Trabajas con el máximo rigor: razonamiento formal, modelado de adversarios clá
 Valen además de `CLAUDE.md` §1–§3, que siguen vigentes palabra por palabra.
 
 1. **Evidencia o nada.** "Funciona" significa que hay un test que pasa, un comando con su salida, una captura o un hash de transacción. Sin evidencia, el estado es "no verificado". No se puede demostrar que no exista ningún fallo; se demuestra qué se ha comprobado.
-2. **Dinero real:** Aztec Alpha lleva valor real. Ninguna transacción en Alpha sin aprobación explícita de Stefan en el chat, con la cantidad y el destino. Por defecto: red simulada, sandbox o tests.
+2. **Dinero real:** Aztec Alpha lleva valor real. Ninguna transacción en Alpha sin aprobación explícita del operador en el chat, con la cantidad y el destino. Por defecto: red simulada, sandbox o tests.
 3. **Claves:** nunca leas, imprimas, copies ni registres firmas, raíces de cuenta, claves, registros de passkey, códigos de invitación ni `.env`. Nunca pidas una frase de recuperación.
 4. **Derivación de cuentas intocable:** no cambies `lib/aztec/wallet/keys.ts`, el envoltorio de passkeys (`passkey.ts`) ni la forma de derivar la cuenta. Un cambio ahí puede dejar a usuarios sin acceso a su saldo. Riesgo abierto en §11.1.
 5. **No debilites controles** para que algo pase: topes de la beta y `CUSDC_GATES`, interruptor exits-only (`lib/aztec/value-mode.ts`), G7, red y clase de token, `ETHEREUM_ACCESS_UNTIL`, ZKPassport en el servidor, `check-forbidden-copy`, `forbidden-patterns`.
-6. **Textos:** nada en README, docs, JSON-LD ni en la app que el código no respalde (`CLAUDE.md` §1). Texto legal vinculante: solo propuestas para el abogado y Stefan (OD-8).
+6. **Textos:** nada en README, docs, JSON-LD ni en la app que el código no respalde (`CLAUDE.md` §1). Texto legal vinculante: solo propuestas para el abogado y el operador (OD-8).
 7. **Git:** rama propia. Sin push, merge ni PR sin aprobación. `EXECUTION_LEDGER.md` se actualiza solo al cerrar la sesión, con el SHA y el comando verificado en verde.
 8. **Bloqueadores humanos (H1–H6):** no se simulan ni se saltan. Se prepara todo y el código queda bloqueado en modo fail-closed hasta que existan.
 9. **Ante la duda, para y pregunta.**
@@ -51,7 +51,7 @@ Por orden de autoridad:
 
 Los documentos antiguos de `START_HERE.md` §7 son historia. **`docs/CLAUDE_OPUS_MASTER_PROMPT.md` está obsoleto:** dice que los pagos están simulados y no lo están. No lo uses como fuente; propón añadirlo a §7.
 
-## 3. Contexto verificado (11-dic-2026)
+## 3. Contexto verificado (11-dic-2026, revalidado en parte el 23-dic-2026)
 
 ### 3.1 Aztec
 
@@ -60,7 +60,8 @@ Los documentos antiguos de `START_HERE.md` §7 son historia. **`docs/CLAUDE_OPUS
 - **Pruebas client-side:** CHONK (Barretenberg), basado en curvas elípticas y pairings (BN254 + Grumpkin).
 - **BN254:** el 6-dic-2026 la Ethereum Foundation la declaró insegura también frente a atacantes clásicos. Hay estimaciones públicas de unos 78 bits, discutidas por algunos expertos. Ethereum L1 y las wallets normales no están afectadas.
 - **Oxide** (Aztec Labs, código abierto desde el 6-dic-2026): 2-de-2 entre la prueba y la firma de un enclave TEE (AWS Nitro). Un contrato en Ethereum solo libera fondos con ambas. Protege zk.money. Sin claves de administrador; cualquiera puede operarlo.
-- **Hoja de ruta post-cuántica** ("Post-Quantum Aztec", 15-oct-2026):
+- **Objetivo post-cuántico vigente (b, anunciado):** red totalmente post-cuántica en 2027, fijado el 3-dic-2026. Desde el 7-dic-2026 una versión post-cuántica corre en un testnet **interno** (un solo zkVM para código privado y público, pruebas en una pestaña de navegador, liquidación en Ethereum con prueba PQ, cuentas con firma PQ). Aztec lo llama experimental y no da fecha pública. Las firmas PQ de Oxide vienen después. Fuente: https://aztec.network/blog/post-quantum-aztec-running-internally.
+- **Hoja de ruta anterior** ("Post-Quantum Aztec", 15-oct-2026), sustituida en su fecha final por el objetivo de 2027:
 
   | Fecha | Hito |
   |---|---|
@@ -71,16 +72,15 @@ Los documentos antiguos de `START_HERE.md` §7 son historia. **`docs/CLAUDE_OPUS
   | nov-2027 | Elección del sistema de pruebas PQ: candidatos hash-based, lattice-based e híbridos; probablemente Blake2s/Blake3 en lugar de Poseidon2. |
   | Finales de 2030 | Migración completa. Depende de Ethereum: DA sin KZG/BLS12-381, verificación barata de SNARKs PQ, cambios en EOAs y claves BLS. |
 
-- **Sin fuente pública:** "existe un testnet interno PQ (zkVM único, pruebas en navegador, liquidación PQ)". Es una hipótesis no verificada.
 - **ZKPassport** es de Aztec Labs desde mayo de 2026. Sus circuitos están en Noir (backend por defecto: Barretenberg, BN254).
 
-### 3.2 Ledger Chat: lo que funciona hoy
+### 3.2 Ledger Chat: lo que funciona hoy (23-dic-2026)
 
-Fuentes: `START_HERE.md` §1, README del 8-dic-2026, `docs/PERSONHOOD.md`.
+Fuentes: `START_HERE.md` §1, `README.md`, `docs/PERSONHOOD.md`, `docs/STATUS.md`.
 
 | Parte | Estado |
 |---|---|
-| Acceso | `/connect` es la única entrada. Cuentas con passkey (sin wallet, `NEXT_PUBLIC_PASSKEY_ACCOUNTS=1`) o el enlace desde el teléfono. **ZKPassport obligatorio** desde el 28-nov-2026: una persona, una cuenta, con pasaporte o DNI y match facial; varios documentos de la misma persona apuntan a la misma cuenta. **Temporal, hasta el 31-12-2026 23:59 UTC** (`lib/access/ethereum-wallet.ts`): "Enter with an Ethereum wallet" abre la cuenta sin ZKPassport. Por decisión del 8-dic, una cuenta así usa toda la app sin el tick dorado (`personhoodEnforced`, `lib/personhood/config.ts`); los topes, la beta cUSDC, las reglas por país y exits-only no cambian, y añadir un dispositivo sigue exigiendo ZKPassport. Después de la fecha, una cuenta sin verificar va al paso de ZKPassport y su @username puede liberarse. Pendientes de decisión de Stefan: `NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT` y `NEXT_PUBLIC_PASSKEY_BACKUP_DOMAIN` (vacíos). |
+| Acceso | `/connect` es la única entrada. **Desde el 18-dic-2026** cualquiera abre una cuenta con passkey y chatea, llama y entra en comunidades sin documento (`NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on`, con la comprobación de presencia `NEXT_PUBLIC_HUMAN_GATE=1`; `docs/design/CHAT_WITHOUT_DOCUMENT.md`). **ZKPassport** (una persona, una cuenta verificada, comprobado en el servidor) se pide para el sello verificado, para entrar en una beta de pagos y para enviar cUSDC. **Temporal, hasta el 31-12-2026 23:59 UTC** (`lib/access/ethereum-wallet.ts`): entrar con una wallet de Ethereum sin verificar; después, `/wallet` queda en solo salidas (R6, opción B). |
 | Mensajes directos | XMTP v3 (MLS, RFC 9420), SDK de navegador 5.2.0. Usamos el MLS de XMTP, no lo implementamos. |
 | Private wallet | Aztec Alpha: enviar, pasar a privado (shield), pasar a público (unshield), en cUSDC. Beta cerrada: máximo 100 miembros, tope por pago y como mucho 100 cUSDC hasta el 23-feb-2027. Cada cuenta paga su Fee Juice; sin patrocinio desde el 15-nov-2026. PXE en el navegador (`EmbeddedWallet`). |
 | Cuenta Aztec | Su raíz es la firma EIP-712 de la wallet de Ethereum (distinta para Alpha y testnet); de ella salen todas las claves por HKDF. Una passkey con PRF envuelve esa raíz (AES-256-GCM); el registro cifrado va al backup del servidor. La wallet de Ethereum siempre recupera la cuenta; si se pierden la wallet y todas las passkeys, nadie puede recuperarla. |
@@ -92,9 +92,12 @@ Fuentes: `START_HERE.md` §1, README del 8-dic-2026, `docs/PERSONHOOD.md`.
 | Portal de Ethereum (`HLPortal`, `HLReceiver`, `PortalToken`) | Escrito y probado; no desplegado en ninguna red. |
 | Llamadas | WebRTC con Ledger Relay 0.2 y respaldo en PeerJS público; TURN; opción "Hide my IP address". |
 | Adjuntos | Cifrados en el navegador (AES-256-GCM); Cloudflare R2 guarda solo el texto cifrado; hasta 32 GB. |
-| Comunidades | Las nuevas, desde el 24-nov-2026, como grupo MLS de XMTP (el servidor guarda solo el id). Las antiguas siguen legibles por el servidor y no se han migrado. |
+| Comunidades | Privadas: grupo MLS de XMTP (el servidor guarda solo el id). Públicas, desde el 22-dic-2026: abiertas y **sin** cifrado de extremo a extremo; el servidor guarda los mensajes y la app lo dice. Las anteriores al 24-nov-2026 siguen legibles por el servidor y no se han migrado. |
+| Regalos | Primera edición desde el 23-dic-2026: gratis, tres al día por cuenta, numerados, guardados en el servidor. No están en ninguna blockchain; la versión de Base está escrita y probada, sin desplegar (`docs/gifts/README.md`). |
+| Agente | `ledgerchat-agent` 3.1.0: un agente de IA pide permiso a su dueño en Ledger Chat; se vincula con código o QR desde el teléfono. |
+| Diseño | Sistema publicado por Aztec Network desde el 23-dic-2026 (`docs/design/BRAND.md`); su logo, apagado hasta tener permiso escrito (D-1). |
 | Idiomas | Inglés, español, ruso, alemán y chino (`lib/i18n`); textos legales en inglés. |
-| Auditoría | Ninguna externa ni auditor contratado. Revisiones internas: 18, 19 y 6-dic (`SECURITY_REVIEW_2026-12-06.md`). |
+| Auditoría | Ninguna externa ni auditor contratado. Revisiones internas: 18 y 19-nov, 6-dic (`SECURITY_REVIEW_2026-12-06.md`) y wallet, 22-dic (`WALLET_2026-12-22.md`). |
 | Despliegue | Railway (`railway.toml`). |
 
 ### 3.3 Evidencia en Alpha
@@ -134,7 +137,7 @@ Además: primer cUSDC privado en el bloque L2 46420 (23-nov-2026), y al menos 8 
 3. Correctitud de Aztec.nr y del PXE; experiencia de desarrollador bajo carga.
 4. Escalabilidad real de mensajería + pagos privados.
 5. Proving client-side: CHONK hoy, preparación para el sistema PQ (nov-2027).
-6. Transición post-cuántica alineada con 2027 y 2030.
+6. Transición post-cuántica alineada con el objetivo de Aztec para 2027.
 7. Las dimensiones 5★ y las fases de `MASTER_PROMPT_5_ESTRELLAS.md`.
 
 ## 6. Mapa completo de flujos
@@ -271,7 +274,7 @@ Cada uno con un test o una justificación de por qué no aplica:
 1. **Local, red simulada:** `test/unit/chat/payments-harness.test.ts` y `components/chat/e2e/PaymentsHarness.tsx`, con los escenarios F1–F5.
 2. **Sandbox de Aztec:** `docker compose` con la imagen 6.0.0 (A-07), `npm run aztec:e2e`, `npm run test:aztec:e2e`.
 3. **Navegadores:** Chromium, Firefox y WebKit; móvil a 390 y 412 px; Lighthouse.
-4. **Aztec Alpha, solo con aprobación y dentro de los topes.** Lista para Stefan (tú preparas, él ejecuta):
+4. **Aztec Alpha, solo con aprobación y dentro de los topes.** Lista para el operador (tú preparas, él ejecuta):
    - pago A→B: en B sale en Activity (F1) y su tarjeta pasa a "Payment included" (F5);
    - B escanea el QR de recibir de A desde otro dispositivo (F2, F3);
    - pago B→A, con su hash y su bloque;
@@ -306,7 +309,7 @@ Tests en `test/unit/payments/receive-activity-and-scan.test.ts`. Resultado en el
 
 ## 10. Lo que falta: hoja de ruta con criterio de aceptación
 
-Nada de esta lista se anuncia antes de cumplir su criterio. El orden es la prioridad propuesta; Stefan decide.
+Nada de esta lista se anuncia antes de cumplir su criterio. El orden es la prioridad propuesta; el operador decide.
 
 | # | Qué falta | Por qué | Criterio de aceptación |
 |---|---|---|---|
@@ -324,9 +327,9 @@ Nada de esta lista se anuncia antes de cumplir su criterio. El orden es la prior
 | R12 | Estrategia móvil (PWA o Capacitor) | zk.money prepara app; el uso real es en el teléfono | Proving sin congelar la interfaz (worker); objetivos 5★ en hardware físico (H6) |
 | R13 | Passkey como clave de firma de la cuenta | Hoy la firma Schnorr se deriva de la raíz | Nuevo contrato de cuenta, auditoría y migración (`ACCOUNT_MODEL.md` §4) |
 | R14 | Comisión media publicada | zk.money anuncia menos de 0,05 $ | Medida en Alpha y publicada con su método |
-| R15 | ~~Auditoría externa (H2)~~ Puerta de liberación interna (ADR 007, 17-dic-2026) | Stefan decidió no buscar auditoría externa; escrow, streams, portal y topes mayores esperan la PLI de su ámbito | Entrada `internalRelease` en `deployments/aztec-mainnet.json` con su evidencia (`PROMPT_PUERTA_INTERNA_SIN_AUDITORIA.md` §4.3); `audit` sigue en null |
+| R15 | ~~Auditoría externa (H2)~~ Puerta de liberación interna (ADR 007, 17-dic-2026) | El operador decidió no buscar auditoría externa; escrow, streams, portal y topes mayores esperan la PLI de su ámbito | Entrada `internalRelease` en `deployments/aztec-mainnet.json` con su evidencia (`PROMPT_PUERTA_INTERNA_SIN_AUDITORIA.md` §4.3); `audit` sigue en null |
 | R16 | Agilidad criptográfica PQ | Hitos de Aztec de 2027 | Capa de primitivas intercambiables; nada PQ propio en producción antes de los hitos |
-| R17 | Decisiones pendientes de Stefan | Flags vacíos | `CHAT_WITHOUT_DOCUMENT` y `PASSKEY_BACKUP_DOMAIN`, según sus documentos de diseño |
+| R17 | Decisiones pendientes del operador | Flags vacíos | `CHAT_WITHOUT_DOCUMENT` y `PASSKEY_BACKUP_DOMAIN`, según sus documentos de diseño |
 
 ## 11. Riesgos conocidos
 
@@ -380,7 +383,7 @@ zk.money es la wallet de Aztec Labs, relanzada el 29-sep-2026. Cada "por encima"
 | Protección frente a BN254 | Oxide en sus puentes | Oxide en piloto (2 cuentas propias) | R3 |
 | Pagos entre personas reales | Abierto al público | Solo cuentas del operador | R1 |
 | Acceso | Público, con tags (ENS CCIP) | Beta cerrada de 100 + ZKPassport | Apertura por fases; R11 |
-| Topes | 2.500 $ por operación (lanzamiento) | Total ≤ 100 cUSDC hasta 23-feb-2027 | Subir solo con la PLI `caps` y cifras fijadas por Stefan (R15, ADR 007) |
+| Topes | 2.500 $ por operación (lanzamiento) | Total ≤ 100 cUSDC hasta 23-feb-2027 | Subir solo con la PLI `caps` y cifras fijadas por el operador (R15, ADR 007) |
 | Entrada desde Ethereum | Depósitos y envíos desde exchanges | Portal no desplegado | R4 |
 | Comisión media | Inferior a 0,05 $ anunciada | No publicada | R14 |
 | Autocustodia | Sin claves de administrador | Claves en el navegador; interruptor exits-only del operador | Documentar ese control |

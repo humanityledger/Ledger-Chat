@@ -6,7 +6,7 @@ Pantallas: 056 (Selección múltiple en la lista)
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Escrita el 22 de diciembre de 2026 en la ola 58, sobre `main` en acdc001. La ejecución programada del 14-dic de Stefan («integrar todas, con su backend y sus APIs») pide la ficha y luego el código; esta función no toca dinero, claves, identidad, moderación ni textos legales y no necesita ningún dato que decida Stefan, así que se implementa en la misma ola. Stefan puede rechazarla en el PR.
+Escrita el 22 de diciembre de 2026 en la ola 58, sobre `main` en acdc001. La ejecución programada del 14-dic del operador («integrar todas, con su backend y sus APIs») pide la ficha y luego el código; esta función no toca dinero, claves, identidad, moderación ni textos legales y no necesita ningún dato que decida el operador, así que se implementa en la misma ola. El operador puede rechazarla en el PR.
 
 ## 1. Hoy (comprobado con `git grep`)
 

@@ -33,4 +33,4 @@
 
 ## Entrada de la puerta interna
 
-Va en un commit aparte de este PR. Fusionar el PR es la aprobación de Stefan.
+Va en un commit aparte de este PR. Fusionar el PR es la aprobación del operador.

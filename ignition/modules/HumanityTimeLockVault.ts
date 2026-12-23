@@ -2,7 +2,7 @@
 //
 // Script de despliegue Hardhat Ignition para HumanityTimeLockVault.sol.
 //
-// IMPORTANTE: Este módulo solo se ejecuta por Stefan en testnet.
+// IMPORTANTE: Este módulo solo se ejecuta por el operador en testnet.
 // Nunca por un agente automatizado.
 //
 // Constructor de HumanityTimeLockVault: constructor() Ownable(msg.sender) {}
@@ -15,7 +15,7 @@
 //
 // La primera vez que se despliega en testnet, registrar la dirección resultante en:
 //   deployments/aztec-testnet.json  (o deployments/l1-testnet.json)
-//   docs/MAINNET_READINESS.md → solo cuando Stefan lo apruebe.
+//   docs/MAINNET_READINESS.md → solo cuando el operador lo apruebe.
 //
 // Referencia: docs/l1/AUDIT_READY.md § 3 — Hardhat Ignition scripts.
 // Creado: 15 noviembre 2026 por Antigravity (Fase 3).

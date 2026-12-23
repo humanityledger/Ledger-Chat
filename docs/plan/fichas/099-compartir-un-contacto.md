@@ -1,12 +1,12 @@
 # Ficha 099: compartir un contacto
 
 ```
-Estado: Propuesta. Necesita decisión de Stefan (identidad de un tercero: qué se comparte de otra persona y si la tarjeta enseña su marca de verificada)
+Estado: Propuesta. Necesita decisión del operador (identidad de un tercero: qué se comparte de otra persona y si la tarjeta enseña su marca de verificada)
 Pantallas: 099
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Escrita el 22 de diciembre de 2026 en la ola 61, sobre `main` en c29ceb7. Solo ficha: no hay código. La ejecución programada no la aplica porque comparte datos de identidad de una tercera persona (su nombre de usuario y su estado de verificación), y eso lo decide Stefan.
+Escrita el 22 de diciembre de 2026 en la ola 61, sobre `main` en c29ceb7. Solo ficha: no hay código. La ejecución programada no la aplica porque comparte datos de identidad de una tercera persona (su nombre de usuario y su estado de verificación), y eso lo decide el operador.
 
 ## 1. Hoy (comprobado con `git grep`)
 
@@ -46,10 +46,10 @@ Escrita el 22 de diciembre de 2026 en la ola 61, sobre `main` en c29ceb7. Solo f
 
 ## 8. Textos del tablero que cambian
 
-- «verificado» en la tarjeta: solo si Stefan decide enseñar la marca de un tercero (la da el servidor de quien recibe, no el mensaje).
+- «verificado» en la tarjeta: solo si el operador decide enseñar la marca de un tercero (la da el servidor de quien recibe, no el mensaje).
 - La nota del tablero es cierta con esta propuesta: «Se comparte solo el nombre de usuario. Sara tendrá que enviar una solicitud.»
 
-## 9. Decisiones de Stefan
+## 9. Decisiones del operador
 
 1. ¿Se puede compartir a otra persona sin su permiso, siendo su nombre de usuario público? (Signal y WhatsApp lo permiten; Telegram deja ocultar el número.)
 2. ¿La tarjeta enseña la marca de verificada de esa persona?

@@ -63,8 +63,8 @@ page-lifetime listeners, `{ once: true }`, `AbortSignal`, or HTML strings for if
 | 0 Baseline | Tools in place; payments e2e fixed (the step counted the screen-reader announcement as a second notice) | Run **Perf baseline**, commit `perf/baseline.json` and `perf/bundle.json`, then an A/A run for the noise |
 | 1 Re-renders | Waiting for 0 | Extract the call screen, recorder, composer, sidebar and typing/presence, one per PR; target ≥ −70 % renders |
 | 2 Timers and leaks | Inventory ready | Fix the unbalanced files, with the leak e2e as proof |
-| 3 First Load JS | Waiting for 0 | `next/dynamic` at the moment of use; never the Aztec SDK without Stefan |
+| 3 First Load JS | Waiting for 0 | `next/dynamic` at the moment of use; never the Aztec SDK without the operator |
 | 4 Dependencies | Candidates listed | Remove in small batches; needs `npm install` to regenerate the lockfile |
-| 5 Static assets | — | `.exe` to Releases only after Stefan confirms; logos to WebP |
+| 5 Static assets | — | `.exe` to Releases only after the operator confirms; logos to WebP |
 | 6–7 SW, API, calls | — | — |
 | 8–16 Budgets, RUM, INP, leaks, devices, React 19, XMTP, energy, report | — | Each one starts from the baseline |

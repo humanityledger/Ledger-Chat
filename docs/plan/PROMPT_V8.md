@@ -6,7 +6,7 @@
 > **Continúa, no sustituye:** `docs/plan/PROMPT_TESTFLIGHT_Y_LIQUID_GLASS.md` (plan de iPhone, 15-dic) y `docs/audit/IOS/` (estado y decisiones ya tomadas). Donde choquen, manda este en el orden de las fases y aquel en el detalle de iOS.
 
 > **Estado tras el PR del 22-dic-2026** (revalídalo):
-> - **A:** cuatro de los cinco tests en rojo, arreglados; `plist` al día. Contraste de la portada, arreglado. Falta `protected-surfaces` (lista por aprobar por Stefan) y la velocidad de la portada en móvil.
+> - **A:** cuatro de los cinco tests en rojo, arreglados; `plist` al día. Contraste de la portada, arreglado. Falta `protected-surfaces` (lista por aprobar por el operador) y la velocidad de la portada en móvil.
 > - **S:** arreglados S-01, S-03, S-07 y S-08; S-06 en parte. Abiertos S-02, S-04 y S-05. Detalle en `docs/audit/WALLET_2026-12-22.md`.
 > - **K:** K1 casi completo. Faltan el aviso a más miembros, medir en móviles y la decisión K2.
 > - **L:** construida y probada en local. Falta npm, Windows y las cinco personas.
@@ -30,7 +30,7 @@ Terminado significa:
 3. Los flujos principales funcionan en dos iPhones reales, con mala red y tras matar la app.
 4. Cada norma de Apple de la sección 6 tiene su prueba en `docs/audit/IOS/cumplimiento.md`.
 5. La mensajería ya no depende de la red de XMTP Labs.
-6. Ningún hallazgo alto de la wallet sigue sin arreglo o sin una decisión escrita de Stefan (fase S).
+6. Ningún hallazgo alto de la wallet sigue sin arreglo o sin una decisión escrita del operador (fase S).
 7. En una comunidad se entra y se escribe sin esperas ni pantallas bloqueadas (fase K).
 8. Cualquiera vincula su agente en menos de un minuto (fase L).
 
@@ -58,7 +58,7 @@ Terminado significa:
 - **Nada oculto a Apple (2.5.19).** Prohibido apagar la wallet, los agentes o cualquier función con un interruptor durante la revisión y encenderla después.
 - **Evidencia o «no verificado».** Vale un comando con su salida, un test, un vídeo del iPhone o un hash. «Parece que funciona» no vale.
 - Si una puerta falla, **para**: escribe qué falló y qué hace falta. No pases a la siguiente fase.
-- Si una decisión es de Stefan, déjala escrita con opciones, coste y tu recomendación. Sigue con lo que no dependa de ella.
+- Si una decisión es del operador, déjala escrita con opciones, coste y tu recomendación. Sigue con lo que no dependa de ella.
 
 ### 3. Orden de las fases
 
@@ -73,7 +73,7 @@ Terminado significa:
 | 7 | **D** | Backend | Inventario de rutas completo y sin huecos de permisos |
 | 8 | **E** | Fluidez de la interfaz | Presupuestos de la sección 5 cumplidos |
 | 9 | **T** | Los 20 elementos con ⭐ | 4 de 10 grupos siguen activos a la cuarta semana |
-| 10 | **F** | App nativa de iPhone | TestFlight interno en el iPhone de Stefan, misma cuenta que en la web |
+| 10 | **F** | App nativa de iPhone | TestFlight interno en el iPhone del operador, misma cuenta que en la web |
 | 11 | **G** | Cumplimiento con Apple | Cada fila de la sección 6 con prueba |
 | 12 | **H** | Ensayo final | Matriz completa en dos iPhones |
 
@@ -81,10 +81,10 @@ Terminado significa:
 
 #### Fase A. `main` en verde
 1. Reproduce los 5 tests que fallan. En cada uno decide si está mal el código o el test, y por qué. Cambiar lo que espera un test solo vale si el comportamiento nuevo es el decidido: cita el commit o la decisión.
-2. `protected-surfaces`: si falla por un cambio aprobado (#618), presenta el diff a Stefan antes de actualizar la lista.
+2. `protected-surfaces`: si falla por un cambio aprobado (#618), presenta el diff al operador antes de actualizar la lista.
 3. Dependencias: `overrides` para `plist` (5.0.1 o posterior) y lo demás que marque `npm audit`. Comprueba que `npx cap --version` y el build siguen funcionando.
 4. Lighthouse: contraste primero; después, qué retrasa el contenido principal. **No subas los límites.**
-5. Propón a Stefan quitar el permiso para saltarse los checks obligatorios.
+5. Propón al operador quitar el permiso para saltarse los checks obligatorios.
 
 #### Fase S. Auditoría de la wallet privada
 Es una auditoría interna. **No sustituye a la externa**: `"audit"` sigue en `null` y ningún texto puede decir lo contrario.
@@ -93,8 +93,8 @@ Es una auditoría interna. **No sustituye a la externa**: `"audit"` sigue en `nu
 
 | Id | Gravedad | Hallazgo | Prueba | Arreglo propuesto |
 |---|---|---|---|---|
-| **S-01** | Alta | **El tope por pago no se aplica al enviar desde la wallet.** El README promete «never more than 100 cUSDC», pero el tope solo se comprueba al pagar desde un chat (`lib/payments/direct-private.ts:44-46`). `PrivateWallet.send`, `shield` y `unshield` (`lib/aztec/wallet/client.ts:1769-1812`) no lo miran, y `amountProblem` solo compara con el saldo | **Confirmado con un test:** con el tope en 100, una orden de 5.000 cUSDC llega a la fase de prueba en las tres funciones. El test simulaba la configuración, la beta y la red; no se envió nada | Un único control dentro de `PrivateWallet`, el más estricto entre el tope configurado y `ALPHA_MAX_AMOUNT`. Sacar dinero a la propia cuenta nunca se bloquea. Stefan decide si `shield` cuenta. Hasta entonces, el README no es cierto |
-| **S-02** | Alta, de diseño | **Una firma de Ethereum es la llave completa y permanente.** Quien la consiga puede gastar siempre. El dominio EIP-712 solo lleva nombre y versión (`keys.ts:43-47`), así que otra web puede pedir la misma firma y solo protege el texto de aviso. Cerrar la entrada con wallet el 31-dic no lo arregla | Confirmado leyendo el código | No tocar `keys.ts`. Proponer a Stefan una migración a cuenta nueva con passkey, con aviso a quien tenga saldo. Relacionado: M-061, M-063, `PROTOCOLO_MAESTRO` §11.1 |
+| **S-01** | Alta | **El tope por pago no se aplica al enviar desde la wallet.** El README promete «never more than 100 cUSDC», pero el tope solo se comprueba al pagar desde un chat (`lib/payments/direct-private.ts:44-46`). `PrivateWallet.send`, `shield` y `unshield` (`lib/aztec/wallet/client.ts:1769-1812`) no lo miran, y `amountProblem` solo compara con el saldo | **Confirmado con un test:** con el tope en 100, una orden de 5.000 cUSDC llega a la fase de prueba en las tres funciones. El test simulaba la configuración, la beta y la red; no se envió nada | Un único control dentro de `PrivateWallet`, el más estricto entre el tope configurado y `ALPHA_MAX_AMOUNT`. Sacar dinero a la propia cuenta nunca se bloquea. El operador decide si `shield` cuenta. Hasta entonces, el README no es cierto |
+| **S-02** | Alta, de diseño | **Una firma de Ethereum es la llave completa y permanente.** Quien la consiga puede gastar siempre. El dominio EIP-712 solo lleva nombre y versión (`keys.ts:43-47`), así que otra web puede pedir la misma firma y solo protege el texto de aviso. Cerrar la entrada con wallet el 31-dic no lo arregla | Confirmado leyendo el código | No tocar `keys.ts`. Proponer al operador una migración a cuenta nueva con passkey, con aviso a quien tenga saldo. Relacionado: M-061, M-063, `PROTOCOLO_MAESTRO` §11.1 |
 | **S-03** | Media | **Al abrir con wallet de Ethereum no se comprueba quién firmó.** `assertRootOwner` solo se usa con passkey (`client.ts:1536`), no en la entrada normal (`client.ts:480`). Una wallet que firme con otra cuenta abriría una cuenta Aztec distinta y vacía | Confirmado en código; falta reproducirlo con una wallet real | Llamar a `assertRootOwner` también ahí. Probar antes con `v` 0/1 y 27/28 y con cuentas inteligentes, para no dejar a nadie fuera |
 | **S-04** | Media | **El historial de pagos se guarda sin cifrar y sobrevive al cierre de sesión.** Importes, destinatarios y hashes quedan en `localStorage` (`lib/aztec/wallet/history.ts:37-58`). Es deliberado, porque los movimientos de cUSDC no se pueden reconstruir, pero en un aparato compartido otra persona los lee | Confirmado en código | Cifrarlo con una clave que solo exista con la wallet abierta, o preguntar al salir: «conservar» o «borrar». Decir la verdad en la página de privacidad |
 | **S-05** | Media | **Si alguien colara un script, podría sacar datos a cualquier servidor.** La CSP permite `connect-src https: wss:` e `img-src https:` (`middleware.ts:407`) | Confirmado en código. No he encontrado un XSS | Lista exacta de destinos, primero en modo informe. Hay que resolver el nodo elegido por la persona, que hoy necesita esa apertura |
@@ -123,7 +123,7 @@ Es una auditoría interna. **No sustituye a la externa**: `"audit"` sigue en `nu
 13. **Agentes y wallet:** ningún agente puede pagar, firmar, ver saldos ni abrir la wallet, tampoco si se lo piden en un mensaje.
 14. **Mentiras de la interfaz:** cada frase de la wallet contra el código: «cifrado», «nadie puede ver», «tope», «confirmado», «sin comisión».
 
-**S3. Cierra así:** informe en `docs/audit/WALLET_<fecha>.md` con gravedad, prueba, arreglo y riesgo que queda. Lo explotable y sin arreglar **se le cuenta a Stefan en privado**, sin detalles en un PR público. Prepara el paquete para una auditoría externa: es lo único que da una garantía de verdad.
+**S3. Cierra así:** informe en `docs/audit/WALLET_<fecha>.md` con gravedad, prueba, arreglo y riesgo que queda. Lo explotable y sin arreglar **se le cuenta al operador en privado**, sin detalles en un PR público. Prepara el paquete para una auditoría externa: es lo único que da una garantía de verdad.
 
 #### Fase K. Comunidades que funcionan
 **La causa de «Check encrypted access now» no es solo lentitud.** Con el cifrado de grupo que se usa (MLS), **solo un dispositivo que ya está dentro puede meter a otro**. Si en ese momento no hay nadie conectado, el botón no puede funcionar, tarde lo que tarde. Además, el botón está mal hecho:
@@ -143,7 +143,7 @@ Esto está leído en el código, no medido en móviles. Mídelo primero.
 5. Al aprobar o invitar a alguien, añadirlo en ese momento desde el dispositivo de quien aprueba.
 6. Aviso de «alguien espera» a más miembros, con un límite para no molestar.
 
-**K2. Decisión de Stefan: quién abre la puerta cuando no hay nadie.**
+**K2. Decisión del operador: quién abre la puerta cuando no hay nadie.**
 
 | Opción | Efecto | Coste |
 |---|---|---|
@@ -152,7 +152,7 @@ Esto está leído en el código, no medido en móviles. Mídelo primero.
 | **3. Portero nuestro** | Funciona para todos sin hacer nada | Nuestro servidor pasa a ser miembro y podría leerlo todo. Solo valdría para públicas y avisando |
 | **4. Solo K1** | Mejora mucho si hay gente conectada | Con nadie conectado, se sigue esperando |
 
-Recomendación: **1 para las públicas; 2 más K1 para las privadas.** Las privadas nunca pierden el cifrado y las que ya existen no cambian sin permiso. No implementes ninguna hasta que Stefan elija; K1 sí.
+Recomendación: **1 para las públicas; 2 más K1 para las privadas.** Las privadas nunca pierden el cifrado y las que ya existen no cambian sin permiso. No implementes ninguna hasta que el operador elija; K1 sí.
 
 **K3. Pruebas:** crear, invitar, pedir entrar, aprobar, leer lo anterior, escribir, responder, reaccionar, adjuntar, fijar, silenciar, expulsar, vetar, salir, volver, cambiar roles, varios canales, borrar. Cada una con **nadie conectado**, un miembro, 50 y 500 miembros; con dos dispositivos, mala red, app cerrada a mitad y persona expulsada que intenta leer lo nuevo.
 
@@ -205,9 +205,9 @@ Hoy hay que copiar una dirección del ordenador a la app y una clave de la app a
 
 **Otros agentes:** `link --client claude-code | claude-desktop | cursor | otro` deja escrita la configuración MCP de cada uno. Comprueba en su documentación actual cuáles la admiten y anuncia solo los que hayas probado. La vía manual se queda como alternativa.
 
-**Límite que hay que decir:** el agente trabaja en un ordenador encendido. Un servicio nuestro siempre activo sería más cómodo, pero podría leer las conversaciones: no se hace sin decisión de Stefan.
+**Límite que hay que decir:** el agente trabaja en un ordenador encendido. Un servicio nuestro siempre activo sería más cómodo, pero podría leer las conversaciones: no se hace sin decisión del operador.
 
-**Publicación:** `npx` necesita el paquete en npm, y publicarlo lo aprueba Stefan. Mientras tanto, prueba la instalación desde un archivo adjunto a una versión de GitHub.
+**Publicación:** `npx` necesita el paquete en npm, y publicarlo lo aprueba el operador. Mientras tanto, prueba la instalación desde un archivo adjunto a una versión de GitHub.
 
 **Puerta:** cinco personas que no conocen el proyecto lo vinculan sin ayuda en menos de 60 s, en Windows y Mac, y diez ataques al código (repetido, caducado, adivinado, de otra cuenta…) fallan con su test.
 
@@ -240,12 +240,12 @@ Sigue F1–F5 y F7 de `PROMPT_TESTFLIGHT_Y_LIQUID_GLASS.md`, con estos cambios:
 - **Versión de Capacitor:** como aún no hay proyecto, empieza en Capacitor 9 **si** el CI tiene Xcode 27 estable y todos los plugins lo soportan. Si no, 8.5 o posterior con Xcode 26. Todos los `@capacitor/*` en la misma versión.
 - **Interfaz dentro de la app**, no cargada de una URL remota, salvo que el pico de F1 demuestre que es inviable (4.2 y 2.5.2).
 - **XMTP en iPhone:** mide el SDK de navegador en WKWebView con más de 100 MB de base de datos, matando la app a mitad de un envío. Si pierde datos, propón el SDK nativo de iOS con un plugin propio.
-- **Necesitas de Stefan:** Team ID, clave de API de App Store Connect en los secretos de GitHub, un Mac y su iPhone.
+- **Necesitas del operador:** Team ID, clave de API de App Store Connect en los secretos de GitHub, un Mac y su iPhone.
 
 #### Fase G. Cumplimiento
 Completa `docs/audit/IOS/cumplimiento.md` con la sección 6 y prepara sin enviar nada:
 - notas para la revisión;
-- cuenta de demostración que **no dependa de una passkey ni de un pasaporte**, y otra para chatear con ella. Si exige una vía de acceso especial, documéntala en las notas y propónsela a Stefan: no abras un atajo en `PERSONHOOD_REQUIRED`;
+- cuenta de demostración que **no dependa de una passkey ni de un pasaporte**, y otra para chatear con ella. Si exige una vía de acceso especial, documéntala en las notas y propónsela al operador: no abras un atajo en `PERSONHOOD_REQUIRED`;
 - ficha en los cinco idiomas, comprobada frase a frase contra el código;
 - inventario de datos, manifiesto de privacidad y etiquetas.
 
@@ -284,7 +284,7 @@ La matriz completa en dos iPhones con versiones distintas de iOS, instalando des
 | Errores en consola en el recorrido completo | 0 |
 | Rutas de lectura, p95 en el servidor | 300 ms |
 
-Los de INP, chat, arranque, comunidades, agente y p95 son objetivos propuestos: mide primero y ajusta con Stefan si no son realistas.
+Los de INP, chat, arranque, comunidades, agente y p95 son objetivos propuestos: mide primero y ajusta con el operador si no son realistas.
 
 ### 6. Normas de Apple que deciden
 
@@ -310,9 +310,9 @@ Relee las Guidelines el día que empieces la fase G: cambian. Última revisión 
 ### 7. Qué entregas al cerrar cada fase
 1. PR en borrador, uno por asunto, con el resultado de los checks.
 2. `docs/audit/IOS/ESTADO.md` al día: hecho, prueba, puerta y siguiente paso exacto.
-3. Un resumen de 15 líneas como máximo: qué quedó probado, qué no, y qué debe decidir Stefan.
+3. Un resumen de 15 líneas como máximo: qué quedó probado, qué no, y qué debe decidir el operador.
 
-### 8. Decisiones que solo puede tomar Stefan
+### 8. Decisiones que solo puede tomar el operador
 1. **Entidad legal y cuenta de organización.** Sin ella no hay lanzamiento público con wallet. ¿Cuándo?
 2. ¿Lanzar primero una edición **sin wallet**? Sería otro binario que mantener. El riesgo de la cuenta individual baja, pero no desaparece.
 3. Países de lanzamiento, China, Francia y edad mínima.

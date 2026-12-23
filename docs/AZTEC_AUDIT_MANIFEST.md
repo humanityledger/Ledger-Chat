@@ -59,7 +59,7 @@ v6.0.0 offers encrypted stores (OPFS SQLite with an encryption key, `wallets/src
 4. **New accounts.** A new account deploys by claiming in the same transaction (`FeeJuicePaymentMethodWithClaim`). Later transactions pay from the account's Fee Juice balance, and the next transaction claims any deposit that has become ready (`isL1ToL2MessageReady`).
 5. **No stuck deposits.** Claim secrets are derived, never only stored. `recoverFeeJuiceClaims` finds this account's deposits in L1 logs and re-derives their secrets, so Fee Juice bridged from one device can be claimed from another. Secret indexes are never reused.
 6. **Privacy, as the user is told.** Amounts, senders, recipients and private balances stay private. The L1 deposit and the account's role as fee payer are public, so an account's transactions can be linked. A private FPC would remove that link; the documented example is community code that needs review.
-7. **Status.** Not yet run against Alpha. The first run is a small deposit, made by Stefan.
+7. **Status.** Not yet run against Alpha. The first run is a small deposit, made by the operator.
 
 ## 4. Proof of the peer's Aztec address (G7)
 

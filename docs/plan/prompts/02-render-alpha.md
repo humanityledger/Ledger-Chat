@@ -124,7 +124,7 @@ Una escena en la landing ("On Aztec Alpha") con lo esencial y un enlace a una p�
 6.  Actualizaciones y migración.
     ◦ Cuando la red se actualiza, un rollup nuevo se vuelve canónico, el estado no pasa solo y las apps se redespliegan.
     ◦ Qué hará Ledger Chat cuando pase: aviso en la franja de estado, plazo, cómo recuperar un escrow o un stream abierto, y dónde se publicarán las clases nuevas.
-    ◦ Si no hay plan escrito, se escribe en docs/alpha/ antes de publicar la escena (pide a Stefan que lo apruebe).
+    ◦ Si no hay plan escrito, se escribe en docs/alpha/ antes de publicar la escena (pide al operador que lo apruebe).
 7.  Estado de la red y del servicio. Enlace a la página de redes de Aztec y a nuestro /status. El bloque actual de Aztec Alpha en directo, con su hora.
 8.  Contratos:
     ◦ nombre, dirección o class id (de deployments/);
@@ -140,7 +140,7 @@ Una escena en la landing ("On Aztec Alpha") con lo esencial y un enlace a una p�
     ◦ Aztec se asienta en Ethereum, con el chain id real.
     ◦ El portal de Ledger Chat está escrito y probado, no desplegado, y se activará tras una revisión externa.
 12.  Seguridad y reporte de fallos.
-    ◦ Nuestro canal: SECURITY.md del repositorio o un /security con contacto y tiempos de respuesta. Si no existe, créalo con el texto que apruebe Stefan; no inventes plazos.
+    ◦ Nuestro canal: SECURITY.md del repositorio o un /security con contacto y tiempos de respuesta. Si no existe, créalo con el texto que apruebe el operador; no inventes plazos.
     ◦ Para fallos del protocolo de Aztec, su vía oficial: GitHub Private Vulnerability Reporting de aztec-packages y su SECURITY.md.
 13.  Camino hacia Beta. Aztec define Beta por métricas sostenidas, no por una fecha: latencia, rendimiento y disponibilidad, según su documentación. Explícalo en una línea y cómo encaja nuestra hoja de ruta, sin fechas inventadas.
 14.  Primer pago y cifras en directo, ya presentes en sus escenas, con enlace desde aquí.
@@ -149,7 +149,7 @@ Tono de esta parte
 • Frases cortas y exactas, del tipo "Alpha is early software. Critical bugs are expected. We cap every payment at 100 HLC." La transparencia es la mayor muestra de madurez que se le puede dar a un equipo de protocolo.
 • Nada de "100 % private", "unhackable", "bank-grade" ni "military-grade".
 • Cuando citas a Aztec, enlazas. Si una cifra de Aztec cambia, el test de contenido falla y obliga a revisar: guarda la fecha de comprobación de cada fuente en content.ts.
-Fuera del código: para Stefan, no para el agente
+Fuera del código: para el operador, no para el agente
 • Pedir el alta de Ledger Chat en el directorio oficial de ecosistema de Aztec (aztec.network/ecosystem tiene un formulario para proyectos que faltan). Es el camino real para que Aztec Labs lo tenga en su lista.
 • Aprobar los textos de riesgo, migración y seguridad antes de publicarlos.
 • Consultar con el abogado (OD-8) el contador de visitantes y el nombre.
@@ -158,5 +158,5 @@ Definición de terminado
 [ ] Ningún texto borroso en reposo, ninguna línea de 1 px desalineada, ningún salto de color entre póster y vídeo.
 [ ] Parte B: la escena "On Aztec Alpha" y la página /alpha con los 15 puntos, cada uno con su fuente y su fecha de comprobación.
 [ ] Los datos que dependen de la red (versión, chain id, bloque, topes) salen de la configuración o de la red, nunca escritos a mano.
-[ ] La lista de tareas para Stefan está en la descripción de la PR.
+[ ] La lista de tareas para el operador está en la descripción de la PR.
 [ ] Las cuatro comprobaciones obligatorias en verde.

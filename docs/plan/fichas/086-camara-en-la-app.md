@@ -6,7 +6,7 @@ Pantallas: 086
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Escrita en la ola 38 (15-dic-2026). Hasta que Stefan la apruebe no hay código de esta función.
+Escrita en la ola 38 (15-dic-2026). Hasta que el operador la apruebe no hay código de esta función.
 
 ## 1. Hoy
 
@@ -41,7 +41,7 @@ Ninguna ruta nueva. El envío usa las rutas de adjuntos que ya existen.
 
 - Nada sale del dispositivo hasta pulsar Enviar; sale cifrado, como hoy.
 - Una foto hecha con la cámara de la app se dibuja en un canvas: no lleva EXIF ni GPS por construcción. Con eso, para las fotos hechas así, la frase del tablero sí sería verdad.
-- Para fotos elegidas de la galería sigue la regla de hoy (se quitan si se pueden volver a codificar). Propuesta: cuando no se pueda, avisar antes de enviar («Esta foto se enviará con sus datos originales»). Eso es texto nuevo de privacidad: Stefan decide.
+- Para fotos elegidas de la galería sigue la regla de hoy (se quitan si se pueden volver a codificar). Propuesta: cuando no se pueda, avisar antes de enviar («Esta foto se enviará con sus datos originales»). Eso es texto nuevo de privacidad: El operador decide.
 - El servidor no ve nada nuevo: la pantalla 220 no cambia.
 
 ## 6. Ajustes

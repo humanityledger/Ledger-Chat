@@ -29,5 +29,5 @@ Primera pasada: 15-dic-2026, sobre `main` 566b6a0, leyendo el código. Nada de e
 | Soporte y contacto | **Hecho en la web** | `/support` lleva a `/docs/contact`, con `help@ledgerchat.org` (T13). Falta: comprobar que el buzón recibe correo y enlazarla dentro de la app (F6). |
 | DSA | **Decisión** | Con gestor. |
 | China (CallKit) | **Decisión** T7 | — |
-| Seguridad de la cuenta de Apple | **Pendiente** (Stefan) | Verificación en dos pasos, roles mínimos, clave de API solo en el CI, renovación automática. |
+| Seguridad de la cuenta de Apple | **Pendiente** (el operador) | Verificación en dos pasos, roles mínimos, clave de API solo en el CI, renovación automática. |
 | Dominios asociados | **En curso** | `/.well-known/` es público en el middleware (15-dic, con test). Falta el archivo, que necesita el Team ID (F2). |

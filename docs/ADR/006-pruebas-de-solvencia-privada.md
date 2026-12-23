@@ -1,6 +1,6 @@
 # ADR 006: Cómo demostrar «tengo al menos X» desde la private wallet sin revelar el saldo
 
-Estado: **propuesta, espera a Stefan y a respuestas de Aztec Labs (Q11 a Q15 en `docs/AZTEC_DECISIONS.md`)** · Fecha: 17/12/2026 · Dueño: Stefan Antonio Cirisanu · Clase PROTOCOLO: (d) propuesta nuestra · Prompt: `docs/plan/PROMPT_PAGOS_SOLVENCIA_Y_POSTCUANTICO.md` C.0
+Estado: **propuesta, espera al operador y a respuestas de Aztec Labs (Q11 a Q15 en `docs/AZTEC_DECISIONS.md`)** · Fecha: 17/12/2026 · Dueño: el operador · Clase PROTOCOLO: (d) propuesta nuestra · Prompt: `docs/plan/PROMPT_PAGOS_SOLVENCIA_Y_POSTCUANTICO.md` C.0
 
 No hay código de producto en esta fase. Este documento existe para que nadie construya el circuito antes de saber si una de las opciones es posible sin tocar claves.
 
@@ -19,7 +19,7 @@ No hay código de producto en esta fase. Este documento existe para que nadie co
 - **Qué prueba:** que conoces K notas (K fijo, con relleno de valor 0) incluidas en el árbol de notas del bloque N, no anuladas en ese bloque, del token T y del propietario P, y que su suma es ≥ X.
 - **Entradas públicas:** `threshold`, `token`, `block_number`, raíz de estado, `ctx_hash` y `owner_commit`.
 - **Entradas privadas:** notas, caminos de Merkle, pruebas de no anulación y `nsk_app` del token.
-- **Bloqueo:** necesita `nsk_app` del contrato del token fuera de ese contrato. Si el PXE no la entrega de forma soportada, obtenerla supondría tocar material de claves. **No se sigue sin la respuesta a Q11 y sin la aprobación de Stefan.**
+- **Bloqueo:** necesita `nsk_app` del contrato del token fuera de ese contrato. Si el PXE no la entrega de forma soportada, obtenerla supondría tocar material de claves. **No se sigue sin la respuesta a Q11 y sin la aprobación del operador.**
 - **Coste:** no medido.
 
 ### 2. Función privada de un contrato propio con utilidades de historial de aztec-nr
@@ -38,7 +38,7 @@ No hay código de producto en esta fase. Este documento existe para que nadie co
 
 - **Cómo funciona:** la persona mueve X a una nota de nuestro contrato, bloqueada hasta una fecha. La prueba demuestra que tiene una nota sin gastar de ese contrato con valor ≥ umbral.
 - **Ventajas:** no necesita claves de otro contrato y da garantía hasta la fecha del bloqueo, lo más honesto para el comercio entre personas.
-- **Coste:** exige desplegar un contrato (testnet primero; en mainnet, Stefan, preflight y auditoría, ADR 005) y mover valor, que en mainnet confirma la propia persona.
+- **Coste:** exige desplegar un contrato (testnet primero; en mainnet, el operador, preflight y auditoría, ADR 005) y mover valor, que en mainnet confirma la propia persona.
 
 ### 5. Descartada como prueba: simular `balance_of_private`
 
@@ -59,7 +59,7 @@ No produce nada verificable por un tercero. Si alguna vez se muestra, la interfa
 2. En paralelo, reproducir la opción 3 como investigación.
 3. Elegir la opción 1 solo si Aztec Labs responde a Q11 con una vía soportada.
 
-## Decisiones de Stefan
+## Decisiones del operador
 
 1. Elegir opción (o esperar a Aztec).
 2. Autorizar `SolvencyVault` en testnet.

@@ -121,10 +121,10 @@
 
 | Punto | Gravedad | Quién decide |
 |---|---|---|
-| 15 vulnerabilidades moderadas en dependencias; su arreglo exige subir de versión mayor AppKit, BullMQ, Cheerio, PM2 o Ledger, y RainbowKit no tiene arreglo. Hacen fallar 2 checks. | Moderada | Stefan |
-| `findSuspensionForWallet` deja pasar si falla la base de datos (*fails open*, documentado) | Diseño | Stefan |
-| Tu nombre completo en `CLAUDE.md` hace fallar «IP and Watermark Verification» | Privacidad | Stefan |
-| `new Function()` en `docs/design/canvas/verify/dcshim.js` (no se publica) hace fallar «Static Security Analysis» | Baja | Stefan |
+| 15 vulnerabilidades moderadas en dependencias; su arreglo exige subir de versión mayor AppKit, BullMQ, Cheerio, PM2 o Ledger, y RainbowKit no tiene arreglo. Hacen fallar 2 checks. | Moderada | El operador |
+| `findSuspensionForWallet` deja pasar si falla la base de datos (*fails open*, documentado) | Diseño | El operador |
+| Tu nombre completo en `CLAUDE.md` hace fallar «IP and Watermark Verification» | Privacidad | The operator |
+| `new Function()` en `docs/design/canvas/verify/dcshim.js` (no se publica) hace fallar «Static Security Analysis» | Baja | El operador |
 | 9 rutas de API viejas, abiertas y sin uso (§5) | Baja: superficie innecesaria | Retirarlas es seguro |
 | `/api/user/search` sin `requireWallet` | Baja | Corregible |
 | Lighthouse: presupuesto de rendimiento | Calidad | — |
@@ -156,7 +156,7 @@ Los scripts usados están en la conversación del 17-12-2026. Se pueden pasar a 
 
 ## 9. Hecho el mismo día, tras la auditoría (rama `claude/cleanup-studio-dead-code`)
 
-Con permiso de Stefan («Studio lo eliminamos… borra código viejo inservible»):
+Con permiso del operador («Studio lo eliminamos… borra código viejo inservible»):
 
 | Cambio | Detalle | Evidencia |
 |---|---|---|

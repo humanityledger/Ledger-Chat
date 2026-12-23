@@ -1,6 +1,6 @@
 # Draft Upstream RFC / Issue: Private Transfer Event for AIP-20 Token (`A-06`)
 
-> **Status: draft, not opened yet.** Stefan reviews and submits to the `aztec-standards` repository.
+> **Status: draft, not opened yet.** The operator reviews and submits to the `aztec-standards` repository.
 
 **Title:** RFC: Emit an optional private transfer event in AIP-20 `transfer_private_to_private` for wallet activity discovery
 

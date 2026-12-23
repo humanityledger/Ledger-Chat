@@ -7,9 +7,9 @@ Un producto se vuelve viral cuando la primera experiencia funciona a la primera.
 Reglas que siguen en vigor
 • Cero mock: ninguna cifra de usuarios inventada, ningún "trusted by".
 • Los mensajes directos van E2E con MLS a través de XMTP, y el servidor nunca ve su contenido. Las comunidades las lee el servidor y se dice.
-• Aztec Alpha: los pagos siguen en alpha cerrada, con invitación, como mucho 20 testers y 100 HLC por pago. El crecimiento abierto es para la mensajería, no para los pagos, hasta que Stefan firme la ola siguiente.
+• Aztec Alpha: los pagos siguen en alpha cerrada, con invitación, como mucho 20 testers y 100 HLC por pago. El crecimiento abierto es para la mensajería, no para los pagos, hasta que el operador firme la ola siguiente.
 • Nada de analítica de terceros, píxeles de anuncios ni identificadores entre sitios. Las métricas son agregadas y propias.
-• Ramas claude/, sin fusionar, sin desplegar, sin cambiar la infraestructura de Railway (eso lo hace Stefan con lo que tú prepares), y las cuatro comprobaciones obligatorias en verde.
+• Ramas claude/, sin fusionar, sin desplegar, sin cambiar la infraestructura de Railway (eso lo hace el operador con lo que tú prepares), y las cuatro comprobaciones obligatorias en verde.
 Objetivos medibles (los SLO)
 Medida
 Objetivo
@@ -29,7 +29,7 @@ Cada objetivo tiene su métrica en un panel, su alerta y su línea en el runbook
 Fase 0. Que los mensajes lleguen siempre (puerta)
 1.  Leer los avisos [delivery] de Railway (PR #155): agrupar por tipo, navegador y error. Encontrar la causa real de los mensajes que no llegan y arreglarla. La PR explica la causa con los registros que la prueban.
 2.  Prueba de entrega de extremo a extremo que corre cada hora en la CI contra la red de producción de XMTP:
-    ◦ dos cuentas de prueba dedicadas, con claves en secretos de GitHub, nunca de Stefan;
+    ◦ dos cuentas de prueba dedicadas, con claves en secretos de GitHub, nunca del operador;
     ◦ envía, recibe y mide el tiempo;
     ◦ se combina en Chromium y WebKit;
     ◦ si falla dos veces seguidas, alerta.
@@ -40,12 +40,12 @@ Fase 1. Cimientos para crecer
     ◦ Revisa todo lo que vive en la memoria del proceso: límites de peticiones, colas, cachés, sesiones, sockets.
     ◦ Pásalo a Redis o a Postgres.
     ◦ Un test arranca dos instancias en la CI y comprueba que un límite de peticiones se respeta entre las dos.
-    ◦ Deja preparado railway.toml con numReplicas y la región, para que Stefan lo active.
+    ◦ Deja preparado railway.toml con numReplicas y la región, para que el operador lo active.
 2.  Migraciones fuera del arranque. Un paso de Railway propio (o un job) que migra antes de arrancar las réplicas. start.sh no migra. Si la migración falla, el despliegue se detiene y las réplicas viejas siguen sirviendo.
 3.  CDN delante.
     ◦ Cabeceras de caché correctas en todo lo estático (immutable), en la landing estática y en /u/*.
     ◦ Vary y no-store en lo privado.
-    ◦ Una guía paso a paso para que Stefan ponga Cloudflare (u otra CDN) delante de Railway, sin romper WebSocket, cookies ni CSP.
+    ◦ Una guía paso a paso para que el operador ponga Cloudflare (u otra CDN) delante de Railway, sin romper WebSocket, cookies ni CSP.
 4.  Base de datos.
     ◦ Revisa los índices de las 20 consultas más frecuentes (con pg_stat_statements si está disponible; si no, desde el código).
     ◦ Añade los que falten con migraciones sin bloqueo (CREATE INDEX CONCURRENTLY en una migración aparte).
@@ -54,13 +54,13 @@ Fase 1. Cimientos para crecer
     ◦ OpenTelemetry en el servidor: trazas de las rutas y métricas de latencia, errores y saturación.
     ◦ Logs estructurados en JSON con un id de petición.
     ◦ Un panel con los SLO.
-    ◦ Alertas (correo o webhook que Stefan configure) para disponibilidad, errores 5xx, latencia p95 y la prueba de entrega.
+    ◦ Alertas (correo o webhook que el operador configure) para disponibilidad, errores 5xx, latencia p95 y la prueba de entrega.
     ◦ Nada de contenido de mensajes ni direcciones completas en logs.
 6.  Prueba de carga con k6, en el repositorio y en un job manual de la CI:
     ◦ escenarios de inicio de sesión, presencia, contactos, usernames, búsqueda exacta, /api/stats/live, la landing y /u/*;
     ◦ con perfiles de 1.000, 10.000 y 50.000 usuarios virtuales;
     ◦ el informe dice dónde se rompe y por qué.
-    Nunca contra producción sin permiso escrito de Stefan; por defecto, contra un entorno de pruebas de Railway.
+    Nunca contra producción sin permiso escrito del operador; por defecto, contra un entorno de pruebas de Railway.
 7.  Puerta: carga sostenida de 10× el pico esperado de lanzamiento sin incumplir los SLO de la API, en el entorno de pruebas.
 Fase 2. Tiempo real propio y menos sondeo
 1.  Un canal en tiempo real:
@@ -87,14 +87,14 @@ Fase 2. Tiempo real propio y menos sondeo
     ◦ LedgerChatV2.tsx se divide en módulos con responsabilidad clara, sin cambiar el comportamiento, con tests de que el envío, la recepción y las llamadas siguen igual.
 6.  Puerta: en la prueba de carga, la presencia y "escribiendo" de 10.000 conexiones simultáneas a través del canal, con las peticiones HTTP por usuario y minuto bajando al menos un 80 % frente a hoy.
 Fase 3. Global
-1.  Segunda región (América) cuando Stefan la active: las réplicas leen de la réplica de Postgres más cercana y escriben en la principal. El canal en tiempo real funciona entre regiones con Redis.
+1.  Segunda región (América) cuando el operador la active: las réplicas leen de la réplica de Postgres más cercana y escriben en la principal. El canal en tiempo real funciona entre regiones con Redis.
 2.  Llamadas.
     ◦ peerjs-server con dos instancias o la señalización en el canal propio.
     ◦ TURN de Cloudflare con credenciales de corta vida.
     ◦ Métrica de llamadas que conectan.
 3.  Idiomas.
     ◦ Internacionalización de la app y la landing (por ejemplo next-intl), con inglés primero.
-    ◦ Español, portugués, francés, alemán, turco, árabe (derecha a izquierda), hindi, indonesio, japonés, coreano y chino simplificado cuando Stefan apruebe las traducciones.
+    ◦ Español, portugués, francés, alemán, turco, árabe (derecha a izquierda), hindi, indonesio, japonés, coreano y chino simplificado cuando el operador apruebe las traducciones.
     ◦ Ningún texto en imágenes.
 4.  Modo degradado.
     ◦ Interruptores para apagar funciones pesadas sin desplegar (presencia, globo, GIF, comunidades) si la carga sube.
@@ -118,7 +118,7 @@ Se construye en paralelo a las fases, pero se activa solo cuando la fase 0 esté
     ◦ Sin pantallas de bienvenida largas: entrar, elegir @username (con sugerencias si está ocupado) y hablar.
     ◦ Estados vacíos que invitan a escribir a alguien, con el QR y el enlace a mano.
 7.  Momentos que la gente quiere enseñar. El QR con marca, el primer pago privado y los stickers son bonitos por sí mismos: que se puedan guardar y compartir como imagen limpia, con la marca de Ledger Chat discreta.
-8.  Referidos honestos. Si algún día hay recompensas, solo cuando Stefan las decida y el abogado las revise (MiCA). Hasta entonces, el bucle es social, no económico. Nada de prometer tokens.
+8.  Referidos honestos. Si algún día hay recompensas, solo cuando el operador las decida y el abogado las revise (MiCA). Hasta entonces, el bucle es social, no económico. Nada de prometer tokens.
 9.  Métricas de crecimiento, propias y agregadas:
     ◦ activación (cuenta con primer mensaje enviado);
     ◦ retención del día 1, 7 y 30 por cohorte semanal;
@@ -141,7 +141,7 @@ El crecimiento viral atrae abuso. Tiene que estar listo antes:
     ◦ moderación (reportar, ocultar, expulsar, límites de publicación), un panel de moderación mínimo y una cola de denuncias;
     ◦ como el servidor las lee, la obligación de responder a denuncias de contenido ilegal es real. Prepara el flujo y la plantilla, y que el abogado (OD-8) confirme lo que pide la DSA en la UE.
 • Sybil y bots: alpha de pagos con invitación (ya existe). Para la mensajería abierta, límites por cuenta y por IP en el registro, y un desafío ligero solo cuando haya señales de abuso, sin captchas de terceros que rastreen.
-Plan de lanzamiento (lo prepara el agente, lo ejecuta Stefan)
+Plan de lanzamiento (lo prepara el agente, lo ejecuta el operador)
 1.  Lista de comprobación del día D:
     ◦ SLO en verde 7 días;
     ◦ prueba de carga a 10×;
@@ -151,9 +151,9 @@ Plan de lanzamiento (lo prepara el agente, lo ejecuta Stefan)
     ◦ plan de vuelta atrás probado una vez.
 2.  Kit de prensa: descripción en 50, 100 y 300 palabras; capturas reales en blanco; logo; el vídeo de la landing; datos con fuente (los del globo en directo); contacto.
 3.  Textos de anuncio para X, Farcaster, el foro y el Discord de Aztec, y Product Hunt, en el tono de la landing: frases cortas, verificables, sin superlativos. Cada cifra con su enlace.
-4.  Alta en el directorio de ecosistema de Aztec con la ficha completa, si Stefan no la ha pedido ya.
+4.  Alta en el directorio de ecosistema de Aztec con la ficha completa, si el operador no la ha pedido ya.
 5.  Lanzamiento por olas: primero a las comunidades de Aztec y de privacidad, luego mensajería y web3 en general. Entre ola y ola, 48 h mirando los SLO.
-Lo que hace Stefan (fuera del código)
+Lo que hace el operador (fuera del código)
 • Activar réplicas, segunda región y réplica de Postgres en Railway, y poner la CDN. El agente le deja la guía y el coste estimado por mes de cada paso, con su fuente.
 • Crear las dos cuentas de prueba de entrega y guardar sus claves como secretos de GitHub.
 • Aprobar traducciones, textos de moderación y el plan de lanzamiento.
@@ -165,4 +165,4 @@ Definición de terminado
 [ ] Fase 3: preparada la segunda región; señalización de llamadas redundante; i18n; interruptores y sala de espera.
 [ ] Crecimiento: enlace o QR hasta el primer mensaje en ≤ 60 s; compartir en un toque; tarjetas OG sin direcciones; invitaciones a grupos; PWA; métricas agregadas.
 [ ] Confianza y seguridad: límites, bloqueo y denuncia, moderación de comunidades y nombres reservados, listos antes de abrir.
-[ ] Plan de lanzamiento, kit de prensa y tareas de Stefan escritos. Cada PR con sus cuatro comprobaciones en verde.
+[ ] Plan de lanzamiento, kit de prensa y tareas del operador escritos. Cada PR con sus cuatro comprobaciones en verde.

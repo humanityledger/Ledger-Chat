@@ -2,7 +2,7 @@
 
 `scripts/alpha/purge.mjs` clears the personal admission fields once `retainUntil` has passed. That date is 6 months after `closedAlpha.until`. The script is idempotent and exits when it is done. It is rehearsed in CI by `.github/workflows/alpha-invites-rehearsal.yml`.
 
-Stefan does these steps once, in Railway. The agent does not change Railway.
+The operator does these steps once, in Railway. The agent does not change Railway.
 
 1. In the project, create a **new service** from the same GitHub repository. Name it `alpha-purge`.
 2. In that service's settings, set the **config file path** to `/railway.purge.toml`.

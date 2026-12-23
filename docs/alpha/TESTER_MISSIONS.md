@@ -4,10 +4,10 @@
 work end to end, from one person's phone to another's, without anyone's money at risk. The value of the alpha is the
 evidence it produces, not the token.
 
-**Who:** at most 50 named testers (OD-4 amended), invited only by Stefan's wallet. Each tester accepts the alpha terms
+**Who:** at most 50 named testers (OD-4 amended), invited only by the operator's wallet. Each tester accepts the alpha terms
 written by counsel (OD-8) before the first code. **How long:** 8 weeks from the first deployment (OD-9).
 
-**What each tester receives:** HLC issued by Stefan (the only operation he signs), and Fee Juice for network fees
+**What each tester receives:** HLC issued by the operator (the only operation he signs), and Fee Juice for network fees
 through a fee link (OD-9, budget open). HLC is free and has no value; Fee Juice has a market value and is counted as
 the alpha's maximum loss.
 
@@ -25,11 +25,11 @@ Each mission has a pass condition that the tester confirms in the app, and that 
 | M6 | Once the wave 1 classes are deployed: try to open an escrow or a stream above 100 HLC | The app refuses before signing and the contract would refuse too (OD-2). Direct private sends have no cap: HLC has no value |
 | M7 | Make a voice call and a video call with another tester | Both connect and you hear and see each other |
 | M8 | Close the app, reopen it a day later | Messages and balance are there, with no new signature beyond the wallet's |
-| M9 | Report one thing that confused you | A report in the alpha channel Stefan gives each tester |
+| M9 | Report one thing that confused you | A report in the alpha channel the operator gives each tester |
 
 ## What we measure (and where)
 
-Targets are proposals for Stefan to sign before the first code; none is a result yet.
+Targets are proposals for the operator to sign before the first code; none is a result yet.
 
 | Measure | Source | Proposed target |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ proved, sent, mined, failed with a reason). Today only message delivery is repor
 
 The alpha is finished when:
 
-- the 8 weeks have passed, or Stefan ends it earlier;
+- the 8 weeks have passed, or the operator ends it earlier;
 - every measure above has at least two weeks of data;
 - no open incident is classed high or critical in `docs/INCIDENT_RESPONSE.md`;
 - the results are published in the repository, aggregated and without personal data.

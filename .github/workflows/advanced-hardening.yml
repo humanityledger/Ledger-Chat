@@ -322,22 +322,19 @@ jobs:
       - name: Verify no personal names in tracked files
         run: |
           echo "=== Personal Name Redaction Check ==="
-          # Check that no personal name appears in tracked source files
-          # (using a placeholder since the actual name has been redacted from the codebase)
+          # The operator asked for the name to leave the documents (23 Dec 2026): it stays only where the law or a
+          # checksum needs it. The patterns are kept in base64 so that this file does not hold the name either.
           PATTERNS=(
-            "Stefan Antonio"
-            "Cirisanu"
+            "$(printf 'U3RlZmFuIEFudG9uaW8=' | base64 -d)"
+            "$(printf 'Q2lyaXNhbnU=' | base64 -d)"
           )
           FAIL=0
           for pattern in "${PATTERNS[@]}"; do
-            # The legal notice must name the owner (LSSI art. 10), so the legal
-            # files, the docs and this workflow are allowed to. Also allowed (17 Dec 2026,
-            # operator decision; everything else says "the operator"):
-            #   LICENSE-MIT, TRADEMARKS.md and the copyright line in app/layout.tsx: legal notices;
-            #   lib/i18n/**: translations of those notices and of the terms;
+            # Allowed: lib/constants/legalEntity.ts, the one place the legal notice reads the provider from
+            #   (LSSI art. 10, GDPR art. 13); lib/i18n/docs/**: the translated summary of the terms, keyed by that text;
             #   prisma/migrations/**: applied migrations, whose checksum Prisma verifies;
             #   contracts/aztec/**: comments inside compiled sources (changing them means a recompile).
-            HITS=$(git grep -l "$pattern" -- ':!*.log' ':!*.jsonl' ':!NOTICE' ':!LICENSE' ':!LICENSE-MIT' ':!TRADEMARKS.md' ':!app/layout.tsx' ':!lib/i18n/**' ':!prisma/migrations/**' ':!contracts/aztec/**' ':!lib/constants/legalEntity.ts' ':!lib/docs/pages/company.ts' ':!app/team/**' ':!docs/**' ':!.github/**' 2>/dev/null || true)
+            HITS=$(git grep -l "$pattern" -- ':!lib/constants/legalEntity.ts' ':!lib/i18n/docs/**' ':!prisma/migrations/**' ':!contracts/aztec/**' 2>/dev/null || true)
             if [ -n "$HITS" ]; then
               echo "WARNING: Personal name pattern '$pattern' found in: $HITS"
               FAIL=1

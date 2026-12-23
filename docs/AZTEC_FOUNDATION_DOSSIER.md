@@ -34,7 +34,7 @@ Humanity Ledger (Ledger Chat) is a messaging application with private payments o
 
 ### Q1–Q10 — all OPEN
 
-Provisional positions are in [`docs/AZTEC_DECISIONS.md`](AZTEC_DECISIONS.md). None has an Aztec reply. Each interim line is: keep the pattern already in the code (Path A: notes and Aztec nullifiers, noir-contracts v6 examples) until Aztec Labs answers or a new decision is written down. The recommended posture for each question is the last section of that file (16 November 2026). It does not close the question and it is not a confirmation by Stefan.
+Provisional positions are in [`docs/AZTEC_DECISIONS.md`](AZTEC_DECISIONS.md). None has an Aztec reply. Each interim line is: keep the pattern already in the code (Path A: notes and Aztec nullifiers, noir-contracts v6 examples) until Aztec Labs answers or a new decision is written down. The recommended posture for each question is the last section of that file (16 November 2026). It does not close the question and it is not a confirmation by the operator.
 
 | ID | Question, short | Interim position (not a decision by Aztec) | Status |
 |---|---|---|---|
@@ -51,7 +51,7 @@ Provisional positions are in [`docs/AZTEC_DECISIONS.md`](AZTEC_DECISIONS.md). No
 
 ### Fee contract — Phase 0 only
 
-[`docs/protocol/FEE_CONTRACT_SPEC.md`](protocol/FEE_CONTRACT_SPEC.md) is the specification. On 16 November 2026 Stefan authorized sections 6 and 8 as the baseline: fee on settlement in the agreement’s private token, no in-circuit buyback or oracle, 100% of the fee to a treasury address that does not exist yet, the D5 constants as written, no owner or pause on the Aztec class. That baseline is in the `PrivateEscrow` and `PaymentStream` source. Aztec 6.0.0 compiled it. TXE from inside each crate: escrow 19 passed, streams 29 passed. (Superseded, 18 November 2026: those classes, `0x1770…` and `0x2c22…`, were compiled with a zero treasury and are history in `deployments/aztec-testnet.json`. The source then carried the designated treasury from 17 November. Since 18 November it runs the closed-alpha zero schedule; D-1 to D-5 are the base for after the alpha, option A.) Nothing was deployed. A documentary skeleton remains [`docs/protocol/fee-router-skeleton/`](protocol/fee-router-skeleton/README.md). Launch condition 1 of `docs/TOKENOMICS.md` is unmet. There is no external audit. Q1–Q10 stay OPEN. R8 has not been run. `communityMls` stays false.
+[`docs/protocol/FEE_CONTRACT_SPEC.md`](protocol/FEE_CONTRACT_SPEC.md) is the specification. On 16 November 2026 the operator authorized sections 6 and 8 as the baseline: fee on settlement in the agreement’s private token, no in-circuit buyback or oracle, 100% of the fee to a treasury address that does not exist yet, the D5 constants as written, no owner or pause on the Aztec class. That baseline is in the `PrivateEscrow` and `PaymentStream` source. Aztec 6.0.0 compiled it. TXE from inside each crate: escrow 19 passed, streams 29 passed. (Superseded, 18 November 2026: those classes, `0x1770…` and `0x2c22…`, were compiled with a zero treasury and are history in `deployments/aztec-testnet.json`. The source then carried the designated treasury from 17 November. Since 18 November it runs the closed-alpha zero schedule; D-1 to D-5 are the base for after the alpha, option A.) Nothing was deployed. A documentary skeleton remains [`docs/protocol/fee-router-skeleton/`](protocol/fee-router-skeleton/README.md). Launch condition 1 of `docs/TOKENOMICS.md` is unmet. There is no external audit. Q1–Q10 stay OPEN. R8 has not been run. `communityMls` stays false.
 
 ### Fee Contract — Alpha readiness (16 November 2026; status of 18 November in `docs/alpha/OPERATOR_DECISIONS.md`)
 
@@ -62,39 +62,39 @@ The fee baseline is in the source. It is not deployable on Alpha.
 | Source | `PrivateEscrow` and `PaymentStream` charge the authorized baseline on settlement. Aztec 6.0.0 compiled that source |
 | TXE | `aztec test` inside each crate, 16 November 2026 with the zero placeholder, and again on 17 November 2026 with the designated treasury ("Aztec contracts" run 44061471400): PrivateEscrow 19 passed, PaymentStream 29 passed, IdentityCredential 20 passed |
 | Class ids | The current ones are the entries of `deployments/aztec-testnet.json` with `tracksCurrentArtifact: true`, `status: not-deployed` and `address: null`, computed with `getContractClassFromArtifact` from the committed artifacts. On 17 November those were PrivateEscrow `0x2ade…04c6` and PaymentStream `0x0251…777b` (run 44063139479). PaymentStream became `0x07e2…cca7` on 18 November (IA-01, run 44199682089), and both change again with the closed-alpha classes (18 November). The zero-treasury classes `0x177021740d92d13f78e3f96a5bd3447eeb268cb6e9073e88832d14856b66e0ee` and `0x2c22f32674231c50fe77c970d5f604f9a5bd60f9dd800bd575c1f6f89eba1ae3` stay in the record with `tracksCurrentArtifact: false`; the client refuses them |
-| TREASURY | Current classes and source since 17 November 2026: `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed`, designated by Stefan Antonio Cirisanu, created on Aztec Alpha in L2 block 33001, Fee Juice bridged from `0x1Ba9c5cC429Ac7B8742F58c0215D6D58c009f675`. It is not the 4-of-7 multisig. Nothing is held in `deployments/aztec-pending-recompile.json` |
+| TREASURY | Current classes and source since 17 November 2026: `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed`, designated by the operator, created on Aztec Alpha in L2 block 33001, Fee Juice bridged from `0x1Ba9c5cC429Ac7B8742F58c0215D6D58c009f675`. It is not the 4-of-7 multisig. Nothing is held in `deployments/aztec-pending-recompile.json` |
 | External audit | None. `audit` is `null` in `deployments/aztec-mainnet.json`; the HLC token model and its launch conditions were withdrawn on 19/11/2026 (PA-1) |
 | Alpha | Not deployable until both blockers below are resolved. Nothing in this section was sent on Alpha |
 
 Two blockers, both open:
 
-1. TREASURY: designated on 17 November 2026, written into the source, compiled and TXE-tested; the current class ids carry it. The designated account is not the 4-of-7 multisig, and whether the treasury must be the multisig before Alpha is Stefan's decision.
+1. TREASURY: designated on 17 November 2026, written into the source, compiled and TXE-tested; the current class ids carry it. The designated account is not the 4-of-7 multisig, and whether the treasury must be the multisig before Alpha is the operator's decision.
 2. No external audit. Launch condition 1 is unmet.
 
 State: not deployable on Alpha until both are resolved.
 
-#### Recommendations pending acceptance by Stefan Antonio Cirisanu
+#### Recommendations pending acceptance by the operator
 
-These are recommendations aligned with Aztec Labs Path A. They are not decisions. Stefan has not accepted them.
+These are recommendations aligned with Aztec Labs Path A. They are not decisions. The operator has not accepted them.
 
 | Topic | Recommendation | Status |
 |---|---|---|
-| TREASURY | An Aztec account controlled by the 4-of-7 treasury multisig in launch condition 3 of `docs/TOKENOMICS.md`. Do not deploy until that account exists. Do not invent an address. Do not use the zero placeholder as a treasury | Pending acceptance by Stefan Antonio Cirisanu |
-| External audit | Meet launch condition 1 before any deploy of this fee class on Alpha. Do not skip the external audit | Pending acceptance by Stefan Antonio Cirisanu |
-| Q1–Q10 | Leave them OPEN until Aztec Labs answers or Stefan writes an explicit decision. Do not close them unilaterally | Pending acceptance by Stefan Antonio Cirisanu |
-| R8 | When Stefan authorizes it, run Annex B with two accounts that are not the same operator account. Do that before treating the Alpha flow as fully validated | Pending acceptance by Stefan Antonio Cirisanu |
-| `communityMls` | Keep it `false` until the settings panel holds an XMTP client and `docs/communities/R17_ACCEPTANCE.md` is met. Do not turn it on before that | Pending acceptance by Stefan Antonio Cirisanu |
+| TREASURY | An Aztec account controlled by the 4-of-7 treasury multisig in launch condition 3 of `docs/TOKENOMICS.md`. Do not deploy until that account exists. Do not invent an address. Do not use the zero placeholder as a treasury | Pending acceptance by the operator |
+| External audit | Meet launch condition 1 before any deploy of this fee class on Alpha. Do not skip the external audit | Pending acceptance by the operator |
+| Q1–Q10 | Leave them OPEN until Aztec Labs answers or the operator writes an explicit decision. Do not close them unilaterally | Pending acceptance by the operator |
+| R8 | When the operator authorizes it, run Annex B with two accounts that are not the same operator account. Do that before treating the Alpha flow as fully validated | Pending acceptance by the operator |
+| `communityMls` | Keep it `false` until the settings panel holds an XMTP client and `docs/communities/R17_ACCEPTANCE.md` is met. Do not turn it on before that | Pending acceptance by the operator |
 
-### Decision package for Stefan Antonio Cirisanu — 16 November 2026
+### Decision package for the operator — 16 November 2026
 
-Stefan Antonio Cirisanu confirms or rejects each row. Nothing in this package is a decision already taken. No external audit exists. No Alpha transaction is included. `communityMls` stays false.
+The operator confirms or rejects each row. Nothing in this package is a decision already taken. No external audit exists. No Alpha transaction is included. `communityMls` stays false.
 
-Note, 17 November 2026: Stefan designated `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed` as the treasury and it is written into the source. Row 1 asks for the 4-of-7 multisig; that account is not it, so row 1 is not marked accepted.
+Note, 17 November 2026: The operator designated `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed` as the treasury and it is written into the source. Row 1 asks for the 4-of-7 multisig; that account is not it, so row 1 is not marked accepted.
 
-| # | Point | Action required of Stefan Antonio Cirisanu | Current state |
+| # | Point | Action required of the operator | Current state |
 |---|---|---|---|
 | 1 | TREASURY address | Provide the Aztec address of the 4-of-7 multisig. Until that address exists, the contract is not deployed | Designated address `0x1773…faed` in the source since 17 Nov (not the multisig). Since 18 Nov the alpha charges no fee (OD-7), so it receives nothing; D-4 is decided again before any fee |
-| 2 | External audit (launch condition 1) | Authorize and complete an external audit before any deploy on Alpha | Not met. On 18 Nov 2026 Stefan authorized in writing a closed alpha without external audit (OD-10): escrow and streams, HLC only, at most 20 testers and 100 HLC per agreement. The portal waits for an external review |
+| 2 | External audit (launch condition 1) | Authorize and complete an external audit before any deploy on Alpha | Not met. On 18 Nov 2026 the operator authorized in writing a closed alpha without external audit (OD-10): escrow and streams, HLC only, at most 20 testers and 100 HLC per agreement. The portal waits for an external review |
 | 3 | Q1–Q10 | Confirm that they stay OPEN, or mark a specific posture as definitive | OPEN |
 | 4 | R8 execution | Authorize execution of the Annex B procedure with two distinct accounts, neither of them the operator account | Documented, not executed |
 | 5 | `communityMls` | Authorize activation only once the checklist in `docs/communities/R17_ACCEPTANCE.md` is met and a test community is named | `false` |
@@ -119,12 +119,12 @@ On an external phone browser the native MetaMask app can open and still not retu
 
 That opens Ledger Chat inside MetaMask. The same SIWE path runs there (`/api/siwe/nonce`, personal sign, `/api/siwe/verify`). Nothing assigns that URL by itself. WalletConnect stays available on the page. If the signature fails, the failure screen repeats the link and says to sign inside MetaMask, or to try WalletConnect again. Wallet in-app browsers do not show the link. Aztec proving and contracts are not part of this path.
 
-### What still needs Stefan
+### What still needs the operator
 
 The fee baseline in spec sections 6 and 8 is authorized. The items below are still open. This session does not close them.
 
 1. Send this dossier, or not. It was not sent.
-2. Q1–Q10 stay OPEN. The recommended postures stay as written until Aztec Labs replies or Stefan marks one definitive.
+2. Q1–Q10 stay OPEN. The recommended postures stay as written until Aztec Labs replies or the operator marks one definitive.
 3. Decide when a community may set `communityMls`. The checklist is in `docs/communities/R17_ACCEPTANCE.md`. The settings screen does not hold an XMTP client and does not call `createSecureGroup`. Every community stays `false`.
 4. R8: two Ethereum accounts that are not the operator, then the run in Annex B. This file has no hash for that run. It stays unexecuted.
 5. External audit before any claim of audited contracts, and before a fee contract is deployed on Alpha. The authorized baseline is not that audit.
@@ -321,7 +321,7 @@ Nothing in this file is an external audit. The fee is in the escrow and stream s
 | Shown by tests | Vitest on 16 November 2026, full suite: 2095 passed, 47 skipped, 1 todo, and 2 files that did not load (`this.timeout`). After the load fix, same day: `HumanityTimeLockVault.adversarial.test.ts` 9 passed under Vitest; `fee-router.adversarial.test.ts` loads and its 12 cases stay skipped (no contract). Earlier the same day, Hardhat adversarial 9 passing and `npm run test:contracts` 59 passing. The later re-run of those suites is the last table in Annex C |
 | Written, compiled, not deployed | Fee source in `contracts/aztec/escrow` and `contracts/aztec/streams`. TXE: 19 and 29 passed. Current class ids recorded in `deployments/aztec-testnet.json` with `address: null`. TREASURY is still the zero placeholder. No external audit. `docs/protocol/fee-router-skeleton/` is not bytecode |
 | Documented, not run | Annex B (R8), including the empty record table. No hash, no block, no second identity |
-| Blocked on Stefan | Send the dossier or not. Q1–Q10 stay OPEN. R8 stays unexecuted. `communityMls` stays false. R2 stays with counsel. `lib/aztec/` stays unedited. A treasury address still does not exist. An external audit still does not exist |
+| Blocked on the operator | Send the dossier or not. Q1–Q10 stay OPEN. R8 stays unexecuted. `communityMls` stays false. R2 stays with counsel. `lib/aztec/` stays unedited. A treasury address still does not exist. An external audit still does not exist |
 | Blocked by protected files | Prover memory (~1.8 GB) lives in `lib/aztec/`. It was not measured and not changed. `lib/aztec/`, `LedgerChatV2.tsx`, `package.json` and the lockfiles were not changed when the fee source was written. `openEscrow` in `lib/aztec/agreements.ts` was not rewired |
 | Still OPEN | Q1–Q10. No Aztec reply. The recommended postures are not Aztec decisions |
 
@@ -337,12 +337,12 @@ The full list is `docs/communities/R17_ACCEPTANCE.md`. All of the following have
 4. AC-02: `POST` of a post to a flagged community returns 410. The route does this when the flag is already true. Nothing sets the flag.
 5. Expulsion calls `removeGroupMember`, and AC-03 is recorded with two real accounts.
 6. No migration and no update sets existing rows to true. The schema default stays false.
-7. Stefan names one test community. Other communities stay false.
+7. The operator names one test community. Other communities stay false.
 8. The guard test is updated in the same change that writes the flag, and only that community is allowed.
 
 ## Preparación para análisis de seguridad
 
-Perimeter only. This section does not exploit anything. It is the boundary an analyst can treat as in scope without waiting for Stefan, and the boundary that is not built yet.
+Perimeter only. This section does not exploit anything. It is the boundary an analyst can treat as in scope without waiting for the operator, and the boundary that is not built yet.
 
 In scope today:
 
@@ -379,7 +379,7 @@ Known gaps an analyst should treat as open, not as closed holes we have exploite
 - Prover memory on a phone is unmeasured.
 - The fee baseline is authorized, compiled with the designated treasury, and not deployed. TXE passed (escrow 19, streams 29). That run is not an external audit.
 
-### Still waiting on Stefan before the next phase
+### Still waiting on the operator before the next phase
 
 | Item | State on 16 November 2026 | What stays blocked |
 |---|---|---|
@@ -497,6 +497,6 @@ Our direction is the aztec-nr contracts of section 2.1, so that note ownership a
 
 ## 7. Contact
 
-Stefan Antonio Cirisanu · `humanityledger@icloud.com`
+The operator · `humanityledger@icloud.com`
 Repository: https://github.com/humanityledger/Ledger-Chat
 LinkedIn: https://www.linkedin.com/company/humanity-ledger

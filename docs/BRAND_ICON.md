@@ -1,6 +1,6 @@
 # Ledger Chat logo ("Dialogue") and app icons
 
-Status: 3 December 2026. Official logo of Ledger Chat, chosen by Stefan Antonio Cirisanu.
+Status: 23 December 2026 (unchanged since 3 December: the logo keeps its own ink and gold; the rest of the product follows `docs/design/BRAND.md`). Official logo of Ledger Chat, chosen by the operator.
 The Humanity Ledger world map (`/worldmap.png`, `HLLogo` with the default label) stays the
 company's mark; "Dialogue" is the app's.
 

@@ -1,6 +1,6 @@
 # Cookies y almacenamiento en el navegador
 
-Estado: borrador interno, no vigente hasta la firma del abogado (OD-8) · Fecha: 19/11/2026 · Dueño: Stefan Antonio Cirisanu · Fuente de verdad: los textos vigentes son las páginas de /docs (`lib/docs/pages/legal.ts`)
+Estado: borrador interno, no vigente hasta la firma del abogado (OD-8) · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: los textos vigentes son las páginas de /docs (`lib/docs/pages/legal.ts`)
 
 > Borrador preparado con Claude, pendiente de revisión por un abogado colegiado. Sustituye la versión anterior, que nombraba un DPO y una consultoría externa que no existen.
 

@@ -1,12 +1,12 @@
 # Ficha 217: excepciones de notificaciones
 
 ```
-Estado: Aprobada por delegación de Stefan (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
+Estado: Aprobada por delegación del operador (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
 Pantallas: 217
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Escrita el 23 de diciembre de 2026 en la ola 70, sobre `main` en 9d1465a. Se revierte con una palabra de Stefan. Tampoco toca identidad ni moderación, ni datos de nuestro servidor: la excepción vive en el almacén del dispositivo y viaja por la sincronización entre tus dispositivos.
+Escrita el 23 de diciembre de 2026 en la ola 70, sobre `main` en 9d1465a. Se revierte con una palabra del operador. Tampoco toca identidad ni moderación, ni datos de nuestro servidor: la excepción vive en el almacén del dispositivo y viaja por la sincronización entre tus dispositivos.
 
 ## 1. Hoy (comprobado con `git grep`)
 
@@ -66,4 +66,4 @@ Escrita el 23 de diciembre de 2026 en la ola 70, sobre `main` en 9d1465a. Se rev
 
 - No se añade el interruptor en la ficha de cada chat: el tablero lo pone en Ajustes, y así queda.
 - Los avisos de pagos no cambian.
-- No se programan horas de silencio (013, falta el dato de Stefan).
+- No se programan horas de silencio (013, falta el dato del operador).

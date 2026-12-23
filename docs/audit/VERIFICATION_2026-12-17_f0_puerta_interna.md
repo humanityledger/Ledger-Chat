@@ -13,7 +13,7 @@
 | `lib/aztec/agreements.ts`, `components/chat/AgreementComposer.tsx` | Pasan `internalRelease` a la puerta; el selector de tokens usa la misma regla |
 | `deployments/aztec-mainnet.json` | `internalRelease: {}` con su comentario; el comentario del guard BN254 ya no menciona la auditoría |
 | Texto del compositor (en, es, de, ru, zh) | «se abrirán tras una auditoría externa» → «aún no están abiertos: antes hay que actualizar sus contratos para cUSDC» (bloqueo técnico B2, que es el real) |
-| Planes | R15 y topes en `PROTOCOLO_MAESTRO.md`; H2 en `MASTER_PROMPT_5_ESTRELLAS.md`; R7, G8 y la lista de topes en `MAINNET_READINESS.md`; OD-1 y OD-3 en `START_HERE.md` como **propuestas** para Stefan; ADR 007 ampliado |
+| Planes | R15 y topes en `PROTOCOLO_MAESTRO.md`; H2 en `MASTER_PROMPT_5_ESTRELLAS.md`; R7, G8 y la lista de topes en `MAINNET_READINESS.md`; OD-1 y OD-3 en `START_HERE.md` como **propuestas** para el operador; ADR 007 ampliado |
 
 ## Qué no cambia (comprobado)
 
@@ -59,4 +59,4 @@
 
 ## Entrada propuesta (no aplicada)
 
-Ninguna todavía. F0 solo crea la puerta. Cada fase siguiente dejará aquí, en su propio informe, el diff exacto de su entrada `internalRelease` para que Stefan lo copie en un commit suyo.
+Ninguna todavía. F0 solo crea la puerta. Cada fase siguiente dejará aquí, en su propio informe, el diff exacto de su entrada `internalRelease` para que el operador lo copie en un commit suyo.

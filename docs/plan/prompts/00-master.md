@@ -18,7 +18,7 @@ Tu trabajo no es hacer cuatro proyectos. Es entregar uno, con una sola fuente de
 2.  Crea docs/plan/MASTER_PLAN.md con:
     ◦ la tabla de PR de la sección 4, con columnas de estado, rama, número de PR y fecha;
     ◦ las decisiones de la sección 3;
-    ◦ la lista de tareas de Stefan de la sección 7.
+    ◦ la lista de tareas del operador de la sección 7.
 3.  Después de cada PR, actualiza solo su fila. Una sesión nueva empieza leyendo MASTER_PLAN.md y la sección del prompt que toca, no todo.
 2. Orden de autoridad cuando algo choca
 1.  Las reglas de seguridad y de verdad:
@@ -30,7 +30,7 @@ Tu trabajo no es hacer cuatro proyectos. Es entregar uno, con una sola fuente de
     ◦ no editar legal.ts, protocol.ts, lib/aztec/ ni los contratos;
     ◦ Studio cerrado;
     ◦ sin desplegar ni firmar ni fusionar.
-2.  Las decisiones firmadas de Stefan (docs/alpha/OPERATOR_DECISIONS.md).
+2.  Las decisiones firmadas del operador (docs/alpha/OPERATOR_DECISIONS.md).
 3.  Este prompt maestro.
 4.  Los prompts 1 a 4, en ese orden.
 Si una petición de un prompt choca con una regla de un nivel superior, gana la regla. El choque se anota en la PR y en MASTER_PLAN.md.
@@ -58,7 +58,7 @@ Si una petición de un prompt choca con una regla de un nivel superior, gana la 
     ◦ Logos oficiales de Aztec y de Ethereum, sin alterar.
     ◦ Sin frase de independencia y sin "partner", "official" ni "backed by".
     ◦ Fuera el wordmark pequeño de /chat.
-7.  Crecimiento detrás de un interruptor. Las mecánicas del prompt 3 (compartir, invitaciones a grupos, PWA, tarjetas OG de perfil) se construyen con el interruptor growth apagado. Solo se encienden cuando la fase 0 cumpla su puerta y Stefan lo apruebe.
+7.  Crecimiento detrás de un interruptor. Las mecánicas del prompt 3 (compartir, invitaciones a grupos, PWA, tarjetas OG de perfil) se construyen con el interruptor growth apagado. Solo se encienden cuando la fase 0 cumpla su puerta y el operador lo apruebe.
 4. Orden de las PR
 Cada PR hace una cosa, cambia menos de unas 800 líneas (sin contar archivos generados) y sale de un main actualizado.
 #
@@ -166,8 +166,8 @@ En paralelo se pueden llevar 1, 2 y 3, y después 5, 8 y 11. Nunca dos PR abiert
 • Búsquedas dirigidas (grep -n, rangos de líneas) en vez de leer archivos completos. LedgerChatV2.tsx tiene más de 9.000 líneas: nunca entero.
 • No pegues en el chat archivos, logs ni diffs largos: resume y enlaza.
 • Espera a la CI con pocas comprobaciones espaciadas, no con muchas seguidas.
-• Al terminar una PR, el resumen para Stefan tiene cinco líneas como máximo: qué cambió, si las comprobaciones están en verde, qué debe hacer él y el enlace.
-7. Lo que hace Stefan (lista única)
+• Al terminar una PR, el resumen para el operador tiene cinco líneas como máximo: qué cambió, si las comprobaciones están en verde, qué debe hacer él y el enlace.
+7. Lo que hace el operador (lista única)
 • Fusionar cada PR cuando sus cuatro comprobaciones estén en verde, en el orden de la tabla.
 • Railway: activar réplicas, segunda región y réplica de Postgres cuando lo pida la fase de escala. Poner la CDN siguiendo la guía.
 • Pruebas de entrega: crear las dos cuentas de prueba y guardar sus claves como secretos de GitHub.
@@ -179,5 +179,5 @@ En paralelo se pueden llevar 1, 2 y 3, y después 5, 8 y 11. Nunca dos PR abiert
 [ ] Las 14 PR fusionadas en orden, cada una con sus cuatro comprobaciones en verde y su fila en MASTER_PLAN.md.
 [ ] Una sola fuente de datos (lib/facts.ts) y un solo sistema de diseño, con tests que lo vigilan.
 [ ] Ajustes abre en Safari, los mensajes llegan con la prueba horaria en verde 7 días, y la landing y la documentación pasan regresión visual, fotogramas, enlaces y afirmaciones.
-[ ] El crecimiento sigue apagado hasta la puerta de la fase 0 y el visto bueno de Stefan.
+[ ] El crecimiento sigue apagado hasta la puerta de la fase 0 y el visto bueno del operador.
 [ ] Ninguna regla de la sección 2 rota.

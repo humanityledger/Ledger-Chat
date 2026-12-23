@@ -18,7 +18,7 @@ Que **dos personas cualesquiera puedan pagarse y devolverse el pago sin atascos,
 **Al terminar la fase, cada cosa está:**
 
 - hecha, con test y evidencia;
-- o en propuesta, para que Stefan decida;
+- o en propuesta, para que el operador decida;
 - o bloqueada, con su motivo.
 
 Nada queda "en curso" sin estado.
@@ -46,17 +46,17 @@ El PR en preparación es `ledger-chat-pr-completo.patch` sobre `main` (9-dic-202
 
 Además de `CLAUDE.md` §1–§5 y `PROTOCOLO_MAESTRO.md` §1:
 
-1. **Una rama y un PR por bloque.** PR 1 = el parche actual, sin mezclar nada nuevo. PR 2 en adelante = los bloques de §4. Nada de push, merge ni PR sin el visto bueno de Stefan.
+1. **Una rama y un PR por bloque.** PR 1 = el parche actual, sin mezclar nada nuevo. PR 2 en adelante = los bloques de §4. Nada de push, merge ni PR sin el visto bueno del operador.
 2. **Test rojo → arreglo → test verde → `npm run test:run`, `tsc` y lint.** Commits pequeños.
 3. **Textos nuevos:** en el catálogo de errores, en los 5 idiomas, y que pasen `npm run check:copy`. Sin jerga ante el usuario.
-4. **Marcados como [STEFAN]:** propuesta escrita, sin código, hasta que él decida.
-5. **Dinero real:** cualquier comprobación en Alpha la prepara Claude y la ejecuta Stefan, dentro de los topes de la beta.
+4. **Marcados como [EL OPERADOR]:** propuesta escrita, sin código, hasta que él decida.
+5. **Dinero real:** cualquier comprobación en Alpha la prepara Claude y la ejecuta el operador, dentro de los topes de la beta.
 
 ## 3. Bloque 0 — Cerrar el PR 1 (hoy)
 
 1. Rama `fix/private-wallet-receive-and-docs`; `git apply ledger-chat-pr-completo.patch`.
 2. Verificación de `PROTOCOLO_MAESTRO.md` §8.1 en PowerShell, con y sin el parche. Bloqueante: cualquier fallo nuevo.
-3. **Lista para Stefan en Alpha** (dentro de los topes):
+3. **Lista para el operador en Alpha** (dentro de los topes):
    - A→B: en B el pago sale en Activity (F1) y su tarjeta dice "Payment included" (F5);
    - B escanea el QR de A desde otro dispositivo (F2, F3);
    - B→A, con hash y bloque;
@@ -84,7 +84,7 @@ Orden de `ERRORES_ENTRE_PERSONAS.md` §2.12. Cada bloque es un PR.
   - test de la condición del aviso (con y sin passkey, saldo 0 y mayor que 0, antes y después de la fecha);
   - textos en 5 idiomas;
   - ninguna regla de acceso cambiada.
-- **[STEFAN]:** ¿enviar también un aviso dentro del chat a esas cuentas? ¿Ampliar la fecha?
+- **[EL OPERADOR]:** ¿enviar también un aviso dentro del chat a esas cuentas? ¿Ampliar la fecha?
 
 ### Bloque 2 — E-412: nunca pagar dos veces la misma solicitud (P0)
 
@@ -132,7 +132,7 @@ Orden de `ERRORES_ENTRE_PERSONAS.md` §2.12. Cada bloque es un PR.
 - Vista "Estado" en la wallet: todo lo que está en curso o falló, con su id y su acción.
 - Diagnóstico exportable sin secretos: versión, red, fase, últimos ids de error.
 
-### Bloque 8 — Propuestas para Stefan (sin código)
+### Bloque 8 — Propuestas para el operador (sin código)
 
 - **E-703 / R5:** informe de qué wallets devuelven `v` 0/1 o `s` alta, y diseño de una migración que pruebe ambas variantes sin mover a nadie.
 - **E-110:** política de @username liberados: carencia, aviso de cambio de dueño.
@@ -157,7 +157,7 @@ Se miden en tests o en la telemetría anónima existente; nunca con importes ni 
 4. **`EXECUTION_LEDGER.md`** actualizado al cerrar la sesión (SHA y comando en verde).
 5. **Resumen en el chat** de un máximo de 10 líneas:
    - qué quedó hecho con evidencia;
-   - qué espera a Stefan;
+   - qué espera al operador;
    - qué riesgo es el mayor ahora.
 
 ## 7. Cuándo parar y preguntar
