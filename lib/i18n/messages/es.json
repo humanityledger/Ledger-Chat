@@ -7660,5 +7660,11 @@
  "Could not be checked": "No se pudo comprobar",
  "In common": "En común",
  "With {name}": "Con {name}",
- "Only communities you are both in. Their member lists already show this to every member.": "Solo las comunidades en las que estáis los dos. Sus listas de miembros ya lo muestran a cada miembro."
+ "Only communities you are both in. Their member lists already show this to every member.": "Solo las comunidades en las que estáis los dos. Sus listas de miembros ya lo muestran a cada miembro.",
+ "Wrote to you": "Te ha escrito",
+ "Voice call · Ledger Chat": "Llamada de voz · Ledger Chat",
+ "Video call · Ledger Chat": "Videollamada · Ledger Chat",
+ "Only the name": "Solo el nombre",
+ "Sara Ruiz · Wrote to you": "Sara Ruiz · Te ha escrito",
+ "The alert shows who wrote, not what: the text does not show on the lock screen. This device writes the name; an alert that comes through our server says only “New message”.": "El aviso dice quién escribió, no qué: el texto no sale en la pantalla de bloqueo. El nombre lo pone este dispositivo; un aviso que llega por nuestro servidor dice solo «Nuevo mensaje»."
 }

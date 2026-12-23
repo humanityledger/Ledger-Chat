@@ -7846,12 +7846,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     const dndOn = quietForChat((ledgerSettings as any)?.do_not_disturb, chatAlwaysNotifies(msgConvPeer, typeof localStorage === 'undefined' ? null : localStorage));
                     const chatMuted = (() => { try { return !!localStorage.getItem('ledger_muted_' + String(msgConvPeer || '').toLowerCase()); } catch { return false; } })();
                     if (!dndOn && !chatMuted && ledgerSettings?.notifications_private !== false) {
-                      notificationEngine.notifyLocal(
-                        `Ledger Chat: ${shortAddr(msgConvPeer)}`,
-                        formatMessagePreview(content),
-                        msgConvPeer,
-                        hidesNotificationContent(ledgerSettings as any)
-                      );
+                      // Design 290: the same three choices as every message alert (the text, only the
+                      // name, or only «New message»), in the person's language; the name as the app shows it.
+                      const note = messageNotification(ledgerSettings as any, getDisplayName(String(msgConvPeer || '')) || shortAddr(msgConvPeer), formatMessagePreview(content));
+                      notificationEngine.notifyLocal(note.title, note.body, msgConvPeer, false);
                     }
                   }
                 }

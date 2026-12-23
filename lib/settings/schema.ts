@@ -22,6 +22,8 @@ export interface LedgerProtocolSettings {
   notification_sound: boolean;
   /** Notifications say "New message" instead of the text */
   hide_notification_content?: boolean;
+  /** Design 290: with the text hidden, the alert still names who wrote («Only the name»). */
+  notification_show_sender?: boolean;
   /** Silences message and payment notifications */
   do_not_disturb?: boolean;
   /** Key click while typing */
@@ -157,6 +159,7 @@ export const DEFAULT_PXE_SETTINGS: LedgerProtocolSettings = {
   notifications_private: true,
   notification_sound: true,
   hide_notification_content: true,
+  notification_show_sender: false,
   do_not_disturb: false,
   mechanical_keyboard: false,
   haptics_intensity: 1,
