@@ -27,6 +27,7 @@
 .go:disabled { background: #e6e8ec; color: #5b606b; }
 .alt:disabled { opacity: .55; }
 .stick { position: sticky; bottom: 0; z-index: 2; margin: 0 -18px; padding: 8px 18px max(10px, env(safe-area-inset-bottom)); background: linear-gradient(rgba(255, 255, 255, 0), #fff 28%); }
+.stick .error { margin-bottom: 8px; }
 .two { display: flex; gap: 8px; }
 .confirm { display: grid; gap: 8px; padding: 14px; border-radius: 18px; background: #f7f8fa; }
 .confirm p { margin: 0; font-size: 14.5px; line-height: 1.45; }
