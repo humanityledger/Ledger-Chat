@@ -7349,5 +7349,14 @@
  "See the whole changelog": "Весь журнал изменений",
  "Link copied. It only opens for people already in this chat.": "Ссылка скопирована. Открыть её смогут только участники этого чата.",
  "The link could not be copied.": "Не удалось скопировать ссылку.",
- "This message is not on this device. A message link only opens for the people in its chat, on a device that has the message.": "Этого сообщения нет на этом устройстве. Ссылка на сообщение открывается только у участников его чата и только на устройстве, где это сообщение есть."
+ "This message is not on this device. A message link only opens for the people in its chat, on a device that has the message.": "Этого сообщения нет на этом устройстве. Ссылка на сообщение открывается только у участников его чата и только на устройстве, где это сообщение есть.",
+ "Files and links": "Файлы и ссылки",
+ "Search files and links": "Поиск файлов и ссылок",
+ "No photos or videos yet": "Пока нет фото и видео",
+ "No files yet": "Пока нет файлов",
+ "No links yet": "Пока нет ссылок",
+ "A link opens in your browser. That site sees your IP address, as on any visit.": "Ссылка открывается в вашем браузере. Сайт видит ваш IP-адрес, как при любом посещении.",
+ "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "Из сообщений, которые уже есть на этом устройстве. Фото и файлы загружаются в зашифрованном виде и расшифровываются здесь.",
+ "Link previews": "Предпросмотр ссылок",
+ "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "Наш сервер читает страницу. Её изображение и значок загружаются с этого сайта, который видит ваш IP-адрес."
 }

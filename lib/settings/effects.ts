@@ -38,6 +38,7 @@ export const SETTING_EFFECTS: Partial<Record<keyof LedgerProtocolSettings, Setti
   privacy_group_invites: { effect: 'lib/privacy/visibility.ts', what: 'Who may add you to a group (/api/user/privacy/invite, checked by the server when someone adds you to a group).' },
   show_read_receipts: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Sends read and view receipts to the people you talk to.' },
   typing_indicators: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'Sends and shows "typing…".' },
+  link_previews: { effect: 'components/chat/LedgerLinkPreview.tsx', what: 'Off: no link preview is asked of our server and no picture or icon is loaded from the linked site (design 096).' },
   call_data_saver: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'A video call starts in data saver: 360p at 15 fps, 0.5 Mbps (lib/calls/start-prefs.ts).' },
   call_camera_off: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'A video call starts with your camera off; you turn it on in the call.' },
   call_noise_suppression: { effect: 'components/terminal/LedgerChatV2.tsx', what: 'A call starts with noise suppression on the microphone, or without it.' },

@@ -7349,5 +7349,14 @@
  "See the whole changelog": "Ver todo el historial de cambios",
  "Link copied. It only opens for people already in this chat.": "Enlace copiado. Solo lo abre quien ya está en este chat.",
  "The link could not be copied.": "No se pudo copiar el enlace.",
- "This message is not on this device. A message link only opens for the people in its chat, on a device that has the message.": "Este mensaje no está en este dispositivo. Un enlace a un mensaje solo lo abren las personas de su chat, en un dispositivo que tenga el mensaje."
+ "This message is not on this device. A message link only opens for the people in its chat, on a device that has the message.": "Este mensaje no está en este dispositivo. Un enlace a un mensaje solo lo abren las personas de su chat, en un dispositivo que tenga el mensaje.",
+ "Files and links": "Archivos y enlaces",
+ "Search files and links": "Buscar archivos y enlaces",
+ "No photos or videos yet": "Todavía no hay fotos ni vídeos",
+ "No files yet": "Todavía no hay archivos",
+ "No links yet": "Todavía no hay enlaces",
+ "A link opens in your browser. That site sees your IP address, as on any visit.": "Un enlace se abre en tu navegador. Esa web ve tu IP, como en cualquier visita.",
+ "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "Sale de los mensajes que ya están en este dispositivo. Las fotos y los archivos se descargan cifrados y se descifran aquí.",
+ "Link previews": "Vistas previas de enlaces",
+ "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "Nuestro servidor lee la página. Su imagen y su icono se cargan desde esa web, que ve tu IP."
 }
