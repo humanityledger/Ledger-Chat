@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 23-dic, ola 77 (comunidades, fichas del bloque C):** fichas de 135, 139 y 144, las tres «Necesita decisión» del operador; sin código. 146 (silenciar una comunidad) queda para la siguiente ola de fichas: las publicaciones de las comunidades no avisan hoy (`lib/xmtp/group-routing.ts`), así que no hay nada que silenciar. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 198 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` adc5e0f.
+
 **Actualización 23-dic, ola 76 (tema oscuro en la conversación, bloque B):** integrada 230; solo presentación, sin datos, ajustes ni red nuevos. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» que quedan con el motivo de su fila. 198 filas en «Integrado» según `scripts/design/map-status.py` con esta ola.
 
 **Actualización 23-dic, ola 75 (cámara dentro de la app, bloque C):** integrada 086 con su ficha, solo en el dispositivo: nada nuevo se guarda ni sale salvo lo que ya se enviaba, cifrado. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 197 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` 8efdada.
