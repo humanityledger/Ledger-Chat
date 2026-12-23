@@ -7512,5 +7512,7 @@
  "{count} missed video calls": "Пропущенных видеозвонков: {count}",
  "{count} missed": "Пропущено: {count}",
  "{what} from {peer}": "{what} от {peer}",
- "{what} from {peer}. Show options": "{what} от {peer}. Показать варианты"
+ "{what} from {peer}. Show options": "{what} от {peer}. Показать варианты",
+ "1 earlier message arrived from your other device.": "С вашего другого устройства пришло 1 более раннее сообщение.",
+ "{count} earlier messages arrived from your other device.": "С вашего другого устройства пришли более ранние сообщения: {count}."
 }

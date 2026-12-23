@@ -7512,5 +7512,7 @@
  "{count} missed video calls": "{count} videollamadas perdidas",
  "{count} missed": "{count} perdidas",
  "{what} from {peer}": "{what} de {peer}",
- "{what} from {peer}. Show options": "{what} de {peer}. Ver opciones"
+ "{what} from {peer}. Show options": "{what} de {peer}. Ver opciones",
+ "1 earlier message arrived from your other device.": "Ha llegado 1 mensaje anterior desde tu otro dispositivo.",
+ "{count} earlier messages arrived from your other device.": "Han llegado {count} mensajes anteriores desde tu otro dispositivo."
 }

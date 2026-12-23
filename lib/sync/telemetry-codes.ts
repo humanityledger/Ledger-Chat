@@ -44,11 +44,17 @@ export const SYNC_TIMED_EVENTS = ['boot', 'full', 'join'] as const;
  *   join_recreated — an owner or admin recreated such a channel from the access card;
  *   join_ask_failed — a waiting device's request (welcome-queue) was not taken: rate limit, server
  *                     error or no network. Reported at most once per wait.
+ * 23 Dec 2026, history relay between the person's own devices (lib/sync/history-relay.ts):
+ *   devhist_requested — a device asked its other devices for the history;
+ *   devhist_answered  — an open device sent its history to another device of the person;
+ *   devhist_restored  — a device saved messages it did not have from such an answer;
+ *   devhist_complete  — a device received every chunk of an answer (its history is in).
  */
 export const SYNC_PLAIN_CODES = [
   'cover_missing', 'cover_signal', 'history_sent', 'history_unsupported', 'history_failed',
   'history_pulled', 'history_none', 'sdk_native', 'installations_revoked', 'events_live', 'events_fallback',
   'join_stuck', 'devices_announced', 'devices_heard', 'join_ask_failed', 'join_outside', 'join_recreated',
+  'devhist_requested', 'devhist_answered', 'devhist_restored', 'devhist_complete',
 ] as const;
 
 export const SYNC_CODES: readonly string[] = [

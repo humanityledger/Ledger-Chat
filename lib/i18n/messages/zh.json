@@ -7512,5 +7512,7 @@
  "{count} missed video calls": "{count} 个未接视频通话",
  "{count} missed": "{count} 个未接",
  "{what} from {peer}": "{what}：{peer}",
- "{what} from {peer}. Show options": "{what}：{peer}。显示选项"
+ "{what} from {peer}. Show options": "{what}：{peer}。显示选项",
+ "1 earlier message arrived from your other device.": "已从你的另一台设备收到 1 条较早的消息。",
+ "{count} earlier messages arrived from your other device.": "已从你的另一台设备收到 {count} 条较早的消息。"
 }
