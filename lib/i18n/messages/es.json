@@ -197,6 +197,7 @@
  "Active wallet connection lost or not detected. Connect your wallet app directly to this browser to proceed.": "Se ha perdido o no se detecta la conexión con la billetera. Conecta tu app de billetera directamente a este navegador para continuar.",
  "Active wallet connection lost or not detected. Reconnect the wallet you signed in with, or sign out and connect again.": "Se ha perdido o no se detecta la conexión con la billetera. Vuelve a conectar la billetera con la que iniciaste sesión, o cierra sesión y conéctate de nuevo.",
  "Activeness Edge": "Borde de actividad",
+ "{name} accepted your contact request": "{name} aceptó tu solicitud de contacto",
  "Activity": "Actividad",
  "Activity Summary": "Resumen de actividad",
  "Activity from another device before this one synced": "Actividad de otro dispositivo antes de que este se sincronizara",
