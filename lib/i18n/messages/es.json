@@ -7547,5 +7547,8 @@
  "{name} will always notify you": "{name} te avisará siempre",
  "Exception removed": "Excepción quitada",
  "Do not disturb is on: only the chats that always notify alert you about messages now.": "No molestar está activado: ahora solo te avisan de mensajes los chats que siempre avisan.",
- "A muted chat stays silent. Exceptions reach your other devices; our server does not see them.": "Un chat silenciado sigue en silencio. Las excepciones llegan a tus otros dispositivos; nuestro servidor no las ve."
+ "A muted chat stays silent. Exceptions reach your other devices; our server does not see them.": "Un chat silenciado sigue en silencio. Las excepciones llegan a tus otros dispositivos; nuestro servidor no las ve.",
+ "Send your chat history to your other device?": "¿Enviar tu historial de chats a tu otro dispositivo?",
+ "One of your devices ({device}) asks for your earlier messages. Send them only if you just signed in on a new phone or computer yourself.": "Uno de tus dispositivos ({device}) pide tus mensajes anteriores. Envíalos solo si acabas de entrar tú mismo en un móvil u ordenador nuevo.",
+ "Don't send": "No enviar"
 }

@@ -133,6 +133,36 @@ export class ChatDatabase {
     });
   }
 
+  /**
+   * 23 Dec 2026 (history relay): the time of the oldest message of a conversation that this device
+   * decrypted itself (not `relayed`), or 0 when it has none. Walks the time index from the oldest.
+   */
+  async earliestNativeAt(conversationId: string): Promise<number> {
+    if (!this.db) await this.init();
+    if (!this.db) return 0;
+    const conv = conversationId.toLowerCase();
+    const store = this.db.transaction(['messages'], 'readonly').objectStore('messages');
+    if (!store.indexNames.contains(CONV_TIME_INDEX)) {
+      const all = await new Promise<any[]>((resolve) => {
+        const r = store.index('conversationId').getAll(IDBKeyRange.only(conv));
+        r.onsuccess = () => resolve(r.result || []); r.onerror = () => resolve([]);
+      });
+      const times = all.filter((m) => !m?.relayed).map((m) => normalizeSentAt(m.sentAtNs)).filter((t) => t > 0);
+      return times.length ? Math.min(...times) : 0;
+    }
+    return new Promise<number>((resolve) => {
+      const req = store.index(CONV_TIME_INDEX).openCursor(IDBKeyRange.bound([conv, -Infinity], [conv, Infinity]), 'next');
+      req.onsuccess = () => {
+        const cur = req.result;
+        if (!cur) return resolve(0);
+        const m = cur.value;
+        if (!m?.relayed && normalizeSentAt(m?.sentAtNs) > 0) return resolve(normalizeSentAt(m.sentAtNs));
+        cur.continue();
+      };
+      req.onerror = () => resolve(0);
+    });
+  }
+
   async deleteMessages(ids: string[]): Promise<void> {
     if (!ids.length) return;
     if (!this.db) await this.init();
