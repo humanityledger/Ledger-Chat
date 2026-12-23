@@ -16,6 +16,7 @@ import { CustomAudioPlayer } from './CustomAudioPlayer';
 import { InlineVideo } from './InlineVideo';
 import { decryptAttachment, type AttachmentMessage, GCM_TAG_BYTES } from '@/lib/chat/remote-attachment';
 import { renderableAs, sniffType, type SniffedType } from '@/lib/chat/file-sniff';
+import { recordDataUsage } from '@/lib/chat/data-usage';
 import { useT } from '@/lib/i18n/client';
 
 const CARD = 'lg-card rounded-2xl bg-white border border-[#e8e8e6] shadow-[0_1px_2px_rgba(20,25,0,0.04)]';
@@ -51,6 +52,8 @@ async function load(att: AttachmentMessage): Promise<Decrypted> {
     const ciphertext = new Uint8Array(await res.arrayBuffer());
     if (ciphertext.byteLength !== att.contentLength + GCM_TAG_BYTES) throw new Error('The attachment does not match its digest');
     const plain = await decryptAttachment(ciphertext, att);
+    // Design 222: counted once a month per file on this device (opened again, it comes from the cache).
+    recordDataUsage('files', ciphertext.byteLength, { digest: att.contentDigest });
     const type = sniffType(plain, att.kind);
     const inline = renderableAs(type, att.kind);
     // Non-inline files get a neutral type (PDF excepted) so opening them never renders HTML/SVG.

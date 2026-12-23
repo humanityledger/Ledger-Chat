@@ -22,6 +22,7 @@
  */
 import { fromHex, kindForMime, sha256Hex, toHex, digestsEqual, type AttachmentKind } from './remote-attachment';
 import { putToPresignedUrl, requestPresignSlots, shouldAttemptDirectPresign, type PresignSlot } from './presign-upload';
+import { recordDataUsage } from './data-usage';
 
 export const LARGE_FILE_TYPE = 'hl.largefile';
 export const LARGE_FILE_SCHEME = 'aes-256-gcm-hkdf-sha256-pieces';
@@ -269,6 +270,7 @@ export async function sendLargeFile(
         }
       }
       pieces[i] = `${id}.${digest}`;
+      recordDataUsage('files', cipher.byteLength); // design 222: counted on this device only
       done += plain.byteLength;
       opts.onProgress?.({ done, total: file.size, phase: 'uploading' });
     }
@@ -358,6 +360,7 @@ export async function receiveLargeFile(
         pending.catch(() => {}); // awaited on the next turn; never an unhandled rejection
       }
       if (!digestsEqual(await sha256Hex(bytes), digest)) throw new LargeFileError('A piece of the file does not match. The download was stopped.');
+      recordDataUsage('files', bytes.byteLength); // design 222: counted on this device only
       let plain: Uint8Array;
       try {
         plain = new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: bs(pieceNonce(prefix, i)), additionalData: bs(aad(i, total)) }, key, bs(bytes)));

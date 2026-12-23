@@ -7630,5 +7630,14 @@
  "The photo is encrypted on this device before it leaves.": "Фото шифруется на этом устройстве до отправки.",
  "Camera viewfinder": "Видоискатель камеры",
  "It needs it to take photos and videos in the chat. It is only on while this screen is open.": "Она нужна, чтобы снимать фото и видео в чате. Камера включена, только пока открыт этот экран.",
- "Photo for {name}": "Фото для {name}"
+ "Photo for {name}": "Фото для {name}",
+ "Data usage": "Использование данных",
+ "This month": "В этом месяце",
+ "Files and photos": "Файлы и фото",
+ "Encrypted files you sent or opened": "Зашифрованные файлы, которые вы отправили или открыли",
+ "Voice and video, sent and received": "Голос и видео, отправленные и полученные",
+ "Nothing counted yet this month.": "В этом месяце пока ничего не учтено.",
+ "Video calls start at 360p, 15 frames per second": "Видеозвонки начинаются в 360p, 15 кадров в секунду",
+ "Counted on this device and never sent.": "Считается на этом устройстве и никуда не отправляется.",
+ "Messages and the wallet are not counted here: their libraries do not report what they use.": "Сообщения и кошелёк здесь не учитываются: их библиотеки не сообщают, сколько данных используют."
 }

@@ -18,6 +18,7 @@ import {
   encryptAttachment,
   type AttachmentMessage,
 } from '@/lib/chat/remote-attachment';
+import { recordDataUsage } from '@/lib/chat/data-usage';
 
 export const PRIVATE_NOTES_PEER_ID = '__private_notes__';
 export const PRIVATE_NOTES_NAME = 'Private Notes';
@@ -393,6 +394,7 @@ export async function applyRemoteNote(wallet: string, payload: string): Promise<
         if (res.ok) {
           const cipher = new Uint8Array(await res.arrayBuffer());
           const plain = await decryptAttachment(cipher, remote.att as Pick<AttachmentMessage, 'contentDigest' | 'secret' | 'salt' | 'nonce'>);
+          recordDataUsage('files', cipher.byteLength, { digest: remote.att.contentDigest }); // design 222
           blob = new Blob([new Uint8Array(plain)], {
             type: remote.att.mimeType || remote.mime || 'application/octet-stream',
           });

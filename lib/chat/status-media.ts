@@ -13,6 +13,7 @@
  */
 import { decryptAttachment, encryptAttachment, MAX_ATTACHMENT_BYTES } from './remote-attachment';
 import { putToPresignedUrl, requestPresignSlots, shouldAttemptDirectPresign } from './presign-upload';
+import { recordDataUsage } from './data-usage';
 
 export const STATUS_VIDEO_MAX_SECONDS = 30;
 export const STATUS_MEDIA_MAX_BYTES = MAX_ATTACHMENT_BYTES;
@@ -100,6 +101,7 @@ export async function uploadStatusMedia(file: File, fetchImpl: typeof fetch = fe
       const slot = presign.slots[0];
       const putRes = await putToPresignedUrl(fetchImpl, slot, enc.ciphertext).catch(() => null);
       if (putRes?.ok) {
+        recordDataUsage('files', enc.ciphertext.byteLength); // design 222: counted on this device only
         const media: StatusMedia = { path: slot.url, mime: file.type, contentDigest: enc.contentDigest, secret: enc.secret, salt: enc.salt, nonce: enc.nonce };
         return { url: encodeStatusMedia(media, window.location.origin), kind: statusKindOf(media) };
       }
@@ -119,6 +121,7 @@ export async function uploadStatusMedia(file: File, fetchImpl: typeof fetch = fe
   let { res, data } = await put('/api/chat/attachments');
   if (res.status === 503) ({ res, data } = await put('/api/chat/stories/media'));
   if (!res.ok || typeof data.url !== 'string') throw new StatusMediaError(uploadErrorText(res.status, data.error));
+  recordDataUsage('files', enc.ciphertext.byteLength);
   const media: StatusMedia = { path: data.url, mime: file.type, contentDigest: enc.contentDigest, secret: enc.secret, salt: enc.salt, nonce: enc.nonce };
   return { url: encodeStatusMedia(media, window.location.origin), kind: statusKindOf(media) };
 }
@@ -138,7 +141,9 @@ export function uploadErrorText(status: number, error: unknown): string {
 export async function loadStatusMediaBlob(m: StatusMedia, fetchImpl: typeof fetch = fetch): Promise<Blob> {
   const res = await fetchImpl(m.path, { credentials: 'same-origin', cache: 'force-cache' });
   if (!res.ok) throw new Error('This status is no longer available');
-  const plain = await decryptAttachment(new Uint8Array(await res.arrayBuffer()), m);
+  const cipher = new Uint8Array(await res.arrayBuffer());
+  const plain = await decryptAttachment(cipher, m);
+  recordDataUsage('files', cipher.byteLength, { digest: m.contentDigest }); // once a month per story file
   return new Blob([plain as BlobPart], { type: m.mime });
 }
 

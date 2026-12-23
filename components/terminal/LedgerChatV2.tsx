@@ -460,6 +460,7 @@ import { CALL_END_SIGNAL_MAX_AGE_MS, SIGNAL_SCAN_WINDOW, callSignalBucket, CALL_
 import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
 import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, callQualityFromStats, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute, type LossCounters } from '@/lib/calls/metrics';
+import { callBytesDelta, callBytesFromStats, recordDataUsage } from '@/lib/chat/data-usage';
 import { DISCONNECTED_GRACE_MS, RESUME_ATTEMPT_MS, RESUME_DEADLINE_MS, acceptResume, glareKeepsMine, isResumeMeta, resumeDelay, shouldDialResume } from '@/lib/calls/resume';
 /** Opus tuned for speech on every offer and answer (lib/calls/media.ts). */
 /** How long an answered call may look for a network path before it is reported as failed. */
@@ -3846,6 +3847,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       if (!peerConn || stopped || document.visibilityState === 'hidden') return;
       try {
         const stats = await peerConn.getStats();
+        // Design 222: the call's bytes since the last reading, counted on this device only.
+        const used = callBytesDelta(peerConn, callBytesFromStats(stats));
+        if (used > 0) recordDataUsage('calls', used);
         // L13: loss since the last reading, round trip of the selected pair (lib/calls/metrics.ts).
         const q = callQualityFromStats(stats, lossCounters, peerConn.iceConnectionState);
         lossCounters = q.counters;

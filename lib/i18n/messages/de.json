@@ -7630,5 +7630,14 @@
  "The photo is encrypted on this device before it leaves.": "Das Foto wird auf diesem Gerät verschlüsselt, bevor es gesendet wird.",
  "Camera viewfinder": "Kamerasucher",
  "It needs it to take photos and videos in the chat. It is only on while this screen is open.": "Sie wird für Fotos und Videos im Chat gebraucht. Sie ist nur eingeschaltet, solange dieser Bildschirm offen ist.",
- "Photo for {name}": "Foto für {name}"
+ "Photo for {name}": "Foto für {name}",
+ "Data usage": "Datennutzung",
+ "This month": "Diesen Monat",
+ "Files and photos": "Dateien und Fotos",
+ "Encrypted files you sent or opened": "Verschlüsselte Dateien, die du gesendet oder geöffnet hast",
+ "Voice and video, sent and received": "Sprache und Video, gesendet und empfangen",
+ "Nothing counted yet this month.": "Diesen Monat wurde noch nichts gezählt.",
+ "Video calls start at 360p, 15 frames per second": "Videoanrufe beginnen mit 360p und 15 Bildern pro Sekunde",
+ "Counted on this device and never sent.": "Gezählt auf diesem Gerät und nie gesendet.",
+ "Messages and the wallet are not counted here: their libraries do not report what they use.": "Nachrichten und die Wallet werden hier nicht gezählt: Ihre Bibliotheken melden nicht, was sie verbrauchen."
 }
