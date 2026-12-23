@@ -35,6 +35,8 @@
 .stage { position: relative; width: 100%; max-width: 600px; aspect-ratio: 1 / 0.92; margin-left: auto; border-radius: 34px; isolation: isolate;
   background: linear-gradient(160deg, rgba(255, 249, 242, 0.9), rgba(249, 243, 234, 0.82)); box-shadow: inset 0 0 0 1px rgba(20, 25, 0, 0.07), 0 40px 80px -50px rgba(20, 25, 0, 0.45); }
 .docWrap, .faceWrap, .proof, .cardWrap { position: absolute; inset: 0; display: grid; place-items: center; }
+/* A picture that cannot be seen (IdentityShowcase): not drawn, and no layer kept for it. */
+.stage [data-out] { visibility: hidden; }
 .docWrap { opacity: calc(min(1, var(--chip) * 4) * (1 - var(--chipOut))); transform: translateY(calc((1 - var(--chip)) * 24px)) scale(calc(0.94 + var(--chip) * 0.06)); }
 .doc { position: relative; width: 190px; height: 252px; border-radius: 18px; background: linear-gradient(150deg, #141900, #141900); box-shadow: 0 30px 60px -28px rgba(20, 25, 0, 0.8); transform: rotate(-7deg); }
 .docLine { position: absolute; left: 30px; right: 30px; height: 6px; border-radius: 3px; background: rgba(255, 249, 242, 0.14); }
@@ -50,7 +52,8 @@
 .ticks line { stroke: #3d6b00; stroke-width: 5; stroke-linecap: round; opacity: calc(0.14 + 0.86 * clamp(0, (var(--face) - var(--k)) * 30, 1)); }
 .proof { opacity: calc(min(1, var(--proof) * 6) * (1 - var(--card))); }
 .dot { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #c9962e;
-  opacity: var(--d); transform: translate3d(calc(var(--x) * (1 - var(--proof))), calc(var(--y) * (1 - var(--proof))), 0) scale(calc(1 - var(--proof) * 0.6)); }
+  /* Two dimensions on purpose: with translate3d each of the 64 dots was a layer of its own in WebKit. */
+  opacity: var(--d); transform: translate(calc(var(--x) * (1 - var(--proof))), calc(var(--y) * (1 - var(--proof)))) scale(calc(1 - var(--proof) * 0.6)); }
 .shield { position: absolute; width: 130px; height: 130px; fill: #fff7dc; stroke: #b07a1e; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round;
   opacity: clamp(0, (var(--proof) - 0.55) * 4, 1); transform: scale(calc(0.5 + var(--proof) * 0.5)); }
 .cardWrap { padding: 0 6%; opacity: var(--card); transform: perspective(1200px) rotateY(calc((1 - var(--card)) * -26deg)) translateY(calc((1 - var(--card)) * 34px)) scale(calc(0.9 + var(--card) * 0.1));

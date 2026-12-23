@@ -68,13 +68,19 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
     // Nothing moves: the story shows its end, the card.
     if (reduced) { el.style.setProperty('--card', '1'); setStep(3); return; }
     let raf = 0, last = -1;
-    // Each value moves in its own part of the scroll and rests in the others. Writing one restyles the
-    // whole story, so only the ones that moved are written.
-    const written: Record<string, string> = {};
-    const put = (name: string, v: number) => {
+    // Each value moves in its own part of the scroll and rests in the others. A value is written on the picture that uses it, not
+    // on the whole story, only when it moved, and a picture that cannot be seen is out: it is neither drawn nor kept as a layer.
+    const parts = (['doc', 'face', 'proof', 'card', 'row'] as const).map((k) => el.querySelector<HTMLElement>(`[data-part="${k}"]`));
+    const [doc, face, proof, card, row] = parts;
+    const written = new Map<HTMLElement, Record<string, string>>();
+    const put = (to: HTMLElement | null, name: string, v: number) => {
+      if (!to) return;
+      const was = written.get(to) ?? {};
       const next = v.toFixed(4);
-      if (written[name] !== next) el.style.setProperty(name, written[name] = next);
+      if (was[name] !== next) to.style.setProperty(name, next);
+      written.set(to, { ...was, [name]: next });
     };
+    const seen = (to: HTMLElement | null, on: boolean) => { if (to && to.hasAttribute('data-out') === on) to.toggleAttribute('data-out', !on); };
     const read = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
@@ -83,12 +89,19 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
       const p = clamp((vh * 0.5 - r.top) / Math.max(1, r.height - vh * 0.6));
       if (Math.abs(p - last) < 0.0005) return;
       last = p;
-      put('--chip', seg(p, 0.0, 0.22));
-      put('--chipOut', seg(p, 0.24, 0.32));
-      put('--face', seg(p, 0.28, 0.5));
-      put('--faceOut', seg(p, 0.5, 0.56));
-      put('--proof', seg(p, 0.52, 0.72));
-      put('--card', seg(p, 0.68, 0.84));
+      const v = { chip: seg(p, 0.0, 0.22), chipOut: seg(p, 0.24, 0.32), face: seg(p, 0.28, 0.5), faceOut: seg(p, 0.5, 0.56), proof: seg(p, 0.52, 0.72), card: seg(p, 0.68, 0.84) };
+      put(doc, '--chip', v.chip);
+      put(doc, '--chipOut', v.chipOut);
+      put(face, '--face', v.face);
+      put(face, '--faceOut', v.faceOut);
+      put(proof, '--proof', v.proof);
+      put(proof, '--card', v.card);
+      put(card, '--card', v.card);
+      put(row, '--card', v.card);
+      seen(doc, v.chip > 0 && v.chipOut < 1);
+      seen(face, v.face > 0 && v.faceOut < 1);
+      seen(proof, v.proof > 0 && v.card < 1);
+      seen(card, v.card > 0);
       setStep(p < 0.27 ? 0 : p < 0.52 ? 1 : p < 0.74 ? 2 : 3);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };
@@ -103,7 +116,7 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
   const scene = useMemo(() => (
     <>
       {/* 1. The document and its chip */}
-      <div className={m.docWrap} aria-hidden="true">
+      <div className={m.docWrap} data-part="doc" aria-hidden="true">
         <div className={m.doc}>
           <i className={m.docLine} style={{ top: 26 }} /><i className={m.docLine} style={{ top: 40, right: 70 }} />
           <div className={m.chip} />
@@ -111,7 +124,7 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
         </div>
       </div>
       {/* 2. The face */}
-      <div className={m.faceWrap} aria-hidden="true">
+      <div className={m.faceWrap} data-part="face" aria-hidden="true">
         <div className={m.face}><i className={m.head} /><i className={m.shoulders} /></div>
         <svg className={m.ticks} viewBox="0 0 300 300">
           {Array.from({ length: 72 }, (_, i) => {
@@ -121,12 +134,12 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
         </svg>
       </div>
       {/* 3. The proof */}
-      <div className={m.proof} aria-hidden="true">
+      <div className={m.proof} data-part="proof" aria-hidden="true">
         {PARTS.map((q, i) => <i key={i} className={m.dot} style={{ ['--x' as string]: `${q.x.toFixed(1)}px`, ['--y' as string]: `${q.y.toFixed(1)}px`, ['--d' as string]: q.d.toFixed(2) }} />)}
         <svg className={m.shield} viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" /><path d="M8.3 12.2l2.6 2.6 5-5.2" /></svg>
       </div>
       {/* 4. The card */}
-      <div className={m.cardWrap}>
+      <div className={m.cardWrap} data-part="card">
         <span className={m.example}>{story.example}</span>
         <IdentityCard identity={live ? EXAMPLE : { ...EXAMPLE, verifiedAt: '' }} wallet={EXAMPLE.wallet} large={wide} />
       </div>
@@ -158,7 +171,7 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
           {scene}
           <div className={m.stageLabel} aria-live="polite"><span className={m.pulse} />{label}</div>
         </div>
-        <div className={m.publicRow}>
+        <div className={m.publicRow} data-part="row">
           <span className={m.publicK}>{story.publicLabel}</span>
           <span className={m.publicChip}>
             <span className={m.ident} aria-hidden="true">{'011010110110111011001000100100101001101010101'.split('').map((c, i) => <i key={i} data-on={c === '1' ? 'true' : undefined} />)}</span>
