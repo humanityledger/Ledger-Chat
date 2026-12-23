@@ -163,7 +163,7 @@ function world() {
   const devices: Device[] = [];
   const queue: Array<() => Promise<void>> = [];
   const deliver = (text: string) => { for (const d of devices) queue.push(() => d.relay.handle(text)); };
-  const make = (name: string, inst: string, records: Record<string, unknown>[] = [], opts: { kv?: Map<string, string>; sleep?: (ms: number) => Promise<void> } = {}): Device => {
+  const make = (name: string, inst: string, records: Record<string, unknown>[] = [], opts: { kv?: Map<string, string>; sleep?: (ms: number) => Promise<void>; approve?: (r: { inst: string; at: number }) => Promise<boolean>; nativeFloor?: HistoryRelayDeps['nativeFloor'] } = {}): Device => {
     const store = new Map(records.map((r) => [String(r.id), r]));
     const kv = opts.kv ?? new Map<string, string>();
     const dev: Device = { name, store, events: [], reports: [], kv, sent: [], relay: null as unknown as HistoryRelay };
@@ -180,6 +180,15 @@ function world() {
       loadRecords: async () => [...store.values()],
       listed: () => new Set([`dm-${PEER}`]),
       visible: () => true,
+      approve: opts.approve ?? (async () => true),
+      nativeFloor: opts.nativeFloor ?? (async (convs) => {
+        const out = new Map<string, number>();
+        for (const c of convs) {
+          const t = [...store.values()].filter((r) => r.conversationId === c && !(r as any).relayed).map((r) => Number(r.sentAtNs));
+          if (t.length) out.set(c, Math.min(...t));
+        }
+        return out;
+      }),
       saveIfAbsent: async (recs) => recs.filter((r) => !store.has(r.id)).map((r) => { store.set(r.id, r as unknown as Record<string, unknown>); return r.id; }),
       emit: (d) => dev.events.push(d),
       report: (c) => dev.reports.push(c),
@@ -250,8 +259,11 @@ describe('runtime: the person\'s devices hand each other the history', () => {
     // A day-old request is too old.
     await computer.relay.handle(encodeRequest({ rid: '2'.repeat(32), inst: 'b'.repeat(32), at: NOW - 25 * 3600_000 }));
     expect(computer.sent).toHaveLength(1);
-    // At most ANSWERS_PER_WINDOW answers per window.
-    for (let i = 0; i < ANSWERS_PER_WINDOW + 2; i++) await computer.relay.handle(req(String(i + 3).repeat(32).slice(0, 32)));
+    // The same installation is served once, even with a new request id.
+    await computer.relay.handle(req('9'.repeat(32)));
+    expect(computer.sent).toHaveLength(1);
+    // At most ANSWERS_PER_WINDOW answers per window (one per new installation).
+    for (let i = 0; i < ANSWERS_PER_WINDOW + 2; i++) await computer.relay.handle(req(String(i + 3).repeat(32).slice(0, 32), `${i + 3}`.repeat(32).slice(0, 32)));
     expect(computer.sent).toHaveLength(ANSWERS_PER_WINDOW);
   });
 
@@ -273,6 +285,50 @@ describe('runtime: the person\'s devices hand each other the history', () => {
     expect(tablet.sent).toHaveLength(0);
   });
 
+  it('nothing is read or sent without the person saying yes on the answering device', async () => {
+    const w = world();
+    const own = { isMe: true, senderAddress: ME, senderInboxId: SELF_INBOX };
+    let loads = 0;
+    const asked: Array<{ inst: string }> = [];
+    const computer = w.make('computer', 'a'.repeat(32), [rec(own)], { approve: async (r) => { asked.push(r); return false; } });
+    const origLoad = (computer.relay as any).d.loadRecords;
+    (computer.relay as any).d.loadRecords = async () => { loads++; return origLoad(); };
+    const phone = w.make('phone', 'b'.repeat(32));
+    await phone.relay.maybeRequest();
+    await w.drain();
+    expect(asked).toEqual([{ inst: 'b'.repeat(32), at: NOW }]);
+    expect(loads).toBe(0);
+    expect(computer.sent).toHaveLength(0);
+    expect(phone.store.size).toBe(0);
+    // A failing question counts as a no.
+    const tablet = w.make('tablet', 'c'.repeat(32), [rec(own)], { approve: async () => { throw new Error('no screen'); } });
+    await tablet.relay.handle(encodeRequest({ rid: 'd'.repeat(32), inst: 'e'.repeat(32), at: NOW }));
+    expect(tablet.sent).toHaveLength(0);
+  });
+
+  it('a relayed copy newer than the first message this device decrypted itself is refused (a forgery)', async () => {
+    const w = world();
+    const own = { isMe: true, senderAddress: ME, senderInboxId: SELF_INBOX };
+    const older = rec(own);
+    const nativeHere = rec({ content: 'decrypted on the phone' });
+    const newerFake = rec({ content: 'I never wrote this', sentAtNs: Number(nativeHere.sentAtNs) + 60_000 });
+    const computer = w.make('computer', 'a'.repeat(32), [older, newerFake]);
+    const phone = w.make('phone', 'b'.repeat(32), [nativeHere]);
+    await phone.relay.maybeRequest();
+    await w.drain();
+    expect(computer.sent.length).toBeGreaterThan(0);
+    expect(phone.store.has(String(older.id))).toBe(true);
+    expect(phone.store.has(String(newerFake.id))).toBe(false);
+    // With no way to check, nothing is applied.
+    const w2 = world();
+    w2.make('computer', 'a'.repeat(32), [older]);
+    const blind = w2.make('phone', 'b'.repeat(32), [], { nativeFloor: async () => { throw new Error('db closed'); } });
+    await blind.relay.maybeRequest();
+    await w2.drain();
+    expect(blind.store.size).toBe(0);
+    expect(blind.relay.isDone()).toBe(false);
+  });
+
   it('a capsule for a request this device did not send is ignored', async () => {
     const w = world();
     const phone = w.make('phone', 'b'.repeat(32));
@@ -292,6 +348,8 @@ describe('wiring', () => {
     expect(rt.indexOf('if (!this.channel.accepts(msg))')).toBeLessThan(rt.indexOf('if (isDevHistContent(msg.content))'));
     expect(rt).toContain('void this.history.maybeRequest()');
     expect(rt).toContain('saveIfAbsent: async (recs) => (await db()).saveMessagesIfAbsent(recs)');
+    expect(rt).toContain('const timer = setTimeout(() => done(false), HISTORY_APPROVAL_TIMEOUT_MS);');
+    expect(rt).toContain('const t = await d.earliestNativeAt(c);');
   });
 
   it('the open chat shows relayed messages at once, and the person is told once', () => {
@@ -299,6 +357,14 @@ describe('wiring', () => {
     expect(ui).toContain("if (d?.count && d.conversationIds.includes(openKey)) fetchHistorical(false);");
     expect(ui).toContain('window.removeEventListener(HISTORY_RELAYED_EVENT, onRelayed);');
     expect(ui).toContain('tr("{count} earlier messages arrived from your other device.", { count: restored })');
+  });
+
+  it('the person is asked before any history leaves this device, and silence is a no', () => {
+    const ui = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
+    expect(ui).toContain('window.addEventListener(HISTORY_REQUEST_EVENT, onRequest);');
+    expect(ui).toContain("action: { label: tr(\"Send\"), onClick: () => answer(true) },");
+    expect(ui).toContain('onDismiss: () => answer(false),');
+    expect(ui).toContain('onAutoClose: () => answer(false),');
   });
 
   it('the local store never lets a relayed copy replace a message it already has', () => {

@@ -24,7 +24,7 @@ import { registerSyncBridge, registerSyncKeysReader } from './syncBridge';
 import { coverOwnInstallations, normInstallation } from '@/lib/xmtp/own-installations';
 import { handleProbe, installProbeConsole, isProbeContent } from './latency-probe';
 import { isDevHistContent } from './history-relay';
-import { HistoryRelay, HISTORY_RELAYED_EVENT, type HistoryRelayDeps } from './history-relay-runtime';
+import { HistoryRelay, HISTORY_RELAYED_EVENT, HISTORY_REQUEST_EVENT, type HistoryRelayDeps, type HistoryRequestDetail } from './history-relay-runtime';
 import { reportSyncCode } from './telemetry-report';
 import { clearedAtMs, deletedAtMs } from '@/lib/chat/cleared-chats';
 import { isHidden } from '@/lib/chat/deleted-messages';
@@ -195,6 +195,9 @@ const SEEN_MSG_CAP = 1000;
 export const BURST_EVERY_MS = 1_500;
 export const BURST_FOR_MS = 45_000;
 
+/** How long the question "send your history to your other device?" waits for the person. */
+const HISTORY_APPROVAL_TIMEOUT_MS = 10 * 60_000;
+
 /** Conversation keys ("dm-…") the account lists on this device (LedgerChatV2 persistToLocal). */
 function listedConversations(account: string): Set<string> {
   const out = new Set<string>();
@@ -232,6 +235,22 @@ function historyRelayDeps(client: Client, account: string, send: (text: string) 
       const cut = Math.max(clearedAtMs(peer, owners), deletedAtMs(peer, owners));
       if (cut > 0 && rec.sentAtNs <= cut) return false;
       return !isHidden(peer, rec.id);
+    },
+    // The person approves on this device (LedgerChatV2 shows the question). No answer in time, or no
+    // screen listening: no.
+    approve: (req) => new Promise<boolean>((resolve) => {
+      let settled = false;
+      const done = (ok: boolean) => { if (!settled) { settled = true; clearTimeout(timer); resolve(ok); } };
+      const timer = setTimeout(() => done(false), HISTORY_APPROVAL_TIMEOUT_MS);
+      try {
+        window.dispatchEvent(new CustomEvent<HistoryRequestDetail>(HISTORY_REQUEST_EVENT, { detail: { inst: req.inst, at: req.at, respond: done } }));
+      } catch { done(false); }
+    }),
+    nativeFloor: async (convs) => {
+      const d = await db();
+      const out = new Map<string, number>();
+      for (const c of convs) { const t = await d.earliestNativeAt(c); if (t > 0) out.set(c, t); }
+      return out;
     },
     saveIfAbsent: async (recs) => (await db()).saveMessagesIfAbsent(recs),
     emit: (detail) => {

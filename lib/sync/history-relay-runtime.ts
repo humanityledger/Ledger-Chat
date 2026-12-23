@@ -5,14 +5,18 @@
  * own sync group is open, and asks again after RESEND_AFTER_MS while nothing complete came, at most
  * MAX_REQUESTS times. State per installation in localStorage: hl.devhist.v1.<installation>.
  *
- * Answering: any other device of the person that is open answers a request it has not answered yet
- * (also one found later in the group, up to a day old), after a short random wait so two open devices
- * rarely both answer; a device that sees another device's capsules for the same request stays quiet.
- * At most ANSWERS_PER_WINDOW answers per ANSWER_WINDOW_MS. Answered request ids are kept, so a reload
- * does not answer again.
+ * Answering: another open device of the person answers a request only after the person approves it
+ * on that device (23 Dec 2026 audit: a device added to the account by mistake or by a trick must not
+ * collect the history silently; Signal and WhatsApp ask on the old device too). Each requesting
+ * installation is served once; answered request ids are kept, so a reload does not ask again. Also
+ * a request found later in the group, up to a day old. After a short random wait, a device that sees
+ * another device's capsules for the same request stays quiet. At most ANSWERS_PER_WINDOW answers per
+ * ANSWER_WINDOW_MS.
  *
  * Receiving: only capsules for this device's own requests are applied, record by record, never over a
- * record this device already has. When every chunk of an answer arrived, the installation is done.
+ * record this device already has, and only from before the first message this device decrypted itself
+ * in that conversation (anything later it can read natively, so a relayed copy there could only be a
+ * forgery by a compromised device of the person). When every chunk of an answer arrived, the installation is done.
  * Each applied chunk dispatches `hl:history-relayed` so an open chat shows the messages at once.
  *
  * Everything that touches the browser comes in through HistoryRelayDeps (tests use plain fakes).
@@ -33,6 +37,9 @@ import {
 
 export const HISTORY_RELAYED_EVENT = 'hl:history-relayed';
 export interface HistoryRelayedDetail { conversationIds: string[]; count: number; done: boolean }
+/** Another device of the person asks for the history: the screen asks the person and calls respond. */
+export const HISTORY_REQUEST_EVENT = 'hl:history-request';
+export interface HistoryRequestDetail { inst: string; at: number; respond: (ok: boolean) => void }
 
 /** A request with no complete answer is sent again after this long (on the next start or sync). */
 export const RESEND_AFTER_MS = 10 * 60_000;
@@ -47,6 +54,8 @@ export const ANSWER_JITTER_MS: readonly [number, number] = [400, 2_400];
 /** Pause between two capsules of one answer. */
 export const CAPSULE_GAP_MS = 150;
 const ANSWERED_KEY = 'hl.devhist.answered.v1';
+const SERVED_KEY = 'hl.devhist.served.v1';
+const KEEP_SERVED = 32;
 const KEEP_ANSWERED = 50;
 const markKey = (inst: string) => `hl.devhist.v1.${inst}`;
 
@@ -70,6 +79,10 @@ export interface HistoryRelayDeps {
   listed(): ReadonlySet<string>;
   /** False for a record the person cleared, deleted or hid here. */
   visible(rec: RelayRecord): boolean;
+  /** The person approves on this device, or not (false on timeout or with no screen to ask on). */
+  approve(req: { inst: string; at: number }): Promise<boolean>;
+  /** Per conversation, the time of the first message this device decrypted itself (absent: none). */
+  nativeFloor(conversationIds: string[]): Promise<Map<string, number>>;
   /** Saves the records this device does not have yet; returns the ids it saved. */
   saveIfAbsent(recs: RelayRecord[]): Promise<string[]>;
   emit(detail: HistoryRelayedDetail): void;
@@ -139,6 +152,11 @@ export class HistoryRelay {
     return Array.isArray(a) ? a.filter((x) => Array.isArray(x) && typeof x[0] === 'string') : [];
   }
 
+  private servedInstallations(): string[] {
+    const a = this.readJson<string[]>(SERVED_KEY);
+    return Array.isArray(a) ? a.filter((x) => typeof x === 'string') : [];
+  }
+
   private async onRequest(content: string): Promise<void> {
     const req = decodeRequest(content);
     if (!req) return;
@@ -146,12 +164,16 @@ export class HistoryRelay {
     if (req.inst.replace(/^0x/, '') === this.d.installationId) return; // our own request
     if (now - req.at > REQUEST_MAX_AGE_MS || req.at > now + RESEND_AFTER_MS) return;
     if (this.answering.has(req.rid) || this.answeredIds().some(([r]) => r === req.rid)) return;
+    const inst = req.inst.replace(/^0x/, '');
+    if (this.servedInstallations().includes(inst)) return; // each installation gets the history once
     this.answerTimes = this.answerTimes.filter((t) => now - t < ANSWER_WINDOW_MS);
     if (this.answerTimes.length >= ANSWERS_PER_WINDOW) return;
     this.answering.add(req.rid);
     this.answerTimes.push(now);
     this.writeJson(ANSWERED_KEY, [[req.rid, now] as [string, number], ...this.answeredIds()].slice(0, KEEP_ANSWERED));
 
+    // The person decides on this device. Nothing is read or sent before a yes.
+    if (!(await this.d.approve({ inst, at: req.at }).catch(() => false))) return;
     const [lo, hi] = ANSWER_JITTER_MS;
     const wait = lo + ((this.d.random(1)[0] ?? 0) / 255) * (hi - lo);
     await this.d.sleep(Math.round(wait));
@@ -170,6 +192,7 @@ export class HistoryRelay {
       if (i > 0) await this.d.sleep(CAPSULE_GAP_MS);
       await this.d.send(capsules[i]);
     }
+    this.writeJson(SERVED_KEY, [inst, ...this.servedInstallations().filter((x) => x !== inst)].slice(0, KEEP_SERVED));
     this.d.report?.('devhist_answered');
   }
 
@@ -182,9 +205,14 @@ export class HistoryRelay {
       if (cap.recs.length) this.othersAnswering.add(cap.rid);
       return;
     }
-    const saved = cap.recs.length ? await this.d.saveIfAbsent(cap.recs) : [];
+    // Only from before the first message this device decrypted itself in each conversation.
+    const convs = [...new Set(cap.recs.map((r) => r.conversationId))];
+    const floor = convs.length ? await this.d.nativeFloor(convs).catch(() => null) : new Map<string, number>();
+    if (!floor) return; // cannot check: apply nothing, ask again later
+    const allowed = cap.recs.filter((r) => { const f = floor.get(r.conversationId); return f === undefined || r.sentAtNs < f; });
+    const saved = allowed.length ? await this.d.saveIfAbsent(allowed) : [];
     const savedSet = new Set(saved);
-    const conversationIds = [...new Set(cap.recs.filter((r) => savedSet.has(r.id)).map((r) => r.conversationId))];
+    const conversationIds = [...new Set(allowed.filter((r) => savedSet.has(r.id)).map((r) => r.conversationId))];
     const prev = mark.got && mark.got.rid === cap.rid && mark.got.n === cap.n ? mark.got.chunks : [];
     const chunks = [...new Set([...prev, cap.i])].sort((a, b) => a - b);
     const done = chunks.length >= cap.n;
