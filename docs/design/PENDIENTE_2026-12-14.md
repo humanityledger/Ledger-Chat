@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 23-dic, ola 81 (comunidades, bloque C):** integrada 142 con su ficha, solo en el dispositivo (sin rutas, ajustes ni datos nuevos en el servidor). Fichas de 141 y 146, las dos «Necesita decisión» del operador; sin código. Las «Solo diseño» 004 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 202 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` fb0e677.
+
 **Actualización 23-dic, ola 80 (escáner universal, bloque A):** integrada 049, solo diseño y sin cambiar lo que hace cada código. De las «Solo diseño» quedan 004 (la opción de wallet en /connect, decide el operador) y 054 («Nuevo chat» hoy lleva al buscador; el tablero es una hoja nueva, un cambio de comportamiento); las «Falta una parte» siguen con el motivo de su fila. 201 filas en «Integrado» según `scripts/design/map-status.py`.
 
 **Actualización 23-dic, ola 79 (dispositivo nuevo, bloque C):** integrada 037 con su ficha; sin rutas, ajustes ni datos nuevos en el servidor. 146 (silenciar una comunidad: las comunidades no avisan hoy) y 234 (emoji propios, función propuesta) siguen sin ficha. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 200 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 784dd78.
