@@ -10,6 +10,7 @@ import { PublicTipTokenPicker } from '@/components/chat/settings/PublicTipTokenP
 import { MemoryDiagnostics } from '@/components/chat/settings/MemoryDiagnostics';
 import { MessagingStatusPanel } from '@/components/chat/settings/MessagingStatusPanel';
 import { MutedChatsSheet } from '@/components/chat/settings/MutedChatsSheet';
+import { AccessibilityPanel } from '@/components/chat/settings/AccessibilityPanel';
 import { AboutPanel } from '@/components/chat/settings/AboutPanel';
 import { HumanVerificationCenter } from '@/components/g8/HumanVerificationCenter';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -1445,6 +1446,12 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   onTap={() => setModal('font_size')}
                 />
                 <Row
+                  icon={<Eye size={18} />}
+                  label={tr("Accessibility")}
+                  value={settings.high_contrast === true ? tr("More contrast") : undefined}
+                  onTap={() => setModal('accessibility')}
+                />
+                <Row
                   icon={<MessageSquare size={18} />}
                   label={tr("Bubbles and density")}
                   value={`${tr(BUBBLE_STYLES.find(b => b.id === settings.bubble_style)?.label ?? "Default")} · ${tr(CHAT_DENSITIES.find(d => d.value === chatDensityOf(settings.ui_density))!.label)}`}
@@ -2070,6 +2077,17 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
 
               {/* ── Muted chats (053) ── */}
               {modal === 'muted_list' && <MutedChatsSheet account={myAddress} onClose={() => setModal(null)} />}
+
+              {/* ── Accessibility (221) and More contrast (232) ── */}
+              {modal === 'accessibility' && (
+                <AccessibilityPanel
+                  textSizeLabel={tr(textSizeName(settings.text_size ?? DEFAULT_TEXT_SIZE_LEVEL))}
+                  highContrast={settings.high_contrast}
+                  onHighContrast={v => updateSetting('high_contrast', v)}
+                  onOpenTextSize={() => setModal('font_size')}
+                  onClose={() => setModal(null)}
+                />
+              )}
 
               {/* ── Manage Media ── */}
               {modal === 'manage_media' && (() => {

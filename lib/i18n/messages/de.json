@@ -7346,5 +7346,15 @@
  "What's new could not be loaded. The whole changelog is on the website.": "Die Neuigkeiten konnten nicht geladen werden. Das vollständige Änderungsprotokoll steht auf der Website.",
  "Nothing new yet.": "Noch keine Neuigkeiten.",
  "Shown in English: the translation could not be loaded.": "Auf Englisch angezeigt: Die Übersetzung konnte nicht geladen werden.",
- "See the whole changelog": "Gesamtes Änderungsprotokoll ansehen"
+ "See the whole changelog": "Gesamtes Änderungsprotokoll ansehen",
+ "Accessibility": "Barrierefreiheit",
+ "More contrast": "Mehr Kontrast",
+ "Darker borders and secondary text": "Dunklere Ränder und Nebentexte",
+ "Main text": "Haupttext",
+ "Secondary text": "Nebentext",
+ "Secondary text with more contrast": "Nebentext mit mehr Kontrast",
+ "Useful in bright light or with low vision. The status colours do not change, and the setting reaches your other devices.": "Hilfreich bei hellem Licht oder Sehschwäche. Die Statusfarben ändern sich nicht, und die Einstellung gilt auch auf deinen anderen Geräten.",
+ "Reduce motion": "Bewegung reduzieren",
+ "Follows your device's setting.": "Folgt der Einstellung deines Geräts.",
+ "If something does not work with a screen reader or the keyboard, tell us.": "Wenn etwas mit Screenreader oder Tastatur nicht funktioniert, sag es uns."
 }

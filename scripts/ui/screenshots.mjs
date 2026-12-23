@@ -263,6 +263,16 @@ const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help',
         await page.waitForTimeout(700);
         await page.screenshot({ path: path.join(out, `harness-settings-server-sees-390x844.png`) });
       }
+      // Chat appearance › Accessibility (design 221), then More contrast switched on (design 232).
+      if (id === 'chat') {
+        await page.getByRole('button', { name: /^Accessibility/ }).first().click({ timeout: 10000 });
+        await page.waitForSelector('[data-testid="settings-accessibility"]', { timeout: 10000 });
+        await page.screenshot({ path: path.join(out, `harness-settings-accessibility-390x844.png`) });
+        await page.click('[data-testid="open-contrast"]', { timeout: 10000 });
+        await page.getByRole('switch', { name: 'More contrast' }).click({ timeout: 10000 });
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: path.join(out, `harness-settings-contrast-390x844.png`) });
+      }
       // About › What's new (design 048): the newest releases of the changelog, English, no request.
       if (id === 'about') {
         await page.getByRole('button', { name: /^What's new/ }).first().click({ timeout: 10000 });
