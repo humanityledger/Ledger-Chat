@@ -7349,5 +7349,12 @@
  "See the whole changelog": "查看完整更新日志",
  "Link copied. It only opens for people already in this chat.": "链接已复制。只有已在此聊天中的人才能打开。",
  "The link could not be copied.": "无法复制链接。",
- "This message is not on this device. A message link only opens for the people in its chat, on a device that has the message.": "此设备上没有这条消息。消息链接只对其聊天中的人打开，且只能在存有这条消息的设备上打开。"
+ "This message is not on this device. A message link only opens for the people in its chat, on a device that has the message.": "此设备上没有这条消息。消息链接只对其聊天中的人打开，且只能在存有这条消息的设备上打开。",
+ "New message from {from}": "来自 {from} 的新消息",
+ "{n} new messages from {from}": "来自 {from} 的 {n} 条新消息",
+ "{count} missed calls": "{count} 个未接来电",
+ "{count} missed video calls": "{count} 个未接视频通话",
+ "{count} missed": "{count} 个未接",
+ "{what} from {peer}": "{what}：{peer}",
+ "{what} from {peer}. Show options": "{what}：{peer}。显示选项"
 }

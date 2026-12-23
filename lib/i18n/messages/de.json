@@ -7349,5 +7349,12 @@
  "See the whole changelog": "Gesamtes Änderungsprotokoll ansehen",
  "Link copied. It only opens for people already in this chat.": "Link kopiert. Nur wer schon in diesem Chat ist, kann ihn öffnen.",
  "The link could not be copied.": "Der Link konnte nicht kopiert werden.",
- "This message is not on this device. A message link only opens for the people in its chat, on a device that has the message.": "Diese Nachricht ist nicht auf diesem Gerät. Ein Link zu einer Nachricht öffnet sich nur für die Personen in ihrem Chat, auf einem Gerät, das die Nachricht hat."
+ "This message is not on this device. A message link only opens for the people in its chat, on a device that has the message.": "Diese Nachricht ist nicht auf diesem Gerät. Ein Link zu einer Nachricht öffnet sich nur für die Personen in ihrem Chat, auf einem Gerät, das die Nachricht hat.",
+ "New message from {from}": "Neue Nachricht von {from}",
+ "{n} new messages from {from}": "{n} neue Nachrichten von {from}",
+ "{count} missed calls": "{count} verpasste Anrufe",
+ "{count} missed video calls": "{count} verpasste Videoanrufe",
+ "{count} missed": "{count} verpasst",
+ "{what} from {peer}": "{what} von {peer}",
+ "{what} from {peer}. Show options": "{what} von {peer}. Optionen anzeigen"
 }
