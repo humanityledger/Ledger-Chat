@@ -37,7 +37,7 @@
   "Another one": "再来一次",
   "Give me the other server too": "把另一台服务器也给我",
   "Let a computer play 1,000 times": "让电脑玩 1,000 次",
-  "The computer: {share} right in {done} games. By luck: 20 %.": "电脑：{done} 局中猜对 {share}。靠运气：20 %。",
+  "The computer: {share} right in {done} games. By luck: 20%.": "电脑：{done} 局中猜对 {share}。靠运气：20 %。",
   "Laboratory": "实验室",
   "Can a chat hide who talks to whom?": "聊天软件能隐藏谁在和谁聊天吗？",
   "Encryption hides what you say. The server still sees who you say it to. Here we try to hide that too, even from ourselves.": "加密隐藏了你说的话，但服务器仍然知道你在对谁说。在这里，我们尝试把这一点也隐藏起来，连我们自己也看不到。",

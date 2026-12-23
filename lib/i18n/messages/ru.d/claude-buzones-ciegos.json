@@ -37,7 +37,7 @@
   "Another one": "Ещё раз",
   "Give me the other server too": "Дайте мне и второй сервер",
   "Let a computer play 1,000 times": "Пусть компьютер сыграет 1000 раз",
-  "The computer: {share} right in {done} games. By luck: 20 %.": "Компьютер: {share} верных ответов в {done} играх. Наугад: 20 %.",
+  "The computer: {share} right in {done} games. By luck: 20%.": "Компьютер: {share} верных ответов в {done} играх. Наугад: 20 %.",
   "Laboratory": "Лаборатория",
   "Can a chat hide who talks to whom?": "Может ли чат скрыть, кто с кем говорит?",
   "Encryption hides what you say. The server still sees who you say it to. Here we try to hide that too, even from ourselves.": "Шифрование скрывает, что вы говорите. Но сервер видит, кому. Здесь мы пробуем скрыть и это, даже от самих себя.",

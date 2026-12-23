@@ -37,7 +37,7 @@
   "Another one": "Noch eine",
   "Give me the other server too": "Geben Sie mir auch den anderen Server",
   "Let a computer play 1,000 times": "Einen Computer 1.000-mal spielen lassen",
-  "The computer: {share} right in {done} games. By luck: 20 %.": "Der Computer: {share} richtig in {done} Spielen. Mit Glück: 20 %.",
+  "The computer: {share} right in {done} games. By luck: 20%.": "Der Computer: {share} richtig in {done} Spielen. Mit Glück: 20 %.",
   "Laboratory": "Labor",
   "Can a chat hide who talks to whom?": "Kann ein Chat verbergen, wer mit wem spricht?",
   "Encryption hides what you say. The server still sees who you say it to. Here we try to hide that too, even from ourselves.": "Verschlüsselung verbirgt, was Sie sagen. Der Server sieht trotzdem, wem Sie es sagen. Hier versuchen wir, auch das zu verbergen, sogar vor uns selbst.",
