@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { safeRedisSet } from '@/lib/redis';
+import { bindingForWallet } from '@/lib/personhood/store';
 import { isR2Enabled, parseAvatarDataUrl, putAvatarObject } from '@/lib/storage/chat-attachment-store';
 
 export const dynamic = 'force-dynamic';
@@ -38,7 +39,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'You can only set up your own profile.' }, { status: 403 });
     }
 
-    const safeDisplayName = typeof displayName === 'string' ? displayName.trim().slice(0, 50) : undefined;
+    // The same rule as PUT /api/user/profile: an account verified with ZKPassport keeps its document's name.
+    const verifiedName = (await bindingForWallet(caller).catch(() => null))?.displayName ?? null;
+    const safeDisplayName = verifiedName ?? (typeof displayName === 'string' ? displayName.trim().slice(0, 50) : undefined);
     const safeChatName = typeof chatName === 'string' ? chatName.replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 32) : undefined;
     const safeBio = typeof bio === 'string' ? bio.trim().slice(0, 250) : undefined;
     let safeAvatarUrl: string | undefined;

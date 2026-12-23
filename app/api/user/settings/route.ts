@@ -1,42 +1,9 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
-import { getClientIP } from '@/lib/security/rateLimiter';
-
-// Map exact DB columns (for strongly typed schema fields)
-const STORE_TO_DB: Record<string, string> = {
-    theme:                  'theme',
-    language:               'language',
-    currency:               'currency',
-    timeFormat:             'timeFormat',
-    dateFormat:             'dateFormat',
-    addressFormat:          'addressFormat',
-    density:                'layoutDensity',
-    defaultTimeframe:       'defaultTimeframe',
-    displayUnit:            'displayUnit',
-    showBalances:           'showBalances',
-    soundEffects:           'soundEffects',
-    hardwareAcceleration:   'hardwareAcceleration',
-    customRpcUrl:           'customRpcUrl',
-    testnetMode:            'testnetMode',
-    gasPreset:              'gasPreset',
-    maxSlippage:            'maxSlippage',
-    mevProtection:          'mevProtection',
-    emailAlerts:            'emailAlerts',
-    telegramAlerts:         'telegramAlerts',
-    audioAlerts:            'soundEffects',
-    ledgerAlertThreshold:   'ledgerAlertThreshold',
-    email:                  'email',
-    inactivityLockMinutes:  'inactivityLockMinutes',
-    autoDisconnectTimer:    'autoDisconnectTimer',
-    stealthMode:            'stealthMode',
-    requireSignForExports:  'requireSignForExports',
-    allowAnalytics:         'allowAnalytics',
-    chatName:               'chatName',
-    chatBio:                'chatBio',
-    qrLabel:                'qrLabel',
-    hiddenAssets:           'hiddenAssets',
-};
+import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { readJson } from '@/lib/security/readJson';
+import { MAX_SETTINGS_BYTES, settingsTooLarge, splitSettings } from '@/lib/account/settings-write';
 
 const DB_TO_STORE: Record<string, string> = {
     layoutDensity: 'density',
@@ -50,7 +17,7 @@ function mapDbToStore(data: Record<string, any>): Record<string, any> {
     
     // First, map direct columns
     for (const [dbKey, val] of Object.entries(data)) {
-        if (dbKey === 'extendedSettings' || dbKey === 'id' || dbKey === 'walletAddress' || dbKey === 'createdAt' || dbKey === 'updatedAt' || dbKey === 'enclavePinHash' || dbKey === 'enclaveOtpHash' || dbKey === 'enclaveOtpExpiresAt' || dbKey === 'otpLastSentAt' || dbKey === 'enclaveClearanceToken' || dbKey === 'enclaveClearanceTs') continue;
+        if (dbKey === 'chatPinHash' || dbKey === 'extendedSettings' || dbKey === 'id' || dbKey === 'walletAddress' || dbKey === 'createdAt' || dbKey === 'updatedAt' || dbKey === 'enclavePinHash' || dbKey === 'enclaveOtpHash' || dbKey === 'enclaveOtpExpiresAt' || dbKey === 'otpLastSentAt' || dbKey === 'enclaveClearanceToken' || dbKey === 'enclaveClearanceTs') continue;
         
         const storeKey = DB_TO_STORE[dbKey] ?? dbKey;
         if (val !== null && val !== undefined) {
@@ -68,7 +35,8 @@ function mapDbToStore(data: Record<string, any>): Record<string, any> {
         try {
             const ext = typeof data.extendedSettings === 'string' ? JSON.parse(data.extendedSettings) : data.extendedSettings;
             for (const [extKey, extVal] of Object.entries(ext)) {
-                out[extKey] = extVal;
+                // A stored key never stands in for a real column (tier, isZkVerified…).
+                if (!(extKey in data) && !(extKey in out)) out[extKey] = extVal;
             }
         } catch (e) {
             console.error('Failed to parse extendedSettings', e);
@@ -118,24 +86,16 @@ async function handleUpdate(req: any) {
         if (auth.errorResponse) return auth.errorResponse;
         const address = auth.walletAddress;
 
-        const body = await req.json();
+        const rl = await checkRateLimit(address, { max: 120, windowSec: 60, prefix: 'rl:user-settings' });
+        if (!rl.allowed) return NextResponse.json({ error: 'Too many changes. Wait a minute.' }, { status: 429 });
+        const { body, refused } = await readJson(req, { maxBytes: MAX_SETTINGS_BYTES });
+        if (refused) return refused;
 
-        // Separate standard columns from extended settings (like uiConfig, executionConfig, etc.)
-        const updateData: Record<string, any> = {};
-        const extData: Record<string, any> = {};
-        
-        for (const [storeKey, val] of Object.entries(body)) {
-            if (storeKey === 'syncHash') continue;
-            
-            const dbKey = STORE_TO_DB[storeKey];
-            if (dbKey) {
-                if (!(dbKey in updateData)) {
-                    updateData[dbKey] = val;
-                }
-            } else {
-                extData[storeKey] = val;
-            }
-        }
+        // A closed list of columns; everything else goes to extendedSettings (lib/account/settings-write.ts).
+        const split = splitSettings(body);
+        if (!split.ok) return NextResponse.json({ error: 'Invalid value', key: split.key }, { status: 400 });
+        const updateData: Record<string, any> = { ...split.columns };
+        const extData = split.extended;
 
         let updatedUser: any = null;
         
@@ -156,6 +116,9 @@ async function handleUpdate(req: any) {
             // Merge with new extended settings
             const mergedExt = { ...currentExt, ...extData };
             
+            if (settingsTooLarge(currentExt, mergedExt)) {
+                return NextResponse.json({ error: 'The settings are too large to store.', code: 'TOO_LARGE' }, { status: 413 });
+            }
             if (Object.keys(mergedExt).length > 0) {
                 updateData.extendedSettings = mergedExt;
             }
@@ -194,7 +157,8 @@ async function handleUpdate(req: any) {
                         userId: updatedUser.id,
                         action: 'SETTINGS_UPDATED',
                         resource: 'User',
-                        metadata: updateData,
+                        // Which settings changed, not their values: the row already holds those.
+                        metadata: { keys: Object.keys({ ...split.columns, ...extData }).slice(0, 100).map((k) => k.slice(0, 64)) },
                         ipAddress: getClientIP(req),
                     }
                 });
