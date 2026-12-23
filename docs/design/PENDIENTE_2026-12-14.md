@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 23-dic, ola 67 (accesibilidad y más contraste):** integradas 232 con su ficha y 221, que solo esperaba a 232. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las demás «Falta una parte» con el motivo de su fila. 177 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 8d38bd3.
+
 **Actualización 22-dic, ola 61 (enlace a un mensaje, bloque C):** integrada 097 con su ficha; 099 solo con ficha, pendiente de decisión de Stefan. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 175 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` c29ceb7.
 
 **Actualización 22-dic, ola 56 (Novedades, bloque C):** integrada 048 con su ficha. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta; las «Falta una parte» siguen fuera con el motivo de su fila; 045 y 046 están en el PR #639. 172 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` acdc001.
