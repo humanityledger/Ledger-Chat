@@ -280,14 +280,16 @@ function present(a: AnyActivity, c: PresentContext): Presentation {
     case 'message': {
       const n = a.state.count;
       const from = a.attributes.from;
+      // 292 In-app notice: who wrote, by their initials as on the board, never what they wrote (the
+      // activity has no field for it). Tapping it opens that chat (Island.tsx, action 'open').
       return {
         tone: 'neutral',
-        leading: <span className={`${s.dot} ${s.dotNeutral}`}><MessageCircle {...I} /></span>,
+        leading: <span className={`${s.dot} ${s.dotNeutral} ${s.dotInitials}`} aria-hidden="true" data-testid="island-message-initials">{initials(from)}</span>,
         label: from,
         trailing: <span className={s.trailing}>{n > 1 ? tr("{n} new", { n }) : tr("New message")}</span>,
         minimal: <MessageCircle {...IL} />,
-        spoken: `${n > 1 ? `${n} new messages` : 'New message'} from ${from}`,
-        announce: `New message from ${from}`,
+        spoken: n > 1 ? tr("{n} new messages from {from}", { n, from }) : tr("New message from {from}", { from }),
+        announce: tr("New message from {from}", { from }),
         expanded: null,
       };
     }
@@ -305,32 +307,35 @@ function present(a: AnyActivity, c: PresentContext): Presentation {
       const { count, at } = a.state;
       const peer = a.attributes.peer;
       const video = a.attributes.media === 'video';
-      const what = video ? 'video call' : 'call';
+      // Fixed on the way (wave 68): these words were in English in every language.
+      const what = video
+        ? (count > 1 ? tr("{count} missed video calls", { count }) : tr("Missed video call"))
+        : (count > 1 ? tr("{count} missed calls", { count }) : tr("Missed call"));
       const when = new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const leading = <span className={`${s.dot} ${s.dotDanger}`}><PhoneMissed {...I} /></span>;
       return {
         tone: 'danger',
         leading,
         label: peer,
-        trailing: <span className={s.trailing}>{count > 1 ? `${count} missed` : 'Missed'}</span>,
+        trailing: <span className={s.trailing}>{count > 1 ? tr("{count} missed", { count }) : tr("Missed")}</span>,
         minimal: leading,
-        spoken: `${count > 1 ? `${count} missed ${what}s` : `Missed ${what}`} from ${peer}. Show options`,
-        announce: `Missed ${what} from ${peer}`,
+        spoken: tr("{what} from {peer}. Show options", { what, peer }),
+        announce: tr("{what} from {peer}", { what, peer }),
         expanded: (
           <>
             <div className={s.head}>
               <span className={s.avatar} aria-hidden="true">{initials(peer)}</span>
               <div className={s.titles}>
                 <p className={s.title}>{peer}</p>
-                <p className={s.subtitle}>{count > 1 ? `${count} missed ${what}s` : `Missed ${what}`} · {when}</p>
+                <p className={s.subtitle}>{what} · {when}</p>
               </div>
             </div>
             <div className={`${s.actions} ${s.actionsSpread}`}>
               <button type="button" className={s.btn} onClick={() => { c.act?.('open'); c.dismiss(); }}>
-                <MessageCircle {...I} /> Message
+                <MessageCircle {...I} /> {tr("Message")}
               </button>
               <button type="button" className={`${s.btn} ${s.btnLive}`} onClick={() => { c.act?.('callBack'); c.dismiss(); }} data-autofocus>
-                {video ? <Video {...I} /> : <Phone {...I} />} Call back
+                {video ? <Video {...I} /> : <Phone {...I} />} {tr("Call back")}
               </button>
             </div>
           </>

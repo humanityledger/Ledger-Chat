@@ -210,6 +210,7 @@ import { NewConversationLottie, SendConfirmationBurst, preloadSendConfirmation }
 import { useActivities } from '@/lib/activities/store';
 import { useCallMedia } from '@/lib/activities/call-media';
 import { notifyMessage, notifyMissedCall, notifyPaymentReceived, useCallActivitySync, useRecordingActivitySync } from '@/lib/activities/hooks';
+import { showsInAppNotice } from '@/lib/activities/in-app-notice';
 import { chatDB } from '@/lib/chat/indexeddb';
 import { EncryptedMediaEngine } from '@/lib/chat/media';
 // Rarely shown: fetched on first use, not parsed with /chat.
@@ -7770,7 +7771,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     tag: `ledger-msg:${String(msgConvPeer || '').toLowerCase()}`,
                   } as NotificationOptions);
                 }
-                if (!dnd && !mutedPeer && notifEnabled) {
+                // 292: the in-app notice (the island), only for a chat that is not open (this branch).
+                if (showsInAppNotice({ fromSomeoneElse: fromPeer, control: content.startsWith('__'), heldByShield, doNotDisturb: !!dnd, chatMuted: mutedPeer, notificationsOn: notifEnabled })) {
                   const peerForIsland = String(msgConvPeer || '');
                   // The island names the sender only, never the message (lib/activities/types.ts).
                   notifyMessage(
