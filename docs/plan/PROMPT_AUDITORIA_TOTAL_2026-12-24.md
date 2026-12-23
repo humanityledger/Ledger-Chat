@@ -141,7 +141,7 @@ No se deja nada sin guardar. Si se acaba a mitad de un arreglo, se sube la rama 
 6. **Legal (OD-8).** No reescribas `lib/docs/pages/legal.ts` ni `lib/constants/legalEntity.ts`. Propuesta en `docs/legal/PROPOSAL_<fecha>_<tema>.md`.
 7. **Auditoría externa.** `"audit": null` hasta que haya un informe firmado. Esto es una auditoría interna y se llama así en todas partes.
 8. **Nombre del operador.** No va en documentos, código, commits ni PR: «el operador».
-9. **Secretos.** Nunca los pidas, repitas, registres ni subas. Si encuentras uno, el hallazgo es «secreto expuesto» y la acción es proponer la rotación con su orden, no usarlo.
+9. **Secretos y fallos abiertos.** El repositorio es público: un fallo explotable y sin arreglar va en el registro solo con su número, y el detalle se le da al operador en privado. Los secretos nunca los pidas, repitas, registres ni subas. Si encuentras uno, el hallazgo es «secreto expuesto» y la acción es proponer la rotación con su orden, no usarlo.
 10. **Marca.** Colores solo de los tokens (`docs/design/BRAND.md`, `check:brand`). El logo de Aztec solo lo dibuja `components/brand/AztecWordmark.tsx` (`public/brand/README.md`). El logo de Ledger Chat no se toca. En las superficies protegidas (`components/zk`, personhood, el carné), solo color y tipografía.
 11. **Ramas de otras sesiones.** No reescribas su historia: merge para traer main y aviso en el PR de que deben hacer `git pull`.
 12. **Sin supresiones nuevas:** `@ts-ignore`, `@ts-nocheck`, `(prisma as any)`, `eslint-disable` e `ignoreBuildErrors` no entran. Quitar los que haya cuenta como mejora.
@@ -193,7 +193,7 @@ Comprueba al empezar si ya está hecho. Si no, recuérdaselo al operador en el p
 
 ### D.5 Pendiente conocido
 - `npm audit`: 16 vulnerabilidades «high». La CI marca rojo «CVE Dependency Audit».
-- La contraseña de Postgres apareció en capturas compartidas en un chat. Postgres tiene un proxy TCP público (`*.proxy.rlwy.net`). La rotación está pendiente de la decisión del operador.
+- Secretos pendientes de rotar: el detalle no va en este repositorio, que es público. El operador lo tiene en privado (AT-001).
 - La cola de GitHub Actions llegó a 226 ejecuciones esperando: los checks obligatorios tardan horas y el operador acaba saltándose las reglas para fusionar.
 - No verificado con dos dispositivos reales: relevo de historial blindado y campana nueva.
 - XMTP propio: M1 arriba (Railway staging en `xmtp.ledgerchat.org` y ahora fly.io). M2 (tokens) en código. M3 (cliente SDK 8) en main pero sin conectar al chat. La red de XMTP Labs cierra a principios de 2027.
@@ -573,7 +573,7 @@ Cada pista tiene **qué mirar**, **casos de prueba** (numerados, para ir tachand
 
 ### G-J · Infraestructura (F8; solo lectura y propuestas)
 
-1. **Secretos expuestos.** La contraseña de Postgres salió en capturas. Propón la rotación con su orden exacto:
+1. **Secretos expuestos** (AT-001, detalle en privado). Orden para rotar la contraseña de Postgres:
    - nueva contraseña;
    - actualizar `DATABASE_URL` en humanity-ledger y PgBouncer;
    - desplegar;
