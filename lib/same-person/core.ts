@@ -7,6 +7,7 @@
  *
  *   device    one of the devices you already knew says "this one is mine too" (after Face ID, where the account has a passkey)
  *   contacts  two people you know, of those you have known for a week or more, checked it is them; it counts after a wait
+ *   passport  the same passport as before, proved with ZKPassport for that device and checked on YOUR phone (passport.ts)
  *   document  our server saw the same document as before, for that device (the only one that asks you to trust us)
  *   me        you checked it yourself
  *
@@ -37,7 +38,11 @@ export interface ContactStatement { k: 'contact'; inbox: string; id: string; fro
 /** The same, closed: only who already knows `from` can open it, so the others do not learn who your friends are. */
 export interface ClosedStatement { k: 'closed'; inbox: string; id: string; box: string }
 export interface DocumentStatement { k: 'document'; id: string; token: string }
-export type Statement = DeviceStatement | ContactStatement | ClosedStatement | DocumentStatement;
+/** Where the encrypted proof is (lib/chat/remote-attachment.ts): one upload, a short pointer in every chat. */
+export interface Att { url: string; contentDigest: string; secret: string; salt: string; nonce: string; contentLength: number }
+/** A ZKPassport proof, bound to this inbox and this device, that the person sends about themselves. Checked by whoever receives it. */
+export interface PassportStatement { k: 'passport'; inbox: string; id: string; att: Att }
+export type Statement = DeviceStatement | ContactStatement | ClosedStatement | DocumentStatement | PassportStatement;
 
 /** What is signed. Every field, one per line, under a name of its own: it cannot be mistaken for any other signature. */
 export function signedText(s: Omit<DeviceStatement, 'sig'> | Omit<ContactStatement, 'sig'>): string {
@@ -67,10 +72,18 @@ export function valid(s: any): s is Statement {
   if (!s || typeof s !== 'object' || !HEX64.test(s.id)) return false;
   if (s.k === 'document') return typeof s.token === 'string' && s.token.length < 2000;
   if (!HEX64.test(s.inbox)) return false;
+  if (s.k === 'passport') return validAtt(s.att);
   if (s.k === 'closed') return typeof s.box === 'string' && s.box.length < 1000 && /^(?:[0-9a-f]{2})+$/.test(s.box);
   if (!HEX64.test(s.by) || !HEX128.test(s.sig) || !Number.isSafeInteger(s.at)) return false;
   return s.k === 'device' || s.k === 'deny' || (s.k === 'contact' && HEX64.test(s.from));
 }
+
+const validAtt = (a: any): a is Att => !!a && typeof a === 'object' && /^\/api\/chat\/attachments\/[0-9a-f]{32}$/.test(a.url) && HEX64.test(a.contentDigest)
+  && HEX64.test(a.secret) && HEX64.test(a.salt) && /^[0-9a-f]{24}$/.test(a.nonce) && Number.isSafeInteger(a.contentLength) && a.contentLength > 0 && a.contentLength <= MAX_PROOF_BYTES;
+/** A passport proof is a few hundred kilobytes; anything far larger is not one. */
+export const MAX_PROOF_BYTES = 2_000_000;
+/** Documents remembered per person: a passport and an identity card, and one renewal. The first ones stay. */
+export const DOCS_MAX = 3;
 
 export const pack = (all: readonly Statement[]): string => SIGNAL + JSON.stringify(all.slice(-MAX_STATEMENTS));
 export function unpack(content: unknown): Statement[] {
@@ -81,11 +94,15 @@ export function unpack(content: unknown): Statement[] {
   } catch { return []; }
 }
 
-export type How = 'first' | 'device' | 'contacts' | 'document' | 'me';
+export type How = 'first' | 'device' | 'contacts' | 'passport' | 'document' | 'me';
 export interface Known { how: How; at: number; by?: string[] }
-export interface Pending { at: number; denied?: true; by?: string[] }
+export interface Pending { at: number; denied?: true; by?: string[]; /** It proved a passport, but not one we had seen from them before. */ otherDoc?: true }
 /** What this device remembers of a person. */
-export interface Person { inbox: string; since: number; /** You have written to them: only then can they vouch for someone else. */ wrote?: true; known: Record<string, Known>; pending: Record<string, Pending> }
+export interface Person { inbox: string; since: number; /** You have written to them: only then can they vouch for someone else. */ wrote?: true; known: Record<string, Known>; pending: Record<string, Pending>;
+  /** Passport proofs sent from a device that was already known when they arrived: not checked until a new device needs them. */
+  anchors?: PassportStatement[];
+  /** The document identifiers of those proofs, once checked here. */
+  docs?: string[] }
 
 export const cleanIds = (ids: readonly unknown[]): string[] => [...new Set(ids.map((i) => String(i ?? '').trim().toLowerCase().replace(/^0x/, '')).filter((i) => HEX64.test(i)))].sort();
 
@@ -111,6 +128,22 @@ export interface World {
   /** People you know who could vouch: contacts of yours, with the devices you know of them. */
   contacts(): { inbox: string; name: string; since: number; devices: readonly string[] }[];
   document(token: string, id: string): Promise<boolean>;
+  /** The document identifier a passport proof gives, checked on this device; null when it does not hold (passport.ts). */
+  passport?(s: PassportStatement): Promise<string | null>;
+}
+
+/**
+ * Passport proofs the person sent about devices this one knows: the first DOCS_MAX are kept. The device may be gone by the
+ * time the proof is read (the phone that was lost): what counts is that the proof names a device that was theirs.
+ */
+export function remember(p: Person, said: readonly Statement[]): Person {
+  const anchors = [...(p.anchors ?? [])];
+  for (const s of said) {
+    if (anchors.length >= DOCS_MAX) break;
+    if (s.k !== 'passport' || s.inbox !== p.inbox || !p.known[s.id]) continue;
+    if (!anchors.some((a) => a.att.contentDigest === s.att.contentDigest)) anchors.push(s);
+  }
+  return anchors.length === (p.anchors?.length ?? 0) ? p : { ...p, anchors };
 }
 
 /** Applies what has been said about the devices that wait. Only devices that are in the inbox today speak. */
@@ -131,6 +164,16 @@ export async function settle(person: Person, ids: readonly string[], said: reado
     }
   }
   const contacts = Object.keys(p.pending).length ? world.contacts().filter((c) => c.inbox !== p.inbox) : [];
+  /** Is it one of the documents this person had shown before? Their earlier proofs are checked only now, when it matters. */
+  const seenBefore = async (doc: string): Promise<boolean> => {
+    if (p.docs?.includes(doc)) return true;
+    for (const a of p.anchors ?? []) {
+      const d = await world.passport!(a).catch(() => null);
+      if (d && !p.docs?.includes(d)) p.docs = [...(p.docs ?? []), d].slice(0, DOCS_MAX);
+      if (d === doc) return true;
+    }
+    return false;
+  };
   // A device just accepted can vouch for the next one, so go round until nothing changes.
   for (let moved = true; moved;) {
     moved = false;
@@ -143,6 +186,15 @@ export async function settle(person: Person, ids: readonly string[], said: reado
       if (p.pending[id].denied) continue;
       let known: Known | null = null;
       for (const s of theirs) if (s.k === 'device' && await good(s)) { known = { how: 'device', at: now }; break; }
+      if (!known && world.passport) {
+        for (const s of about) {
+          if (s.k !== 'passport') continue;
+          const doc = await world.passport(s).catch(() => null);
+          if (!doc) continue;
+          if (await seenBefore(doc)) { known = { how: 'passport', at: now }; break; }
+          p.pending[id] = { ...p.pending[id], otherDoc: true };
+        }
+      }
       if (!known) for (const s of about) if (s.k === 'document' && await world.document(s.token, id).catch(() => false)) { known = { how: 'document', at: now }; break; }
       if (!known) {
         const by = new Map<string, string>();
@@ -177,12 +229,14 @@ export interface Status {
   by?: string[];
   until?: number;
   pending: string[];
+  /** A new device proved a passport that is not one they had shown before. */
+  otherDoc?: true;
 }
 export function statusOf(p: Person): Status {
   const pending = Object.keys(p.pending);
   const all = pending.map((id) => p.pending[id]);
   if (all.some((x) => x.denied)) return { state: 'denied', pending };
-  if (all.some((x) => (x.by?.length ?? 0) < CONTACTS_NEEDED)) return { state: 'unconfirmed', pending, by: all.flatMap((x) => x.by ?? []) };
+  if (all.some((x) => (x.by?.length ?? 0) < CONTACTS_NEEDED)) return { state: 'unconfirmed', pending, by: all.flatMap((x) => x.by ?? []), ...(all.some((x) => x.otherDoc) ? { otherDoc: true as const } : {}) };
   if (all.length) return { state: 'waiting', pending, by: [...new Set(all.flatMap((x) => x.by ?? []))], until: Math.max(...all.map((x) => x.at)) + WAIT_MS };
   const last = Object.values(p.known).filter((k) => k.how !== 'first').sort((a, b) => b.at - a.at)[0];
   return { state: 'same', pending, ...(last ? { last } : {}) };

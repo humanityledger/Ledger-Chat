@@ -61,6 +61,8 @@ import { NewDeviceNoticeSheet } from '@/components/link/NewDeviceNotice';
 import { isDeviceNotice, withDeviceNotices } from '@/lib/chat/device-change';
 import type { Status as SamePersonStatus } from '@/lib/same-person/core';
 import { CheckPersonSheet, MyNewDeviceSheet } from '@/components/chat/same-person/SamePersonSheets';
+import { PassportLink } from '@/components/link/PassportLink';
+import { LdSheet } from '@/components/ledger-ds';
 import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
 import { ChatSheetsHarness, isHarnessSheet } from './ChatSheetsHarness';
@@ -243,6 +245,8 @@ function fixturePerson(state: string | null): SamePersonStatus | null {
   const at = Date.now() - 3_600_000, by = ['Lucía', 'Marco P.'];
   if (state === 'same') return { state: 'same', pending: [], last: { how: 'device', at } };
   if (state === 'contacts') return { state: 'same', pending: [], last: { how: 'contacts', at, by } };
+  if (state === 'passport') return { state: 'same', pending: [], last: { how: 'passport', at } };
+  if (state === 'otherdoc') return { state: 'unconfirmed', pending: ['x'], otherDoc: true };
   if (state === 'waiting') return { state: 'waiting', pending: ['x'], by, until: at + 12 * 3_600_000 };
   return state === 'unconfirmed' || state === 'denied' ? { state, pending: ['x'] } : null;
 }
@@ -271,6 +275,7 @@ function Conversation() {
   return (
     <div className="relative flex flex-col flex-1 min-h-0 min-w-0" data-harness="conversation">
       {sheet === 'pay' && person ? <CheckPersonSheet name={FIXTURE_PEER.displayLabel} status={person} paying onConfirm={() => undefined} onCompare={() => undefined} onClose={() => undefined} /> : null}
+      {sheet === 'passport' ? <LdSheet open title="" onClose={() => undefined}><PassportLink linked={param('linked') === '1'} first /></LdSheet> : null}
       {sheet === 'mine' ? <MyNewDeviceSheet at={Date.now() - 3_600_000} busy={false} onYes={() => undefined} onNo={() => undefined} onClose={() => undefined} /> : null}
       <ConversationHeader
         displayName={FIXTURE_PEER.displayLabel}

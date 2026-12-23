@@ -22,11 +22,13 @@ export function DeviceChangeLine({ name, change, onCompare, person, onCheck }: {
   const how = person?.state === 'same' ? person.last?.how : undefined;
   const verdict = !person ? null
     : how === 'device' ? tr("Their other device confirmed it.")
+    : how === 'passport' ? tr("They proved it with the same passport as before. Your phone checked it.")
     : how === 'contacts' ? tr("{people} have confirmed it.", { people: names(person.last?.by ?? []) })
     : how === 'document' ? tr("They passed the same document as before.")
     : how === 'me' ? tr("You checked it.")
     : person.state === 'denied' ? tr("Another device of {name} says this one is not theirs.", { name })
     : person.state === 'waiting' ? tr("{people} have confirmed it. We wait until {date} in case {name} objects.", { people: names(person.by ?? []), date: moment(person.until ?? 0), name })
+    : person.otherDoc ? tr("They proved a passport, but not one they had shown before. Check it before you trust this chat or pay.")
     : person.state === 'unconfirmed' ? tr("Nobody has confirmed that {name} is still the same person. Check it before you trust this chat or pay.", { name })
     : null;
   const kind = deviceChangeKind(change);
