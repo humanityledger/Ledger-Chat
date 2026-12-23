@@ -7470,5 +7470,15 @@
  "Write to us from Support and reports and tell us what you tried.": "Напишите нам через «Поддержку и жалобы» и расскажите, что вы уже пробовали.",
  "Your answer is not sent anywhere.": "Ваш ответ никуда не отправляется.",
  "No articles yet.": "Статей пока нет.",
- "These articles are part of the app: they open without a connection and nothing is sent when you read them.": "Эти статьи — часть приложения: они открываются без подключения, и при чтении ничего не отправляется."
+ "These articles are part of the app: they open without a connection and nothing is sent when you read them.": "Эти статьи — часть приложения: они открываются без подключения, и при чтении ничего не отправляется.",
+ "Accessibility": "Специальные возможности",
+ "More contrast": "Повышенный контраст",
+ "Darker borders and secondary text": "Более тёмные рамки и второстепенный текст",
+ "Main text": "Основной текст",
+ "Secondary text": "Второстепенный текст",
+ "Secondary text with more contrast": "Второстепенный текст с повышенным контрастом",
+ "Useful in bright light or with low vision. The status colours do not change, and the setting reaches your other devices.": "Полезно при ярком свете или слабом зрении. Цвета статусов не меняются, а настройка переходит на другие ваши устройства.",
+ "Reduce motion": "Уменьшение движения",
+ "Follows your device's setting.": "Следует настройке устройства.",
+ "If something does not work with a screen reader or the keyboard, tell us.": "Если что-то не работает с программой чтения экрана или клавиатурой, сообщите нам."
 }

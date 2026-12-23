@@ -7470,5 +7470,15 @@
  "Write to us from Support and reports and tell us what you tried.": "Schreib uns über Support und Meldungen und erzähl uns, was du versucht hast.",
  "Your answer is not sent anywhere.": "Deine Antwort wird nirgendwohin gesendet.",
  "No articles yet.": "Noch keine Artikel.",
- "These articles are part of the app: they open without a connection and nothing is sent when you read them.": "Diese Artikel sind Teil der App: Sie öffnen sich ohne Verbindung, und beim Lesen wird nichts gesendet."
+ "These articles are part of the app: they open without a connection and nothing is sent when you read them.": "Diese Artikel sind Teil der App: Sie öffnen sich ohne Verbindung, und beim Lesen wird nichts gesendet.",
+ "Accessibility": "Barrierefreiheit",
+ "More contrast": "Mehr Kontrast",
+ "Darker borders and secondary text": "Dunklere Ränder und Nebentexte",
+ "Main text": "Haupttext",
+ "Secondary text": "Nebentext",
+ "Secondary text with more contrast": "Nebentext mit mehr Kontrast",
+ "Useful in bright light or with low vision. The status colours do not change, and the setting reaches your other devices.": "Hilfreich bei hellem Licht oder Sehschwäche. Die Statusfarben ändern sich nicht, und die Einstellung gilt auch auf deinen anderen Geräten.",
+ "Reduce motion": "Bewegung reduzieren",
+ "Follows your device's setting.": "Folgt der Einstellung deines Geräts.",
+ "If something does not work with a screen reader or the keyboard, tell us.": "Wenn etwas mit Screenreader oder Tastatur nicht funktioniert, sag es uns."
 }
