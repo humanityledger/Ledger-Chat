@@ -11,6 +11,7 @@ import { PublicTipTokenPicker } from '@/components/chat/settings/PublicTipTokenP
 import { MemoryDiagnostics } from '@/components/chat/settings/MemoryDiagnostics';
 import { MessagingStatusPanel } from '@/components/chat/settings/MessagingStatusPanel';
 import { MutedChatsSheet } from '@/components/chat/settings/MutedChatsSheet';
+import { NotificationExceptionsSheet } from '@/components/chat/settings/NotificationExceptionsSheet';
 import { AccessibilityPanel } from '@/components/chat/settings/AccessibilityPanel';
 import { AboutPanel } from '@/components/chat/settings/AboutPanel';
 import { HelpArticlesPanel } from '@/components/chat/settings/HelpArticlesPanel';
@@ -24,7 +25,7 @@ import {
   MessageSquare, Volume2, Vibrate, Moon, Globe, Download, ShieldCheck,
   Fingerprint, Zap, RefreshCw, AlertTriangle, Smartphone, Monitor,
   QrCode, Link, Unlink, Sun, Sliders, HardDrive, Archive, Clock,
-  Mic, Video, VideoOff, WifiOff, BellOff, EyeOff, FileText, Star, Hash,
+  Mic, Video, VideoOff, WifiOff, BellOff, BellRing, EyeOff, FileText, Star, Hash,
   ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle,
   Pencil, History, Gamepad2,
 } from 'lucide-react';
@@ -1245,6 +1246,13 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   sublabel={tr("Which chats are muted and until when")}
                   onTap={() => setModal('muted_list')}
                 />
+                {/* Design 217: chats that alert even with Do not disturb, and the muted ones. */}
+                <Row
+                  icon={<BellRing size={18} />}
+                  label={tr("Exceptions")}
+                  sublabel={tr("Chats that always notify, also with Do not disturb")}
+                  onTap={() => setModal('notify_exceptions')}
+                />
               </Group>
 
               <Group title={tr("More settings")}>
@@ -2089,6 +2097,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
 
               {/* ── Muted chats (053) ── */}
               {modal === 'muted_list' && <MutedChatsSheet account={myAddress} onClose={() => setModal(null)} />}
+
+              {/* ── Notification exceptions (217) ── */}
+              {modal === 'notify_exceptions' && <NotificationExceptionsSheet account={myAddress} doNotDisturb={!!settings.do_not_disturb} onClose={() => setModal(null)} />}
 
               {/* ── Accessibility (221) and More contrast (232) ── */}
               {modal === 'accessibility' && (

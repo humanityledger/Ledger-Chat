@@ -25,6 +25,7 @@ import { useVerifiedName } from '@/lib/personhood/verified-names';
 import { groupMetaLine, type GroupSummary } from '@/lib/chat/group-roster';
 import { buildChatFiles, firstChatFilesTab, type ChatFilesTab } from '@/lib/chat/chat-files';
 import { ChatFilesSheet } from './ChatFilesSheet';
+import { ChatExportSheet } from './settings/ChatExportSheet';
 
 /**
  * Contact info for one chat, in two places that share one body (ContactInfoSections):
@@ -242,7 +243,7 @@ export function ContactInfoSections({
   const [isFav, setIsFav] = useState(false);
   const [disappearing, setDisappearing] = useState<'off' | '24h' | '7d' | '90d'>('off');
   const [toast, setToast] = useState<string | null>(null);
-  const [modal, setModal] = useState<'disappearing' | 'wallpaper' | 'encryption' | null>(null);
+  const [modal, setModal] = useState<'disappearing' | 'wallpaper' | 'encryption' | 'export' | null>(null);
   // Design 060: Files and links of this chat, opened on one of its tabs.
   const [filesTab, setFilesTab] = useState<ChatFilesTab | null>(null);
   const controlled = mutedProp !== undefined && !!onToggleMute;
@@ -408,7 +409,8 @@ export function ContactInfoSections({
         </Group>
 
         <Group title={tr("Actions")} {...g}>
-          <Row compact={compact} icon={<Download {...ICON} />} label={tr("Export chat")} sublabel={tr("Save the messages on this device as text")} onTap={exportChat} />
+          {/* Design 216: the whole chat on this device, encrypted with a passphrase; plain text stays as a second choice. */}
+          <Row compact={compact} icon={<Download {...ICON} />} label={tr("Export chat")} sublabel={tr("A file encrypted with a passphrase you choose")} onTap={() => setModal('export')} />
           {onClearChat && <Row compact={compact} icon={<Trash2 {...ICON} />} label={tr("Clear chat")} danger onTap={onClearChat} />}
           {onReport && <Row compact={compact} icon={<Flag {...ICON} />} label={tr("Report account")} danger onTap={onReport} />}
           <Row compact={compact} icon={<Ban {...ICON} />} label={tr("Block contact")} danger onTap={onBlock} />
@@ -453,6 +455,18 @@ export function ContactInfoSections({
                 </button>
               ))}
             </div>
+          </Modal>
+        )}
+
+        {modal === 'export' && (
+          <Modal title={tr("Export a chat")} onClose={() => setModal(null)}>
+            <ChatExportSheet
+              peer={peerAddress}
+              name={displayName}
+              account={myAddress}
+              onClose={() => setModal(null)}
+              onPlainText={() => { setModal(null); exportChat(); }}
+            />
           </Modal>
         )}
 

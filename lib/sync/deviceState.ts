@@ -199,6 +199,7 @@ export class DeviceStateStore {
       scan('ledger_muted_', p => add(`muted:${p}`, true));
       scan('ledger_muteuntil_', (p, raw) => { const n = Number(raw); if (Number.isFinite(n) && n > 0) add(`muteuntil:${p}`, n); });
       scan('ledger_locked_', p => add(`locked:${p}`, true));
+      scan('ledger_alwaysnotify_', p => add(`alwaysnotify:${p}`, true));
       scan('ledger_disappearing_', (p, raw) => { if (raw && raw !== 'off') add(`disappearing:${p}`, raw); });
       const accountSpellings = this.account === this.legacyAccount ? [this.legacyAccount] : [this.legacyAccount, this.account];
       const accountSet = new Set(accountSpellings.map(a => a.toLowerCase()));
@@ -300,6 +301,7 @@ export class DeviceStateStore {
           break;
         case 'muted':
         case 'locked':
+        case 'alwaysnotify':
           if (v === true) this.kv.setItem(`ledger_${ns}_${peer}`, '1');
           else this.kv.removeItem(`ledger_${ns}_${peer}`);
           break;
