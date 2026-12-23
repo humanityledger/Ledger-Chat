@@ -7645,5 +7645,7 @@
  "Approved from": "Подтверждено с",
  "Another of your devices": "Другое ваше устройство",
  "It was me": "Это был я",
- "Recognises:": "Распознаёт:"
+ "Recognises:": "Распознаёт:",
+ "{name} is calling you": "Вам звонит {name}",
+ "End the call with {name} and answer": "Завершить звонок с {name} и ответить"
 }

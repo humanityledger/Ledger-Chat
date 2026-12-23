@@ -7645,5 +7645,7 @@
  "Approved from": "Bestätigt von",
  "Another of your devices": "Ein anderes deiner Geräte",
  "It was me": "Das war ich",
- "Recognises:": "Erkennt:"
+ "Recognises:": "Erkennt:",
+ "{name} is calling you": "{name} ruft dich an",
+ "End the call with {name} and answer": "Anruf mit {name} beenden und annehmen"
 }
