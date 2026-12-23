@@ -90,6 +90,8 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
   - Logo de Aztec encendido por decisión del operador (23-dic-2026, 13:36): D-1 cerrada. Un componente (`components/brand/AztecWordmark.tsx`) lo dibuja con las reglas de https://aztec.network/media; registro en `public/brand/README.md`, que dice que no hay permiso escrito archivado. Sigue la frase de no afiliación.
   - Dónde: portada, pies, entrada, wallet privada, Ajustes > Acerca de, imagen para redes y README.
   - Pantallas de vincular el móvil: logo de Ledger Chat, sin cambiarlo, en lugar del mapa de Humanity Ledger.
+- [~] SESSION 23-Dic-HistoriaLigera (Claude, a petición del operador: integrar lo que falte) | claude/historia-ligera
+  - La historia del registro de la portada escribe cada valor en la imagen que lo usa, no pinta la que no se ve y quita 64 capas en WebKit. Se ve igual. «Landing in WebKit» ya salía en verde (#706 y #707), con poco margen.
 - [~] SESSION 23-Dic-Marca-2 (Claude, a petición del operador: la marca en cada rincón) | claude/aztec-brand-everywhere
   - Rastreador `scripts/ui/brand-audit.mjs` y escenas `/chat?e2e=brand&scene=`: 246 pantallas leídas a 390 y 1440 px, color, letra y contraste. Encontró dos sitios ilegibles que ya estaban en producción (último bloque de la portada y botones de la isla) y unos treinta naranjas y rojos sueltos.
   - Rehecho con la app de hoy: teléfono plegable de la portada (181 imágenes, `scripts/landing/duo_redress.py`) y su película, fotos de las manos, galería de /docs/brand y /docs/guide y `assets/launch` (`scripts/ui/press-shots.mjs`), 5 animaciones Lottie.
