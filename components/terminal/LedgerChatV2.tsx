@@ -5,6 +5,7 @@ import { ChatListFilters, ChatListFilterEmpty, ChatListInboxEmpty, ChatListLoadi
 import { ArchivedEntry, ArchivedHeader, ArchivedNote } from '@/components/chat/list/ArchivedChats';
 import { LocalSearchResults } from '@/components/chat/list/LocalSearchResults';
 import { localSearch, searchableOf, type SearchChat, type SearchItem, type SearchKind } from '@/lib/chat/local-search';
+import { unwrapMessage } from '@/lib/chat/unwrap-message';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
 import { DeviceChangeLine } from '@/components/chat/conversation/DeviceChangeLine';
 import { deviceChangesFor, isDeviceNotice, observePeerDevices, readPeerDevices, withDeviceNotices, type DeviceChange } from '@/lib/chat/device-change';
@@ -355,43 +356,8 @@ export const formatMessagePreview = (content: string): string => {
   if (typeof content !== 'string') return 'Message';
   if (content === REVOKED_MARK) return 'This message was deleted';
   if (isSystemSignal(content)) return '';
-  let cleanContent = content;
-  let isBurn = false;
-  
-  // Recursively unwrap replies, burn/self-destruct, thread, forward wrappers
-  let unwrapped = true;
-  while (unwrapped) {
-    unwrapped = false;
-    if (cleanContent.startsWith('__REPLY__')) {
-      const parts = cleanContent.split('__::');
-      if (parts.length >= 2) {
-        cleanContent = parts.slice(1).join('__::');
-        unwrapped = true;
-      }
-    }
-    if (cleanContent.startsWith('__BURN_')) {
-      const parts = cleanContent.split('__::');
-      if (parts.length >= 2) {
-        cleanContent = parts.slice(1).join('__::');
-        isBurn = true;
-        unwrapped = true;
-      }
-    }
-    if (cleanContent.startsWith('__THREAD__')) {
-      const parts = cleanContent.split('__::');
-      if (parts.length >= 2) {
-        cleanContent = parts.slice(1).join('__::');
-        unwrapped = true;
-      }
-    }
-    if (cleanContent.startsWith('__FORWARD__')) {
-      const parts = cleanContent.split('__::');
-      if (parts.length >= 2) {
-        cleanContent = parts.slice(1).join('__::');
-        unwrapped = true;
-      }
-    }
-  }
+  // Replies, disappearing, thread and forward wrappers off, in one pass (lib/chat/unwrap-message.ts).
+  const { text: cleanContent, burn: isBurn } = unwrapMessage(content);
 
   // Agreement invitations carry secrets: never preview or notify their text.
   const agreementKind = agreementMessageKind(cleanContent);
