@@ -255,7 +255,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 136 | Expulsar a un miembro: confirmación | Móvil | `D136.dc.html` | `components/chat/ui/ConfirmDialog.tsx` en `CommunityManage` y `MemberSheet` | Integrado |
 | 137 | Modo lento activo | Móvil | `D137.dc.html` | `components/communities/CommunityReader.tsx` | Integrado |
 | 138 | Comunidad antigua en solo lectura | Móvil | `D138.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` (decisión delegada del operador, 16-12-2026, `docs/plan/DECISIONES_2026-12-16.md`: nada se borra, sin fecha de borrado; decisión del 25-11-2026) | Diseñado |
-| 139 | Transferir la propiedad | Móvil | `D139.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
+| 139 | Transferir la propiedad | Móvil | `D139.dc.html` | `components/communities/CommunityManage.tsx` (ola 77: solo ficha, `docs/plan/fichas/139-transferir-la-propiedad.md`, Necesita decisión del operador: da el poder de borrar la comunidad, el tablero pide la llave de acceso y en XMTP hay que pasar el super admin de cada canal. Sin código) | Diseñado |
 | 140 | Encuesta en un canal | Móvil | `D140.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` (ola 45: la encuesta (`PollCard` en `PostBody`) dice «No es anónima: los miembros ven quién votó qué» (cada voto es una publicación); el tablero decía «votación anónima» y no lo es. Resultados en gris, sin el azul heredado. Fuera: fecha de cierre (se cierra a mano). Harness `&view=reader` con una encuesta) | Integrado |
 | 141 | Moderación: denuncias resueltas | Móvil | `D141.dc.html` | `components/communities/CommunityManage.tsx` | Diseñado |
 | 142 | Invitaciones a comunidades recibidas | Móvil | `D142.dc.html` | `components/chat/LedgerCommunitiesTab.tsx` | Diseñado |

@@ -305,7 +305,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 135 | Normas de la comunidad | Función nueva | No existen normas de la comunidad. Ola 77: ficha `docs/plan/fichas/135-normas-de-la-comunidad.md` (Propuesta, **Necesita decisión**): la descripción del grupo de XMTP lleva la marca `hl.community.v1` y no sirve; o una columna nueva en el servidor (en claro, revisada en las públicas, pantalla 220) o una publicación fijada cifrada con lo que ya hace 145. Sin código. |
 | 137 | Modo lento activo | Solo diseño | Modo lento (`lib/communities/settings.ts`). |
 | 138 | Comunidad antigua en solo lectura | Solo diseño | Decidido (16-12): nada se borra; el tablero sin fecha de borrado. Comunidades antiguas en solo lectura: `lib/communities/legacy.ts`. |
-| 139 | Transferir la propiedad | Función nueva | No existe transferir la propiedad. |
+| 139 | Transferir la propiedad | Función nueva | No existe transferir la propiedad, y el dueño no puede irse (`DELETE …/members`). Ola 77: ficha `docs/plan/fichas/139-transferir-la-propiedad.md` (Propuesta, **Necesita decisión**): a quién se transfiere, la confirmación (el tablero pide la llave de acceso, que toca `passkey.ts`) y el registro para moderación; en XMTP el super admin de cada canal es quien lo creó y hay que añadir a la nueva persona (`addSuperAdmin`). Sin código. |
 | 140 | Encuesta en un canal | **Integrado** (ola 45) | Dice que no es anónima; resultados en gris. Fuera: fecha de cierre. |
 | 141 | Moderación: denuncias resueltas | Función nueva | No hay historial de denuncias resueltas. |
 | 142 | Invitaciones a comunidades recibidas | Función nueva | No hay bandeja de invitaciones a comunidades recibidas. |
