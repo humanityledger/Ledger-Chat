@@ -7434,5 +7434,11 @@
  "The photo could not be prepared. Nothing was sent.": "No se pudo preparar la foto. No se envió nada.",
  "Encrypted on this device before it leaves.": "Se cifra en este dispositivo antes de salir.",
  "Encrypted on this device before it leaves. With changes, a new picture is sent, without the camera's data.": "Se cifra en este dispositivo antes de salir. Con cambios, se envía una imagen nueva, sin los datos de la cámara.",
- "Photo you are about to send": "Foto que vas a enviar"
+ "Photo you are about to send": "Foto que vas a enviar",
+ "Options for stories from {name}": "Opciones de las historias de {name}",
+ "Stories from {name}": "Historias de {name}",
+ "Mute their stories": "Silenciar sus historias",
+ "They won't appear at the top of your chats": "No aparecerán arriba en tus chats",
+ "{name} isn't told that you muted their stories. Your chat doesn't change.": "{name} no sabe que has silenciado sus historias. Vuestro chat no cambia.",
+ "Muted stories": "Historias silenciadas"
 }

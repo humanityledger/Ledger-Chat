@@ -7434,5 +7434,11 @@
  "The photo could not be prepared. Nothing was sent.": "Не удалось подготовить фото. Ничего не отправлено.",
  "Encrypted on this device before it leaves.": "Шифруется на этом устройстве перед отправкой.",
  "Encrypted on this device before it leaves. With changes, a new picture is sent, without the camera's data.": "Шифруется на этом устройстве перед отправкой. С изменениями отправляется новое изображение, без данных камеры.",
- "Photo you are about to send": "Фото, которое вы отправите"
+ "Photo you are about to send": "Фото, которое вы отправите",
+ "Options for stories from {name}": "Настройки историй {name}",
+ "Stories from {name}": "Истории {name}",
+ "Mute their stories": "Скрыть истории",
+ "They won't appear at the top of your chats": "Они не будут показываться над вашими чатами",
+ "{name} isn't told that you muted their stories. Your chat doesn't change.": "{name} не узнает, что вы скрыли истории. Ваш чат не меняется.",
+ "Muted stories": "Скрытые истории"
 }
