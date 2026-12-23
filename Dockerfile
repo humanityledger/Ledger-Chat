@@ -192,6 +192,8 @@ ARG NEXT_PUBLIC_PASSKEY_BACKUP_DOMAIN
 ARG NEXT_PUBLIC_L2_RAILS
 # Nemi link and the ZKPassport verifier address (lib/aztec/zkpassport.ts), read by the client bundle.
 ARG NEXT_PUBLIC_NEMI_URL
+# "Is it still the same person?" (docs/design/SAME_PERSON.md): on unless it says off.
+ARG NEXT_PUBLIC_SAME_PERSON
 ARG NEXT_PUBLIC_ZKPASSPORT_ADDRESS
 # The laboratory of the blind mailboxes (/lab, docs/research/BLIND_MAILBOXES.md). Empty: it says that there are no servers.
 ARG NEXT_PUBLIC_BLIND_MAILBOX_A

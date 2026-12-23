@@ -70,6 +70,12 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
   - Fusionados ya: #684 X-01, #685 X-03, #687 X-80, #692 X-20. Abiertos: #694 M-055 (lib/net/retry.ts; stream con fluctuación), #696 X-40 (SafeErrorBoundary por zona, sin error.message; 3 paneles), #699 M-008 (0 transition-all), #700 M-018 (decoding async en el chat; lazy solo con tamaño fijo).
   - #694 y #696 tocan LedgerChatV2.tsx en zonas distintas: git merge-tree de las dos ramas, sin conflictos.
   - Evidencia: vitest stories-replicas 2/2, retry 17/17, zone-boundary 10/10, guardas de transition-all e imágenes; suites que tocan cada fichero con el mismo resultado antes y después; tsc --strict de lib/net/retry.ts; check:copy, check:patterns, check:brand.
+- [~] SESSION 23-Dic-MismaPersona (Claude, a petición del operador: algo útil para todos los días) | claude/misma-persona
+  - «¿Sigue siendo la misma persona?» en los chats de dos: lib/same-person, hooks/useSamePerson.ts, hoja de pago, tarjeta en Dispositivos vinculados, cinco idiomas. Encendido; se apaga con NEXT_PUBLIC_SAME_PERSON=off.
+  - Quién confirma un dispositivo nuevo: otro que ya conocías, dos contactos en común tras 12 horas, el mismo documento, o tú. «No es mío» gana a todo menos a tu comprobación.
+  - No toca keys.ts, passkey.ts, contratos ni la derivación. Ninguna tabla ni cookie nueva. Pagos: solo una pregunta antes de abrir la hoja desde el chat.
+  - Falta: dos teléfonos reales, grupos, pagos iniciados fuera del chat, revisión externa. Números de teléfono: estudiado y no construido (§6).
+  - Evidencia: docs/audit/VERIFICATION_2026-12-23_MISMA_PERSONA.md.
 - [~] SESSION 23-Dic-Auditoría-1 (Claude, programa docs/plan/PROMPT_AUDITORIA_TOTAL_2026-12-24.md) | claude/auditoria-registro
   - Hallazgos: 4 altos (AT-000, AT-002, AT-003, AT-011), 5 medios, 4 bajos. Más AT-001 (en privado), AT-010 (por comprobar) y AT-014 (decisión). Registro: docs/audit/AUDITORIA_TOTAL/REGISTRO.md.
   - PR: #686 XMTP con la clave pública en la configuración y #689 sesiones, fusionados. Abiertos: #693 dependencias, #695 límites, #697 mensajes hostiles y el de este registro.

@@ -80,7 +80,9 @@ describe('wiring in the chat', () => {
   it('opens the same modal as every other entry, so the same policy applies', () => {
     const i = chat.indexOf('data-testid="composer-pay"');
     const button = chat.slice(chat.lastIndexOf('<button', i), i);
-    expect(button).toContain('setShowZkModal(true)');
+    // One door for all of them: it asks first when nobody has vouched for the other person's new device (docs/design/SAME_PERSON.md).
+    expect(button).toContain('openPay()');
+    expect(chat).toMatch(/const openPay = \(\) => samePerson\.guard\([^\n]*setShowZkModal\(true\)/);
     expect(chat).toContain('showsComposerPay(');
   });
 

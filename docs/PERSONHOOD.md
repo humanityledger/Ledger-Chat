@@ -42,6 +42,10 @@ when the person already has an account). The person then confirms with one Face 
 returning person who opens a different passkey is refused (409). Signed in without verification
 (`/connect?verify=1`), the proof is bound to the session wallet and bound at once, as before.
 
+When the document is the same one as before, `claim` also returns a ticket for thirty minutes, and
+`/api/personhood/same-person` turns it into a signed statement about one device, for the person to show
+to their contacts (`docs/design/SAME_PERSON.md`). Nothing is stored.
+
 ## Any device, any of your documents (4 December 2026)
 
 **Which document you sign in with.** A person may add a passport and an ID card to ZKPassport, and each gives its own identifier.

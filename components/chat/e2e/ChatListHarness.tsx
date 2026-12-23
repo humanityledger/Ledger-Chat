@@ -59,6 +59,8 @@ import { ConversationHeader } from '@/components/chat/conversation/ConversationH
 import { DeviceChangeLine } from '@/components/chat/conversation/DeviceChangeLine';
 import { NewDeviceNoticeSheet } from '@/components/link/NewDeviceNotice';
 import { isDeviceNotice, withDeviceNotices } from '@/lib/chat/device-change';
+import type { Status as SamePersonStatus } from '@/lib/same-person/core';
+import { CheckPersonSheet, MyNewDeviceSheet } from '@/components/chat/same-person/SamePersonSheets';
 import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
 import { ChatSheetsHarness, isHarnessSheet } from './ChatSheetsHarness';
@@ -237,6 +239,14 @@ function ChatList({ empty, loading, archived = false, stories = false, select = 
   );
 }
 
+function fixturePerson(state: string | null): SamePersonStatus | null {
+  const at = Date.now() - 3_600_000, by = ['Lucía', 'Marco P.'];
+  if (state === 'same') return { state: 'same', pending: [], last: { how: 'device', at } };
+  if (state === 'contacts') return { state: 'same', pending: [], last: { how: 'contacts', at, by } };
+  if (state === 'waiting') return { state: 'waiting', pending: ['x'], by, until: at + 12 * 3_600_000 };
+  return state === 'unconfirmed' || state === 'denied' ? { state, pending: ['x'] } : null;
+}
+
 function Conversation() {
   const [menuOpen, setMenuOpen] = useState(false);
   // &theme=<id>: a chat theme, as Settings › Appearance sets it; unknown ids fall back to Classic.
@@ -250,13 +260,18 @@ function Conversation() {
   // &state=story: replies to stories with their quote (151), and the line over the composer.
   const storyReplies = param('state') === 'story';
   const messages = storyReplies ? FIXTURE_STORY_MESSAGES : param('state') === 'media' ? FIXTURE_MEDIA_MESSAGES : FIXTURE_MESSAGES;
+  // &person=unconfirmed|waiting|denied|same: whether somebody has vouched for that device (docs/design/SAME_PERSON.md);
+  // &sheet=pay opens the question before a payment and &sheet=mine the one about a device of your own.
+  const person = fixturePerson(param('person'));
   // &state=devices: the other person added a device, as a line in the thread (083).
-  const [deviceChanges] = useState(() => (param('state') === 'devices' ? [fixtureDeviceChange()] : []));
+  const [deviceChanges] = useState(() => (param('state') === 'devices' || person ? [fixtureDeviceChange()] : []));
   const timeline = withDeviceNotices(messages, deviceChanges, `dm-${FIXTURE_PEER.peerAddress.toLowerCase()}`);
   // &state=viewer: the photo viewer (067) open over the thread, with a drawn placeholder (no network).
   const [viewer, setViewer] = useState<string | null>(() => (param('state') === 'viewer' ? HARNESS_PHOTO : null));
   return (
     <div className="relative flex flex-col flex-1 min-h-0 min-w-0" data-harness="conversation">
+      {sheet === 'pay' && person ? <CheckPersonSheet name={FIXTURE_PEER.displayLabel} status={person} paying onConfirm={() => undefined} onCompare={() => undefined} onClose={() => undefined} /> : null}
+      {sheet === 'mine' ? <MyNewDeviceSheet at={Date.now() - 3_600_000} busy={false} onYes={() => undefined} onNo={() => undefined} onClose={() => undefined} /> : null}
       <ConversationHeader
         displayName={FIXTURE_PEER.displayLabel}
         avatar={<UserAvatar address={FIXTURE_PEER.peerAddress} size={42} />}
@@ -282,7 +297,7 @@ function Conversation() {
       <div data-chat-theme={THEME.id} className="ledger-chat-container flex-1 overflow-hidden flex flex-col min-h-0 relative lg-recessed" data-wallpaper-tone={canvasTone(THEME, null)} style={{ ...chatThemeStyle(THEME), ...canvasStyle(THEME, null) }}>
       <div className="flex-1 overflow-y-auto px-3 md:px-8 py-4 flex flex-col gap-1.5" role="log" aria-label="Messages">
         {timeline.map(m => {
-          if (isDeviceNotice(m)) return <DeviceChangeLine key={m.id} name={FIXTURE_PEER.displayLabel} change={m} onCompare={() => undefined} />;
+          if (isDeviceNotice(m)) return <DeviceChangeLine key={m.id} name={FIXTURE_PEER.displayLabel} change={m} onCompare={() => undefined} person={person} onCheck={() => undefined} />;
           const isMe = m.senderInboxId === HARNESS_INBOX_ME;
           return (
             <MessageBubble
