@@ -1,3 +1,17 @@
+## Qué y por qué
+
+- **Motivo:** qué problema hay hoy (con su número si es una mejora: tiempo, bytes, errores, conflictos).
+- **Cambio:** qué hace este PR y por qué esta opción.
+- **Medición:** antes → después, con el método (dispositivo, red, comando). Sin medición, «no verificado».
+- **Tests:** los nuevos (que fallaban antes) y los de los flujos que toca.
+- **Interruptor:** nombre en `lib/flags/rollout.ts` y estado por defecto, si cambia el comportamiento. Si no, «no hace falta».
+- **Carril:** auditoría (`docs/plan/PROMPT_AUDITORIA_TOTAL_2026-12-24.md`) · olas (`docs/plan/PROMPT_INTEGRACION_TOTAL.md`) · mejoras (`docs/plan/PROMPT_MEJORAS_Y_ESCALA_2026-12-23.md`). PR abiertos que tocan los mismos ficheros: ninguno / #…
+- **Textos nuevos:** en fragmentos `lib/i18n/messages/<lang>.d/<rama>.json`, los 4 idiomas (`lib/i18n/messages/README.md`).
+- **Producción:** ¿toca `config.toml`, `fly.toml` o `infra/xmtp-backend/`? fly.io despliega solo desde `main`.
+- **No verificado:** …
+
+---
+
 ## Security & Invariant Checklist
 
 ### Mandatory Invariant Analysis Section (Fortification Item 264)
