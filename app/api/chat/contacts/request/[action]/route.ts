@@ -13,6 +13,8 @@ import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { isMutuallyBlocked } from '@/lib/chat/blockFirewall';
 import { publishUserEvent } from '@/lib/events/publish';
+import { inboxCacheKey } from '@/lib/notifications/inbox';
+import { safeRedisDel } from '@/lib/redis/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,10 +98,12 @@ export async function POST(
             title: 'Contact Request Accepted',
             message: `${accepterName} accepted your contact request. You can now message each other.`,
             type: 'CONTACT_ACCEPTED',
-            actionUrl: `/chat`,
+            // The bell's panel opens this chat when the notification is touched (lib/notifications/inbox.ts).
+            actionUrl: `/chat?peer=${caller}`,
             read: false,
           },
         });
+        await safeRedisDel(inboxCacheKey(request.fromAddress));
       }
 
       // Phase 3: the requester learns of the acceptance (as the notification already says) and the

@@ -77,6 +77,6 @@ screen('HistoriaResponder.dc.html', 'Respuesta a una historia', header('Sara Rui
     <div style="{B_OUT}">{QUOTE}Qué bien. ¿Es la de la calle Mayor?</div>
     <div style="{B_IN}">Esa misma. Te paso los planos mañana.</div>
     <div style="flex: 1"></div>
-    {note('timer', 'La historia desaparece a las 24 horas. Vuestros mensajes se quedan en el chat.')}''',
+    {note('timer', 'La historia desaparece a las 24 horas. Tu respuesta se queda en este chat como cualquier otro mensaje, con una cita breve de la historia.')}''',
        f'''<div class="bar" style="padding-top: 8px; display: flex; gap: 8px"><label for="m" class="sr">Mensaje</label><input id="m" class="fld" placeholder="Mensaje" style="flex: 1; border-radius: 22px; background: #f7f8fa; border-color: #e4e7ec"><button type="button" aria-label="Enviar" style="width: 44px; height: 44px; flex: none; border: 0; border-radius: 22px; background: #15171c; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg(P['send'], '#ffffff', 18, '2')}</button></div>''')
 print('B ok')

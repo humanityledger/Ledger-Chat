@@ -31,6 +31,7 @@ import '@/app/ledger-chat-settings.css';
 import { MediaViewer } from '@/components/chat/MediaViewer';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { MessageBubble } from '@/components/chat/MessageBubble';
+import { StoryReplyBanner } from '@/components/chat/status/StoryQuote';
 import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow';
 import { canvasStyle, canvasTone, chatThemeStyle } from '@/components/chat/ThemePickerSheet';
 import { DEFAULT_CHAT_THEME_ID, findChatTheme } from '@/lib/chat/themes';
@@ -56,7 +57,7 @@ import { isDeviceNotice, withDeviceNotices } from '@/lib/chat/device-change';
 import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useT } from '@/lib/i18n/client';
 import { ChatSheetsHarness, isHarnessSheet } from './ChatSheetsHarness';
-import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_SEARCH_CHATS, FIXTURE_SEARCH_ITEMS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, FIXTURE_SEEN_STORIES, FIXTURE_STORIES, HARNESS_INBOX_ME, HARNESS_ME, fixtureDeviceChange, fixtureVerifiedName, type FixtureChat } from './chatFixtures';
+import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_SEARCH_CHATS, FIXTURE_SEARCH_ITEMS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, FIXTURE_SEEN_STORIES, FIXTURE_STORIES, FIXTURE_STORY_MESSAGES, HARNESS_INBOX_ME, HARNESS_ME, fixtureDeviceChange, fixtureVerifiedName, type FixtureChat } from './chatFixtures';
 
 const param = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
 
@@ -238,7 +239,9 @@ function Conversation() {
   // &state=typing: the other person is writing (103), in the header and at the end of the thread.
   const typing = param('state') === 'typing';
   // &state=media: the thread ends with a file sent in encrypted pieces (059).
-  const messages = param('state') === 'media' ? FIXTURE_MEDIA_MESSAGES : FIXTURE_MESSAGES;
+  // &state=story: replies to stories with their quote (151), and the line over the composer.
+  const storyReplies = param('state') === 'story';
+  const messages = storyReplies ? FIXTURE_STORY_MESSAGES : param('state') === 'media' ? FIXTURE_MEDIA_MESSAGES : FIXTURE_MESSAGES;
   // &state=devices: the other person added a device, as a line in the thread (083).
   const [deviceChanges] = useState(() => (param('state') === 'devices' ? [fixtureDeviceChange()] : []));
   const timeline = withDeviceNotices(messages, deviceChanges, `dm-${FIXTURE_PEER.peerAddress.toLowerCase()}`);
@@ -289,6 +292,7 @@ function Conversation() {
               onOpenLightbox={(url: string) => setViewer(url)}
               formatMessagePreview={(c: string) => c}
               senderAddress={isMe ? HARNESS_ME : FIXTURE_PEER.peerAddress}
+              dmPeerName={FIXTURE_PEER.displayLabel}
               replySender={(id: string) => {
                 const q = messages.find(x => x.id === id);
                 return q ? { name: FIXTURE_PEER.displayLabel, isMe: q.senderInboxId === HARNESS_INBOX_ME } : null;
@@ -298,6 +302,9 @@ function Conversation() {
         })}
         {typing && <PeerTypingBubble label={tr("{name} is typing…", { name: FIXTURE_PEER.displayLabel })} />}
       </div>
+      {storyReplies && (
+        <StoryReplyBanner kind="text" snippet="Primer día en la obra nueva" authorName={FIXTURE_PEER.displayLabel} onCancel={() => undefined} />
+      )}
       </div>
       {isHarnessSheet(sheet) && <ChatSheetsHarness sheet={sheet} />}
       {viewer && <MediaViewer url={viewer} title={FIXTURE_PEER.displayLabel} meta={new Date(Date.UTC(2026, 11, 11, 17, 4)).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} onClose={() => setViewer(null)} onReply={() => setViewer(null)} />}

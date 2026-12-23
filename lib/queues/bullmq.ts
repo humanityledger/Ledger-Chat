@@ -2,6 +2,8 @@ import { Queue, Worker, QueueEvents } from 'bullmq';
 import { redisClient } from '../redis/client';
 import { prisma } from '../prisma';
 import { publishUserEvent } from '../events/publish';
+import { inboxCacheKey } from '@/lib/notifications/inbox';
+import { safeRedisDel } from '@/lib/redis/client';
 
 const isMockRedis = (redisClient as any)?.__isMock || (redisClient as any)?.__isBuildMock;
 
@@ -138,6 +140,7 @@ const stripeWorker = isMockRedis ? null : new Worker('stripe-webhook', async (jo
               actionUrl: "/studio/provenance"
             }
           });
+          await safeRedisDel(inboxCacheKey(normalizedWallet));
           await publishUserEvent(normalizedWallet, 'inbox');
         }
       } catch (e) {

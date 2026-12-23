@@ -98,7 +98,8 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   /** Off when the person turned read receipts off: no view is recorded (Signal's rule). */
   sendViewReceipts: boolean;
   onClose: () => void;
-  onReply?: () => void;
+  /** Design 151: the reply opens the private chat quoting this story (lib/chat/story-reply.ts). */
+  onReply?: (story: ViewerStory) => void;
   onSeen?: (storyId: string) => void;
   /** Your own story: delete it for everyone (DELETE /api/chat/stories). */
   onDelete?: (storyId: string) => void;
@@ -262,7 +263,7 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
           </button>
         ) : onReply ? (
           <div className={s.replyWrap}>
-            <button type="button" className={s.pill} onClick={() => { onClose(); onReply(); }}>
+            <button type="button" className={s.pill} onClick={() => { const replied = story; onClose(); onReply(replied); }}>
               <ReplyGlyph />
               {t('Reply in chat')}
             </button>

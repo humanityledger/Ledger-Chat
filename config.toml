@@ -1,0 +1,14 @@
+#:schema https://raw.githubusercontent.com/xmtp/libxmtp/main/docs/schemas/backend-v1.json
+
+[server]
+identifier = "org.ledgerchat.xmtp"
+listen = "0.0.0.0:5050"
+
+[database]
+url = "env:XMTP_DATABASE_URL"
+
+[auth]
+enabled = true
+jwks_url = "env:XMTP_JWKS_URL"
+audiences = ["xmtp"]
+issuers = ["https://ledgerchat.org"]
