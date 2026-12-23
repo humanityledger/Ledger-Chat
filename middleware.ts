@@ -182,6 +182,42 @@ export function matchesPrefix(pathname: string, prefix: string): boolean {
   return pathname === normalizedPrefix || pathname.startsWith(normalizedPrefix + '/');
 }
 
+/** This site, its apex <-> www sibling, and the native shells. No other subdomain: each one is a separate site here. */
+function isOwnOrigin(origin: string): boolean {
+  const allowed = new Set(['capacitor://localhost', 'ionic://localhost']);
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+  if (appUrl) {
+    try {
+      const parsed = new URL(appUrl);
+      allowed.add(parsed.origin);
+      // Support exact apex <-> www sibling of NEXT_PUBLIC_APP_URL (same scheme and port only).
+      const sibling = parsed.hostname.startsWith('www.') ? parsed.hostname.slice(4) : `www.${parsed.hostname}`;
+      allowed.add(`${parsed.protocol}//${sibling}${parsed.port ? `:${parsed.port}` : ''}`);
+    } catch {
+      allowed.add(appUrl);
+    }
+  }
+  // Local dev origins only outside production: in production any page a
+  // visitor runs on their own machine at localhost:3000 would otherwise
+  // pass this check with their cookies attached.
+  if (process.env.NODE_ENV !== 'production') {
+    for (const host of ['localhost', '127.0.0.1']) for (const port of [3000, 3005]) allowed.add(`http://${host}:${port}`);
+  }
+  return allowed.has(origin.replace(/\/$/, ''));
+}
+
+/** The page a request came from, when its Referer names one that is not ours. */
+function hasForeignReferer(req: NextRequest): boolean {
+  const referer = req.headers.get('referer');
+  if (!referer) return false;
+  try {
+    const { protocol, host } = new URL(referer);
+    return !isOwnOrigin(`${protocol}//${host}`);
+  } catch {
+    return true;
+  }
+}
+
 /**
  * checkCsrf — Fails closed on state-changing API mutations (POST, PUT, PATCH, DELETE).
  * Verifies Fetch Metadata (Sec-Fetch-Site) or allowed Origin header.
@@ -192,9 +228,11 @@ export function checkCsrf(req: NextRequest): NextResponse | null {
     return null;
   }
 
+  const origin = req.headers.get('origin');
   const secFetchSite = req.headers.get('sec-fetch-site');
   if (secFetchSite) {
-    if (secFetchSite === 'same-origin' || secFetchSite === 'same-site') {
+    // "same-site" is any subdomain: only the apex and its www are this app, and a browser always names them in Origin.
+    if (secFetchSite === 'same-origin' || (secFetchSite === 'same-site' && !!origin && isOwnOrigin(origin))) {
       return null;
     }
     return NextResponse.json(
@@ -204,47 +242,15 @@ export function checkCsrf(req: NextRequest): NextResponse | null {
   }
 
   // Fallback when Sec-Fetch-Site is not provided (older browsers, webviews, non-fetch callers)
-  const origin = req.headers.get('origin');
-  if (origin) {
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-    const allowed = new Set(['capacitor://localhost', 'ionic://localhost']);
-    if (appUrl) {
-      try {
-        const parsed = new URL(appUrl);
-        allowed.add(parsed.origin);
-        // Support exact apex <-> www sibling of NEXT_PUBLIC_APP_URL (same scheme and port only).
-        if (parsed.hostname.startsWith('www.')) {
-          allowed.add(`${parsed.protocol}//${parsed.hostname.slice(4)}${parsed.port ? `:${parsed.port}` : ''}`);
-        } else {
-          allowed.add(`${parsed.protocol}//www.${parsed.hostname}${parsed.port ? `:${parsed.port}` : ''}`);
-        }
-      } catch {
-        allowed.add(appUrl);
-      }
-    }
-    // Local dev origins only outside production: in production any page a
-    // visitor runs on their own machine at localhost:3000 would otherwise
-    // pass this check with their cookies attached.
-    if (process.env.NODE_ENV !== 'production') {
-      allowed.add('http://localhost:3000');
-      allowed.add('http://localhost:3005');
-      allowed.add('http://127.0.0.1:3000');
-      allowed.add('http://127.0.0.1:3005');
-    }
-
-    if (allowed.has(origin) || allowed.has(origin.replace(/\/$/, ''))) {
-      return null;
-    }
-  }
+  if (origin && isOwnOrigin(origin)) return null;
 
   // iOS Safari deep-link return: when a user opens MetaMask and comes back,
   // Safari sometimes sends the POST with no Origin header at all because the
-  // page never navigated away from our domain — the browser itself is making
-  // the request on the same origin. Failing closed here blocked every mobile
-  // sign-in attempt. Allow requests with no Origin when they carry a valid
-  // first-party cookie (httpOnly cookies can ONLY be set by our server, so
-  // their presence is an implicit same-origin proof).
-  if (!origin) {
+  // page never navigated away from our domain. Failing closed here blocked every
+  // mobile sign-in attempt, so a request with no Origin passes when it carries one
+  // of our cookies. The cookies are SameSite=None, so carrying them does not prove
+  // where the request came from: a Referer that names another page refuses it.
+  if (!origin && !hasForeignReferer(req)) {
     const hasSiweCookie =
       req.cookies.has('siwe-nonce') ||
       req.cookies.has('hl_session') ||
