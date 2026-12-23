@@ -24,9 +24,9 @@ M(214, ('Bloqueo de la app', None), C(T('Pedir Face ID al abrir', None, True)), 
   C(T('Ocultar en el selector de apps', 'La vista previa sale en blanco', True)), N('lock', 'Si alguien coge tu teléfono desbloqueado, no podrá abrir Ledger Chat sin tu cara o tu huella.'))
 M(215, ('Liberar espacio', '1,9 GB en este dispositivo'), C(*[R(av(i), n, s, right='<button type="button" class="bs bc">Liberar</button>', href=None) for i, n, s in [('EA', 'Estudio Arce', '1,3 GB · sobre todo vídeos'), ('BM', 'Builders Madrid', '310 MB'), ('SR', 'Sara Ruiz', '120 MB')]]),
   N('archive', 'Se borran los archivos de este dispositivo. Los mensajes se quedan; los archivos se pueden volver a descargar mientras el remitente los mantenga.'))
-M(216, ('Exportar un chat', 'Sara Ruiz'), C(T('Incluir archivos', '+ 120 MB', False)), FIELD('p', 'Frase para cifrar el archivo', '', 'Mínimo 12 caracteres'),
-  N('lock', 'El archivo se cifra con tu frase y se guarda donde elijas. Nadie más puede abrirlo.'), bar_html=bar('Exportar'))
-M(217, ('Excepciones', 'Notificaciones'), C(R(av('SR'), 'Sara Ruiz', 'Siempre avisar, también en horas de silencio'), R(av('BM'), 'Builders Madrid', 'Silenciado'), R(av('EV'), 'Eventos', 'Silenciado hasta el lunes'), R('plus', 'Añadir una excepción')))
+M(216, ('Exportar un chat', 'Sara Ruiz'), FIELD('p', 'Frase para cifrar el archivo', '', 'Mínimo 12 caracteres'),
+  N('lock', 'El archivo se cifra con tu frase y se guarda en tus descargas. Sin ella nadie puede abrirlo, ni siquiera nosotros. Las fotos y los archivos no se copian en él.'), bar_html=bar('Exportar'))
+M(217, ('Excepciones', 'Notificaciones'), C(R(av('SR'), 'Sara Ruiz', 'Siempre avisar, también con No molestar'), R(av('MV'), 'Marc Vidal', 'Silenciado'), R(av('EV'), 'Eventos', 'Silenciado hasta el lunes'), R('plus', 'Añadir una excepción')))
 M(218, ('Nodo de Aztec', 'Para la wallet privada'), RG('Nodo', ('Nodo público', 'El predeterminado', False), ('Uno propio', 'Escribe su dirección', True)), FIELD('n', 'Dirección del nodo', '', 'https://tu-nodo.example'),
   N('eye', 'El nodo ve tu IP y qué notas busca tu wallet; nunca tus claves, importes ni destinatarios. Un nodo que elijas nunca se sustituye por nuestro relay.'), bar_html=bar('Usar este nodo'))
 web('D219.dc.html', 'Cookies y consentimiento', f'''

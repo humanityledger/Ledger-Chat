@@ -111,6 +111,7 @@ import { Search, Phone as PhoneIcon, Clock as ClockIcon } from 'lucide-react';
 // Rarely shown: fetched on first use, not parsed with /chat.
 const EncryptionInfoSheet = dynamic(() => import('@/components/chat/EncryptionInfoSheet').then(m => ({ default: m.EncryptionInfoSheet })), { ssr: false });
 import { hidesNotificationContent, messageNotification, pushRelayText } from '@/lib/privacy/defaults';
+import { chatAlwaysNotifies, quietForChat } from '@/lib/chat/notify-exceptions';
 import { editTimeLeft, mayEdit, mayRevoke, sentAtMs, withinEditWindow } from '@/lib/chat/message-authority';
 import { wasVerified } from '@/lib/chat/verified-contacts';
 import { parseArticle } from '@/lib/chat/article';
@@ -4997,8 +4998,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       if (typeof document === 'undefined' || document.visibilityState === 'visible') return;
       if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') return;
       const settings = ledgerSettings as any;
-      if (settings?.do_not_disturb || settings?.notifications_private === false) return;
       const p = String(peer || '').toLowerCase();
+      // Design 217: a chat marked "Always notify" is the one exception to Do not disturb.
+      if (quietForChat(settings?.do_not_disturb, chatAlwaysNotifies(p, localStorage)) || settings?.notifications_private === false) return;
       if (p && localStorage.getItem('ledger_muted_' + p)) return;
       const title = kind === 'video' ? tr("Incoming video call") : tr("Incoming voice call");
       const body = hidesNotificationContent(settings) || !p ? 'Ledger Chat' : getDisplayName(p);
@@ -7653,7 +7655,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   // Same rules as the alert on this device, and no text unless previews are on (pushRelayText).
                   const body = mappedContent || content;
                   const chatMuted = (() => { try { return !!localStorage.getItem('ledger_muted_' + String(msgConvPeer).toLowerCase()); } catch { return false; } })();
-                  const relay = pushRelayText(ledgerSettings, chatMuted, typeof body === 'string' && body.includes('__ARTICLE__::') ? formatMessagePreview(body) : String(body ?? ''));
+                  const relay = pushRelayText(ledgerSettings, chatMuted, typeof body === 'string' && body.includes('__ARTICLE__::') ? formatMessagePreview(body) : String(body ?? ''), chatAlwaysNotifies(msgConvPeer, typeof localStorage === 'undefined' ? null : localStorage));
                   if (relay.send) push.notifyIfHidden(msgConvPeer, relay.body);
                 }
               }
@@ -7696,7 +7698,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     // Phase 5: Advanced Push Notifications when app is hidden.
                     // Same rules as the background-chat branch: Do not disturb,
                     // a muted chat and the "Private messages" toggle all apply.
-                    const dndOn = !!(ledgerSettings as any)?.do_not_disturb;
+                    const dndOn = quietForChat((ledgerSettings as any)?.do_not_disturb, chatAlwaysNotifies(msgConvPeer, typeof localStorage === 'undefined' ? null : localStorage));
                     const chatMuted = (() => { try { return !!localStorage.getItem('ledger_muted_' + String(msgConvPeer || '').toLowerCase()); } catch { return false; } })();
                     if (!dndOn && !chatMuted && ledgerSettings?.notifications_private !== false) {
                       notificationEngine.notifyLocal(
@@ -7778,7 +7780,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               }).catch(() => {});
 
               if (fromPeer && !content.startsWith('__') && !heldByShield) {
-                const dnd = (ledgerSettings as any)?.do_not_disturb;
+                // Design 217: Do not disturb as it applies to this chat ("Always notify" lifts it).
+                const dnd = quietForChat((ledgerSettings as any)?.do_not_disturb, chatAlwaysNotifies(bgPeerLower, typeof localStorage === 'undefined' ? null : localStorage));
                 const notifEnabled = ledgerSettings?.notifications_private !== false;
                 const mutedPeer = (() => { try { return !!localStorage.getItem('ledger_muted_' + bgPeerLower); } catch { return false; } })();
                 if (!dnd && !mutedPeer && notifEnabled && typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
