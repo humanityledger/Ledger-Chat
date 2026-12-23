@@ -1,14 +1,50 @@
 #:schema https://raw.githubusercontent.com/xmtp/libxmtp/main/docs/schemas/backend-v1.json
+#
+# Ledger Chat's own XMTP backend on fly.io (fly.toml: app "ledgerchat-xmtp"). Same keys as the
+# reference config infra/xmtp-backend/config.toml, which ran on Railway staging with 8.0.0-rc5.
+# Plan and gates: docs/xmtp/SELF_HOSTED_MIGRATION.md · deploy steps: docs/xmtp/FLY_IO.md.
+#
+# Authentication stays ON (audit of 23 Dec 2026): with it off, anyone on the Internet can create
+# inboxes, publish and fill this database through a public address, and this file is public.
+# test/unit/xmtp/self-hosted.test.ts fails if it is turned off or the token claims drift.
 
 [server]
+# Clients bind their local databases to this identifier: never change it once anyone connects.
 identifier = "org.ledgerchat.xmtp"
 listen = "0.0.0.0:5050"
+log_level = "info"
+log_format = "json"
+
+[telemetry]
+# Prometheus. fly.toml publishes only port 5050; never add this one to [http_service].
+metrics_listen = "0.0.0.0:9464"
+service_name = "ledgerchat-xmtp"
 
 [database]
+# PostgreSQL 17 or later, with sslmode=verify-full in the URL (a fly secret, never written here).
 url = "env:XMTP_DATABASE_URL"
+max_connections = 20
 
 [auth]
-enabled = false
+# Only signed-in Ledger Chat users reach the backend: our server signs 10-minute ES256 JWTs after
+# the session (app/api/xmtp/token, lib/xmtp/backend-token.ts) and publishes the public key at
+# https://ledgerchat.org/api/xmtp/jwks. The claims below must match lib/xmtp/backend-token.ts.
+enabled = true
 jwks_url = "env:XMTP_JWKS_URL"
-audiences = ["xmtp"]
+audiences = ["xmtp-backend"]
 issuers = ["https://ledgerchat.org"]
+required_scopes = ["xmtp"]
+leeway_seconds = 60
+
+[mls]
+max_group_members = 250
+max_installations_per_inbox = 10
+commit_log_enabled = true
+
+[retention]
+group_message_seconds = 7776000
+welcome_seconds = 7776000
+key_package_seconds = 7776000
+
+# [chains] (ERC-1271 smart-contract wallets) needs "env:XMTP_RPC_MAINNET" set as a fly secret first:
+# with the variable missing the backend refuses to start. Add it with the secret.
