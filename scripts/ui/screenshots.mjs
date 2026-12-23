@@ -165,6 +165,8 @@ const HARNESS = [
   ['harness-conversation-media', '/chat?e2e=conversation&state=media'],
   ['harness-conversation-viewer', '/chat?e2e=conversation&state=viewer'],
   ['harness-conversation-devices', '/chat?e2e=conversation&state=devices'],
+  ['harness-conversation-same-person', '/chat?e2e=conversation&person=unconfirmed'],
+  ['harness-conversation-same-person-pay', '/chat?e2e=conversation&person=unconfirmed&sheet=pay'],
   ['harness-conversation-story-reply', '/chat?e2e=conversation&state=story'],
   // Design 230: a dark chat theme reaches the conversation's bar.
   ['harness-conversation-dark-theme', '/chat?e2e=conversation&theme=ink'],

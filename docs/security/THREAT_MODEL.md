@@ -31,6 +31,7 @@ Legend for status: **In place**, **Partial**, **Not yet**.
 |---|---|---|---|
 | Content read in transit or on nodes | Information disclosure | MLS (RFC 9420) end-to-end encryption | In place |
 | Content read on a stolen device | Information disclosure | Encrypted local database, key under a non-extractable browser key; app PIN | Partial |
+| Someone else on a new device of the account | Spoofing | The new device has to be vouched for by one the contact knew, by two people both know, or by the same document; paying from the chat waits (`docs/design/SAME_PERSON.md`). Not the first time, and not in groups | Partial |
 | Who talks to whom, when | Linkability, Detectability | XMTP sees inbox pairs and timing. A laboratory that hides the pair, not the timing, runs at `/lab` and is not connected to the chats (`docs/research/BLIND_MAILBOXES.md`) | Not addressed |
 | Modified client served by our server | Tampering | Reproducible builds with published hashes, servable from any domain | Not yet |
 

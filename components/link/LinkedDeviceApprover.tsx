@@ -16,6 +16,7 @@ import { getPeers, getSelfLink, hasPeers, open as openSealed, removePeer, seal, 
 import { detectConnectedMobileWallet, isMobileDevice, openMobileWalletApp } from '@/lib/wallet/mobileWallet';
 import { safeNativeWalletLink } from '@/lib/auth/wallet-links';
 import { isPasskeySession, signTypedDataWithPasskey, signWithPasskey } from '@/lib/g8/passkeyAccount';
+import { noteApproved } from '@/lib/same-person/service';
 import { useT } from '@/lib/i18n/client';
 
 interface Pending { id: string; deviceId: string; deviceLabel: string; kind: 'xmtp' | 'aztec'; ciphertext: string; iv: string; createdAt: number }
@@ -114,6 +115,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
         const sealed = await seal(peer.key, `ans|${req.id}|${req.kind}`, { signature });
         const r = await post({ action: 'answer', id: req.id, ...sealed });
         if (!r.ok) throw new Error((await r.json().catch(() => ({})))?.error || 'The answer could not be sent.');
+        if (payload.kind === 'xmtp') noteApproved(me, payload.message); // the contacts are told that it is you (lib/same-person)
         toast.success(tr("Approved on {deviceLabel}.", { deviceLabel: req.deviceLabel }));
         setCurrent(null);
       } catch (e: any) {
@@ -153,6 +155,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
       const sealed = await seal(peer.key, `ans|${req.id}|${req.kind}`, { signature });
       const r = await post({ action: 'answer', id: req.id, ...sealed });
       if (!r.ok) throw new Error((await r.json().catch(() => ({})))?.error || 'The answer could not be sent.');
+      if (payload.kind === 'xmtp') noteApproved(me, payload.message);
       toast.success(tr("Approved on {deviceLabel}.", { deviceLabel: req.deviceLabel }));
       setCurrent(null);
     } catch (e: any) {

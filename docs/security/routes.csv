@@ -134,6 +134,7 @@ route,methods,is_public,auth_mechanism,tables,file_path
 "/api/personhood/credential/path","GET",false,"resolveVerifiedCaller","none","app/api/personhood/credential/path/route.ts"
 "/api/personhood/credential","GET|POST",false,"resolveVerifiedCaller","none","app/api/personhood/credential/route.ts"
 "/api/personhood/names","GET",false,"resolveVerifiedCaller","none","app/api/personhood/names/route.ts"
+"/api/personhood/same-person","POST",false,"requireWallet","none","app/api/personhood/same-person/route.ts"
 "/api/personhood/status","GET",false,"resolveVerifiedCaller","none","app/api/personhood/status/route.ts"
 "/api/personhood/verify","POST",false,"resolveVerifiedCaller","none","app/api/personhood/verify/route.ts"
 "/api/ping","GET",true,"none","none","app/api/ping/route.ts"

@@ -133,6 +133,12 @@ export function deviceChangesFor(owner: string, peer: string, store: Store | und
   return e && Array.isArray(e.changes) ? e.changes.filter(validChange).sort((a, b) => a.at - b.at) : [];
 }
 
+/** The devices last seen in this chat, before today's are recorded (lib/same-person/service.ts starts from them). */
+export function lastSeenDevices(owner: string, peer: string, store: Store | undefined = browserStore()): { inbox: string; ids: string[] } | null {
+  const e = load(store)[entryKey(owner, peer)];
+  return e && typeof e.inbox === 'string' && Array.isArray(e.ids) ? { inbox: e.inbox, ids: normalizeIds(e.ids) } : null;
+}
+
 /** Which sentence the line uses. */
 export type DeviceChangeKind = 'added' | 'removed' | 'changed';
 export function deviceChangeKind(c: Pick<DeviceChange, 'added' | 'removed'>): DeviceChangeKind {

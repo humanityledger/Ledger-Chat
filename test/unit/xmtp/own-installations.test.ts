@@ -184,7 +184,7 @@ describe('a person’s devices in every conversation', () => {
     const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
     expect(chat).toContain('useOwnDevicesCoverage(client);');
     expect(chat).toContain("content.startsWith('__SIGNAL_') ||");
-    expect(chat).toContain("if (typeof content === 'string' && content.startsWith('__SIGNAL_')) continue;");
+    expect(chat).toMatch(/if \(typeof content === 'string' && content\.startsWith\('__SIGNAL_'\)\) \{[\s\S]{0,400}?continue;\s*\n/);
     expect(chat).toMatch(/Date\.now\(\) - syncStartedAt < 180_000/);
   });
 });
