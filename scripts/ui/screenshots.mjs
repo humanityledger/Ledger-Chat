@@ -272,6 +272,11 @@ const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help',
         await page.getByRole('button', { name: /^What's new/ }).first().click({ timeout: 10000 });
         await page.waitForSelector('[data-testid="settings-whats-new"] section', { timeout: 10000 });
         await page.screenshot({ path: path.join(out, `harness-settings-whats-new-390x844.png`) });
+        // About › Open source licences (design 224): the list written by `npm run build` (prebuild).
+        await page.getByRole('button', { name: 'Back to About Ledger Chat' }).first().click({ timeout: 10000 });
+        await page.getByRole('button', { name: /^Open source licences/ }).first().click({ timeout: 10000 });
+        await page.waitForSelector('[data-testid="licenses-list"], [data-testid="settings-licenses"] .ld-note', { timeout: 10000 });
+        await page.screenshot({ path: path.join(out, `harness-settings-licenses-390x844.png`) });
       }
     } catch (e) {
       errors.push(String(e.message).slice(0, 160));

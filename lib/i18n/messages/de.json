@@ -7440,5 +7440,13 @@
  "Mute their stories": "Storys stummschalten",
  "They won't appear at the top of your chats": "Sie erscheinen nicht mehr oben in deinen Chats",
  "{name} isn't told that you muted their stories. Your chat doesn't change.": "{name} erfährt nicht, dass du die Storys stummgeschaltet hast. Euer Chat bleibt, wie er ist.",
- "Muted stories": "Stummgeschaltete Storys"
+ "Muted stories": "Stummgeschaltete Storys",
+ "Open source we use, and our own licence": "Open Source, die wir nutzen, und unsere eigene Lizenz",
+ "Ledger Chat's licence": "Lizenz von Ledger Chat",
+ "The list could not be loaded. It is made when the app is built.": "Die Liste konnte nicht geladen werden. Sie wird beim Erstellen der App erzeugt.",
+ "Open source we use: {n} packages, each with the licence it declares.": "Open Source, die wir nutzen: {n} Pakete, jedes mit der Lizenz, die es angibt.",
+ "Search packages": "Pakete suchen",
+ "No package matches «{q}».": "Kein Paket passt zu „{q}“.",
+ "Not stated": "Nicht angegeben",
+ "Show more ({n} left)": "Mehr anzeigen (noch {n})"
 }

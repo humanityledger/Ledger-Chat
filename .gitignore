@@ -214,3 +214,6 @@ __pycache__/
 
 # Screenshots made by scripts/ui/moderation-screens.mjs (the JSON reports are kept)
 docs/audit/screens/**/*.png
+
+# Written in the build by scripts/oss-licenses.mjs from package-lock.json (design 224)
+public/oss-licenses.json
