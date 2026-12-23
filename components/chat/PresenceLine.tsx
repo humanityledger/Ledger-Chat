@@ -14,7 +14,7 @@ export function PresenceLine({ typing, online, idle }: { typing: boolean; online
   const text = presenceText({ typing, online, idle }, tr);
   return (
     <span className="relative block h-[18px] leading-[18px] min-w-0" aria-live="polite">
-      <span className={`block truncate text-[13px] text-[#626554] ${kind === 'idle' ? '' : 'font-medium'}`} data-presence={kind}>
+      <span className={`block truncate text-[13px] text-[var(--ld-text-3)] ${kind === 'idle' ? '' : 'font-medium'}`} data-presence={kind}>
         {text}
       </span>
     </span>
