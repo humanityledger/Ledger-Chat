@@ -1,6 +1,6 @@
-# Asks for Aztec Labs, December 2026 (DRAFT for Stefan)
+# Asks for Aztec Labs, December 2026 (DRAFT for the operator)
 
-> **Status: draft, not sent.** Stefan reviews and sends it. Nothing in this file is a public statement.
+> **Status: draft, not sent.** The operator reviews and sends it. Nothing in this file is a public statement.
 > Aztec Labs has not reviewed, endorsed or partnered with this project (`docs/audit/START_HERE.md`,
 > `CLAUDE.md` §1). Every answer is archived with its date in `docs/AZTEC_DECISIONS.md` (OPEN → RESOLVED)
 > and changes code only through a PR with a test.

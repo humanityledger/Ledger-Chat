@@ -48,7 +48,7 @@ Lo actualiza cada sesión que trabaje con `docs/plan/PROMPT_TESTFLIGHT_Y_LIQUID_
 
 ## 15-dic-2026 — F0, decisiones y primeros cambios (Claude)
 
-**Decisiones de Stefan** (en el chat, anotadas en `DECISIONES.md`):
+**Decisiones del operador** (en el chat, anotadas en `DECISIONES.md`):
 - T1: cuenta *Individual*, así que vía I (TestFlight interno con la app entera).
 - T2: `org.ledgerchat.app`, «Ledger Chat».
 - T5: GitHub Actions y un Mac.
@@ -81,7 +81,7 @@ Lo actualiza cada sesión que trabaje con `docs/plan/PROMPT_TESTFLIGHT_Y_LIQUID_
 - workflow de GitHub Actions;
 - pico de las dos variantes de §5.2.
 
-**Hace falta de Stefan para F1–F2:**
+**Hace falta del operador para F1–F2:**
 - el Team ID (developer.apple.com › Account › Membership details), para `apple-app-site-association`;
 - crear la clave de API de App Store Connect y guardarla en los secretos de GitHub;
 - un Mac con Xcode 26 o posterior y el iPhone.

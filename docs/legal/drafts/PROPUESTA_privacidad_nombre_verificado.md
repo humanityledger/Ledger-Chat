@@ -10,7 +10,7 @@ Estado: borrador para revisión del abogado (OD-8). **No modifica ningún texto 
 2. Ledger Chat recibe una prueba criptográfica con el nombre, los apellidos, la fecha de nacimiento y la nacionalidad. En el servidor, esos datos solo existen en memoria durante la comprobación.
 3. Se conservan:
    - dos huellas cifradas (HMAC con clave secreta) que impiden una segunda cuenta para el mismo documento o la misma persona;
-   - **el nombre verificado**: el primer nombre y la inicial del primer apellido (p. ej. «Stefan C.»).
+   - **el nombre verificado**: el primer nombre y la inicial del primer apellido (p. ej. «Ana G.»).
 4. El nombre verificado se muestra a todos los usuarios de Ledger Chat junto a un tick dorado, como nombre de perfil. No se puede editar desde la app.
 5. Los @usernames solo pueden elegirlos cuentas verificadas. Los de cuentas no verificadas se liberan.
 6. La tarjeta de identidad completa (nombre, apellidos, fecha de nacimiento enmascarada, nacionalidad) se guarda cifrada solo en el dispositivo de la persona.

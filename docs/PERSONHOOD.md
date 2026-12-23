@@ -97,7 +97,7 @@ Open without the pass: `/verify`, `/connect`, `/api/personhood/*`, sign-in and s
 
 Two 64-hex fingerprints per account, the wallet, and since 29 Nov 2026 the verified display name
 shown to everyone with the gold tick: the first given name and the initial of the surname
-(`PersonhoodBinding.displayName`, e.g. "Stefan C.", set by the server from the proof and never
+(`PersonhoodBinding.displayName`, e.g. "Ana G.", set by the server from the proof and never
 editable; `/api/user/profile` forces it as the profile name). Never the full surname, birth date,
 document number, photo or nationality: on the server those exist only in the memory of the verify
 request (the person's own device keeps its encrypted identity card, see above). Accounts verified

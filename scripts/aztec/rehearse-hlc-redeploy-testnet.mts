@@ -3,7 +3,7 @@
  *
  * Rehearses docs/alpha/HLC_REDEPLOY_RUNBOOK.md end to end on the Aztec TEST network, with a
  * throwaway account paid by the sponsored FPC, so it needs no secret and moves nothing of value:
- *   1. deploy a fresh account (the stand-in for Stefan's admin account);
+ *   1. deploy a fresh account (the stand-in for the operator's admin account);
  *   2. deploy the standard Token with HLC_TOKEN_META, universal deployment, as the operator card
  *      does on Alpha (lib/aztec/wallet/client.ts deployHlcTestToken);
  *   3. read it back from the node only: block, class, deployer, and name, symbol and decimals from

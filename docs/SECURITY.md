@@ -66,4 +66,4 @@
 
 - **Auditorías externas:** ninguna concluida. El inventario completo de documentos de seguridad, su estado y qué contrato cubren está en `audits/README.md`.
 - **Hallazgos del barrido del 13 nov 2026:** `docs/security/FINDINGS_2026-11-13.md` (severidad, archivo, línea, riesgo y corrección aplicada o pendiente).
-- **Pendientes que requieren al operador:** `docs/PENDING_STEFAN.md`.
+- **Pendientes que requieren al operador:** `docs/PENDING_OPERATOR.md`.

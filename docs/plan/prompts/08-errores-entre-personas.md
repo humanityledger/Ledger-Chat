@@ -25,7 +25,7 @@
 
 1. **Evidencia o nada.** Un estado ✅ exige archivo y línea, más un test que pase o la salida de un comando. Sin evidencia: ❓. Nunca des nada por cubierto porque "debería".
 2. **No inventes código, rutas ni mensajes.** Cita lo que existe; si algo no existe, dilo.
-3. **Dinero real:** ninguna transacción en Aztec Alpha sin aprobación de Stefan. Reproduce con tests, la red simulada o el sandbox.
+3. **Dinero real:** ninguna transacción en Aztec Alpha sin aprobación del operador. Reproduce con tests, la red simulada o el sandbox.
 4. **Intocable sin propuesta aprobada:** derivación de cuentas (`keys.ts`, `passkey.ts`), topes de la beta, `CUSDC_GATES`, exits-only, G7, `ETHEREUM_ACCESS_UNTIL`, ZKPassport en el servidor, textos legales (OD-8). Ahí entregas propuesta, no código.
 5. **Ahorro de tokens** (`CLAUDE.md` §2): localiza con `git grep -n` antes de leer; lee por tramos de ≤150 líneas; filtra la salida de los tests.
 6. **Textos de la interfaz:** al catálogo de errores, en los 5 idiomas (en, es, ru, de, zh), y que pasen `npm run check:copy`. Sin jerga ("nullifier", "PXE", "note") delante del usuario.
@@ -84,7 +84,7 @@ Suplantación por nombre, @username liberado y reutilizado, solicitudes falsas, 
 | Hoy | ✅/🟡/❌/❓, con la evidencia (test o comando) |
 | Impacto | P0 (dinero perdido o atascado, o bloquea a dos personas), P1 (fricción alta o soporte), P2 (molestia), P3 (raro) |
 | Mejor respuesta | Prevenir, reparar solo o un toque; en el momento justo; sin jerga |
-| Propuesta | Cambio concreto: archivo, función y test. "Propuesta para Stefan" si toca reglas intocables |
+| Propuesta | Cambio concreto: archivo, función y test. "Propuesta para el operador" si toca reglas intocables |
 
 **Prioridad** = frecuencia esperada × gravedad × número de personas afectadas. Explica la puntuación de los diez primeros.
 

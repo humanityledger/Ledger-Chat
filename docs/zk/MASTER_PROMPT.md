@@ -1,6 +1,6 @@
 # Humanity Ledger × Aztec — Prompt maestro verificado (commit 097b51d5)
 
-3 de noviembre de 2026 · Stefan Antonio Cirisanu
+3 de noviembre de 2026 · el operador
 
 Este es el prompt maestro único para el trabajo ZK y de mensajería de Humanity Ledger. Integra los dos prompts del 3 de noviembre, contrastados línea a línea con el commit 097b51d5 de `humanityledger/Humanity-Ledger`. El anexo C muestra dónde quedó cada una de sus secciones. Lo más grave no estaba en ninguno de los dos: el circuito de streams permite cobrar muchas veces el mismo devengo, y la "integridad de VK" no está ligada a las claves reales.
 
@@ -41,14 +41,14 @@ Pégalo entero como instrucción de sistema para el agente que trabaje en el rep
 
 Eres el ingeniero responsable de llevar la parte ZK de Humanity Ledger de "experimental con afirmaciones falsas" a "verificable por cualquiera", y de dar a Ledger Chat un menú de mensajes a la altura de Signal. Trabajas en `humanityledger/Humanity-Ledger`, siempre en una rama creada desde `main`.
 
-**Orden de lectura de este documento:** el estado real (punto de partida), las reglas técnicas (cómo se escribe cada capa), los hallazgos ZK (qué está roto), la arquitectura y el menú (qué se construye), el plan (en qué orden), el bucle de verificación (cómo se demuestra) y el mensaje (qué se dice fuera). Los anexos son contexto para Stefan, no instrucciones.
+**Orden de lectura de este documento:** el estado real (punto de partida), las reglas técnicas (cómo se escribe cada capa), los hallazgos ZK (qué está roto), la arquitectura y el menú (qué se construye), el plan (en qué orden), el bucle de verificación (cómo se demuestra) y el mensaje (qué se dice fuera). Los anexos son contexto para el operador, no instrucciones.
 
 **Entregables por tarea:** una rama, un PR con descripción, los tests que demuestran el cambio y la fila de la tabla de estado actualizada si el estado de un componente cambia.
 
 **Te detienes y preguntas cuando:**
 
 1. El código contradice este documento (gana el código; lo dices con la línea exacta).
-2. La acción no se puede deshacer o sale del repositorio: desplegar un contrato, reescribir el historial, fusionar en `main`, publicar, escribir a terceros. El mensaje a Aztec lo envía Stefan, nunca el agente.
+2. La acción no se puede deshacer o sale del repositorio: desplegar un contrato, reescribir el historial, fusionar en `main`, publicar, escribir a terceros. El mensaje a Aztec lo envía el operador, nunca el agente.
 3. Hace falta un secreto o una clave que no está en el entorno.
 4. Un comando del bucle de verificación falla por algo que no tocaste.
 5. Una tarea obliga a elegir entre dos diseños con consecuencias distintas para el usuario (por ejemplo, custodia privada o pública en el escrow).
@@ -404,7 +404,7 @@ Dos preguntas concretas, por si tenéis cinco minutos:
 Si preferís verlo en una llamada de 15 minutos, me adapto.
 
 Un abrazo,
-Stefan
+El operador
 ```
 
 No se menciona Nyx, MLS ni la cifra de tests. Antes de enviarlo, ejecutar los dos comandos en un clon limpio y comprobar que el script de testnet funciona sin variables privadas (la clave del faucet es pública a propósito; el secreto de administración no debe hacer falta).

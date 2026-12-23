@@ -1,6 +1,6 @@
-# Closed cUSDC beta and the BN254 warning: decision for Stefan (7 December 2026)
+# Closed cUSDC beta and the BN254 warning: decision for the operator (7 December 2026)
 
-> **Status: waiting for Stefan's decision.** Nothing here has been changed. No cap, gate, flag or
+> **Status: waiting for the operator's decision.** Nothing here has been changed. No cap, gate, flag or
 > variable that touches real value is changed by an agent (`deployments/aztec-mainnet.json`,
 > `CLAUDE.md` §1). Each option below lists exactly what to change and where.
 

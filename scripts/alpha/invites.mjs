@@ -2,7 +2,7 @@
 /**
  * Closed alpha invitations, run by the operator with DATABASE_URL and ALPHA_INVITE_PEPPER set.
  *
- *   node scripts/alpha/invites.mjs create --by 0xSTEFAN --sanctions-list-date YYYY-MM-DD --sanctions clear --adult-checked [--days 14]
+ *   node scripts/alpha/invites.mjs create --by 0xOPERATOR --sanctions-list-date YYYY-MM-DD --sanctions clear --adult-checked [--days 14]
  *   node scripts/alpha/invites.mjs list
  *   node scripts/alpha/invites.mjs revoke-member 0xWALLET      (keeps exits only)
  *   node scripts/alpha/invites.mjs revoke-invite <id>

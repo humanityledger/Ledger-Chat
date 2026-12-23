@@ -4,7 +4,7 @@
 
 End-to-end encrypted messaging over XMTP (MLS, RFC 9420), with private payments on Aztec, in one conversation. Built by Humanity Ledger.
 
-`Early access · closed cUSDC beta on Aztec Alpha, capped per payment · no external audit yet · status as of 21 December 2026`
+`Early access · closed cUSDC beta on Aztec Alpha, capped per payment · no external audit yet · status as of 23 December 2026`
 
 <p align="center">
   <img src="../docs/readme/first-payment-record.jpg" width="900" alt="The first private payment from Ledger Chat on Aztec Alpha: L2 block 29,012, HLC deployed in block 28,992, confirmed by preflight run 43583640304">
@@ -597,7 +597,7 @@ In order, from [`docs/MAINNET_READINESS.md`](../docs/MAINNET_READINESS.md):
 | R3 | TURN relay for calls across networks: keys set in Railway on 14 November; **a call between two different networks still to be confirmed** |
 | R4 | Onboarding for accounts with no Fee Juice: **done without sponsorship**. Gas estimation lowered the Fee Juice an account must hold from about 42 to about 15 AZTEC; a contact can pay it through a fee link (run once, section 3). Ledger Chat sponsors no fee, by product decision (15 Nov 2026) |
 | R5 | A dollar-denominated token: **in a closed technical beta** since 23 November 2026: cUSDC for at most 100 invited people until 23 February 2027. First transfer between two member accounts (both the operator's) on 23 November 2026, L2 block 46420. Offering it to everyone waits on the nine `CUSDC_GATES`, all unmet |
-| R6 | Escrow and streams on Alpha: **closed alpha, wave 1, decided 18 Nov 2026** (`docs/alpha/OPERATOR_DECISIONS.md`): at most 20 testers, HLC only, no protocol fee, at most 100 HLC per agreement, unaudited by written decision (OD-10). Classes recompiled in CI. Not deployed: the invitation gate, monitoring and a testnet rehearsal come first, and Stefan signs each deployment |
+| R6 | Escrow and streams on Alpha: **closed alpha, wave 1, decided 18 Nov 2026** (`docs/alpha/OPERATOR_DECISIONS.md`): at most 20 testers, HLC only, no protocol fee, at most 100 HLC per agreement, unaudited by written decision (OD-10). Classes recompiled in CI. Not deployed: the invitation gate, monitoring and a testnet rehearsal come first, and the operator signs each deployment |
 | R7 | External audit: **not started**, no auditor is engaged |
 | R8 | G7 and a payment between two different people (Level 2): **awaiting archived hashes** in [`docs/alpha/R8_LEVEL2_RECORD.md`](alpha/R8_LEVEL2_RECORD.md). Operator-to-operator paths have archived hashes in HLC, cUSDC and Oxide |
 | M3 | Private fee payment, so a payment, a claim or a withdrawal no longer names the account as fee payer: **written, off by default** since 24 Nov 2026, through the shared PrivateFPC recommended by the Aztec documentation (npm `@alejoamiras/private-fee-juice`, no operator), switch `NEXT_PUBLIC_AZTEC_PRIVATE_FEES=on`. Not tried on Alpha yet ([`docs/PRIVATE_FEES.md`](../docs/PRIVATE_FEES.md)). Never an FPC of ours, which would make us a custodian. Ledger Chat still sponsors no fee |
@@ -614,4 +614,4 @@ NLnet: proposal `2027-01-04e` (€40,000) was submitted on 14 November 2026 and 
 * **Contributing:** [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 * **Licence:** free and open source, `MIT OR Apache-2.0` at your option ([`LICENSE`](../LICENSE), [`LICENSE-MIT`](../LICENSE-MIT), [`LICENSE-APACHE`](../LICENSE-APACHE)). It covers the whole repository: application code, aztec-nr contracts, Noir circuits, Solidity contracts, scripts, tests, deployment records and documentation. Contributions are accepted under the same terms (inbound = outbound, Apache-2.0 section 5).
 * **Names, logos and third-party material:** the licence does not cover the names Humanity Ledger and Ledger Chat or their logos; forks are welcome under another name. How the names may and may not be used, and the dated record of their first use, are in [`TRADEMARKS.md`](../TRADEMARKS.md). Dependencies keep their own licences, and the logos of other projects in `public/` belong to their owners ([`NOTICE`](../NOTICE)).
-* **Contact:** Stefan Antonio Cirisanu, `humanityledger@icloud.com`.
+* **Contact:** The operator, `humanityledger@icloud.com`.

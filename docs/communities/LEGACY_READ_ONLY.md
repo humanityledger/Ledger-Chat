@@ -1,6 +1,6 @@
 # Legacy communities: read-only, with a way out to MLS
 
-**Decision:** 25 November 2026, Stefan Antonio Cirisanu ("read-only with notice, and the option to re-create on MLS").
+**Decision:** 25 November 2026, the operator ("read-only with notice, and the option to re-create on MLS").
 **State:** real in tests (`test/unit/communities/legacy-read-only.test.ts`, route tests with a mocked database). Not yet tried with two accounts on a device.
 **Code:** `lib/communities/legacy.ts` (the rule), `lib/communities/recreate.ts` (the client calls), `components/communities/CommunityReader.tsx` (the notice).
 

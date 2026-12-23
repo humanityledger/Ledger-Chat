@@ -115,8 +115,8 @@ El contrato está listo para auditoría externa cuando:
 3. `npm run test:contracts` pasa con coverage ≥ 90 % de branches.
 4. `scripts/verify-l1-bytecode.ts` no reporta patrones de drain.
 5. Los scripts de Ignition existen y `npx hardhat ignition deploy` reproduce el despliegue.
-6. Stefan ha revisado y aprobado este documento.
+6. El operador ha revisado y aprobado este documento.
 7. El auditor ha recibido este documento, `docs/AUDIT_SCOPE.md` y `docs/SECURITY.md`.
 
-**Fecha objetivo para la auditoría:** _(pendiente de Stefan)_
-**Auditor seleccionado:** _(pendiente de Stefan)_
+**Fecha objetivo para la auditoría:** _(pendiente del operador)_
+**Auditor seleccionado:** _(pendiente del operador)_

@@ -1,6 +1,6 @@
 # Verificación — 100 errores nuevos (2.ª tanda), fase 1 — 18-Dic-2026
 
-Rama `claude/tanda2-fase1`, desde main `aff1b2e`. Sin push ni PR (Stefan no lo ha pedido).
+Rama `claude/tanda2-fase1`, desde main `aff1b2e`. Sin push ni PR (el operador no lo ha pedido).
 Prompt: Claude Doc «PROMPT — 100 errores nuevos de chats, llamadas y private wallet (2.ª tanda)».
 
 ## Resumen
@@ -55,7 +55,7 @@ Toda la ruta principal del stream pasa por `streamGate` (LedgerChatV2, ~6695-671
 
 ## Preparado (L18)
 
-Los receptores ya leen la forma v2 (`__CALL_<TYPE>__:v2:<callId>:<createdAtMs>…`) y usan createdAtMs para la edad de la señal. El emisor sigue enviando solo la forma legacy, porque los clientes antiguos comparan decline y hangup por igualdad exacta. Activar el envío exige un despliegue coordinado, y lo decide Stefan.
+Los receptores ya leen la forma v2 (`__CALL_<TYPE>__:v2:<callId>:<createdAtMs>…`) y usan createdAtMs para la edad de la señal. El emisor sigue enviando solo la forma legacy, porque los clientes antiguos comparan decline y hangup por igualdad exacta. Activar el envío exige un despliegue coordinado, y lo decide el operador.
 
 ## Aplazados
 
@@ -80,7 +80,7 @@ No hay `node_modules` ni red de npm, así que no se pudo usar vitest real. Los t
 - tsc parcial (los archivos cambiados, con shims de React): ningún error que no exista ya en main.
 - `check:copy` y `check:patterns` pasan.
 
-## Pendiente de verificar en el lado de Stefan
+## Pendiente de verificar en el lado del operador
 
 - `vitest run` completo con las dependencias reales, sobre todo los archivos .tsx que el shim no carga.
 - `tsc --noEmit` completo, `next build` y eslint.

@@ -1,9 +1,9 @@
 # Prompt maestro: sustituir la espera de auditoría externa por una puerta de liberación interna
 
-**Fecha:** 17 de diciembre de 2026. **Decisión de origen:** ADR 007 (`docs/ADR/007-sin-auditoria-externa.md`), ampliada hoy por Stefan:
+**Fecha:** 17 de diciembre de 2026. **Decisión de origen:** ADR 007 (`docs/ADR/007-sin-auditoria-externa.md`), ampliada hoy por el operador:
 no se busca ni se espera auditoría externa, sello de calidad ni valoración de terceros (tampoco de Aztec Labs) para seguir integrando.
 
-> **Sustituido como guía de trabajo** por `PROMPT_TODO_LO_QUE_FALTA_2026-12-17.md` (17-dic-2026, 14:00). Su §4 sigue vigente. Cambio de procedimiento: una entrada `internalRelease` también puede llegar como commit aparte dentro del PR del bloque; fusionarlo es la aprobación de Stefan.
+> **Sustituido como guía de trabajo** por `PROMPT_TODO_LO_QUE_FALTA_2026-12-17.md` (17-dic-2026, 14:00). Su §4 sigue vigente. Cambio de procedimiento: una entrada `internalRelease` también puede llegar como commit aparte dentro del PR del bloque; fusionarlo es la aprobación del operador.
 
 **Base:** `main` en `d80c119` más el PR #589. Todo lo que este documento cita se localizó con `git grep` en esa base.
 
@@ -12,9 +12,9 @@ no se busca ni se espera auditoría externa, sello de calidad ni valoración de 
 ## 0. Cómo usar este prompt
 
 1. Pégalo entero al agente al empezar la sesión, junto con `CLAUDE.md` y `EXECUTION_LEDGER.md`.
-2. El agente trabaja **por fases (§5)**, una rama y un PR por fase, en el orden indicado salvo que Stefan diga otro.
+2. El agente trabaja **por fases (§5)**, una rama y un PR por fase, en el orden indicado salvo que el operador diga otro.
 3. Cada PR cumple §7 (verificación) y deja su informe en `docs/audit/VERIFICATION_<fecha>_<fase>.md`.
-4. Lo que solo puede hacer Stefan está en §8. El agente lo prepara y se detiene ahí, sin inventarlo.
+4. Lo que solo puede hacer el operador está en §8. El agente lo prepara y se detiene ahí, sin inventarlo.
 
 ---
 
@@ -36,13 +36,13 @@ No son restricciones por auditoría: son **verdad pública**, **física del sist
 
 | Se mantiene | Motivo |
 |---|---|
-| `"audit": null` en `deployments/aztec-mainnet.json` y el texto «sin auditoría externa» | Es un hecho. Stefan no quiere sello, así que no hay nada que cambiar en la afirmación: solo deja de ser un bloqueo. La PLI **nunca** se presenta como auditoría. |
+| `"audit": null` en `deployments/aztec-mainnet.json` y el texto «sin auditoría externa» | Es un hecho. El operador no quiere sello, así que no hay nada que cambiar en la afirmación: solo deja de ser un bloqueo. La PLI **nunca** se presenta como auditoría. |
 | `hasAudit()` en `lib/protocol/agreement-gate.ts` | Sigue midiendo solo auditorías. La PLI es una vía paralela con su propio validador. |
-| Afiliación en `CLAUDE.md` §5 y en textos públicos | Solo Stefan la cambia, con su propio commit, y solo si la puede sostener públicamente. El agente no escribe en ningún texto público que el proyecto forma parte de Aztec Labs. |
-| Aprobación explícita de Stefan para cada transacción en Aztec Alpha (cantidad y destino) | Es dinero real; ninguna PLI firma transacciones. |
+| Afiliación en `CLAUDE.md` §5 y en textos públicos | Solo el operador la cambia, con su propio commit, y solo si la puede sostener públicamente. El agente no escribe en ningún texto público que el proyecto forma parte de Aztec Labs. |
+| Aprobación explícita del operador para cada transacción en Aztec Alpha (cantidad y destino) | Es dinero real; ninguna PLI firma transacciones. |
 | No tocar `keys.ts`, `passkey.ts` ni la derivación de cuentas | Riesgo abierto §11.1 del protocolo maestro. Fuera de alcance. |
 | Guard BN254 del portal (`portalProofGuard`) | No depende de ninguna auditoría: la Ethereum Foundation declaró BN254 insegura el 6-dic-2026. Ver §3. |
-| OD-8: textos legales vinculantes, entidad legal, `distributor` de la alpha cerrada | Es asunto de abogado y de Stefan, no de auditoría. |
+| OD-8: textos legales vinculantes, entidad legal, `distributor` de la alpha cerrada | Es asunto de abogado y del operador, no de auditoría. |
 | G7, exits-only, `ETHEREUM_ACCESS_UNTIL`, ZKPassport en servidor, `check:copy`, `check:patterns` | No dependen de auditoría. |
 | `CUSDC_GATES` | Solo pasa a `true` con evidencia real archivada (CLAUDE.md §1), no con una PLI. |
 
@@ -69,13 +69,13 @@ Cada fila es un bloqueo real encontrado en el código o en los planes. La column
 
 | ID | Dónde | Qué dice | Nueva condición | Fase |
 |---|---|---|---|---|
-| P1 | `PROTOCOLO_MAESTRO.md` R15 y fila «Topes» (línea 383) | Topes mayores solo con auditoría | PLI `caps` + cifra decidida por Stefan en un OD nuevo | F5 |
+| P1 | `PROTOCOLO_MAESTRO.md` R15 y fila «Topes» (línea 383) | Topes mayores solo con auditoría | PLI `caps` + cifra decidida por el operador en un OD nuevo | F5 |
 | P2 | `MASTER_PROMPT_5_ESTRELLAS.md` H2 | Escrow/streams/portal fail-closed hasta informe externo | Fail-closed hasta la PLI del ámbito; H2 pasa a opcional | F0 |
 | P3 | `docs/audit/START_HERE.md:104` OD-1 | El portal (ola 2) va después de una revisión externa | PLI `portal-l1` + guard BN254 | F6 |
 | P4 | `docs/xmtp/SELF_HOSTED_MIGRATION.md:88` | Antes de M6, un revisor externo lee el cliente nuevo y las rutas de token | PLI `xmtp-cutover` con la revisión interna descrita en F2 | F2 |
 | P5 | `ZkCommunityTreasury.tsx:70` | La actualización de contrato para cUSDC «waits for the external review» | Espera a B2 + PLI `agreements-cusdc` | F4 |
 | P6 | `docs/MAINNET_READINESS.md` | Lista la auditoría como requisito | Se reescribe con la PLI | F0 |
-| P7 | `PRODUCT_GAP_TRIAGE_2026-12-09.md:34` | Bug bounty «sin auditoría previa» | Se puede abrir ya; solo falta presupuesto (Stefan) | §8 |
+| P7 | `PRODUCT_GAP_TRIAGE_2026-12-09.md:34` | Bug bounty «sin auditoría previa» | Se puede abrir ya; solo falta presupuesto (el operador) | §8 |
 
 ### 2.3 Texto de UI y documentación
 
@@ -102,10 +102,10 @@ Ninguna autorización los mueve. El agente no los presenta como resueltos.
 | B1 | **Pruebas de solvencia** (ADR 006, Q11) | Demostrar que una nota no está gastada exige `nsk_app`, que solo usa el contrato del token | Preguntar a Aztec por una API de prueba de no-anulación, o un token propio que lo exponga; la pregunta Q11 ya está redactada |
 | B2 | **Escrow/streams con cUSDC** | cUSDC es AIP-20 y solo mueve fondos privados con `transfer_private_to_private`; los contratos usan `transfer_in_private` | Reescribir escrow y streams contra la interfaz AIP-20 (con autorización por *authwit*), recompilar, TXE y testnet |
 | B3 | **Portal L1 en Ethereum mainnet** | Guard BN254: hace falta `portalProofGuard` con `second-check` (patrón Oxide) o pruebas que no usen BN254 | Oxide fuera del piloto (R3) o esperar los hitos PQ de Aztec |
-| B4 | **XMTP propio en producción** | Faltan las claves M2 / `XMTP_JWKS_URL` (las genera Stefan); el backend 8.0.0 sigue en RC | Stefan genera claves; las pruebas se hacen desde la CI de GitHub, porque el sandbox no llega a `xmtp.ledgerchat.org` |
-| B5 | **Alpha cerrada con HLC** | `distributor: null` hasta decisión legal (MiCA art. 4(1)(a)) | Stefan, con abogado (OD-8) |
-| B6 | **Despliegue de contratos en Alpha** | `contracts: []`; desplegar cuesta Fee Juice | Transacción aprobada por Stefan (cantidad y destino) |
-| B7 | **Pago entre personas independientes (nivel 2)** | Requiere dos personas reales y dinero real | Stefan, según `PROTOCOLO_MAESTRO` §12 |
+| B4 | **XMTP propio en producción** | Faltan las claves M2 / `XMTP_JWKS_URL` (las genera el operador); el backend 8.0.0 sigue en RC | El operador genera claves; las pruebas se hacen desde la CI de GitHub, porque el sandbox no llega a `xmtp.ledgerchat.org` |
+| B5 | **Alpha cerrada con HLC** | `distributor: null` hasta decisión legal (MiCA art. 4(1)(a)) | El operador, con abogado (OD-8) |
+| B6 | **Despliegue de contratos en Alpha** | `contracts: []`; desplegar cuesta Fee Juice | Transacción aprobada por el operador (cantidad y destino) |
+| B7 | **Pago entre personas independientes (nivel 2)** | Requiere dos personas reales y dinero real | El operador, según `PROTOCOLO_MAESTRO` §12 |
 
 ---
 
@@ -130,7 +130,7 @@ Un campo nuevo en `deployments/aztec-mainnet.json`, separado de `audit` e `inter
 
 - `decidedBy` dice `"operator"`, no un nombre propio: el escaneo de IP de la CI ya marca el nombre completo en `CLAUDE.md`.
 - **Ámbitos cerrados:** `agreements`, `agreements-cusdc`, `caps`, `portal-l1`, `pq-envelope`, `xmtp-cutover`, `zk-mainnet`, `g8-admission`. Un ámbito desconocido es un error de validación, nunca un permiso.
-- **Solo Stefan añade una entrada**, en un commit suyo. El agente prepara la evidencia y el diff propuesto en el informe, pero no escribe el campo.
+- **Solo el operador añade una entrada**, en un commit suyo. El agente prepara la evidencia y el diff propuesto en el informe, pero no escribe el campo.
 
 ### 4.2 Validador
 
@@ -150,7 +150,7 @@ La PLI vale lo que valen sus pruebas. Sin esta lista completa y en verde, el age
 | Ámbito | Evidencia obligatoria |
 |---|---|
 | `agreements` / `agreements-cusdc` | Contratos (`contracts/aztec/escrow`, `contracts/aztec/streams`): <br>• TXE completo; <br>• tests de invariantes (conservación de saldo, cada salida posible para cada estado, doble gasto, reentrada por authwit); <br>• fuzz de importes en los límites (0, 1, tope, tope+1, u128 max); <br>• mutation testing sobre las funciones de salida; <br>• despliegue y ciclo completo en testnet con hash de cada transacción; <br>• revisión interna escrita línea a línea (plantilla en `docs/audit/`); <br>• exits-only probado: con `value-mode` en exits, reclamar, reembolsar, retirar y cancelar siguen funcionando |
-| `caps` | Cifras nuevas en un OD firmado por Stefan; tests de `ALPHA_MAX_AMOUNT`, de los topes por token y de los topes personales con la cifra nueva; matriz de casos límite |
+| `caps` | Cifras nuevas en un OD firmado por el operador; tests de `ALPHA_MAX_AMOUNT`, de los topes por token y de los topes personales con la cifra nueva; matriz de casos límite |
 | `portal-l1` | `forge test` + `slither` sin hallazgos altos; tests de pausa, timelock, sunset y topes; **además** `portalProofGuard` registrado (B3). Sin el guard, la PLI no basta para chainId 1 |
 | `pq-envelope` | Los 3 KAT oficiales de X-Wing (PR #589); vectores ML-KEM contra OpenSSL; propiedades: <br>• descifra solo el destinatario; <br>• cada clave de la cadena se usa una vez; <br>• `MAX_SKIP` respetado; <br>• caducidad de 7 días. <br>Compatibilidad con clientes antiguos (§F1); prueba de tiempo constante razonable (comparaciones con `timingSafeEqual` o equivalente, sin ramas dependientes del secreto en decapsulación) |
 | `xmtp-cutover` | M3 a M5 en verde en staging desde la CI; dos instalaciones por usuario; migración de historial; plan de vuelta atrás probado; revisión interna de las rutas de token JWT (expiración, audiencia, rotación, revocación) |
@@ -194,7 +194,7 @@ Una rama y un PR por fase. El orden sigue la urgencia: el cierre de la red de XM
 ### F2 — XMTP en servidor propio (M3 → M6)
 
 1. **M3:** conectar `lib/xmtp/v8` detrás de `NEXT_PUBLIC_XMTP_BACKEND=self` (apagado por defecto), con el cliente 5.2.0 como camino por defecto. Tests de dos instalaciones contra `xmtp-backend-staging` desde la CI de GitHub (el sandbox recibe 403).
-2. **M4:** según la decisión de Stefan (*handles* de XMTP o registro actual). Si no decide, se usa el registro actual, que no requiere migración.
+2. **M4:** según la decisión del operador (*handles* de XMTP o registro actual). Si no decide, se usa el registro actual, que no requiere migración.
 3. **M5:** migración de historial y de grupos; vuelta atrás probada (volver a la red de XMTP Labs sin perder mensajes mientras exista).
 4. **M6:** cambio de producción tras la PLI `xmtp-cutover` (sustituye al revisor externo de `SELF_HOSTED_MIGRATION.md:88`).
 5. **Criterio:** evidencia de §4.3; un runbook de corte en `docs/xmtp/`; fecha límite visible en el plan, anterior al cierre de la red de XMTP Labs.
@@ -208,20 +208,20 @@ Una rama y un PR por fase. El orden sigue la urgencia: el cierre de la red de XM
    - tarjeta de resultado verificable.
 2. Ampliar el límite de 4 KB de `lib/aztec/agreement-message.ts`, o mandar la prueba como adjunto cifrado con hash en el mensaje, con tests de tamaño máximo.
 3. Verificación también en el servidor cuando la prueba da acceso a algo (ZKPassport en servidor, regla intacta).
-4. **Criterio:** `matchResponse` exige que el emisor sea el par (ya hecho en #586); tests de respuesta reenviada, respuesta caducada y prueba de otra persona. La prueba real con pasaporte la hace Stefan (§8).
+4. **Criterio:** `matchResponse` exige que el emisor sea el par (ya hecho en #586); tests de respuesta reenviada, respuesta caducada y prueba de otra persona. La prueba real con pasaporte la hace el operador (§8).
 
 ### F4 — Acuerdos (escrow y streams) en Alpha, también con cUSDC
 
 1. **B2 primero:** reescribir escrow y streams para AIP-20 (`transfer_private_to_private` con authwit), con TXE y testnet.
 2. Aplicar las condiciones A1, A3 y A4 con `hasInternalRelease`.
 3. Mantener sin cambios: reconocimiento de riesgo (A2), G7, topes por token, `ALPHA_MAX_AMOUNT` salvo F5, exits-only y `do-not-use`.
-4. Preparar el despliegue en Alpha (script, cantidad estimada de Fee Juice, direcciones). **Lo ejecuta Stefan** (B6) y se registra en `contracts` con transacción y bloque.
-5. **Criterio:** evidencia de §4.3. Hasta que Stefan añada la PLI, el selector sigue sin mostrar cUSDC: comprobado con un test en los dos sentidos.
+4. Preparar el despliegue en Alpha (script, cantidad estimada de Fee Juice, direcciones). **Lo ejecuta el operador** (B6) y se registra en `contracts` con transacción y bloque.
+5. **Criterio:** evidencia de §4.3. Hasta que el operador añada la PLI, el selector sigue sin mostrar cUSDC: comprobado con un test en los dos sentidos.
 
 ### F5 — Topes
 
 1. Mover las cifras (`ALPHA_MAX_AMOUNT`, el tope de 100 cUSDC de la beta y los topes por token) para que se lean del registro con la PLI `caps`, con valores por defecto iguales a los actuales.
-2. Ningún número nuevo lo elige el agente. Stefan lo fija en un OD.
+2. Ningún número nuevo lo elige el agente. El operador lo fija en un OD.
 3. El tope de la beta hasta el 23-feb-2027 aparece en textos legales y del README: cualquier cambio es una **propuesta** OD-8.
 
 ### F6 — Portal L1 y direcciones receptoras
@@ -261,8 +261,8 @@ Pago de nivel 2, bug bounty y decisiones abiertas: ver §8.
    - (d) propuesta nuestra.
 2. **Fail-closed.** Un registro mal formado, un ámbito desconocido o una evidencia ausente niegan el permiso.
 3. **La PLI no es una auditoría.** Ningún texto, metadato, badge, SEO ni JSON-LD la llama auditoría, certificación ni aprobación de terceros.
-4. **Sin secretos.** No se leen variables de Railway ni se escriben claves. Las claves M2 las genera Stefan.
-5. **Sin transacciones en Alpha** sin aprobación explícita de Stefan con cantidad y destino.
+4. **Sin secretos.** No se leen variables de Railway ni se escriben claves. Las claves M2 las genera el operador.
+5. **Sin transacciones en Alpha** sin aprobación explícita del operador con cantidad y destino.
 6. **Exits nunca bloqueadas.** Ninguna fase puede impedir reclamar, reembolsar, retirar o cancelar.
 7. **Protocolo de tokens de `CLAUDE.md` §2.** Localizar antes de leer, lecturas acotadas y salidas de terminal filtradas.
 
@@ -288,11 +288,11 @@ Pago de nivel 2, bug bounty y decisiones abiertas: ver §8.
    - lighthouse;
    - rendimiento de la landing en WebKit.
    Un rojo nuevo bloquea el PR.
-5. Informe `docs/audit/VERIFICATION_<fecha>_<fase>.md` con la evidencia de §4.3 y el diff propuesto de la entrada `internalRelease`, para que Stefan lo copie.
+5. Informe `docs/audit/VERIFICATION_<fecha>_<fase>.md` con la evidencia de §4.3 y el diff propuesto de la entrada `internalRelease`, para que el operador lo copie.
 
 ---
 
-## 8. Lo que solo puede hacer Stefan
+## 8. Lo que solo puede hacer el operador
 
 | # | Acción | Desbloquea |
 |---|---|---|

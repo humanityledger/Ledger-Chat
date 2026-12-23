@@ -1,13 +1,15 @@
-# Reviewer start page: 21 December 2026
+# Reviewer start page: 23 December 2026
 
-This is the entry point for anyone reviewing Ledger Chat. It is current as of 21 December 2026 (`claude/wallet-activity` / `main` baseline). The older audit documents listed in section 7 are history, and where they disagree with this page, this page is right.
+This is the entry point for anyone reviewing Ledger Chat. It is current as of 23 December 2026 (`main`). The older audit documents listed in section 7 are history, and where they disagree with this page, this page is right.
 
-**No external audit has started, and no auditor is engaged (confirmed 8 December 2026, unchanged 21 December 2026).** Earlier versions of this page gave 25 November 2026 as a start date; that was wrong. Until a report exists, `deployments/aztec-mainnet.json` keeps `"audit": null`, and any report will be published in full from `/docs/audits`. Aztec Labs, the Aztec Foundation and XMTP Labs have not reviewed, endorsed or audited this project. The internal reviews were written by the engineering assistant and the operator, and they do not replace an external one.
+**No external audit has started, and no auditor is engaged (confirmed 8 December 2026, unchanged 23 December 2026).** Earlier versions of this page gave 25 November 2026 as a start date; that was wrong. Until a report exists, `deployments/aztec-mainnet.json` keeps `"audit": null`, and any report will be published in full from `/docs/audits`. Aztec Labs, the Aztec Foundation and XMTP Labs have not reviewed, endorsed or audited this project. The internal reviews were written by the engineering assistant and the operator, and they do not replace an external one.
 
 **December 2026 updates since 6 December:**
 - **7 December:** full Oxide mainnet pilot cycle (`oxide.stage: "spike"`, `enabled: false` for general users): 0.5821 DAI deposited, 0.2 DAI private payment (L2 block `82,317`), 0.2 DAI withdrawn (L2 block `82,366`, L1 block `26,580,071`), with client-side AWS Nitro attestation and signature checks (`docs/aztec/OXIDE_INTEGRATION.md`). Public layer-by-layer BN254 assessment generated from `lib/security/bn254.ts` at `/docs/bn254`.
 - **11–13 December:** Activity persistence across sign-out (`MAX_ACTIVITY = 2000`, `lib/aztec/wallet/history.ts`), client-side balance-delta detection for AIP-20 `cUSDC` (mitigates A-06 without sender/txHash), R6 Option B (`ethereumExitsOnly`: after `2026-12-31T23:59:59Z`, unverified accounts still open `/wallet` to withdraw), and XMTP staging moved to backend `8.0.0-rc5` with SDK 8 loader behind `NEXT_PUBLIC_XMTP_SELF_HOSTED` (off).
 - **21 December:** Coherence pass across docs, conference scripts, canonical GitHub URL (`humanityledger/Ledger-Chat`), and Aztec Apps reviewer pack (`docs/aztec-listing/`).
+- **22 December:** internal wallet review (`WALLET_2026-12-22.md`, not an external audit); public communities, not end-to-end encrypted, next to the private MLS ones; 309 retired API handlers deleted; agents linked with a code approved on the phone.
+- **23 December:** gifts, first edition, free and kept on our server, not on a blockchain (`VERIFICATION_2026-12-23_FREE_GIFTS.md`); the design system of Aztec Network over the whole product, look only (`../design/BRAND.md`, `VERIFICATION_2026-12-23_BRAND.md`).
 
 **6 December 2026:** internal security review (`SECURITY_REVIEW_2026-12-06.md`), compiled and tested in CI the same day: every TXE suite green (escrow 28, streams 36, identity 37, portal_token 16), artifacts recompiled and pinned, gate sizes measured. What the reviewer receives, with the artifact hashes and a reproduction guide, is in `EXTERNAL_REVIEW_PACKAGE.md`. Not yet done: the recompiled classes recorded on testnet with an end-to-end run. With private fees on, a payment now stops rather than falling back to a public fee payer, and continues only after the person confirms (PRIVATE-FEE-FALLBACK, A-9).
 
@@ -28,6 +30,7 @@ This is the entry point for anyone reviewing Ledger Chat. It is current as of 21
 | Ethereum portal, receiver addresses and `PortalToken` | None | Written and tested, **not deployed on any network** |
 | Community posts | XMTP MLS for private communities; our server for public ones (since 22 Dec 2026) and for older ones | Since 24 Nov 2026 a new community's first channel is an XMTP MLS group made by the creator's client, and the server keeps only its id. Older communities stay readable by our server and are not migrated |
 | Attachments | Client, Cloudflare R2 | Encrypted in the browser (AES-256-GCM); R2 holds ciphertext only (`lib/chat/remote-attachment.ts`) |
+| Gifts, first edition | Our server | Live since 23 Dec 2026: free and numbered, no value, not on a blockchain. `contracts/gifts` (Base) is written and tested, deployed nowhere |
 | Languages | Website and chat | English, Spanish, Russian, German, Chinese (`lib/i18n`); legal pages in English |
 
 Each claim comes with its evidence in `docs/EVALUATION_DOSSIER.md` §1.
@@ -106,10 +109,10 @@ The read-only checks against Alpha are `aztec-mainnet-preflight.yml` and `aztec-
 ## 5. Operator decisions that constrain the design
 
 The decisions are recorded in `docs/alpha/OPERATOR_DECISIONS.md`:
-- **OD-1:** the portal is wave 2 and goes after an external review. *Proposal, 17 Dec 2026 (ADR 007): replace "external review" with the internal release `portal-l1`; on Ethereum mainnet `portalProofGuard` (BN254) still applies. Stefan confirms or rejects it in docs/alpha/OPERATOR_DECISIONS.md.*
+- **OD-1:** the portal is wave 2 and goes after an external review. *Proposal, 17 Dec 2026 (ADR 007): replace "external review" with the internal release `portal-l1`; on Ethereum mainnet `portalProofGuard` (BN254) still applies. The operator confirms or rejects it in docs/alpha/OPERATOR_DECISIONS.md.*
 - **OD-6:** the admin is a 2-of-3 Safe and the guardian is a separate hardware wallet;
 - **B-1:** an alert on every `queueAdmin`, `queueGuardian` and `queueSunset`;
-- **OD-3:** caps are set with the review. *Proposal, 17 Dec 2026 (ADR 007): with the internal release `caps` and figures fixed by Stefan.*
+- **OD-3:** caps are set with the review. *Proposal, 17 Dec 2026 (ADR 007): with the internal release `caps` and figures fixed by the operator.*
 - **OD-9:** the portal needs its own maximum-loss figure.
 
 ## 6. Questions for Aztec Labs

@@ -11,7 +11,7 @@ suggest that they did. Every part fits in 280 characters.
 | What the wallet verifies on the device | `lib/aztec/oxide/enclave.ts`, `operation.ts`, `withdraw.ts`, and their tests |
 | The limits | `NEXT_PUBLIC_OXIDE=pilot`; `OXIDE_INTEGRATION.md` §2 and §7 |
 
-**Privacy.** The thread links the payment only. The deposit and the withdrawal name Stefan's Ethereum address, and all of them share one public Aztec fee payer,
+**Privacy.** The thread links the payment only. The deposit and the withdrawal name the operator's Ethereum address, and all of them share one public Aztec fee payer,
 so someone who looks can connect them.
 
 ## EN

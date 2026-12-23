@@ -44,17 +44,17 @@ Full addresses and class IDs: `deployments/aztec-testnet.json`. Recorded e2e run
 | Priority | Gap | Location | Fix | Depends on | Effort | Owner |
 |---|---|---|---|---|---|---|
 | Done | First recorded private payment on Alpha (R1) | `deployments/aztec-mainnet.json` `firstPrivatePayment` | Recorded 14 November, blocks 28992 to 29012 | — | — | — |
-| Critical | Legal text says test network only (R2) | `lib/docs/pages/legal.ts` | Counsel wording for Alpha | Counsel | Days | Stefan |
-| Critical | No external audit (G8, R7) | All contracts | Engage auditor; record under `audit` | Budget | External | Stefan |
-| High | Escrow and stream artifacts behind source (R6) | `deployments/aztec-pending-recompile.json` | Recompile (Aztec contracts workflow), record class IDs, testnet e2e, clear entries, then Alpha deploy | Toolchain, testnet funds | 1 to 2 days | Engineer + Stefan |
-| High | Zero balance onboarding (R4, P1) | `lib/aztec/fee-juice.ts` | Decide P1 (sponsor V2 is ready in source) then deploy sponsor with its own key | Decision, Fee Juice | Days | Stefan |
-| High | Unbacked, operator issued HLC (R5, P2) | `deployments/aztec-mainnet.json` tokens | Decide P2 (dollar portal) | Decision, legal | Weeks | Stefan |
-| High | Two browser G7 and G6 sessions (R8) | `docs/chat/G6_SESSION_CHECKLIST.md` | Run and record | Two testers | 2 h | Stefan |
-| Medium | TURN relay (R3) | `/api/calls/ice` | `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_API_TOKEN` | Railway | 15 min | Stefan |
-| Medium | `DATABASE_URL_UNPOOLED` (R9) | Railway | `${{Postgres.DATABASE_URL}}` | — | 5 min | Stefan |
+| Critical | Legal text says test network only (R2) | `lib/docs/pages/legal.ts` | Counsel wording for Alpha | Counsel | Days | The operator |
+| Critical | No external audit (G8, R7) | All contracts | Engage auditor; record under `audit` | Budget | External | El operador |
+| High | Escrow and stream artifacts behind source (R6) | `deployments/aztec-pending-recompile.json` | Recompile (Aztec contracts workflow), record class IDs, testnet e2e, clear entries, then Alpha deploy | Toolchain, testnet funds | 1 to 2 days | Engineer + the operator |
+| High | Zero balance onboarding (R4, P1) | `lib/aztec/fee-juice.ts` | Decide P1 (sponsor V2 is ready in source) then deploy sponsor with its own key | Decision, Fee Juice | Days | The operator |
+| High | Unbacked, operator issued HLC (R5, P2) | `deployments/aztec-mainnet.json` tokens | Decide P2 (dollar portal) | Decision, legal | Weeks | El operador |
+| High | Two browser G7 and G6 sessions (R8) | `docs/chat/G6_SESSION_CHECKLIST.md` | Run and record | Two testers | 2 h | The operator |
+| Medium | TURN relay (R3) | `/api/calls/ice` | `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_API_TOKEN` | Railway | 15 min | The operator |
+| Medium | `DATABASE_URL_UNPOOLED` (R9) | Railway | `${{Postgres.DATABASE_URL}}` | — | 5 min | The operator |
 | Medium | Migration visibility after #88 | `/api/health` | Done in this PR | — | — | — |
 | Medium | Community posts readable by the server (R-17) | `docs/communities/MLS_MIGRATION.md` | MLS migration as planned | Design | Weeks | Engineer |
-| Low | Tokenomics decisions T-1 to T-4 | `lib/protocol/tokenomics.ts` | Priority 2 branch | Decision | Days | Stefan |
+| Low | Tokenomics decisions T-1 to T-4 | `lib/protocol/tokenomics.ts` | Priority 2 branch | Decision | Days | The operator |
 
 ## 4. What may and may not be claimed
 

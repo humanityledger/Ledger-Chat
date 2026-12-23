@@ -1,11 +1,11 @@
 # Anexo II. Borrador de política de privacidad de la alpha
 
-Estado: borrador, no vigente · Fecha: 19/11/2026 · Dueño: Stefan Antonio Cirisanu · Fuente de verdad: docs/legal/NOTA_PRELIMINAR_2026-11-19.md
+Estado: borrador, no vigente · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: docs/legal/NOTA_PRELIMINAR_2026-11-19.md
 
 **BORRADOR. No vigente hasta la firma del abogado (OD-8).**
 
 Borrador para revisión y firma del abogado. Sustituye a docs/legal/privacy-policy.md para la alpha. Versión 0.1, 19/11/2026.
-1. Responsable. [Stefan Antonio Cirisanu, NIF [·] / [Razón social] S.L., NIF [·]], [domicilio]. Contacto de privacidad: [correo]. No hemos designado delegado de protección de datos porque la ley no nos lo exige; puedes escribirnos a ese contacto para cualquier cuestión.
+1. Responsable. [Nombre del titular (`lib/constants/legalEntity.ts`), NIF [·] / [Razón social] S.L., NIF [·]], [domicilio]. Contacto de privacidad: [correo]. No hemos designado delegado de protección de datos porque la ley no nos lo exige; puedes escribirnos a ese contacto para cualquier cuestión.
 2. Lo que no vemos. Tus mensajes directos y de grupo se cifran de extremo a extremo con MLS en tu dispositivo y viajan por la red XMTP. No podemos leerlos. Tus claves de pago en Aztec se crean en tu navegador a partir de una firma de tu wallet, y nunca las tenemos. Tus pagos los prueba y firma tu dispositivo, y la red oculta su importe y sus partes.
 3. Lo que tratamos y por qué.
 Datos

@@ -10,7 +10,7 @@
 
 ## Lista de bloqueo antes de `communityMls = true` (16 noviembre 2026)
 
-Propuesta operativa. No activa el flag. Stefan tiene que autorizar una comunidad de prueba por su nombre. Hasta entonces toda comunidad permanece en `false`, incluidas las ya existentes.
+Propuesta operativa. No activa el flag. El operador tiene que autorizar una comunidad de prueba por su nombre. Hasta entonces toda comunidad permanece en `false`, incluidas las ya existentes.
 
 Todos los puntos siguientes tienen que cumplirse. Hoy solo se cumplen el default del esquema y el comportamiento 410 cuando el flag ya es true en un mock.
 
@@ -20,7 +20,7 @@ Todos los puntos siguientes tienen que cumplirse. Hoy solo se cumplen el default
 4. AC-02: `POST /api/chat/communities/[id]/posts` responde 410. La ruta ya lo hace si el flag es true. Nada escribe el flag.
 5. La expulsión llama a `removeGroupMember`. AC-03 queda anotado con dos cuentas reales, en la tabla de evidencias de este archivo. El test sigue en `describe.skip`.
 6. Ninguna migración ni ningún `update` pone filas existentes en true. `prisma/schema.prisma` sigue en `@default(false)`. La migración `20261115230000_r17_mls_fields` sigue en `DEFAULT false`.
-7. Stefan nombra una sola comunidad de prueba. El resto no se migra en el mismo cambio.
+7. El operador nombra una sola comunidad de prueba. El resto no se migra en el mismo cambio.
 8. El mismo cambio que escriba `communityMls: true` actualiza la guarda de `test/communities/r17-acceptance.test.ts`. La guarda actual no tiene excepción: falla si `app/`, `components/` o `lib/` asignan el flag a true, aunque el panel mencione `createSecureGroup`.
 
 `CLM-MSG-COMMUNITY` no pasa a DELEGATED hasta AC-04.
@@ -86,14 +86,14 @@ Los siguientes elementos deben estar implementados e integrados. Ninguno existe 
 | Lógica de servidor que, cuando `communityMls = true`, devuelve 410 en POST /posts | `app/api/chat/communities/[id]/posts/route.ts` | ⬜ No implementado |
 | Lógica de cliente que llama a `createSecureGroup` al crear un canal MLS | `lib/xmtp/groups.ts` (ya existe la función) + UI | ⬜ No integrado |
 | Guardado de `xmtpGroupId` en `CommunityChannel` al crear el grupo | `app/api/communities/[id]/channels/route.ts` | ⬜ No implementado |
-| Migración Prisma que añada `xmtpGroupId` y `communityMls` a la BD real | `prisma/migrations/` | ⬜ Pendiente de Stefan (requiere DATABASE_URL de producción) |
+| Migración Prisma que añada `xmtpGroupId` y `communityMls` a la BD real | `prisma/migrations/` | ⬜ Pendiente del operador (requiere DATABASE_URL de producción) |
 | Flujo de expulsión que llame a `removeGroupMember` | UI de administración de miembros | ⬜ No implementado |
 
 ---
 
 ## Evidencias de verificación manual (AC-03)
 
-*(Esta sección se rellena cuando Stefan realiza la prueba manual con dos cuentas reales.)*
+*(Esta sección se rellena cuando el operador realiza la prueba manual con dos cuentas reales.)*
 
 | Campo | Valor |
 |---|---|

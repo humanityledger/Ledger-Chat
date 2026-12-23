@@ -1,6 +1,6 @@
 # Ledger Chat — thread draft (every claim checked against the code)
 
-> Draft for Stefan. Each tweet is under 280 characters. Fill the three links before posting.
+> Draft for the operator. Each tweet is under 280 characters. Fill the three links before posting.
 > Rule for edits: no "audited", no "partner", no "on-chain" for anything that is stored on our
 > server, and no feature that is not in the code (see docs/aztec/ECOSYSTEM_LAUNCH_POST.md).
 

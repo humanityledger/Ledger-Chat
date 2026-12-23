@@ -1,6 +1,6 @@
 # Ledger Chat on Aztec — ecosystem post (draft)
 
-Status: draft for Stefan to post on forum.aztec.network. It is not an announcement by Aztec Labs and implies no relationship with them. Every claim below points to code or to a record in this repository. `docs/aztec/FORUM_DRAFT_2026-11-19.md` (the questions post) is unchanged and stays the reference for the questions.
+Status: draft for the operator to post on forum.aztec.network. It is not an announcement by Aztec Labs and implies no relationship with them. Every claim below points to code or to a record in this repository. `docs/aztec/FORUM_DRAFT_2026-11-19.md` (the questions post) is unchanged and stays the reference for the questions.
 
 **Title:** Ledger Chat: private communities and payments on Aztec Alpha — what is shipped, what is waiting, and ten open questions
 

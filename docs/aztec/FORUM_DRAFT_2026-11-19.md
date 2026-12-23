@@ -1,6 +1,6 @@
 # Forum draft: four design questions (Q1, Q2, Q4, Q5)
 
-**Stefan posts this, if he chooses to, on the Aztec forum under his own name.** The agent does not post it. It is a question from a builder. It claims no relationship with Aztec Labs, and it should not be edited to imply one. A reply is recorded verbatim in `docs/AZTEC_DECISIONS.md`.
+**The operator posts this, if he chooses to, on the Aztec forum under his own name.** The agent does not post it. It is a question from a builder. It claims no relationship with Aztec Labs, and it should not be edited to imply one. A reply is recorded verbatim in `docs/AZTEC_DECISIONS.md`.
 
 ---
 

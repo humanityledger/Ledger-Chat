@@ -6,6 +6,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### The brand, the documents and the name (23 December 2026)
+
+- Design: paper, ink and one lime over the app, the site, `/docs` and the emails, after the published
+  design system of Aztec Network. Martel, Geist and Geist Mono are served from `app/fonts`. Rules in
+  `docs/design/BRAND.md`; tools in `scripts/brand` (`npm run check:brand`, in CI). Aztec's logo stays
+  off until its written permission is recorded.
+- Chat: themes Lime and Ink, wallpapers Cipher, Cipher on lime and Cipher on ink.
+- Documents: README, STATUS, START_HERE, TRUST, the Aztec listing pack, `llms.txt` and the
+  post-quantum page say what is true on this date.
+- The operator's name is only where the law or a checksum needs it, and CI checks it.
+- The content policy no longer allows Google Fonts: nothing used it.
+
+### Gifts, communities, agents and Overlap (21 to 23 December 2026)
+
+- What a person sees is in `lib/docs/pages/changelog.ts` (`/docs/changelog`); the evidence is in
+  `docs/audit/VERIFICATION_2026-12-22.md`, `VERIFICATION_2026-12-22_GIFTS.md` and
+  `VERIFICATION_2026-12-23_FREE_GIFTS.md`.
+
 ### iPhone Duo: no double phone while scrolling, smoother on every device (9 December 2026)
 
 - The fold shows one render at a time, the nearest to the angle, instead of a blend of two: while
@@ -315,12 +333,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - One statement of fee privacy on Alpha (`FEE_PRIVACY`) for the web and the wallet; one screen that said the sender was hidden is corrected; an FPC evaluation (no change, no sponsoring).
 - Alerts from measured data (payment failures, send failures, a stalled node), a `/status` page with measured data only, and the first incident drill.
 - Internal security review 2. The closed alpha gate is now enforced before an agreement is opened (R2-1); cap, budget, CSV and lock fixes. It is not an audit; `audit` stays `null`.
-- Aztec questions Q1, Q2, Q4, Q5 with repository evidence, and a forum draft for Stefan.
+- Aztec questions Q1, Q2, Q4, Q5 with repository evidence, and a forum draft for the operator.
 - A cUSDC wallet slot behind its nine gates, without changing test-network readiness.
 
 ### Closed alpha gates and one source of truth (19 November 2026)
 
-- HLC is a test token with no monetary value (PA-1). The token model is withdrawn, and the wallet labels HLC a test token. A new instance named "HLC Test Token" is prepared for Stefan to deploy (`docs/alpha/HLC_REDEPLOY_RUNBOOK.md`). The read-only preflight checks the on-chain name.
+- HLC is a test token with no monetary value (PA-1). The token model is withdrawn, and the wallet labels HLC a test token. A new instance named "HLC Test Token" is prepared for the operator to deploy (`docs/alpha/HLC_REDEPLOY_RUNBOOK.md`). The read-only preflight checks the on-chain name.
 - No route claims "Humanity Ledger Corporation". The unused paid-API routes are removed.
 - HLC cannot be distributed until `closedAlpha.distributor` records who distributes it (MiCA art. 4(1)(a)).
 - Tester admission needs the signed terms (three boxes, hashed) and the operator's sanctions and age checks. These fields are deleted 6 months after the alpha.

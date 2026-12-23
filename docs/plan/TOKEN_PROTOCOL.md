@@ -75,7 +75,7 @@ CLAUDE.md — Humanity Ledger / Ledger Chat Execution Rules
 §1 Truth & Brand Invariants (Cited by app/layout.tsx)
 Every public/UI/SEO claim MUST match live runtime code (README.md, deployments/aztec-mainnet.json, lib/payments/assets.ts).
 External audit status stays "audit": null until a signed third-party report is committed. Never invent audit claims, legal entities, tax IDs (taxId: null), or treasury multisig addresses.
-Operator legal entity changes (lib/constants/legalEntity.ts) and binding legal copy (lib/docs/pages/legal.ts) obey OD-8: generate diffs/proposals for counsel + Stefan Antonio Cirisanu, NEVER silently rewrite binding legal terms or set CUSDC_GATES to true without real archived evidence.
+Operator legal entity changes (lib/constants/legalEntity.ts) and binding legal copy (lib/docs/pages/legal.ts) obey OD-8: generate diffs/proposals for counsel + the operator, NEVER silently rewrite binding legal terms or set CUSDC_GATES to true without real archived evidence.
 Single authority on network state: deployments/aztec-mainnet.json and docs/audit/START_HERE.md. Ignore legacy docs listed in START_HERE.md §7.
 §2 Token-Saving Execution Protocol (MANDATORY)
 Locate-Before-Read: Always locate exact line ranges via git grep -n scoped to target folders (-- app lib components contracts) BEFORE opening a file.
@@ -259,7 +259,7 @@ Objetivos obligatorios:
 2. [Legal/RGPD/Gates (`VI.1..VI.7`)]:
    - Verifica/implementa `GET /api/user/export` (RGPD art. 20 portabilidad JSON completa autenticada por `requireWallet`).
    - Verifica script/cron de retención de logs ≤ 30 días y limpieza de tokens/notificaciones expiradas.
-   - Sin modificar textos vinculantes de `lib/docs/pages/legal.ts` (regla OD-8), genera `docs/LEGAL_PATCH_PROPOSAL_SIGNED_NEEDED.md` con el texto parcheado exacto para cada desajuste listado en `docs/LEGAL_REVIEW_25NOV.md` + checklist accionable para que Stefan/abogado rellenen `H1..H6` y cierren los 9 gates de `CUSDC_GATES`.
+   - Sin modificar textos vinculantes de `lib/docs/pages/legal.ts` (regla OD-8), genera `docs/LEGAL_PATCH_PROPOSAL_SIGNED_NEEDED.md` con el texto parcheado exacto para cada desajuste listado en `docs/LEGAL_REVIEW_25NOV.md` + checklist accionable para que el operador/abogado rellenen `H1..H6` y cierren los 9 gates de `CUSDC_GATES`.
 3. [Verificación Gate Final 5★ (`PART VII`)]:
    Ejecuta en orden la matriz completa de verificación final (capturando códigos de salida y últimas 20 líneas de cada comando):
    - `npm run check:patterns && npm run check:routes && npm run check:copy && npm run check:artifacts && npx tsx scripts/check-traceability.ts && npx tsx scripts/aztec/check-sdk-single-version.mjs`

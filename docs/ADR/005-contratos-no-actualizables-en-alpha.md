@@ -1,6 +1,6 @@
 # ADR 005: Ningún contrato propio es actualizable en la alpha
 
-Estado: aprobada por Stefan Antonio Cirisanu en el prompt `docs/plan/prompts/05-gates-protocol.md` (19/11/2026) · Fecha: 19/11/2026 · Dueño: Stefan Antonio Cirisanu · Fuente de verdad: este archivo
+Estado: aprobada por el operador en el prompt `docs/plan/prompts/05-gates-protocol.md` (19/11/2026) · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: este archivo
 
 > Pedida como `docs/adr/0001-…`. El repositorio ya tiene `docs/ADR/`, y en Windows y macOS `adr` y `ADR` son la misma carpeta, así que sigue la numeración existente.
 
@@ -16,7 +16,7 @@ Estado: aprobada por Stefan Antonio Cirisanu en el prompt `docs/plan/prompts/05-
 En la alpha cerrada, ningún contrato propio es actualizable. Un cambio de comportamiento se hace así:
 
 1. una **clase nueva**, con su id impreso por `scripts/aztec/print-class-ids.mjs` y registrado, nunca inventado;
-2. una **instancia nueva**, desplegada primero en la red de pruebas desde la CI y después en Alpha por Stefan con sus claves;
+2. una **instancia nueva**, desplegada primero en la red de pruebas desde la CI y después en Alpha por el operador con sus claves;
 3. el registro anterior pasa a `retiredTokens` o a una lista `retired`, con el motivo y la fecha;
 4. un **aviso a los usuarios** en la app y en el changelog, con qué cambia y qué pasa con sus saldos o acuerdos abiertos.
 

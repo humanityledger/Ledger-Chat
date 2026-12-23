@@ -1,8 +1,8 @@
 # Decisiones del bloque D (16-12-2026)
 
-Estado: **decidido por delegación**. Stefan Antonio Cirisanu, en el chat del 16-12-2026 (09:59, hora de Bucarest): «Ola tras ola hasta llegar a las 300 pantallas, por favor, y decide todo por mí». Cada decisión toma la opción más segura y se revierte con una palabra de Stefan. Clase PROTOCOLO: (d) propuesta nuestra, aceptada por delegación.
+Estado: **decidido por delegación**. El operador, en el chat del 16-12-2026 (09:59, hora de Bucarest): «Ola tras ola hasta llegar a las 300 pantallas, por favor, y decide todo por mí». Cada decisión toma la opción más segura y se revierte con una palabra del operador. Clase PROTOCOLO: (d) propuesta nuestra, aceptada por delegación.
 
-Regla de la delegación: no se decide nada que mueva dinero, toque claves o la derivación de cuentas, ni texto legal vinculante (OD-8). Eso sigue esperando a Stefan y, en lo legal, al abogado.
+Regla de la delegación: no se decide nada que mueva dinero, toque claves o la derivación de cuentas, ni texto legal vinculante (OD-8). Eso sigue esperando al operador y, en lo legal, al abogado.
 
 | Pantallas | Qué hay en el código | Decisión | Estado en el mapa |
 |---|---|---|---|
@@ -16,11 +16,11 @@ Regla de la delegación: no se decide nada que mueva dinero, toque claves o la d
 | 181 | Calidad baja durante la llamada (176). | Se integra sin cifras: «Relay lento» con icono y palabra, en la ola de 176. | Diseñado (solo diseño) |
 | 207 | Ajustes de privacidad; la app ya dice «Retention periods are not published yet». | No se publica un plazo de conservación de la IP que el código no cumpla. La pantalla se integra con lo que el código hace. | Diseñado (solo diseño) |
 | 229 | Icono de la app. | Fuera de la web: necesita app nativa. | Retirado: fuera de la web |
-| 021 | `ALPHA_TERMS_VERSION` vacía hasta que haya términos firmados. | **No decidido**: necesita la firma del abogado y de Stefan (OD-8, H4). | Diseñado (espera firma) |
+| 021 | `ALPHA_TERMS_VERSION` vacía hasta que haya términos firmados. | **No decidido**: necesita la firma del abogado y del operador (OD-8, H4). | Diseñado (espera firma) |
 
 ## Funciones nuevas (bloque C)
 
-Cada ficha de `docs/plan/fichas/` que escriba una sesión de este encargo puede llevar «Aprobada por delegación de Stefan (16-12-2026)» si no mueve dinero, no toca claves ni la derivación de cuentas, y no fija texto legal vinculante. Las demás se quedan en «Propuesta». La ficha dice siempre qué sale del dispositivo y qué ve nuestro servidor.
+Cada ficha de `docs/plan/fichas/` que escriba una sesión de este encargo puede llevar «Aprobada por delegación del operador (16-12-2026)» si no mueve dinero, no toca claves ni la derivación de cuentas, y no fija texto legal vinculante. Las demás se quedan en «Propuesta». La ficha dice siempre qué sale del dispositivo y qué ve nuestro servidor.
 
 ## Lienzo
 

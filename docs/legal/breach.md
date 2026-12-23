@@ -1,10 +1,10 @@
 # Breach Notification Procedure
 
-> **Status (19/11/2026): internal draft, not in force.** It has not been reviewed by a lawyer (OD-8). The live texts are the pages at /docs (lib/docs/pages/legal.ts). Facts that override anything below: the controller is Stefan Antonio Cirisanu, a private individual (no company exists yet); there is no data protection officer and no external consultancy; the visit counter stores nothing in the browser since 19/11/2026.
+> **Status (19/11/2026): internal draft, not in force.** It has not been reviewed by a lawyer (OD-8). The live texts are the pages at /docs (lib/docs/pages/legal.ts). Facts that override anything below: the controller is the person named in the legal notice (`lib/constants/legalEntity.ts`), a private individual (no company exists yet); there is no data protection officer and no external consultancy; the visit counter stores nothing in the browser since 19/11/2026.
 
 # GDPR Article 33 — 72-hour notification
 
-**Owner**: Stefan Antonio Cirisanu (controller; no data protection officer), through the privacy contact in the legal notice  
+**Owner**: the operator (controller; no data protection officer), through the privacy contact in the legal notice  
 **Last updated**: October 2025
 
 ---
@@ -96,5 +96,5 @@ Contact: humanityledger@icloud.com
 
 | Role | Name | Contact |
 |------|------|---------|
-| Controller and security | Stefan Antonio Cirisanu | privacy contact in the legal notice |
+| Controller and security | The operator | privacy contact in the legal notice |
 | On-call | TBD | (Slack #oncall) |

@@ -1,16 +1,16 @@
 # Trust and limits, on one page
 
-State on 21 December 2026. Each line points to the file that makes it true. If this page and the code disagree, the code is right and this page is a bug: please open an issue.
+State on 23 December 2026. Each line points to the file that makes it true. If this page and the code disagree, the code is right and this page is a bug: please open an issue.
 
 ## Where the project stands
 
 | | |
 |---|---|
-| Messaging | Live. While the beta runs, the chat opens only for invited members. Direct messages are end-to-end encrypted by XMTP (MLS, RFC 9420). We use XMTP's browser SDK 5.2.0; we do not implement MLS ourselves. |
+| Messaging | Live. Anyone can open an account with a passkey (since 18 Dec 2026). Direct messages are end-to-end encrypted by XMTP (MLS, RFC 9420). We use XMTP's browser SDK 5.2.0; we do not implement MLS ourselves. |
 | Private payments | A closed technical beta on Aztec Alpha, in cUSDC, for at most 100 invited members, from 23 Nov 2026 to 23 Feb 2027 ([`beta/CUSDC_BETA.md`](beta/CUSDC_BETA.md)). It is not a public launch. |
 | External audit | None yet, and no auditor is engaged. When a report exists it will be published in full from [`/docs/audits`](https://ledgerchat.org/docs/audits), and `audit` in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json) will point to it. Until then nothing here is externally audited. |
 | Network | Aztec 6.0.0 "Tierra" (Alpha V6), which settles on Ethereum mainnet and carries real value. Aztec describes Alpha as early, with critical bugs expected. |
-| Who runs it | Stefan Antonio Cirisanu, Humanity Ledger. Not affiliated with, endorsed by or audited by Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech. |
+| Who runs it | Humanity Ledger, a trading name; the [legal notice](https://ledgerchat.org/docs/legal-notice) says who provides the service. Not affiliated with, endorsed by or audited by Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech. |
 
 ## What protects a payment in the beta
 
@@ -32,6 +32,8 @@ If the server does not answer, or answers anything but "send", the payment does 
 | Message content | That two XMTP inboxes exchange messages, and when |
 | Payment amount, sender, recipient | That an Aztec transaction happened, its note hashes and nullifiers, and its fee |
 | Private keys, viewing keys, the message database key: they stay on your device | The account that pays the fee. On Alpha each account pays its own, so one account's transactions can be linked to each other |
+| Posts in private communities | Posts in public communities: our server stores them and the app says so |
+| The note of a gift | Which account gave a gift, who has it and since when |
 | Files you attach (encrypted in the browser; the key travels inside the XMTP message) | Your IP address to the other side of a call, unless "Hide my IP address" is on |
 | The amount, toward our server: the beta checks send no amount | During the beta, our server is asked whether you may send and whether a contact's wallet address is a member; it learns that you checked that contact |
 
@@ -46,7 +48,7 @@ Ledger Chat holds no user funds, issues no token with value and sponsors no netw
 * XMTP Labs announced its hosted network closes in early 2027. Our self-hosted backend migration is in progress (`xmtp/SELF_HOSTED_MIGRATION.md`, staging `8.0.0-rc5`, SDK 8 loader off by default).
 * Escrow and payment streams exist only on testnet. They are refused on Alpha until an audit exists.
 * The Ethereum portal is written and tested in CI and deployed nowhere.
-* Communities created before 24 Nov 2026 keep their posts readable by our server; newer ones are MLS groups.
+* Communities created before 24 Nov 2026 and public communities (since 22 Dec 2026) keep their posts readable by our server; private ones are MLS groups.
 * Only key exchange is post-quantum, and only in two places: the connection to ledgerchat.org (X25519MLKEM768) and XMTP Welcome messages (X-Wing). Payments, proofs and signatures are classical ([`lib/security/post-quantum.ts`](../lib/security/post-quantum.ts)). Nothing is formally verified.
 
 ## Check it yourself

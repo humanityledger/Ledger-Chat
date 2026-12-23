@@ -1,6 +1,6 @@
-# Direct message to Zac (Aztec) — draft for Stefan
+# Direct message to Zac (Aztec) — draft for the operator
 
-Short, concrete, asks for help, announces nothing. Send from Stefan's own account.
+Short, concrete, asks for help, announces nothing. Send from the operator's own account.
 
 ## EN
 
@@ -20,7 +20,7 @@ unblock us:
 Our full list is here: github.com/humanityledger/Ledger-Chat/blob/main/docs/aztec/ASKS_FOR_AZTEC_LABS_2026-12.md (§8).
 Would someone on the Oxide team review our integration before we switch it on?
 
-## ES (para Stefan, no para enviar)
+## ES (para el operador, no para enviar)
 
 Hola Zac, gracias de nuevo por el apoyo. Tras el aviso de la EF sobre BN254 hemos publicado un análisis
 honesto de lo que significa para Ledger Chat (los mensajes nunca dependieron de BN254; los pagos y las

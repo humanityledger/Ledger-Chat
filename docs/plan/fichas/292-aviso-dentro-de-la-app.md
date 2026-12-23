@@ -1,12 +1,12 @@
 # Ficha 292: aviso dentro de la app
 
 ```
-Estado: Aprobada por delegación de Stefan (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
+Estado: Aprobada por delegación del operador (16-12-2026): no mueve dinero, no toca claves ni la derivación de cuentas y no fija texto legal (docs/plan/DECISIONES_2026-12-16.md, «Funciones nuevas»)
 Pantallas: 292
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
 
-Escrita el 23 de diciembre de 2026 en la ola 68, sobre `main` en 8d38bd3. Se revierte con una palabra de Stefan. Tampoco toca identidad, moderación ni datos del servidor: el aviso se dibuja en el dispositivo y no sale de él.
+Escrita el 23 de diciembre de 2026 en la ola 68, sobre `main` en 8d38bd3. Se revierte con una palabra del operador. Tampoco toca identidad, moderación ni datos del servidor: el aviso se dibuja en el dispositivo y no sale de él.
 
 ## 1. Hoy (comprobado con `git grep`)
 

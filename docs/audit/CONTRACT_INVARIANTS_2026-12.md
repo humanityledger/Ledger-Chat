@@ -57,7 +57,7 @@ None found at `62a211964`.
 
 ## Follow-ups
 
-1. **Admin and guardian rotations cannot be stopped.** A restriction drops only a queued asset change (`HLPortal.sol:330-335`). There is no cancel for `queueAdmin`, `queueGuardian` or `queueSunset` (`HLPortal.sol:371-418`), so a compromised admin can replace the guardian after the 2-day timelock and the guardian cannot block it. Funds stay protected by I2. A contract change: proposal for Stefan, not made here (contracts are frozen for launch).
+1. **Admin and guardian rotations cannot be stopped.** A restriction drops only a queued asset change (`HLPortal.sol:330-335`). There is no cancel for `queueAdmin`, `queueGuardian` or `queueSunset` (`HLPortal.sol:371-418`), so a compromised admin can replace the guardian after the 2-day timelock and the guardian cannot block it. Funds stay protected by I2. A contract change: proposal for the operator, not made here (contracts are frozen for launch).
 2. **Bare `#[test(should_fail)]`** would pass for the wrong reason. Pin the expected message (`should_fail_with`) at:
    - `escrow/src/test.nr:169`
    - `streams/src/test.nr:322,341,355`

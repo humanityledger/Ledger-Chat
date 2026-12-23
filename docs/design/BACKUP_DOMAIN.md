@@ -1,6 +1,6 @@
 # Backup passkeys on a second domain
 
-Written on 9 December 2026. Built and off by default. To be confirmed by Stefan before it is switched on.
+Written on 9 December 2026. Built and off by default. To be confirmed by the operator before it is switched on.
 
 ## The problem
 

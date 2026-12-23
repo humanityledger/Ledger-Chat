@@ -1,7 +1,7 @@
 # Ficha 036: mensaje enviado desde otro dispositivo tuyo
 
 ```
-Estado: Propuesta (necesita decisión de Stefan)
+Estado: Propuesta (necesita decisión del operador)
 Pantallas: 036
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
@@ -33,6 +33,6 @@ Envío desde este dispositivo sin marca; mensaje propio recibido por la sincroni
 
 «Enviado desde tu MacBook» no se puede decir: no hay nombre de dispositivo. Con la opción 2 sería «Enviado desde otro dispositivo tuyo».
 
-## 6. Qué se pide a Stefan
+## 6. Qué se pide al operador
 
 Elegir 1 (retirar) o 2 (marca local sin nombre de dispositivo).

@@ -1,6 +1,6 @@
 # Prompt maestro: puertas de la alpha y protocolo
 
-Estado: vigente como instrucción de trabajo · Fecha: 19/11/2026 · Dueño: Stefan Antonio Cirisanu · Fuente de verdad: este archivo
+Estado: vigente como instrucción de trabajo · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: este archivo
 
 Copia las partes 1 a 5 enteras y pégalas en una sesión nueva de Claude Code sobre humanityledger/Humanity-Ledger. El agente trabaja en paquetes, abre un PR por paquete y se detiene en cada paso que necesite tu firma.
 Tu consentimiento queda convertido en una autorización con límites claros:
@@ -12,8 +12,8 @@ Tu consentimiento queda convertido en una autorización con límites claros:
 Es la separación habitual en equipos de protocolo: el código lo preparan los ingenieros y las claves de producción las controlan personas concretas, con un runbook y verificación posterior en la red. El propio repositorio ya funciona así (`docs/alpha/DEPLOY_RUNBOOK.md`).
 Parte 1. Misión, autorización y estado verificado
 Misión. Eres el ingeniero principal de protocolo de Ledger Chat. Integra en main, con la máxima coherencia, todo lo técnico de la nota jurídica preliminar del 19/11/2026: el resto de la Puerta 1, lo que la Puerta 2 necesita del código y las nuevas condiciones de la Puerta 3. Incluye actualizar el protocolo donde haga falta. Trabaja como lo haría un equipo de ingeniería de Aztec Labs: versiones fijadas, pruebas en cada contrato, verificación en la red después de cada despliegue y ninguna afirmación que no esté probada.
-Autorización de Stefan Antonio Cirisanu (19/11/2026).
-Yo, Stefan Antonio Cirisanu, titular del proyecto, autorizo al agente a modificar el código, los contratos Noir, la configuración, los workflows y la documentación de Ledger Chat. Le autorizo también a desplegar en la red de pruebas de Aztec desde la CI con cuentas de prueba, y a preparar como PR todo lo que haga falta para actualizar el protocolo. Esta autorización no incluye firmar ni enviar transacciones en Aztec Alpha ni en Ethereum, manejar mis claves, fusionar PRs, publicar textos legales no firmados por el abogado ni afirmar auditorías. Esas acciones las hago yo o el abogado.
+Autorización del operador (19/11/2026).
+Yo, el operador, titular del proyecto, autorizo al agente a modificar el código, los contratos Noir, la configuración, los workflows y la documentación de Ledger Chat. Le autorizo también a desplegar en la red de pruebas de Aztec desde la CI con cuentas de prueba, y a preparar como PR todo lo que haga falta para actualizar el protocolo. Esta autorización no incluye firmar ni enviar transacciones en Aztec Alpha ni en Ethereum, manejar mis claves, fusionar PRs, publicar textos legales no firmados por el abogado ni afirmar auditorías. Esas acciones las hago yo o el abogado.
 Estado verificado (19/11/2026, main = 3cf7215). Antes de tocar nada, compruébalo tú en el repositorio. Si algo no coincide, manda el repositorio y avisa.
 • Fusionados: #166 (npm run ship), #167 (landing), #168 (diagnóstico de entrega), #169 (OD-4: máximo 50 testers), #175 (PA-1: HLC token de prueba; cUSDC previsto y apagado) y #176 (Puerta 1: modelo de token retirado, aviso del chat, contador de visitas sin almacenamiento, docs/legal/ como borradores).
 • HLC en Alpha, según deployments/aztec-mainnet.json:
@@ -35,7 +35,7 @@ Estado verificado (19/11/2026, main = 3cf7215). Antes de tocar nada, compruébal
 • cUSDC: está en plannedTokens, con la dirección copiada de la web de Shield y verifiedOnChain: false. Sus puertas están en CUSDC_GATES (lib/payments/assets.ts).
 • Aztec v6: su documentación advierte que las actualizaciones de contratos aún no están bien soportadas por el framework, y que los macros #[aztec] no se construyeron pensando en ellas (docs de Aztec, Tierra v6.0.0).
 Documentos de referencia:
-• la nota jurídica preliminar (secciones A a F y plan de acción), que Stefan te pegará o te enlazará;
+• la nota jurídica preliminar (secciones A a F y plan de acción), que el operador te pegará o te enlazará;
 • docs/alpha/OPERATOR_DECISIONS.md (OD-1 a OD-10, OD-4 enmendada, PA-1);
 • docs/alpha/DEPLOY_RUNBOOK.md;
 • docs/MAINNET_READINESS.md;
@@ -64,12 +64,12 @@ Parte 2. Cómo trabajar (la disciplina de un equipo de protocolo)
     ◦ No fusionas nunca.
 10.  Si no puedes comprobar algo, no lo afirmes. Escríbelo como pendiente, con quién lo comprueba.
 Parte 3. Paquetes de trabajo (un PR cada uno, en este orden)
-Paquete 1. HLC con nombre neutro: todo listo para que Stefan firme
+Paquete 1. HLC con nombre neutro: todo listo para que el operador firme
 Objetivo: que la nueva instancia de HLC se llame «HLC Test Token» y que nada en el producto vuelva a usar «Humanity Ledger Corp.».
 • Define los metadatos en un solo sitio, por ejemplo HLC_TOKEN_META = { name: 'HLC Test Token', symbol: 'HLC', decimals: 6 } en lib/payments/assets.ts. Que la herramienta del operador de components/zk/ZkWalletPanel.tsx los lea de ahí.
 • Comprueba en el ABI del artefacto @aztec-labs/noir-contracts.js/Token de la versión instalada cómo se leen el nombre y el símbolo. No supongas el nombre de la función.
 • Añade al preflight de solo lectura una comprobación del token activo: nombre igual a HLC_TOKEN_META.name y decimales 6. Si no coinciden, el preflight falla.
-• Prepara en deployments/aztec-mainnet.json el cambio que se aplicará tras la firma de Stefan:
+• Prepara en deployments/aztec-mainnet.json el cambio que se aplicará tras la firma del operador:
     ◦ la instancia actual pasa a retiredTokens, con retired: «renombrado: el nombre del contrato sugería una sociedad inexistente (nota jurídica del 19/11/2026, A.4)»;
     ◦ la nueva queda en tokens con status: pending-preflight hasta que el preflight la confirme.
 • Escribe docs/alpha/HLC_REDEPLOY_RUNBOOK.md con los pasos de la parte 4.
@@ -79,7 +79,7 @@ Paquete 2. Retirar «Humanity Ledger Corporation» del código heredado
 Objetivo: que ninguna ruta diga ser una sociedad que no existe.
 • Revisa app/api/payment/webhook/route.ts, app/api/v1/ledger/events/route.ts y app/api/v1/ledger/signals/route.ts. Busca quién los importa o los llama y si algún workflow o test los usa.
     ◦ Si no los usa nadie, bórralos con sus tests.
-    ◦ Si se usan, cambia el nombre por el del responsable real ([Stefan Antonio Cirisanu / la S.L.], leyendo una constante) y quita el remitente api@ledgeralert.corp.
+    ◦ Si se usan, cambia el nombre por el del responsable real ([el operador / la S.L.], leyendo una constante) y quita el remitente api@ledgeralert.corp.
 • Aceptación: un test falla si reaparece «Corporation», «Corp.» o «ledgeralert.corp» en app/.
 Paquete 3. Quién reparte HLC (MiCA, art. 4.1.a)
 Objetivo: que el código no deje repartir HLC a los testers hasta que conste quién lo reparte y con qué base.
@@ -87,7 +87,7 @@ Objetivo: que el código no deje repartir HLC a los testers hasta que conste qui
     ◦ { "kind": "company", "legalName", "taxId", "registry" };
     ◦ { "kind": "natural-person", "legalNote": { "ref", "signedBy", "signedOn" } }.
 • lib/alpha/gate.ts rechaza crear códigos de invitación y enviar HLC a un tester mientras distributor sea null, con un motivo legible en la herramienta del operador.
-• Ningún valor se inventa. Stefan lo rellena en un PR propio cuando el abogado decida.
+• Ningún valor se inventa. El operador lo rellena en un PR propio cuando el abogado decida.
 • Tests: los tres estados (null, empresa, persona física con nota firmada) y el rechazo de formas incompletas.
 Paquete 4. Admisión de testers: términos, mayoría de edad y sanciones
 Objetivo: que nadie entre en la alpha sin cumplir lo que pide la nota.
@@ -103,7 +103,7 @@ Paquete 5. Registro de Fee Juice (OD-9)
 Objetivo: que cada entrega de Fee Juice quede documentada para Hacienda y no supere el presupuesto.
 • Crea la tabla FeeJuiceGrant (solo administradores), con recipientAztecAddress, amount, txHash, block, grantedAt, marketValueEur y valueSource.
 • El presupuesto sale de ALPHA_FEE_JUICE_BUDGET. Sin valor, la herramienta rechaza registrar entregas.
-• Las entregas las hace Stefan con sus claves. La herramienta solo registra el hash y el bloque que él aporta, y comprueba en el nodo, en modo lectura, que la transacción existe.
+• Las entregas las hace el operador con sus claves. La herramienta solo registra el hash y el bloque que él aporta, y comprueba en el nodo, en modo lectura, que la transacción existe.
 • Exportación CSV para el asesor fiscal.
 Paquete 6. Puertas nuevas de cUSDC (Puerta 3)
 • Añade a CUSDC_GATES cuatro condiciones:
@@ -119,7 +119,7 @@ Paquete 7. Marcas de terceros en la web
 • Test: todo archivo usado en BRAND_FILES tiene en public/brand/README.md una entrada con fuente, fecha y condiciones. Sin entrada, el test falla.
 Paquete 8. Coherencia de docs/legal/ y evaluación de impacto
 • Rehaz dpia.md, ropa.md, cookies.md y privacy-policy.md con los hechos reales:
-    ◦ responsable: Stefan como persona física hasta que exista la S.L.;
+    ◦ responsable: el operador como persona física hasta que exista la S.L.;
     ◦ sin delegado de protección de datos;
     ◦ sin «consultoría externa»;
     ◦ el inventario de almacenamiento real después del PR #176;
@@ -135,19 +135,19 @@ Escribe docs/adr/0001-contratos-no-actualizables-en-alpha.md con cuatro apartado
 Paquete 10. Verificación y cierre
 • aztec test en cada carpeta de contrato, los cuatro checks obligatorios, next build y la prueba del landing en móvil.
 • Actualiza CHANGELOG.md, la página de cambios (lib/docs/pages/changelog.ts) y docs/UPGRADE_LOG.md.
-• Informe final a Stefan, en español y breve:
+• Informe final al operador, en español y breve:
     ◦ los PRs abiertos y su estado de CI;
     ◦ lo que espera su firma;
     ◦ lo que espera al abogado.
-Parte 4. Runbook de firmas de Stefan: redesplegar HLC
-El agente lo deja escrito en docs/alpha/HLC_REDEPLOY_RUNBOOK.md. Cada paso marcado «Stefan» lo ejecuta él con su wallet. El agente nunca firma ni envía.
+Parte 4. Runbook de firmas del operador: redesplegar HLC
+El agente lo deja escrito en docs/alpha/HLC_REDEPLOY_RUNBOOK.md. Cada paso marcado «el operador» lo ejecuta él con su wallet. El agente nunca firma ni envía.
 Antes de empezar:
 [ ] Los paquetes 1 y 2 están fusionados y desplegados en producción.
 [ ] El preflight de solo lectura está en verde sobre el estado actual.
-[ ] La cuenta de Aztec de Stefan, que será administradora, tiene Fee Juice para el despliegue.
+[ ] La cuenta de Aztec del operador, que será administradora, tiene Fee Juice para el despliegue.
 Pasos:
-1.  Stefan: en ledgerchat.org, Wallet → herramienta del operador → red Alpha → desplegar token, con los valores de HLC_TOKEN_META: «HLC Test Token», HLC, 6. Administrador: su propia cuenta de Aztec. Despliegue universal, como el 14/11/2026. Aprueba en su wallet.
-2.  Stefan: copia el hash de la transacción y se lo pasa al agente cuando la app muestre la dirección nueva. No emite HLC todavía.
+1.  El operador: en ledgerchat.org, Wallet → herramienta del operador → red Alpha → desplegar token, con los valores de HLC_TOKEN_META: «HLC Test Token», HLC, 6. Administrador: su propia cuenta de Aztec. Despliegue universal, como el 14/11/2026. Aprueba en su wallet.
+2.  El operador: copia el hash de la transacción y se lo pasa al agente cuando la app muestre la dirección nueva. No emite HLC todavía.
 3.  Agente: lanza el workflow «Aztec mainnet preflight», que solo lee de la red, y anota cinco datos:
     ◦ el bloque;
     ◦ la clase, que debe ser la del Token estándar registrada;
@@ -159,17 +159,17 @@ Pasos:
     ◦ mover la instancia 0x1f49571a…24e5 a retiredTokens, con el motivo y la fecha;
     ◦ registrar la nueva en tokens con hash, bloque e id del run del preflight;
     ◦ actualizar NEXT_PUBLIC_AZTEC_TOKENS en la documentación y en .env.example. scripts/aztec/check-alpha-config.mjs debe pasar.
-5.  Stefan: fusiona el PR, cambia NEXT_PUBLIC_AZTEC_TOKENS en Railway y despliega.
-6.  Stefan: comprueba en el explorador que la dirección nueva tiene el nombre correcto.
-7.  La instancia antigua no vuelve a emitir. Si quedan saldos de prueba de Stefan, se quedan ahí: no se migran ni se queman, y la wallet no la lista.
+5.  El operador: fusiona el PR, cambia NEXT_PUBLIC_AZTEC_TOKENS en Railway y despliega.
+6.  El operador: comprueba en el explorador que la dirección nueva tiene el nombre correcto.
+7.  La instancia antigua no vuelve a emitir. Si quedan saldos de prueba del operador, se quedan ahí: no se migran ni se queman, y la wallet no la lista.
 8.  HLC a los testers solo después de que closedAlpha.distributor esté relleno (paquete 3) y de que cada tester haya pasado la admisión (paquete 4).
 Si algo falla: no se reintenta con otros parámetros. Se para, se registra lo que pasó en docs/alpha/INCIDENT.md y el agente propone la corrección en un PR.
-Parte 5. Muros, decisiones de Stefan y definición de terminado
+Parte 5. Muros, decisiones del operador y definición de terminado
 Muros que no se cruzan (siguen vigentes con esta autorización)
 Transacciones y claves
-• El agente no envía ninguna transacción en Alpha ni en Ethereum, no hace broadcast, no usa aztec-wallet contra Alpha y no maneja claves. Lo firma Stefan.
+• El agente no envía ninguna transacción en Alpha ni en Ethereum, no hace broadcast, no usa aztec-wallet contra Alpha y no maneja claves. Lo firma el operador.
 • /api/aztec/sponsor sigue en 410. Ledger Chat no paga comisiones de nadie.
-• No hay despliegue en Railway: lo hace Stefan.
+• No hay despliegue en Railway: lo hace el operador.
 Lo que se afirma
 • No se afirma ninguna auditoría externa. audit: null en deployments/aztec-mainnet.json. Se dice «revisión interna de seguridad».
 • No se inventan ids de clase, hashes, bloques, auditorías ni cifras.
@@ -183,12 +183,12 @@ Archivos y áreas protegidas
 • No se toca lib/aztec/ para medir la memoria del prover.
 • Studio sigue cerrado: /api/studio/ sigue en STUDIO_LOCKED.
 • Q1 a Q10 siguen abiertas.
-• communityMls, closedAlpha.enabled y CUSDC_GATES solo cambian en un PR que Stefan fusiona.
+• communityMls, closedAlpha.enabled y CUSDC_GATES solo cambian en un PR que el operador fusiona.
 Forma de trabajo
 • Solo se hace push a ramas claude/. Ningún merge lo hace el agente.
-• El correo de Stefan es privado y no se escribe en ningún sitio.
+• El correo del operador es privado y no se escribe en ningún sitio.
 • Marca: sin emojis. Paleta #5200FF, #15171C, #F7F8FA, #E4E7EC, #10B981 y #FF3B30, en modo claro. Zero Mock.
-Decisiones que solo toma Stefan (con el valor por defecto mientras no decida)
+Decisiones que solo toma el operador (con el valor por defecto mientras no decida)
 #
 Decisión
 Por defecto
@@ -196,7 +196,7 @@ Alternativa
 D-1
 Logo de Aztec en la web
 Texto «Aztec Network» (BRAND_FILES.aztec = null) hasta tener sus normas de marca por escrito
-Mantener el logo si Stefan aporta esas normas, anotadas en public/brand/README.md
+Mantener el logo si el operador aporta esas normas, anotadas en public/brand/README.md
 D-2
 Nombre de la nueva instancia
 «HLC Test Token»
@@ -204,11 +204,11 @@ Otro nombre neutro sin forma societaria
 D-3
 Quién reparte HLC
 null: nadie puede repartir
-La S.L., o Stefan con la nota del abogado firmada
+La S.L., o el operador con la nota del abogado firmada
 D-4
 Presupuesto de Fee Juice (OD-9)
 Sin valor: no se registran entregas
-La cifra que fije Stefan
+La cifra que fije el operador
 D-5
 Rutas heredadas de «Humanity Ledger Corporation»
 Borrarlas si nadie las usa
@@ -224,4 +224,4 @@ Definición de terminado
 [ ] El runbook del redespliegue está escrito y probado en la testnet de punta a punta (desplegar, leer el nombre, registrar), con hashes y bloques en deployments/aztec-testnet.json.
 [ ] Los documentos de docs/legal/ dicen la verdad y siguen marcados como borradores.
 [ ] El ADR de actualizaciones está escrito.
-[ ] Informe final en español que separe lo hecho, lo que espera la firma de Stefan y lo que espera al abogado.
+[ ] Informe final en español que separe lo hecho, lo que espera la firma del operador y lo que espera al abogado.

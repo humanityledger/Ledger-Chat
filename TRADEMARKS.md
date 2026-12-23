@@ -1,6 +1,6 @@
 # Names and logos: use policy and record of first use
 
-Ledger Chat, by Humanity Ledger. Owner: Stefan Antonio Cirisanu. Contact: `humanityledger@icloud.com`.
+Ledger Chat, by Humanity Ledger. Owner: the provider named in the [legal notice](https://ledgerchat.org/docs/legal-notice). Contact: `humanityledger@icloud.com`.
 
 This file was written on 25 November 2026 at the owner's request. It is a policy for using the project's names and a dated record of their use. It is not a licence: the code licences are in [`LICENSE`](LICENSE), and the third-party material is in [`NOTICE`](NOTICE). It has not been reviewed by counsel yet (operator decision OD-8: agents do not write binding legal texts).
 
@@ -12,7 +12,7 @@ This file was written on 25 November 2026 at the owner's request. It is a policy
 | **Humanity Ledger™** | The project and its operator. |
 | The logos | `public/logo-*.png`, `public/brand/` (except `public/brand/aztec/`), the app icons and favicons. |
 
-The marks are used by Stefan Antonio Cirisanu as unregistered marks (™). This file does not claim a registration. If one is granted, its number and office will be added here.
+The marks are used by Humanity Ledger as unregistered marks (™). This file does not claim a registration. If one is granted, its number and office will be added here.
 
 The word "Ledger" on its own is not claimed. Humanity Ledger is not affiliated with Ledger SAS, Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech.
 

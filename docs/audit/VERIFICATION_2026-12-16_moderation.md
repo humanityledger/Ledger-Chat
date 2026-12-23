@@ -18,7 +18,7 @@ Rama: `claude/moderation-and-support`, sobre `main` 3eb8068. Prompt: `docs/plan/
 | ESLint en los archivos nuevos y cambiados | 0 errores; queda 1 aviso previo en `NativeCryptoSendModal.tsx` (dependencia `tr`) |
 | `next build` con `NEXT_PUBLIC_E2E_HARNESS=1` | sale con 0 dos veces, la segunda tras el arreglo de los botones de 44 px |
 | Visibilidad (§6 del prompt) | `scripts/ui/moderation-screens.mjs` contra la build, 9 pantallas × 7 tamaños (320, 390, 412, 768, 1280, 1366×600, 1920): **63/63 sin problemas** en normal, con la letra raíz al doble y con `prefers-color-scheme: dark`. Informes en `docs/audit/screens/2026-12-16-moderation/report*.json` |
-| Fallo de las capturas de Stefan (hoja que se salía por arriba) | antes del arreglo, el título y Cerrar de Dispositivos vinculados quedaban fuera de la pantalla; ahora la hoja mide como mucho `100dvh` y desplaza por dentro. La primera pasada encontró además Cerrar y Actualizar con menos de 44 px, ya corregidos |
+| Fallo de las capturas del operador (hoja que se salía por arriba) | antes del arreglo, el título y Cerrar de Dispositivos vinculados quedaban fuera de la pantalla; ahora la hoja mide como mucho `100dvh` y desplaza por dentro. La primera pasada encontró además Cerrar y Actualizar con menos de 44 px, ya corregidos |
 | Marcas de monedas | ETH, USDT y DAI con su SVG (CC0, sin scripts ni enlaces, test); USDC y cUSDC con la marca de Circle que ya existía. Comprobado en las capturas del selector de token de propinas |
 
 ## B. Lo que no se pudo verificar aquí y por qué
@@ -27,7 +27,7 @@ Rama: `claude/moderation-and-support`, sobre `main` 3eb8068. Prompt: `docs/plan/
 - **Sesión real en `/support` y `/operator`:** las capturas usan el harness `/chat?e2e=support|operator`, con la API respondida por la prueba. En producción hay que comprobar el middleware (sesión y personhood) en esas dos páginas.
 - **Tema oscuro del chat:** el modo oscuro de la app es un interruptor (`[data-chat-theme="dark"]`), no `prefers-color-scheme`. La pasada «dark» solo prueba la preferencia del sistema.
 - **Letra grande:** se emuló doblando el tamaño raíz. El zoom del navegador al 200 % equivale a anchos de 640 px o menos, cubiertos por 320–768.
-- **Hardware real (lista para Stefan):** iPhone 16e (Safari), Redmi Note 13 Pro 4G (Chrome), Samsung de gama baja, los dos ASUS. En cada uno:
+- **Hardware real (lista para el operador):** iPhone 16e (Safari), Redmi Note 13 Pro 4G (Chrome), Samsung de gama baja, los dos ASUS. En cada uno:
   1. Ajustes › Perfil › Dispositivos vinculados con varios ordenadores: el título y Cerrar a la vista; la lista se desplaza.
   2. Ajustes › Pagos: las cuatro marcas.
   3. Denunciar un mensaje con y sin «Incluir el texto».

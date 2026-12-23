@@ -105,7 +105,7 @@ El agente principal no edita mientras ellos trabajan. Revisa sus diffs, ejecuta 
    - actualizar `Status:`;
    - comparar Fly.io, AWS ECS y Kubernetes para producción (XMTP considera Railway solo para desarrollo).
 4. **D** en un subagente: primero que `main` quede en verde (tests, `npm audit`), después las supresiones.
-5. Propuesta para Stefan: fila nueva en PROTOCOLO_MAESTRO §10, «R0: migración de XMTP», con su criterio de aceptación.
+5. Propuesta para el operador: fila nueva en PROTOCOLO_MAESTRO §10, «R0: migración de XMTP», con su criterio de aceptación.
 
 ### Cuenta 2 — volumen
 
@@ -121,7 +121,7 @@ El agente principal no edita mientras ellos trabajan. Revisa sus diffs, ejecuta 
 1. Marcador al empezar.
 2. **A**: M5 (adjuntos, push, llamadas, tarjetas de pago, comunidades MLS), cada uno con su test de dos instalaciones.
 3. Verificación completa de PROTOCOLO_MAESTRO §8 por rama: gates, matriz de flujos, casos límite y extremo a extremo. Informe en `docs/audit/VERIFICATION_<fecha>.md`.
-4. Una PR por rama, con evidencia y el orden de fusión recomendado. **Sin fusionar**: lo hace Stefan.
+4. Una PR por rama, con evidencia y el orden de fusión recomendado. **Sin fusionar**: lo hace el operador.
 5. Cierre:
    - marcador final;
    - `RELEVO_ESTADO.md` → «Estado final», con cada tarea como hecha, propuesta o bloqueada;
@@ -166,15 +166,15 @@ Ninguna cuenta sabe cuánto le queda. Por eso, cada vez que el contexto se compa
 
 ## 9. Líneas rojas (`CLAUDE.md` §1 y §5, PROTOCOLO_MAESTRO §1)
 
-- Ninguna transacción en Aztec Alpha sin aprobación explícita de Stefan (cantidad y destino).
+- Ninguna transacción en Aztec Alpha sin aprobación explícita del operador (cantidad y destino).
 - No se tocan `keys.ts`, `passkey.ts` ni la derivación de cuentas (§11.1). R5 y R13 se quedan en análisis.
 - No se debilitan los topes de la beta, `CUSDC_GATES`, exits-only, G7, `ETHEREUM_ACCESS_UNTIL`, ZKPassport en el servidor, `check:copy` ni `check:patterns`.
-- Ningún usuario pasa a la red XMTP propia (M6) sin la puerta de M6 cumplida y una fecha fijada por Stefan. Nada de release candidates en producción.
+- Ningún usuario pasa a la red XMTP propia (M6) sin la puerta de M6 cumplida y una fecha fijada por el operador. Nada de release candidates en producción.
 - Nada de texto legal vinculante (OD-8): solo propuestas en `docs/legal/`.
 - `"audit": null` hasta que exista un informe firmado. No se inventan entidades, auditorías ni multisigs.
-- No se fusiona a `main`, no se despliega a producción, no se rotan credenciales ni se ejecutan migraciones de base de datos sin Stefan.
+- No se fusiona a `main`, no se despliega a producción, no se rotan credenciales ni se ejecutan migraciones de base de datos sin el operador.
 
-## 10. Decide Stefan (el relevo le deja propuesta y evidencia)
+## 10. Decide el operador (el relevo le deja propuesta y evidencia)
 
 - R6: plan para cada cuenta con saldo.
 - Host de producción de XMTP y su presupuesto.
@@ -185,4 +185,4 @@ Ninguna cuenta sabe cuánto le queda. Por eso, cada vez que el contexto se compa
 - Orden de fusión de las PR.
 - Cualquier movimiento de fondos.
 
-Todo eso va en `RELEVO_ESTADO.md` → «Pendiente de Stefan».
+Todo eso va en `RELEVO_ESTADO.md` → «Pendiente del operador».

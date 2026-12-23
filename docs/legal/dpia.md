@@ -1,12 +1,12 @@
 # Evaluación de impacto relativa a la protección de datos (EIPD), alpha cerrada
 
-Estado: borrador interno, no vigente hasta la firma del abogado (OD-8) · Fecha: 19/11/2026 · Dueño: Stefan Antonio Cirisanu · Fuente de verdad: los textos vigentes son las páginas de /docs (`lib/docs/pages/legal.ts`)
+Estado: borrador interno, no vigente hasta la firma del abogado (OD-8) · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: los textos vigentes son las páginas de /docs (`lib/docs/pages/legal.ts`)
 
 > Borrador preparado con Claude, pendiente de revisión por un abogado colegiado. Sustituye la versión anterior, que nombraba un DPO y una consultoría externa que no existen.
 
 ## 1. Quién la hace y cuándo
 
-- **Responsable del tratamiento:** Stefan Antonio Cirisanu, persona física, hasta que exista la S.L. (`lib/constants/legalEntity.ts`). «Humanity Ledger» es un nombre comercial, no una entidad.
+- **Responsable del tratamiento:** la persona que nombra el aviso legal, persona física, hasta que exista la S.L. (`lib/constants/legalEntity.ts`). «Humanity Ledger» es un nombre comercial, no una entidad.
 - **Autor de este borrador:** preparado con Claude el 19/11/2026, pendiente de revisión por el abogado. No hay delegado de protección de datos: la ley no lo exige para este tamaño y actividad [verificar]. Hay un contacto de privacidad, el del aviso legal.
 
 ## 2. Por qué hace falta (art. 35 RGPD)

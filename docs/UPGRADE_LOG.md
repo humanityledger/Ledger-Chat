@@ -22,7 +22,7 @@
 | Archivo | Justificación |
 |---|---|
 | `docs/AZTEC_DECISIONS.md` | Requerido por el plan § 7 y referenciado en múltiples docs del repo. No existía (`Test-Path` confirmó `False` antes de crearlo). Documenta las 10 preguntas arquitectónicas abiertas a Aztec Labs (Q1–Q10) con posición interim para cada una derivada del código existente. |
-| `docs/protocol/FEE_CONTRACT_SPEC.md` | Requerido por el plan § 1.1. El directorio `docs/protocol/` tampoco existía. Spec del fee contract con gate de aprobación (D1–D7 pendientes de Stefan). No contiene código de contrato implementado. |
+| `docs/protocol/FEE_CONTRACT_SPEC.md` | Requerido por el plan § 1.1. El directorio `docs/protocol/` tampoco existía. Spec del fee contract con gate de aprobación (D1–D7 pendientes del operador). No contiene código de contrato implementado. |
 | `docs/protocol/` (directorio) | Creado como prerequisito de FEE_CONTRACT_SPEC.md. |
 
 ### Archivos modificados
@@ -55,7 +55,7 @@ Verificado explícitamente que los siguientes archivos existen y no fueron modif
 
 ```
 npx prisma validate (con env vars dummy) → "The schema is valid 🚀" ✅
-El error DATABASE_URL_UNPOOLED es preexistente (ítem R9 del plan, pendiente de Stefan en Railway)
+El error DATABASE_URL_UNPOOLED es preexistente (ítem R9 del plan, pendiente del operador en Railway)
 ```
 
 ---
@@ -136,7 +136,7 @@ El error DATABASE_URL_UNPOOLED es preexistente (ítem R9 del plan, pendiente de 
 
 **Hora:** ~22:30–22:38 CET  
 **Agente:** Antigravity (Gemini 2.5 Pro)  
-**Documento de referencia:** `docs` → Plan de Madurez Fase 3 (artefacto `PLAN_FASE_3.md`, aprobado por Stefan)
+**Documento de referencia:** `docs` → Plan de Madurez Fase 3 (artefacto `PLAN_FASE_3.md`, aprobado por el operador)
 
 ### Archivos creados (nuevos, solo adiciones)
 
@@ -189,9 +189,9 @@ Bloque J P0 sin test existente: J-001..J-005 (CI/GitHub, sin vitest), J-007, J-0
 
 | Hallazgo | Descripción | Acción |
 |---|---|---|
-| H3-01 | `hardhat.config.js` es JS, no TS. Los scripts Ignition son `.ts` y usan `import`. Si el setup de ts-node no incluye `ignition/`, podría necesitar ajuste en `tsconfig.hardhat.json`. | Stefan debe verificar al ejecutar `npx hardhat ignition deploy ...` por primera vez. |
-| H3-02 | `HumanityTimeLockVault` usa `Ownable` (no `Ownable2Step`) a diferencia de `LedgerDeadmanSwitch`. Documentado en `CONTRACT_LINEAGE.md`. | Stefan debe confirmar que la asimetría es intencional antes de la auditoría. |
-| H3-03 | El origen del timeout mínimo de 90 días en `LedgerDeadmanSwitch` no está documentado en el código. | Stefan debe registrar la justificación en `CONTRACT_LINEAGE.md` antes de la auditoría. |
+| H3-01 | `hardhat.config.js` es JS, no TS. Los scripts Ignition son `.ts` y usan `import`. Si el setup de ts-node no incluye `ignition/`, podría necesitar ajuste en `tsconfig.hardhat.json`. | El operador debe verificar al ejecutar `npx hardhat ignition deploy ...` por primera vez. |
+| H3-02 | `HumanityTimeLockVault` usa `Ownable` (no `Ownable2Step`) a diferencia de `LedgerDeadmanSwitch`. Documentado en `CONTRACT_LINEAGE.md`. | El operador debe confirmar que la asimetría es intencional antes de la auditoría. |
+| H3-03 | El origen del timeout mínimo de 90 días en `LedgerDeadmanSwitch` no está documentado en el código. | El operador debe registrar la justificación en `CONTRACT_LINEAGE.md` antes de la auditoría. |
 | H3-04 | El test P-TLV-05 completo (reentrancy con ReentrancyAttacker) está en `it.skip` porque requiere un mock atacante. | El auditor o el engineer deben crear `contracts/mocks/ReentrancyAttacker.sol` y activar el test. |
 
 ### Prohibiciones verificadas
@@ -229,13 +229,13 @@ El plan de madurez menciona eliminar `@ts-nocheck` de `LedgerChatV2.tsx`. Durant
 2. Son componentes de UI (protegidos por la regla de oro).
 3. Eliminar `@ts-nocheck` de un componente de 8K+ líneas puede introducir errores de TypeScript que rompan la compilación.
 
-**Acción requerida:** Stefan debe decidir si desea eliminar `@ts-nocheck` de esos archivos en una sesión dedicada con verificación de compilación.
+**Acción requerida:** El operador debe decidir si desea eliminar `@ts-nocheck` de esos archivos en una sesión dedicada con verificación de compilación.
 
 ### Duda D2 — `ZKIdentityRegistry.verifyCredential` siempre revierte
 
 El plan § 4 dice: "debe dejar de revertir o el contrato se elimina". Durante la sesión 1 se verificó que el contrato revierte siempre con `VerifierNotConnected`. No se modificó el contrato (protegido).
 
-**Decisión en AUDIT_READY.md:** marcado como NOT-IN-SCOPE para la auditoría inicial. Requiere decisión de Stefan (Opción A: conectar verificador; Opción B: eliminar del scope).
+**Decisión en AUDIT_READY.md:** marcado como NOT-IN-SCOPE para la auditoría inicial. Requiere decisión del operador (Opción A: conectar verificador; Opción B: eliminar del scope).
 
 ### Duda D3 — Sketch Noir en FEE_CONTRACT_SPEC.md (sección § 3)
 
@@ -249,7 +249,7 @@ La sección § 3 del FEE_CONTRACT_SPEC.md creada en la sesión 1 contiene un ske
 
 **Hora:** ~22:56–23:01 CET
 **Agente:** Antigravity
-**Documento de referencia:** Prompt Maestro Final H3 (aprobado por Stefan)
+**Documento de referencia:** Prompt Maestro Final H3 (aprobado por el operador)
 
 ### Hallazgos H3 resueltos
 
@@ -347,7 +347,7 @@ Ninguno de los archivos protegidos fue modificado en esta sesión (LastWriteTime
 | `docs/protocol/FEE_CONTRACT_IMPLEMENTATION_LOG.md` | +nuevo | Log documental pre-implementación: secciones 1-4 del SPEC copiadas textualmente, placeholders D1–D7 declarados, fórmula u128-safe documentada. Creado porque el SPEC § 10 lo autoriza en estado pre-decisión. |
 | `test/unit/aztec/fee-router.adversarial.test.ts` | +nuevo | 12 tests FA-01..FA-12 en `it.skip`. Creado porque el SPEC § 10 dice explícitamente: *"deben estar escritos antes de cualquier implementación del contrato"*. |
 
-**Código de contrato: NO implementado.** Las 7 decisiones D1–D7 del SPEC siguen en [PENDING]. La implementación permanece bloqueada hasta aprobación de Stefan.
+**Código de contrato: NO implementado.** Las 7 decisiones D1–D7 del SPEC siguen en [PENDING]. La implementación permanece bloqueada hasta aprobación del operador.
 
 ### AZTEC_DECISIONS.md — Verificación de preexistencia
 
@@ -498,7 +498,7 @@ Archivos verificados (LastWriteTime anterior a 23:22:00):
 - D-1–D-5 siguen sin confirmación del operador. D-6 y D-7 no están en la spec; no se inventaron.
 - Q1–Q10 siguen OPEN.
 - Ninguna comunidad pasa a `communityMls = true`.
-- El panel de ajustes no llama a `createSecureGroup`: no tiene el cliente XMTP. Duda para Stefan.
+- El panel de ajustes no llama a `createSecureGroup`: no tiene el cliente XMTP. Duda para el operador.
 
 ### Archivos protegidos
 
@@ -528,7 +528,7 @@ Cambios aditivos. Notas, nullifiers, PXE y contratos aztec-nr intactos. Path A i
 - D-1–D-5 sin confirmar. D-6 y D-7 no están en la spec. Q1–Q10 siguen OPEN.
 - El panel de comunidad sigue sin cliente XMTP. `communityMls` permanece en false.
 
-### Duda para Stefan
+### Duda para el operador
 
 El candado sobre la estrella depende de un listener global porque `LedgerChatV2.tsx` es inmutable. Si ese listener se retira, la estrella volvería a navegar a `/studio`, que seguiría mostrando el candado y no el estudio.
 
@@ -598,7 +598,7 @@ Archivos protegidos sin diff.
 
 ## Sesión 13 — 16 noviembre 2026 (propuestas D1–D7 y Q1–Q10, sin código de contrato)
 
-Solo propuestas, pendientes de Stefan. No se escribió Noir ni Solidity. No se ejecutó ningún pago en Alpha. `communityMls` no se activó. No hay auditoría externa. R8 no tiene hash.
+Solo propuestas, pendientes del operador. No se escribió Noir ni Solidity. No se ejecutó ningún pago en Alpha. `communityMls` no se activó. No hay auditoría externa. R8 no tiene hash.
 
 ### Propuestas (ninguna confirmada)
 
@@ -640,11 +640,11 @@ Archivos protegidos no modificados en esta sesión: `contracts/aztec/`, `lib/azt
 
 ## Sesión 14 — 16 noviembre 2026 (baseline de fees autorizada, sin contrato)
 
-Stefan autorizó las secciones 6 y 8 de `docs/protocol/FEE_CONTRACT_SPEC.md` como baseline, sin cambiar los valores. El contrato de producción no se escribió. No hay dirección de treasury. No hay auditoría externa. Q1–Q10 siguen OPEN. R8 no se ejecutó. `communityMls` sigue en false. El texto R2 sigue pendiente de counsel. `lib/aztec/` no se editó.
+El operador autorizó las secciones 6 y 8 de `docs/protocol/FEE_CONTRACT_SPEC.md` como baseline, sin cambiar los valores. El contrato de producción no se escribió. No hay dirección de treasury. No hay auditoría externa. Q1–Q10 siguen OPEN. R8 no se ejecutó. `communityMls` sigue en false. El texto R2 sigue pendiente de counsel. `lib/aztec/` no se editó.
 
 | Archivo | Cambio |
 |---|---|
-| `docs/protocol/FEE_CONTRACT_SPEC.md` | Cada fila de las secciones 6 y 8: authorized by Stefan as baseline — 16 November 2026. Valores intactos |
+| `docs/protocol/FEE_CONTRACT_SPEC.md` | Cada fila de las secciones 6 y 8: authorized by the operator as baseline — 16 November 2026. Valores intactos |
 | `docs/protocol/FEE_CONTRACT_IMPLEMENTATION_LOG.md` | Estado: Baseline authorized — implementation may begin under these parameters. Placeholders del boceto conservados y no compilables como baseline |
 | `docs/protocol/fee-router-skeleton/README.md` | Esqueleto documental. No es un contrato |
 | `docs/protocol/fee-router-skeleton/CONSTANTS.md` | Constantes D5 en comentarios |
@@ -705,12 +705,12 @@ Las instancias de testnet ya desplegadas conservan sus class ids anteriores y qu
 
 Queda escrito el readiness del Fee Contract. El fuente está implementado. TXE: PrivateEscrow 19 passed, PaymentStream 29 passed. Class ids registrados con `tracksCurrentArtifact: true` y sin dirección de instancia: PrivateEscrow `0x177021740d92d13f78e3f96a5bd3447eeb268cb6e9073e88832d14856b66e0ee`, PaymentStream `0x2c22f32674231c50fe77c970d5f604f9a5bd60f9dd800bd575c1f6f89eba1ae3`. `TREASURY` sigue en `AztecAddress { inner: 0 }`. No hay auditoría externa. La condición de lanzamiento 1 no está cumplida. No es desplegable en Alpha hasta que existan dirección de treasury y auditoría externa. No se registró ninguna dirección. No se ejecutó nada en Alpha. `communityMls` sigue en false. Los contratos no se modificaron.
 
-Recomendaciones escritas en `docs/AZTEC_FOUNDATION_DOSSIER.md`, sección “Fee Contract — Alpha readiness (16 November 2026)”. Ninguna está aceptada. Las cinco quedan pendientes de aceptación de Stefan Antonio Cirisanu:
+Recomendaciones escritas en `docs/AZTEC_FOUNDATION_DOSSIER.md`, sección “Fee Contract — Alpha readiness (16 November 2026)”. Ninguna está aceptada. Las cinco quedan pendientes de aceptación del operador:
 
 1. TREASURY: cuenta Aztec del multisig 4-of-7 (condición de lanzamiento 3). No desplegar antes. No usar el cero.
 2. Auditoría externa: cumplir la condición de lanzamiento 1 antes de cualquier deploy en Alpha.
-3. Q1–Q10: dejarlas OPEN hasta respuesta de Aztec Labs o decisión explícita de Stefan.
-4. R8: Anexo B con dos cuentas distintas, cuando Stefan lo autorice, antes de dar el flujo por validado en Alpha.
+3. Q1–Q10: dejarlas OPEN hasta respuesta de Aztec Labs o decisión explícita del operador.
+4. R8: Anexo B con dos cuentas distintas, cuando el operador lo autorice, antes de dar el flujo por validado en Alpha.
 5. `communityMls`: mantenerla en false hasta cliente XMTP en ajustes y `docs/communities/R17_ACCEPTANCE.md`.
 
 | Archivo | Cambio |
@@ -722,7 +722,7 @@ Recomendaciones escritas en `docs/AZTEC_FOUNDATION_DOSSIER.md`, sección “Fee 
 
 ## Sesión 18 — 16 noviembre 2026 (paquete de decisión, sin decisión tomada)
 
-El paquete “Decision package for Stefan Antonio Cirisanu — 16 November 2026” está escrito en `docs/AZTEC_FOUNDATION_DOSSIER.md`. Stefan Antonio Cirisanu no ha confirmado ni rechazado ningún punto. `TREASURY` sigue en `AztecAddress { inner: 0 }`. No hay auditoría externa. No se ejecutó R8 ni ninguna transacción. `communityMls` sigue en false. No se modificó ningún contrato.
+El paquete “Decision package for the operator — 16 November 2026” está escrito en `docs/AZTEC_FOUNDATION_DOSSIER.md`. El operador no ha confirmado ni rechazado ningún punto. `TREASURY` sigue en `AztecAddress { inner: 0 }`. No hay auditoría externa. No se ejecutó R8 ni ninguna transacción. `communityMls` sigue en false. No se modificó ningún contrato.
 
 | Archivo | Cambio |
 |---|---|
@@ -739,7 +739,7 @@ Sobre R8: The operator states that a private transfer between two non-operator a
 
 ### Tesorería
 
-`TREASURY` en `contracts/aztec/escrow/src/main.nr` y `contracts/aztec/streams/src/main.nr` pasa a `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed`, designada por Stefan Antonio Cirisanu el 17 de noviembre (creada en Aztec Alpha, bloque L2 33001; Fee Juice desde `0x1Ba9c5cC429Ac7B8742F58c0215D6D58c009f675`). No es el multisig 4-of-7. Cliente: `TREASURY_ADDRESS` en `lib/protocol/fees.ts`. Las constantes D5 y la fórmula no cambian.
+`TREASURY` en `contracts/aztec/escrow/src/main.nr` y `contracts/aztec/streams/src/main.nr` pasa a `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed`, designada por el operador el 17 de noviembre (creada en Aztec Alpha, bloque L2 33001; Fee Juice desde `0x1Ba9c5cC429Ac7B8742F58c0215D6D58c009f675`). No es el multisig 4-of-7. Cliente: `TREASURY_ADDRESS` en `lib/protocol/fees.ts`. Las constantes D5 y la fórmula no cambian.
 
 Esta sesión no tenía el toolchain de Aztec, así que no se recompiló ni se ejecutó TXE. Los dos fuentes quedan fijados en `deployments/aztec-pending-recompile.json` con su sha256. El workflow "Aztec contracts" recompila y ejecuta `aztec test` dentro de cada crate en una rama `claude/**`. Los class ids nuevos se registran solo si eso pasa. Hasta entonces las clases registradas (compiladas con el cero) siguen siendo las actuales y el cliente las rechaza.
 
@@ -773,7 +773,7 @@ Banner del chat y factura nombran el fee payer público. `/join` ya no dice "end
 
 Ejecutados aquí (ejecutor local sin `npm install`): `alpha-agreement-gates` 14/14, `fee-baseline-source` 2/2, `fees` 14/14, `clear-and-delete` 14/14, `deleted-messages` 3/3, `no-sponsorship` 4/4, `connect-wallet-only` 8/8, más los tests que leen `LedgerChatV2.tsx`. `check-forbidden-copy`, `check-no-fake-data` y `check-artifact-sources` (dos PENDING esperados) pasan. No ejecutables aquí: `r17-acceptance`, `session8-guards`, `deployments-registry`, `agreement-open-fee`. Hay que correr el comando completo con dependencias.
 
-### Solo Stefan
+### Solo el operador
 
 Multisig 4-of-7, auditoría externa, deploy de las clases de fee en Alpha, texto legal, comunidad de prueba con nombre, TURN, `DATABASE_URL_UNPOOLED`, y subir este cambio a una rama `claude/**` para que CI recompile y pase TXE.
 
@@ -801,7 +801,7 @@ Start one pide nombre y si es privada, y la abre; unirse abre la comunidad. La p
 
 Chrome (Playwright) a 1280 px y 390 px con los componentes reales: Open in MetaMask con agentes iPhone Safari, iPhone Chrome y Android Chrome (toque confiable sobre `<a>`, no prevenido); pasos del wallet; Comunidades (empezar, enviar, Manage, fijar, recargar, desfijar, recargar, filas de un miembro). Sin teléfono físico en esta sesión.
 
-### Solo Stefan
+### Solo el operador
 
 Multisig 4-of-7, auditoría externa, deploy en Alpha, texto legal, comunidad de prueba con nombre, TURN, `DATABASE_URL_UNPOOLED`, fusionar el PR, y probar Open in MetaMask en un iPhone y un Android reales.
 
@@ -856,7 +856,7 @@ Archivos protegidos: `lib/docs/pages/legal.ts` y `protocol.ts` no se han modific
 
 ## Session 19 November 2026 · Mature protocol (packages 0-10)
 
-Prompt `docs/plan/prompts/07-protocolo-maduro.md`. One PR per package, stacked in this order. Stefan merges them in order.
+Prompt `docs/plan/prompts/07-protocolo-maduro.md`. One PR per package, stacked in this order. The operator merges them in order.
 
 | PR | Package | What changes |
 | --- | --- | --- |

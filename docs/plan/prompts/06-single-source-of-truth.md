@@ -1,6 +1,6 @@
 # Prompt: el repositorio como única fuente de verdad
 
-Estado: vigente como instrucción de trabajo · Fecha: 19/11/2026 · Dueño: Stefan Antonio Cirisanu · Fuente de verdad: este archivo
+Estado: vigente como instrucción de trabajo · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: este archivo
 
 Cómo usarlo
 1.  Exporta a Markdown la nota jurídica preliminar y el prompt maestro. Un agente de Claude Code no puede abrir esos enlaces.
@@ -51,4 +51,4 @@ Definición de terminado
 [ ] docs/INTEGRATION_MAP.md no deja ningún tema con dos fuentes de verdad.
 [ ] El test de consistencia está en verde y forma parte de Unit Tests (Vitest).
 [ ] Se cumple la definición de terminado del prompt maestro.
-[ ] Informe final con tres listas: lo hecho, lo que espera la firma de Stefan y lo que espera al abogado.
+[ ] Informe final con tres listas: lo hecho, lo que espera la firma del operador y lo que espera al abogado.

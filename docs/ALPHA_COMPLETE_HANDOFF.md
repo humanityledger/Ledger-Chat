@@ -4,11 +4,11 @@ This file tells an implementer what is already true, what is still missing befor
 
 Authority, when documents disagree: `docs/AZTEC_FOUNDATION_DOSSIER.md` section 0, then this file. `docs/MAINNET_READINESS.md` row R6 is stale. The fee classes have been compiled with the designated treasury and tested. They are not deployed.
 
-Nothing in the decision package of 16 November 2026 has been accepted or rejected by Stefan Antonio Cirisanu. Do not treat a recommendation as a decision.
+Nothing in the decision package of 16 November 2026 has been accepted or rejected by the operator. Do not treat a recommendation as a decision.
 
 ## Do not do these things
 
-- Do not invent a treasury address. Since 17 November 2026 `TREASURY` in `contracts/aztec/escrow/src/main.nr` and `contracts/aztec/streams/src/main.nr` is `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed`, designated by Stefan Antonio Cirisanu. It is not the 4-of-7 multisig. Use no other address.
+- Do not invent a treasury address. Since 17 November 2026 `TREASURY` in `contracts/aztec/escrow/src/main.nr` and `contracts/aztec/streams/src/main.nr` is `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed`, designated by the operator. It is not the 4-of-7 multisig. Use no other address.
 - Do not deploy the fee classes on Alpha. Do not send any Alpha transaction.
 - Do not set `communityMls` to true. The schema default is false. The guard in `test/communities/r17-acceptance.test.ts` fails if `app/`, `components/`, or `lib/` assigns it true.
 - Do not claim an external audit. `deployments/aztec-mainnet.json` has `"audit": null`.
@@ -23,7 +23,7 @@ Production Ledger Chat runs on Aztec Alpha (Ethereum L1 chain 1) when the build 
 
 HLC on Alpha is `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5`. The retired token `0x2cd0f377…e55d` is do-not-use. The recorded per-payment cap is 1000 HLC. Each account pays its own Fee Juice. `/api/aztec/sponsor` answers 410. Two old LedgerSponsor instances exist and nothing in the app calls them.
 
-> **18 November 2026.** The closed-alpha classes replace the ones below (OD-2 and OD-7, `docs/alpha/OPERATOR_DECISIONS.md`). They charge no protocol fee and accept at most 100 HLC per agreement. PrivateEscrow is `0x165090de…f143` and PaymentStream is `0x0f2ba459…c1e3` (print-class-ids, run 44288052113); neither is deployed. The per-payment maximum is also 100 HLC in the client (`ALPHA_MAX_AMOUNT`), even though `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS` in Railway still says 1000 HLC; Stefan lowers it to `100000000`.
+> **18 November 2026.** The closed-alpha classes replace the ones below (OD-2 and OD-7, `docs/alpha/OPERATOR_DECISIONS.md`). They charge no protocol fee and accept at most 100 HLC per agreement. PrivateEscrow is `0x165090de…f143` and PaymentStream is `0x0f2ba459…c1e3` (print-class-ids, run 44288052113); neither is deployed. The per-payment maximum is also 100 HLC in the client (`ALPHA_MAX_AMOUNT`), even though `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS` in Railway still says 1000 HLC; the operator lowers it to `100000000`.
 
 The fee baseline (spec sections 6 and 8, 16 November 2026; since 18 November the base for after the alpha, option A) was in the escrow and stream source, with the designated treasury. Aztec 6.0.0 compiled it in CI on 17 November 2026 (run 44061471400). TXE from inside each crate: PrivateEscrow 19 passed, PaymentStream 29 passed. The classes were then (history, superseded):
 
@@ -46,16 +46,16 @@ That state is not the state of the repository today.
 
 | ID | What is missing | Who closes it | Current fact |
 |---|---|---|---|
-| B1 | Treasury Aztec address of the 4-of-7 multisig | Stefan | Open. On 17 November 2026 Stefan designated `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed` (created on Alpha, L2 block 33001). It is in the source and the client. It is not the 4-of-7 multisig |
-| B2 | External audit of the fee classes, report under `deployments/aztec-mainnet.json` → `audit` | Stefan engages an auditor | `audit` is null. Launch condition 1 of `docs/TOKENOMICS.md` is not met |
-| B3 | Explicit acceptance to deploy the fee classes once B1 and B2 exist | Stefan | Decision package row 6 is blocked. Do not deploy ahead of it |
-| B4 | Q1–Q10 left OPEN, or a written decision that marks a posture definitive | Stefan, or a reply from Aztec Labs | All ten are OPEN. See the dossier table |
-| B5 | R8: Annex B of the dossier, two browsers, two accounts, neither the operator | Stefan authorizes, then two people | Not run. No hash. Operator payments do not count |
-| B6 | R2 legal wording | Stefan with counsel | Agents do not edit it |
-| B7 | `communityMls` for one named test community, only after `docs/communities/R17_ACCEPTANCE.md` | Stefan names the community | Flag is false. Do not turn it on |
+| B1 | Treasury Aztec address of the 4-of-7 multisig | The operator | Open. On 17 November 2026 the operator designated `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed` (created on Alpha, L2 block 33001). It is in the source and the client. It is not the 4-of-7 multisig |
+| B2 | External audit of the fee classes, report under `deployments/aztec-mainnet.json` → `audit` | The operator engages an auditor | `audit` is null. Launch condition 1 of `docs/TOKENOMICS.md` is not met |
+| B3 | Explicit acceptance to deploy the fee classes once B1 and B2 exist | The operator | Decision package row 6 is blocked. Do not deploy ahead of it |
+| B4 | Q1–Q10 left OPEN, or a written decision that marks a posture definitive | The operator, or a reply from Aztec Labs | All ten are OPEN. See the dossier table |
+| B5 | R8: Annex B of the dossier, two browsers, two accounts, neither the operator | The operator authorizes, then two people | Not run. No hash. Operator payments do not count |
+| B6 | R2 legal wording | The operator with counsel | Agents do not edit it |
+| B7 | `communityMls` for one named test community, only after `docs/communities/R17_ACCEPTANCE.md` | The operator names the community | Flag is false. Do not turn it on |
 | B8 | Launch conditions 2, 3, and 4 of `docs/TOKENOMICS.md` | Not engineering | Six months of fees, fixed supply in the multisig, MiCA filing. All not met |
-| B9 | TURN credentials if calls across networks must connect | Stefan, Railway | `docs/CALLS.md`. `/api/calls/ice` can answer `source: none` |
-| B10 | `DATABASE_URL_UNPOOLED` direct URL | Stefan, Railway | R9. Migrations work around it |
+| B9 | TURN credentials if calls across networks must connect | The operator, Railway | `docs/CALLS.md`. `/api/calls/ice` can answer `source: none` |
+| B10 | `DATABASE_URL_UNPOOLED` direct URL | The operator, Railway | R9. Migrations work around it |
 
 ## Engineering that is still open
 
@@ -100,9 +100,9 @@ A screenshot of a static page is not that pass.
 - Any sentence that says the fee contract has not been written. The source exists. The instance does not.
 - Any sentence that says sponsorship is still the product. It is not. The endpoint answers 410.
 
-## Decisions still waiting on Stefan Antonio Cirisanu
+## Decisions still waiting on the operator
 
-The table in `docs/AZTEC_FOUNDATION_DOSSIER.md`, “Decision package for Stefan Antonio Cirisanu — 16 November 2026”, is the list. Six rows, none accepted: treasury address, external audit, Q1–Q10, R8, `communityMls`, and fee-class deploy on Alpha. Do not mark a row accepted in his place.
+The table in `docs/AZTEC_FOUNDATION_DOSSIER.md`, “Decision package for the operator — 16 November 2026”, is the list. Six rows, none accepted: treasury address, external audit, Q1–Q10, R8, `communityMls`, and fee-class deploy on Alpha. Do not mark a row accepted in his place.
 
 ## Reproduce the facts that are already tested
 
@@ -149,7 +149,7 @@ The operator states that a private transfer between two non-operator accounts su
 | Communities list, one community, write, Cancel, Send, failed send, Try again, Manage | Chrome (Playwright), desktop 1280 px and 390 px, the real components bundled with mocked server answers and Tailwind built from their classes | No target under 48 px, no text under 7:1, no sideways scroll. Found and fixed: a refetch loop on every render; a failed post hidden under the field on a phone; a wrapped button label |
 | Wallet creation: idle, signing, keys, Fee Juice, account, error, blocked; and the HLC send card | Same harness, desktop and 390 px | No overflow or clipping; no Open button while working; the error marks the step that stopped |
 
-Not opened: anything behind a signed-in session on a build with these changes (the real wallet, a DM payment card, settings, the clear-chat and delete-for-me reload checks), the `/connect` failure screen, a physical phone. They need the deployed build and Stefan's wallet.
+Not opened: anything behind a signed-in session on a build with these changes (the real wallet, a DM payment card, settings, the clear-chat and delete-for-me reload checks), the `/connect` failure screen, a physical phone. They need the deployed build and the operator's wallet.
 
 ## 17 November 2026, second pass — class ids, MetaMask on the phone, Communities, pins
 
@@ -174,7 +174,7 @@ Base: `e02fbfc` (pull request 124 merged). No Alpha transaction, no deploy, no b
 
 Not opened: a physical iPhone or Android phone (none was in this session), the signed-in production build, the real database.
 
-## What only Stefan can still close
+## What only the operator can still close
 
 1. Treasury: the 4-of-7 multisig account (launch condition 3). The designated account is not it.
 2. External audit of PrivateEscrow and PaymentStream (launch condition 1), recorded in `deployments/aztec-mainnet.json` → `audit`.

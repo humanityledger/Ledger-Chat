@@ -1,6 +1,6 @@
 # Privacy policy (draft for the closed alpha)
 
-Estado: internal draft, not in force until counsel signs (OD-8) · Fecha: 19/11/2026 · Dueño: Stefan Antonio Cirisanu · Fuente de verdad: the texts in force are the pages under /docs (`lib/docs/pages/legal.ts`)
+Estado: internal draft, not in force until counsel signs (OD-8) · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: the texts in force are the pages under /docs (`lib/docs/pages/legal.ts`)
 
 > Draft prepared with Claude, pending review by a qualified lawyer. It replaces the earlier version, which named a data protection officer and an external consultancy that do not exist.
 
@@ -8,7 +8,7 @@ The alpha privacy text proposed for counsel is `docs/legal/drafts/ANEXO_II_priva
 
 ## Who is responsible
 
-Stefan Antonio Cirisanu, a private individual, until the S.L. exists. There is no data protection officer. The privacy contact is the one in the legal notice (`/docs/legal-notice`).
+The person named in the legal notice, a private individual, until the S.L. exists. There is no data protection officer. The privacy contact is the one in the legal notice (`/docs/legal-notice`).
 
 ## What we cannot see
 

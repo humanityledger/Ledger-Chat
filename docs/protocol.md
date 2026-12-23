@@ -67,7 +67,7 @@ They **cannot** see message content.
 
 ### Post-quantum status for payments
 
-Aztec uses UltraHonk (Barretenberg) for ZK proofs, which is classical, not post-quantum; note encryption uses ECDH over Grumpkin. Aztec plans its post-quantum choices for 2027 and its full migration by the end of 2030 (lib/security/post-quantum.ts). The security of the ZK proof relies on discrete log hardness (classical assumption). There is no post-quantum layer for Aztec ZK proofs in the current implementation.
+Aztec uses UltraHonk (Barretenberg) for ZK proofs, which is classical, not post-quantum; note encryption uses ECDH over Grumpkin. Aztec aims to finish its move to post-quantum cryptography in 2027 (its roadmap of October 2026 said the end of 2030), and a post-quantum version has run on its internal testnet since 7 December 2026 (lib/security/post-quantum.ts). The security of the ZK proof relies on discrete log hardness (classical assumption). There is no post-quantum layer for Aztec ZK proofs in the current implementation.
 
 ---
 

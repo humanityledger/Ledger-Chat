@@ -4,7 +4,7 @@ A session starts here, then reads only the section of `docs/plan/prompts/` that 
 
 **Order of authority** (00-master.md §2):
 1. Safety and truth rules.
-2. Stefan's signed decisions (`docs/alpha/OPERATOR_DECISIONS.md`).
+2. The operator's signed decisions (`docs/alpha/OPERATOR_DECISIONS.md`).
 3. `00-master.md`.
 4. Prompts 01 to 04.
 
@@ -17,7 +17,7 @@ Update only your own row after each PR. Status values: `todo`, `open`, `merged`,
 | 0 | This plan and the four prompts in the repository | Master | — | — | merged | claude/master-plan | #162 | 2026-11-18 |
 | 1 | Settings in Safari: portal and WebKit test | P1 · T1 | — | Test green on Mac, iPhone and iPad | open | claude/settings-safari | #164 | 2026-11-19 |
 | 2 | Remove the Aztec wordmark from /chat | P1 · T2 | — | ui-shots green | merged | claude/chat-no-aztec-wordmark | #163 | 2026-11-18 |
-| 3 | Phase 0: cause of the lost messages, hourly delivery test, truthful delivery indicator | P3 · F0 | — | Cause written down with logs; hourly test active | blocked: needs the `[delivery]` logs from Railway and two test accounts (Stefan) | | | |
+| 3 | Phase 0: cause of the lost messages, hourly delivery test, truthful delivery indicator | P3 · F0 | — | Cause written down with logs; hourly test active | blocked: needs the `[delivery]` logs from Railway and two test accounts (the operator) | | | |
 | 4 | Foundations: `lib/facts.ts`, `tokens.css`, shared Playwright config, claims test, scale test, link checker | Master | 1 | Four required checks green, no visible change | todo | | | |
 | 5 | Landing: system, scenes and details | P1 · T3 | 4 | Coherence audit resolved, with screenshots | open | claude/landing-polish | #167 | 2026-11-19 |
 | 6 | Flawless landing render | P2 · A | 5 | Frame test and visual regression green | todo | | | |
@@ -48,16 +48,16 @@ Update only your own row after each PR. Status values: `todo`, `open`, `merged`,
    - Only the official Aztec and Ethereum marks, unaltered.
    - No independence sentence. No "partner", "official" or "backed by".
    - The /chat wordmark is removed.
-7. **Growth behind a switch.** `growth` stays off until the phase 0 gate is met and Stefan approves.
+7. **Growth behind a switch.** `growth` stays off until the phase 0 gate is met and the operator approves.
 
-## Conflicts noted (resolved by the order of authority, or waiting for Stefan)
+## Conflicts noted (resolved by the order of authority, or waiting for the operator)
 
-- **Progress line and pulsing live dot.** Prompt 1 asks for a 2 px violet progress line and a dot that pulses every 2 s. On 18/11/2026, in the chat, Stefan asked for **no blue line and no pulsing dots** on the landing, and both were removed (PRs #159 and #160). They stay removed until Stefan says otherwise.
-- **Stickers and GIFs.** Prompt 1 lists them among the messaging bubbles in "Say hi". Stefan asked that the *closing* phone not show stickers, and it shows a payment request. Stickers inside the chat bubbles are a separate question for Stefan.
+- **Progress line and pulsing live dot.** Prompt 1 asks for a 2 px violet progress line and a dot that pulses every 2 s. On 18/11/2026, in the chat, the operator asked for **no blue line and no pulsing dots** on the landing, and both were removed (PRs #159 and #160). They stay removed until the operator says otherwise.
+- **Stickers and GIFs.** Prompt 1 lists them among the messaging bubbles in "Say hi". The operator asked that the *closing* phone not show stickers, and it shows a payment request. Stickers inside the chat bubbles are a separate question for the operator.
 - **Static landing.** See decision 5.
-- **Calls scene.** It shows an image Stefan supplied, not a Ledger Chat screen. Its source and licence must be confirmed (`public/media/landing/README.md`). Prompt 1 asks for the LivePhone in video. Stefan chooses.
+- **Calls scene.** It shows an image the operator supplied, not a Ledger Chat screen. Its source and licence must be confirmed (`public/media/landing/README.md`). Prompt 1 asks for the LivePhone in video. The operator chooses.
 
-## Stefan's tasks (00-master.md §7)
+## The operator's tasks (00-master.md §7)
 
 - [ ] Merge each PR, in the order of the table, once its four required checks are green.
 - [ ] **Required checks.** `Contract Tests (Hardhat)` only runs when a PR touches `contracts/`, `test/` or `app/api/`. Either remove it from the required checks in the ruleset, or ask for it to run on every PR.
