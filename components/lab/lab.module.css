@@ -88,7 +88,7 @@
 .steps h3 { margin: 0 0 8px; font-size: 20px; line-height: 1.25; font-weight: 580; letter-spacing: var(--type-title-tracking, -0.03em); }
 .steps h3::before { content: counter(step) '. '; }
 .steps p { margin: 0 0 20px; font-size: 16px; line-height: 1.5; }
-.coins { display: grid; gap: 10px; max-width: 420px; }
+.coins { display: grid; gap: 16px; max-width: 420px; }
 .coinRow { display: grid; grid-template-columns: 1.2em repeat(8, minmax(0, 1fr)); gap: 4px; align-items: center; }
 .coinRow span { font-size: 15px; font-weight: 560; }
 .coinRow i { aspect-ratio: 1; padding: 14%; border-radius: 4px; background: var(--grey-50); }
@@ -130,6 +130,11 @@
 .questions summary { padding: 16px 0; font-size: 17px; line-height: 1.4; font-weight: 560; cursor: pointer; }
 .questions p { margin: 0; padding: 0 0 20px; font-size: 16px; line-height: 1.5; max-width: 42em; }
 
+@media (max-width: 380px) {
+  .table { font-size: 13px; }
+  .table th, .table td { padding: 12px 4px; }
+  .table thead td { width: 30%; }
+}
 @media (min-width: 760px) {
   .shelf { grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 720px; }
   .steps { grid-template-columns: 1.35fr 1fr 1fr; gap: 28px; }

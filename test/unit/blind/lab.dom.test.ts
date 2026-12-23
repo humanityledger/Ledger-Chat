@@ -20,7 +20,7 @@ describe('/lab', () => {
     const text = document.body.textContent ?? '';
     expect(text).toContain('do not work this way yet, and nobody outside has reviewed it');
     expect(text.indexOf('do not work this way yet')).toBeLessThan(text.indexOf('Write, and look'));
-    expect(text).toContain('If the two servers share what they see, they know everything');
+    expect(text).toContain('If the two servers share what they see, they know who talks to whom, though not what is said');
   });
 
   it('the trick: another box or other coins change the lists, and what is left is always the box chosen', () => {

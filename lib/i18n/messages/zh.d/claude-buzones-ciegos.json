@@ -43,7 +43,7 @@
   "Encryption hides what you say. The server still sees who you say it to. Here we try to hide that too, even from ourselves.": "加密隐藏了你说的话，但服务器仍然知道你在对谁说。在这里，我们尝试把这一点也隐藏起来，连我们自己也看不到。",
   "This is an experiment. The chats of Ledger Chat do not work this way yet, and nobody outside has reviewed it.": "这是一个实验。Ledger Chat 的聊天目前还不是这样运作的，也没有外部人员审查过。",
   "What it does not hide": "它隐藏不了什么",
-  "If the two servers share what they see, they know everything. They must belong to two organisations with nothing in common. We have only one.": "如果两台服务器互相交换看到的内容，它们就什么都知道了。它们必须属于两家毫无关联的机构，而我们只有一家。",
+  "If the two servers share what they see, they know who talks to whom, though not what is said. They must belong to two organisations with nothing in common. We have only one.": "如果两台服务器共享各自看到的内容，它们就知道谁在和谁聊天，但不知道聊了什么。它们必须属于两个毫无关联的机构。我们只有一个。",
   "When your phone is connected. In our own simulation, coincidences in connection times gave away most pairs within a day.": "你的手机何时在线。在我们自己的模拟中，上线时间的巧合在一天之内就暴露了大多数对话双方。",
   "That you use it, and your network address.": "你在使用它这件事，以及你的网络地址。",
   "It does not work with the application closed, and it has not been measured on real phones.": "应用关闭时它无法工作，也还没有在真实手机上测量过。",
