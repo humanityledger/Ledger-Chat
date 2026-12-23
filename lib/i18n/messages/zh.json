@@ -7346,5 +7346,14 @@
  "What's new could not be loaded. The whole changelog is on the website.": "无法加载新功能。完整的更新日志在网站上。",
  "Nothing new yet.": "暂时没有新内容。",
  "Shown in English: the translation could not be loaded.": "以英文显示：无法加载翻译。",
- "See the whole changelog": "查看完整更新日志"
+ "See the whole changelog": "查看完整更新日志",
+ "Thread": "话题",
+ "1 reply": "1 条回复",
+ "{count} replies": "{count} 条回复",
+ "View thread": "查看话题",
+ "First message": "第一条消息",
+ "Someone in this chat": "此聊天中的某人",
+ "The message that started this thread is not loaded on this device.": "开启此话题的消息未在此设备上加载。",
+ "Replies": "回复",
+ "No replies yet.": "还没有回复。"
 }

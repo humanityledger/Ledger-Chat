@@ -29,6 +29,7 @@ import { setSynced } from '@/lib/sync/runtime';
 import ArticleReader from '@/components/chat/article/ArticleReader';
 import ArticleEditor from '@/components/chat/article/ArticleEditor';
 import { StoryViewer } from '@/components/chat/status/StoryViewer';
+import { ReplyThreadSheet } from '@/components/chat/conversation/ReplyThreadSheet';
 import type { Article } from '@/lib/chat/article';
 import { t as tr } from '@/lib/i18n/client';
 import { useActivities } from '@/lib/activities/store';
@@ -36,7 +37,7 @@ import { toDisplayName } from '@/lib/activities/values';
 import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -199,6 +200,22 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
       return <ArticleReader article={HARNESS_ARTICLE} onClose={noop} />;
     case 'article-editor':
       return <ArticleEditor draftKey="e2e-harness" onSend={() => false} onClose={noop} />;
+    case 'thread':
+      // Design 081: a message and its replies, yours without a name, as on the board.
+      return (
+        <ReplyThreadSheet
+          open
+          onClose={noop}
+          chatName={FIXTURE_PEER.displayLabel}
+          root={{ id: 'e2e-root', name: FIXTURE_PEER.displayLabel, isMe: false, time: '19:30', text: 'El error venía del orden de las notas. Si las insertas antes de anular, falla la prueba.' }}
+          replies={[
+            { id: 'e2e-r1', name: FIXTURE_PEER.displayLabel, isMe: false, time: '19:34', text: '¿Lo añades a la guía?' },
+            { id: 'e2e-r2', name: '', isMe: true, time: '19:40', text: 'Yo lo añado esta noche.' },
+            { id: 'e2e-r3', name: FIXTURE_PEER.displayLabel, isMe: false, time: '20:02', text: 'Gracias, me ha pasado lo mismo.' },
+          ]}
+          onReply={noop}
+        />
+      );
     case 'story':
       return (
         <StoryViewer

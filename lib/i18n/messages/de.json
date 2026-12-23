@@ -7346,5 +7346,14 @@
  "What's new could not be loaded. The whole changelog is on the website.": "Die Neuigkeiten konnten nicht geladen werden. Das vollständige Änderungsprotokoll steht auf der Website.",
  "Nothing new yet.": "Noch keine Neuigkeiten.",
  "Shown in English: the translation could not be loaded.": "Auf Englisch angezeigt: Die Übersetzung konnte nicht geladen werden.",
- "See the whole changelog": "Gesamtes Änderungsprotokoll ansehen"
+ "See the whole changelog": "Gesamtes Änderungsprotokoll ansehen",
+ "Thread": "Thread",
+ "1 reply": "1 Antwort",
+ "{count} replies": "{count} Antworten",
+ "View thread": "Thread ansehen",
+ "First message": "Erste Nachricht",
+ "Someone in this chat": "Jemand aus diesem Chat",
+ "The message that started this thread is not loaded on this device.": "Die Nachricht, mit der dieser Thread begann, ist auf diesem Gerät nicht geladen.",
+ "Replies": "Antworten",
+ "No replies yet.": "Noch keine Antworten."
 }

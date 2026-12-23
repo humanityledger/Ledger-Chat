@@ -118,6 +118,12 @@ export interface MessageProps {
   onOpenLightbox: (url: string) => void;
   formatMessagePreview: (c: string) => string;
   onThreadReply?: (msg: any) => void;
+  /**
+   * Design 081: how many replies this message's thread has, when it shows them (0 for none), and
+   * opening the thread this message is in. Worked out by the chat (lib/chat/reply-thread.ts).
+   */
+  threadCount?: number;
+  onOpenThread?: () => void;
   onVotePoll?: (pollId: string, optionIndex: number) => void;
   onEditMsg?: (id: string, currentContent: string) => void;
   /** Send a message that failed again. Shown as "Retry" next to "Not sent". */
@@ -701,7 +707,7 @@ MessageTicks.displayName = 'MessageTicks';
 export const MessageBubble = React.memo(({
   msg, isMe, showDate, dateStr, fontFamily, fontSizePx, bubbleStyle = 'default',
   clientInboxId, onReply, onReact, onContextMenu, onOpenLightbox,
-  formatMessagePreview, onVotePoll, onJoinGroupCall, dmPeerInboxId, senderLabel, senderAddress, dmPeerAddress, recordMembers, enter = false, onRetry, onDiscard, replySender,
+  formatMessagePreview, onVotePoll, onJoinGroupCall, dmPeerInboxId, senderLabel, senderAddress, dmPeerAddress, recordMembers, enter = false, onRetry, onDiscard, replySender, threadCount = 0, onOpenThread,
 }: MessageProps) => {
   const tr = useT();
   const { agents: linkedAgents } = useLinkedAgents();
@@ -740,6 +746,16 @@ export const MessageBubble = React.memo(({
   let forwarded = !!forwardFrom;
   if (content.startsWith('[Forwarded] ')) { forwarded = true; content = content.slice('[Forwarded] '.length); }
 
+  // A reply in thread is sent as __THREAD__ around the quote (__REPLY__), so the thread comes off first.
+  let isThread = false;
+  if (content.startsWith('__THREAD__')) {
+    const p = content.split('__::');
+    if (p.length >= 2) {
+      content = p.slice(1).join('__::');
+      isThread = true;
+    }
+  }
+
   let replyMsg: { id: string; content: string } | null = null;
   if (content.startsWith('__REPLY__')) {
     const p = content.split('__::');
@@ -754,15 +770,6 @@ export const MessageBubble = React.memo(({
       }
       content = p.slice(1).join('__::');
       replyMsg = { id: replyToId, content: replyText };
-    }
-  }
-
-  let isThread = false;
-  if (content.startsWith('__THREAD__')) {
-    const p = content.split('__::');
-    if (p.length >= 2) {
-      content = p.slice(1).join('__::');
-      isThread = true;
     }
   }
 
@@ -999,11 +1006,15 @@ export const MessageBubble = React.memo(({
               <GoldTickFor address={senderAddress} size={12} />
             </span>
           )}
-          {isThread && (
+          {isThread && (onOpenThread ? (
+            <button type="button" onClick={(e) => { e.stopPropagation(); onOpenThread(); }} className={`flex items-center gap-1.5 mb-1 px-1.5 min-h-[28px] text-[12.5px] text-[#5b606b] ${isMe ? 'self-end' : 'self-start'}`}>
+              <MessagesSquare size={12} strokeWidth={2} aria-hidden="true" />{" "}{tr("Reply in thread")}<span className="sr-only">{" · "}{tr("View thread")}</span>
+            </button>
+          ) : (
             <span className={`flex items-center gap-1.5 mb-1 px-1.5 text-[12.5px] text-[#5b606b] ${isMe ? 'justify-end' : 'justify-start'}`}>
               <MessagesSquare size={12} strokeWidth={2} aria-hidden="true" />{" "}{tr("Reply in thread")}
             </span>
-          )}
+          ))}
 
           <div className="relative">
             <AnimatePresence>
@@ -1243,6 +1254,19 @@ export const MessageBubble = React.memo(({
               </div>
             )}
           </div>
+
+          {/* Design 081: the thread this message starts, always visible (never only on hover). */}
+          {threadCount > 0 && onOpenThread && (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onOpenThread(); }}
+              data-testid="thread-count"
+              className={`mt-1 inline-flex items-center gap-1.5 min-h-[32px] px-2.5 rounded-full lg-pill text-[12.5px] font-medium text-[var(--ld-ink)] ${isMe ? 'self-end' : 'self-start'}`}
+            >
+              <MessagesSquare size={13} strokeWidth={1.9} aria-hidden="true" />
+              {threadCount === 1 ? tr("1 reply") : tr("{count} replies", { count: threadCount })}
+            </button>
+          )}
 
           {/* Time and delivery */}
           {!metaInside && !metaHidden && <div className={`msg-meta flex items-center gap-1.5 mt-1 px-1 ${isMe ? 'justify-end' : 'justify-start'}`}>
