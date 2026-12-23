@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 23-dic, ola 74 (grupos, fichas del bloque C):** fichas de 109, 110 y 114, las tres «Necesita decisión» del operador; sin código. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila. 196 filas en «Integrado» según `scripts/design/map-status.py` sobre `main` 6a476d2.
+
 **Actualización 23-dic, ola 72 (historias archivadas, bloque C):** integrada 154 con su ficha, solo en el dispositivo salvo el ajuste. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila; 158 esperaba a 151, que ya está en `main` (ola 69). 193 filas en «Integrado» según `scripts/design/map-status.py` con esta ola tras fusionar `main` 9e25d71.
 
 **Actualización 23-dic, ola 67 (accesibilidad y más contraste):** integradas 232 con su ficha y 221, que solo esperaba a 232. Las «Solo diseño» 004, 049 y 054 siguen con su duda abierta y las demás «Falta una parte» con el motivo de su fila. 177 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 8d38bd3.
