@@ -2,6 +2,8 @@
 
 import { InlineVideo } from './InlineVideo';
 import { revealMessage } from '@/lib/chat/reveal-message';
+import { parseStoryReplyId, storyQuoteOwner } from '@/lib/chat/story-reply';
+import { StoryQuote } from './status/StoryQuote';
 import { sendStatusLabel } from '@/lib/chat/optimistic-send';
 import { stickerRef } from '@/lib/chat/stickers';
 import { claimAutoPlay, requestStickerScene } from './StickerSceneHost';
@@ -147,6 +149,8 @@ export interface MessageProps {
    * linked agents, its messages are shown as agent cards (docs/design/AGENT_BRIDGE.md §3).
    */
   dmPeerAddress?: string;
+  /** Design 151: the other person's name in a direct conversation, for «<name>'s story» on a reply to their story. */
+  dmPeerName?: string;
   /** Addresses a record was sealed for. Ledger Record checks this set before it decrypts. */
   recordMembers?: string[];
   /**
@@ -707,7 +711,7 @@ MessageTicks.displayName = 'MessageTicks';
 export const MessageBubble = React.memo(({
   msg, isMe, showDate, dateStr, fontFamily, fontSizePx, bubbleStyle = 'default',
   clientInboxId, onReply, onReact, onContextMenu, onOpenLightbox,
-  formatMessagePreview, onVotePoll, onJoinGroupCall, dmPeerInboxId, senderLabel, senderAddress, dmPeerAddress, recordMembers, enter = false, onRetry, onDiscard, replySender, threadCount = 0, onOpenThread,
+  formatMessagePreview, onVotePoll, onJoinGroupCall, dmPeerInboxId, senderLabel, senderAddress, dmPeerAddress, dmPeerName, recordMembers, enter = false, onRetry, onDiscard, replySender, threadCount = 0, onOpenThread,
 }: MessageProps) => {
   const tr = useT();
   const { agents: linkedAgents } = useLinkedAgents();
@@ -941,7 +945,10 @@ export const MessageBubble = React.memo(({
   // (lib/chat/callLog.ts), not a message the other person received: a second time and a tick
   // under it repeated the hour and claimed a delivery state it does not have (14 Dec 2026).
   const metaHidden = isCallLog && !msg.viaServer && !isBurning && !msg.failed;
-  const quoted = replyMsg ? (replySender?.(replyMsg.id) ?? null) : null;
+  // Design 151: a reply to a story quotes the story, which the chat cannot open (lib/chat/story-reply.ts).
+  const storyQuote = replyMsg ? parseStoryReplyId(replyMsg.id) : null;
+  const storyOwner = storyQuote ? storyQuoteOwner(isMe, dmPeerName) : null;
+  const quoted = replyMsg && !storyQuote ? (replySender?.(replyMsg.id) ?? null) : null;
 
   return (
     <React.Fragment>
@@ -1171,7 +1178,16 @@ export const MessageBubble = React.memo(({
                     <span>{tr("[URGENT] High Priority")}</span>
                   </div>
                 )}
-                {replyMsg && (
+                {replyMsg && storyQuote && (
+                  <StoryQuote
+                    kind={storyQuote.kind}
+                    snippet={replyMsg.content}
+                    mine={storyOwner?.mine ?? false}
+                    authorName={storyOwner && !storyOwner.mine ? storyOwner.name : null}
+                    onDark={isMe}
+                  />
+                )}
+                {replyMsg && !storyQuote && (
                   <button
                     type="button"
                     onClick={jumpToReply}
