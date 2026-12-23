@@ -27,7 +27,9 @@ permissions:
 
 jobs:
   lighthouse:
-    runs-on: ubuntu-latest
+    # By its name: ubuntu-latest is ubuntu-26.04 now, and on 23 December 2026 its jobs waited two hours for a machine while
+    # the ones that asked for 22.04 or 24.04 started in seconds.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

@@ -32,7 +32,7 @@ concurrency:
 
 jobs:
   r8:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:
       JWT_SECRET: test_secret_key_minimum_32_characters_long_for_ci
