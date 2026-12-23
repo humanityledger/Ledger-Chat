@@ -1,8 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { installErrorCapture } from "@/lib/support/diagnostics";
 
 export function ErrorSuppressor() {
+    // The last errors of this tab, redacted and kept only in this tab, for «Add technical data» when the
+    // person reports a problem (design 282, lib/support/diagnostics.ts). Nothing is sent from here.
+    useEffect(() => installErrorCapture(), []);
+
     useEffect(() => {
         // Suppress WalletConnect Origin Error 3000 in Next.js Dev Overlay
         const handleUnhandledRejection = (event: PromiseRejectionEvent) => {

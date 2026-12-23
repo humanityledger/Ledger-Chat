@@ -78,6 +78,7 @@ async function mock(page) {
   await page.route('**/api/**', (route) => {
     const u = new URL(route.request().url());
     const p = u.pathname;
+    if (p === '/api/support/tickets' && route.request().method() === 'POST') return json(route, { ticket: { ...tickets[0], id: 't-problem', ref: 'LC-7KQ2MX', category: 'bug' } }, 201);
     if (p === '/api/support/tickets') return json(route, { tickets });
     if (p.startsWith('/api/support/tickets/')) return json(route, { ticket: thread });
     if (p === '/api/operator/me') return json(route, { operator: true });
@@ -145,6 +146,9 @@ const SCREENS = [
   { name: 'support-list', url: '/chat?e2e=support' },
   { name: 'support-thread', url: '/chat?e2e=support', act: async (p) => { await p.click('[data-testid="support-tickets"] button'); await p.waitForSelector('[data-testid="support-thread"]'); } },
   { name: 'support-new-appeal', url: '/chat?e2e=support&category=appeal&community=cm_hola' },
+  // Report a problem (design 282) with «See what is sent» open, then Problem sent (design 289).
+  { name: 'support-problem', url: '/chat?e2e=support&category=bug', act: async (p) => { await p.waitForSelector('[data-testid="problem-report"]'); await p.getByRole('switch', { name: 'Add technical data' }).click(); await p.getByRole('button', { name: 'See what is sent' }).click(); await p.waitForSelector('[data-testid="problem-what-is-sent"]'); } },
+  { name: 'support-problem-sent', url: '/chat?e2e=support&category=bug', act: async (p) => { await p.waitForSelector('[data-testid="problem-report"]'); await p.fill('[data-testid="problem-report"] textarea', 'The chat with Sara does not load after I open it.'); await p.getByRole('switch', { name: 'Add technical data' }).click(); await p.click('[data-testid="problem-report"] button[type="submit"]'); await p.waitForSelector('[data-testid="problem-sent"]'); } },
   { name: 'operator-reports', url: '/chat?e2e=operator', act: async (p) => { await p.waitForSelector('[data-testid="operator-reports"] article'); } },
   { name: 'operator-communities', url: '/chat?e2e=operator', act: async (p) => { await p.getByRole('tab', { name: 'Communities' }).click(); await p.waitForSelector('[data-testid="operator-communities"] article'); } },
   { name: 'operator-ask-sheet', url: '/chat?e2e=operator', act: async (p) => { await p.getByRole('tab', { name: 'Communities' }).click(); await p.waitForSelector('[data-testid="operator-communities"] article'); await p.locator('[data-testid="operator-communities"] article button.ld-btn--primary').first().click(); await p.waitForSelector('[role="dialog"] textarea'); } },

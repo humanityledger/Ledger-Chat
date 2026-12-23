@@ -8,6 +8,7 @@ import { detectSecret } from '@/lib/safety/secret-guard';
 export { TICKET_CATEGORIES, TICKET_STATUSES, TICKET_PRIORITIES } from './categories';
 export type { TicketCategory, TicketStatus, TicketPriority } from './categories';
 import { TICKET_CATEGORIES, TICKET_STATUSES, TICKET_PRIORITIES, type TicketCategory, type TicketStatus, type TicketPriority } from './categories';
+import { diagnosticsNote, sanitizeDiagnostics, type Diagnostics } from './diagnostics';
 
 export const SUBJECT_MAX = 120;
 export const BODY_MAX = 4000;
@@ -69,7 +70,36 @@ export type NewTicket = {
   body: string;
   communityId: string | null;
   reportedAddress: string | null;
+  /** Problem reports only (category 'bug', design 282): the technical data the person chose to add, checked. */
+  diagnostics?: Diagnostics | null;
 };
+
+/**
+ * The technical data of a new ticket, or null: only on a problem report ('bug'), only known fields
+ * (lib/support/diagnostics.ts), and without the errors when they still look like a phrase or a key.
+ */
+export function diagnosticsFor(category: TicketCategory, input: unknown, wordlist?: ReadonlySet<string> | null): Diagnostics | null {
+  if (category !== 'bug') return null;
+  const d = sanitizeDiagnostics(input);
+  if (!d) return null;
+  if (d.errors.length && looksLikeSecret(diagnosticsNote(d), wordlist)) return { ...d, errors: [] };
+  return d;
+}
+
+/**
+ * The messages a new ticket starts with: the person's words, then, on a problem report with technical
+ * data (design 282), a note from the app that the server wrote from the checked values, one millisecond
+ * later so it always reads second. Both are visible to the person in their ticket.
+ */
+export function firstMessages(wallet: string, t: Pick<NewTicket, 'body' | 'diagnostics'>, author: 'user' | 'system' = 'user', now = new Date()) {
+  const w = wallet.toLowerCase();
+  const out: { author: 'user' | 'system'; authorWallet: string; body: string; createdAt: Date }[] = [
+    // 'system': a note the app wrote for the person (e.g. a child-safety report), not their own words.
+    { author, authorWallet: author === 'system' ? 'system' : w, body: t.body, createdAt: now },
+  ];
+  if (t.diagnostics) out.push({ author: 'system', authorWallet: 'system', body: diagnosticsNote(t.diagnostics), createdAt: new Date(now.getTime() + 1) });
+  return out;
+}
 
 export function validateNewTicket(input: any, wordlist?: ReadonlySet<string> | null): { ok: true; value: NewTicket } | { ok: false; error: string; code: string } {
   const category = input?.category;
@@ -84,7 +114,8 @@ export function validateNewTicket(input: any, wordlist?: ReadonlySet<string> | n
   const communityId = typeof input?.communityId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(input.communityId) ? input.communityId : null;
   const ra = typeof input?.reportedAddress === 'string' ? input.reportedAddress.toLowerCase() : '';
   const reportedAddress = /^0x[0-9a-f]{40,64}$/.test(ra) ? ra : null;
-  return { ok: true, value: { category, subject, body, communityId, reportedAddress } };
+  const diagnostics = diagnosticsFor(category, input?.diagnostics, wordlist);
+  return { ok: true, value: { category, subject, body, communityId, reportedAddress, diagnostics } };
 }
 
 export function validateReply(input: any, wordlist?: ReadonlySet<string> | null): { ok: true; body: string } | { ok: false; error: string; code: string } {

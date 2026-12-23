@@ -3,7 +3,7 @@
  * A person only ever reaches their own tickets: every read and write filters by wallet.
  */
 import { prisma } from '@/lib/prisma';
-import { makeTicketRef, priorityFor, statusAfterReply, type NewTicket, type TicketStatus, type TicketCategory, type TicketPriority } from './policy';
+import { firstMessages, makeTicketRef, priorityFor, statusAfterReply, type NewTicket, type TicketStatus, type TicketCategory, type TicketPriority } from './policy';
 
 const db = prisma as any;
 
@@ -14,6 +14,7 @@ const LIST_SELECT = {
 
 export async function createTicket(wallet: string, t: NewTicket, opts: { priority?: TicketPriority; reportKey?: string | null; author?: 'user' | 'system' } = {}) {
   const w = wallet.toLowerCase();
+  const messages = firstMessages(w, t, opts.author ?? 'user');
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
       return await db.supportTicket.create({
@@ -26,8 +27,7 @@ export async function createTicket(wallet: string, t: NewTicket, opts: { priorit
           communityId: t.communityId,
           reportedAddress: t.reportedAddress,
           reportKey: opts.reportKey ?? null,
-          // 'system': a note the app wrote for the person (e.g. a child-safety report), not their own words.
-          messages: { create: { author: opts.author ?? 'user', authorWallet: opts.author === 'system' ? 'system' : w, body: t.body } },
+          messages: { create: messages },
         },
         select: LIST_SELECT,
       });
