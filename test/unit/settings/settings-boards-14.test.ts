@@ -10,7 +10,8 @@ const about = fs.readFileSync('components/chat/settings/AboutPanel.tsx', 'utf8')
 describe('Language (204)', () => {
   it('Settings opens the full list; the compact picker stays a native select', () => {
     expect(picker).toContain('return <LanguageRow locale={locale} onPick={handleSelect} />;');
-    expect(picker).toContain("if (variant === 'compact') return select;");
+    expect(picker).toContain("if (variant === 'compact') return <LanguageSelect onPick={handleSelect} />;");
+    expect(fs.readFileSync('components/i18n/LanguageSelect.tsx', 'utf8')).toContain('<select');
     expect(picker).toContain('data-testid="language-list"');
   });
   it('still writes only the synced language key', () => {

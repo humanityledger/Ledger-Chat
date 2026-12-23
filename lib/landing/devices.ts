@@ -7,14 +7,14 @@ import type { Mockup } from '@/lib/landing/mockups';
 
 export type DeviceId = 'iphone-18-pro';
 
-/** A transparent render with its own soft shadow, at two sizes; the screen box is the same 300 x 652.2 as the photos. */
+/** A transparent render with its own soft shadow, at three sizes; the screen box is the same 300 x 652.2 as the photos. */
 export interface Device extends Mockup {
   kind: 'device';
   srcSet: string;
 }
 
 export const DEVICES: Record<DeviceId, Device> = {
-  'iphone-18-pro': { kind: 'device', src: '/landing/devices/iphone-18-pro.webp', srcSet: '/landing/devices/iphone-18-pro.webp 997w, /landing/devices/iphone-18-pro-2x.webp 1995w', mask: '/landing/devices/iphone-18-pro-mask.png', width: 1995, height: 3989, maskBox: [167, 115, 1570, 3675], matrix: 'matrix3d(4.69823377,-0.162823011,0,-0.000332358022,0.157134491,5.76404786,0,0.000159102176,0,0,1,0,160.009995,144.529999,0,1)' },
+  'iphone-18-pro': { kind: 'device', src: '/landing/devices/iphone-18-pro.webp', srcSet: '/landing/devices/iphone-18-pro-s.webp 580w, /landing/devices/iphone-18-pro.webp 997w, /landing/devices/iphone-18-pro-2x.webp 1995w', mask: '/landing/devices/iphone-18-pro-mask.webp', width: 1995, height: 3989, maskBox: [167, 115, 1570, 3675], matrix: 'matrix3d(4.69823377,-0.162823011,0,-0.000332358022,0.157134491,5.76404786,0,0.000159102176,0,0,1,0,160.009995,144.529999,0,1)' },
 };
 
 /** The iPhone Duo fold: one frame every degree from closed (0) to open (180), at two widths, no shadow. */

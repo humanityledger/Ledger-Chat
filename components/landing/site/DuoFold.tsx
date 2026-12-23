@@ -56,6 +56,18 @@ export function DuoFold({ copy }: { copy: Copy }) {
   const stage = React.useRef<HTMLDivElement>(null);
   const canvas = React.useRef<HTMLCanvasElement>(null);
   const readout = React.useRef<HTMLSpanElement>(null);
+  // The film's poster is not lazy by itself: a browser fetches it with the page. It is set once the
+  // film is within two screens.
+  const film = React.useRef<HTMLVideoElement>(null);
+  const [poster, setPoster] = React.useState<string>();
+  React.useEffect(() => {
+    if (!film.current) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); setPoster(FILM.poster); }
+    }, { rootMargin: '200% 0px 200% 0px' });
+    io.observe(film.current);
+    return () => io.disconnect();
+  }, []);
   const [posture, setPosture] = React.useState<PostureId>(postureOf(DUO_FOLD.still));
   const [ready, setReady] = React.useState(false);
 
@@ -99,9 +111,10 @@ export function DuoFold({ copy }: { copy: Copy }) {
         cv.height = h;
         drawn = -1;
       }
-      // The large frames only when the stage shows the phone larger than the small ones hold.
+      // The large frames (twice the download) only when the small ones would be enlarged by more than an eighth:
+      // every phone gets the small ones, tablets and computers with a dense screen the large ones.
       const { l, s: sm } = DUO_FOLD.sizes;
-      if (!started) size = decodeScale(DUO_FOLD.boxes, w, h, l.w, l.h) * l.w > sm.w ? 'l' : 's';
+      if (!started) size = decodeScale(DUO_FOLD.boxes, w, h, l.w, l.h) * l.w > sm.w * 1.25 ? 'l' : 's';
       const fs = DUO_FOLD.sizes[size];
       res = decodeScale(DUO_FOLD.boxes, w, h, fs.w, fs.h);
     };
@@ -189,7 +202,8 @@ export function DuoFold({ copy }: { copy: Copy }) {
       angle = primed ? glide(angle, target, dt) : target;
       primed = true;
       const gliding = angle !== target;
-      if (readout.current) readout.current.textContent = `${Math.round(angle)}°`;
+      const reads = `${Math.round(angle)}°`;
+      if (readout.current && readout.current.textContent !== reads) readout.current.textContent = reads;
       const next = postureOf(angle);
       setPosture((cur) => (cur === next ? cur : next));
       const was = moving;
@@ -211,6 +225,10 @@ export function DuoFold({ copy }: { copy: Copy }) {
     const fetchAll = async () => {
       if (started) return;
       started = true;
+      // The page first: on a phone the section is close enough to start at once, and its frames were
+      // competing with the picture at the top of the page.
+      await settled;
+      if (!alive) return;
       const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
       const all = fetchEveryFrame(conn);
       const order = loadOrder(N, all);
@@ -222,7 +240,7 @@ export function DuoFold({ copy }: { copy: Copy }) {
           if (!alive || next >= order.length) return;
           const i = order[next++];
           try {
-            const r = await fetch(duoFrameUrl(size, DUO_FOLD.first + i * DUO_FOLD.step), { credentials: 'omit' });
+            const r = await fetch(duoFrameUrl(size, DUO_FOLD.first + i * DUO_FOLD.step), { credentials: 'omit', priority: 'low' });
             if (!r.ok) continue;
             blobs[i] = await r.blob();
             const f = angle / DUO_FOLD.step;
@@ -242,6 +260,13 @@ export function DuoFold({ copy }: { copy: Copy }) {
       onMove = () => { for (const m of MOVES) window.removeEventListener(m, onMove); go(); };
       if (window.scrollY > 0) onMove();
       else for (const m of MOVES) window.addEventListener(m, onMove, { passive: true });
+    });
+
+    // The page has loaded and the browser has nothing more urgent (Safari has no idle callback).
+    const settled = new Promise<void>((go) => {
+      const idle = () => { if (window.requestIdleCallback) window.requestIdleCallback(() => go(), { timeout: 1500 }); else window.setTimeout(go, 200); };
+      if (document.readyState === 'complete') idle();
+      else window.addEventListener('load', idle, { once: true });
     });
 
     // Pinned layout first (data-ready), then measure.
@@ -319,7 +344,7 @@ export function DuoFold({ copy }: { copy: Copy }) {
       </div>
       <div className={`${s.wrap} ${s.duoAfter}`}>
         <figure className={s.duoFilm}>
-          <video className={s.duoVideo} controls playsInline preload="none" poster={FILM.poster} width={FILM.w} height={FILM.h} aria-label={copy.filmLabel}>
+          <video ref={film} className={s.duoVideo} controls playsInline preload="none" poster={poster} width={FILM.w} height={FILM.h} aria-label={copy.filmLabel}>
             <source src={FILM.src} type="video/mp4" />
           </video>
           <figcaption className={s.duoNote}>{copy.film}</figcaption>

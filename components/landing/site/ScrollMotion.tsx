@@ -37,18 +37,35 @@ export function ScrollMotion() {
     const par = Array.from(site.querySelectorAll<HTMLElement>('[data-parallax]'));
     const zoom = Array.from(site.querySelectorAll<HTMLElement>('[data-zoom]'));
     let raf = 0;
+    // The hero phone grows on wide screens only (the same width as in site.module.css).
+    const wide = window.matchMedia('(min-width: 981px)');
+    let zoomed = '';
+    const drift = new WeakMap<HTMLElement, string>();
     const read = () => {
       raf = 0;
       const vh = window.innerHeight || 800;
-      // 0 at the top of the page, 1 after 85 % of a screen of scroll, eased at both ends.
-      const z = Math.min(1, Math.max(0, window.scrollY / (vh * 0.85)));
-      const e = z * z * (3 - 2 * z);
-      for (const el of zoom) el.style.setProperty('--z', (1 + 0.12 * e).toFixed(4));
+      // Every place is read before anything is written: a write between two reads makes the browser
+      // work out the styles of the page again for each photo, on every frame of the scroll.
+      const moves: [HTMLElement, string][] = [];
       for (const el of par) {
         const r = el.getBoundingClientRect();
         if (r.bottom < -200 || r.top > vh + 200) continue;
         const d = (r.top + r.height / 2 - vh / 2) / vh; // -1 … 1 around the middle of the screen
-        el.style.setProperty('--py', (d * -36).toFixed(1));
+        moves.push([el, (d * -36).toFixed(1)]);
+      }
+      if (wide.matches) {
+        // 0 at the top of the page, 1 after 85 % of a screen of scroll, eased at both ends.
+        const z = Math.min(1, Math.max(0, window.scrollY / (vh * 0.85)));
+        const e = z * z * (3 - 2 * z);
+        if (zoomed !== e.toFixed(4)) {
+          zoomed = e.toFixed(4);
+          for (const el of zoom) el.style.setProperty('--z', (1 + 0.12 * e).toFixed(4));
+        }
+      }
+      for (const [el, py] of moves) {
+        if (drift.get(el) === py) continue;
+        drift.set(el, py);
+        el.style.setProperty('--py', py);
       }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };

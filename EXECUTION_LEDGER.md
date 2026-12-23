@@ -47,6 +47,11 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
   - Corregido: el relevo de historial (#660) pregunta en el dispositivo que responde (Enviar / No enviar; silencio = no; nada se lee antes del sí), sirve cada instalación una vez y solo acepta copias anteriores al primer mensaje descifrado en ese dispositivo (ChatDatabase.earliestNativeAt). Traducciones es/de/ru/zh.
   - Sin hallazgos: middleware (cabeceras de identidad, matcher), rutas de escritura vivas, ZKPassport verify, /api/auth/link, link-preview (SSRF), sin SQL crudo inseguro.
   - Evidencia: vitest independiente history-relay 20/20, aztec-boundary, device-sync-service, deviceSync, three-devices, i18n y g8-ui en verde. No verificado: dos dispositivos reales; ledger-relay, peerjs-server y Aztec quedan para otra pasada.
+- [~] SESSION 23-Dic-PortadaLigera (Claude, a petición del operador: acabar lo que queda) | claude/landing-light
+  - Causa de lo que pesaba: `next.config.js` cambiaba la lista entera de minimizadores de Next por Terser, así que el CSS de toda la app salía sin minimizar. Vuelve el de CSS.
+  - Portada: selector de idioma ligero (el completo traía framer-motion, el motor de ajustes y la sincronización), máscaras en WebP sin pérdida, foto del héroe para pantallas de 1,75 a 2x, fotogramas del plegable después de cargar y en pequeño en cualquier móvil, póster de la película al acercarse, y el movimiento al desplazar lee antes de escribir.
+  - De paso: con movimiento reducido el carné del registro no se veía; en el móvil el texto de los pasos se transparentaba tras la escena; contraste de los pasos por encima de 4,5:1.
+  - Evidencia: docs/audit/VERIFICATION_2026-12-23_PORTADA.md.
 - [~] SESSION 23-Dic-LogoAztec (Claude, a petición del operador) | claude/aztec-logo-on
   - Logo de Aztec encendido por decisión del operador (23-dic-2026, 13:36): D-1 cerrada. Un componente (`components/brand/AztecWordmark.tsx`) lo dibuja con las reglas de https://aztec.network/media; registro en `public/brand/README.md`, que dice que no hay permiso escrito archivado. Sigue la frase de no afiliación.
   - Dónde: portada, pies, entrada, wallet privada, Ajustes > Acerca de, imagen para redes y README.
