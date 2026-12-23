@@ -6,12 +6,12 @@
  * proves nothing. The label always uses the name the person gave the link, never the name the agent
  * writes in its message, so an agent cannot pass for another. Agents never get the gold tick.
  *
- * Buttons send the reply as plain text ("K7Q2 2") through the chat's normal send path
+ * Buttons send the reply as plain text ("K7Q2 2", or a notice's "/stop" and "/more") through the chat's normal send path
  * (AGENT_REPLY_EVENT, handled in components/terminal/LedgerChatV2.tsx), so what the agent receives
  * is exactly what the person sees in the chat.
  */
 import React, { useState } from 'react';
-import { Bot, ShieldAlert } from 'lucide-react';
+import { Bot, ChevronDown, ShieldAlert, Square } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { AGENT_REPLY_EVENT, type AgentReplyDetail } from '@/lib/agents/linked-agents';
 import { agentReply, type AgentMessage } from '@/lib/agents/protocol';
@@ -69,6 +69,20 @@ export const AgentMessageCard = React.memo(function AgentMessageCard({ message, 
           {message.urgent && <span className="rounded-full bg-[#fdeeec] px-2 py-0.5 text-[11.5px] font-semibold text-[#c0362c]">{t('Urgent')}</span>}
         </div>
         <p className="mt-2 whitespace-pre-wrap break-words text-[14.5px] leading-snug text-[#141900]">{message.body}</p>
+        {message.action && (sent ? (
+          <p className="mt-3 text-[13px] text-[#4b4f3b]" role="status">{t('Sent: {command}', { command: sent })}</p>
+        ) : (
+          // ledgerchat-agent 3.2: the one action the notice offers, sent as the plain command it names.
+          <button
+            type="button"
+            className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#e8e8e6] px-4 text-[13.5px] font-semibold text-[#141900]"
+            onClick={() => reply(message.action!, message.action!)}
+            data-testid={message.action === '/stop' ? 'agent-action-stop' : 'agent-action-more'}
+          >
+            {message.action === '/stop' ? <Square size={14} strokeWidth={2.2} aria-hidden="true" /> : <ChevronDown size={14} strokeWidth={2.2} aria-hidden="true" />}
+            {message.action === '/stop' ? t('Stop the task') : t('Show more')}
+          </button>
+        ))}
       </div>
     );
   }

@@ -7639,5 +7639,8 @@
  "Nothing counted yet this month.": "Aún no se ha contado nada este mes.",
  "Video calls start at 360p, 15 frames per second": "Las videollamadas empiezan a 360p y 15 imágenes por segundo",
  "Counted on this device and never sent.": "Las cifras se cuentan en este dispositivo y no se envían.",
- "Messages and the wallet are not counted here: their libraries do not report what they use.": "Los mensajes y la wallet no se cuentan aquí: sus librerías no informan de lo que usan."
+ "Messages and the wallet are not counted here: their libraries do not report what they use.": "Los mensajes y la wallet no se cuentan aquí: sus librerías no informan de lo que usan.",
+ "Sent: {command}": "Enviado: {command}",
+ "Stop the task": "Parar la tarea",
+ "Show more": "Ver más"
 }
