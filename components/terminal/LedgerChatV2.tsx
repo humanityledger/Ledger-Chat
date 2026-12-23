@@ -84,7 +84,7 @@ import { frameBudget } from '@/lib/perf/scheduler';
 import { sendBurnSeconds } from '@/lib/chat/autoDelete';
 import { deriveCallLog, callLogMessages, decodeCallEntry, callEntryLabel, isCallSignal, CALL_LOG_PREFIX, latestCall, callEntryAt, encodeCallEntry, type CallSignal } from '@/lib/chat/callLog';
 import { startDeviceSync, stopDeviceSync, handleDeviceSyncMessage, syncDeviceSync, setSynced, getSynced, getDeviceStore, DEVICE_SYNC_EVENT, type DeviceSyncEventDetail } from '@/lib/sync/runtime';
-import { HISTORY_RELAYED_EVENT, type HistoryRelayedDetail } from '@/lib/sync/history-relay-runtime';
+import { HISTORY_RELAYED_EVENT, HISTORY_REQUEST_EVENT, type HistoryRelayedDetail, type HistoryRequestDetail } from '@/lib/sync/history-relay-runtime';
 import { vault } from '@/lib/core/SecureVault';
 import { getLocalContacts, saveLocalContact, resolveContactName, LocalContact } from '@/lib/wallet/localAddressBook';
 import { collapseCallRecords, getCallHistory, saveCallRecord, CallRecord } from '@/lib/wallet/callHistory';
@@ -1522,6 +1522,26 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     };
     window.addEventListener(HISTORY_RELAYED_EVENT, onRelayed);
     return () => window.removeEventListener(HISTORY_RELAYED_EVENT, onRelayed);
+  }, [tr]);
+  // 23 Dec 2026 (audit): another device of the person asks for the history. Nothing is sent without a
+  // yes here; closing the question, or ten minutes without an answer, is a no (lib/sync/runtime.ts).
+  useEffect(() => {
+    const onRequest = (e: Event) => {
+      const d = (e as CustomEvent<HistoryRequestDetail>).detail;
+      if (!d || typeof d.respond !== 'function') return;
+      let answered = false;
+      const answer = (ok: boolean) => { if (!answered) { answered = true; d.respond(ok); } };
+      toast(tr("Send your chat history to your other device?"), {
+        description: tr("One of your devices ({device}) asks for your earlier messages. Send them only if you just signed in on a new phone or computer yourself.", { device: `…${String(d.inst).slice(-6)}` }),
+        duration: 10 * 60_000,
+        action: { label: tr("Send"), onClick: () => answer(true) },
+        cancel: { label: tr("Don't send"), onClick: () => answer(false) },
+        onDismiss: () => answer(false),
+        onAutoClose: () => answer(false),
+      });
+    };
+    window.addEventListener(HISTORY_REQUEST_EVENT, onRequest);
+    return () => window.removeEventListener(HISTORY_REQUEST_EVENT, onRequest);
   }, [tr]);
 
   const applyPin = useCallback((key: string, on: boolean) => {

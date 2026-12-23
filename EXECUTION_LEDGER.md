@@ -12,6 +12,11 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 23-Dic-AuditoriaSeguridad (Claude, a petición del operador) | claude/blindar-relevo-historial
+  - Informe: docs/audit/AUDITORIA_SEGURIDAD_2026-12-23.md (12 piezas, por orden de riesgo).
+  - Corregido: el relevo de historial (#660) pregunta en el dispositivo que responde (Enviar / No enviar; silencio = no; nada se lee antes del sí), sirve cada instalación una vez y solo acepta copias anteriores al primer mensaje descifrado en ese dispositivo (ChatDatabase.earliestNativeAt). Traducciones es/de/ru/zh.
+  - Sin hallazgos: middleware (cabeceras de identidad, matcher), rutas de escritura vivas, ZKPassport verify, /api/auth/link, link-preview (SSRF), sin SQL crudo inseguro.
+  - Evidencia: vitest independiente history-relay 20/20, aztec-boundary, device-sync-service, deviceSync, three-devices, i18n y g8-ui en verde. No verificado: dos dispositivos reales; ledger-relay, peerjs-server y Aztec quedan para otra pasada.
 - [~] SESSION 23-Dic-Marca (Claude, a petición del operador: la marca de Aztec Network en todo, su nombre fuera de los documentos y los documentos al día) | claude/aztec-brand
   - Marca: papel, tinta y una lima en la app, la web, /docs, los correos y la imagen de redes (docs/design/BRAND.md). Tokens en app/ledger-tokens.css, app/ledger-ds.css, app/brand.css y tailwind.config.ts; Martel, Geist y Geist Mono en app/fonts; textura «Cipher»; temas Lime e Ink; fondos Cipher. Herramientas idempotentes en scripts/brand (apply, check, cipher); `npm run check:brand` en ci.yml.
   - Logo de Aztec: apagado (D-1). Falta su permiso por escrito (docs/PENDING_OPERATOR.md).
