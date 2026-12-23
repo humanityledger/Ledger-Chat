@@ -302,7 +302,7 @@ No era una de las 300 pantallas. Es la función que la investigación (`docs/res
 | 132 | Archivos de la comunidad | Solo diseño | `CommunityMediaSheet`. |
 | 133 | Invitación caducada | Solo diseño | Caducidad de invitaciones en `app/api/chat/communities/join`. |
 | 134 | Solicitud de entrada enviada | **Integrado** (ola 41) | `JoinRequestSentSheet` en lugar del aviso, desde la pestaña Comunidades y desde el enlace de invitación. Fuera: «Te avisaremos aquí» (no hay aviso al aprobar) y «Retirar la solicitud» (no hay ruta). |
-| 135 | Normas de la comunidad | Función nueva | No existen normas de la comunidad. |
+| 135 | Normas de la comunidad | Función nueva | No existen normas de la comunidad. Ola 77: ficha `docs/plan/fichas/135-normas-de-la-comunidad.md` (Propuesta, **Necesita decisión**): la descripción del grupo de XMTP lleva la marca `hl.community.v1` y no sirve; o una columna nueva en el servidor (en claro, revisada en las públicas, pantalla 220) o una publicación fijada cifrada con lo que ya hace 145. Sin código. |
 | 137 | Modo lento activo | Solo diseño | Modo lento (`lib/communities/settings.ts`). |
 | 138 | Comunidad antigua en solo lectura | Solo diseño | Decidido (16-12): nada se borra; el tablero sin fecha de borrado. Comunidades antiguas en solo lectura: `lib/communities/legacy.ts`. |
 | 139 | Transferir la propiedad | Función nueva | No existe transferir la propiedad. |
