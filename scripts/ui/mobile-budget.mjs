@@ -30,7 +30,9 @@ const gz = (buf) => zlib.gzipSync(buf, { level: 9 }).length;
 const kb = (n) => +(n / 1024).toFixed(1);
 
 const html = (await get('/')).toString('utf8');
-if (!html.includes('data-landing="mobile"')) { console.error('FAIL: / did not serve the phone tree to an iPhone'); process.exit(1); }
+// One landing for every screen since 21/11/2026 (app/page.tsx). This line still asked for the phone's own tree, retired that
+// day, so the check stopped here and the budgets below were never read (found 23/12/2026).
+if (!html.includes('data-site="public"')) { console.error('FAIL: / did not serve the landing to an iPhone'); process.exit(1); }
 const attr = (tag, name) => (new RegExp(`${name}="([^"]+)"`).exec(tag) || [])[1];
 const scripts = [...new Set([...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]))];
 const styles = [...new Set([...html.matchAll(/<link[^>]+rel="stylesheet"[^>]*>/g)].map((m) => attr(m[0], 'href')).filter(Boolean))];

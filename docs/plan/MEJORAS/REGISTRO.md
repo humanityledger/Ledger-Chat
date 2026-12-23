@@ -18,18 +18,28 @@ Estados posibles:
 
 | Id | Mejora | Estado | PR | Antes | Después |
 |----|--------|--------|----|-------|---------|
-| X-01 | Traducciones por fragmentos | PR abierto | #684 | Choques de i18n en casi cada ola (#659, #671, #672 el 23-dic) | Se mide la semana siguiente a la fusión |
-| X-03 | Plantilla de PR: qué y por qué, medición, carril | PR abierto | #685 | Solo la lista de seguridad (que cita un `routes.csv` inexistente: anotado para la auditoría) | — |
-| X-80 | CI: seis workflows ya no corren dos veces por commit; el push nuevo cancela el viejo | PR abierto | #687 | 51–83 checks por PR; mediana de 142 min hasta los 4 obligatorios en verde; 22 de 23 PR fusionados antes | Se mide en los 10 PR siguientes |
+| X-01 | Traducciones por fragmentos | fusionado | #684 | Choques de i18n en casi cada ola (#659, #671, #672 el 23-dic) | Se mide la semana siguiente a la fusión |
+| X-03 | Plantilla de PR: qué y por qué, medición, carril | fusionado | #685 | Solo la lista de seguridad (que cita un `routes.csv` inexistente: anotado para la auditoría) | — |
+| X-80 | CI: seis workflows ya no corren dos veces por commit; el push nuevo cancela el viejo | fusionado | #687 | 51–83 checks por PR; mediana de 142 min hasta los 4 obligatorios en verde; 22 de 23 PR fusionados antes | Se mide en los 10 PR siguientes |
+
+## Sesiones 2 y 3 (23-dic-2026)
+
+| Id | Mejora | Estado | PR | Antes | Después |
+|----|--------|--------|----|-------|---------|
+| X-20 | Inventario de estado en proceso + historias que resucitaban con dos instancias | fusionado | #692 | Una historia borrada seguía visible hasta 24 h en otra instancia | 0 (test con dos instancias). Cuatro casos de seguridad pasados a la auditoría (`ESTADO_EN_PROCESO.md`) |
+| M-055 | Reintentos comunes (`lib/net/retry.ts`) + stream del chat con fluctuación | PR abierto | #694 | 1.000 clientes cortados a la vez volvían en el mismo instante | Repartidos en más de 10 franjas de 100 ms |
+| X-40 | Límites de error por zona (contacto, ajustes, solicitudes) | PR abierto | #696 | 0 zonas: un fallo en un panel tumbaba la app y se mostraba `error.message` | 3 zonas; nunca el texto del error |
+| M-008 | Sin `transition-all` | PR abierto | #699 | 19 | 0 (test) |
+| M-018 | `decoding="async"` en el chat; lazy solo con tamaño fijo | PR abierto | #700 | 25 imágenes del chat decodificadas en el hilo principal | 0 (test) |
 
 ## Estado verificado del resto (orden de partida de la Parte 6)
 
 | Id | Mejora | Estado en el código (23-dic) |
 |----|--------|------------------------------|
 | R-base | Línea base de rendimiento | Pendiente. Hace falta un navegador con perfil de CPU y red. Desde la sesión en la nube no se puede medir `/chat` (bloqueo por país de EE. UU.) |
-| X-20 | Inventario de estado en proceso | A comprobar. Candidato conocido: `lib/chat/onionQueue.ts` («en proceso»). El hub de eventos usa Redis entre instancias (`lib/events/hub.ts`) |
-| M-055 | Reintentos únicos | Parcial: solo en `lib/xmtp/client.ts`; no hay un helper común |
-| X-40 | Límites de error por zona | Pendiente: solo `app/error.tsx` y `app/global-error.tsx` (por ruta), ningún `ErrorBoundary` por zona |
+| X-20 | Inventario de estado en proceso | Hecho: #692 (fusionado) |
+| M-055 | Reintentos únicos | Helper y primer uso: #694. Falta migrar los `fetch` del cliente que fallan a la primera |
+| X-40 | Límites de error por zona | 3 zonas: #696. Siguientes: visor de fotos, llamadas, hilo |
 | M-081 | Catálogo único de errores | Parcial: existe `lib/errors/catalog.ts`; falta comprobar que todos los errores visibles salgan de ahí |
 | M-014 | Aztec fuera del bundle de `/chat` | A comprobar: hay `dynamic(() => import(…))` en `LedgerChatV2.tsx` y `EthereumWalletLoader.tsx`; falta medir el bundle |
 | M-013 | Partir `LedgerChatV2.tsx` | Pendiente |
@@ -43,10 +53,10 @@ Estados posibles:
 | M-045 | Onboarding por invitación | A comprobar |
 | M-067 | Aviso de dispositivo nuevo | A comprobar: `hooks/useOwnDevicesCoverage.ts` y `lib/events/kinds.ts` tocan los dispositivos propios |
 | M-082 | Diagnóstico exportable | Pendiente |
-| M-008 | `transition-all` restantes | Parcial: quedan 19 en `components/` y `app/` (sin contar el CSS compilado) |
+| M-008 | `transition-all` restantes | Hecho: #699 |
 | M-009 | `content-visibility` en la lista | Parcial: está en `app/globals.css`; falta la prueba en Safari |
 | M-017 | Tope de memoria del historial local | Pendiente |
-| M-018 | `decoding="async"` en imágenes | Parcial: en 7 componentes; falta el inventario del resto y los tamaños fijos |
+| M-018 | `decoding="async"` en imágenes | Chat, comunidades y regalos: #700. Falta la landing y fijar alto a las imágenes del hilo |
 | M-020 | Modo de datos reducidos | Pendiente |
 | M-057 | Búsqueda local indexada | Parcial: búsqueda local de la ola 045 (`test/unit/chat/local-search-boards-045-046.test.ts`); falta índice en worker y medición con 100k mensajes |
 | M-073 | Migraciones en pre-deploy | Parcial: `MIGRATIONS_IN_PREDEPLOY` en `start.sh`; falta el patrón expandir-migrar-contraer probado en sandbox |

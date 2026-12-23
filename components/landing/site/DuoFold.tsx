@@ -20,7 +20,7 @@
  * (EAGER_FRAMES), six at a time (three on a slow link), both
  * ends first and then finer and finer (lib/landing/duoFold.ts, loadOrder, fetchLanes); on a slow
  * link or with Data Saver, every other frame only. Each is decoded at the size the stage shows it
- * (decodeScale), so a phone holds stage-sized frames, not 1600 px ones. The decoded frames kept are
+ * (decodeScale), off the main thread (frameDecoder), so a phone holds stage-sized frames, not 1600 px ones. The decoded frames kept are
  * bounded by their size (decodeBudget), at half the memory on iOS and small devices (memoryCap).
  * One passive scroll listener, at most one draw per animation frame.
  *
@@ -30,6 +30,7 @@
 import React from 'react';
 import s from './site.module.css';
 import { DUO_FOLD, duoFrameUrl, duoStillUrl } from '@/lib/landing/devices';
+import { frameDecoder } from '@/lib/landing/frameDecoder';
 import { boxAt, EAGER_FRAMES, decodeBudget, decodeScale, fetchEveryFrame, fetchLanes, foldAngle, glide, loadOrder, memoryCap, nearestFrame, postureOf, stageScale, type PostureId } from '@/lib/landing/duoFold';
 
 interface Copy {
@@ -119,16 +120,21 @@ export function DuoFold({ copy }: { copy: Copy }) {
       res = decodeScale(DUO_FOLD.boxes, w, h, fs.w, fs.h);
     };
 
-    const decode = (i: number) => {
+    const decoder = frameDecoder();
+    let skipped = false;
+    const decode = (i: number, now = false) => {
       const b = blobs[i];
       if (i < 0 || i >= N || !b || bitmaps.has(i) || pending.has(i)) return;
+      // The frame asked for goes in at once; the ones ahead of it wait for a free place, so a flick never leaves a queue of
+      // frames nobody will see in front of the one on screen.
+      if (pending.size >= (now ? 4 : 2)) { skipped = true; return; }
       pending.add(i);
-      // Decoded at the size the stage shows it; a browser without resize options decodes it whole.
+      // Decoded at the size the stage shows it.
       const [, , cw, ch] = DUO_FOLD.crops[size][i];
       const opts: ImageBitmapOptions | undefined = res < 0.98
         ? { resizeWidth: Math.max(1, Math.round(cw * res)), resizeHeight: Math.max(1, Math.round(ch * res)), resizeQuality: 'high' }
         : undefined;
-      (opts ? createImageBitmap(b, opts).catch(() => createImageBitmap(b)) : createImageBitmap(b)).then((bmp) => {
+      decoder.decode(b, opts).then((bmp) => {
         pending.delete(i);
         if (!alive) { bmp.close(); return; }
         bitmaps.set(i, bmp);
@@ -146,7 +152,8 @@ export function DuoFold({ copy }: { copy: Copy }) {
         if (drawn < 0 || Math.abs(i - f) < Math.abs(drawn - f)) {
           drawn = -1;
           schedule();
-        }
+        } else if (skipped) schedule();
+        skipped = false;
       }, () => pending.delete(i));
     };
 
@@ -156,7 +163,7 @@ export function DuoFold({ copy }: { copy: Copy }) {
       // The nearest fetched frame, and the ones the fold is turning towards, decoded ahead.
       const want = nearestFrame(f, N, (i) => !!blobs[i], ahead);
       if (want < 0) return;
-      for (const i of [want, want + ahead, want - ahead, want + 2 * ahead, want + 3 * ahead, want + 5 * ahead]) decode(i);
+      for (const i of [want, want + ahead, want - ahead, want + 2 * ahead, want + 3 * ahead, want + 5 * ahead]) decode(i, i === want);
       // On screen: that frame once decoded; until then the nearest decoded one, alone.
       const idx = bitmaps.has(want) ? want : nearestFrame(f, N, (i) => bitmaps.has(i), ahead);
       const a = idx >= 0 ? bitmaps.get(idx) : undefined;
@@ -295,6 +302,7 @@ export function DuoFold({ copy }: { copy: Copy }) {
       io.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      decoder.close();
       for (const b of bitmaps.values()) b.close();
       bitmaps.clear();
       delete sec.dataset.drawn;

@@ -12,6 +12,10 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 23-Dic-Mejoras-2y3 (Claude, programa docs/plan/PROMPT_MEJORAS_Y_ESCALA_2026-12-23.md) | claude/mejoras-registro-2y3
+  - Fusionados ya: #684 X-01, #685 X-03, #687 X-80, #692 X-20. Abiertos: #694 M-055 (lib/net/retry.ts; stream con fluctuación), #696 X-40 (SafeErrorBoundary por zona, sin error.message; 3 paneles), #699 M-008 (0 transition-all), #700 M-018 (decoding async en el chat; lazy solo con tamaño fijo).
+  - #694 y #696 tocan LedgerChatV2.tsx en zonas distintas: git merge-tree de las dos ramas, sin conflictos.
+  - Evidencia: vitest stories-replicas 2/2, retry 17/17, zone-boundary 10/10, guardas de transition-all e imágenes; suites que tocan cada fichero con el mismo resultado antes y después; tsc --strict de lib/net/retry.ts; check:copy, check:patterns, check:brand.
 - [~] SESSION 23-Dic-Auditoría-1 (Claude, programa docs/plan/PROMPT_AUDITORIA_TOTAL_2026-12-24.md) | claude/auditoria-registro
   - Hallazgos: 4 altos (AT-000, AT-002, AT-003, AT-011), 5 medios, 4 bajos. Más AT-001 (en privado), AT-010 (por comprobar) y AT-014 (decisión). Registro: docs/audit/AUDITORIA_TOTAL/REGISTRO.md.
   - PR: #686 XMTP con la clave pública en la configuración y #689 sesiones, fusionados. Abiertos: #693 dependencias, #695 límites, #697 mensajes hostiles y el de este registro.
@@ -69,6 +73,7 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
   - Causa de lo que pesaba: `next.config.js` cambiaba la lista entera de minimizadores de Next por Terser, así que el CSS de toda la app salía sin minimizar. Vuelve el de CSS.
   - Portada: selector de idioma ligero (el completo traía framer-motion, el motor de ajustes y la sincronización), máscaras en WebP sin pérdida, foto del héroe para pantallas de 1,75 a 2x, fotogramas del plegable después de cargar y en pequeño en cualquier móvil, póster de la película al acercarse, y el movimiento al desplazar lee antes de escribir.
   - De paso: con movimiento reducido el carné del registro no se veía; en el móvil el texto de los pasos se transparentaba tras la escena; contraste de los pasos por encima de 4,5:1.
+  - Segunda parte (claude/landing-fold-worker): los fotogramas del plegable se descodifican en un worker; en WebKit era lo que hacía lentos los fotogramas del desplazamiento. Se restaura `scripts/ui/landing-webkit.mjs`, que la rama de laboratorio (#691) había sustituido en main, y `mobile-budget.mjs` mide la portada actual.
   - Evidencia: docs/audit/VERIFICATION_2026-12-23_PORTADA.md.
 - [~] SESSION 23-Dic-LogoAztec (Claude, a petición del operador) | claude/aztec-logo-on
   - Logo de Aztec encendido por decisión del operador (23-dic-2026, 13:36): D-1 cerrada. Un componente (`components/brand/AztecWordmark.tsx`) lo dibuja con las reglas de https://aztec.network/media; registro en `public/brand/README.md`, que dice que no hay permiso escrito archivado. Sigue la frase de no afiliación.
