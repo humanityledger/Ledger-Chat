@@ -12,6 +12,8 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 23-Dic-ColaCI (Claude, a petición del operador: integrar lo que falte) | claude/ci-sin-cola
+  - 640 ejecuciones en cola. `ubuntu-latest` ya es la imagen 26.04 y sus trabajos esperaban unas dos horas; los que piden 22.04 o 24.04 empiezan en segundos (Lighthouse de #706: 8 s). Todos los workflows piden `ubuntu-24.04` por su nombre y `test/unit/ci/runner-image.test.ts` lo mantiene.
 - [~] SESSION 23-Dic-W76 (Claude, scheduled run: one wave of PROMPT_INTEGRACION_TOTAL; block B, plan wave 55: the dark theme seen in a conversation) | claude/wave-76-dark-theme-chrome
   - First: open PRs at 13:55 UTC: no `claude/wave-*` PR open (#701, #702, #703 and two dependabot PRs, none a wave); nothing to repair.
   - Wave choice: map-status.py on main 8d35179, 197 rows in «Integrado». «Solo diseño» left: 004 (needs the operator: the wallet option beside the passkey), 049 (the universal scanner is the entry and device-link screen, with wallet signing and the `system_handshake` cookie) and 054 («New chat» today focuses the search; the board is a new sheet, a change of behaviour); 007 008 138 181 207 excluded by this run's standing orders. Block B: 230 needs no money, keys, identity, moderation, legal text or operator figure; the others keep the reasons in their rows (015/030 data, 088 and 195 the operator, 123 moderation, 125 data, 214 passkey, 219 OD-8, 291 needs 290).

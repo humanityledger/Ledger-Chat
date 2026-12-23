@@ -26,7 +26,7 @@ jobs:
   # 
   validate:
     name:  Type & Lint Validation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
@@ -63,7 +63,7 @@ jobs:
   # 
   contracts:
     name:  Contract Compile & Audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -98,7 +98,7 @@ jobs:
   # 
   build:
     name:  Production Build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     needs: [validate]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
@@ -152,7 +152,7 @@ jobs:
   # 
   tag:
     name: ️ Auto-tag Release
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [build]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:

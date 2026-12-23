@@ -30,7 +30,7 @@ jobs:
   # --- Job 1: Invariant Test Battery --------------------------------------------
   invariant-tests:
     name: Invariant Tests (A1 through A7 + PXE + VK + Rate Bound)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -79,7 +79,7 @@ jobs:
   # ─── Job 2: Fortification & Fuzz ─────────────────────────────────────────
   fortification:
     name: 300-Item Fortification + 60k Fuzz
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -121,7 +121,7 @@ jobs:
   # ─── Job 3: Dependency Audit ─────────────────────────────────────────────
   dependency-audit:
     name: npm audit — Block on any vulnerability
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -161,7 +161,7 @@ jobs:
   # ─── Job 4: No-Simulation String Guard ───────────────────────────────────
   no-simulation-guard:
     name: Simulation String Guard (Fr.random / mock / simulated)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -198,7 +198,7 @@ jobs:
   # ─── Job 5: aztec-nr artifact integrity ─────────────────────────────────
   vk-integrity:
     name: aztec-nr artifacts match their pins
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

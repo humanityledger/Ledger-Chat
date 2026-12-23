@@ -28,7 +28,7 @@ jobs:
   # --- Job 1: Full adversarial test suite -----------------------------------
   adversarial-tests:
     name: Adversarial Test Suite
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -63,7 +63,7 @@ jobs:
   # --- Job 2: Static security analysis -------------------------------------
   static-analysis:
     name: Static Security Analysis
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -171,7 +171,7 @@ jobs:
   # --- Job 3: Dependency security audit -------------------------------------
   dependency-audit:
     name: Dependency Security Audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -232,7 +232,7 @@ jobs:
   # --- Job 4: Circuit constraint coverage check ----------------------------
   circuit-coverage:
     name: aztec-nr artifacts and circuit invariants
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -255,7 +255,7 @@ jobs:
   # --- Job 5: PXE boundary and key material security -----------------------
   pxe-key-security:
     name: PXE Boundary and Key Material Security
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -283,7 +283,7 @@ jobs:
   # --- Job 6: IP and watermark verification --------------------------------
   ip-verification:
     name: IP and Watermark Verification
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

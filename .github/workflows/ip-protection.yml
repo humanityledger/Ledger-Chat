@@ -27,7 +27,7 @@ jobs:
   # --- Job 1: Cryptographic Authorship Watermark Check -----------------------
   authorship-watermark:
     name: Verify Cryptographic Authorship Watermarks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -55,7 +55,7 @@ jobs:
   # --- Job 2: GitHub Code Search for IP Clones ------------------------------
   ip-clone-search:
     name: GitHub Code Search — Unique Circuit Identifiers
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -134,7 +134,7 @@ jobs:
   # --- Job 3: Dependency Lockfile Integrity Check ----------------------------
   lockfile-integrity:
     name: Dependency Lockfile Integrity
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -193,7 +193,7 @@ jobs:
   # --- Job 4: Secret Leak Detection in Recent Commits ------------------------
   secret-scan:
     name: Secret Leak Detection
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       # 11 commits so that each of the 10 scanned commits has its parent: in a
@@ -258,7 +258,7 @@ jobs:
   # --- Job 5: VK Artifact Tamper Detection -----------------------------------
   vk-tamper-detection:
     name: VK Artifact Tamper Detection
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
