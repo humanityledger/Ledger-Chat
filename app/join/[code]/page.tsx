@@ -86,7 +86,7 @@ export default async function JoinCommunityPage({ params }: Props) {
     return (
       <Layout>
         <section className="flex flex-col items-center text-center gap-3 pt-6" data-testid="join-expired">
-          <span className="w-16 h-16 rounded-full bg-[#fdf1e8] text-[var(--ld-warn)] flex items-center justify-center" aria-hidden="true">
+          <span className="w-16 h-16 rounded-full bg-[#fdf5e6] text-[var(--ld-warn)] flex items-center justify-center" aria-hidden="true">
             <Clock size={26} strokeWidth={1.9} />
           </span>
           <h1 className="ld-display">{t("This invitation has expired")}</h1>

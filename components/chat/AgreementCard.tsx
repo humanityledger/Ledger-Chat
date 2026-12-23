@@ -71,7 +71,7 @@ function Label({ icon, children }: { icon: React.ReactNode; children: React.Reac
 function Note({ tone, children }: { tone: 'info' | 'warn' | 'ok'; children: React.ReactNode }) {
   const cls =
     tone === 'warn'
-      ? 'text-[#7a2e12] bg-[#fdf0eb] border-[#f5d3c4]'
+      ? 'text-[#a82e25] bg-[#fdeeec] border-[#f1c7c3]'
       : tone === 'ok'
         ? 'text-[#3d6b00] bg-[#faffe6] border-[#faffe6]'
         : 'text-[#4b4f3b] bg-[#f9f3ea] border-[#e8e8e6]';
@@ -397,7 +397,7 @@ function InviteCard({ raw, isMe, dmPeerInboxId, senderInboxId, selfInboxId }: Ag
       {actions && !busy && <div className="mt-3 flex gap-2">{actions}</div>}
       {/* Claim, refund, withdraw and cancel prove on this device; accepting does not. */}
       {actions && !busy && (accepted || role === 'sender') && <div className="mt-2"><ProvingMemoryNote /></div>}
-      <p className="mt-3 text-[12px] text-[#93958a]">
+      <p className="mt-3 text-[12px] text-[#626554]">
         {tr("{value} · contract{value2}{short}", { value: AZTEC_WALLET_CONFIG.network === 'mainnet' ? tr("{networkLabel} · real funds, not audited", { networkLabel: networkLabel() }) : tr("Aztec test network · test tokens with no value"), value2: ' ', short: short(summary.instanceAddress) })}
       </p>
     </div>

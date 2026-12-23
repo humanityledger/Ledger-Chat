@@ -268,12 +268,12 @@ html[data-hl-device="phone"] body,
    repaints (it animated box-shadow, a repaint on every frame for as long as the dot was shown). */
 .lg-sync-dot, .lg-rec-dot { position: relative; isolation: isolate; width: 10px; height: 10px; border-radius: 999px; }
 .lg-sync-dot { background: #3d6b00; }
-.lg-rec-dot { background: #e5484d; }
+.lg-rec-dot { background: #c0362c; }
 .lg-sync-dot::after, .lg-rec-dot::after {
   content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
 }
 .lg-sync-dot::after { background: rgba(61, 107, 0, 0.35); animation: lg-pulse 1.6s ease-out infinite; }
-.lg-rec-dot::after { background: rgba(229, 72, 77, 0.4); animation: lg-pulse 1.2s ease-out infinite; }
+.lg-rec-dot::after { background: rgba(192, 54, 44, 0.4); animation: lg-pulse 1.2s ease-out infinite; }
 @keyframes lg-pulse { 0% { scale: 1; opacity: 1; } 100% { scale: 3; opacity: 0; } }
 .hl-verified-check { filter: drop-shadow(0 0.5px 0 rgba(255, 249, 242, 0.6)); transition: filter 160ms ease; }
 .hl-verified-check:hover { filter: drop-shadow(0 0 3px rgba(20, 25, 0, 0.35)); }
@@ -367,11 +367,11 @@ html[data-hl-device="phone"] [data-hl-list-col] .overflow-y-auto .overflow-y-aut
 }
 .lg-swipe-gem:hover { filter: brightness(1.05); }
 .lg-swipe-gem:active { scale: 0.9; filter: brightness(1.08); }
-.lg-gem-pin     { --gem-hi: #d98a04; --gem-lo: #b26e02; --gem-halo: rgba(194, 120, 3, 0.45); }
+.lg-gem-pin     { --gem-hi: #292e17; --gem-lo: #141900; --gem-halo: rgba(20, 25, 0, 0.45); }
 .lg-gem-read    { --gem-hi: #3d6b00; --gem-lo: #3d6b00; --gem-halo: rgba(61, 107, 0, 0.45); }
 .lg-gem-archive { --gem-hi: #626554; --gem-lo: #141900; --gem-halo: rgba(20, 25, 0, 0.45); }
 .lg-gem-mute    { --gem-hi: #626554; --gem-lo: #4b4f3b; --gem-halo: rgba(75, 79, 59, 0.40); }
-.lg-gem-delete  { --gem-hi: #eb4349; --gem-lo: #c9282e; --gem-halo: rgba(217, 48, 54, 0.45); }
+.lg-gem-delete  { --gem-hi: #c0362c; --gem-lo: #a82e25; --gem-halo: rgba(192, 54, 44, 0.45); }
 
 
 /* iOS / iPadOS WebKit: same look, a lower blur radius per layer. */

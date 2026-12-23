@@ -132,7 +132,7 @@ export function PhoneLinkQr({ onPhone = false }: { onPhone?: boolean } = {}) {
               <li><span>2</span><span>{t('Point your phone camera at it, or open ledgerchat.org/connect on the phone and tap "Create a passkey on this device".')}</span></li>
               <li><span>3</span><span>{t('Create a passkey with Face ID on the phone, then confirm here with your passkey.')}</span></li>
             </ol>
-            {st.k === 'error' ? <p className="mt-3 rounded-2xl bg-[#fff4f2] px-4 py-3 text-[13px] text-[#8a2a17]">{st.message}</p> : null}
+            {st.k === 'error' ? <p className="mt-3 rounded-2xl bg-[#fdeeec] px-4 py-3 text-[13px] text-[#a82e25]">{st.message}</p> : null}
             <button type="button" className={s.btn} onClick={() => void open()} disabled={st.k === 'loading'}>
               {st.k === 'loading' ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <QrCode size={17} aria-hidden="true" />}
               {t('Show the code')}

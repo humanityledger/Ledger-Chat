@@ -36,7 +36,7 @@ export function RowTicks({ status, readReceipts }: { status?: string; readReceip
   const g = rowTickGlyph(status, readReceipts);
   if (!g) return null;
   const label = sendStatusLabel(status, { readReceipts });
-  const color = g === 'read' ? 'text-[#6F9400]' : 'text-[#93958a]';
+  const color = g === 'read' ? 'text-[#6F9400]' : 'text-[#626554]';
   return (
     <svg width={16} height={11} viewBox="0 0 16 11" fill="none" role="img" aria-label={label} className={`shrink-0 ${color}`}>
       <title>{label}</title>

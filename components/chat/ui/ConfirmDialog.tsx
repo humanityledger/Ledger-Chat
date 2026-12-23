@@ -39,7 +39,7 @@ export function ConfirmDialog({ open, title, text, confirmLabel, danger = true, 
             <button ref={cancelRef} type="button" onClick={onCancel} className="h-11 rounded-xl lg-card text-[15px] font-semibold text-[#141900] hover:bg-[#f9f3ea]">
               {t("Cancel")}
             </button>
-            <button type="button" onClick={onConfirm} className={`h-11 rounded-xl text-[15px] font-semibold ${danger ? 'lg-card text-[#c0362c] border border-[#f3c9c4] hover:bg-[#fdf3f2]' : 'bg-[#141900] lg-ink text-white hover:bg-[#292e17]'}`}>
+            <button type="button" onClick={onConfirm} className={`h-11 rounded-xl text-[15px] font-semibold ${danger ? 'lg-card text-[#c0362c] border border-[#f1c7c3] hover:bg-[#fdeeec]' : 'bg-[#141900] lg-ink text-white hover:bg-[#292e17]'}`}>
               {confirmLabel}
             </button>
           </div>

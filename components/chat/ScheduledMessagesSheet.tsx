@@ -36,7 +36,7 @@ export function ScheduledMessagesSheet({ open, items, preview, onCancel, onClose
                   <span className="block text-[15px] font-semibold text-[#141900]">{cap(whenLabel(m.sendAt, t))}</span>
                   <span className="block text-[13px] text-[#4b4f3b] line-clamp-2 break-words">{preview(m.content)}</span>
                 </span>
-                <button type="button" onClick={() => onCancel(m.id)} className="shrink-0 h-11 px-3.5 rounded-xl lg-card text-[14px] font-semibold text-[#c0362c] hover:bg-[#fdf3f2]" aria-label={t("Cancel the message for {when}", { when: whenLabel(m.sendAt, t) })}>
+                <button type="button" onClick={() => onCancel(m.id)} className="shrink-0 h-11 px-3.5 rounded-xl lg-card text-[14px] font-semibold text-[#c0362c] hover:bg-[#fdeeec]" aria-label={t("Cancel the message for {when}", { when: whenLabel(m.sendAt, t) })}>
                   {t("Cancel")}
                 </button>
               </li>

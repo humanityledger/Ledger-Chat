@@ -169,7 +169,7 @@ export function ProfilePanel({ address, name, photo, onEditName, onEditUsername,
           </Row>
         ) : u.error && !u.username ? (
           <Row icon={<AtSign size={18} strokeWidth={1.8} style={{ color: INK }} />} trailing={<RetryButton onRetry={u.reload} />}>
-            <span className="text-[14px] leading-snug" style={{ color: '#B42318' }} role="alert">{u.error}</span>
+            <span className="text-[14px] leading-snug" style={{ color: '#C0362C' }} role="alert">{u.error}</span>
           </Row>
         ) : u.username ? (
           <div className="relative" ref={menuRef}>
@@ -192,7 +192,7 @@ export function ProfilePanel({ address, name, photo, onEditName, onEditUsername,
                       setConfirmDelete(false);
                     }
                   }}
-                  className={`icon-btn h-9 px-3 rounded-full text-[14px] font-semibold text-white bg-[#b42318] hover:bg-[#962018] disabled:opacity-40 ${FOCUS}`}
+                  className={`icon-btn h-9 px-3 rounded-full text-[14px] font-semibold text-white bg-[#c0362c] hover:bg-[#a82e25] disabled:opacity-40 ${FOCUS}`}
                 >
                   {tr("Delete")}
                 </button>
@@ -217,7 +217,7 @@ export function ProfilePanel({ address, name, photo, onEditName, onEditUsername,
               </Row>
             )}
             {menu && (
-              <div role="menu" aria-label={tr("Username options")} className="absolute right-3 top-[46px] z-20 w-[220px] lg-card rounded-2xl shadow-[0_16px_48px_-8px_rgba(16,24,40,0.28)] p-1.5">
+              <div role="menu" aria-label={tr("Username options")} className="absolute right-3 top-[46px] z-20 w-[220px] lg-card rounded-2xl shadow-[0_16px_48px_-8px_rgba(20,25,0,0.28)] p-1.5">
                 <MenuItem icon={<Copy size={16} strokeWidth={1.8} />} onClick={() => { setMenu(false); void copy(`@${u.username}`, 'Username'); }}>{tr("Copy username")}</MenuItem>
                 <MenuItem icon={<Pencil size={16} strokeWidth={1.8} />} onClick={() => { setMenu(false); onEditUsername(); }}>{tr("Change username")}</MenuItem>
                 <MenuItem icon={<Trash2 size={16} strokeWidth={1.8} />} danger onClick={() => { setMenu(false); setConfirmDelete(true); }}>{tr("Delete username")}</MenuItem>
@@ -267,7 +267,7 @@ function MenuItem({ icon, children, onClick, danger }: { icon: React.ReactNode; 
       type="button"
       role="menuitem"
       onClick={onClick}
-      className={`w-full flex items-center gap-3 px-3 h-10 rounded-xl text-[14.5px] text-left ${danger ? 'text-[#b42318] hover:bg-[#fff1f0]' : 'text-[#141900] hover:bg-[#f2ede4]'} ${FOCUS}`}
+      className={`w-full flex items-center gap-3 px-3 h-10 rounded-xl text-[14.5px] text-left ${danger ? 'text-[#c0362c] hover:bg-[#fdeeec]' : 'text-[#141900] hover:bg-[#f2ede4]'} ${FOCUS}`}
     >
       {icon}
       {children}

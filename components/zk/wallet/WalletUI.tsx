@@ -14,7 +14,7 @@
  *   LINE     #E8E8E6           hairlines
  *   SURFACE  #F9F3EA           quiet fills
  *   OK       #3D6B00   5.9:1   settled
- *   BAD      #B42318   6.6:1   failed
+ *   BAD      #C0362C   6.6:1   failed
  *
  * Nothing here reads the wallet. These are pieces; ZkWalletPanel and the sheets
  * put real numbers in them.
@@ -42,7 +42,7 @@ export const INK_3 = '#626554';
 export const LINE = '#e8e8e6';
 export const SURFACE = '#f9f3ea';
 export const OK = '#3d6b00';
-export const BAD = '#b42318';
+export const BAD = '#c0362c';
 
 /** Ring shown on keyboard focus only. */
 export const FOCUS = 'focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#141900]/25 focus-visible:ring-offset-1';
@@ -140,8 +140,8 @@ export function TokenMark({ symbol, size = 28, bare }: { symbol: string; size?: 
   return (
     <span
       aria-hidden="true"
-      className="inline-flex items-center justify-center rounded-full shrink-0 text-white font-semibold select-none"
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.46), lineHeight: 1, background: bg }}
+      className="inline-flex items-center justify-center rounded-full shrink-0 font-semibold select-none"
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.46), lineHeight: 1, background: bg, color: bg === TOKEN_TINT.ETH ? '#141900' : '#fff9f2' }}
     >
       {glyph}
     </span>
@@ -226,7 +226,7 @@ export function ActionTile({
       onClick={onClick}
       disabled={disabled}
       className={`group h-[76px] rounded-2xl flex flex-col items-center justify-center gap-1.5 transition-colors duration-150 disabled:opacity-40 ${FOCUS} ${
-        primary ? 'lg-lens lg-lens-dark bg-[#141900] text-white hover:bg-[#292e17] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_24px_-14px_rgba(13,15,20,0.7)]' : 'lg-tile text-[#141900]'
+        primary ? 'lg-lens lg-lens-dark bg-[#141900] text-white hover:bg-[#292e17] shadow-[inset_0_1px_0_rgba(255,249,242,0.16),0_10px_24px_-14px_rgba(20,25,0,0.7)]' : 'lg-tile text-[#141900]'
       }`}
     >
       <span
@@ -261,8 +261,8 @@ export function PrimaryButton({
       onClick={onClick}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      className={`lg-lens lg-lens-wide lg-lens-dark w-full min-h-[56px] px-5 rounded-[18px] text-[16px] font-semibold tracking-[-0.01em] flex items-center justify-center gap-2 transition-colors disabled:bg-[#f2ede4] disabled:text-[#93958a] ${FOCUS} ${
-        tone === 'danger' ? 'bg-[#b42318] hover:bg-[#962018] text-white' : `bg-[#141900] hover:bg-[#292e17] text-white ${pieceClass.primary}`
+      className={`lg-lens lg-lens-wide lg-lens-dark w-full min-h-[56px] px-5 rounded-[18px] text-[16px] font-semibold tracking-[-0.01em] flex items-center justify-center gap-2 transition-colors disabled:bg-[#f2ede4] disabled:text-[#626554] ${FOCUS} ${
+        tone === 'danger' ? 'bg-[#c0362c] hover:bg-[#a82e25] text-white' : `bg-[#141900] hover:bg-[#292e17] text-white ${pieceClass.primary}`
       }`}
     >
       {busy && <Spinner />}
@@ -332,7 +332,7 @@ export function Pill({ tone = 'neutral', children }: { tone?: PillTone; children
   const style: Record<PillTone, string> = {
     neutral: 'bg-[#f2ede4] text-[#4b4f3b]',
     ok: 'bg-[#faffe6] text-[#3d6b00]',
-    bad: 'bg-[#fdecea] text-[#b42318]',
+    bad: 'bg-[#fdeeec] text-[#c0362c]',
     wait: 'bg-[#f2ede4] text-[#141900]',
   };
   return (
@@ -578,8 +578,8 @@ export function AddressBox({ label, value }: { label: string; value: string }) {
 export function Notice({ tone = 'info', children, action }: { tone?: 'info' | 'warn' | 'bad'; children: React.ReactNode; action?: React.ReactNode }) {
   const style = {
     info: 'bg-[#f9f3ea] border-[#e8e8e6] text-[#4b4f3b]',
-    warn: 'bg-[#fff8eb] border-[#f2dcae] text-[#6b4a00]',
-    bad: 'bg-[#fdf3f2] border-[#f3c9c4] text-[#b42318]',
+    warn: 'bg-[#fdf5e6] border-[#f1dcb0] text-[#8f5b00]',
+    bad: 'bg-[#fdeeec] border-[#f1c7c3] text-[#c0362c]',
   }[tone];
   return (
     <div role={tone === 'bad' ? 'alert' : 'status'} className={`rounded-2xl border px-4 py-3 text-[14px] leading-snug break-words ${style}`}>
@@ -626,7 +626,7 @@ export function AmountInput({
   return (
     <div
       className={`rounded-[24px] border px-5 pt-4 pb-4 transition-colors ${
-        invalid ? 'border-[#f3c9c4] bg-[#f9f3ea]' : 'border-transparent bg-[#f9f3ea] focus-within:bg-white focus-within:border-[#e8e8e6]'
+        invalid ? 'border-[#f1c7c3] bg-[#f9f3ea]' : 'border-transparent bg-[#f9f3ea] focus-within:bg-white focus-within:border-[#e8e8e6]'
       }`}
     >
       <label htmlFor={id} className="block text-[14px] font-medium" style={{ color: INK_3 }}>
@@ -722,7 +722,7 @@ export function Sheet({
         animate={{ y: 0 }}
         exit={{ y: 48 }}
         transition={SPRING.settle}
-        className={`${materialClass} max-h-[92%] flex flex-col rounded-t-[32px] shadow-[0_-12px_40px_rgba(16,24,40,0.12)] outline-none`}
+        className={`${materialClass} max-h-[92%] flex flex-col rounded-t-[32px] shadow-[0_-12px_40px_rgba(20,25,0,0.12)] outline-none`}
       >
         <MaterialGuilloche />
         <div className="shrink-0 px-5 pt-3">

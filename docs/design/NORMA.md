@@ -27,7 +27,7 @@ Móvil 390 × 844 (referencia), escritorio 1440 × 900 en tres columnas (navegac
 | `--ld-surface` | #fff9f2 | #1c220a | Tarjetas |
 | `--ld-subtle` | #f2ede4 | #292e17 | Notas, fondos de icono |
 | `--ld-lit` / `--ld-on-lit` | #c8fa00 / #141900 | | Lo encendido: fondo lima, tinta encima |
-| `--ld-ok` / `--ld-warn` / `--ld-danger` | #3d6b00 / #9a3412 / #b42318 | | Estados, siempre con icono y palabra |
+| `--ld-ok` / `--ld-warn` / `--ld-danger` | #3d6b00 / #8f5b00 / #c0362c | | Estados, siempre con icono y palabra |
 | `--ld-gold` | #ddab3d | | Solo lo compartido y la verificación humana |
 
 Titulares en Martel 400: `ld-display` 28/30, espaciado -4,5 %. Todo lo demás en Geist, pesos 400, 500 y 600: `ld-title` 17/22, `ld-body` 15/22, `ld-meta` 13/19, `ld-small` 12,5/17, `ld-label` 12/16 en mayúsculas con espaciado +10 %. Nunca por debajo de 12. Espaciado en base 4. Radios 10 (controles), 12 (notas), 16 (tarjetas y burbujas). Contraste mínimo 4,5:1 sobre las tres superficies; zonas táctiles de 44 × 44. Foco: anillo de tinta con halo lima. Un color nuevo no entra en un componente (`npm run check:brand`).

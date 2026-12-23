@@ -270,7 +270,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
           <button type="button" className="lg-ink mt-2.5 w-full min-h-[40px] rounded-full bg-[#141900] text-white text-[13.5px] font-semibold disabled:opacity-60" disabled={asked === 'asking'} onClick={() => { void ask(); }}>
             {asked === 'asking' ? tr("Asking…") : asked === 'asked' ? tr("Ask again") : tr("Ask {who} for their address", { who })}
           </button>
-          {asked === 'failed' && <p role="alert" className="mt-1.5 text-[12.5px] text-[#7a2d24]">{tr("The request was not sent. Check your connection and try again.")}</p>}
+          {asked === 'failed' && <p role="alert" className="mt-1.5 text-[12.5px] text-[#a82e25]">{tr("The request was not sent. Check your connection and try again.")}</p>}
         </div>
       )}
 
@@ -321,7 +321,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
         <input className={`${field} mt-1`} inputMode="decimal" autoComplete="off" placeholder="0.00" value={amount} disabled={busy || !!prefill} onChange={(e) => setAmount(cleanAmount(e.target.value))} />
       </label>
       {prefill?.maybePaidElsewhere && (
-        <div role="status" data-testid="maybe-paid-elsewhere" className="rounded-xl bg-[#fff8eb] border border-[#f1dfb6] px-3 py-2 text-[13px] text-[#6b4a12]">
+        <div role="status" data-testid="maybe-paid-elsewhere" className="rounded-xl bg-[#fdf5e6] border border-[#f1dcb0] px-3 py-2 text-[13px] text-[#8f5b00]">
           <p>{tr("This chat already has a payment for this request, maybe from another of your devices. Check it before paying again.")}</p>
           <label className="mt-2 flex items-start gap-2">
             <input type="checkbox" className="mt-0.5" checked={confirmedUnpaid} disabled={busy} onChange={(e) => setConfirmedUnpaid(e.target.checked)} />
@@ -333,13 +333,13 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
       <ProvingMemoryNote />
       {ALPHA && <AlphaRiskAck kind="payment" value={ack} onChange={setAck} disabled={busy} />}
       {busy && <ProvingStatus label={tr("Checking the address, then proving the payment on this device")} startedAt={startedAt || Date.now()} />}
-      {paused && <p role="status" className="rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24]">{paused}</p>}
+      {paused && <p role="status" className="rounded-xl bg-[#fdeeec] border border-[#f1c7c3] px-3 py-2 text-[13px] text-[#a82e25]">{paused}</p>}
       {recipientIssue && (
-        <p role="status" data-testid="beta-recipient" className={recipientIssue.checking ? 'text-[13px] text-[#4b4f3b]' : 'rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24]'}>
+        <p role="status" data-testid="beta-recipient" className={recipientIssue.checking ? 'text-[13px] text-[#4b4f3b]' : 'rounded-xl bg-[#fdeeec] border border-[#f1c7c3] px-3 py-2 text-[13px] text-[#a82e25]'}>
           {tr(recipientIssue.text)}
         </p>
       )}
-      {lowBalance && !busy && <p role="status" data-testid="low-balance" className="rounded-xl bg-[#fdf3f2] border border-[#f3d4d0] px-3 py-2 text-[13px] text-[#7a2d24]">{lowBalance}</p>}
+      {lowBalance && !busy && <p role="status" data-testid="low-balance" className="rounded-xl bg-[#fdeeec] border border-[#f1c7c3] px-3 py-2 text-[13px] text-[#a82e25]">{lowBalance}</p>}
       {blocker && !busy && saysBlocker(blocker) && (
         <p role="status" data-testid="pay-blocker" data-kind={blocker.kind} className="text-[13px] text-[#4b4f3b] leading-snug">{tr(blocker.text, blocker.vars)}</p>
       )}
@@ -347,7 +347,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
         {busy ? tr("Proving on this device…") : tr("Send privately")}
       </button>
       {feeAsk && <PublicFeeConsent busy={busy} onConfirm={() => { void send(true); }} onCancel={() => setFeeAsk(null)} />}
-      {error && <p className="text-[13px] text-[#7a2e12] bg-[#fdf0eb] border border-[#f5d3c4] rounded-xl px-3 py-2" role="alert">{error}</p>}
+      {error && <p className="text-[13px] text-[#a82e25] bg-[#fdeeec] border border-[#f1c7c3] rounded-xl px-3 py-2" role="alert">{error}</p>}
       <button type="button" className="w-full min-h-[44px] text-[13.5px] text-[#4b4f3b]" disabled={busy} onClick={onClose}>{tr("Cancel")}</button>
     </div>
   );

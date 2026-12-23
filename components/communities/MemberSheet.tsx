@@ -205,7 +205,7 @@ export function MembersPanel({ people, me, nameFor, onOpen, onClose }: {
           </div>
           <label className="lg-recessed flex items-center gap-2 mx-3 mb-2 h-10 px-3 rounded-xl bg-[#f2ede4] text-[#626554]">
             <Search size={16} aria-hidden="true" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search members')} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-[#141900] placeholder:text-[#93958a]" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search members')} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-[#141900] placeholder:text-[#626554]" />
           </label>
           {chips.length > 2 && (
             <div className="flex flex-wrap gap-1.5 px-3 pb-2.5" role="group" aria-label={t('Filter by role')} data-testid="member-role-chips">
@@ -213,7 +213,7 @@ export function MembersPanel({ people, me, nameFor, onOpen, onClose }: {
                 const on = filter === r; const n = r === 'ALL' ? people.members.length : counts[r];
                 return (
                   <button key={r} type="button" aria-pressed={on} onClick={() => setFilter(r)} className={`icon-btn shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[13px] font-medium ${on ? 'bg-[#141900] lg-ink text-white' : 'bg-[#f2ede4] text-[#4b4f3b] hover:bg-[#e8e8e6]'}`}>
-                    {r === 'ALL' ? t('All') : t(ROLE_LABEL[r])}<span className={`tabular-nums ${on ? 'text-white/70' : 'text-[#93958a]'}`}>{n}</span>
+                    {r === 'ALL' ? t('All') : t(ROLE_LABEL[r])}<span className={`tabular-nums ${on ? 'text-white/70' : 'text-[#626554]'}`}>{n}</span>
                   </button>
                 );
               })}

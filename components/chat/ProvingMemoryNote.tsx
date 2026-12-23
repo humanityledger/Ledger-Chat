@@ -8,7 +8,7 @@ export function ProvingMemoryNote() {
   useEffect(() => setRisk(provingMemoryAtRisk(currentDeviceHints())), []);
   if (!risk) return null;
   return (
-    <p role="note" className="text-[12.5px] leading-snug text-[#7a4a00] bg-[#fff6e5] border border-[#f3dfb5] rounded-xl px-3 py-2">
+    <p role="note" className="text-[12.5px] leading-snug text-[#8f5b00] bg-[#fdf5e6] border border-[#f1dcb0] rounded-xl px-3 py-2">
       {PROVING_MEMORY_WARNING}
     </p>
   );

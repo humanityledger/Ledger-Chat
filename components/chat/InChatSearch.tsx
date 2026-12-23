@@ -57,7 +57,7 @@ export function highlightMatches(text: string, query: string): React.ReactNode {
   const parts = text.split(new RegExp(`(${escapeRegex(query)})`, "gi"));
   return parts.map((part, i) =>
     part.toLowerCase() === query.toLowerCase() ? (
-      <mark key={i} className="bg-[#fdecc8] text-[#141900] rounded-[2px] px-[1px]">{part}</mark>
+      <mark key={i} className="bg-[#ecffa8] text-[#141900] rounded-[2px] px-[1px]">{part}</mark>
     ) : (
       part
     )

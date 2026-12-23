@@ -94,7 +94,7 @@ export const PaymentRequestCard = React.memo(function PaymentRequestCard({ raw, 
     <PaymentCardFrame eyebrow={`${isMe ? tr("You asked") : tr("Payment request")} · ${view.symbol}`} status={pill} testId="payment-request-card" state={incoherent ? 'invalid' : state.kind}>
       <CardAmount value={amountValue} symbol={view.symbol} />
       {req.memo && <p className="mt-2 break-words text-[13.5px] leading-snug text-[#141900]">{req.memo}</p>}
-      <p className={`mt-1.5 text-[12.5px] leading-snug ${incoherent ? 'text-[#b42318]' : state.kind === 'paid' ? 'text-[#3d6b00]' : state.kind === 'open' ? 'text-[#4b4f3b]' : 'text-[#b42318]'}`}>{status}</p>
+      <p className={`mt-1.5 text-[12.5px] leading-snug ${incoherent ? 'text-[#c0362c]' : state.kind === 'paid' ? 'text-[#3d6b00]' : state.kind === 'open' ? 'text-[#4b4f3b]' : 'text-[#c0362c]'}`}>{status}</p>
       <dl className="mt-3 border-t border-[#f2ede4] pt-1.5">
         <SpecRow label={tr("Network")}>{tr(networkLabel())}</SpecRow>
         <SpecRow label={tr("Open until")}>{expires.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}</SpecRow>

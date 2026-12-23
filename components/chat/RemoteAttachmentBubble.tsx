@@ -18,7 +18,7 @@ import { decryptAttachment, type AttachmentMessage, GCM_TAG_BYTES } from '@/lib/
 import { renderableAs, sniffType, type SniffedType } from '@/lib/chat/file-sniff';
 import { useT } from '@/lib/i18n/client';
 
-const CARD = 'lg-card rounded-2xl bg-white border border-[#e8e8e6] shadow-[0_1px_2px_rgba(16,24,40,0.04)]';
+const CARD = 'lg-card rounded-2xl bg-white border border-[#e8e8e6] shadow-[0_1px_2px_rgba(20,25,0,0.04)]';
 /** Above this, video and files load only when tapped. */
 const AUTO_LOAD_BYTES = 8 * 1024 * 1024;
 
@@ -119,7 +119,7 @@ export function RemoteAttachmentBubble({
   if (state === 'error') {
     return (
       <div className={`${CARD} ${corner} flex items-center gap-2.5 px-3.5 py-3 min-w-[220px] max-w-[300px]`} role="status">
-        <AlertTriangle size={16} strokeWidth={1.9} className="text-[#b54708] shrink-0" aria-hidden="true" />
+        <AlertTriangle size={16} strokeWidth={1.9} className="text-[#8f5b00] shrink-0" aria-hidden="true" />
         <span className="flex flex-col min-w-0">
           <span className="text-[14px] font-medium text-[#141900] truncate">{att.kind === 'audio' ? t("Voice message") : att.filename}</span>
           <span className="text-[12.5px] text-[#626554]">{error}</span>

@@ -59,20 +59,20 @@ export default function CommunitiesPage() {
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <HLLogo size={24} theme="dark" />
-            <span className="font-semibold text-[15px] tracking-tight">{t("Ledger Chat")}</span>
-            <span className="text-[15px] text-[#93958A]">/</span>
-            <span className="text-[15px] text-[#4b4f3b]">{t("Communities")}</span>
+            <span className="hidden sm:inline font-semibold text-[15px] tracking-tight whitespace-nowrap">{t("Ledger Chat")}</span>
+            <span className="hidden sm:inline text-[15px] text-[#626554]">/</span>
+            <span className="hidden sm:inline text-[15px] text-[#4b4f3b]">{t("Communities")}</span>
           </Link>
           <div className="flex items-center gap-2">
             <Link
               href="/protocol"
-              className="h-9 px-3 inline-flex items-center text-[13px] font-medium text-[#4b4f3b] hover:text-[#141900] transition-colors duration-150 ease-out"
+              className="hidden sm:inline-flex h-9 px-3 items-center text-[13px] font-medium text-[#4b4f3b] hover:text-[#141900] transition-colors duration-150 ease-out"
             >
               {t("Protocol")}
             </Link>
             <Link
               href="/chat"
-              className="h-9 px-4 inline-flex items-center bg-[#141900] hover:bg-[#292E17] text-white rounded-xl text-[13px] font-medium transition-colors duration-150 ease-out"
+              className="h-11 px-4 shrink-0 whitespace-nowrap inline-flex items-center bg-[#141900] hover:bg-[#292E17] text-white rounded-xl text-[13px] font-medium transition-colors duration-150 ease-out"
             >
               {t("Open Ledger Chat")}
             </Link>
@@ -93,7 +93,7 @@ export default function CommunitiesPage() {
               placeholder={t("Search by name or description")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-10 pl-9 pr-3 bg-white border border-[#E8E8E6] rounded-xl text-[14px] outline-none focus:border-[#141900] transition-colors duration-150 ease-out placeholder:text-[#93958A]"
+              className="w-full h-10 pl-9 pr-3 bg-white border border-[#E8E8E6] rounded-xl text-[14px] outline-none focus:border-[#141900] transition-colors duration-150 ease-out placeholder:text-[#626554]"
             />
           </div>
         </div>

@@ -296,7 +296,7 @@
 }
 
 .textarea { padding: 14px 16px; min-height: 96px; resize: vertical; line-height: 1.45; }
-.input::placeholder, .textarea::placeholder { color: #93958a; }
+.input::placeholder, .textarea::placeholder { color: #626554; }
 .input:focus, .textarea:focus { outline: none; border-color: #141900; box-shadow: 0 0 0 4px rgba(20, 25, 0, 0.08); }
 
 .foot {

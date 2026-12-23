@@ -86,7 +86,7 @@ function CardLabel({ icon, children, aside }: { icon: React.ReactNode; children:
 function DemoNote() {
   const tr = useT();
   return (
-    <p className="mt-3 flex items-start gap-2 text-[13px] leading-snug text-[#7a5a12] bg-[#fdf6e3] border border-[#f3e3b5] rounded-xl px-3 py-2">
+    <p className="mt-3 flex items-start gap-2 text-[13px] leading-snug text-[#8f5b00] bg-[#fdf5e6] border border-[#f1dcb0] rounded-xl px-3 py-2">
       <Info size={14} strokeWidth={2} className="mt-[1px] shrink-0" aria-hidden="true" />
       {tr("This chat card does not move funds. A private payment is the wallet transfer, not this message.")}
     </p>
@@ -385,7 +385,7 @@ const ZkInvoiceBubble = React.memo(({ content, isMe }: { content: string; isMe: 
   }
   const overdue = invoice.status === 'unpaid' && invoice.dueDate < Date.now();
   const state = invoice.status === 'paid' ? 'Paid' : overdue ? 'Overdue' : 'Unpaid';
-  const dot = invoice.status === 'paid' ? 'bg-[#3d6b00]' : overdue ? 'bg-[#e5484d]' : 'bg-[#93958a]';
+  const dot = invoice.status === 'paid' ? 'bg-[#3d6b00]' : overdue ? 'bg-[#c0362c]' : 'bg-[#93958a]';
   return (
     <div className={`${CARD} min-w-[260px] max-w-[320px] p-4`}>
       <CardLabel
@@ -452,7 +452,7 @@ const LocationBubble = React.memo(({ coords, isLive }: { coords: string; isMe: b
         />
         {isLive && (
           <span className="absolute top-2 left-2 inline-flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-full shadow-sm pointer-events-none text-[12px] font-medium text-[#141900]">
-            {tr("{0} Live", { 0: <span className="w-1.5 h-1.5 rounded-full bg-[#e5484d] animate-pulse" aria-hidden="true" /> })}</span>
+            {tr("{0} Live", { 0: <span className="w-1.5 h-1.5 rounded-full bg-[#c0362c] animate-pulse" aria-hidden="true" /> })}</span>
         )}
       </div>
       <a
@@ -1287,13 +1287,13 @@ export const MessageBubble = React.memo(({
           {/* Time and delivery */}
           {!metaInside && !metaHidden && <div className={`msg-meta flex items-center gap-1.5 mt-1 px-1 ${isMe ? 'justify-end' : 'justify-start'}`}>
             {msg.viaServer && (
-              <span className="inline-flex items-center gap-1 text-[12px] text-[#9a6a12]" title={tr("This message went through our server because an encrypted connection was not available. Our server could read it.")}>
+              <span className="inline-flex items-center gap-1 text-[12px] text-[#8f5b00]" title={tr("This message went through our server because an encrypted connection was not available. Our server could read it.")}>
                 <LockOpen size={11} strokeWidth={2} aria-hidden="true" />{" "}{tr("Not end to end encrypted")}
               </span>
             )}
             {isBurning && secondsLeft !== null && (
               <span
-                className={`text-[12px] tabular-nums font-medium ${secondsLeft < 60 ? 'text-[#d93036]' : secondsLeft < 3600 ? 'text-[#e07b1b]' : 'text-[#626554]'}`}
+                className={`text-[12px] tabular-nums font-medium ${secondsLeft < 60 ? 'text-[#c0362c]' : secondsLeft < 3600 ? 'text-[#8f5b00]' : 'text-[#626554]'}`}
                 title={tr("This message disappears in {formatBurnRemaining}", { formatBurnRemaining: formatBurnRemaining(secondsLeft) })}
                 aria-label={tr("Disappears in {formatBurnRemaining}", { formatBurnRemaining: formatBurnRemaining(secondsLeft) })}
               >
@@ -1305,7 +1305,7 @@ export const MessageBubble = React.memo(({
             </span>
             {isMe && !msg.failed && <MessageTicks status={msg.status} readReceipts={readReceipts} />}
             {isMe && msg.failed && !failedReason(msg.error) && (
-              <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#b42318]" role="status">
+              <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#c0362c]" role="status">
                 <XCircle size={13} strokeWidth={2} aria-hidden="true" />{tr("Not sent")}
               </span>
             )}
@@ -1313,7 +1313,7 @@ export const MessageBubble = React.memo(({
           {/* Design 084 (14 Dec 2026): what happened, that nothing was delivered, and two ways on. */}
           {isMe && msg.failed && !metaInside && (onRetry || onDiscard) && (
             <div className="flex flex-col items-end gap-1.5 mt-1 px-1" data-testid="send-failed">
-              <span className={`text-[12.5px] leading-snug text-right max-w-[300px] ${failedReason(msg.error) ? 'text-[#b42318] font-medium' : 'text-[#4b4f3b]'}`} role={failedReason(msg.error) ? 'status' : undefined}>
+              <span className={`text-[12.5px] leading-snug text-right max-w-[300px] ${failedReason(msg.error) ? 'text-[#c0362c] font-medium' : 'text-[#4b4f3b]'}`} role={failedReason(msg.error) ? 'status' : undefined}>
                 {failedReason(msg.error) ? tr(failedReason(msg.error) as string) : tr("Nothing was delivered.")}
               </span>
               <span className="flex gap-2">

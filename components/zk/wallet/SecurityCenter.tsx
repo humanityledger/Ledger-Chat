@@ -23,14 +23,14 @@ type Tone = 'ok' | 'warn' | 'neutral';
 function Row({ tone, title, value, detail }: { tone: Tone; title: string; value: string; detail: string }) {
   const t = useT();
   const Icon = tone === 'ok' ? CheckCircle2 : tone === 'warn' ? AlertTriangle : Circle;
-  const color = tone === 'ok' ? OK : tone === 'warn' ? '#b54708' : '#93958a';
+  const color = tone === 'ok' ? OK : tone === 'warn' ? '#8f5b00' : '#93958a';
   return (
     <li className="flex gap-3 py-3.5 border-t border-[#f2ede4] first:border-t-0">
       <Icon size={19} strokeWidth={2} className="shrink-0 mt-[1px]" style={{ color }} aria-hidden="true" />
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-[15px] font-semibold" style={{ color: INK }}>{title}</span>
-          <span className="text-[13px] font-semibold text-right shrink-0" style={{ color: tone === 'warn' ? '#b54708' : INK_2 }}>
+          <span className="text-[13px] font-semibold text-right shrink-0" style={{ color: tone === 'warn' ? '#8f5b00' : INK_2 }}>
             <span className="sr-only">{tone === 'ok' ? t("In place: ") : tone === 'warn' ? t("Attention: ") : ''}</span>
             {value}
           </span>

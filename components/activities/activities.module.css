@@ -20,10 +20,11 @@
   --line: #e8e8e6;
   --text: #141900;
   --text-2: #626554;
-  --violet: #141900;
-  --live: #6f9400;
-  --warn: #f59e0b;
-  --danger: #ff3b30;
+  --violet: #ecffa8; /* a payment or a proof in course; it was violet until 23 Dec 2026 */
+  --live: #c8fa00;
+  --warn: #efb543;
+  --danger: #c0362c;
+  --danger-lit: #ff6a5c; /* on ink */
   --focus: #141900;
   --r-island: 999px;
   --r-island-open: 28px;
@@ -33,7 +34,7 @@
   --t-ui: 13px;
   --t-small: 12px;
   --t-title: 15px;
-  --font-num: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-num: var(--font-code);
   --island-edge: rgba(255, 249, 242, 0.09);
   --island-track: rgba(255, 249, 242, 0.16);
   --aura: transparent;
@@ -108,7 +109,7 @@
 }
 .auraLive { --aura: var(--live); }
 .auraWarn { --aura: var(--warn); }
-.auraDanger { --aura: var(--danger); }
+.auraDanger { --aura: var(--danger-lit); }
 .auraViolet { --aura: var(--violet); }
 .auraNeutral { --aura: transparent; }
 /* A live call or a recording breathes every 2.6 s: a wash of the aura colour inside the island
@@ -201,7 +202,7 @@
 .quick:hover { background: #e8e8e6; }
 .quick:active { transform: scale(0.95); }
 .quickDanger { background: var(--danger); color: #fff9f2; }
-.quickDanger:hover { background: #e5352b; }
+.quickDanger:hover { background: #a82e25; }
 .dot {
   width: 24px;
   height: 24px;
@@ -211,10 +212,10 @@
   flex: none;
   color: #fff9f2;
 }
-.dotLive { background: var(--live); }
-.dotWarn { background: var(--warn); }
+.dotLive { background: var(--live); color: #141900; }
+.dotWarn { background: var(--warn); color: #141900; }
 .dotDanger { background: var(--danger); }
-.dotViolet { background: var(--violet); }
+.dotViolet { background: var(--violet); color: #141900; }
 .dotNeutral { background: var(--island-2); }
 /* 292: the in-app notice shows who wrote by their initials (two letters at 12px fit the 24px mark). */
 .dotInitials { font-size: var(--t-small); font-weight: 700; line-height: 1; letter-spacing: 0; }
@@ -247,7 +248,7 @@
   transition: transform 90ms linear;
 }
 .waveLive { --wave: var(--live); }
-.waveDanger { --wave: var(--danger); }
+.waveDanger { --wave: var(--danger-lit); }
 .waveViolet { --wave: #626554; }
 .wavePulse .waveBar { animation: wavePulse 1.15s ease-in-out infinite; }
 .wavePulse .waveBar:nth-child(2), .wavePulse .waveBar:nth-child(4) { animation-duration: 0.9s; }
@@ -268,7 +269,7 @@
 .ringArcLive { transition: stroke-dasharray 1000ms linear; }
 .ringCore { position: relative; display: grid; place-items: center; }
 .ringPct { font-size: 8.5px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.inlineIcon { vertical-align: -1px; margin-right: 4px; }
+.inlineIcon { display: inline; vertical-align: -1px; margin-right: 4px; }
 .minimalGroup {
   position: relative;
   pointer-events: auto;
@@ -458,7 +459,7 @@
   place-items: center;
   flex: none;
 }
-.stepMarkDone { background: var(--live); border-color: var(--live); color: #fff9f2; }
+.stepMarkDone { background: var(--live); border-color: var(--live); color: #141900; }
 .stepMarkNow { border-color: var(--violet); }
 .stepMarkFail { background: var(--danger); border-color: var(--danger); color: #fff9f2; }
 .actions {
@@ -495,10 +496,10 @@
 .btn:active { transform: scale(0.96); }
 .btnIcon { width: 40px; padding: 0; }
 .btnSmall { width: 30px; min-width: 30px; height: 30px; }
-.btnLive { background: var(--live); }
-.btnLive:hover { background: #6f9400; }
+.btnLive { background: var(--live); color: #141900; }
+.btnLive:hover { background: #dcfd5c; }
 .btnDanger { background: var(--danger); }
-.btnDanger:hover { background: #e5352b; }
+.btnDanger:hover { background: #a82e25; }
 .btnOn { background: #fff9f2; color: var(--ink); }
 .btnOn:hover { background: #e8e8e6; }
 .spin { animation: spin 0.9s linear infinite; }
@@ -616,7 +617,7 @@
 .barBtnOn { background: #fff9f2; color: var(--ink); }
 .barBtnOn:hover { background: #e8e8e6; }
 .barBtnDanger { background: var(--danger); }
-.barBtnDanger:hover { background: #e5352b; }
+.barBtnDanger:hover { background: #a82e25; }
 
 .voice {
   background: var(--surface);
@@ -672,20 +673,20 @@
 .vBtnOn { background: var(--ink); color: #fff9f2; }
 .vBtnOn:hover { background: #292e17; }
 .vBtnDanger { background: var(--danger); color: #fff9f2; }
-.vBtnDanger:hover { background: #e5352b; }
+.vBtnDanger:hover { background: #a82e25; }
 
 /* ── iOS 26.3 Liquid Glass (28 Nov 2026) ────────────────────────────────────────────────────────
    Island: smoked obsidian glass, the hardware-dark identity kept. Voice window: Liquid Porcelain.
    Video window: crystal refraction ring, smoked-crystal chips and buttons. Compact round buttons keep
    their size on phones (the 44 px minimum in globals.css stretched them into ovals). */
 .island {
-  background-color: rgba(20, 25, 0, 0.84);
+  background-color: rgba(20, 25, 0, 0.94);
   -webkit-backdrop-filter: blur(28px) saturate(190%);
   backdrop-filter: blur(28px) saturate(190%);
   box-shadow: var(--sh-island), 0 12px 34px -12px color-mix(in srgb, var(--aura) 62%, transparent),
     inset 0 1px 0 rgba(255, 249, 242, 0.24), inset 0 0 0 0.75px rgba(255, 249, 242, 0.14);
 }
-.island:hover:not(.expanded) { background-color: rgba(20, 25, 0, 0.88); }
+.island:hover:not(.expanded) { background-color: #141900; }
 .sheen {
   background:
     linear-gradient(135deg, rgba(255, 249, 242, 0.12) 0%, rgba(255, 249, 242, 0.02) 38%, rgba(255, 249, 242, 0) 62%),
@@ -694,6 +695,12 @@
 .stackRow { background: rgba(255, 249, 242, 0.07); box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.10); }
 .btn { background: rgba(255, 249, 242, 0.10); box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.16), inset 0 0 0 0.5px rgba(255, 249, 242, 0.12); }
 .btn:hover { background: rgba(255, 249, 242, 0.16); }
+/* After the glass, or it covers them: the answer in lime with ink on it, the end in red, a key that is on in paper. */
+.btnLive, .btnLive:hover { background: var(--live); color: #141900; box-shadow: none; }
+.btnLive:hover { background: #dcfd5c; }
+.btnDanger { background: var(--danger); }
+.btnDanger:hover { background: #a82e25; }
+.btnOn, .btnOn:hover { background: #fff9f2; color: var(--ink); }
 .btn.btn { min-height: 40px; }
 
 .voice {
@@ -712,7 +719,7 @@
 }
 .vBtn:hover { background: #fff9f2; }
 .vBtnOn { background: rgba(20, 25, 0, 0.9); box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.22), 0 4px 12px -4px rgba(20, 25, 0, 0.4); }
-.vBtnDanger { background: linear-gradient(180deg, #ff5a4f, #ef3b30); box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.35); }
+.vBtnDanger { background: #c0362c; box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.35); }
 
 .video { box-shadow: var(--sh-window), inset 0 0 0 1px rgba(255, 249, 242, 0.28); }
 .selfView { box-shadow: inset 0 0 0 1px rgba(255, 249, 242, 0.4), 0 6px 18px -6px rgba(20, 25, 0, 0.5); }

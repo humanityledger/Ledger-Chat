@@ -1,6 +1,6 @@
 type Ramp = Record<string, string>;
 export const PAPER: string, INK: string, LIME: string, LIME_TINT: string, LIME_SOFT: string, OK: string, OK_LIT: string;
-export const GREY: Record<50 | 100 | 200 | 300, string>, TONES: Record<string, string>, NEUTRALS: Ramp, ACCENT: Ramp, GREENS: Ramp, KEEP: Set<string>;
+export const GREY: Record<50 | 100 | 200 | 300, string>, TONES: Record<string, string>, NEUTRALS: Ramp, ACCENT: Ramp, GREENS: Ramp, REDS: Ramp, AMBERS: Ramp, KEEP: Set<string>;
 export function rgb(hex: string): number[];
 export function hex(c: number[]): string;
 export function lum(c: string | number[]): number;

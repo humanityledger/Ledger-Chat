@@ -336,7 +336,7 @@ export function ZkInvoiceModal({
                   <p className="text-[12.5px] text-gray-500">{__t("The private rail uses Aztec test network tokens, which have no value.")}</p>
                 )}
                 {feeAsk && <PublicFeeConsent busy={isPaying} onConfirm={() => { void handlePayInvoice(true); }} onCancel={() => setFeeAsk(null)} />}
-                {payError && <p role="alert" className="text-[13px] text-[#d93036]">{payError}</p>}
+                {payError && <p role="alert" className="text-[13px] text-[#c0362c]">{payError}</p>}
 
                 <button
                   onClick={() => setShowPublicRail(true)}
@@ -450,7 +450,7 @@ export function ZkInvoiceModal({
                     <button
                       type="button"
                       onClick={() => handleRemoveItem(idx)}
-                      className="p-2 text-gray-400 hover:text-[#d93036] transition"
+                      className="p-2 text-gray-400 hover:text-[#c0362c] transition"
                     >
                       <Trash2 size={14} />
                     </button>

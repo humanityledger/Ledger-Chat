@@ -6,7 +6,7 @@
 
      canvas    porcelain white with pearl and ice halos, as the chat
      capsule   frost glass at the top: the app and the kind of call
-     base      the person's picture on a glass base tinted with their own colour (--hue)
+     base      the person's picture on a glass base tinted with their own tone (--tone)
      keys      the in-call dock's keys: green answer, red decline, porcelain glass for the rest
      camera    while a video call rings, your own camera under a veil, and smoked glass on it
 
@@ -215,7 +215,7 @@
   max-width: 100%;
 }
 
-/* The glass base: a squircle of frost tinted with the person's colour, the picture set in it. */
+/* The base: a squircle of paper with a hairline, the picture set in it. Flat (docs/design/BRAND.md). */
 .base {
   position: relative;
   display: grid;
@@ -223,16 +223,8 @@
   width: 172px;
   height: 172px;
   border-radius: 54px;
-  background-image:
-    radial-gradient(90% 70% at 30% 10%, rgba(255, 249, 242, 0.9), rgba(255, 249, 242, 0) 60%),
-    linear-gradient(160deg, hsl(var(--hue, 250) 70% 97%) 0%, hsl(var(--hue, 250) 45% 92%) 100%);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 249, 242, 1),
-    inset 0 -1px 0 hsl(var(--hue, 250) 30% 70% / 0.18),
-    inset 0 0 0 1px rgba(255, 249, 242, 0.7),
-    0 0 0 0.5px rgba(20, 25, 0, 0.07),
-    0 28px 56px -26px hsl(var(--hue, 250) 40% 30% / 0.38),
-    0 8px 22px -12px rgba(20, 25, 0, 0.14);
+  background: #fff9f2;
+  box-shadow: 0 0 0 1px rgba(20, 25, 0, 0.08), 0 24px 48px -28px rgba(20, 25, 0, 0.4);
 }
 
 /* A hairline of light just outside the base: depth without movement. */
@@ -241,7 +233,7 @@
   inset: -12px;
   border-radius: 64px;
   border: 1px solid rgba(255, 249, 242, 0.85);
-  box-shadow: 0 0 0 0.5px hsl(var(--hue, 250) 30% 50% / 0.1);
+  box-shadow: 0 0 0 0.5px rgba(20, 25, 0, 0.08);
   pointer-events: none;
 }
 
@@ -304,7 +296,7 @@
 }
 
 .address {
-  font-family: var(--hl-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-code);
   font-size: 12.5px;
   letter-spacing: 0.01em;
   color: #626554;
@@ -324,7 +316,7 @@
   color: #4b4f3b;
 }
 
-.statusWarn { color: #8a5a00; }
+.statusWarn { color: #8f5b00; }
 
 .dot {
   width: 7px;
@@ -335,7 +327,7 @@
 
 .dotWait { background: #b6b8b0; box-shadow: 0 0 0 3px rgba(182, 184, 176, 0.18); }
 .dotLive { background: #6f9400; box-shadow: 0 0 0 3px rgba(111, 148, 0, 0.16); }
-.dotWarn { background: #d08a12; box-shadow: 0 0 0 3px rgba(208, 138, 18, 0.18); }
+.dotWarn { background: #8f5b00; box-shadow: 0 0 0 3px rgba(143, 91, 0, 0.18); }
 
 .sep { color: #b6b8b0; }
 
@@ -413,15 +405,15 @@
 .key:disabled:not(.keyAnswer) { filter: saturate(0.6) brightness(0.97); }
 
 .keyAnswer {
-  background: linear-gradient(180deg, #6f9400 0%, #6f9400 100%);
-  color: #fff9f2;
-  box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.38), inset 0 -1px 0 rgba(61, 107, 0, 0.12), 0 16px 30px -14px rgba(111, 148, 0, 0.72);
+  background: #c8fa00; /* to answer is the lit action */
+  color: #141900;
+  box-shadow: inset 0 0 0 1px rgba(20, 25, 0, 0.12), 0 16px 30px -14px rgba(20, 25, 0, 0.5);
 }
 
 .keyDecline {
-  background: linear-gradient(180deg, #ff5a4f 0%, #ef3b30 100%);
+  background: #c0362c;
   color: #fff9f2;
-  box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.35), inset 0 -1px 0 rgba(90, 0, 0, 0.12), 0 16px 30px -14px rgba(239, 59, 48, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 249, 242, 0.35), inset 0 -1px 0 rgba(90, 0, 0, 0.12), 0 16px 30px -14px rgba(20, 25, 0, 0.5);
 }
 
 .keyAnswer:hover,
@@ -496,7 +488,7 @@
   margin: 0 auto;
   z-index: 1;
 }
-.weakNoteIcon { flex: none; margin-top: 1px; color: var(--ld-warn, #9a3412); }
+.weakNoteIcon { flex: none; margin-top: 1px; color: var(--ld-warn, #8f5b00); }
 
 /* ── Small screens ───────────────────────────────────────────────────────── */
 

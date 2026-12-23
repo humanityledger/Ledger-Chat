@@ -463,7 +463,7 @@ export default function ScanPage() {
               <h2 className="text-white text-2xl mb-2 text-center font-display font-normal leading-[1.06] tracking-[-0.045em]">{tr("Link this computer?")}</h2>
               <p className="text-white/80 text-[15px] text-center mb-4 leading-relaxed px-4">
                 {tr("{0} wants to use your Ledger Chat account.", { 0: <strong>{linkLabel ?? tr("A computer")}</strong> })}</p>
-              <p role="note" className="text-[13px] text-center mb-3 leading-relaxed px-4 py-3 rounded-2xl bg-[#ff2a85]/10 text-[#ffb3cf] border border-[#ff2a85]/25">
+              <p role="note" className="text-[13px] text-center mb-3 leading-relaxed px-4 py-3 rounded-2xl bg-[#c0362c]/20 text-[#fdeeec] border border-[#ff6a5c]/40">
                 {tr("It will be able to read and send your messages. Only link it if you opened ledgerchat.org yourself on a computer in front of you. Never scan a code someone sent you.")}
               </p>
               <p className="text-white/50 text-[13px] text-center mb-8 leading-relaxed px-4">

@@ -223,7 +223,7 @@ function PinInput({
                     : filled
                     ? 'bg-[#141900] border-[#141900]'
                     : isActive
-                    ? 'bg-white border-[#141900] shadow-[0_0_0_3px_rgba(21,23,28,0.08)]'
+                    ? 'bg-white border-[#141900] shadow-[0_0_0_3px_rgba(20,25,0,0.08)]'
                     : 'bg-[#f2ede4] border-transparent'
                   }
                 `}
@@ -817,7 +817,7 @@ export function TuringShieldGate({
                       <motion.p
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="text-[#d93036] text-[12px] font-semibold mb-4 text-center"
+                        className="text-[#c0362c] text-[12px] font-semibold mb-4 text-center"
                       >
                         {pinSetError}
                       </motion.p>
@@ -871,7 +871,7 @@ export function TuringShieldGate({
                       <motion.p
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="text-[#d93036] text-[12px] font-semibold mb-4 text-center"
+                        className="text-[#c0362c] text-[12px] font-semibold mb-4 text-center"
                       >
                         {pinSetError}
                       </motion.p>
@@ -935,9 +935,9 @@ export function TuringShieldGate({
                     </p>
 
                     {/* Recovery reminder */}
-                    <div className="w-full bg-[#FFF9E6] border border-[#F5C518]/30 rounded-2xl p-4 mb-7 text-left">
-                      <p className="text-[12px] font-semibold text-[#7A5C00] mb-1">{tr("Remember your PIN")}</p>
-                      <p className="text-[12.5px] text-[#7A5C00]/80 leading-relaxed">{tr("If you ever forget it, tap {0} on the sign in screen. A reset code will be sent to your email.", { 0: <span className="font-semibold">{tr("\"Forgot your PIN?\"")}</span> })}</p>
+                    <div className="w-full bg-[#FDF5E6] border border-[#F1DCB0]/30 rounded-2xl p-4 mb-7 text-left">
+                      <p className="text-[12px] font-semibold text-[#8F5B00] mb-1">{tr("Remember your PIN")}</p>
+                      <p className="text-[12.5px] text-[#8F5B00]/80 leading-relaxed">{tr("If you ever forget it, tap {0} on the sign in screen. A reset code will be sent to your email.", { 0: <span className="font-semibold">{tr("\"Forgot your PIN?\"")}</span> })}</p>
                     </div>
 
                     <button
@@ -982,9 +982,9 @@ export function TuringShieldGate({
 
           {/* ── Header ── */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white border border-black/[0.06] shadow-[0_4px_20px_rgba(0,0,0,0.07)] mb-5 p-2.5">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white border border-black/[0.06] shadow-[0_4px_20px_rgba(20,25,0,0.07)] mb-5 p-2.5">
               {locked ? (
-                <Lock size={26} strokeWidth={1.8} className="text-[#d93036]" aria-hidden="true" />
+                <Lock size={26} strokeWidth={1.8} className="text-[#c0362c]" aria-hidden="true" />
               ) : (
                 <img src="/worldmap.png" alt={tr("Humanity Ledger")} className="w-full h-full object-contain" />
               )}
@@ -1000,7 +1000,7 @@ export function TuringShieldGate({
           </div>
 
           {/* ── Card ── */}
-          <div className="bg-white rounded-[28px] border border-black/[0.07] shadow-[0_8px_40px_rgba(0,0,0,0.07)] overflow-hidden">
+          <div className="bg-white rounded-[28px] border border-black/[0.07] shadow-[0_8px_40px_rgba(20,25,0,0.07)] overflow-hidden">
 
             {/* Verifying progress bar */}
             <AnimatePresence>
@@ -1059,9 +1059,9 @@ export function TuringShieldGate({
                           className="flex items-center gap-2 mb-4 mt-2"
                         >
                           <div className="w-4 h-4 rounded-full bg-red-100 flex items-center justify-center shrink-0">
-                            <X size={9} strokeWidth={3} className="text-[#d93036]" aria-hidden="true" />
+                            <X size={9} strokeWidth={3} className="text-[#c0362c]" aria-hidden="true" />
                           </div>
-                          <p className="text-[#d93036] text-[12px] font-semibold">{pinError}</p>
+                          <p className="text-[#c0362c] text-[12px] font-semibold">{pinError}</p>
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -1140,11 +1140,11 @@ export function TuringShieldGate({
                   >
                     <div className="w-full bg-red-50 rounded-2xl p-5 mb-5 text-center">
                       <p className="text-[13px] font-semibold text-red-600 mb-1">{tr("Access temporarily suspended")}</p>
-                      <p className="text-[12.5px] text-[#d93036]/80 leading-relaxed">
+                      <p className="text-[12.5px] text-[#c0362c]/80 leading-relaxed">
                         {tr("Too many incorrect PINs. For your protection, access is paused for 15 minutes.")}
                       </p>
                       {lockoutCountdown > 0 && (
-                        <p className="text-[22px] font-semibold text-[#d93036] mt-3 tabular-nums">
+                        <p className="text-[22px] font-semibold text-[#c0362c] mt-3 tabular-nums">
                           {Math.floor(lockoutCountdown / 60)}:{String(lockoutCountdown % 60).padStart(2, '0')}
                         </p>
                       )}
@@ -1192,7 +1192,7 @@ export function TuringShieldGate({
                     />
 
                     {resetOtpError && (
-                      <p className="text-[#d93036] text-[12px] font-semibold mt-3 text-center">
+                      <p className="text-[#c0362c] text-[12px] font-semibold mt-3 text-center">
                         {resetOtpError}
                         {resetAttemptsLeft !== null && resetAttemptsLeft > 0 && (
                           <span className="text-orange-500 ml-1">{tr("({resetAttemptsLeft} left)", { resetAttemptsLeft })}</span>

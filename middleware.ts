@@ -565,18 +565,20 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
       );
     }
     return new NextResponse(
-      `<!DOCTYPE html><html><head><title>Service Restricted</title>
+      `<!DOCTYPE html><html lang="en"><head><title>Ledger Chat is not available here</title>
        <meta name="viewport" content="width=device-width, initial-scale=1">
        <style>
-         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #fafafa; color: #111; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; padding: 20px; text-align: center; }
-         .card { max-width: 500px; padding: 40px; background: #fff; border: 1px solid #eaeaea; border-radius: 12px; }
-         h2 { margin-top: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-         p { color: #666; line-height: 1.6; margin-bottom: 24px; }
-         a { display: inline-block; padding: 10px 20px; background: #111; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 14px; }
+         body { font-family: Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f9f3ea; color: #141900; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+         .card { max-width: 460px; padding: 36px; background: #fff9f2; border: 1px solid #e8e8e6; border-radius: 22px; }
+         h1 { margin: 0; font-family: Martel, Georgia, "Times New Roman", serif; font-size: 34px; font-weight: 400; line-height: 1.08; letter-spacing: -0.045em; }
+         p { color: #4b4f3b; font-size: 16px; line-height: 1.55; margin: 14px 0 24px; }
+         a { display: inline-block; padding: 14px 20px; background: #141900; color: #fff9f2; text-decoration: none; border-radius: 14px; font-weight: 560; font-size: 15px; }
+         a:hover, a:active { background: #c8fa00; color: #141900; }
+         a:focus-visible { outline: 2px solid #141900; outline-offset: 2px; box-shadow: 0 0 0 5px #c8fa00; }
        </style>
        </head><body>
        <div class="card">
-         <h2>Unavailable in ${country}</h2>
+         <h1>Unavailable in ${country}</h1>
          <p>Ledger Chat is currently unavailable in your jurisdiction due to regulatory restrictions. The website, the documentation and the legal terms stay open.</p>
          <a href="/">Return to Home</a>
        </div>

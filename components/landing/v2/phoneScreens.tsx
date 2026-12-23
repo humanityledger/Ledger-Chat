@@ -687,16 +687,16 @@ export function StudioScreen({ p }: ScreenProps) {
       </div>
       <div style={{ margin: "14px 20px 0", borderRadius: 26, border: `1px solid ${LINE}`, overflow: "hidden", background: "#f9f3ea", ...fade(p, 0.4) }}>
         <div style={{ padding: "26px 24px 10px" }}>
-          <div style={{ fontSize: 13.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8a7f6c" }}>{tr("Since 2019")}</div>
-          <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: "-0.03em", color: "#1d1a14", marginTop: 6 }}>{tr("Café Aurora")}</div>
+          <div style={{ fontSize: 13.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#626554" }}>{tr("Since 2019")}</div>
+          <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: "-0.03em", color: "#141900", marginTop: 6 }}>{tr("Café Aurora")}</div>
         </div>
         {[["Flat white", "3.20"], ["Croissant", "2.80"], ["Cold brew", "3.90"]].map(([n, v], i) => (
-          <div key={n} style={{ display: "flex", justifyContent: "space-between", padding: "15px 24px", borderTop: i === 0 ? "none" : "1px solid #ece6da", fontSize: 18, color: "#1d1a14" }}>
+          <div key={n} style={{ display: "flex", justifyContent: "space-between", padding: "15px 24px", borderTop: i === 0 ? "none" : "1px solid #e8e8e6", fontSize: 18, color: "#141900" }}>
             <span>{n}</span><span style={{ fontVariantNumeric: "tabular-nums" }}>{tr("{v} cUSDC", { v })}</span>
           </div>
         ))}
         <div style={{ padding: "16px 24px 24px" }}>
-          <span style={{ display: "grid", placeItems: "center", height: 54, borderRadius: 27, background: "#1d1a14", color: "#fff9f2", fontSize: 17.5, fontWeight: 600 }}>{tr("Share the menu")}</span>
+          <span style={{ display: "grid", placeItems: "center", height: 54, borderRadius: 27, background: "#141900", color: "#fff9f2", fontSize: 17.5, fontWeight: 600 }}>{tr("Share the menu")}</span>
         </div>
       </div>
       <div style={{ display: "flex", gap: 10, padding: "16px 20px 0", ...fade(p, 0.7) }}>

@@ -40,7 +40,7 @@ export interface Flash { x: number; y: number; t: number }
 /** No burst lasts longer than this, frames or not. */
 export const BURST_MAX_MS = 2_600;
 
-export const PALETTE = ['#fff6c9', '#f4d06a', '#e7b84a', '#d9a93a', '#b07a1e', '#d6cdfa', '#bee3f8', '#c4f0de'];
+export const PALETTE = ['#c8fa00', '#c8fa00', '#ecffa8', '#b6de1e', '#6f9400', '#141900', '#626554', '#fff9f2'];
 
 /** The particles of one burst. `rand` is injectable for tests. */
 export function spawn(b: Burst, now: number, view: { w: number; h: number }, rand: () => number = Math.random): { parts: Particle[]; flash: Flash | null } {
@@ -137,7 +137,7 @@ export function drawFrame(ctx: Ctx2D, sprites: readonly CanvasImageSource[], par
       more = true;
       if (k > 0) {
         ctx.globalAlpha = (1 - k) * 0.7;
-        ctx.strokeStyle = '#e7b84a';
+        ctx.strokeStyle = '#c8fa00';
         ctx.lineWidth = 3 * (1 - k) + 0.5;
         ctx.beginPath(); ctx.arc(flash.x, flash.y, 30 + k * 160, 0, Math.PI * 2); ctx.stroke();
       }

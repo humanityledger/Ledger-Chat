@@ -50,8 +50,8 @@ export function sentAtTime(at: Date, locale?: string): string {
 
 const input =
   'lg-card mt-1.5 block w-full rounded-[14px] border border-[#d3d4ce] bg-white px-4 text-[15.5px] text-[#141900] ' +
-  'shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#93958A] ' +
-  'focus:border-[#141900] focus:shadow-[0_0_0_4px_rgba(11,13,18,0.08)] aria-[invalid=true]:border-[#F04438]';
+  'shadow-[0_1px_2px_rgba(20,25,0,0.04)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#626554] ' +
+  'focus:border-[#141900] focus:shadow-[0_0_0_4px_rgba(20,25,0,0.08)] aria-[invalid=true]:border-[#C0362C]';
 const label = 'block text-[14px] font-medium text-[#292e17]';
 const hint = 'text-[13px] font-normal text-[#626554]';
 const secondary =
@@ -205,8 +205,8 @@ export function BetaRequestForm({
       <ol className="mt-6 grid grid-cols-3 gap-2" aria-label={t("Questionnaire steps")}>
         {STEPS.map((x, i) => (
           <li key={x} aria-current={i === step ? 'step' : undefined}>
-            <span className={`block h-[3px] rounded-full transition-colors duration-300 ${i < step ? 'bg-[#c9a24a]' : i === step ? 'bg-[#141900]' : 'bg-[#e8e8e6]'}`} />
-            <span className={`mt-2 block text-[12px] font-medium ${i === step ? 'text-[#141900]' : i < step ? 'text-[#4b4f3b]' : 'text-[#93958a]'}`}>{i + 1}. {t(x)}</span>
+            <span className={`block h-[3px] rounded-full transition-colors duration-300 ${i < step ? 'bg-[#c8fa00]' : i === step ? 'bg-[#141900]' : 'bg-[#e8e8e6]'}`} />
+            <span className={`mt-2 block text-[12px] font-medium ${i === step ? 'text-[#141900]' : i < step ? 'text-[#4b4f3b]' : 'text-[#626554]'}`}>{i + 1}. {t(x)}</span>
           </li>
         ))}
       </ol>
@@ -313,7 +313,7 @@ export function BetaRequestForm({
       </div>
 
       {error && (
-        <p id={errId} role="alert" className="mt-5 rounded-[12px] border border-[#FECDCA] bg-[#F9F3EA]/90 px-4 py-3 text-[14px] leading-snug text-[#B42318]">{error.text}</p>
+        <p id={errId} role="alert" className="mt-5 rounded-[12px] border border-[#F1C7C3] bg-[#F9F3EA]/90 px-4 py-3 text-[14px] leading-snug text-[#C0362C]">{error.text}</p>
       )}
 
       <div className={`mt-6 grid gap-2 ${step > 0 ? 'grid-cols-[auto_1fr]' : ''}`}>

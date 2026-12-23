@@ -122,7 +122,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
   return (
     <BodyPortal>
     <div className="lg-scrim fixed inset-0 z-[260000] flex justify-end" role="dialog" aria-modal="true" aria-label={t('Shared media')} onClick={onClose}>
-      <div className="w-full sm:max-w-[520px] h-[100dvh] lg-canvas flex flex-col shadow-[0_12px_40px_rgba(16,24,40,0.14)]" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full sm:max-w-[520px] h-[100dvh] lg-canvas flex flex-col shadow-[0_12px_40px_rgba(20,25,0,0.14)]" onClick={(e) => e.stopPropagation()}>
         <header className="lg-bar relative z-10 pt-[max(8px,env(safe-area-inset-top))]">
           <div className="flex items-center gap-1 px-2 h-14">
             <button type="button" onClick={close} className="w-11 h-11 grid place-items-center rounded-full hover:bg-[#f2ede4]" aria-label={t('Back')}><ArrowLeft size={20} /></button>
@@ -144,7 +144,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
           </GlassTabs>
           <label className="lg-recessed flex items-center gap-2 mx-3 mb-3 h-10 px-3 rounded-xl bg-[#f2ede4] text-[#626554]">
             <Search size={16} aria-hidden="true" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search')} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-[#141900] placeholder:text-[#93958a]" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search')} className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-[#141900] placeholder:text-[#626554]" />
           </label>
         </header>
 
@@ -217,7 +217,7 @@ export function CommunityMediaSheet({ posts, messages, title, onClose, initialTa
                       {it.tab === 'music' && <p className="text-[14px] font-medium text-[#141900] truncate mb-2">{it.name}</p>}
                       {it.att ? <RemoteAttachmentBubble att={it.att} isMe={false} onOpenLightbox={() => {}} />
                         : it.tab === 'voice' && it.inline ? <audio src={it.inline} controls preload="none" className="w-full" /> : null}
-                      <p className="text-[12px] text-[#93958a] mt-1.5">{day(it.at)}</p>
+                      <p className="text-[12px] text-[#626554] mt-1.5">{day(it.at)}</p>
                     </div>
                   )}
                   {it.tab === 'polls' && (() => {

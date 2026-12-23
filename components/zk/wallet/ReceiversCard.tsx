@@ -514,7 +514,7 @@ function WithdrawForm({ assets, ready, l1Name, ownAddresses, evm }: { assets: Po
         />
       </label>
       {touched && problem && (
-        <p className="text-[13px]" style={{ color: '#b42318' }} role="alert">{problem}</p>
+        <p className="text-[13px]" style={{ color: '#c0362c' }} role="alert">{problem}</p>
       )}
       <PrimaryButton onClick={() => (problem ? setTouched(true) : setStep('review'))} disabled={!ready}>
         <ArrowUpRight size={18} strokeWidth={2.2} aria-hidden="true" />

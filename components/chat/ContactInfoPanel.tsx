@@ -140,13 +140,13 @@ const Row = ({
   >
     <span
       className={`${compact ? 'w-8 h-8 rounded-[9px]' : 'w-[34px] h-[34px] rounded-[10px]'} flex items-center justify-center shrink-0 ${
-        danger ? 'bg-[#FFF4F4] text-[#B42318]' : 'lg-recessed text-[#292e17]'
+        danger ? 'bg-[#FFF4F4] text-[#C0362C]' : 'lg-recessed text-[#292e17]'
       }`}
     >
       {icon}
     </span>
     <span className="flex-1 min-w-0">
-      <span className={`block ${compact ? 'text-[14px]' : 'text-[15px]'} font-medium leading-tight ${danger ? 'text-[#B42318]' : 'text-[#141900]'}`}>{label}</span>
+      <span className={`block ${compact ? 'text-[14px]' : 'text-[15px]'} font-medium leading-tight ${danger ? 'text-[#C0362C]' : 'text-[#141900]'}`}>{label}</span>
       {sublabel && <span className="block text-[12px] text-[#626554] mt-0.5 leading-snug">{sublabel}</span>}
     </span>
     <span className="flex items-center gap-2 shrink-0">
@@ -603,7 +603,7 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
             {group ? <p className="ld-meta mt-1" data-testid="group-meta">{groupMetaLine(group.roster, tr)}</p>
               : displayName !== shortAddr(peerAddress) && <p className="text-[14px] text-[#626554] font-mono tabular-nums mt-1">{shortAddr(peerAddress)}</p>}
             {verifiedPerson.verified ? (
-              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold text-[#6e470c] bg-gradient-to-b from-[#fff8e6] to-[#f6e7bf] ring-1 ring-[#e2c67f]">
+              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold text-[#6e470c] bg-gradient-to-b from-[#fdf5e6] to-[#f6e7bf] ring-1 ring-[#e2c67f]">
                 <GoldTick size={13} />{tr("Identity verified with ZKPassport")}
               </p>
             ) : null}

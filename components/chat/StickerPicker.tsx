@@ -299,7 +299,7 @@ export const PREMIUM_STICKERS: PremiumSticker[] = [
     ),
   },
   {
-    id: 'morning', code: '[PREMIUM:morning]', label: 'Good morning', group: 'moments', d: '#8a4a10', l: '#e28a2c',
+    id: 'morning', code: '[PREMIUM:morning]', label: 'Good morning', group: 'moments', d: '#8f5b00', l: '#e28a2c',
     glyph: () => (
       <g>
         <path className="a-breathe" d="M44 72 A20 20 0 0 1 84 72Z" {...S} fill={FILL} />
@@ -540,7 +540,7 @@ export const StickerPicker = React.memo(({ onSend, onClose }: {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 24, scale: 0.97 }}
         transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-        className="absolute bottom-full mb-3 left-0 right-0 bg-white rounded-t-2xl shadow-[0_8px_32px_rgba(0,0,0,0.10)] overflow-hidden z-[400] flex flex-col"
+        className="absolute bottom-full mb-3 left-0 right-0 bg-white rounded-t-2xl shadow-[0_8px_32px_rgba(20,25,0,0.10)] overflow-hidden z-[400] flex flex-col"
         onClick={e => e.stopPropagation()}
         role="dialog"
         aria-label={t("Stickers")}

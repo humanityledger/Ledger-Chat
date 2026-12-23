@@ -59,7 +59,7 @@ const CommunityAnalytics = React.lazy(() => import('@/components/chat/CommunityA
 /** Text colours on white used here, with their contrast ratio. All are at least 7:1. */
 const INK = '#141900'; // 17.9:1
 const INK_SOFT = '#4b4f3b'; // 10.4:1
-const DANGER = '#9b1c16'; // 8.0:1
+const DANGER = '#a82e25'; // 8.0:1
 
 export type ManageView =
   | 'rows' | 'pinned' | 'members' | 'invite' | 'profile' | 'channels' | 'permissions'
@@ -166,7 +166,7 @@ type Note = { kind: 'ok' | 'error'; text: string } | null;
 const btn = 'min-h-[48px] min-w-[48px] px-4 rounded-2xl text-[18px] font-semibold flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#141900]/25';
 const primary = `${btn} px-5 rounded-full bg-[#141900] lg-ink text-white hover:bg-[#292e17] disabled:bg-[#e8e8e6] disabled:text-[#4b4f3b]`;
 const secondary = `${btn} lg-pill rounded-full`;
-const dangerBtn = `${btn} px-5 rounded-full bg-[#9b1c16] text-white hover:bg-[#7f1612] disabled:bg-[#e8e8e6] disabled:text-[#4b4f3b]`;
+const dangerBtn = `${btn} px-5 rounded-full bg-[#a82e25] text-white hover:bg-[#a82e25] disabled:bg-[#e8e8e6] disabled:text-[#4b4f3b]`;
 const card = 'rounded-2xl lg-card';
 const input = 'w-full min-h-[52px] rounded-2xl lg-recessed border-2 border-transparent focus:border-[#141900] outline-none px-4 py-3 text-[18px] placeholder:text-[#4b4f3b]';
 const short = (a: string) => (a && a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a);
@@ -266,7 +266,7 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
   const noteBox = note && (
     <p
       role={note.kind === 'error' ? 'alert' : 'status'}
-      className={`rounded-2xl border px-4 py-3 text-[18px] leading-snug ${note.kind === 'error' ? 'border-[#9b1c16] bg-[#fdf3f2]' : 'border-transparent lg-card'}`}
+      className={`rounded-2xl border px-4 py-3 text-[18px] leading-snug ${note.kind === 'error' ? 'border-[#a82e25] bg-[#fdeeec]' : 'border-transparent lg-card'}`}
       style={{ color: note.kind === 'error' ? DANGER : INK }}
     >
       {note.text}
@@ -606,7 +606,7 @@ function PinnedPosts({ communityId, base, f, headers, me, nameFor, allowed }: {
 
   return (
     <>
-      {error && <p role="alert" className="rounded-2xl border border-[#9b1c16] bg-[#fdf3f2] px-4 py-3 text-[18px]" style={{ color: DANGER }}>{error}</p>}
+      {error && <p role="alert" className="rounded-2xl border border-[#a82e25] bg-[#fdeeec] px-4 py-3 text-[18px]" style={{ color: DANGER }}>{error}</p>}
       <h2 className="text-[19px] font-semibold" style={{ color: INK }}>{t("Pinned")}</h2>
       {pinned === null ? (
         <p className="text-[18px]" style={{ color: INK_SOFT }} role="status">{t("Loading…")}</p>
@@ -694,7 +694,7 @@ function MlsPinnedPosts({ community, xmtpClient, me, nameFor, allowed }: {
   const who = (p: ReaderPost) => { const l = authorLabel(p, me, nameFor); const n = l.mine ? t('You') : l.name; return l.wallet ? `${n} · ${l.wallet}` : n; };
   return (
     <>
-      {error && <p role="alert" className="rounded-2xl border border-[#9b1c16] bg-[#fdf3f2] px-4 py-3 text-[18px]" style={{ color: DANGER }}>{error}</p>}
+      {error && <p role="alert" className="rounded-2xl border border-[#a82e25] bg-[#fdeeec] px-4 py-3 text-[18px]" style={{ color: DANGER }}>{error}</p>}
       <h2 className="text-[19px] font-semibold" style={{ color: INK }}>{t("Pinned")}</h2>
       {list === null && !error ? (
         <p className="text-[18px]" style={{ color: INK_SOFT }} role="status">{t("Loading…")}</p>
@@ -814,7 +814,7 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, perms, onCha
           if (r) call('DELETE', { walletAddress: r.address }, r.address, 'The member was not removed. Try again.', mls ? 'Removed. They can no longer read new posts once the encrypted channel is updated.' : 'Removed.');
         }}
       />
-      {error && <p role="alert" className="rounded-2xl border border-[#9b1c16] bg-[#fdf3f2] px-4 py-3 text-[18px]" style={{ color: DANGER }}>{error}</p>}
+      {error && <p role="alert" className="rounded-2xl border border-[#a82e25] bg-[#fdeeec] px-4 py-3 text-[18px]" style={{ color: DANGER }}>{error}</p>}
       {ok && <p role="status" className="rounded-2xl lg-card px-4 py-3 text-[18px]" style={{ color: INK }}>{ok}</p>}
 
       {isAdmin && requests.length > 0 && (

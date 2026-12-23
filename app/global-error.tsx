@@ -94,7 +94,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
             <div style={{ display: "flex", justifyContent: "center", marginBottom: 24 }}>
               <HLLogo size={44} />
             </div>
-            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em" }}>{title}</h1>
+            <h1 style={{ margin: 0, fontFamily: "var(--font-display), Georgia, serif", fontSize: 32, fontWeight: 400, lineHeight: 1.06, letterSpacing: "-0.045em" }}>{title}</h1>
             <p style={{ margin: "8px 0 0", fontSize: 15, lineHeight: 1.5, color: "#626554" }}>
               {reloading ? "Reloading…" : text} Your wallet, keys and messages are not affected.
             </p>

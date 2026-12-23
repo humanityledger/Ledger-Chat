@@ -72,14 +72,14 @@ export function ScamShieldBanner({ enabled, owner, peer, messages, myInboxId, on
       <div
         role="alert"
         className="max-w-[460px] w-full rounded-[14px] px-4 py-3 border"
-        style={likely ? { background: '#fef3f2', borderColor: '#f3c9c4' } : { background: '#fff7ed', borderColor: '#f1d9b5' }}
+        style={likely ? { background: '#fdeeec', borderColor: '#f1c7c3' } : { background: '#fdf5e6', borderColor: '#f1dcb0' }}
       >
         <div className="flex items-start gap-2.5">
-          <span className="shrink-0 mt-[2px]" style={{ color: likely ? '#b42318' : '#9a3412' }} aria-hidden="true">
+          <span className="shrink-0 mt-[2px]" style={{ color: likely ? '#c0362c' : '#8f5b00' }} aria-hidden="true">
             <LdIcon name="alert" size={16} strokeWidth={2} />
           </span>
           <div className="min-w-0">
-            <p className="text-[14px] font-semibold" style={{ color: likely ? '#b42318' : '#9a3412' }}>{likely ? t('Possible scam') : t('Be careful')}</p>
+            <p className="text-[14px] font-semibold" style={{ color: likely ? '#c0362c' : '#8f5b00' }}>{likely ? t('Possible scam') : t('Be careful')}</p>
             <ul className="mt-1 space-y-1">
               {reasons.map((r) => <li key={r} className="text-[13px] leading-snug text-[#4b4f3b]">{t(SIGNAL_TEXT[r])}</li>)}
             </ul>

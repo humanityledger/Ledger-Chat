@@ -108,7 +108,7 @@ export function RecordCard({ message, members, arrive = false }: { message: stri
   const [play, setPlay] = useState(arrive && glass);
   return (
     <div
-      className={`w-[260px] max-w-full rounded-2xl border border-[#e8e8e6] px-3.5 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] ${glass ? 'bg-white/70' : 'bg-white'} ${play ? 'hl-seal-arrive' : ''}`}
+      className={`w-[260px] max-w-full rounded-2xl border border-[#e8e8e6] px-3.5 py-3 shadow-[0_1px_2px_rgba(20,25,0,0.04)] ${glass ? 'bg-white/70' : 'bg-white'} ${play ? 'hl-seal-arrive' : ''}`}
       onAnimationEnd={play ? (e) => { if (e.target === e.currentTarget) setPlay(false); } : undefined}
     >
       {play && Array.from({ length: SEAL_BUBBLES }, (_, n) => <i key={n} aria-hidden="true" />)}
@@ -134,7 +134,7 @@ export function RecordCard({ message, members, arrive = false }: { message: stri
           {handoff.action === 'pay' ? t("Open payment") : t("Open agreement")}
         </button>
       )}
-      {error && <p className="mt-3 text-[12.5px] text-[#9a3412]">{error}</p>}
+      {error && <p className="mt-3 text-[12.5px] text-[#8f5b00]">{error}</p>}
       {text == null && !fileUrl && !handoff && (
         <button type="button" onClick={() => { void open(); }} disabled={busy} className="mt-3 h-9 px-3 rounded-xl bg-[#141900] lg-ink text-white text-[13px] font-semibold disabled:opacity-50">
           {busy ? t("Opening") : t("Open")}

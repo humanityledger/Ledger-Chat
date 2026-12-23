@@ -5,6 +5,7 @@ import { AlertTriangle, Check, ChevronLeft, ChevronRight, Clock, Lock, MessageSq
 import s from './CallScreens.module.css';
 import { formatCallDuration } from '@/lib/calls/format';
 import { useT } from '@/lib/i18n/client';
+import { personTone } from '@/lib/brand/person';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { UserAvatar, isWalletAddress } from '@/components/chat/UserAvatar';
 import { LedgerChatIcon } from '@/components/shared/LedgerChatLogo';
@@ -26,11 +27,10 @@ export { formatCallDuration };
 
 const shorten = (a?: string | null) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : '');
 
-/** A soft colour per address, so the same person always looks the same. */
+/** The tones of an address, so the same person always looks the same (lib/brand/person.ts). */
 export function peerTint(address?: string | null) {
-  const hex = (address || '').replace(/^0x/i, '').slice(0, 6);
-  const hue = hex ? parseInt(hex, 16) % 360 : 220;
-  return { background: `hsl(${hue} 55% 91%)`, color: `hsl(${hue} 42% 28%)` };
+  const { ground, ink } = personTone(address);
+  return { background: ground, color: ink };
 }
 
 export function initialsFor(name?: string | null, address?: string | null) {
@@ -67,12 +67,6 @@ export function CallAvatar({
       {photo ? <img src={photo} alt="" /> : initialsFor(name, address)}
     </div>
   );
-}
-
-/** The hue of a person's tint, for the glass base behind their picture. */
-function hueOf(address?: string | null) {
-  const hex = (address || '').replace(/^0x/i, '').slice(0, 6);
-  return hex ? parseInt(hex, 16) % 360 : 250;
 }
 
 /** Seconds since the screen opened, ticking on its own (the chat around it does not re-render). */
@@ -136,7 +130,7 @@ function Person({
   const tr = useT();
   return (
     <div className={`${s.person} ${dark ? s.personDark : ''}`}>
-      <div className={s.base} style={{ ['--hue' as any]: hueOf(peerAddress) }}>
+      <div className={s.base} style={{ ['--tone' as any]: personTone(peerAddress).ground }}>
         <span className={s.lens} aria-hidden="true" />
         <div ref={pulseRef} className={s.voice}>
           <CallAvatar name={peerName} address={peerAddress} photo={photo} />

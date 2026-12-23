@@ -1,9 +1,9 @@
 /* /status (5 Dec 2026): the landing's field behind frosted cards, gold hairlines, five clear states. */
 .page {
   --ok: #6f9400; --ok-soft: rgba(111, 148, 0, 0.12); --ok-ink: #3d6b00;
-  --lim: #eaaa08; --lim-soft: rgba(234, 170, 8, 0.16); --lim-ink: #854a0e;
-  --deg: #f97316; --deg-soft: rgba(249, 115, 22, 0.14); --deg-ink: #b93815;
-  --out: #f04438; --out-soft: rgba(240, 68, 56, 0.12); --out-ink: #b42318;
+  --lim: #efb543; --lim-soft: rgba(239, 181, 67, 0.16); --lim-ink: #8f5b00;
+  --deg: #8f5b00; --deg-soft: rgba(143, 91, 0, 0.14); --deg-ink: #c0362c;
+  --out: #c0362c; --out-soft: rgba(192, 54, 44, 0.12); --out-ink: #c0362c;
   --none: #e8e8e6; --ink: #141900; --ink-2: #4b4f3b; --ink-3: #626554; --gold: #b07a1e;
   --glass: rgba(255, 249, 242, 0.74);
   width: 100%; max-width: 1000px; margin: 0 auto; padding: 36px var(--gutter, 22px) 96px;
@@ -33,9 +33,9 @@
 .overall_degraded::before { background: var(--deg); }
 .overall_outage::before, .overall_maintenance::before { background: var(--out); }
 .overall_operational { box-shadow: inset 0 0 0 1px rgba(111, 148, 0, 0.3), 0 24px 60px -36px rgba(111, 148, 0, 0.45); }
-.overall_limited { box-shadow: inset 0 0 0 1px rgba(234, 170, 8, 0.4), 0 24px 60px -36px rgba(234, 170, 8, 0.5); }
-.overall_degraded { box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.4), 0 24px 60px -36px rgba(249, 115, 22, 0.5); }
-.overall_outage, .overall_maintenance { box-shadow: inset 0 0 0 1px rgba(240, 68, 56, 0.4), 0 24px 60px -36px rgba(240, 68, 56, 0.5); }
+.overall_limited { box-shadow: inset 0 0 0 1px rgba(239, 181, 67, 0.4), 0 24px 60px -36px rgba(239, 181, 67, 0.5); }
+.overall_degraded { box-shadow: inset 0 0 0 1px rgba(143, 91, 0, 0.4), 0 24px 60px -36px rgba(143, 91, 0, 0.5); }
+.overall_outage, .overall_maintenance { box-shadow: inset 0 0 0 1px rgba(192, 54, 44, 0.4), 0 24px 60px -36px rgba(192, 54, 44, 0.5); }
 
 .overallText { flex: 1; min-width: 220px; }
 .overallTitle { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.012em; color: var(--ink); }
@@ -58,7 +58,7 @@
 
 .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0 0 12px; border-radius: 18px; overflow: hidden; background: rgba(176, 122, 30, 0.18); box-shadow: inset 0 0 0 1px rgba(176, 122, 30, 0.2); }
 .facts > div { padding: 12px 16px; background: rgba(255, 249, 242, 0.86); }
-.facts dt { font-size: 11.5px; font-weight: 560; letter-spacing: 0.1em; text-transform: uppercase; color: #8a6a1e; }
+.facts dt { font-size: 11.5px; font-weight: 560; letter-spacing: 0.1em; text-transform: uppercase; color: #8f5b00; }
 .facts dd { margin: 4px 0 0; font-size: 14.5px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 .factSub { font-weight: 500; color: var(--ink-3); }
 .warn { color: var(--out-ink); }
@@ -72,7 +72,7 @@
 .rowName { display: flex; gap: 12px; min-width: 0; flex: 1 1 auto; }
 .rowTitle { min-width: 0; }
 .name { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 16px; font-weight: 600; color: var(--ink); }
-.critical { font-size: 10.5px; font-weight: 560; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; color: #8a6a1e; background: rgba(176, 122, 30, 0.1); box-shadow: inset 0 0 0 1px rgba(176, 122, 30, 0.25); }
+.critical { font-size: 10.5px; font-weight: 560; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; color: #8f5b00; background: rgba(176, 122, 30, 0.1); box-shadow: inset 0 0 0 1px rgba(176, 122, 30, 0.25); }
 .desc { margin: 3px 0 0; font-size: 13.5px; color: var(--ink-3); line-height: 1.45; }
 .rowState { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; text-align: right; flex: 0 0 auto; max-width: 46%; }
 .detail { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -104,7 +104,7 @@
 .bar_degraded { background: var(--deg); }
 .bar_outage { background: var(--out); }
 .bar_none { background: var(--none); }
-.barsLegend { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12px; color: #93958a; }
+.barsLegend { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12px; color: #626554; }
 
 .empty { margin: 0; padding: 18px 20px; font-size: 14px; color: var(--ink-3); }
 .incidents { list-style: none; margin: 0; padding: 6px 0; }
@@ -175,5 +175,5 @@
 /* Design 281/283: state icons (icon + word), no dots, no pulse. */
 .stateIcon { flex: none; margin-top: 2px; color: #4b4f3b; }
 .ic_operational { color: #3d6b00; }
-.ic_limited, .ic_degraded { color: #9a6700; }
-.ic_outage, .ic_maintenance { color: #b42318; }
+.ic_limited, .ic_degraded { color: #8f5b00; }
+.ic_outage, .ic_maintenance { color: #c0362c; }

@@ -820,7 +820,7 @@ ol.list li::marker {
 
 .hint_danger {
   background: var(--hl-danger-subtle);
-  border-color: #f5d2cd;
+  border-color: #f1c7c3;
   color: var(--hl-danger);
 }
 
@@ -2073,7 +2073,7 @@ ol.list li::marker {
 
 .statusBannerDown {
   background: var(--hl-danger-subtle);
-  border-color: #f5d2cd;
+  border-color: #f1c7c3;
   color: var(--hl-danger);
 }
 
@@ -2599,7 +2599,7 @@ ol.list li::marker {
 .dgDanger rect,
 .dgDanger path,
 .dgDanger ellipse {
-  stroke: #ff3b30;
+  stroke: #c0362c;
   stroke-width: 1.5;
 }
 
@@ -2657,7 +2657,7 @@ ol.list li::marker {
 }
 
 .dgCross {
-  stroke: #ff3b30;
+  stroke: #c0362c;
   stroke-width: 1.8;
   fill: none;
 }
@@ -2835,7 +2835,7 @@ ol.list li::marker {
 }
 
 .card:hover {
-  border-color: #c9a24a;
+  border-color: #141900;
   box-shadow: 0 1px 2px rgba(20, 25, 0, 0.04), 0 18px 36px -26px rgba(20, 25, 0, 0.4);
 }
 

@@ -85,7 +85,7 @@ export function TokenLogo({ symbol, size = 28, className = '', bare = false }: {
       {lock && (
         <span
           className="absolute inline-flex items-center justify-center rounded-full"
-          style={{ width: badge, height: badge, right: -Math.round(badge * 0.18), bottom: -Math.round(badge * 0.18), background: '#15171c', boxShadow: '0 0 0 1.5px #fff' }}
+          style={{ width: badge, height: badge, right: -Math.round(badge * 0.18), bottom: -Math.round(badge * 0.18), background: '#141900', boxShadow: '0 0 0 1.5px #fff9f2' }}
         >
           <svg width={Math.round(badge * 0.56)} height={Math.round(badge * 0.62)} viewBox="0 0 10 11" fill="none">
             <rect x="1.3" y="4.6" width="7.4" height="5.6" rx="1.4" fill="#fff" />

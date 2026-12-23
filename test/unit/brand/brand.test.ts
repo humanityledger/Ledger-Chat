@@ -40,6 +40,10 @@ describe('the brand (docs/design/BRAND.md)', () => {
     expect(problems('x.css', '.a { color: var(--lime); }')).toHaveLength(1);
     expect(problems('x.css', '.a { background: var(--lime); }')).toHaveLength(0);
     expect(problems('x.css', '.a { font-family: Inter, sans-serif; }')).toHaveLength(1);
+    expect(problems('x.css', '.a { font-family: ui-monospace, Menlo; }')).toHaveLength(1);
+    expect(problems('x.css', '.a { font-family: var(--font-code); }')).toHaveLength(0);
+    expect(problems('x.tsx', '<p className="text-[#ffb3cf]">')).toHaveLength(1);
+    expect(problems('x.tsx', '<p className="text-[#c0362c]">')).toHaveLength(0);
     expect(problems('x.ts', "import { Inter } from 'next/font/google';")).toHaveLength(1);
   });
   it('the whole repository follows it', () => { expect(run()).toEqual([]); }, 60_000);

@@ -186,7 +186,7 @@ export function LinkComputerScanner({
               <li className="flex gap-3"><span className="lg-recessed mt-[1px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f2ede4] text-[12px] font-semibold text-[#141900]">2</span><span>{t('Choose "Use your phone" and scan the code shown there.')}</span></li>
             </ol>
             {camError ? (
-              <p className="mt-3 rounded-2xl bg-[#fff4f2] px-4 py-3 text-[13.5px] leading-[1.5] text-[#8a2a17]">{t('The camera is not available. Allow camera access for ledgerchat.org in your browser settings, or choose a photo of the code.')}</p>
+              <p className="mt-3 rounded-2xl bg-[#fdeeec] px-4 py-3 text-[13.5px] leading-[1.5] text-[#a82e25]">{t('The camera is not available. Allow camera access for ledgerchat.org in your browser settings, or choose a photo of the code.')}</p>
             ) : null}
             <div className="mt-4 flex gap-2">
               {camError ? (
@@ -222,7 +222,7 @@ export function LinkComputerScanner({
               <li className="flex gap-2.5"><ShieldCheck size={17} className="mt-[1px] shrink-0 text-[#141900]" aria-hidden="true" /><span>{t('It opens your account, already verified with ZKPassport, on that computer. No new verification and no wallet.')}</span></li>
               <li className="flex gap-2.5"><ScanFace size={17} className="mt-[1px] shrink-0 text-[#141900]" aria-hidden="true" /><span>{t('Your keys stay on this phone. When the computer needs a signature, this phone asks you for Face ID.')}</span></li>
             </ul>
-            <p className="mt-3 text-[12.5px] text-[#93958a]">{t('Only link a computer you are using right now. You can unlink it at any time in Settings → Linked devices.')}</p>
+            <p className="mt-3 text-[12.5px] text-[#626554]">{t('Only link a computer you are using right now. You can unlink it at any time in Settings → Linked devices.')}</p>
             <div className="mt-4 flex gap-2">
               <button type="button" onClick={rescan} disabled={phase.k === 'linking'} className="lg-pill h-12 flex-1 rounded-2xl border border-[#e8e8e6] bg-white text-[15px] font-medium text-[#141900] disabled:opacity-50">{t('Cancel')}</button>
               <button type="button" onClick={() => void link()} disabled={phase.k === 'linking'} className="flex h-12 flex-[1.4] items-center justify-center gap-2 rounded-2xl bg-[#141900] text-[15px] font-semibold text-white disabled:opacity-80">
@@ -292,7 +292,7 @@ export function LinkComputerScanner({
             <span key={c} className={`absolute h-12 w-12 border-white ${c}`} aria-hidden="true" />
           ))}
           {phase.k === 'camera' && !camError ? (
-            <span className="hl-scan-sweep absolute inset-x-5 top-0 h-[2px] rounded-full bg-white/90 shadow-[0_0_14px_rgba(255,255,255,0.8)]" style={{ animation: 'hl-scan-sweep 2.2s ease-in-out infinite' }} aria-hidden="true" />
+            <span className="hl-scan-sweep absolute inset-x-5 top-0 h-[2px] rounded-full bg-white/90 shadow-[0_0_14px_rgba(255,249,242,0.8)]" style={{ animation: 'hl-scan-sweep 2.2s ease-in-out infinite' }} aria-hidden="true" />
           ) : null}
           {phase.k !== 'camera' ? (
             <span className="absolute inset-0 flex items-center justify-center rounded-[30px] bg-[#141900]/40 backdrop-blur-[2px]" aria-hidden="true">
@@ -303,7 +303,7 @@ export function LinkComputerScanner({
       </div>
 
       {/* Sheet */}
-      <div className="relative z-10 rounded-t-[28px] bg-white px-5 pt-5 text-[#141900] shadow-[0_-12px_40px_rgba(0,0,0,0.25)]" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }} aria-live="polite">
+      <div className="relative z-10 rounded-t-[28px] bg-white px-5 pt-5 text-[#141900] shadow-[0_-12px_40px_rgba(20,25,0,0.25)]" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }} aria-live="polite">
         <span className="mx-auto mb-4 block h-1 w-10 rounded-full bg-[#e8e8e6]" aria-hidden="true" />
         {sheet}
       </div>

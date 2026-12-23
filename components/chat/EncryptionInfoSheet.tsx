@@ -106,7 +106,7 @@ export function EncryptionInfoSheet({
             <button type="button" onClick={() => { navigator.clipboard?.writeText(code); toast.success(tr("Safety number copied")); }} className="mt-2 text-[13px] font-semibold text-[#141900] inline-flex items-center gap-1.5"><Copy size={14} />{" "}{tr("Copy")}</button>
           )}
           {vstate === 'changed' && (
-            <p role="alert" className="mt-3 rounded-xl border border-[#f3c9c4] bg-[#fdf3f2] px-3 py-2.5 text-[13px] leading-snug text-[#b42318]" data-testid="verify-changed">{tr("The safety number changed since you verified {peerName}. A device was added or removed on one side. Compare it again before you trust this chat.", { peerName })}</p>
+            <p role="alert" className="mt-3 rounded-xl border border-[#f1c7c3] bg-[#fdeeec] px-3 py-2.5 text-[13px] leading-snug text-[#c0362c]" data-testid="verify-changed">{tr("The safety number changed since you verified {peerName}. A device was added or removed on one side. Compare it again before you trust this chat.", { peerName })}</p>
           )}
           {code && (
             <div className="mt-3 flex items-center gap-2" data-testid="verify-actions">

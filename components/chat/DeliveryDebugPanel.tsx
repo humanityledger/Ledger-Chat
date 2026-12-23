@@ -32,7 +32,7 @@ export default function DeliveryDebugPanel() {
         {last.map((e, i) => (
           <li key={`${e.t}-${i}`}>
             <span className="text-[#626554]">{new Date(e.t).toISOString().slice(11, 19)}</span>{' '}
-            <b className={e.kind.includes('fail') || e.kind === 'drop' || e.kind.includes('error') ? 'text-[#ff3b30]' : ''}>{e.kind}</b>{' '}
+            <b className={e.kind.includes('fail') || e.kind === 'drop' || e.kind.includes('error') ? 'text-[#c0362c]' : ''}>{e.kind}</b>{' '}
             {e.detail ? JSON.stringify(e.detail) : ''}
           </li>
         ))}

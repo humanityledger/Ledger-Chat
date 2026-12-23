@@ -21,7 +21,7 @@ const SOFT = '#F9F3EA';
 const LINE = '#E8E8E6';
 const VIOLET = '#141900';
 const OK = '#6F9400';
-const BAD = '#FF3B30';
+const BAD = '#C0362C';
 
 /** SHA-256 of the exact bytes served (R2-7): decoding to text first would drop a BOM and differ from sha256sum. */
 async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
@@ -97,7 +97,7 @@ export default function AlphaJoin() {
   return (
     <main style={{ minHeight: '100dvh', background: SOFT, padding: '32px 12px', fontFamily: 'var(--font-text)', color: INK }}>
       <div style={card}>
-        <h1 style={{ fontSize: 28, fontWeight: 600, margin: 0, letterSpacing: '-0.02em' }}>{tr("Join the closed alpha")}</h1>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 36, fontWeight: 400, lineHeight: 1.06, margin: 0, letterSpacing: '-0.045em' }}>{tr("Join the closed alpha")}</h1>
         <p style={{ fontSize: 15, color: '#4b4f3b', marginTop: 8 }}>
           {tr("Ledger Chat on Aztec Alpha, an early network. Private payments use cUSDC in a closed beta, with a cap on every payment. Network fees are paid in Fee Juice, which does have value. Our contracts have had an internal security review, not an external audit.")}
         </p>
@@ -137,7 +137,7 @@ export default function AlphaJoin() {
                 autoComplete="off"
                 spellCheck={false}
                 placeholder={tr("XXXX-XXXX-XXXX-XXXX")}
-                style={{ display: 'block', width: '100%', marginTop: 6, minHeight: 48, borderRadius: 16, border: `2px solid ${LINE}`, padding: '0 16px', fontSize: 16, fontFamily: 'ui-monospace, monospace' }}
+                style={{ display: 'block', width: '100%', marginTop: 6, minHeight: 48, borderRadius: 16, border: `2px solid ${LINE}`, padding: '0 16px', fontSize: 16, fontFamily: 'var(--font-code)' }}
               />
             </label>
             <button

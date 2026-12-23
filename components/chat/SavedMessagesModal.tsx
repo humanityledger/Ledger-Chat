@@ -89,7 +89,7 @@ export const SavedMessagesModal: React.FC<SavedMessagesModalProps> = ({ isOpen, 
                         <ArrowUpRight size={18} strokeWidth={1.9} />
                       </button>
                     )}
-                    <button type="button" onClick={() => onRemove(m.id)} className="icon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#c0362c] hover:bg-[#fdf0ef]" aria-label={t("Remove from saved")} title={t("Remove from saved")}>
+                    <button type="button" onClick={() => onRemove(m.id)} className="icon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#c0362c] hover:bg-[#fdeeec]" aria-label={t("Remove from saved")} title={t("Remove from saved")}>
                       <Trash2 size={17} strokeWidth={1.9} />
                     </button>
                   </span>

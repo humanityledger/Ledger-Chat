@@ -122,7 +122,7 @@ async function PayScreen() {
       <div className={s.sheet}>
         <i className={s.grab} />
         <b className={s.sheetTitle}>{tr("Send privately")}</b>
-        <div className={s.amount}>25.00 <small>{tr("USDC")}</small></div>
+        <div className={s.amount}>25.00 <small>{tr("cUSDC")}</small></div>
         <div className={s.toRow}>
           <Avatar t="J" tone={2} size={30} />
           <span><b>{tr("Jonas")}</b><span className={s.verified}><Check />{" "}{tr("Address verified for this chat")}</span></span>

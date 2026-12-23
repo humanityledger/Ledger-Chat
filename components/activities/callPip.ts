@@ -112,7 +112,7 @@ function button(doc: Document, label: string, path: string, onClick: () => void,
   b.type = 'button';
   b.setAttribute('aria-label', label);
   b.title = label;
-  b.style.cssText = `width:40px;height:40px;border-radius:20px;border:1px solid ${danger ? '#FF3B30' : '#E8E8E6'};background:${danger ? '#FF3B30' : '#FFF9F2'};display:grid;place-items:center;cursor:pointer;padding:0`;
+  b.style.cssText = `width:40px;height:40px;border-radius:20px;border:1px solid ${danger ? '#C0362C' : '#E8E8E6'};background:${danger ? '#C0362C' : '#FFF9F2'};display:grid;place-items:center;cursor:pointer;padding:0`;
   b.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="${danger ? '#FFF9F2' : '#141900'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
   b.addEventListener('click', onClick);
   return b;

@@ -2,7 +2,7 @@ import type { Config } from "tailwindcss";
 // An import rather than require(): Node 22 and later load this file as an ES
 // module, where require is not defined and the whole CSS build fails.
 import typography from "@tailwindcss/typography";
-import { ACCENT, GREENS, GREY, INK, LIME, LIME_SOFT, LIME_TINT, NEUTRALS, PAPER } from "./scripts/brand/palette.mjs";
+import { ACCENT, AMBERS, GREENS, GREY, INK, LIME, LIME_SOFT, LIME_TINT, NEUTRALS, PAPER, REDS } from "./scripts/brand/palette.mjs";
 
 const config: Config = {
     content: [
@@ -63,12 +63,13 @@ const config: Config = {
             colors: {
                 // The palette of the brand (docs/design/BRAND.md). White is Paper, black is Ink, and every cold grey
                 // and blue of Tailwind is a tone of the line between them, or lime: a class written from habit
-                // (text-gray-500, bg-blue-50) still comes out right. Reds, ambers and pinks keep their meaning.
+                // (text-gray-500, bg-blue-50) still comes out right. Reds and ambers keep their meaning, in one shade each.
                 paper: PAPER, ink: INK, lime: { ...ACCENT, DEFAULT: LIME, tint: LIME_TINT, soft: LIME_SOFT },
                 white: PAPER, black: INK,
                 gray: NEUTRALS, slate: NEUTRALS, zinc: NEUTRALS, neutral: NEUTRALS, stone: NEUTRALS,
                 blue: ACCENT, indigo: ACCENT, violet: ACCENT, purple: ACCENT, sky: ACCENT, cyan: ACCENT,
                 green: GREENS, emerald: GREENS, teal: GREENS,
+                red: REDS, rose: REDS, pink: REDS, fuchsia: REDS, amber: AMBERS, orange: AMBERS, yellow: AMBERS,
 
                 // Sistema Void
                 void: INK,

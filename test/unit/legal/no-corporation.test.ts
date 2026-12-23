@@ -2,6 +2,7 @@
  * Package 2: no route, page or library claims a company that does not exist. Until the S.L. is
  * incorporated the provider is the operator, a private individual (lib/constants/legalEntity.ts).
  */
+import { letterHtml } from '@/lib/email-letter';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isRetiredApiRoute } from '@/lib/security/retiredRoutes';
@@ -35,8 +36,9 @@ describe('no company that does not exist (package 2)', () => {
   });
 
   it('emails sign with the trading name and link the legal notice, which names the provider (23 Dec 2026)', () => {
-    const email = fs.readFileSync('lib/email.ts', 'utf8');
-    expect(email).toMatch(/\$\{LEGAL_ENTITY\.tradingName\} · <a href="https:\/\/ledgerchat\.org\/docs\/legal-notice"/);
-    expect(email).not.toMatch(/S\.L\.|Ltd|Inc\.|Foundation/);
+    const html = letterHtml({ label: 'a', title: 'b', body: ['c'] });
+    expect(html).toContain('Humanity Ledger · <a href="https://ledgerchat.org/docs/legal-notice"');
+    expect(html).not.toMatch(/S\.L\.|Ltd|Inc\.|Foundation/);
+    expect(fs.readFileSync('lib/email.ts', 'utf8')).toMatch(/html: letterHtml\(letter\)/);
   });
 });

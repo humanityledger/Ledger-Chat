@@ -366,7 +366,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
           <div className="space-y-2">
             <Seg label={t('Callout kind')} value={b.tone} onChange={(v) => setBlock(b.id, { tone: v as CalloutTone } as Partial<ArticleBlock>, true)}
               options={[{ v: 'info', label: t('Note') }, { v: 'tip', label: t('Tip') }, { v: 'warning', label: t('Warning') }, { v: 'success', label: t('Success') }]} />
-            <div className={`rounded-2xl px-4 py-3 ring-1 ring-inset ${b.tone === 'info' ? 'bg-[#faffe6] ring-[#faffe6]' : b.tone === 'tip' ? 'bg-[#faffe6] ring-[#faffe6]' : b.tone === 'warning' ? 'bg-[#fffaeb] ring-[#fedf89]' : 'bg-[#faffe6] ring-[#ecffa8]'}`}>
+            <div className={`rounded-2xl px-4 py-3 ring-1 ring-inset ${b.tone === 'info' ? 'bg-[#faffe6] ring-[#faffe6]' : b.tone === 'tip' ? 'bg-[#faffe6] ring-[#faffe6]' : b.tone === 'warning' ? 'bg-[#fdf5e6] ring-[#f1dcb0]' : 'bg-[#faffe6] ring-[#ecffa8]'}`}>
               <AutoText fieldKey={k('t')} onField={onField} value={b.text} onChange={(v) => setBlock(b.id, { text: v })} placeholder={t('What the reader should not miss')} onKeyDown={onKeys} className="text-[15.5px] leading-[1.7] text-[#292e17]" />
             </div>
           </div>
@@ -383,7 +383,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
                     <button type="button" aria-label={it.done ? t('Mark as not done') : t('Mark as done')} onClick={() => setBlock(b.id, (x) => (x.type === 'list' ? { ...x, items: x.items.map((y, yi) => (yi === ii ? { ...y, done: !y.done } : y)) } : x), true)}
                       className={`mt-[6px] w-[18px] h-[18px] rounded-[6px] shrink-0 ${it.done ? 'bg-[#141900]' : 'ring-1 ring-inset ring-[#d3d4ce]'}`} />
                   ) : (
-                    <span className="mt-[3px] w-6 shrink-0 text-right text-[15px] text-[#93958a] tabular-nums">{b.style === 'number' ? `${ii + 1}.` : '•'}</span>
+                    <span className="mt-[3px] w-6 shrink-0 text-right text-[15px] text-[#626554] tabular-nums">{b.style === 'number' ? `${ii + 1}.` : '•'}</span>
                   )}
                   <AutoText fieldKey={k(`i${ii}`)} onField={onField} value={it.text} placeholder={t('List item')}
                     onChange={(v) => setBlock(b.id, (x) => (x.type === 'list' ? { ...x, items: x.items.map((y, yi) => (yi === ii ? { ...y, text: v } : y)) } : x))}
@@ -399,7 +399,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
                         setTimeout(() => document.querySelector<HTMLTextAreaElement>(`[data-field="${k(`i${Math.max(0, ii - 1)}`)}"]`)?.focus(), 30);
                       }
                     }}
-                    className={`text-[16px] leading-[1.7] ${it.done ? 'text-[#93958a] line-through' : 'text-[#292e17]'}`} />
+                    className={`text-[16px] leading-[1.7] ${it.done ? 'text-[#626554] line-through' : 'text-[#292e17]'}`} />
                 </li>
               ))}
             </ul>
@@ -432,7 +432,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
         return (
           <div className="rounded-2xl ring-1 ring-black/[0.06] overflow-hidden">
             <div className="px-4 py-3 bg-[#f9f3ea] min-h-[56px] flex items-center justify-center text-[18px] text-[#141900]">
-              {b.tex.trim() ? <TeX tex={b.tex} display /> : <span className="text-[14px] text-[#93958a]">{t('The formula appears here as you type')}</span>}
+              {b.tex.trim() ? <TeX tex={b.tex} display /> : <span className="text-[14px] text-[#626554]">{t('The formula appears here as you type')}</span>}
             </div>
             <div className="px-3 py-2 border-t border-black/[0.05]">
               <AutoText fieldKey={k('tex')} onField={onField} mono value={b.tex} onChange={(v) => setBlock(b.id, { tex: v } as Partial<ArticleBlock>)} placeholder={'E = mc^2'} ariaLabel={t('Formula in LaTeX')} onKeyDown={onKeys}
@@ -513,7 +513,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
   };
 
   const renderInsertMenu = (index: number) => (
-    <div className={`${card} p-1.5 grid grid-cols-1 sm:grid-cols-2 gap-0.5 shadow-[0_24px_48px_-16px_rgba(16,24,40,.25)]`} role="menu" aria-label={t('Add a block')}>
+    <div className={`${card} p-1.5 grid grid-cols-1 sm:grid-cols-2 gap-0.5 shadow-[0_24px_48px_-16px_rgba(20,25,0,.25)]`} role="menu" aria-label={t('Add a block')}>
       {BLOCKS.map(({ type, label, hint, Icon }) => (
         <button key={type} type="button" role="menuitem" onClick={() => insertBlock(index, type)} className="flex items-center gap-3 px-2.5 py-2 rounded-[14px] text-left hover:bg-[#f2ede4]">
           <span className="lg-recessed w-9 h-9 rounded-[11px] bg-[#f2ede4] flex items-center justify-center text-[#292e17] shrink-0"><Icon size={17} /></span>
@@ -527,7 +527,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
     <BodyPortal>
       <div className="fixed inset-0 z-[255000] bg-[#141900]/40 backdrop-blur-sm sm:p-5 flex items-stretch sm:items-center justify-center">
         <section role="dialog" aria-modal="true" aria-label={t('Write an article')} onKeyDown={(e) => { if (e.key === 'Escape' && insertAt !== null) { e.stopPropagation(); setInsertAt(null); } }}
-          className="relative w-full sm:max-w-[860px] h-full sm:h-[min(94dvh,1040px)] bg-[#f9f3ea] sm:rounded-[32px] shadow-[0_40px_90px_-30px_rgba(16,24,40,.5)] flex flex-col overflow-hidden">
+          className="relative w-full sm:max-w-[860px] h-full sm:h-[min(94dvh,1040px)] bg-[#f9f3ea] sm:rounded-[32px] shadow-[0_40px_90px_-30px_rgba(20,25,0,.5)] flex flex-col overflow-hidden">
           <header className="flex items-center gap-2 px-3 sm:px-4 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 border-b shrink-0" style={{ background: 'var(--ld-surface)', borderColor: 'var(--ld-line)' }}>
             <button type="button" onClick={discard} aria-label={t('Close')} title={t('Close. The draft stays on this device.')} className="ld-icon-btn"><X size={21} aria-hidden="true" /></button>
             <div className="flex-1 min-w-0">
@@ -601,7 +601,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
                     {doc.blocks.map((b, i) => (
                       <div key={b.id} className="group relative rounded-[18px] -mx-3 px-3 py-2 hover:bg-[#fff9f2] focus-within:bg-[#fff9f2]">
                         <div className="flex items-center justify-between gap-2 mb-1 min-h-[28px]">
-                          <span className="text-[12px] font-semibold uppercase tracking-[.08em] text-[#93958a]">{t(BLOCKS.find((x) => x.type === b.type)?.label ?? 'Text')}</span>
+                          <span className="text-[12px] font-semibold uppercase tracking-[.08em] text-[#626554]">{t(BLOCKS.find((x) => x.type === b.type)?.label ?? 'Text')}</span>
                           {renderControls(b, i)}
                         </div>
                         {renderBlock(b, i)}
@@ -636,7 +636,7 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
               </p>
             ) : null}
             {!preview ? (
-              <p className="mx-auto max-w-[720px] mt-3 px-2 text-[12.5px] leading-relaxed text-[#93958a]">
+              <p className="mx-auto max-w-[720px] mt-3 px-2 text-[12.5px] leading-relaxed text-[#626554]">
                 {t('Marks: **bold**, *italic*, ++underline++, ~~strike~~, ==highlight==, `code`, ^sup^, [link](https://…), $formula$. The draft is kept on this device until you send it.')}
               </p>
             ) : null}

@@ -149,7 +149,7 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
     await navigator.clipboard?.writeText(link).then(() => toast.success(t('Invite link copied')), () => {});
   };
 
-  const field = 'w-full px-4 py-3 rounded-2xl lg-recessed border border-transparent text-[16px] text-[#141900] placeholder:text-[#93958a] outline-none focus:bg-white focus:border-[#141900] transition-colors';
+  const field = 'w-full px-4 py-3 rounded-2xl lg-recessed border border-transparent text-[16px] text-[#141900] placeholder:text-[#626554] outline-none focus:bg-white focus:border-[#141900] transition-colors';
   const primary = 'lg-ink w-full min-h-[52px] rounded-2xl bg-[#141900] text-white text-[16px] font-semibold disabled:opacity-40';
   const stepNo = createStepNumber(step);
 

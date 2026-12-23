@@ -116,7 +116,7 @@ export function DeviceChecks({ children, active = true }: { children: React.Reac
       </Sheet>
       <Sheet open={active && wrongClock} onClose={() => setSkew(0)} title={t("The time on this device is wrong")}>
         <div className="px-5 pb-5 flex flex-col gap-3 text-center" data-testid="clock-notice">
-          <span className="ld-row__icon mx-auto w-14 h-14 rounded-2xl text-[#b54708]" aria-hidden="true"><Clock size={24} strokeWidth={1.9} /></span>
+          <span className="ld-row__icon mx-auto w-14 h-14 rounded-2xl text-[#8f5b00]" aria-hidden="true"><Clock size={24} strokeWidth={1.9} /></span>
           <p className="ld-meta">
             {skew !== null && skew < 0
               ? t("It is {n} minutes behind. Encrypted messages, identity checks and payment proofs carry times, and some of them fail with the wrong time.", { n: skewMinutes(skew) })
@@ -130,7 +130,7 @@ export function DeviceChecks({ children, active = true }: { children: React.Reac
       </Sheet>
       <Sheet open={active && lowFree !== null && !wrongClock} onClose={snoozeStorage} title={t("This device is almost full")}>
         <div className="px-5 pb-5 flex flex-col gap-3 text-center" data-testid="storage-notice">
-          <span className="ld-row__icon mx-auto w-14 h-14 rounded-2xl text-[#b54708]" aria-hidden="true"><Database size={24} strokeWidth={1.9} /></span>
+          <span className="ld-row__icon mx-auto w-14 h-14 rounded-2xl text-[#8f5b00]" aria-hidden="true"><Database size={24} strokeWidth={1.9} /></span>
           <p className="ld-meta">{t("{free} left for Ledger Chat in this browser. Your messages, files and keys are kept on the device; when it is full, new files may not be saved.", { free: formatBytes(lowFree ?? 0) })}</p>
           <LdNote>{t("Free space on the device, or remove downloaded files in Settings › Storage and data.")}</LdNote>
           <PrimaryButton className="w-full" onClick={snoozeStorage}>{t("Got it")}</PrimaryButton>
