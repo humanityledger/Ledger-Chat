@@ -57,6 +57,7 @@ export class Bridge {
   #seenSet = new Set();
   #waiters = new Map();   // code -> Set<resolve>
   #inboxWaiters = new Set();
+  #inboxListeners = new Set(); // the daemon: told at once when the owner writes, instead of polling
   #cursorMs = null;       // sentAt of the newest owner message handled (or the first start)
   #floorMs = null;        // the first start ever: nothing older is fetched
   #ignored = 0;
@@ -384,6 +385,16 @@ export class Bridge {
     };
   }
 
+  /**
+   * Calls fn({ text, at, command }) every time a message from the owner lands in the unread messages (not
+   * when it answers a question). For the daemon: it wakes on arrival instead of checking on a timer. While
+   * someone listens, nobody is "away", so no away notice is scheduled. Returns the function that stops it.
+   */
+  onInbox(fn) {
+    this.#inboxListeners.add(fn);
+    return () => { this.#inboxListeners.delete(fn); };
+  }
+
   /** Removes and returns the owner's commands ("/stop", "/status", …) from the unread messages, leaving the rest. */
   takeCommands() {
     const cmds = [];
@@ -473,8 +484,12 @@ export class Bridge {
     this.#inbox.push(entry);
     if (this.#inbox.length > MAX_INBOX) this.#inbox.shift();
     this.#persist();
-    const waiting = this.#inboxWaiters.size;
+    const waiting = this.#inboxWaiters.size + this.#inboxListeners.size;
     for (const w of [...this.#inboxWaiters]) w();
+    const told = { text: entry.text, at: entry.at, command: COMMAND_RE.test(entry.text.trim()) };
+    for (const l of [...this.#inboxListeners]) {
+      try { l(told); } catch (e) { this.log(`ledgerchat-agent: inbox listener failed (${e?.message ?? e})`); }
+    }
     if (!waiting) this.#scheduleAway();
   }
 

@@ -22,6 +22,8 @@ import { VERSION } from './version.js';
 
 const BACKOFF_MS = [1_000, 2_000, 5_000, 10_000, 30_000];
 export const LABS_CATCH_UP_LIMIT = 200;
+/** Pages read per catch-up: up to 2,000 missed messages. More than that while offline is logged. */
+export const LABS_CATCH_UP_PAGES = 10;
 const enc = new TextEncoder();
 const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
 
@@ -157,10 +159,18 @@ export class LabsTransport {
   async #catchUp(onMessage) {
     const fromMs = Math.max(0, Math.floor(this.#since()));
     await this.#dm.sync();
-    const list = await this.#dm.messages({ sentAfterNs: fromMs * 1e6, direction: this.sdk.SortDirection.Ascending, limit: LABS_CATCH_UP_LIMIT });
-    if (list.length >= LABS_CATCH_UP_LIMIT) this.log(`xmtp catch-up: ${LABS_CATCH_UP_LIMIT}+ messages since ${new Date(fromMs).toISOString()}; only the first ${LABS_CATCH_UP_LIMIT} were read`);
+    let after = fromMs * 1e6;
     let n = 0;
-    for (const m of list) if (this.#deliver(m, onMessage)) n++;
+    for (let page = 0; page < LABS_CATCH_UP_PAGES; page++) {
+      const list = await this.#dm.messages({ sentAfterNs: after, direction: this.sdk.SortDirection.Ascending, limit: LABS_CATCH_UP_LIMIT });
+      for (const m of list) if (this.#deliver(m, onMessage)) n++;
+      if (list.length < LABS_CATCH_UP_LIMIT) return n;
+      // The next page starts at the last message read (the bridge handles each id once), and must move on.
+      const last = Number(list.at(-1)?.sentAtNs);
+      if (!Number.isFinite(last) || last - 1 <= after) break;
+      after = last - 1;
+    }
+    this.log(`xmtp catch-up: more than ${LABS_CATCH_UP_LIMIT * LABS_CATCH_UP_PAGES} messages since ${new Date(fromMs).toISOString()}; the newest ones after that were not read`);
     return n;
   }
 

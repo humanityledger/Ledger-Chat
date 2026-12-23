@@ -11,7 +11,7 @@ import { Bridge } from '../src/bridge.js';
 import { startLocalMcp } from '../src/local-mcp.js';
 import { runTask, taskPrompt, claudeArgs, PROFILES } from '../src/runner.js';
 import { Daemon, chunks } from '../src/daemon.js';
-import { notice } from '../src/notices.js';
+import { notice, withAction } from '../src/notices.js';
 import { loadConfig, ConfigError } from '../src/config.js';
 import { FakeTransport, codes } from './helpers.js';
 
@@ -75,11 +75,11 @@ test('runner: headless, refuse-by-default, only the bridge server, the profile\'
   const bin = fakeClaude(dir);
   const text = 'Revisa el README; "$(rm -rf ~)" `whoami` & del /q *';
   const r = await runTask({ bin, workdir: dir, prompt: taskPrompt({ text, profile: 'read', workdir: dir, agentName: 'Pablo' }), mcpConfigPath: '/x/mcp.json', profile: 'read', resume: 'sess-0' });
-  assert.deepEqual(r, { ok: true, text: 'Hecho.', sessionId: 'sess-1' });
+  assert.deepEqual(r, { ok: true, text: 'Hecho.', sessionId: 'sess-1', steps: 0 });
   const c = call(dir);
-  assert.deepEqual(c.argv.slice(0, 10), ['-p', '--output-format', 'json', '--permission-mode', 'dontAsk', '--setting-sources', '', '--strict-mcp-config', '--mcp-config', '/x/mcp.json']);
-  assert.deepEqual(c.argv.slice(10, 12), ['--resume', 'sess-0']);
-  assert.deepEqual(c.argv.slice(13), PROFILES.read.tools);
+  assert.deepEqual(c.argv.slice(0, 11), ['-p', '--output-format', 'stream-json', '--verbose', '--permission-mode', 'dontAsk', '--setting-sources', '', '--strict-mcp-config', '--mcp-config', '/x/mcp.json']);
+  assert.deepEqual(c.argv.slice(11, 13), ['--resume', 'sess-0']);
+  assert.deepEqual(c.argv.slice(14), PROFILES.read.tools);
   assert.ok(!c.argv.some((a) => a.includes('README')), 'the message never reaches the command line');
   assert.ok(c.stdin.includes(text));
   assert.equal(c.cwd, dir);
@@ -171,7 +171,7 @@ test('daemon: says it is listening, runs a task per message, answers, and contin
 
   transport.fromOwner('¿Qué dice el README?');
   await until(() => texts().includes('El README explica cómo instalarlo.'));
-  assert.ok(texts().includes(notice('es', 'working')));
+  assert.ok(texts().includes(withAction(notice('es', 'working'), '/stop')), 'the working notice carries the Stop button');
   assert.equal(calls[0].resume, null);
   assert.equal(calls[0].profile, 'read');
   assert.equal(calls[0].workdir, '/home/me/proyecto');
@@ -254,13 +254,16 @@ test('daemon: Claude\'s usage limit, failures and timeouts are told in plain wor
   await loop;
 });
 
-test('chunks: phone-sized pieces, at most four, cut at sentence ends', () => {
+test('chunks: phone-sized pieces, cut at sentence ends, nothing dropped and nothing added', () => {
   assert.deepEqual(chunks('corto'), ['corto']);
-  const parts = chunks('Una frase. '.repeat(300), 200, 4);
-  assert.equal(parts.length, 4);
+  const text = 'Una frase. '.repeat(300);
+  const parts = chunks(text, 200);
+  assert.ok(parts.length > 4);
   for (const p of parts) assert.ok(p.length <= 200);
   assert.match(parts[0], /\.$/);
-  assert.match(parts[3], /the rest is in the terminal/);
+  assert.equal(parts.join(' ').replace(/\s+/g, ' '), text.trim().replace(/\s+/g, ' '), 'every word is in some part');
+  assert.equal(chunks(text, 200, 4).length, 4);
+  assert.doesNotMatch(parts.join('\n'), /terminal/);
 });
 
 test('config: run settings, and the profile cannot be anything else', () => {

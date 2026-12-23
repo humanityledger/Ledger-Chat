@@ -15,6 +15,8 @@ import { VERSION } from './version.js';
 const BACKOFF_MS = [1_000, 2_000, 5_000, 10_000, 30_000];
 /** Missed messages fetched per (re)connect. More than this while offline: the oldest are skipped, and logged. */
 export const CATCH_UP_LIMIT = 200;
+/** Pages read per catch-up: up to 2,000 missed messages. */
+export const CATCH_UP_PAGES = 10;
 
 export function sentAtMs(m) {
   try {
@@ -24,6 +26,16 @@ export function sentAtMs(m) {
     const t = d instanceof Date ? d.getTime() : Number(d);
     return Number.isFinite(t) ? t : undefined;
   } catch { return undefined; }
+}
+
+/** A message's sent time in nanoseconds, as a bigint, or null. */
+export function sentAtNs(m) {
+  try {
+    const ns = m?.sentAt?.ns;
+    if (typeof ns === 'bigint') return ns;
+    const ms = sentAtMs(m);
+    return Number.isFinite(ms) ? BigInt(Math.floor(ms)) * 1_000_000n : null;
+  } catch { return null; }
 }
 
 /**
@@ -153,11 +165,18 @@ export class XmtpTransport {
     await this.#dm.sync?.();
     if (typeof this.#dm.messages !== 'function') return 0;
     const Ts = this.#sdkRef?.Timestamp;
-    const ns = BigInt(fromMs) * 1_000_000n;
-    const list = await this.#dm.messages({ sentAfter: Ts ? new Ts(ns) : { ns }, direction: 'ascending', limit: CATCH_UP_LIMIT });
-    if (list.length >= CATCH_UP_LIMIT) this.log(`xmtp catch-up: ${CATCH_UP_LIMIT}+ messages since ${new Date(fromMs).toISOString()}; only the first ${CATCH_UP_LIMIT} were read`);
+    let ns = BigInt(fromMs) * 1_000_000n;
     let n = 0;
-    for (const m of list) if (this.#deliver(m, onMessage)) n++;
+    for (let page = 0; page < CATCH_UP_PAGES; page++) {
+      const list = await this.#dm.messages({ sentAfter: Ts ? new Ts(ns) : { ns }, direction: 'ascending', limit: CATCH_UP_LIMIT });
+      for (const m of list) if (this.#deliver(m, onMessage)) n++;
+      if (list.length < CATCH_UP_LIMIT) return n;
+      // The next page starts at the last message read (the bridge handles each id once), and must move on.
+      const last = sentAtNs(list.at(-1));
+      if (last === null || last - 1n <= ns) break;
+      ns = last - 1n;
+    }
+    this.log(`xmtp catch-up: more than ${CATCH_UP_LIMIT * CATCH_UP_PAGES} messages since ${new Date(fromMs).toISOString()}; the newest ones after that were not read`);
     return n;
   }
 

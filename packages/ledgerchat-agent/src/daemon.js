@@ -6,11 +6,14 @@
 // final answer comes back to your chat. Follow-up messages continue the same conversation (--resume)
 // until you send /new.
 //
-// Commands from the owner: /status, /stop, /new, /projects, /project, /log, /lock, /help. Nothing from the
-// phone can add a folder, widen a profile or undo /lock.
+// Commands from the owner: /status, /stop, /new, /projects, /project, /log, /more, /lock, /help. Nothing
+// from the phone can add a folder, widen a profile or undo /lock.
+//
+// It never polls: it sleeps until the owner writes (the bridge tells it at once), the task ends, or it is
+// time to say it is still working. So /stop takes effect the moment it arrives.
 import { writeFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { notice } from './notices.js';
+import { notice, withAction } from './notices.js';
 import { taskPrompt, runTask as realRunTask, PROFILES } from './runner.js';
 import { COMMAND_RE, MAX_OUT } from './bridge.js';
 import { isLocked, lock } from './guard.js';
@@ -18,8 +21,11 @@ import { isLocked, lock } from './guard.js';
 const CHUNK = MAX_OUT - 100;
 const MAX_CHUNKS = 4;
 
-/** Splits an answer into phone-sized messages, at paragraph or sentence ends where it can. */
-export function chunks(text, size = CHUNK, max = MAX_CHUNKS) {
+/**
+ * Splits an answer into phone-sized messages, at paragraph or sentence ends where it can. Nothing is lost:
+ * the daemon sends MAX_CHUNKS of them and keeps the rest for /more.
+ */
+export function chunks(text, size = CHUNK, max = Infinity) {
   const out = [];
   let rest = String(text).trim();
   while (rest && out.length < max) {
@@ -31,20 +37,23 @@ export function chunks(text, size = CHUNK, max = MAX_CHUNKS) {
     out.push(rest.slice(0, cut).trim());
     rest = rest.slice(cut).trim();
   }
-  if (rest) out[out.length - 1] = `${out[out.length - 1].slice(0, size - 40)} … (the rest is in the terminal)`;
   return out;
 }
 
-const STILL_AFTER_MS = 10 * 60_000;
+export const STILL_AFTER_MS = 10 * 60_000;
+/** Longest sleep while a task runs, in case the clock jumps (a laptop waking up). */
+const HEARTBEAT_MS = 30_000;
 
 export class Daemon {
-  #running = null;     // { abort, startedAt, project, toldAt }
+  #running = null;     // { abort, startedAt, project, toldAt, step, steps, heard, acked }
   #sessions = {};      // project name -> Claude Code session id
   #project;
   #stopped = false;
   #wake = null;
+  #poked = false;      // something happened while the loop was not asleep: do not sleep through it
+  #more = [];          // the parts of the last answer not sent yet, for /more
 
-  constructor({ bridge, local, cfg, runTask = realRunTask, log = () => {}, pollMs = 2000, activity = null, now = () => Date.now() }) {
+  constructor({ bridge, local, cfg, runTask = realRunTask, log = () => {}, pollMs = HEARTBEAT_MS, activity = null, now = () => Date.now() }) {
     this.bridge = bridge;
     this.local = local;          // from startLocalMcp
     this.cfg = cfg;              // { projects, language, agentName, home, claudeBin, taskTimeoutMs }
@@ -81,8 +90,17 @@ export class Daemon {
   }
 
   async #say(key, ...args) {
-    const text = notice(this.lang, key, ...args);
+    return this.#sayText(notice(this.lang, key, ...args));
+  }
+
+  async #sayText(text) {
     await this.bridge.notify({ text }).catch((e) => this.log(`ledgerchat-agent: could not send (${e?.message ?? e})`));
+  }
+
+  /** What the running task is doing, in the owner's language ("editing src/app.ts"), or ''. */
+  #doing() {
+    const s = this.#running?.step;
+    return s ? notice(this.lang, 'step', s.kind, s.target) : '';
   }
 
   #status() {
@@ -90,6 +108,8 @@ export class Daemon {
     return {
       running: Boolean(this.#running),
       minutes: this.#running ? Math.round((this.now() - this.#running.startedAt) / 60_000) : 0,
+      doing: this.#doing(),
+      waiting: this.bridge.status().openQuestions,
       folder: p.name,
       profile: p.profile,
       queued: this.bridge.status().unreadMessages,
@@ -130,6 +150,7 @@ export class Daemon {
         return this.#say('project', p);
       }
       case 'log': return this.#say('log', this.#logRows());
+      case 'more': return this.#sendParts();
       default: return this.#say('help');
     }
   }
@@ -149,9 +170,11 @@ export class Daemon {
     const abort = new AbortController();
     const project = this.#project;
     const startedAt = this.now();
-    this.#running = { abort, startedAt, project, toldAt: startedAt };
+    const running = { abort, startedAt, project, toldAt: startedAt, step: null, steps: 0, heard: 0, acked: false };
+    this.#running = running;
+    this.#more = []; // a new answer is coming; the rest of the old one is no longer asked for
     this.activity?.add('task', { project: project.name, profile: project.profile, characters: text.length });
-    await this.#say('working');
+    await this.#sayText(withAction(notice(this.lang, 'working'), '/stop'));
     const run = (resume) => this.runTask({
       bin: this.cfg.claudeBin,
       workdir: project.path,
@@ -163,6 +186,7 @@ export class Daemon {
       resume,
       timeoutMs: this.cfg.taskTimeoutMs,
       signal: abort.signal,
+      onProgress: ({ step, steps }) => { running.step = step; running.steps = steps; },
     });
     let r;
     try {
@@ -184,15 +208,57 @@ export class Daemon {
     if (!r.ok) return this.#say('failed', r.text.slice(0, 600));
     if (!r.text) return this.#say('nothing');
     if (r.text.length > CHUNK * MAX_CHUNKS) this.log(`ledgerchat-agent: full answer:\n${r.text}`);
-    for (const p of chunks(r.text)) {
-      try { await this.bridge.notify({ text: p }); } catch (e) { this.log(`ledgerchat-agent: answer not sent (${e?.message ?? e})`); break; }
+    this.#more = chunks(r.text);
+    return this.#sendParts();
+  }
+
+  /**
+   * Sends the next MAX_CHUNKS parts of the last answer. When more are left, the last part says how many and
+   * ends with "→ /more", which Ledger Chat shows as a button.
+   */
+  async #sendParts() {
+    if (!this.#more.length) return this.#say('noMore');
+    const now = this.#more.splice(0, MAX_CHUNKS);
+    for (let i = 0; i < now.length; i++) {
+      const last = i === now.length - 1;
+      const text = last && this.#more.length ? withAction(`${now[i]}\n\n${notice(this.lang, 'more', this.#more.length)}`, '/more') : now[i];
+      try { await this.bridge.notify({ text }); } catch (e) {
+        this.log(`ledgerchat-agent: answer not sent (${e?.message ?? e})`);
+        this.#more = [...now.slice(i), ...this.#more]; // not lost: /more sends it again
+        break;
+      }
     }
     return undefined;
+  }
+
+  /** Wakes the loop now, or, if it is busy, keeps it from going to sleep. */
+  #poke() {
+    if (this.#wake) this.#wake();
+    else this.#poked = true;
+  }
+
+  /** Sleeps until the owner writes, the task ends, or it is time for the next "still working". */
+  #sleep(ms) {
+    if (this.#poked || this.#stopped) { this.#poked = false; return Promise.resolve(); }
+    return new Promise((resolve) => {
+      const done = () => { clearTimeout(t); if (this.#wake === done) this.#wake = null; resolve(); };
+      const t = setTimeout(done, Math.max(1, ms));
+      this.#wake = done;
+    });
   }
 
   /** Runs until stop(). Never throws: every failure is told to the owner or logged. */
   async loop() {
     this.#mcpConfigFile();
+    // Told the moment the owner writes: a command or a message during a task wakes the loop at once.
+    const off = this.bridge.onInbox?.((m) => {
+      if (this.#running && !m.command) this.#running.heard++;
+      this.#poke();
+    });
+    try { await this.#serve(); } finally { off?.(); }
+  }
+
+  async #serve() {
     if (isLocked(this.cfg.home)) await this.#say('locked');
     else await this.#say('ready', this.#project.name, this.#project.profile);
     let current = null;
@@ -201,11 +267,18 @@ export class Daemon {
         // While a task runs, only commands are taken; other messages stay for the run to read, or for next.
         this.bridge.activity();
         for (const c of this.bridge.takeCommands()) await this.#command(c);
-        if (this.#running && this.now() - this.#running.toldAt >= STILL_AFTER_MS) {
-          this.#running.toldAt = this.now();
-          await this.#say('still', Math.round((this.now() - this.#running.startedAt) / 60_000));
+        const run = this.#running;
+        // The owner wrote while it works: say once that it was heard, so the silence is never a mystery.
+        if (run && run.heard > 0 && !run.acked) {
+          run.acked = true;
+          await this.#say('queued');
         }
-        await new Promise((r) => { const t = setTimeout(r, this.pollMs); this.#wake = () => { clearTimeout(t); r(); }; });
+        if (run && this.now() - run.toldAt >= STILL_AFTER_MS) {
+          run.toldAt = this.now();
+          await this.#sayText(withAction(notice(this.lang, 'still', Math.round((this.now() - run.startedAt) / 60_000), this.#doing(), run.steps), '/stop'));
+        }
+        if (!this.#running) continue;
+        await this.#sleep(Math.min(this.pollMs, STILL_AFTER_MS - (this.now() - this.#running.toldAt)));
         continue;
       }
       if (current) { await current; current = null; continue; }
@@ -218,7 +291,7 @@ export class Daemon {
         else tasks.push(m.text);
       }
       if (tasks.length) {
-        current = this.#task(tasks.join('\n\n')).catch((e) => this.log(`ledgerchat-agent: task error (${e?.message ?? e})`)).finally(() => this.#wake?.());
+        current = this.#task(tasks.join('\n\n')).catch((e) => this.log(`ledgerchat-agent: task error (${e?.message ?? e})`)).finally(() => this.#poke());
       }
     }
   }
@@ -226,7 +299,7 @@ export class Daemon {
   async stop() {
     this.#stopped = true;
     this.#running?.abort.abort();
-    this.#wake?.();
+    this.#poke();
     if (this.mcpConfigPath) rmSync(this.mcpConfigPath, { force: true });
   }
 

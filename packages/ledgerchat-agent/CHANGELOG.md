@@ -1,5 +1,26 @@
 # Changelog
 
+## 3.2.0 (2026-12-23)
+
+`run` feels alive: it says what it is doing, answers when you write while it works, and stops the moment you say so. Nothing in what may be done changed.
+
+Added
+- **Real progress.** Tasks run with Claude Code's `stream-json` output, read line by line as it comes. `/status` and the ten-minute notice say what the task is doing, in your language: "Still working (12 min): editing src/app.ts, 14 steps so far". Checked against the real Claude Code (2.1.357).
+- **It answers when you write during a task**, once per task: "Got it. I will take it into account in the current task, or do it right after." The message is still there for the task to read, or becomes the next task.
+- **`/more`.** A long answer comes four messages at a time; the fourth says how many are left. Nothing is cut and nothing is left only in the terminal. A part that could not be sent is sent again by `/more`.
+- **Buttons in Ledger Chat.** "On it" and "Still working" end with `→ /stop`, a long answer with `→ /more`; Ledger Chat shows them as "Stop the task" and "Show more". The tap sends the command as an ordinary message. Other apps show the line, which says what to send.
+- `/status` names the questions waiting for your answer.
+
+Changed
+- **No polling.** While a task runs the daemon sleeps until you write, the task ends or the next notice is due. `/stop` used to wait up to 2 seconds; it now takes effect when it arrives.
+- **A stopped or timed-out task keeps its conversation**, so the next message continues it. `/new` still starts fresh.
+- **More than 200 missed messages.** After an outage, both networks are caught up page by page, up to 2,000 messages, instead of reading only the first 200.
+- The runner keeps only the tail of Claude Code's output instead of up to 2 MB of it, and a single huge line (a big file read) is skipped without losing the result.
+
+Fixed
+- The cut-off note of long answers ("the rest is in the terminal") was always in English.
+- The notice for messages sent during a task existed in three languages but was never sent.
+
 ## 3.1.0 (2026-12-22)
 
 Added
