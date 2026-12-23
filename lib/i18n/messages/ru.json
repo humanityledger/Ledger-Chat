@@ -7653,5 +7653,7 @@
  "{count} from your chats": "{count} из ваших чатов",
  "No invitations. When someone sends you a link to a community in a chat, it appears here.": "Приглашений нет. Когда кто-то пришлёт вам в чате ссылку на сообщество, она появится здесь.",
  "This list comes from the links people sent you in your chats and stays on this device. View opens the invitation page on our server; the community knows nothing until you join.": "Этот список составлен из ссылок, которые вам прислали в чатах, и хранится только на этом устройстве. «Посмотреть» открывает страницу приглашения на нашем сервере; сообщество ничего не узнает, пока вы не вступите.",
- "Invites you · code {code}": "Приглашает вас · код {code}"
+ "Invites you · code {code}": "Приглашает вас · код {code}",
+ "{name} is calling you": "Вам звонит {name}",
+ "End the call with {name} and answer": "Завершить звонок с {name} и ответить"
 }

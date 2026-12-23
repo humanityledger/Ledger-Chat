@@ -20,6 +20,7 @@ import { AudioCallStage, CallAvatar, IncomingCallScreen, OutgoingCallScreen } fr
 import { CallDock, ScreenShareBar, SelfView, SelfViewOff, StageTag, framedStageClass } from '@/components/chat/call/CallChrome';
 import { CallSummarySheet } from '@/components/chat/call/CallSummarySheet';
 import { CallFailedSheet } from '@/components/chat/call/CallFailedSheet';
+import { CallWaitingCard } from '@/components/chat/call/CallWaitingCard';
 import { ScheduleMeetingSheet } from '@/components/chat/ScheduleMeetingSheet';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { HistoryBackupSheet } from '@/components/chat/settings/HistoryBackupSheet';
@@ -46,7 +47,7 @@ import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 import { ChatFilesSheet } from '@/components/chat/ChatFilesSheet';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'camera', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-archive', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'camera', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'call-waiting', 'backup', 'restore', 'aztec-node', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-archive', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -182,6 +183,16 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
     case 'call-minimised':
     case 'call-minimised-open':
       return <MinimisedCallHarness open={sheet === 'call-minimised-open'} />;
+    // Wave 82 (175): a voice call of 1:23 with the fixture peer, and Jonas calling during it (call waiting).
+    case 'call-waiting': {
+      const caller = FIXTURE_CHATS.find((c) => c.peerAddress.startsWith('0x2222'))!;
+      return (
+        <div className="fixed inset-0 z-50 bg-white">
+          <AudioCallStage peerName={FIXTURE_PEER.displayLabel} peerAddress={FIXTURE_PEER.peerAddress} connected startedAt={Date.now() - 83_000} />
+          <CallWaitingCard callerName={caller.displayLabel} callerAddress={caller.peerAddress} isVideo={false} currentName={FIXTURE_PEER.displayLabel} onEndAndAnswer={noop} onDecline={noop} />
+        </div>
+      );
+    }
     case 'call-poor':
       return <div className="fixed inset-0 z-50 bg-white"><AudioCallStage peerName={FIXTURE_PEER.displayLabel} peerAddress={FIXTURE_PEER.peerAddress} connected startedAt={Date.now() - 83_000} poorConnection /></div>;
     // Settings › Data and backup sheets (designs 031, 032, 218), in the same sheet material as Settings.

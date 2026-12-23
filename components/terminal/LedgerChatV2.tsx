@@ -455,6 +455,8 @@ import { MessageBubble } from '../chat/MessageBubble';
 import { PinPrompt } from '@/components/chat/pin/PinPrompt';
 import { IncomingCallScreen, OutgoingCallScreen, AudioCallStage, CallClock } from '@/components/chat/call/CallScreens';
 import { CallFailedSheet } from '@/components/chat/call/CallFailedSheet';
+import { CallWaitingCard } from '@/components/chat/call/CallWaitingCard';
+import { WAITING_RING_MS, endsWaiting, waitingCallFrom, waitingExpired, type WaitingCall } from '@/lib/calls/call-waiting';
 import { callFailureFrom, type CallFailure } from '@/lib/calls/connect-failure';
 import { applyStartCamera, callStartConstraints, callStartPrefs } from '@/lib/calls/start-prefs';
 import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, StageTag, StageVideo, framedStageClass, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
@@ -1775,6 +1777,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   };
   // [ARCH-FIX] Pending PeerJS connection queued by peer.on('call') — used by answerCall()
   const pendingConnectionRef = useRef<any>(null);
+  // Design 175 (wave 82): a dial from someone else during a live call waits here with its connection
+  // until you answer it, decline it or its caller stops ringing (lib/calls/call-waiting.ts). Before,
+  // it was closed at once and logged as missed (B18). Set further down, where the names are known.
+  const [waitingCall, setWaitingCall] = useState<WaitingCall | null>(null);
+  const waitingCallRef = useRef<{ call: WaitingCall; connection: any; timer: ReturnType<typeof setTimeout> | null } | null>(null);
+  const holdWaitingCallRef = useRef<(connection: any) => boolean>(() => false);
+  const dropWaitingCallRef = useRef<(how: 'missed' | 'declined' | 'taken') => void>(() => {});
   // Caller stores the remotePeerId — now derived deterministically, not from XMTP
   const remotePeerIdRef = useRef<string>('');
   // Caller stores the call type sent to peer
@@ -3636,6 +3645,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           // clock over silence.
           wireCallRef.current(connection);
         } else {
+          // Design 175: during a live call, one dial from someone else waits (call waiting) instead.
+          if (!isAnswerDial(connection.metadata) && holdWaitingCallRef.current(connection)) return;
           console.warn('[Call] Received peer.on(call) in unexpected state:', callStateRef.current, '— rejecting.');
           // B18: someone called while you were in another call: logged as missed, with a quiet notice.
           if (!isAnswerDial(connection.metadata)) noteBusyDialRef.current(connection);
@@ -5030,6 +5041,96 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     if (address) saveCallRecord(address, { peerAddress: raw, type: kind, direction: 'incoming', status: 'missed', durationSeconds: 0 });
     toast(tr("{name} called while you were in a call.", { name: getDisplayName(raw) }), { duration: 6000 });
   };
+  // ── Call waiting (design 175, wave 82) ──────────────────────────────────────
+  // One dial from someone else during a live call is kept open while its caller rings. «End and answer»
+  // hangs up the call in progress the usual way, then answers this connection as a ringing call is
+  // answered; «Decline» tells the caller. If the call in progress ends first, the waiting call rings as
+  // any call does. Unanswered, it ends as before: missed, with the same notice (noteBusyDial).
+  holdWaitingCallRef.current = (connection: any) => {
+    const call = waitingCallFrom({
+      meta: connection?.metadata,
+      fromId: connection?.peer,
+      state: callStateRef.current,
+      callPeer: callPeerAddrRef.current,
+      waiting: waitingCallRef.current?.call ?? null,
+      derive: derivePeerId,
+      blocked: (a) => blockedPeersRef.current.has(a),
+      held: (a) => g8Hold(a),
+      now: Date.now(),
+    });
+    if (!call) return false;
+    const gone = () => { if (waitingCallRef.current?.connection === connection) dropWaitingCallRef.current('missed'); };
+    waitingCallRef.current = { call, connection, timer: setTimeout(gone, WAITING_RING_MS) };
+    try { connection.on('close', gone); connection.on('error', gone); } catch {}
+    setWaitingCall(call);
+    notifyIncomingCallRef.current(call.peer, call.kind);
+    return true;
+  };
+  dropWaitingCallRef.current = (how) => {
+    const w = waitingCallRef.current;
+    if (!w) return;
+    waitingCallRef.current = null;
+    if (w.timer) clearTimeout(w.timer);
+    setWaitingCall(null);
+    incomingCallNoteRef.current?.close(); incomingCallNoteRef.current = null;
+    if (how === 'taken') return; // the connection goes on to ring or to be answered
+    if (how === 'missed') noteBusyDialRef.current(w.connection);
+    try { w.connection.close(); } catch {}
+  };
+  // The waiting call becomes the call that rings: the same state a dial from an idle line gets.
+  const ringWaitingCall = (w: { call: WaitingCall; connection: any }, answerNow: boolean) => {
+    const { call, connection } = w;
+    pendingConnectionRef.current = connection;
+    remotePeerIdRef.current = call.peerId;
+    callBeganAtRef.current = call.since;
+    setCallType(call.kind);
+    callTypeRef.current = call.kind;
+    isCallerRef.current = false;
+    setCallPeer(call.peer);
+    setCallState('ringing');
+    if (callStateRef.current !== 'ringing') {
+      pendingConnectionRef.current = null;
+      try { connection.close(); } catch {}
+      return;
+    }
+    if (answerNow) { void answerCallRef.current(); return; }
+    startRingtone();
+    notifyIncomingCallRef.current(call.peer, call.kind);
+    if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
+    callTimeoutRef.current = setTimeout(() => {
+      if (callStateRef.current !== 'ringing' || callPeerAddrRef.current !== call.peer) return;
+      if (address) saveCallRecord(address, { peerAddress: call.peer, type: call.kind, direction: 'incoming', status: 'missed', durationSeconds: 0 });
+      if (!announceMissedCallRef.current(call.peer, call.kind)) toast.error(tr("Missed call."));
+      performEndCallRef.current();
+    }, Math.max(1_000, WAITING_RING_MS - (Date.now() - call.since)));
+  };
+  const answerWaitingCall = () => {
+    const w = waitingCallRef.current;
+    if (!w) return;
+    dropWaitingCallRef.current('taken');
+    // Hang up the call in progress exactly as its red key does (logged, the other side told); its
+    // synchronous part frees the microphone and leaves the line idle before the answer starts.
+    void endCallRef.current();
+    if (callStateRef.current !== 'idle') { try { w.connection.close(); } catch {} return; }
+    ringWaitingCall(w, true);
+  };
+  const declineWaitingCall = () => {
+    const w = waitingCallRef.current;
+    if (!w) return;
+    void Promise.resolve(executeSendRef.current?.('__CALL_DECLINE__', { to: w.call.peer })).catch(() => {});
+    if (address) saveCallRecord(address, { peerAddress: w.call.peer, type: w.call.kind, direction: 'incoming', status: 'declined', durationSeconds: 0 });
+    dropWaitingCallRef.current('declined');
+  };
+  const ringWaitingCallRef = useRef(ringWaitingCall); ringWaitingCallRef.current = ringWaitingCall;
+  // The call in progress ended (either side) while another one waited: that one now rings.
+  useEffect(() => {
+    if (callState !== 'idle') return;
+    const w = waitingCallRef.current;
+    if (!w) return;
+    if (waitingExpired(w.call, Date.now())) { dropWaitingCallRef.current('missed'); return; }
+    dropWaitingCallRef.current('taken');
+    ringWaitingCallRef.current(w, false);
+  }, [callState]);
   notifyIncomingCallRef.current = (peer, kind) => {
     try {
       if (typeof document === 'undefined' || document.visibilityState === 'visible') return;
@@ -7562,6 +7663,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 const fromCallPeer = !withPeer || String(msgConvPeer).toLowerCase() === withPeer;
                 const endSig = parseCallSignal(content);
                 const age = signalAgeMs(endSig, sentAtNs, Date.now());
+                // Design 175: the person whose call is waiting stopped calling: it is a missed call.
+                const waitingNow = waitingCallRef.current?.call ?? null;
+                if (waitingNow && endsWaiting(waitingNow, msgConvPeer) && signalBelongsToCall(sentAtNs, waitingNow.since, SIGNAL_SKEW_CROSS_DEVICE_MS)) dropWaitingCallRef.current('missed');
                 // B34 / L03: an end signal sent before this call began belongs to an earlier call (with
                 // main's clock-aware tolerance), and any shape of it is read the same way (L15).
                 if (st !== 'idle' && fromCallPeer && age > -120000 && age < CALL_END_SIGNAL_MAX_AGE_MS && signalBelongsToCall(sentAtNs, callBeganAtRef.current, isCallerRef.current ? SIGNAL_SKEW_CROSS_DEVICE_MS : SIGNAL_SKEW_SAME_CLOCK_MS)) {
@@ -11175,6 +11279,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           />
         )}
 
+
+      {/* ── Call waiting (design 175): someone else calls during a live call ─────── */}
+      {waitingCall && callState === 'active' && surfaceVisible && isMounted && typeof document !== 'undefined'
+        ? (createPortal(
+          <CallWaitingCard
+            callerName={getDisplayName(waitingCall.peer)}
+            callerAddress={waitingCall.peer}
+            isVideo={waitingCall.kind === 'video'}
+            currentName={callPeer ? getDisplayName(callPeer) : tr("Your contact")}
+            onEndAndAnswer={answerWaitingCall}
+            onDecline={declineWaitingCall}
+          />,
+          document.body
+        ) as React.ReactNode) : null}
 
       {/* ── Call that doesn't connect (design 164) ─────────────────────────────── */}
       <CallFailedSheet

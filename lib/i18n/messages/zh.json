@@ -7653,5 +7653,7 @@
  "{count} from your chats": "来自你的聊天：{count} 个",
  "No invitations. When someone sends you a link to a community in a chat, it appears here.": "没有邀请。有人在聊天中发给你社区链接时，会显示在这里。",
  "This list comes from the links people sent you in your chats and stays on this device. View opens the invitation page on our server; the community knows nothing until you join.": "这个列表来自别人在聊天中发给你的链接，只保存在这台设备上。“查看”会在我们的服务器上打开邀请页面；在你加入之前，社区不会知道任何事。",
- "Invites you · code {code}": "邀请你 · 邀请码 {code}"
+ "Invites you · code {code}": "邀请你 · 邀请码 {code}",
+ "{name} is calling you": "{name} 正在呼叫你",
+ "End the call with {name} and answer": "挂断与 {name} 的通话并接听"
 }
