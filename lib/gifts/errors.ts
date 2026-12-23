@@ -12,6 +12,9 @@ export const GIFT_ERRORS = {
   BUSY: 'Too many at once. Wait a minute.',
   OFF: 'Gifts are not available right now. Nothing was paid.',
   NETWORK: 'The network did not answer. Look at it again in a moment before you repeat it.',
+  DAILY: 'You have given your free gifts for today. You can give more tomorrow.',
+  BLOCKED: 'You cannot give a gift in this chat.',
+  SESSION: 'Sign in again to give a gift.',
   PENDING: 'It was sent, but the network is taking its time. Look at the chain in a moment before you repeat it.',
 } as const;
 export type GiftErrorCode = keyof typeof GIFT_ERRORS;

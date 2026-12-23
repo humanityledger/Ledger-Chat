@@ -14,6 +14,8 @@ on:
       - 'components/landing/ConnectPage.tsx'
       - 'app/wallet/**'
       - 'middleware.ts'
+      - 'lib/gifts/**'
+      - 'prisma/**'
       - 'scripts/ui/ethereum-access.mjs'
       - '.github/workflows/ethereum-access.yml'
 
@@ -59,6 +61,8 @@ jobs:
       - run: npm ci --legacy-peer-deps
       # The tables straight from the schema: the migrations do not apply to an empty database (two of them create User).
       - run: npx prisma db push --skip-generate
+      # The first edition of the gifts with many people at once (scripts/gifts/free-db.ts); it leaves nothing the next steps look at.
+      - run: npx tsx scripts/gifts/free-db.ts
       - name: Production build (Aztec Alpha)
         run: npm run build
       - name: Playwright (Chromium)

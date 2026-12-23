@@ -53,7 +53,7 @@ async function main(): Promise<void> {
 
   // Bob opens it
   await bob.deliver(text); await bob.p.getByText('A gift for you').waitFor(); await bob.p.getByText('Tap to open it').waitFor(); await bob.shot('4-wrapped'); check('Bob cannot see what it is before opening it', !(await bob.p.getByTestId('gift-card').innerText()).includes('heart'));
-  await bob.p.getByTestId('gift-card').click(); await bob.p.locator('[data-testid=gift-open] [data-state=ready]').waitFor({ timeout: 60_000 }); await bob.p.waitForTimeout(2_000); check('it says who it is from', await bob.p.getByText('From Ana').isVisible()); await bob.shot('5-box'); await bob.p.locator('[data-testid=gift-open] canvas').click(); await bob.p.getByText('Merry Christmas, Bob').waitFor({ timeout: 60_000 }); await bob.p.waitForTimeout(5_000); await bob.shot('6-open');
+  await bob.p.getByTestId('gift-card').click(); await bob.p.locator('[data-testid=gift-open] [data-state=ready]').waitFor({ timeout: 60_000 }); await bob.p.waitForTimeout(2_000); check('it says who it is from', await bob.p.getByTestId('gift-open').getByText('From Ana').isVisible()); await bob.shot('5-box'); await bob.p.locator('[data-testid=gift-open] canvas').click(); await bob.p.getByText('Merry Christmas, Bob').waitFor({ timeout: 60_000 }); await bob.p.waitForTimeout(5_000); await bob.shot('6-open');
   await bob.p.getByRole('button', { name: 'See its details' }).click(); await bob.p.getByText('Its history').waitFor(); await bob.p.waitForTimeout(2_500); await bob.shot('7-detail'); await bob.p.getByText('Its history').scrollIntoViewIfNeeded(); await bob.shot('8-history'); await bob.p.getByRole('button', { name: 'Close' }).last().click();
 
   // Bob sells it, Ana buys it back

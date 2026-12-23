@@ -23,7 +23,7 @@ export const GIFTS_ABI = parseAbi([
 ]);
 export const USDC_ABI = parseAbi(['function balanceOf(address) view returns (uint256)', 'function name() view returns (string)', 'function version() view returns (string)']);
 
-export interface GiftView { owner: Address; giver: Address; serial: number; turn: number; hands: number; salePrice: bigint; price: bigint; modelCap: number; modelIssued: number; seriesCap: number; seriesIssued: number; closed: boolean }
+export interface GiftView { owner: Address; giver: Address; serial: number; turn: number; hands: number; salePrice: bigint; price: bigint; modelCap: number; modelIssued: number; seriesCap: number; seriesIssued: number; closed: boolean; /** First edition only: its owner has opened it; it is on their profile. */ opened?: boolean; shown?: boolean; /** First edition only: when they got it, in seconds. */ at?: number }
 /** One of the people who have had a gift: `paid` is 0 when it was passed on for nothing. */
 export interface GiftHand { who: Address; at: number; paid: bigint }
 

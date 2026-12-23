@@ -27,6 +27,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-23",
+    title: "23 December 2026",
+    date: "2026-12-23",
+    changes: [
+      { kind: "new", text: "Gifts: five objects in 3D to give in a chat, from the attach menu or from the profile of the other person. You choose the finish, the backdrop and the symbol, and write a note that only goes in the encrypted chat. They get a wrapped box and open it. The first edition is free, three a day for each account, and there are never two alike." },
+      { kind: "new", text: "The gifts you open are shown on your profile with their number, who gave them and since when. You can take any of them off, or pass it on. Ledger Chat keeps this first edition on its server: it is not on a blockchain yet." },
+    ],
+  },
+  {
     id: "2026-12-22",
     title: "22 December 2026",
     date: "2026-12-22",

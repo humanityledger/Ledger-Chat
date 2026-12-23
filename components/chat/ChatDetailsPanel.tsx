@@ -45,6 +45,7 @@ export function ChatDetailsPanel({
   onPay,
   onToggleMute,
   onBlock,
+  onGift,
   onReport,
   onClearChat,
   group,
@@ -60,6 +61,7 @@ export function ChatDetailsPanel({
   onPay: () => void;
   onToggleMute: () => void;
   onBlock: () => void;
+  onGift?: () => void;
   onReport?: () => void;
   onClearChat?: () => void;
   /** Design 106: who is in the group. Only for a group chat. */
@@ -195,6 +197,7 @@ export function ChatDetailsPanel({
         isMuted={isMuted}
         onToggleMute={onToggleMute}
         onBlock={onBlock}
+        onGift={onGift}
         onReport={onReport}
         onClearChat={onClearChat}
         client={client}

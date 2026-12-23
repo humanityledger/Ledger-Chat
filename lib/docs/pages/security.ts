@@ -284,6 +284,7 @@ export const dataInventory: DocPage = {
         ["Community posts", "Private communities created from 24 November 2026: only the members, in an XMTP MLS group. Public and older communities: our server can read them."],
         ["Presence and typing", "Our server, for a few seconds, and your contacts, unless you turn them off in Settings."],
         ["Your contact list", "Our server stores who you have as a contact."],
+        ["Gifts", "Our server stores who gave each gift, who has it, who had it before and since when. The note goes only in the encrypted chat. Other people see a gift and who gave it once its owner has opened it, unless the owner takes it off the profile."],
         ["Your username", "Our server, linked to your account address. People can find you only by your exact username."],
         ["Notifications", "By default they say only New message: not the text and not who sent it. You can turn previews on."],
       ],

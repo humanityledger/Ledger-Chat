@@ -1,7 +1,8 @@
 {
-  "$comment": "Where LedgerChatGifts lives (contracts/gifts/LedgerChatGifts.sol, docs/gifts/README.md). enabled false or contract null: nothing can be given, and with preview true the chat lets people look at the five gifts, without prices. On Base mainnet (8453) the app refuses to show them while audit is null, whatever enabled says (lib/gifts/config.ts). Only the operator deploys and turns it on.",
+  "$comment": "Where LedgerChatGifts lives (contracts/gifts/LedgerChatGifts.sol, docs/gifts/README.md). enabled false or contract null: with free true people give the first edition, which costs nothing and is kept by Ledger Chat (lib/gifts/free.ts); with free false and preview true they can only look at the five. On Base mainnet (8453) the app refuses to show them while audit is null, whatever enabled says (lib/gifts/config.ts). Only the operator deploys and turns it on.",
   "enabled": false,
   "preview": true,
+  "free": true,
   "audit": null,
   "chainId": 84532,
   "network": "Base Sepolia (test network)",

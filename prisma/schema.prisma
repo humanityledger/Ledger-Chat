@@ -2157,3 +2157,38 @@ model AgentLink {
   @@index([ownerWallet])
   @@index([agentAddress])
 }
+
+/// A gift of the first edition: free, and kept here until the contract is open (lib/gifts/free.ts, docs/gifts/README.md).
+/// The note that goes with it is never here: it travels only in the encrypted chat.
+model FreeGift {
+  id           String         @id // Its number, as lib/gifts/catalogue.ts builds it: two alike cannot exist
+  series       Int
+  finish       Int
+  serial       Int
+  finishNo     Int
+  giverAddress String
+  ownerAddress String
+  turn         Int            @default(0)
+  opened       Boolean        @default(false) // Its owner has opened the box
+  shown        Boolean        @default(false) // On the profile of its owner: only once they open it, and while they want
+  givenAt      DateTime       @default(now())
+  gotAt        DateTime       @default(now())
+  hands        FreeGiftHand[]
+
+  @@unique([series, serial])
+  @@unique([series, finish, finishNo])
+  @@index([ownerAddress, gotAt])
+  @@index([giverAddress, givenAt])
+}
+
+/// Everybody who has had it, in order.
+model FreeGiftHand {
+  giftId        String
+  n             Int
+  walletAddress String
+  at            DateTime @default(now())
+  gift          FreeGift @relation(fields: [giftId], references: [id], onDelete: Cascade)
+
+  @@id([giftId, n])
+  @@index([walletAddress])
+}

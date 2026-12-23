@@ -163,7 +163,7 @@ const ZkWalletPanel = dynamic(() => import('@/components/zk/ZkWalletPanel').then
 const ZkStreamManager = dynamic(() => import('@/components/zk/ZkStreamManager').then(m => m.ZkStreamManager), { ssr: false });
 const ZkInvoiceModal = dynamic(() => import('@/components/zk/ZkInvoiceModal').then(m => m.ZkInvoiceModal), { ssr: false });
 import { encodeStreamPayload, type ZkPaymentStream } from '@/lib/zk/zkStreaming';
-import { giftsOn, giftsShown } from '@/lib/gifts/config';
+import { giftsConfig, giftsOn, giftsShown } from '@/lib/gifts/config';
 import { agreementMessageKind, agreementPreview, isAgreementMessage } from '@/lib/aztec/agreement-message';
 import { PAY_REQUEST_EVENT, isPayPrefill, requestNamedInHistory, type PayPrefill } from '@/lib/payments/request-draft';
 import { parsePaymentMessage } from '@/lib/payments/payment-message';
@@ -9525,6 +9525,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             peerAddress={activePeer}
             peerName={getDisplayName(activePeer)}
             onClose={() => setShowContactInfo(false)}
+            onGift={giftsOn() && /^0x[0-9a-fA-F]{40}$/.test(activePeer) && activePeer.toLowerCase() !== (effectiveAddress || '').toLowerCase() ? () => { setShowContactInfo(false); setShowGifts(true); } : undefined}
             onVoiceCall={() => { setShowContactInfo(false); handleStartCall('audio', activePeer); }}
             onVideoCall={() => { setShowContactInfo(false); handleStartCall('video', activePeer); }}
             onSearch={() => { setShowContactInfo(false); setShowSearch(true); }}
@@ -10780,7 +10781,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             { id: 'poll', group: 'Plan', icon: <ListChecks size={19} strokeWidth={1.8} />, label: tr("Poll"), sublabel: tr("Ask a question with options"), onClick: () => { setShowPollCreator(true); setShowAppDrawer(false); } },
                             { id: 'meeting', group: 'Plan', icon: <CalendarPlus size={19} strokeWidth={1.8} />, label: tr("Schedule a call"), sublabel: tr("Voice or video, at a set time"), onClick: () => { setShowMeetingSheet(true); setShowAppDrawer(false); } },
                             { id: 'schedule', group: 'Plan', icon: <CalendarClock size={19} strokeWidth={1.8} />, label: tr("Schedule a message"), sublabel: tr("Write now, send later"), onClick: () => { setShowScheduleSheet(true); setShowAppDrawer(false); } },
-                            ...(peerIsWallet && giftsShown() ? [{ id: 'gift', group: 'Share' as const, icon: <Gift size={19} strokeWidth={1.8} />, label: tr("Gift"), sublabel: giftsOn() ? tr("Something to keep, on Base") : tr("Look at them: they cannot be given yet"), onClick: () => { setShowGifts(true); setShowAppDrawer(false); } }] : []),
+                            ...(peerIsWallet && giftsShown() ? [{ id: 'gift', group: 'Share' as const, icon: <Gift size={19} strokeWidth={1.8} />, label: tr("Gift"), sublabel: giftsConfig()?.free ? tr("First edition: free") : giftsOn() ? tr("Something to keep, on Base") : tr("Look at them: they cannot be given yet"), onClick: () => { setShowGifts(true); setShowAppDrawer(false); } }] : []),
                             ...(peerIsWallet ? [
                               { id: 'zkmoney', group: 'Pay' as const, icon: <ShieldCheck size={19} strokeWidth={1.8} />, label: tr("Private payment"), sublabel: tr("Amount and recipient hidden, {network}", { network: networkLabel() }), onClick: () => { (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true)); setShowAppDrawer(false); } },
                               { id: 'zkinvoice', group: 'Pay' as const, icon: <Receipt size={19} strokeWidth={1.8} />, label: tr("Request a payment"), sublabel: tr("Ask privately in this chat"), onClick: () => { setShowRequestComposer(true); setShowAppDrawer(false); } },
@@ -11036,6 +11037,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               onCall={(type) => handleStartCall(type)}
               onPay={() => (zkPeerRef.current = activePeerRef.current || activePeer, setShowZkModal(true))}
               onToggleMute={() => toggleMute(activePeer)}
+              onGift={giftsOn() && /^0x[0-9a-fA-F]{40}$/.test(activePeer) && activePeer.toLowerCase() !== (effectiveAddress || '').toLowerCase() ? () => setShowGifts(true) : undefined}
               onBlock={() => setConfirmBlockPeer(activePeer)}
             onReport={/^0x[0-9a-f]{40}$/i.test(activePeer || '') ? () => setReportingAccount(activePeer) : undefined}
               onClearChat={() => setShowClearConfirm(true)}

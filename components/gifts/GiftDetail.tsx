@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import type { Address } from 'viem';
 import { BACKDROPS, GIFTS, SYMBOLS, extras, giftParts, share, usdcText } from '@/lib/gifts/catalogue';
-import { askPrice, buyGift, passGiftOn, type Step } from '@/lib/gifts/client';
+import { askPrice, buyGift, passGiftOn, showGift, type Step } from '@/lib/gifts/client';
 import { giftsConfig } from '@/lib/gifts/config';
 import { GIFT_ERRORS, GiftError } from '@/lib/gifts/errors';
 import { nameOf } from '@/lib/gifts/names';
@@ -24,7 +24,7 @@ export function GiftDetail({ id, onClose, peer, note }: { id: bigint; onClose: (
   const t = useT(), locale = useLocale(), g = giftParts(id)!, gift = GIFTS[g.gift], finish = gift.finishes[g.finish], back = BACKDROPS[g.backdrop];
   const { view, hands, failed, sales, again } = useGift(id, true), me = myAccount(), signer = useGiftSigner(me), config = giftsConfig();
   const [busy, setBusy] = useState<string | null>(null), [error, setError] = useState<string | null>(null), [price, setPrice] = useState<string | null>(null), [ask, setAsk] = useState(false);
-  const mine = same(view?.owner, me), n = (x: number): string => x.toLocaleString(locale), who = (a: string): string => (same(a, me) ? t('You') : peer && same(a, peer.address) ? peer.name : nameOf(a, me) ?? short(a));
+  const mine = same(view?.owner, me), n = (x: number): string => x.toLocaleString(locale), who = (a: string): string => (Number(a) === 0 ? t('A deleted account') : same(a, me) ? t('You') : peer && same(a, peer.address) ? peer.name : nameOf(a, me) ?? short(a));
   const day = (at: number): string => new Date(at * 1000).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
   const step: Step = (x) => setBusy(x === 'sign' ? t('Sign to confirm') : x === 'send' ? t('Sending') : t('Waiting for the network'));
   const run = async (f: () => Promise<{ pending?: boolean } | void>): Promise<void> => { setError(null); setBusy(t('Checking')); try { const r = await f(); giftsChanged(); setPrice(null); setAsk(false); if (r?.pending) setError(t(GIFT_ERRORS.PENDING)); } catch (e) { setError(e instanceof GiftError ? t(e.message) : t(GIFT_ERRORS.NETWORK)); again(); } finally { setBusy(null); } };
@@ -48,6 +48,7 @@ export function GiftDetail({ id, onClose, peer, note }: { id: bigint; onClose: (
         <table className={s.table}><tbody>
           {view && Number(view.owner) !== 0 && row(t('Owner'), who(view.owner))}
           {view && Number(view.giver) !== 0 && row(t('First given by'), who(view.giver))}
+          {view?.at ? row(mine ? t('Yours since') : t('Theirs since'), day(view.at)) : null}
           {row(t('Finish'), t(finish.name), view ? share(view.modelCap, view.seriesCap) : undefined)}
           {extras(g.gift, g.finish).length > 0 && row(t('Details'), extras(g.gift, g.finish).map((x) => t(x)).join(' · '))}
           {row(t('Backdrop'), t(back.name))}
@@ -60,6 +61,7 @@ export function GiftDetail({ id, onClose, peer, note }: { id: bigint; onClose: (
         {mine && peer && !same(peer.address, me) && (ask
           ? <div className={s.confirm}><p>{t('{name} will have it and you will not. This cannot be undone.', { name: peer.name })}</p><button type="button" className={s.go} disabled={!!busy || !signer} onClick={() => void pass()}>{busy ?? t('Pass it on to {name}', { name: peer.name })}</button><button type="button" className={s.alt} disabled={!!busy} onClick={() => setAsk(false)}>{t('Keep it')}</button></div>
           : <button type="button" className={s.go} disabled={!!busy || !signer} onClick={() => setAsk(true)} data-testid="gift-pass">{t('Pass it on to {name}', { name: peer.name })}</button>)}
+        {mine && view?.shown !== undefined && <button type="button" role="switch" aria-checked={view.shown} className={s.toggle} disabled={!!busy} onClick={() => void run(() => showGift(id, !view.shown))} data-testid="gift-show"><span>{t('Show it on my profile')}</span><i aria-hidden="true" /></button>}
         {mine && sales && (price === null
           ? <div className={s.two}><button type="button" className={s.alt} disabled={!!busy || !signer} onClick={() => setPrice(view!.salePrice ? usdcText(view!.salePrice) : '')} data-testid="gift-sell">{view!.salePrice ? t('Change the price') : t('Sell it')}</button>{view!.salePrice > 0n && <button type="button" className={s.alt} disabled={!!busy || !signer} onClick={() => void run(() => askPrice({ id, price: 0n, signer: signer!, step }))}>{busy ?? t('Take it off sale')}</button>}</div>
           : <form className={s.confirm} onSubmit={(e) => { e.preventDefault(); if (units) void run(() => askPrice({ id, price: units, signer: signer!, step })); }}>
@@ -71,8 +73,8 @@ export function GiftDetail({ id, onClose, peer, note }: { id: bigint; onClose: (
         {error && <p role="alert" className={s.error}>{error}</p>}
 
         {hands.length > 0 && <section className={s.story}><h3>{t('Its history')}</h3><ol>{hands.map((h, i) => (
-          <li key={i}><time dateTime={new Date(h.at * 1000).toISOString()}>{day(h.at)}</time><p>{i === 0 ? <>{who(view?.giver ?? h.who)} <ArrowRight size={13} aria-hidden="true" /> {who(h.who)}</> : <>{who(hands[i - 1].who)} <ArrowRight size={13} aria-hidden="true" /> {who(h.who)}</>}<em>{i === 0 ? t('Given, {amount} USDC', { amount: usdcText(h.paid) }) : h.paid ? t('Sold, {amount} USDC', { amount: usdcText(h.paid) }) : t('Passed on')}</em></p></li>))}</ol></section>}
-        <p className={s.public}>{t('Gifts are public on Base: anyone can see who has them and what was paid. Your messages stay encrypted.')}{config?.explorer && <> <a href={`${config.explorer}/nft/${config.contract}/${id}`} target="_blank" rel="noopener noreferrer">{t('See it on chain')}<ExternalLink size={13} aria-hidden="true" /></a></>}</p>
+          <li key={i}><time dateTime={new Date(h.at * 1000).toISOString()}>{day(h.at)}</time><p>{i === 0 ? <>{who(view?.giver ?? h.who)} <ArrowRight size={13} aria-hidden="true" /> {who(h.who)}</> : <>{who(hands[i - 1].who)} <ArrowRight size={13} aria-hidden="true" /> {who(h.who)}</>}<em>{i === 0 ? (config?.free ? t('Given') : t('Given, {amount} USDC', { amount: usdcText(h.paid) })) : h.paid ? t('Sold, {amount} USDC', { amount: usdcText(h.paid) }) : t('Passed on')}</em></p></li>))}</ol></section>}
+        <p className={s.public}>{config?.free ? t('First edition, kept by Ledger Chat. It is not on a blockchain yet.') : t('Gifts are public on Base: anyone can see who has them and what was paid. Your messages stay encrypted.')}{config?.explorer && <> <a href={`${config.explorer}/nft/${config.contract}/${id}`} target="_blank" rel="noopener noreferrer">{t('See it on chain')}<ExternalLink size={13} aria-hidden="true" /></a></>}</p>
       </div>
     </GiftSheet>
   );

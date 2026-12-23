@@ -215,6 +215,8 @@ export interface ContactInfoSectionsProps {
   variant: 'drawer' | 'column';
   onBlock: () => void;
   /** Report this account to moderation (design 195; App Store 1.2). */
+  /** Opens the gifts to give one to this person. */
+  onGift?: () => void;
   onReport?: () => void;
   onClearChat?: () => void;
   isMuted?: boolean;
@@ -229,7 +231,7 @@ export interface ContactInfoSectionsProps {
 }
 
 export function ContactInfoSections({
-  peerAddress, displayName, myAddress, messages = [], variant, onBlock, onReport, onClearChat, isMuted: mutedProp, onToggleMute, client, group,
+  peerAddress, displayName, myAddress, messages = [], variant, onBlock, onGift, onReport, onClearChat, isMuted: mutedProp, onToggleMute, client, group,
 }: ContactInfoSectionsProps) {
   const tr = useT();
   const key = (peerAddress || '').toLowerCase();
@@ -385,7 +387,7 @@ export function ContactInfoSections({
         </Group>
         )}
 
-        {!group && <GiftShelf address={peerAddress} />}
+        {!group && <GiftShelf address={peerAddress} onGive={onGift} />}
 
         <Group title={tr("Media and files")} {...g}>
           <Row compact={compact} icon={<ImageIcon {...ICON} />} label={tr("Photos and files")} value={String(chatFiles.media.length + chatFiles.files.length)} onTap={() => setFilesTab(firstChatFilesTab(chatFiles))} />
@@ -523,6 +525,8 @@ interface ContactInfoPanelProps {
   onVideoCall: () => void;
   onSearch: () => void;
   onBlock: () => void;
+  /** Opens the gifts to give one to this person. */
+  onGift?: () => void;
   onReport?: () => void;
   onClearChat?: () => void;
   onAddToGroup?: () => void;
@@ -537,7 +541,7 @@ interface ContactInfoPanelProps {
 }
 
 export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
-  peerAddress, peerName, myAddress, messages = [], onClose, onVoiceCall, onVideoCall, onSearch, onBlock, onReport, onClearChat, isMuted, onToggleMute, client, onPay, group,
+  peerAddress, peerName, myAddress, messages = [], onClose, onVoiceCall, onVideoCall, onSearch, onBlock, onGift, onReport, onClearChat, isMuted, onToggleMute, client, onPay, group,
 }) => {
   const tr = useT();
   const profile = usePeerProfile(peerAddress);
@@ -607,6 +611,7 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
               myAddress={myAddress}
               messages={messages}
               onBlock={onBlock}
+              onGift={onGift}
               onReport={onReport}
               onClearChat={onClearChat}
               isMuted={isMuted}
