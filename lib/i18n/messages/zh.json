@@ -7655,5 +7655,10 @@
  "This list comes from the links people sent you in your chats and stays on this device. View opens the invitation page on our server; the community knows nothing until you join.": "这个列表来自别人在聊天中发给你的链接，只保存在这台设备上。“查看”会在我们的服务器上打开邀请页面；在你加入之前，社区不会知道任何事。",
  "Invites you · code {code}": "邀请你 · 邀请码 {code}",
  "{name} is calling you": "{name} 正在呼叫你",
- "End the call with {name} and answer": "挂断与 {name} 的通话并接听"
+ "End the call with {name} and answer": "挂断与 {name} 的通话并接听",
+ "Communities in common": "共同的社区",
+ "Could not be checked": "无法查看",
+ "In common": "共同点",
+ "With {name}": "与 {name}",
+ "Only communities you are both in. Their member lists already show this to every member.": "只显示你们都加入的社区。这些社区的成员名单本来就对每位成员可见。"
 }

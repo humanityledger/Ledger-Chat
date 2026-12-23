@@ -16,6 +16,7 @@
  *   /chat?e2e=chatlist&q=presupuesto%20obra  the search with no result (046)
  *   /chat?e2e=chatlist&state=scan      «Scan a code» open over the list (049); with no camera it shows its error state
  *   /chat?e2e=chatlist&state=stories   the stories row above the list (040): yours, unseen, seen
+ *   /chat?e2e=chatlist&state=in-common  communities in common with someone who asked to talk to you (196)
  *   /chat?e2e=chatlist&state=select    two chats selected (056): Stop selecting, how many, the bar
  *   /chat?e2e=chatlist&state=folders  the folder chips and the Folders sheet (052)
  *   /chat?e2e=chatlist&state=folder-edit  editing a folder: its name and its chats (052)
@@ -42,6 +43,8 @@ import { ChatListRow, formatRowTime } from '@/components/chat/list/ChatListRow';
 import { ChatListFilterEmpty, ChatListFilters, ChatListInboxEmpty, ChatListLoading, ChatListSection, type ListFilter } from '@/components/chat/list/ChatListChrome';
 import { ChatFolderEditor, ChatFoldersSheet } from '@/components/chat/list/ChatFolders';
 import { ScanCodeSheet } from '@/components/scan/ScanCodeSheet';
+import { CommunitiesInCommonList, InCommonRow } from '@/components/chat/CommunitiesInCommon';
+import { LdCard } from '@/components/ledger-ds';
 import { folderIdOfFilter, inFolder, type ChatFolder } from '@/lib/chat/chat-folders';
 import { ArchivedHeader, ArchivedNote } from '@/components/chat/list/ArchivedChats';
 import { ContactsList } from '@/components/chat/list/ContactsList';
@@ -94,6 +97,24 @@ function HarnessStories() {
   ), []);
   const nameOf = (a: string) => FIXTURE_CHATS.find(c => c.peerAddress.toLowerCase() === a)?.displayLabel || a;
   return <StoriesRowView me={HARNESS_ME} myName="Harness" mineCount={0} authors={strip.authors} nameOf={nameOf} onOpenMine={() => undefined} onOpenAuthor={() => undefined} />;
+}
+
+/** &state=in-common (196): the row of a contact request and the list it opens, from fixtures. */
+const HARNESS_IN_COMMON = [
+  { id: 'harness-c1', name: 'Builders Madrid', membersCount: 1284 },
+  { id: 'harness-c2', name: 'Lectores de Vallecas', membersCount: 86 },
+];
+function HarnessInCommon() {
+  const t = useT();
+  return (
+    <LdSheet open title={t('In common')} onClose={() => undefined}>
+      <div className="flex flex-col gap-3" data-harness-ready="in-common">
+        <p className="ld-meta">{t('With {name}', { name: 'Óscar Méndez' })}</p>
+        <LdCard><InCommonRow state={{ status: 'ready', list: HARNESS_IN_COMMON }} onOpen={() => undefined} /></LdCard>
+        <CommunitiesInCommonList list={HARNESS_IN_COMMON} />
+      </div>
+    </LdSheet>
+  );
 }
 
 /** &state=select (056): two chats marked, one of them with an unread message. */
@@ -211,6 +232,7 @@ function ChatList({ empty, loading, archived = false, stories = false, select = 
       )}
       {/* &state=scan (049): the chat's scanner, as LedgerChatV2 opens it from «Scan a code». */}
       {param('state') === 'scan' && <ScanCodeSheet onClose={() => undefined} onScan={() => undefined} />}
+      {param('state') === 'in-common' && <HarnessInCommon />}
       {folderState && (
         <>
           <ChatFoldersSheet
