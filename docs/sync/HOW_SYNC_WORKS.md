@@ -21,6 +21,7 @@ Estado: 2 de diciembre de 2026. Para qué y por qué: `docs/architecture/MULTI_D
    - Al arrancar, antes de abrir sus chats y una sola vez por instalación, el dispositivo nuevo llama a `POST /api/chat/devices/announce` (sin cuerpo). El servidor manda el evento `devices` a la misma cuenta y a nadie más. Si el servidor no responde, se repite en la siguiente vuelta.
    - Mientras `bootstrap` abre los chats, la lista de chats lo dice (`SyncStatusStrip`, `lib/sync/device-setup.ts`): "abriendo tus N chats", luego "tus chats ya están aquí" durante 12 s, o "algunos no se han podido abrir" (reintento cada ~1 min). Con el SDK 5.2 el texto dice que los mensajes anteriores se quedan en los otros dispositivos (R1); solo con historial nativo activo dice que llegan.
    - `startHistory()`: solo con `NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC=1` y un SDK con `sendSyncRequest`. Pide el historial una vez y procesa el archivo.
+   - **Relevo de historial entre los propios dispositivos** (23 dic 2026, §9): en cuanto abre su grupo de sincronización, el dispositivo pide el historial a los demás dispositivos de la persona. Funciona con el SDK 5.2, sin flag.
 4. Los dispositivos antiguos abiertos ejecutan `cover()` en cuanto oyen `devices`, también en una pestaña en segundo plano, y repiten a los 4 s y a los 12 s (`BURST_MS`, por si el key package del nuevo tarda en verse). Sin SSE, lo descubren por el canal device-sync (`runtime.ts`, `consumeDiscovery`): cada ~10 s en una pestaña visible y cada 2–3 min en segundo plano.
 5. La wallet abre su PXE con la misma raíz y redescubre las notas desde la cadena.
 
@@ -100,6 +101,7 @@ Diagnóstico de "se queda en aún no añadido":
 | Unirse a un canal de comunidad, `devices`, `welcome` a la propia cuenta | `test/unit/sync/community-join-latency.test.ts`, `test/unit/communities/access-guaranteed.test.ts` |
 | Estados de la interfaz (tarjeta de acceso, posts en espera, franja de la lista de chats) | `test/unit/sync/launch-sync-ui.test.ts` |
 | Cualquier import nuevo en sync o eventos | `aztec-boundary.test.ts` (no puede importar Aztec) |
+| Relevo de historial entre dispositivos (§9) | `test/unit/sync/history-relay.test.ts` |
 
 ## 8. Sonda de latencia entre dos dispositivos (B4)
 
@@ -108,3 +110,34 @@ Diagnóstico de "se queda en aún no añadido":
 En la consola: `await hlSyncProbe.run(20)` y `hlSyncProbe.evidence('<par>', 'new')`. Los tiempos exactos de `boot` y `full` se guardan solo en esa pestaña (`globalThis.__hlSyncTimings`) y nunca se envían.
 
 Protocolo completo: `docs/sync/TWO_DEVICE_VALIDATION.md`.
+
+## 9. Relevo de historial entre los propios dispositivos (23 de diciembre de 2026)
+
+**Problema** (Stefan, 23 dic): el móvil mostraba un mensaje y el ordenador toda la conversación. Los chats son grupos MLS con secreto hacia delante por época: un dispositivo añadido a una conversación después de un mensaje no tiene las claves de esa época y no puede descifrarlo. El `cover()` lo añade para lo que venga después, no para lo anterior. El historial nativo de XMTP lo resuelve, pero el SDK 5.2 no lo tiene (§4 y `docs/xmtp/SDK_UPGRADE_PR1.md`).
+
+**Solución**: el mismo modelo que WhatsApp y que el historial nativo de XMTP. El dispositivo que tiene los mensajes se los manda al que no los tiene, cifrados de extremo a extremo, por el grupo de sincronización propio `hl.device-sync.v1` (MLS, solo la inbox de la persona). Sin criptografía nueva, sin endpoint nuevo: el servidor solo transporta texto cifrado MLS.
+
+| Pieza | Archivo |
+|---|---|
+| Protocolo, límites y comprobaciones (puro) | `lib/sync/history-relay.ts` |
+| Pedir, responder y recibir en un dispositivo | `lib/sync/history-relay-runtime.ts` |
+| Enlace con la sincronización de dispositivos | `lib/sync/runtime.ts` (`historyRelayDeps`, `processIncoming`) |
+| Guardar sin pisar lo propio | `ChatDatabase.saveMessagesIfAbsent` (`lib/chat/indexeddb.ts`) |
+| Mostrar al momento y avisar una vez | `components/terminal/LedgerChatV2.tsx` (`HISTORY_RELAYED_EVENT`) |
+
+**Cómo funciona**
+
+1. Al abrir su grupo de sincronización, un dispositivo que aún no tiene su historial manda `__HL_DEVHIST_REQ__::` (una vez por instalación; otra vez a los 10 min sin respuesta completa; 5 veces como máximo).
+2. Otro dispositivo abierto de la persona responde tras una espera aleatoria de 0,4 a 2,4 s, si no ha visto ya a otro responder: sus mensajes guardados en `__HL_DEVHIST_CAP__::`, en trozos de ≤ 100 KiB (el canal admite 128 KiB). Como máximo 500 por chat, 5 000 en total y 64 trozos. Responde a cada petición una sola vez, aunque recargue, y a 3 como máximo cada 10 min. También responde a una petición que encuentre más tarde en el grupo, de hasta un día.
+3. El dispositivo que pidió guarda cada mensaje que no tenía (`relayed: true`) y nunca reemplaza uno que descifró él mismo. Con todos los trozos recibidos, la instalación queda servida (`hl.devhist.v1.<instalación>`). El chat abierto lo muestra al momento y aparece un aviso: «N mensajes anteriores han llegado desde tu otro dispositivo».
+
+**Qué nunca viaja**: mensajes temporales (`burnAtNs`), señales de control (`__READ__…`, registros de llamadas), copias temporales (`optimistic-…`), lo que la persona vació, borró u ocultó en ese dispositivo, ni chats de otra cuenta guardados en el mismo navegador (solo los que la cuenta lista en ese dispositivo o donde escribió). Cada campo se comprueba, lo desconocido se descarta y una cápsula con un solo registro mal formado se descarta entera.
+
+**Límites conocidos**
+
+- Hace falta que el dispositivo que tiene los mensajes se abra alguna vez mientras la petición sigue viva (un día). Con los dos cerrados no hay nada que mandar, igual que con el historial nativo.
+- Solo viaja lo que el dispositivo que responde guarda en su caché local (`HumanityLedgerChatDB`). Lo que nunca descifró ninguno de los dos no se puede recuperar.
+- Las instalaciones antiguas de la propia inbox que siguen en el grupo también lo reciben, como reciben todos los mensajes nuevos. Para eso está revocar dispositivos (`revokeXMTPInstallations`).
+- Con el SDK 8 y el historial nativo activado, este relevo sigue siendo inofensivo: los mensajes repetidos se descartan por id.
+
+**Telemetría**: `devhist_requested`, `devhist_answered`, `devhist_restored`, `devhist_complete` (`lib/sync/telemetry-codes.ts`), sin nada personal.

@@ -104,6 +104,35 @@ export class ChatDatabase {
     });
   }
 
+  /**
+   * 23 Dec 2026 (lib/sync/history-relay.ts): saves only the records this device does not hold yet, in
+   * one transaction, so a copy relayed by another device of the person never replaces a message this
+   * device decrypted itself. Returns the ids it saved.
+   */
+  async saveMessagesIfAbsent(messages: any[]): Promise<string[]> {
+    const rows = messages.filter((m) => m && typeof m === 'object' && typeof m.id === 'string' && m.id);
+    if (!rows.length) return [];
+    if (!this.db) await this.init();
+    if (!this.db) return [];
+    return new Promise((resolve, reject) => {
+      const saved: string[] = [];
+      const transaction = this.db!.transaction(['messages'], 'readwrite');
+      const store = transaction.objectStore('messages');
+      for (const msg of rows) {
+        const req = store.get(msg.id);
+        req.onsuccess = () => {
+          if (req.result) return;
+          const t = normalizeSentAt(msg.sentAtNs ?? msg.sentAt);
+          store.put(msg.sentAtNs !== t ? { ...msg, sentAtNs: t } : msg);
+          saved.push(msg.id);
+        };
+      }
+      transaction.oncomplete = () => resolve(saved);
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }
+
   async deleteMessages(ids: string[]): Promise<void> {
     if (!ids.length) return;
     if (!this.db) await this.init();
