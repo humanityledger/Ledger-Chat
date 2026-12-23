@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import { createPublicKey } from 'node:crypto';
+import { acceptedKids, pemFor } from '../../../scripts/xmtp/jwks-to-pem.mjs';
 import { exportJWK, generateKeyPair, jwtVerify, createLocalJWKSet, decodeJwt } from 'jose';
 import { parseBackendUrl, xmtpNetwork, XmtpBackendConfigError } from '@/lib/xmtp/backend';
 import {
@@ -85,8 +87,24 @@ describe('credentials for our own XMTP backend', () => {
     expect(cfg).toContain(`audiences = ["${TOKEN_AUDIENCE}"]`);
     expect(cfg).toContain(`issuers = ["${TOKEN_ISSUER}"]`);
     expect(cfg).toContain(`required_scopes = ["${TOKEN_SCOPE}"]`);
-    expect(cfg).toContain('jwks_url = "env:XMTP_JWKS_URL"');
+    // One key source, never both and never none. fly.io holds the public key itself: with jwks_url the
+    // backend exits when the web app or Cloudflare does not answer it, and that is how it was opened.
+    if (file === 'config.toml') {
+      expect(cfg).toMatch(/^\[\[auth\.keys\]\]\nkid = "[^"]+"\nalg = "ES256"\npublic_key = "env:XMTP_AUTH_PUBLIC_KEY"$/m);
+      expect(cfg).not.toMatch(/^\s*jwks_url/m);
+    } else expect(cfg).toContain('jwks_url = "env:XMTP_JWKS_URL"');
     expect(cfg).toMatch(/identifier = "org\.ledgerchat\.xmtp"/);
+  });
+  it('the key given to fly.io is the public half of the one the app signs with', async () => {
+    const k = await keys();
+    const pem = pemFor(publicJwks(k), ['hl-test']);
+    const { headerValue } = await issueBackendCredential(WALLET, k);
+    await expect(jwtVerify(headerValue.slice(7), createPublicKey(pem), { issuer: TOKEN_ISSUER, audience: TOKEN_AUDIENCE })).resolves.toBeTruthy();
+    expect(pem).toMatch(/^-----BEGIN PUBLIC KEY-----/);
+    // Another key, or a private one published by mistake, stops the script.
+    expect(() => pemFor(publicJwks(k), ['other'])).toThrow(/No key/);
+    expect(() => pemFor({ keys: [k.privateJwk] }, ['hl-test'])).toThrow(/private key/);
+    expect(acceptedKids(fs.readFileSync('config.toml', 'utf8'))).toHaveLength(1);
   });
   it('fly.io publishes only the gRPC port, never the metrics one', () => {
     const fly = fs.readFileSync('fly.toml', 'utf8');

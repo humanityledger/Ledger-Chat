@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { readDictionary } from '@/lib/i18n/fragments';
 
 const ROOTS = ['app', 'components', 'lib', 'hooks'];
 const KEY = /\b(?:t|tr|__t)\(\s*("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')/g;
@@ -66,7 +67,8 @@ describe('every text has a translation', () => {
 
   for (const l of ['es', 'ru', 'de', 'zh']) {
     it(`${l}: no t("…") text is missing`, () => {
-      const dict: Record<string, string> = JSON.parse(fs.readFileSync(`lib/i18n/messages/${l}.json`, 'utf8'));
+      // The base file plus its fragments (lib/i18n/fragments.ts), as the app sees it.
+      const dict: Record<string, string> = readDictionary(l as 'es' | 'ru' | 'de' | 'zh');
       const missing = [...keys].filter(([k]) => !(k in dict)).map(([k, f]) => `${f}: ${k}`);
       expect(missing, missing.slice(0, 20).join('\n')).toEqual([]);
     });

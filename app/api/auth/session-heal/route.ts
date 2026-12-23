@@ -34,6 +34,12 @@ export async function GET(req: NextRequest) {
         const payload = await verifyJWT(primaryJwt);
         const address = (payload.walletAddress || payload.address || payload.sub) as string;
         if (address) {
+          // A computer linked by QR is not renewed: its session lasts as long as its token, and the phone
+          // unlinks it by that token. The renewed one had no device mark, so the computer became a primary
+          // device: unlinking it did nothing and it could link others (AT-002, 24 Dec 2026).
+          if ((payload as any).did || (payload as any).source === 'linked-device') {
+            return NextResponse.json({ healed: true, type: 'jwt', address });
+          }
           // A heal re-issues the session for another 7 days. Without a bound
           // that made a stolen cookie valid forever. authTime is when the
           // person last actually signed in; after 30 days they sign in again.

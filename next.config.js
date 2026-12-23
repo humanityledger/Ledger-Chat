@@ -111,6 +111,11 @@ const nextConfig = {
     // Windows system folders (Mi música, etc.) which causes EPERM crashes
     // and subsequently breaks FlightClientEntryPlugin in the webpack chain.
     outputFileTracingRoot: __dirname,
+    // Translations in fragments (lib/i18n/fragments.ts) are read with fs at run time: keep them in a
+    // standalone build too (NEXT_OUTPUT_STANDALONE=true). Railway copies the whole app today.
+    outputFileTracingIncludes: {
+        '/**': ['./lib/i18n/messages/**/*.json'],
+    },
     outputFileTracingExcludes: {
         '*': [
             // Windows system protected folders
@@ -360,7 +365,11 @@ const nextConfig = {
                 let TerserPlugin = null;
                 try { TerserPlugin = require('terser-webpack-plugin'); } catch { /* use Next's default */ }
                 if (TerserPlugin) {
-                    config.optimization.minimizer = [new TerserPlugin({
+                    // Next's own CSS minimizer stays next to it (23 Dec 2026): this array used to replace
+                    // Next's whole list, so every stylesheet went out with its comments and indentation,
+                    // 40 % heavier than it had to be, on every page.
+                    const { CssMinimizerPlugin } = require('next/dist/build/webpack/plugins/css-minimizer-plugin');
+                    config.optimization.minimizer = [new CssMinimizerPlugin({ postcssOptions: {} }), new TerserPlugin({
                         parallel: true,
                         extractComments: false,
                         terserOptions: {

@@ -1,6 +1,6 @@
 'use client';
 /**
- * Language picker: the phone's own picker (a native <select>), so it works the same in Safari,
+ * Language picker: the phone's own picker (a native <select>, LanguageSelect.tsx), so it works the same in Safari,
  * Chrome, iOS and Android, with the keyboard and with screen readers. Each language is named in
  * itself. Choosing one stores it and reloads the page in that language (lib/i18n/client.tsx).
  *
@@ -13,6 +13,7 @@
  */
 import React, { useId, useState } from 'react';
 import { ChevronDown, ChevronRight, Languages } from 'lucide-react';
+import { LanguageSelect } from '@/components/i18n/LanguageSelect';
 import { LdNote, LdRadioGroup } from '@/components/ledger-ds';
 import { Sheet } from '@/components/chat/ui/kit';
 import { LOCALES, LOCALE_NAMES, setLocale, useLocale, useT, type Locale } from '@/lib/i18n/client';
@@ -30,26 +31,7 @@ export function LanguagePicker({ variant = 'row', account }: { variant?: 'row' |
     }
     setLocale(next);
   };
-  const select = (
-    <select
-      aria-label={t('Language')}
-      data-testid="language-picker"
-      value={locale}
-      onChange={(e) => { void handleSelect(e.target.value as Locale); }}
-      className={
-        variant === 'compact'
-          ? 'lg-pill h-9 rounded-full border border-[#e8e8e6] bg-white px-3 text-[13.5px] text-[#141900]'
-          : 'lg-pill h-10 max-w-[180px] rounded-xl border border-[#e8e8e6] bg-white px-3 text-[15px] text-[#141900]'
-      }
-    >
-      {LOCALES.map((l) => (
-        <option key={l} value={l} lang={l === 'zh' ? 'zh-Hans' : l}>
-          {LOCALE_NAMES[l]}
-        </option>
-      ))}
-    </select>
-  );
-  if (variant === 'compact') return select;
+  if (variant === 'compact') return <LanguageSelect onPick={handleSelect} />;
   if (variant === 'start') return <LanguageStart locale={locale} onPick={handleSelect} />;
   return <LanguageRow locale={locale} onPick={handleSelect} />;
 }

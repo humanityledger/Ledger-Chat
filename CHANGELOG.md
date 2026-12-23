@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   people; the folding phone, its film and the published screens show the app as it is. The last block of
   the landing and the keys of the island could not be read since the first pass, and can be now. The logo
   is not touched, and a test keeps it so. Evidence: `VERIFICATION_2026-12-23_BRAND_2.md`.
+- The stylesheets of the whole app are minified: the build replaced Next's list of minimizers with the one for scripts,
+  and the one for CSS was lost with it. The landing sends and does less on a phone (language select, masks, hero picture, frames
+  of the folding phone, scroll). Evidence and what is still over budget: `VERIFICATION_2026-12-23_PORTADA.md`.
 - Chat: themes Lime and Ink, wallpapers Cipher, Cipher on lime and Cipher on ink.
 - Documents: README, STATUS, START_HERE, TRUST, the Aztec listing pack, `llms.txt` and the
   post-quantum page say what is true on this date.

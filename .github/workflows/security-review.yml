@@ -8,8 +8,8 @@
 name: Security review
 
 on:
-  push:
-    branches: ['claude/**']
+  # X-80 (23 Dec 2026): no push trigger on 'claude/**'. Those branches are tested by their pull
+  # request; with both, every commit ran this workflow twice.
   pull_request:
     branches: [main]
   schedule:
@@ -24,9 +24,12 @@ on:
 permissions:
   contents: read
 
-# No cancel-in-progress: the Gambit job runs for hours and its result must survive new pushes.
+# The Gambit job (schedule and manual runs) runs for hours and its result must survive new pushes:
+# those runs keep one group per commit and are never cancelled. A pull request's older run is
+# cancelled by its newer push (X-80, 23 Dec 2026).
 concurrency:
-  group: security-review-${{ github.ref }}-${{ github.sha }}
+  group: security-review-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}', github.ref, github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   FORGE_STD_REF: v1.9.4
