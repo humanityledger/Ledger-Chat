@@ -7655,5 +7655,10 @@
  "This list comes from the links people sent you in your chats and stays on this device. View opens the invitation page on our server; the community knows nothing until you join.": "Этот список составлен из ссылок, которые вам прислали в чатах, и хранится только на этом устройстве. «Посмотреть» открывает страницу приглашения на нашем сервере; сообщество ничего не узнает, пока вы не вступите.",
  "Invites you · code {code}": "Приглашает вас · код {code}",
  "{name} is calling you": "Вам звонит {name}",
- "End the call with {name} and answer": "Завершить звонок с {name} и ответить"
+ "End the call with {name} and answer": "Завершить звонок с {name} и ответить",
+ "Communities in common": "Общие сообщества",
+ "Could not be checked": "Не удалось проверить",
+ "In common": "Общее",
+ "With {name}": "С {name}",
+ "Only communities you are both in. Their member lists already show this to every member.": "Только сообщества, в которых состоите вы оба. Их списки участников и так видны каждому участнику."
 }

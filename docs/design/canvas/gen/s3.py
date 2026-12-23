@@ -204,8 +204,9 @@ OVER(194, 'Información', DIALOG('¿Bloquear a @nuevo_8841?', 'No podrá escribi
      '<label style="display: flex; gap: 10px; align-items: center; margin-top: 12px; font-size: 14px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #15171c">Denunciar también la cuenta</label>'))
 M(195, ('Denunciar una cuenta', '@crypto_x4'), RG('Motivo', ('Estafa o inversión falsa', None, True), ('Se hace pasar por otra persona', None, False), ('Spam', None, False), ('Otro', None, False)),
   FIELD('d', 'Detalles (opcional)', '', 'Qué ha pasado', 'area'), N('shield', 'Revisamos las denuncias en [PLAZO DE RESPUESTA]. La cuenta no sabrá quién la denunció.'), bar_html=bar('Enviar denuncia'))
-M(196, ('Contactos en común', 'Con Óscar Méndez'), C(R(av('HG'), 'Hugo Gil', 'Builders Madrid'), R(av('LN'), 'Lena Novak', 'Builders Madrid')), SEC('Comunidades en común'), C(R(cav('BM'), 'Builders Madrid', '1.284 miembros')),
-  N('eye', 'Solo ves contactos en común que también tienen a Óscar como contacto, y si ellos lo permiten.'))
+M(196, ('En común', 'Con Óscar Méndez'), SEC('Comunidades en común'), C(R(cav('BM'), 'Builders Madrid', '1.284 miembros'), R(cav('LD'), 'Lectores de Vallecas', '86 miembros')),
+  N('eye', 'Solo las comunidades en las que estáis los dos. Sus listas de miembros ya lo muestran a cada miembro.'),
+  N('users', '[FUNCIÓN PROPUESTA] Contactos en común (Hugo Gil, Lena Novak): enseñarían parte de los contactos de otra persona, así que esperan la decisión del operador.'))
 M(197, ('Tu agenda', None), HERO('shield', 'No leemos tu agenda', 'Ledger Chat no sube tus contactos del teléfono. Así nadie sabe a quién conoces, ni nosotros.', 'subtle'),
   CP('<p class="t1s">Cómo encontrar a tu gente</p><ul style="margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 21px; color: #475061"><li>Comparte tu nombre de usuario o tu enlace.</li><li>Escanead vuestros códigos en persona.</li><li>Entra en una comunidad con una invitación.</li></ul>'))
 M(198, ('Invitar a alguien', None), CP('<p class="t1s">Únete a Ledger Chat</p><p class="t2" style="margin-top: 4px">Te escribo desde Ledger Chat: mensajes y pagos privados. Mi usuario es @lucia.romero: ledgerchat.org/@lucia.romero</p>'),
