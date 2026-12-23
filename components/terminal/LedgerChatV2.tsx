@@ -6,6 +6,8 @@ import { ArchivedEntry, ArchivedHeader, ArchivedNote } from '@/components/chat/l
 import { LocalSearchResults } from '@/components/chat/list/LocalSearchResults';
 import { localSearch, searchableOf, type SearchChat, type SearchItem, type SearchKind } from '@/lib/chat/local-search';
 import { ConversationHeader } from '@/components/chat/conversation/ConversationHeader';
+import { DeviceChangeLine } from '@/components/chat/conversation/DeviceChangeLine';
+import { deviceChangesFor, isDeviceNotice, observePeerDevices, readPeerDevices, withDeviceNotices, type DeviceChange } from '@/lib/chat/device-change';
 import { HeaderMenu } from '@/components/chat/conversation/HeaderMenu';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
@@ -1267,6 +1269,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     });
   }, [activePeer, address]);
   const [showEncryptionInfo, setShowEncryptionInfo] = useState(false);
+  // Design 083: the other person's devices changed since this chat was last opened on this device
+  // (lib/chat/device-change.ts). Only their devices: one you add or remove raises nothing.
+  const [deviceChanges, setDeviceChanges] = useState<DeviceChange[]>([]);
   const [showPollCreator, setShowPollCreator] = useState(false);
   const [showArticleEditor, setShowArticleEditor] = useState(false);
   const [showBurnSheet, setShowBurnSheet] = useState(false);
@@ -1795,6 +1800,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useBackLayer(showFullSettings, () => setShowFullSettings(false), compactLayout);
   useBackLayer(showContactRequests, () => setShowContactRequests(false), compactLayout);
   useBackLayer(showEncryptionInfo, () => setShowEncryptionInfo(false), compactLayout);
+  useEffect(() => {
+    const peer = activePeer;
+    const owner = address || '';
+    // Groups and your own notes have no other person; the guard narrows its argument, hence String().
+    if (!peer || !owner || isXmtpConversationId(String(peer)) || peer.toLowerCase() === owner.toLowerCase()) { setDeviceChanges([]); return; }
+    setDeviceChanges(deviceChangesFor(owner, peer));
+    if (!client) return;
+    let alive = true;
+    // One read of their inbox when the chat opens, the same lookup as the safety number.
+    void readPeerDevices(client, peer).then((d) => {
+      if (!alive || !d) return;
+      if (observePeerDevices(owner, peer, d.inboxId, d.ids)) setDeviceChanges(deviceChangesFor(owner, peer));
+    });
+    return () => { alive = false; };
+  }, [activePeer, client, address]);
   useBackLayer(showWallpaperPicker, () => setShowWallpaperPicker(false), compactLayout);
   useBackLayer(showThemePicker, () => setShowThemePicker(false), compactLayout);
   useBackLayer(showBurnSheet, () => setShowBurnSheet(false), compactLayout);
@@ -10327,7 +10347,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 return (
                   <VirtualizedMessageList
                     header={encryptionNotice}
-                    messages={filteredMsgs}
+                    messages={withDeviceNotices(filteredMsgs, deviceChanges, convId, clearTsMs)}
                     activePeer={activePeer}
                     myAddress={address || ''}
                     clientInboxId={client?.inboxId}
@@ -10344,6 +10364,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                       return wallet ? getDisplayName(wallet) : undefined;
                     }}
                     renderMessage={(msg, isMe, enter) => {
+                      if (isDeviceNotice(msg)) return <DeviceChangeLine name={getDisplayName(activePeer!)} change={msg} onCompare={() => setShowEncryptionInfo(true)} />;
                       const sentTime = typeof msg.sentAtNs === 'number' ? new Date(msg.sentAtNs) : (msg.sent || msg.sentAt || new Date());
                       const dateStr = new Date(sentTime).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
                       const senderInboxLower = String((msg as any).senderInboxId || '').toLowerCase();

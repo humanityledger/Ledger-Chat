@@ -7397,5 +7397,11 @@
  "Add chats": "Añadir chats",
  "Folder created": "Carpeta creada",
  "Folder saved": "Carpeta guardada",
- "Folder deleted": "Carpeta eliminada"
+ "Folder deleted": "Carpeta eliminada",
+ "{name} added a device": "{name} ha añadido un dispositivo",
+ "{name} added {count} devices": "{name} ha añadido {count} dispositivos",
+ "{name} removed a device": "{name} ha quitado un dispositivo",
+ "{name} removed {count} devices": "{name} ha quitado {count} dispositivos",
+ "{name} changed devices": "{name} ha cambiado de dispositivos",
+ "Your safety numbers have changed. If it matters, compare them again.": "Vuestros números de seguridad han cambiado. Si es importante, comparadlos otra vez."
 }
