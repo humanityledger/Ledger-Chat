@@ -7349,5 +7349,14 @@
  "See the whole changelog": "查看完整更新日志",
  "Link copied. It only opens for people already in this chat.": "链接已复制。只有已在此聊天中的人才能打开。",
  "The link could not be copied.": "无法复制链接。",
- "This message is not on this device. A message link only opens for the people in its chat, on a device that has the message.": "此设备上没有这条消息。消息链接只对其聊天中的人打开，且只能在存有这条消息的设备上打开。"
+ "This message is not on this device. A message link only opens for the people in its chat, on a device that has the message.": "此设备上没有这条消息。消息链接只对其聊天中的人打开，且只能在存有这条消息的设备上打开。",
+ "Files and links": "文件和链接",
+ "Search files and links": "搜索文件和链接",
+ "No photos or videos yet": "还没有照片或视频",
+ "No files yet": "还没有文件",
+ "No links yet": "还没有链接",
+ "A link opens in your browser. That site sees your IP address, as on any visit.": "链接会在你的浏览器中打开。与任何访问一样，该网站会看到你的 IP 地址。",
+ "From the messages already on this device. Photos and files download encrypted and are decrypted here.": "来自此设备上已有的消息。照片和文件以加密形式下载，并在这里解密。",
+ "Link previews": "链接预览",
+ "Our server reads the page. Its picture and icon load from that site, which sees your IP address.": "我们的服务器读取该页面。其图片和图标从该网站加载，该网站会看到你的 IP 地址。"
 }

@@ -51,6 +51,8 @@ export interface LedgerProtocolSettings {
   show_read_receipts: boolean;
   /** Send and show "typing…" */
   typing_indicators?: boolean;
+  /** Ask our server for link previews; their picture and icon load from the linked site (design 096) */
+  link_previews?: boolean;
   /** Cover the conversation when the window loses focus */
   anti_screenshot?: boolean;
   /** A stranger's first message waits in Requests (no ring, no notification) */
@@ -162,6 +164,7 @@ export const DEFAULT_PXE_SETTINGS: LedgerProtocolSettings = {
   call_noise_suppression: true,
   show_read_receipts: true,
   typing_indicators: true,
+  link_previews: true,
   anti_screenshot: false,
   g8_privacy_shield: false,
   scam_shield: true,
