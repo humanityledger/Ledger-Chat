@@ -7346,5 +7346,8 @@
  "What's new could not be loaded. The whole changelog is on the website.": "Не удалось загрузить новости. Полный журнал изменений есть на сайте.",
  "Nothing new yet.": "Пока ничего нового.",
  "Shown in English: the translation could not be loaded.": "Показано на английском: не удалось загрузить перевод.",
- "See the whole changelog": "Весь журнал изменений"
+ "See the whole changelog": "Весь журнал изменений",
+ "When you close this window, everything Ledger Chat keeps in this browser is erased, the chats it downloaded too. Next time you sign in again, as on a new device.": "Когда вы закроете это окно, всё, что Ledger Chat хранит в этом браузере, будет удалено, в том числе загруженные чаты. В следующий раз придётся войти заново, как на новом устройстве.",
+ "To use Ledger Chat every day, open it in a normal window or install it as an app.": "Чтобы пользоваться Ledger Chat каждый день, откройте его в обычном окне или установите как приложение.",
+ "Continue anyway": "Всё равно продолжить"
 }

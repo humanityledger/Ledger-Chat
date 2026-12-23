@@ -7346,5 +7346,8 @@
  "What's new could not be loaded. The whole changelog is on the website.": "无法加载新功能。完整的更新日志在网站上。",
  "Nothing new yet.": "暂时没有新内容。",
  "Shown in English: the translation could not be loaded.": "以英文显示：无法加载翻译。",
- "See the whole changelog": "查看完整更新日志"
+ "See the whole changelog": "查看完整更新日志",
+ "When you close this window, everything Ledger Chat keeps in this browser is erased, the chats it downloaded too. Next time you sign in again, as on a new device.": "关闭此窗口后，Ledger Chat 在此浏览器中保存的所有内容都会被清除，包括已下载的聊天。下次需要重新登录，就像在新设备上一样。",
+ "To use Ledger Chat every day, open it in a normal window or install it as an app.": "如需日常使用 Ledger Chat，请在普通窗口中打开，或将其安装为应用。",
+ "Continue anyway": "仍然继续"
 }

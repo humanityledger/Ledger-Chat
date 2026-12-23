@@ -7346,5 +7346,8 @@
  "What's new could not be loaded. The whole changelog is on the website.": "No se pudieron cargar las novedades. El historial de cambios completo está en la web.",
  "Nothing new yet.": "Todavía no hay novedades.",
  "Shown in English: the translation could not be loaded.": "Se muestra en inglés: no se pudo cargar la traducción.",
- "See the whole changelog": "Ver todo el historial de cambios"
+ "See the whole changelog": "Ver todo el historial de cambios",
+ "When you close this window, everything Ledger Chat keeps in this browser is erased, the chats it downloaded too. Next time you sign in again, as on a new device.": "Al cerrar esta ventana se borra todo lo que Ledger Chat guarda en este navegador, también los chats descargados. La próxima vez tendrás que entrar de nuevo, como en un dispositivo nuevo.",
+ "To use Ledger Chat every day, open it in a normal window or install it as an app.": "Para usar Ledger Chat a diario, ábrelo en una ventana normal o instálalo como app.",
+ "Continue anyway": "Seguir de todos modos"
 }

@@ -167,8 +167,8 @@ web('D297.dc.html', 'Página no encontrada', f'''
     <p class="t2" style="font-size: 15px; line-height: 22px">Puede que el enlace esté mal escrito o que la invitación haya caducado.</p>
     <a href="Connect.dc.html" class="bp" style="display: flex; align-items: center; justify-content: center; text-decoration: none">Ir a Ledger Chat</a>
   </div>'''); BUILT.append(297)
-M(298, None, HERO('eye', 'Estás en navegación privada', 'Al cerrar la ventana se borrará todo lo de este dispositivo, también tus chats descargados. Tu cuenta no se pierde.', 'warn', True),
-  N('device', 'Para usar Ledger Chat a diario, ábrelo en una ventana normal o instala la app.'), bar_html=bar('Seguir de todos modos'))
+M(298, None, HERO('eye', 'Estás en navegación privada', 'Al cerrar esta ventana se borra todo lo que Ledger Chat guarda en este navegador, también los chats descargados. La próxima vez tendrás que entrar de nuevo, como en un dispositivo nuevo.', 'warn', True),
+  N('device', 'Para usar Ledger Chat a diario, ábrelo en una ventana normal o instálalo como app.'), bar_html=bar('Seguir de todos modos'))
 M(299, None, HERO('db', 'Tu dispositivo está casi lleno', 'Quedan 180 MB. Los mensajes nuevos se siguen recibiendo, pero no se descargarán fotos ni vídeos.', 'warn', True), bar_html=bar('Liberar espacio en Ledger Chat'))
 M(300, None, HERO('clock', 'La hora de tu dispositivo no es correcta', 'Va 12 minutos por detrás. Las pruebas de los pagos y algunas verificaciones fallan con la hora mal.', 'warn', True),
   N('gear', 'Activa «Ajustar la hora automáticamente» en los ajustes del sistema.'), bar_html=bar('Ya lo he corregido'))

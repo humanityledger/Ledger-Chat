@@ -418,7 +418,7 @@ Nada pendiente (protegidas o integradas).
 | 293 | Instalar la app | Solo diseño | `PWAInstallBanner`. El mapa decía «nueva». |
 | 295 | Riesgos de la beta | Solo diseño | `AlphaRiskAck`. |
 | 296 | Red de Aztec lenta | **Integrado** (ola 29) | Tarjeta en `StatusBoard` cuando no llega un bloque nuevo en más de 10 min, con los minutos medidos (`slowBlockMinutes`, misma regla que el servidor con `blockState`). No va en la wallet (protegida). Fuera «[MINUTOS] en confirmar» y «tu pago no se pierde»: no se miden. Test: `test/unit/status/status-boards-284-287-296.test.ts`. Sin captura. |
-| 298 | Navegación privada detectada | Función nueva | No se detecta la navegación privada. |
+| 298 | Navegación privada detectada | Función nueva | **Integrado** (ola 66). El veredicto estaba desfasado: el aviso existe desde V06 (18-dic, `DeviceChecks`, `privateStorageNoticeDue`) cuando `app/layout.tsx` tiene que usar sessionStorage. Ahora sigue el tablero (tono de aviso, qué se borra, ventana normal o instalar la app, «Seguir de todos modos»). Fuera: «Tu cuenta no se pierde» (una llave de acceso creada en una ventana privada puede no sobrevivirla). La detección sigue siendo esa: no se añaden huellas del navegador. |
 
 ## Orden recomendado
 

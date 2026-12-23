@@ -420,7 +420,7 @@ Los 300 están **diseñados y verificados** en el lienzo (informe en `docs/desig
 | 295 | Riesgos de la beta | Móvil | `D295.dc.html` | `components/chat/AlphaRiskAck.tsx` (sin «Tú guardas las claves»: hay recuperación con passkey y con otro dispositivo, así que esa frase no es cierta) | Integrado |
 | 296 | Red de Aztec lenta | Móvil | `D296.dc.html` | `components/status/StatusBoard.tsx` (tarjeta arriba de la página de estado cuando no llega un bloque nuevo en más de 10 min, con los minutos medidos y enlace al grupo de Aztec; misma regla que el servidor, `blockState` y `slowBlockMinutes`. No va en la wallet, que está protegida. Sin «[MINUTOS] en confirmar» ni «tu pago no se pierde»: no se mide el tiempo de confirmación) | Integrado |
 | 297 | Página no encontrada | Escritorio | `D297.dc.html` | `app/not-found.tsx` | Integrado |
-| 298 | Navegación privada detectada | Móvil | `D298.dc.html` | nueva | Diseñado |
+| 298 | Navegación privada detectada | Móvil | `D298.dc.html` | `components/system/DeviceChecks.tsx` + `lib/system/deviceChecks.ts` (ola 66: no era función nueva, el aviso existía desde V06; ahora con el tono de aviso del tablero, qué se borra, la salida y «Seguir de todos modos». Fuera: «Tu cuenta no se pierde», porque una llave de acceso creada en una ventana privada puede no sobrevivirla) | Integrado |
 | 299 | Sin espacio en el dispositivo | Móvil | `D299.dc.html` | `components/system/DeviceChecks.tsx` + `lib/system/deviceChecks.ts` | Integrado |
 | 300 | Reloj del dispositivo desajustado | Móvil | `D300.dc.html` | `components/system/DeviceChecks.tsx` + `lib/system/deviceChecks.ts` | Integrado |
 
