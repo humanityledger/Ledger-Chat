@@ -29,6 +29,7 @@ import { setSynced } from '@/lib/sync/runtime';
 import ArticleReader from '@/components/chat/article/ArticleReader';
 import ArticleEditor from '@/components/chat/article/ArticleEditor';
 import { StoryViewer } from '@/components/chat/status/StoryViewer';
+import { PhotoEditorSheet } from '@/components/chat/conversation/PhotoEditorSheet';
 import type { Article } from '@/lib/chat/article';
 import { t as tr } from '@/lib/i18n/client';
 import { useActivities } from '@/lib/activities/store';
@@ -36,7 +37,7 @@ import { toDisplayName } from '@/lib/activities/values';
 import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 
-export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
+export const HARNESS_SHEETS = ['burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'report', 'revoke', 'forward', 'photo-edit', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'backup', 'restore', 'aztec-node', 'muted', 'article', 'article-editor', 'story', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -210,6 +211,9 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
           onReply={noop}
         />
       );
+    // Design 087 (wave 63): the editor over a picture drawn here, with «Cover» chosen as on the board.
+    case 'photo-edit':
+      return <PhotoEditHarness />;
     case 'contact':
       return (
         <ContactInfoPanel
@@ -237,6 +241,23 @@ function MinimisedCallHarness({ open }: { open: boolean }) {
     return () => { useActivities.getState().dismiss('call'); };
   }, [open]);
   return null;
+}
+
+/** A made-up picture (flat shapes, no real photo, no network) for the photo editor of design 087. */
+function PhotoEditHarness() {
+  const [file, setFile] = React.useState<File | null>(null);
+  React.useEffect(() => {
+    const c = document.createElement('canvas');
+    c.width = 1200; c.height = 900;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = '#c9ced6'; ctx.fillRect(0, 0, 1200, 900);
+    ctx.fillStyle = '#a3a9b4'; ctx.fillRect(0, 560, 1200, 340);
+    ctx.fillStyle = '#e4e7ec'; ctx.fillRect(360, 220, 480, 420);
+    ctx.fillStyle = '#5b606b'; ctx.fillRect(420, 380, 360, 70);
+    c.toBlob((b) => { if (b) setFile(new File([b], 'obra.png', { type: 'image/png' })); }, 'image/png');
+  }, []);
+  return file ? <PhotoEditorSheet file={file} initialTool="cover" onClose={noop} onSend={noop} /> : null;
 }
 
 /** Seeds the harness account's device store (this browser only) before the sheet reads it. */
