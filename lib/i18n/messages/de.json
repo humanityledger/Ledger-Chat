@@ -7640,5 +7640,10 @@
  "Video calls start at 360p, 15 frames per second": "Videoanrufe beginnen mit 360p und 15 Bildern pro Sekunde",
  "Counted on this device and never sent.": "Gezählt auf diesem Gerät und nie gesendet.",
  "Messages and the wallet are not counted here: their libraries do not report what they use.": "Nachrichten und die Wallet werden hier nicht gezählt: Ihre Bibliotheken melden nicht, was sie verbrauchen.",
+ "New device on your account": "Neues Gerät in deinem Konto",
+ "A computer has been linked to your account. If it was you, there is nothing to do.": "Ein Computer wurde mit deinem Konto verknüpft. Wenn du das warst, musst du nichts tun.",
+ "Approved from": "Bestätigt von",
+ "Another of your devices": "Ein anderes deiner Geräte",
+ "It was me": "Das war ich",
  "Recognises:": "Erkennt:"
 }

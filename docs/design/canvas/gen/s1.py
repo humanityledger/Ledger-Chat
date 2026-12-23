@@ -58,8 +58,8 @@ page('D035.dc.html', 'Cambio de red: aviso en la lista de chats', f'''<div class
   <div class="body">{card(chat_row('SR', 'Sara Ruiz', 'Perfecto, gracias.', '10:53') + chat_row('MV', 'Marc Vidal', 'Pendiente de pasar a la red nueva', 'Ayer') + chat_row('EA', 'Estudio Arce', 'Nuria: planos-finales.zip', '10:12', 3))}</div>
 </div>'''); BUILT.append(35)
 CHAT(36, 'Sara Ruiz', 'Persona verificada', [day('Hoy'), bout('Te mando el contrato luego.', '09:12'), N('device', 'Enviado desde tu MacBook. Aparece aquí porque tus dispositivos comparten la conversación.'), bout('Ya está, revisa el PDF.', '09:30')])
-M(37, None, HERO('device', 'Nuevo dispositivo en tu cuenta', 'Un MacBook con Safari se ha enlazado hoy a las 22:40. Si fuiste tú, no hagas nada.', 'warn', True),
-  C(RS('Dispositivo', 'MacBook · Safari'), RS('Cuándo', 'Hoy, 22:40'), RS('Aprobado desde', 'Este iPhone')), bar_html=BAR2('Fui yo', 'Desconectarlo', True))
+M(37, None, HERO('device', 'Nuevo dispositivo en tu cuenta', 'Se ha vinculado un ordenador a tu cuenta. Si fuiste tú, no tienes que hacer nada.', 'warn', True),
+  C(RS('Dispositivo', 'Safari on macOS'), RS('Cuándo', '23 dic 2026, 22:40'), RS('Aprobado desde', 'Otro de tus dispositivos')), bar_html=BAR2('Fui yo', 'Desvincular', True))
 M(38, ('Dispositivos', '10 de 10'), N('alert', 'Has llegado al máximo de 10 dispositivos por cuenta. Para enlazar uno nuevo, desconecta uno que ya no uses.'),
   C(*[R(i, n, s, right='<button type="button" class="bs bc bd">Quitar</button>', href=None) for i, n, s in [('tablet', 'Tableta Android', 'Sin conexión hace 41 días'), ('laptop', 'PC de la oficina', 'Sin conexión hace 23 días'), ('laptop', 'MacBook · Safari', 'Activo hoy')]]),
   TXT('Y 7 más', 't3'))

@@ -7640,5 +7640,10 @@
  "Video calls start at 360p, 15 frames per second": "视频通话以 360p、每秒 15 帧开始",
  "Counted on this device and never sent.": "仅在此设备上统计，从不发送。",
  "Messages and the wallet are not counted here: their libraries do not report what they use.": "消息和钱包不在此统计：它们使用的库不报告用量。",
+ "New device on your account": "你的账户有新设备",
+ "A computer has been linked to your account. If it was you, there is nothing to do.": "有一台电脑已关联到你的账户。如果是你本人操作的，无需做任何事。",
+ "Approved from": "批准来源",
+ "Another of your devices": "你的另一台设备",
+ "It was me": "是我",
  "Recognises:": "可识别："
 }
