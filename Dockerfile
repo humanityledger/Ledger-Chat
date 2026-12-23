@@ -193,6 +193,10 @@ ARG NEXT_PUBLIC_L2_RAILS
 # Nemi link and the ZKPassport verifier address (lib/aztec/zkpassport.ts), read by the client bundle.
 ARG NEXT_PUBLIC_NEMI_URL
 ARG NEXT_PUBLIC_ZKPASSPORT_ADDRESS
+# The laboratory of the blind mailboxes (/lab, docs/research/BLIND_MAILBOXES.md). Empty: it says that there are no servers.
+ARG NEXT_PUBLIC_BLIND_MAILBOX_A
+ARG NEXT_PUBLIC_BLIND_MAILBOX_B
+ARG NEXT_PUBLIC_BLIND_MAILBOX_B_OPERATOR
 # strict: a token or cap that does not match deployments/aztec-mainnet.json fails the build, so the
 # previous deployment keeps running. Every recorded token has been confirmed by the mainnet preflight.
 # Set AZTEC_ALPHA_CONFIG_CHECK=warn on the service only to diagnose, never as the normal state.
