@@ -76,7 +76,7 @@ import { BoundedLRU } from '@/lib/core/BoundedLRU';
 import { every } from '@/lib/perf/clock';
 import { idleStorage } from '@/lib/perf/idle-storage';
 import { contentText } from '@/lib/chat/normalizeContent';
-import { isControlContent, isControlMessage } from '@/lib/xmtp/message-kind';
+import { isControlContent, isControlMessage, isHlPayload, isSealedPqEnvelope } from '@/lib/xmtp/message-kind';
 import { isGroupActiveFor, readGroupRoster } from '@/lib/xmtp/groups';
 import { groupMembersLine, type GroupRoster, type GroupSummary } from '@/lib/chat/group-roster';
 import { createChatMessageRecord } from '@/lib/chat/messageRecord';
@@ -324,7 +324,10 @@ export const isSystemSignal = (content: any): boolean => {
          content.startsWith('__SIGNAL_') ||
          content.startsWith('__CLEAR__') ||
          // Community history capsules and requests (lib/communities/mls-history-backfill.ts): data, never a message.
-         content.startsWith('__HL_HIST_');
+         content.startsWith('__HL_HIST_') ||
+         // Post-quantum key exchange, device sync, history relays and XMTP control payloads
+         // (lib/xmtp/message-kind.ts): never a preview, never a bubble (23 Dec 2026).
+         isControlContent(content);
 };
 
 /**
@@ -446,6 +449,10 @@ export const formatMessagePreview = (content: string): string => {
   if (cleanContent.startsWith('__ZK_ESCROW__')) return 'Escrow (legacy message)';
   if (cleanContent.startsWith('__REACT__')) return '';
   if (cleanContent.startsWith('__EDIT__')) return 'Message updated';
+  // Our own JSON never shows raw under a chat's name (23 Dec 2026): a sealed post-quantum message
+  // not opened here says so; any other `hl.` payload not recognised above is just "Message".
+  if (isSealedPqEnvelope(cleanContent)) return 'Encrypted message';
+  if (isHlPayload(cleanContent)) return 'Message';
 
   return isBurn ? `Disappearing: ${cleanContent}` : cleanContent;
 };
