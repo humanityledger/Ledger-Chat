@@ -7512,5 +7512,10 @@
  "{count} missed video calls": "{count} verpasste Videoanrufe",
  "{count} missed": "{count} verpasst",
  "{what} from {peer}": "{what} von {peer}",
- "{what} from {peer}. Show options": "{what} von {peer}. Optionen anzeigen"
+ "{what} from {peer}. Show options": "{what} von {peer}. Optionen anzeigen",
+ "{name}'s story": "Story von {name}",
+ "Story": "Story",
+ "Replying to {name}'s story": "Antwort auf die Story von {name}",
+ "The story disappears after 24 hours. Your reply stays in this chat like any other message, with a short quote of the story.": "Die Story verschwindet nach 24 Stunden. Deine Antwort bleibt wie jede andere Nachricht in diesem Chat, mit einem kurzen Zitat der Story.",
+ "Replying to yourself": "Antwort an dich selbst"
 }

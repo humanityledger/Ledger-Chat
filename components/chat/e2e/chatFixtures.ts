@@ -65,6 +65,16 @@ export const FIXTURE_MESSAGES: FixtureMessage[] = [
 export const HARNESS_INBOX_ME = INBOX_ME;
 
 /**
+ * /chat?e2e=conversation&state=story: replies to stories (design 151), in the wrapper the chat sends
+ * (lib/chat/story-reply.ts). One to the other person's text story, one from them to my photo story.
+ */
+export const FIXTURE_STORY_MESSAGES: FixtureMessage[] = [
+  { id: 's1', content: '__REPLY__story-text-ckstoryfixture0001__SNIPPET__Primer día en la obra nueva__::Qué bien. ¿Es la de la calle Mayor?', senderInboxId: INBOX_ME, sentAtNs: ns(30), status: 'read' },
+  { id: 's2', content: 'Esa misma. Te paso los planos mañana.', senderInboxId: INBOX_ANA, sentAtNs: ns(28) },
+  { id: 's3', content: '__REPLY__story-image-ckstoryfixture0002__SNIPPET____::Qué vistas desde ahí arriba.', senderInboxId: INBOX_ANA, sentAtNs: ns(9) },
+];
+
+/**
  * A file sent in encrypted pieces (design 059), in the shape lib/chat/large-file.ts accepts: 1.2 GB
  * in 77 pieces. The key and the piece names are zeros and point at nothing; the harness never downloads.
  */

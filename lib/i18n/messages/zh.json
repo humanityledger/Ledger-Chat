@@ -7512,5 +7512,10 @@
  "{count} missed video calls": "{count} 个未接视频通话",
  "{count} missed": "{count} 个未接",
  "{what} from {peer}": "{what}：{peer}",
- "{what} from {peer}. Show options": "{what}：{peer}。显示选项"
+ "{what} from {peer}. Show options": "{what}：{peer}。显示选项",
+ "{name}'s story": "{name} 的动态",
+ "Story": "动态",
+ "Replying to {name}'s story": "回复 {name} 的动态",
+ "The story disappears after 24 hours. Your reply stays in this chat like any other message, with a short quote of the story.": "动态会在 24 小时后消失。你的回复会像其他消息一样留在这个聊天中，并附上动态的简短引用。",
+ "Replying to yourself": "回复自己"
 }

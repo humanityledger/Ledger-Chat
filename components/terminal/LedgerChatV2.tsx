@@ -124,6 +124,8 @@ import { canLinkMessage, isMessageLink, messageLink, parseMessageLinkHash, resol
 import { Link2 } from 'lucide-react';
 import { isOwnMessage, messageTimeMs, threadIndex, threadOf } from '@/lib/chat/reply-thread';
 import { ReplyThreadSheet } from '@/components/chat/conversation/ReplyThreadSheet';
+import { parseStoryReplyId, storyReplyContext } from '@/lib/chat/story-reply';
+import { StoryReplyBanner } from '@/components/chat/status/StoryQuote';
 import { CrystalNavBar, NavTab } from '@/components/chat/CrystalNavBar';
 import { GlassTabs } from '@/components/ui/GlassTabs';
 import SwipeableConversationRow from '@/components/chat/SwipeableConversationRow';
@@ -9745,6 +9747,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               myName={verifiedNameOf(address) || resolveContactName(address || '', address || '') || ''}
               contacts={localContacts.map(c => ({ peerAddress: c.peerAddress, name: c.name }))}
               onOpenChat={(addr) => { setActiveCommunity(null); setActivePeer(addr); setSidebarTab('chats'); setShowList(false); }}
+              onReplyToStory={(addr: string, story: { id: string; mediaType: string; contentUrl: string }) => {
+                // Design 151: the chat opens with the story quoted over the composer (lib/chat/story-reply.ts).
+                setActiveCommunity(null); setActivePeer(addr); setSidebarTab('chats'); setShowList(false);
+                setEditingMsg(null); setThreadParentId(null);
+                setReplyingTo(storyReplyContext(story));
+                setTimeout(() => inputRef.current?.focus(), 100);
+              }}
               startComposer={storyComposeOnOpen}
               onComposerStarted={storyComposerStarted}
             />
@@ -10443,6 +10452,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           senderLabel={senderLabel}
                           senderAddress={senderWallet}
                           dmPeerAddress={activePeer && !isXmtpConversationId(activePeer) ? activePeer : undefined}
+                          dmPeerName={activePeer && !isXmtpConversationId(activePeer) ? getDisplayName(activePeer) : undefined}
                           showDate={false} // Virtualized list needs grouped items or custom header for dates
                           dateStr={dateStr}
                           isSecretChat={isSecretChat}
@@ -10628,11 +10638,19 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   <button type="button" onClick={() => setEditingMsg(null)} className="icon-btn w-8 h-8 rounded-full hover:bg-[#eff1f4] flex items-center justify-center text-[#475061] shrink-0" aria-label={tr("Cancel edit")}><X size={16} strokeWidth={1.9} /></button>
                 </div>
               )}
-              {replyingTo && !editingMsg && (
+              {replyingTo && !editingMsg && parseStoryReplyId(replyingTo.id) && (
+                <StoryReplyBanner
+                  kind={parseStoryReplyId(replyingTo.id)!.kind}
+                  snippet={String(replyingTo.content || '')}
+                  authorName={getDisplayName(activePeer!)}
+                  onCancel={() => setReplyingTo(null)}
+                />
+              )}
+              {replyingTo && !editingMsg && !parseStoryReplyId(replyingTo.id) && (
                 <div className="mx-3 mt-2 pl-3 pr-1.5 py-2 lg-recessed border border-[#e4e7ec] rounded-xl flex items-center gap-2">
                   <div className="w-0.5 self-stretch rounded-full bg-[#15171c]" aria-hidden="true" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12.5px] font-medium text-[#15171c]">{tr("Replying to {value}", { value: replyingTo.isMe || replyingTo.senderInboxId === client?.inboxId ? 'yourself' : getDisplayName(activePeer!) })}</p>
+                    <p className="text-[12.5px] font-medium text-[#15171c]">{replyingTo.isMe || replyingTo.senderInboxId === client?.inboxId ? tr("Replying to yourself") : tr("Replying to {value}", { value: getDisplayName(activePeer!) })}</p>
                     <p className="text-[13.5px] text-[#5b606b] truncate">{
                       replyingTo.content ? formatMessagePreview(replyingTo.content) : tr("Message")
                     }</p>

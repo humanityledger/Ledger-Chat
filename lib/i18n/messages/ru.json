@@ -7512,5 +7512,10 @@
  "{count} missed video calls": "Пропущенных видеозвонков: {count}",
  "{count} missed": "Пропущено: {count}",
  "{what} from {peer}": "{what} от {peer}",
- "{what} from {peer}. Show options": "{what} от {peer}. Показать варианты"
+ "{what} from {peer}. Show options": "{what} от {peer}. Показать варианты",
+ "{name}'s story": "История {name}",
+ "Story": "История",
+ "Replying to {name}'s story": "Ответ на историю {name}",
+ "The story disappears after 24 hours. Your reply stays in this chat like any other message, with a short quote of the story.": "История исчезнет через 24 часа. Ваш ответ останется в этом чате, как любое другое сообщение, с короткой цитатой из истории.",
+ "Replying to yourself": "Ответ самому себе"
 }
