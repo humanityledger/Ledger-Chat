@@ -1038,6 +1038,7 @@ export default function ConnectPage() {
     const { g8 } = await loadPasskeyMods();
     const account = await g8.accountFromPrf(prf);
     const res = await g8.siweWithAccount(account, {
+      root: prf,
       fetch: window.fetch.bind(window),
       domain: window.location.hostname,
       origin: window.location.origin,

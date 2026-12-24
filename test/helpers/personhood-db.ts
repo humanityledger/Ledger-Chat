@@ -3,10 +3,10 @@
  * run only when awaited, and a transaction that leaves nothing behind when one of its writes fails.
  */
 type Row = Record<string, any>;
-const UNIQUE: Record<string, string[]> = { binding: ['wallet', 'docKey', 'personKey'], document: ['docKey'], chip: ['wallet'], challenge: ['nonce'] };
+const UNIQUE: Record<string, string[]> = { binding: ['wallet', 'docKey', 'personKey'], document: ['docKey'], chip: ['wallet'], challenge: ['nonce'], signkey: ['wallet'] };
 
 export class PersonhoodDb {
-  t: Record<string, Row[]> = { binding: [], document: [], chip: [], challenge: [], suspension: [], user: [] };
+  t: Record<string, Row[]> = { binding: [], document: [], chip: [], challenge: [], suspension: [], user: [], screening: [], signkey: [] };
   down = false;
 
   private match(r: Row, where: any): boolean {
@@ -47,7 +47,7 @@ export class PersonhoodDb {
   client() {
     return {
       personhoodBinding: this.table('binding'), personhoodDocument: this.table('document'), personhoodChipCheck: this.table('chip'),
-      personhoodChallenge: this.table('challenge'), personSuspension: this.table('suspension'), user: this.table('user'), personhoodScreening: this.table('screening'),
+      personhoodChallenge: this.table('challenge'), personSuspension: this.table('suspension'), user: this.table('user'), personhoodScreening: this.table('screening'), accountSignInKey: this.table('signkey'),
       // All its writes in one step of the event loop: nobody sees half of it, and undoing it undoes only its own.
       $transaction: async (ops: { run: () => unknown }[]) => {
         await Promise.resolve();
@@ -57,5 +57,5 @@ export class PersonhoodDb {
       },
     };
   }
-  reset() { this.t = { binding: [], document: [], chip: [], challenge: [], suspension: [], user: [], screening: [] }; this.down = false; }
+  reset() { this.t = { binding: [], document: [], chip: [], challenge: [], suspension: [], user: [], screening: [], signkey: [] }; this.down = false; }
 }

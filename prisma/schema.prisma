@@ -445,6 +445,14 @@ model PersonhoodDocument {
   @@index([wallet])
 }
 
+/// The ML-DSA-65 public key an account signs in with next to its secp256k1 key (24 Dec 2026, lib/auth/signInKeyServer.ts,
+/// PQ_SIGNIN, off). Written once and never changed.
+model AccountSignInKey {
+  wallet    String   @id // lowercase
+  publicKey String // base64url, 1952 bytes
+  createdAt DateTime @default(now())
+}
+
 /// The last time we checked the chip of this account's document ourselves (24 Dec 2026, lib/document): when,
 /// and the size of the keys in its chain ("ec384,rsa4096"), to know whom to ask again when one of them falls.
 /// root = HMAC(PERSONHOOD_ID_SECRET, fingerprint of the country's root | wallet): it finds the accounts of a

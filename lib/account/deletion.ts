@@ -128,6 +128,7 @@ export const PLAN: readonly Step[] = [
   del('PushDevice', byWallet('walletAddress'), 'The devices where you get notifications.'),
   del('AztecPasskeyRecord', byWallet('walletAddress'), 'Wrapped account key backups (ciphertext that only your passkey opens).'),
   del('DeviceKeyRecord', byWallet('wallet'), 'Keys of the devices you linked.'),
+  del('AccountSignInKey', byWallet('wallet'), 'The second public key your account signs in with.'),
   del('PersonhoodChallenge', byWallet('wallet'), 'Open verification challenges.'),
   del('UserPrivacyProfile', byAnyId('userId'), 'Your privacy choices.'),
   del('Subscription', byAnyId('userId'), 'Subscription record of an earlier product.'),

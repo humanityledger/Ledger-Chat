@@ -212,10 +212,12 @@ export interface SiweDeps {
   domain: string;
   origin: string;
   /** Builds the EIP-4361 text; the page passes the siwe package (same as the wallet path). */
-  buildMessage: (f: { domain: string; address: string; uri: string; nonce: string; issuedAt: string }) => string;
+  buildMessage: (f: { domain: string; address: string; uri: string; nonce: string; issuedAt: string; resources?: string[] }) => string;
   now?: () => Date;
   /** Extra fields for /api/siwe/verify (e.g. humanGateRequired). */
   extraBody?: Record<string, unknown>;
+  /** The account root, for the second signature when the server offers it (lib/g8/signInKey.ts). */
+  root?: Uint8Array;
 }
 
 /** Signs in with a passkey-derived account through the unchanged /api/siwe/* routes. */
@@ -223,9 +225,14 @@ export async function siweWithAccount(account: PrivateKeyAccount, d: SiweDeps): 
   const nr = await d.fetch('/api/siwe/nonce', { cache: 'no-store', credentials: 'include' });
   if (!nr.ok) return { ok: false, status: nr.status };
   const nonce = (await nr.text()).trim();
-  const message = d.buildMessage({ domain: d.domain, address: account.address, uri: d.origin, nonce, issuedAt: (d.now?.() ?? new Date()).toISOString() });
+  const base = { domain: d.domain, address: account.address, uri: d.origin, nonce, issuedAt: (d.now?.() ?? new Date()).toISOString() };
+  const second = d.root ? await import('@/lib/g8/signInKey') : null;
+  const key = second && nr.headers?.get(second.SIGNIN_HEADER) === '1' ? await second.signInKeyFromRoot(d.root!) : null;
+  const message = d.buildMessage(key ? { ...base, resources: [await second!.keyResource(key.publicKey)] } : base);
   const signature = await account.signMessage({ message });
-  const vr = await d.fetch('/api/siwe/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ message, signature, ...(d.extraBody ?? {}) }) });
+  const pq = key ? await second!.signInProof(key, message) : null;
+  key?.secretKey.fill(0);
+  const vr = await d.fetch('/api/siwe/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ message, signature, ...(pq ? { pq } : {}), ...(d.extraBody ?? {}) }) });
   if (!vr.ok) { const j = await vr.json().catch(() => null); return { ok: false, status: vr.status, error: j?.error, detail: j?.detail }; }
   return { ok: true, address: account.address.toLowerCase() };
 }

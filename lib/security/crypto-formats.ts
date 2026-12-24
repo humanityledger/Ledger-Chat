@@ -16,7 +16,7 @@ export interface CryptoFormat {
   algorithms: string;
   /** Where the bytes live, which decides whether harvest-now-decrypt-later applies. */
   stored: string;
-  pq: 'symmetric (256-bit, wide margin)' | 'inherits the carrier (MLS: X-Wing for group secrets)' | 'hybrid (X-Wing and P-256)' | 'classical key agreement' | 'classical signature';
+  pq: 'symmetric (256-bit, wide margin)' | 'inherits the carrier (MLS: X-Wing for group secrets)' | 'hybrid (X-Wing and P-256)' | 'hybrid (ML-DSA-65 and secp256k1)' | 'post-quantum signature' | 'classical key agreement' | 'classical signature';
 }
 
 export const CRYPTO_FORMATS: CryptoFormat[] = [
@@ -30,6 +30,9 @@ export const CRYPTO_FORMATS: CryptoFormat[] = [
   { id: 'link-channel', file: 'lib/link/channel.ts', identifiers: ['ledger-link-v1|'], algorithms: 'AES-256-GCM under a random key sent in link-computer', stored: 'ciphertext on our server for three minutes', pq: 'symmetric (256-bit, wide margin)' },
   { id: 'agent-pairing', file: 'lib/agents/pairing.ts', identifiers: ["'ledgerchat-agent/link/v1'"], algorithms: 'ECDH P-256, HKDF-SHA256, AES-256-GCM. The server makes the agent key, it can be revoked, and TLS carries it', stored: 'ciphertext on our server for ten minutes', pq: 'classical key agreement' },
   { id: 'onion', file: 'lib/onion/OnionCrypto.ts', identifiers: ['P-256'], algorithms: 'ECDH P-256, HKDF-SHA-256, AES-256-GCM. Carries no messages', stored: 'nowhere', pq: 'classical key agreement' },
+  { id: 'signin-key', file: 'lib/g8/signInKey.ts', identifiers: ["SIGNIN_SCHEME = 'hl/g8/signin/v1'", "SIGNIN_KEY_INFO = 'hl/g8/mldsa65/v1'", 'v: 1'], algorithms: 'ML-DSA-65 next to secp256k1, over the same EIP-4361 text. Off (PQ_SIGNIN)', stored: 'the public key on our server', pq: 'hybrid (ML-DSA-65 and secp256k1)' },
+  { id: 'server-cert', file: 'lib/crypto/server-keys.ts', identifiers: ["SERVER_CERT_SCHEME = 'hl/server-cert/v1'", 'v: 1'], algorithms: 'SLH-DSA-SHA2-256s over an ML-DSA-87 key. Not connected: no root exists', stored: 'public', pq: 'post-quantum signature' },
+  { id: 'wallet-root-v2', file: 'lib/aztec/wallet/root-v2.ts', identifiers: ["SCHEME = 'hl/aztec/root/v2'"], algorithms: 'HKDF-SHA256 from the passkey secret. Not connected', stored: 'nowhere', pq: 'symmetric (256-bit, wide margin)' },
   { id: 'same-person', file: 'lib/same-person/document.ts', identifiers: ["alg: 'ES256'"], algorithms: 'ECDSA P-256 (JWT)', stored: 'inside the E2E conversation', pq: 'classical signature' },
   { id: 'xmtp-token', file: 'lib/xmtp/backend-token.ts', identifiers: ['ES256'], algorithms: 'ECDSA P-256 (JWT); the messaging backend asks for it', stored: 'nowhere, minutes of life', pq: 'classical signature' },
   { id: 'oxide-request', file: 'lib/aztec/oxide/hpke.ts', identifiers: ['const KEM_ID = 0x0010'], algorithms: 'HPKE DHKEM(P-256), HKDF-SHA256, AES-128-GCM: the only suite the enclave of Aztec Labs accepts. Pilot, two accounts of our own', stored: 'sent to the enclave, not kept by us', pq: 'classical key agreement' },

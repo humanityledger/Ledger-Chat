@@ -12,6 +12,9 @@
  *  3. device-keys: our own ML-KEM-768 (lib/crypto/ml-kem), under X-Wing when a device is added or a
  *     computer is linked, still agrees with OpenSSL's in both directions, and still disagrees when a
  *     ciphertext is altered. Two implementations written apart are the check we have instead of a review.
+ *
+ * And, before anybody depends on them, the signatures of ADR 009 (24 Dec 2026, off): ML-DSA-65 and 87 and
+ * SLH-DSA-SHA2-256s of @noble/post-quantum against OpenSSL's, both ways, altered and for another purpose.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -72,6 +75,31 @@ export async function mlKemAgainstOpenSsl(ours, rounds = 25) {
   return out;
 }
 
+/** noble's signatures against OpenSSL's. `sizes`: length of the public key. Counts what each accepts of the other. */
+export async function signaturesAgainstOpenSsl(alg, name, publicKeyBytes, rounds) {
+  const context = Buffer.from('hl/pq-reverify/v1');
+  const spki = crypto.generateKeyPairSync(name).publicKey.export({ format: 'der', type: 'spki' });
+  const head = spki.subarray(0, spki.length - publicKeyBytes);
+  const out = { theyAccept: 0, weAccept: 0, wrong: 0, rounds };
+  const says = (f) => { try { return f() === true; } catch { return false; } };
+  for (let i = 0; i < rounds; i++) {
+    const message = crypto.randomBytes(40 + i), other = Buffer.from('hl/other/v1');
+    const mine = alg.keygen(new Uint8Array(crypto.randomBytes(alg.lengths.seed)));
+    const key = crypto.createPublicKey({ key: Buffer.concat([head, Buffer.from(mine.publicKey)]), format: 'der', type: 'spki' });
+    const sig = alg.sign(new Uint8Array(message), mine.secretKey, { context: new Uint8Array(context) });
+    if (says(() => crypto.verify(null, message, { key, context }, sig))) out.theyAccept++;
+    const kp = crypto.generateKeyPairSync(name);
+    const pk = new Uint8Array(kp.publicKey.export({ format: 'der', type: 'spki' }).subarray(-publicKeyBytes));
+    const theirs = new Uint8Array(crypto.sign(null, message, { key: kp.privateKey, context }));
+    const we = (s, m, c) => says(() => alg.verify(s, new Uint8Array(m), pk, { context: new Uint8Array(c) }));
+    if (we(theirs, message, context)) out.weAccept++;
+    const bad = Uint8Array.from(theirs);
+    bad[(i * 997) % bad.length] ^= 1;
+    if (we(bad, message, context) || we(theirs, Buffer.concat([message, Buffer.from('x')]), context) || we(theirs, message, other) || says(() => crypto.verify(null, message, { key, context: other }, sig))) out.wrong++;
+  }
+  return out;
+}
+
 async function main() {
   const failures = [];
   const url = process.env.PQ_TRACE_URL || 'https://ledgerchat.org/cdn-cgi/trace';
@@ -94,12 +122,23 @@ async function main() {
   } catch (e) {
     failures.push(`device-keys: ${e.message}`);
   }
+  try {
+    const { ml_dsa65, ml_dsa87 } = await import('@noble/post-quantum/ml-dsa.js');
+    const { slh_dsa_sha2_256s } = await import('@noble/post-quantum/slh-dsa.js');
+    for (const [name, alg, size, rounds] of [['ml-dsa-65', ml_dsa65, 1952, 25], ['ml-dsa-87', ml_dsa87, 2592, 10], ['slh-dsa-sha2-256s', slh_dsa_sha2_256s, 64, 1]]) {
+      const r = await signaturesAgainstOpenSsl(alg, name, size, rounds);
+      console.log(`signatures (off): ${name} against OpenSSL, it accepts ours ${r.theyAccept}/${rounds}, we accept its ${r.weAccept}/${rounds}, wrong ones accepted ${r.wrong}`);
+      if (r.theyAccept !== rounds || r.weAccept !== rounds || r.wrong) failures.push(`signatures: ${name} no longer agrees with OpenSSL (docs/ADR/009: do not turn PQ_SIGNIN on)`);
+    }
+  } catch (e) {
+    failures.push(`signatures: ${e.message}`);
+  }
   if (failures.length) {
     console.error(failures.join('\n'));
-    console.error('A layer marked hybrid in lib/security/post-quantum.ts is no longer verified: correct the inventory.');
+    console.error('What failed is no longer verified: correct lib/security/post-quantum.ts, or keep it off if it is off.');
     process.exit(1);
   }
-  console.log('ok: the three hybrid layers re-verified');
+  console.log('ok: the three hybrid layers re-verified, and the signatures that are still off');
 }
 
 const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/'));

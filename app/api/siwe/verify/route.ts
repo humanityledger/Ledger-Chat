@@ -9,6 +9,8 @@ import { verifyContractWalletSiwe } from '@/lib/security/siweContractWallet';
 import { signInLimited } from '@/lib/security/signInLimit';
 import { HUMAN_GATE_COOKIE, consumeHumanGateReceipt, humanGateRequiredFor, peekHumanGateCookie } from '@/lib/g8/humanGate';
 import { readJson } from '@/lib/security/readJson';
+import { checkSignIn, rememberKey, signInMode } from '@/lib/auth/signInKeyServer';
+import { notifyOwnDevices } from '@/lib/push/notifyOwnDevices';
 
 // Normalizes Secp256k1 malleable (non-canonical) signatures from various wallets (MetaMask, Rabby, Ledger)
 function normalizeSignature(sig: string): string {
@@ -209,6 +211,14 @@ export async function POST(req: NextRequest) {
 
     const normalizedAddress = fields.address.toLowerCase();
 
+    // The second signature (lib/auth/signInKeyServer.ts, PQ_SIGNIN, off): an account that has a post-quantum key does not
+    // enter with the classical signature alone.
+    const second = await checkSignIn({ mode: signInMode(), wallet: normalizedAddress, message, canonical: siweMessage.prepareMessage(), resources: siweMessage.resources, proof: body?.pq });
+    if (!second.ok) {
+      const down = second.code === 'CHECK_UNAVAILABLE';
+      return NextResponse.json({ ok: false, error: down ? 'Sign-in is not available right now. Try again in a minute.' : 'This account signs in with its passkey and an up-to-date Ledger Chat. Reload the page and use your passkey.', detail: second.code }, { status: down ? 503 : 401 });
+    }
+
     // Upsert System User
     let user: any = null;
     try {
@@ -223,6 +233,12 @@ export async function POST(req: NextRequest) {
 
     if (gateReceipt && !(await consumeHumanGateReceipt(gateReceipt))) {
       return NextResponse.json({ ok: false, error: 'Complete the human presence check first.', detail: 'human_gate' }, { status: 403 });
+    }
+
+    if (second.remember) {
+      const kept = await rememberKey(normalizedAddress, second.remember).catch(() => null);
+      if (kept === 'other') return NextResponse.json({ ok: false, error: 'Sign-in failed. Try again.', detail: 'PQ_INVALID' }, { status: 401 });
+      if (kept === 'new') void notifyOwnDevices(normalizedAddress, { title: 'Ledger Chat: a second key', body: 'A sign-in to your account added its post-quantum key. If it was not you, write to support from Settings.', url: '/chat' });
     }
 
     // Mint Sovereign System JWT
