@@ -7,14 +7,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { buildV8Signer, hexToBytes, SignerConfigError, signerKindFor } from '@/lib/xmtp/v8/signer';
 import { CredentialUnavailableError, REFRESH_MARGIN_S, TokenCredentialSource, toCredential } from '@/lib/xmtp/v8/credentials';
 import { v8Details, v8ErrorAction, v8ErrorTag } from '@/lib/xmtp/v8/errors';
-import { createV8Client, storageLabel, v8ClientOptions, V8NotEnabledError } from '@/lib/xmtp/v8/client';
+import { createV8Client, INBOX_NONCE, storageLabel, v8ClientOptions, V8NotEnabledError, V8WrongServerError } from '@/lib/xmtp/v8/client';
 
 const ADDR = '0xAbCdEf0123456789aBcDeF0123456789AbCdEf01';
 const LOWER = ADDR.toLowerCase();
 const SIG65 = '0x' + 'ab'.repeat(65);
 const JWT = 'Bearer aaa.bbb.ccc';
 const wallet = (sig = SIG65) => ({ getAddress: vi.fn(async () => ADDR), signMessage: vi.fn(async () => sig) });
-const SELF = { kind: 'self-hosted', url: 'https://xmtp.ledgerchat.org' } as const;
+const SELF = { kind: 'self-hosted', url: 'https://xmtp.ledgerchat.org', serverId: 'org.ledgerchat.xmtp' } as const;
 
 describe('the signer', () => {
   it('names the account in lower case, as an Ethereum identity', async () => {
@@ -113,16 +113,31 @@ describe('the client', () => {
     const cred = new TokenCredentialSource();
     const o = v8ClientOptions(SELF, ADDR, cred, 'ledgerchat-web');
     expect(o.backend).toEqual({ url: SELF.url, appVersion: 'ledgerchat-web', credentials: cred });
-    expect(o.storage).toEqual({ location: 'default', label: `hl-xmtp8:xmtp.ledgerchat.org:${LOWER}` });
-    expect(storageLabel(ADDR, 'https://staging.example:5050')).toBe(`hl-xmtp8:staging.example:5050:${LOWER}`);
-    expect(() => storageLabel('nobody', SELF.url)).toThrow(V8NotEnabledError);
+    expect(o.storage).toEqual({ location: 'default', label: `hl-xmtp8-org-ledgerchat-xmtp-${LOWER}` });
+    expect(o.registration).toEqual({ nonce: INBOX_NONCE });
+    expect(() => storageLabel('nobody', SELF.serverId)).toThrow(V8NotEnabledError);
+  });
+  it('moving the backend to another address keeps the same database', () => {
+    const label = (url: string) => v8ClientOptions({ ...SELF, url }, ADDR, new TokenCredentialSource(), 'v').storage.label;
+    expect(label('https://ledgerchat-xmtp.fly.dev')).toBe(label('https://xmtp.ledgerchat.org'));
+    expect(storageLabel(ADDR, 'org.ledgerchat.xmtp.staging')).not.toBe(storageLabel(ADDR, SELF.serverId));
+    expect(storageLabel(ADDR, SELF.serverId)).toMatch(/^[0-9a-z-]+$/); // one folder name for the SDK
   });
   it('hands the signer and the options to Client.create and nothing else', async () => {
-    const create = vi.fn(async () => ({ inboxId: 'i' }) as never);
+    const real = { inboxId: 'i', serverConfiguration: { identifier: SELF.serverId } };
+    const create = vi.fn(async () => real as never);
     const signer = buildV8Signer(wallet(), { type: 'EOA' });
     const { client } = await createV8Client({ sdk: { Client: { create } }, signer, address: ADDR, network: SELF });
-    expect(client).toEqual({ inboxId: 'i' });
+    expect(client).toBe(real);
     expect(create).toHaveBeenCalledWith(signer, expect.objectContaining({ backend: expect.objectContaining({ url: SELF.url }) }));
+  });
+  it('stops, and closes the client, when another server answers', async () => {
+    for (const serverConfiguration of [{ identifier: 'org.ledgerchat.xmtp.staging' }, undefined]) {
+      const end = vi.fn(async () => {});
+      const create = vi.fn(async () => ({ serverConfiguration, end }) as never);
+      await expect(createV8Client({ sdk: { Client: { create } }, signer: buildV8Signer(wallet(), { type: 'EOA' }), address: ADDR, network: SELF })).rejects.toBeInstanceOf(V8WrongServerError);
+      expect(end).toHaveBeenCalledTimes(1);
+    }
   });
   it('keeps the SDK out of the bundle: only type imports from @xmtp/browser-sdk-v8', () => {
     for (const f of ['signer', 'credentials', 'errors', 'client']) {

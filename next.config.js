@@ -534,6 +534,7 @@ const nextConfig = {
         // lib/xmtp/v8/load.ts at build time: with the switch off, SDK 8 and its WebAssembly are never bundled.
         NEXT_PUBLIC_XMTP_SELF_HOSTED: process.env.NEXT_PUBLIC_XMTP_SELF_HOSTED === 'true' ? 'true' : 'false',
         NEXT_PUBLIC_XMTP_BACKEND_URL: process.env.NEXT_PUBLIC_XMTP_BACKEND_URL || '',
+        NEXT_PUBLIC_XMTP_BACKEND_ID: process.env.NEXT_PUBLIC_XMTP_BACKEND_ID || '',
 
         // When this build was made (see the top of this file). The server's AZTEC_MIN_CLIENT_BUILD
         // compares open tabs against it before any new value moves.
