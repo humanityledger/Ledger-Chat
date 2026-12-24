@@ -46,6 +46,7 @@ import { backupDomain, backupSiteOpen, isBackupHost, onPrimary, relatedOrigins, 
 
 import { FIXED_LOCALE_HEADER, fixedLocale } from './lib/i18n/locales';
 import { isPhoneRequest, LANDING_ACCEPT_CH, LANDING_TREE_HEADER, LANDING_VARY } from './lib/landing/device';
+import { AGENT_CHAT_PATH, agentChatCsp } from '@/lib/assistant/config';
 
 // ── Public routes: accessible to EVERYONE (no auth required) ──────────────────
 const PUBLIC_PATHS = new Set([
@@ -92,6 +93,7 @@ const PUBLIC_PATHS = new Set([
   '/play/opengraph-image', // its preview image (app/play/opengraph-image.tsx)
   '/lab',        // Laboratory of the blind mailboxes (app/lab): no account, no API; the two servers run inside the page
   '/lab/opengraph-image', // its preview image (app/lab/opengraph-image.tsx)
+  AGENT_CHAT_PATH, // Claude with the person's own key (app/agent/chat): no session, no API of ours, 404 unless the build turns it on
   '/dashboard',  // Dashboard (app/dashboard): a public shell; the data is computed in the visitor's browser
   '/opengraph-image', // Social preview image of the landing (app/opengraph-image.tsx)
   '/manifest.json',
@@ -625,7 +627,7 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     sanitizedHeaders.delete(LANDING_TREE_HEADER);
     const landing = pathname === '/' ? (isPhoneRequest(req.headers) ? 'mobile' : 'desktop') : null;
     // /play and /lab are drawn without the app's shell on every device, like the phone landing: it must open at once.
-    const tree = landing ?? (pathname === '/play' || pathname === '/lab' ? 'bare' : null);
+    const tree = landing ?? (pathname === '/play' || pathname === '/lab' || pathname === AGENT_CHAT_PATH ? 'bare' : null);
     if (tree) sanitizedHeaders.set(LANDING_TREE_HEADER, tree);
     // /lab has one language for everybody. Never the visitor's own header.
     sanitizedHeaders.delete(FIXED_LOCALE_HEADER);
@@ -633,7 +635,9 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     if (language) sanitizedHeaders.set(FIXED_LOCALE_HEADER, language);
     const publicRes = NextResponse.next({ request: { headers: sanitizedHeaders } });
     publicRes.headers.set('x-nonce', publicNonce);
-    publicRes.headers.set('Content-Security-Policy', buildCsp(publicNonce));
+    publicRes.headers.set('Content-Security-Policy', pathname === AGENT_CHAT_PATH ? agentChatCsp(publicNonce) : buildCsp(publicNonce));
+    // It opens in a frame over the chat, and in no other site's: frame-ancestors 'self' says the same to current browsers.
+    if (pathname === AGENT_CHAT_PATH) publicRes.headers.set('X-Frame-Options', 'SAMEORIGIN');
     if (landing) {
       publicRes.headers.set('Vary', LANDING_VARY);
       publicRes.headers.set('Accept-CH', LANDING_ACCEPT_CH);
