@@ -152,11 +152,12 @@ export async function GET(req?: Request) {
     watching = !(await jobsNow().catch(() => [])).some((j) => j.name === 'watch' && j.late);
     if (!watching) body = { ...body, ok: false, degraded: ['watch'], status: 'degraded' };
   }
+  if (strict && !body.ok) return NextResponse.json(body, { status: 503, headers: { 'Cache-Control': 'no-store', 'X-System-Status': 'degraded' } });
 
   return NextResponse.json(
     body,
     {
-      status: strict && !body.ok ? 503 : 200,
+      status: 200,
       headers: { 'Cache-Control': 'no-store', 'X-System-Status': body.ok ? 'operational' : 'degraded' },
     },
   );
