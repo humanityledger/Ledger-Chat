@@ -788,20 +788,28 @@ export async function readGroupRoster(client: Client, groupId: string): Promise<
   }
 }
 
-export async function getGroupMessages(client: Client, groupId: string): Promise<any[]> {
+/**
+ * `held` reads only what this device already keeps: no sync and no place in the group's queue, so it
+ * does not wait for the network or for a member being added.
+ */
+export async function getGroupMessages(client: Client, groupId: string, opts: { held?: boolean } = {}): Promise<any[]> {
+  const shown = (msgs: any[] | null | undefined) => (msgs ?? []).filter(
+    (m) =>
+      m?.deliveryStatus !== 2 &&
+      m?.deliveryStatus !== 'failed' &&
+      !failedGroupMsgIds.has(String(m?.id ?? '')) &&
+      !isXmtpGroupControlMsg(m)
+  );
   try {
+    if (opts.held) {
+      const held: any = await (client as any)?.conversations?.getConversationById?.(groupId);
+      return shown(await held?.messages?.());
+    }
     const group = await resolveGroupForClient(client, groupId);
     if (!group) return [];
     return await runGroupSerial(groupId, async () => {
       await withTimeout(Promise.resolve(group.sync?.()), 10_000, 'group sync timeout').catch(() => {});
-      const msgs: any[] = (await group.messages?.()) ?? [];
-      return msgs.filter(
-        (m) =>
-          m?.deliveryStatus !== 2 &&
-          m?.deliveryStatus !== 'failed' &&
-          !failedGroupMsgIds.has(String(m?.id ?? '')) &&
-          !isXmtpGroupControlMsg(m)
-      );
+      return shown(await group.messages?.());
     });
   } catch (e) {
     console.warn('[GroupChat] getGroupMessages failed:', redactXmtpError(e));

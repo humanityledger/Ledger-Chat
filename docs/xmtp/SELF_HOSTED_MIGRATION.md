@@ -105,7 +105,7 @@ Each phase is a pull request (or several), with tests in CI, and ends with an up
 
 ## 7. Timeline
 
-The Labs network closes in early 2027 and XMTP has not given an exact date. Working back from it:
+The Labs network, `dev` and `production`, closes on **1 February 2027** ([XMTP](https://blog.xmtp.org/self-hosted-xmtp/), read on 24 Dec 2026). Working back from it:
 - M0 to M2: now;
 - M3 to M5: December;
 - M6: as soon as stable releases exist and the gate holds, and before the closing date.

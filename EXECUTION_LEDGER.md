@@ -1056,3 +1056,11 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - 23 Dec: `preview` in deployments/gifts.json: Gift is in the attach menu and lets people look at the five (GiftLook.tsx), without prices, while there is no contract. The More menu of a conversation is drawn on the page (HeaderMenu.tsx): it closes with a touch outside and cannot be open together with the attachments. 5,621 unit tests.
 - Evidence: 5,617 unit tests, scripts/ui/gifts-e2e.ts 22/22 on an in-memory chain. Open: external audit, Base Sepolia deployment, legal review, real phones.
 - 23 Dec: first edition of the gifts, on: free, three a day, kept in our database (lib/gifts/free.ts, tables FreeGift and FreeGiftHand), with the same screens. Given from the chat or from a profile; wrapped until opened; on the profile of its owner with number, finish, giver and date. Not on a chain. Evidence: docs/audit/VERIFICATION_2026-12-23_FREE_GIFTS.md. Open: a real pair of accounts in production, legal text (OD-8), what happens to these gifts when the contract opens.
+
+## 24 Dec 2026 — Encrypted communities open from the device, never stuck on loading (claude/communities-never-stuck)
+- Cause: opening a channel waited for a sync (up to 25 s) and then for every author's address, one after another without a limit. One answer that never came hid posts already on the device. Details that did not load also left "Loading the posts…" for ever.
+- Fix: posts held on the device show first (getGroupMessages `held`); addresses are asked at once and shown when they arrive; after 30 s without posts the screen offers Try again, which also asks for the details and drops a read that hangs.
+- Not changed: a device outside the group still needs a device inside it to be open (R2). Moving to our own backend does not change that either.
+- Security: an address stated inside a relayed copy (written by the member who sent it on) is used only when the lookup of the real one ended without an address, never while it runs.
+- Evidence: test/unit/communities/reader-never-stuck.dom.test.ts 7/7 (4 failed before the fix); numbers of the full run in the PR. Not verified on a phone or in production.
+- docs/xmtp/SELF_HOSTED_MIGRATION.md: the Labs network closes on 1 February 2027.

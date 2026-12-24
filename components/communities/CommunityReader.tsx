@@ -104,6 +104,21 @@ export const JOIN_POLL_FAST_MS = 3_000;
 export const JOIN_POLL_SLOW_MS = 8_000;
 export { JOIN_HINT_MS };
 export const JOIN_STUCK_MS = 120_000;
+/** The longest "Loading the posts…" stays without posts: then it says so, with a button to try again. */
+export const OPEN_LIMIT_MS = 30_000;
+/** How long posts wait for their authors' addresses before they show without a name. */
+const NAMES_WAIT_MS = 1_500;
+/** An address lookup without an answer after this long is dropped, and the next read asks again. */
+const NAME_LIMIT_MS = 20_000;
+
+/** What `p` gives, or `other` when it fails or takes longer than `ms`. */
+function within<T>(p: Promise<T>, ms: number, other: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    p.catch(() => other),
+    new Promise<T>((resolve) => { timer = setTimeout(() => resolve(other), ms); }),
+  ]).finally(() => { if (timer) clearTimeout(timer); });
+}
 
 type Shown = ReaderPost & { state?: 'sending' | 'failed' | 'queued'; error?: string; unreachable?: boolean };
 
@@ -254,6 +269,10 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   }, [historyPendingUntil]);
   /** The group a read is in flight for: one read per group at a time, and a stale read never lands in another channel. */
   const fetchingPosts = useRef<string | null>(null);
+  /** When that read began. One that has hung for OPEN_LIMIT_MS no longer keeps the next ones out. */
+  const readSince = useRef(0);
+  /** The group whose posts kept on this device were already shown on this screen. */
+  const shownGroup = useRef<string | null>(null);
   const openGroup = useRef<string | null>(null);
   const activeChannel = useMemo(() => channels.find((c) => c.id === activeChannelId) ?? channels[0] ?? null, [channels, activeChannelId]);
   // The open channel's MLS group: posts are read from and written to that group only.
@@ -317,6 +336,10 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   }, [mlsGroup, xmtpClient, openOn]);
   const memberRows = useCommunityMembers(communityId, peopleKey);
   const senders = useRef(new Map<string, string>());
+  /** Authors whose address is being looked up now: asked once, however many reads happen meanwhile. */
+  const asking = useRef(new Map<string, Promise<void>>());
+  /** Authors whose lookup ended without an address: only then is the one a relayed copy states used. */
+  const noAddress = useRef(new Set<string>());
   const listEnd = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
 
@@ -461,8 +484,10 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     if (mlsGroup) {
       // Posts live in the XMTP group: read them there, never from the server.
       if (!xmtpClient) { setLoad((s) => (s === 'ready' ? 'ready' : 'loading')); return; }
-      if (fetchingPosts.current === mlsGroup) { pendingRefetch.current = true; return; }
+      const began = Date.now();
+      if (fetchingPosts.current === mlsGroup && began - readSince.current < OPEN_LIMIT_MS) { pendingRefetch.current = true; return; }
       fetchingPosts.current = mlsGroup;
+      readSince.current = began;
       pendingRefetch.current = false;
       try {
         // Not in the group yet: a member who is online adds people who joined (lib/communities/mls.ts).
@@ -488,37 +513,66 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         signalDone();
         // The server lists this person as a member: a welcome still marked Unknown is theirs to accept.
         if (typeof inGroup.consentState === 'function' && typeof inGroup.updateConsentState === 'function') {
-          const st = await Promise.resolve(inGroup.consentState()).catch(() => 1);
-          if (st !== 1) await Promise.resolve(inGroup.updateConsentState(1)).catch(() => {});
+          const st = await within(Promise.resolve(inGroup.consentState()), 2_000, 1);
+          if (st !== 1) await within(Promise.resolve(inGroup.updateConsentState(1)), 4_000, undefined);
         }
-        const native = await readGroupPosts(xmtpClient, mlsGroup);
+        const selfInbox = String(xmtpClient?.inboxId ?? '');
+        let hadCache: boolean | null = null;
+        /** Shows what was read; true while this channel is still the open one. */
+        const show = async (native: Awaited<ReturnType<typeof readGroupPosts>>, synced: boolean): Promise<boolean> => {
         // History from before this device joined arrives in members' capsules (mls-history-backfill.ts)
         // and is kept encrypted on this device, so the whole channel shows at once, also after a reload.
-        const selfInbox = String(xmtpClient?.inboxId ?? '');
-        const absorbed = await absorbHistory({ wallet: me, communityId, groupId: mlsGroup, selfInbox }, native).catch(() => null);
+        const absorbed = await within(absorbHistory({ wallet: me, communityId, groupId: mlsGroup, selfInbox }, native), 5_000, null);
         const list = absorbed ? absorbed.history : native;
-        if (absorbed) {
+        if (!synced && list.length === 0) return true; // nothing kept here yet: the network decides
+        if (absorbed && hadCache === null) hadCache = absorbed.hadCache;
+        if (absorbed && synced) {
           for (const r of absorbed.toAnswer) {
             // Small random delay so two members online at once rarely answer the same request.
             const gid = mlsGroup;
             setTimeout(() => { void sendHistoryCapsule(xmtpClient, me, communityId, gid, r.rid).catch(() => 0); }, 400 + Math.floor(Math.random() * 3_600));
           }
-          if (!absorbed.hadCache && myRank !== 'OWNER') {
+          if (!hadCache && myRank !== 'OWNER') {
             // Asked once (every 6 h at most): say for a minute that earlier posts are on their way.
             void requestHistory(xmtpClient, me, mlsGroup).then((asked) => { if (asked) setHistoryPendingUntil(Date.now() + 60_000); }).catch(() => false);
           }
           if (absorbed.history.length > native.length) setHistoryPendingUntil(0);
         }
-        const incoming: ReaderPost[] = [];
-        for (const m of list as Array<{ id: string; senderInboxId: string; content: string; createdAt: number; authorAddress?: string; relayed?: boolean }>) {
-          let addr = senders.current.get(m.senderInboxId);
-          if (addr === undefined) {
-            addr = (await resolveInboxIdToAddress(m.senderInboxId, xmtpClient).catch(() => null)) ?? '';
-            if (addr || !m.relayed) senders.current.set(m.senderInboxId, addr);
-          }
-          incoming.push({ id: m.id, authorAddress: addr || m.authorAddress || undefined, content: m.content, createdAt: m.createdAt, ...(m.relayed ? { relayed: true } : {}) });
+        const rows = list as Array<{ id: string; senderInboxId: string; content: string; createdAt: number; authorAddress?: string; relayed?: boolean }>;
+        // Who wrote each post: asked for everyone at the same time and for a moment only. Until
+        // 24 Dec 2026 they were asked one after another without a limit, and one answer that never
+        // came hid every post. An address that arrives later puts the name on the posts already shown.
+        // A relayed copy also states an address, written by whoever sent it on: never shown while the
+        // real one is being looked up, or a member could sign a post (or a pin) as somebody else.
+        if (selfInbox) senders.current.set(selfInbox, me);
+        const authorOf = (m: { senderInboxId: string; authorAddress?: string }): string | undefined =>
+          senders.current.get(m.senderInboxId) || (!m.senderInboxId || noAddress.current.has(m.senderInboxId) ? m.authorAddress : undefined) || undefined;
+        const direct = new Set(rows.filter((m) => !m.relayed).map((m) => m.senderInboxId));
+        const unknown = [...new Set(rows.map((m) => m.senderInboxId))].filter((id) => id && !senders.current.has(id));
+        if (unknown.length) {
+          const all = Promise.all(unknown.map((id) => {
+            const running = asking.current.get(id);
+            if (running) return running;
+            const ask = within<string | null | undefined>(resolveInboxIdToAddress(id, xmtpClient).catch(() => null), NAME_LIMIT_MS, undefined)
+              .then((a) => {
+                if (a === undefined) return; // no answer: nothing is known, the next read asks again
+                if (a) noAddress.current.delete(id); else noAddress.current.add(id);
+                if (a || direct.has(id)) senders.current.set(id, a ?? '');
+                if (openGroup.current !== mlsGroup) return;
+                const authors = new Map(rows.filter((m) => m.senderInboxId === id).map((m) => [m.id, authorOf(m)]));
+                const named = <P extends { id: string; authorAddress?: string }>(prev: P[]): P[] =>
+                  (prev.some((p) => authors.has(p.id) && p.authorAddress !== authors.get(p.id)) ? prev.map((p) => (authors.has(p.id) ? { ...p, authorAddress: authors.get(p.id) } : p)) : prev);
+                setPosts(named);
+                setRawMsgs(named);
+              })
+              .finally(() => { asking.current.delete(id); });
+            asking.current.set(id, ask);
+            return ask;
+          }));
+          await within(all.then(() => undefined), NAMES_WAIT_MS, undefined);
         }
-        if (openGroup.current !== mlsGroup) return;
+        const incoming: ReaderPost[] = rows.map((m) => ({ id: m.id, authorAddress: authorOf(m), content: m.content, createdAt: m.createdAt, ...(m.relayed ? { relayed: true } : {}) }));
+        if (openGroup.current !== mlsGroup) return false;
         // Votes, reactions and receipts are kept for poll results and media, never shown as posts.
         setRawMsgs(incoming.map((x) => ({ id: x.id, content: x.content, authorAddress: x.authorAddress, createdAt: x.createdAt })));
         const visible = incoming.filter((x) => !isControlMessage(x.content));
@@ -541,11 +595,21 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
           return [...visible, ...remainingLocal].sort((a, b) => time(a) - time(b));
         });
         setLoad('ready');
+        return true;
+        };
+        // First what this device already keeps, without the network: a channel opens at once, and also
+        // when XMTP does not answer. Then the network adds what is new.
+        if (shownGroup.current !== mlsGroup) {
+          const held = await within(readGroupPosts(xmtpClient, mlsGroup, { held: true }), 3_000, []);
+          if (!(await show(held, false))) return;
+          shownGroup.current = mlsGroup;
+        }
+        await show(await readGroupPosts(xmtpClient, mlsGroup), true);
       } catch {
         setLoad((st) => (st === 'ready' ? 'ready' : 'error'));
       } finally {
         const queued = pendingRefetch.current;
-        if (fetchingPosts.current === mlsGroup) fetchingPosts.current = null;
+        if (fetchingPosts.current === mlsGroup && readSince.current === began) fetchingPosts.current = null;
         if (queued && openGroup.current === mlsGroup) {
           pendingRefetch.current = false;
           queueMicrotask(() => { void fetchPosts(); });
@@ -823,9 +887,22 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     };
   }, [mlsGroup, xmtpClient, mlsReady, me]);
 
+  // Whatever does not answer (the community's details, the messaging engine, the network), the screen
+  // stops saying "Loading the posts…" after OPEN_LIMIT_MS and offers to try again. A read that
+  // finishes later still shows its posts.
+  const nothingYet = load === 'loading' && posts.length === 0;
+  useEffect(() => {
+    if (!nothingYet) return;
+    const t = setTimeout(() => {
+      setLoad((s) => (s === 'loading' ? 'error' : s));
+    }, OPEN_LIMIT_MS);
+    return () => clearTimeout(t);
+  }, [nothingYet, communityId, mlsGroup]);
+
   const prevChannelGroupRef = useRef<string | null>(null);
   useEffect(() => {
     prevChannelGroupRef.current = null;
+    shownGroup.current = null;
     setCommunityLoaded(false);
     setLoad('loading');
     setPosts([]);
@@ -846,6 +923,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     if (prevGroup && here && prevGroup !== here) {
       setLoad('loading');
       setPosts([]);
+      shownGroup.current = null;
       setEarlier({ more: false, busy: false });
       readEarlier.current = false;
     }
@@ -1632,7 +1710,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         {load === 'error' && posts.length === 0 && (
           <div className="py-10 text-center" role="alert">
             <p className="text-[18px] leading-snug" style={{ color: INK }}>{tr("The posts could not be loaded. Check your connection and try again.")}</p>
-            <button type="button" onClick={() => { setLoad('loading'); fetchPosts(); }} className={`${btn} mx-auto mt-4 bg-[#141900] lg-ink text-white hover:bg-[#292e17]`}>{tr("Try again")}</button>
+            <button type="button" onClick={() => { setLoad('loading'); fetchingPosts.current = null; if (!communityLoaded) void fetchCommunity(); void fetchPosts(); }} className={`${btn} mx-auto mt-4 bg-[#141900] lg-ink text-white hover:bg-[#292e17]`}>{tr("Try again")}</button>
           </div>
         )}
         {load === 'ready' && posts.length === 0 && (
