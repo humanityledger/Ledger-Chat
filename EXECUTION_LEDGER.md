@@ -12,6 +12,9 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 24-Dic (Claude): Ledger Agent en el móvil, con la clave de Anthropic de cada persona y sin ordenador | claude/agente-en-el-movil. **Apagado por defecto** (`NEXT_PUBLIC_AGENT_CHAT`).
+  - Verificado sobre 8dbda81a: copy, patterns, brand, tsc, eslint; `npx vitest run` 6.658 pasan, 0 fallan; `next build` apagado (`/agent/chat` 404) y encendido; Chrome contra la API real con una clave inventada (401 explicado).
+  - Falta: una respuesta real con la clave del operador, iPhone y Android, y la política de privacidad (OD-8). Pasos en `docs/audit/VERIFICATION_2026-12-24_AGENT_ON_PHONE.md`.
 - [~] SESSION 24-Dic-W88 (Claude, scheduled run: one wave of PROMPT_INTEGRACION_TOTAL; block B pieces that need the operator: fichas only) | claude/wave-88-fichas-b
   - First: open PRs at 02:55 UTC: no `claude/wave-*` PR open (only two dependabot PRs); nothing to repair. main 6ea38af (wave 87 merged); map-status.py gave 208 rows in «Integrado».
   - Wave choice: «Solo diseño» left are 004 (the wallet option on /connect: needs the operator) and 054 («New chat» focuses the search; the board is a new sheet, a change of behaviour), and 007 008 138 181 207 (excluded by this run's standing orders). Every block C function left has a ficha that needs the operator. Block B: 015 (no recovery signal), 125 (no per-channel last post or unread outside the open channel), 195 (operator's deadline and a new column), 219 (OD-8) keep the reasons in their rows; 123, 214 and 088 had no ficha, and each touches what this run may not decide alone (moderation over third parties; WebAuthn next to the account passkey and, in its server-checked form, new identity data; the page's security with the CSP or a third-party PDF reader).
