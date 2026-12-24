@@ -242,6 +242,26 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const data = event.notification.data || {};
+
+  // Design 291: the alert of a ringing call (lib/calls/call-notification.ts). «Decline» is passed to
+  // the open pages, which decline that call if it still rings; nothing is brought to the front. A tap
+  // on the alert brings Ledger Chat to the front with the call ringing. No new window: a call rings
+  // only in the page that received it.
+  if (data.kind === 'call') {
+    const peer = typeof data.peer === 'string' ? data.peer : '';
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+        const mine = windows.filter((client) => client.url.startsWith(self.location.origin));
+        if (event.action === 'decline') {
+          mine.forEach((client) => client.postMessage({ type: 'CALL_ACTION', action: 'decline', peer }));
+          return undefined;
+        }
+        const first = mine.find((client) => 'focus' in client);
+        return first ? first.focus() : undefined;
+      }),
+    );
+    return;
+  }
   const target = new URL(data.url || '/chat', self.location.origin).href;
 
   event.waitUntil(

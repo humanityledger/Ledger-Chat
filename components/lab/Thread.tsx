@@ -22,6 +22,7 @@ export function Thread({ title, lines, onSay, testId, note }: { title: string; l
     <div className={s.phone} data-testid={testId}>
       <p className="brand-label">{title}{note ? <span className={s.note}>{note}</span> : null}</p>
       <div className={s.lines} ref={end} role="log" aria-label={title}>
+        {lines.length === 0 ? <p className={s.empty}>{t('Nothing yet. Write below: a round goes out every two seconds.')}</p> : null}
         {lines.map((l) => (
           <div key={l.id} className={l.mine ? s.mine : s.theirs}>
             <span dir="auto">{l.text}</span>

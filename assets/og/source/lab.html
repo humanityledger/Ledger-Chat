@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>/lab</title>
+<style>
+@font-face { font-family: Martel; src: url(../../../app/fonts/martel-latin.woff2); }
+@font-face { font-family: Geist; src: url(../../../app/fonts/geist-latin.woff2); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1200px; height: 630px; background: #fff9f2; color: #141900; font-family: Geist; padding: 60px 64px; display: flex; flex-direction: column; justify-content: space-between; }
+.label { font-size: 19px; font-weight: 540; letter-spacing: .1em; text-transform: uppercase; color: #626554; }
+h1 { font: 400 84px/1.06 Martel; letter-spacing: -.05em; margin-top: 14px; text-wrap: balance; }
+.sum { display: flex; align-items: flex-end; gap: 28px; }
+figure { width: 196px; } figcaption { font-size: 21px; font-weight: 520; margin-top: 12px; white-space: nowrap; }
+svg { display: block; width: 196px; height: 196px; padding: 18px; border: 2px solid #d3d4ce; border-radius: 16px; fill: #141900; }
+.lit { background: #c8fa00; border-color: #c8fa00; }
+b { font: 400 60px/1 Martel; padding-bottom: 104px; }
+p { margin-left: auto; width: 300px; font-size: 23px; line-height: 1.4; padding-bottom: 36px; }
+</style></head><body>
+<header><div class="label">Ledger Chat laboratory</div><h1>Can a chat hide who talks to whom?</h1></header>
+<div class="sum" id="sum"></div>
+<script>
+// The drawings of lib/blind/trick.ts. Server 1: key, moon, fish, cup. Server 2: the same and the heart.
+const D = { heart: '.##..##. ######## ######## ######## .######. ..####.. ...##... ........', key: '........ .###.... #...#... #...#### #...#.## .###..#. ........ ........', moon: '..####.. .###.... ###..... ###..... ###..... .###...# ..#####. ........', cup: '........ ######.. ######## ######.# ######## ######.. .####... ........', fish: '........ ..###..# .#####.# #.###### ######## .#####.# ..###..# ........' };
+const rows = (n) => D[n].split(' ').map((r) => parseInt(r.replace(/#/g, 1).replace(/\./g, 0), 2));
+const mix = (...n) => n.map(rows).reduce((a, b) => a.map((r, i) => r ^ b[i]));
+const pic = (d, c = '') => `<svg class="${c}" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="${d.flatMap((r, y) => [...Array(8)].map((_, x) => ((r >> (7 - x)) & 1 ? `M${x} ${y}h1v1h-1z` : ''))).join('')}"/></svg>`;
+const one = mix('key', 'moon', 'fish', 'cup'), two = mix('key', 'moon', 'fish', 'cup', 'heart');
+document.getElementById('sum').innerHTML = `<figure>${pic(one)}<figcaption>What server 1 sends</figcaption></figure><b>+</b><figure>${pic(two)}<figcaption>What server 2 sends</figcaption></figure><b>=</b><figure>${pic(one.map((r, i) => r ^ two[i]), 'lit')}<figcaption>What you get</figcaption></figure><p>An open experiment. Our chats do not work this way yet.</p>`;
+</script></body></html>

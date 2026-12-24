@@ -2,7 +2,7 @@
 import { AgentsSettingsPanel } from '@/components/agents/AgentsSettingsPanel';
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
 import { FEE_PRIVACY } from '@/lib/landing/content';
-import { hidesNotificationContent } from '@/lib/privacy/defaults';
+import { alertShows } from '@/lib/privacy/defaults';
 import { setLinkPreviewsEnabled } from '@/lib/chat/link-previews';
 import { HistoryBackupSheet } from '@/components/chat/settings/HistoryBackupSheet';
 import { NodeChoiceSheet } from '@/components/chat/settings/NodeChoiceSheet';
@@ -1172,7 +1172,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
             const StateIcon = copy.tone === 'ok' ? Check : copy.tone === 'danger' ? Ban : BellOff;
             const standalone = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
             const homeScreen = needsHomeScreenForPush(state, isAppleMobile(navigator.userAgent, navigator.maxTouchPoints || 0), !!standalone);
-            const showText = !hidesNotificationContent(settings);
+            // Designs 208 and 290: the text, only who wrote, or only «New message».
+            const shows = alertShows(settings);
+            const showText = shows === 'text';
             const act = async () => {
               if (copy.action === 'unsubscribe') { await push.unsubscribe(); return; }
               if (copy.action === 'allow') { await requestNotificationPermission(); return; }
@@ -1212,21 +1214,24 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 title={tr("What the alert shows")}
                 footer={showText
                   ? tr("With Ledger Chat closed, the text passes through our server and your browser's push service to reach this device.")
-                  : tr("The alert says only “New message”: not who wrote it or what.")}
+                  : shows === 'name'
+                    ? tr("The alert shows who wrote, not what: the text does not show on the lock screen. This device writes the name; an alert that comes through our server says only “New message”.")
+                    : tr("The alert says only “New message”: not who wrote it or what.")}
               >
                 <div role="radiogroup" aria-label={tr("What the alert shows")} data-testid="alert-preview">
                   {([
                     { id: 'text', label: tr("The text of the message"), sample: tr("Are we still on for Thursday?") },
+                    { id: 'name', label: tr("Only the name"), sample: tr("Sara Ruiz · Wrote to you") },
                     { id: 'none', label: tr("Only “New message”"), sample: tr("New message") },
                   ] as const).map(o => {
-                    const on = (o.id === 'text') === showText;
+                    const on = o.id === shows;
                     return (
                       <button
                         key={o.id}
                         type="button"
                         role="radio"
                         aria-checked={on}
-                        onClick={() => { if (!on) updateSetting('hide_notification_content', o.id !== 'text'); }}
+                        onClick={() => { if (!on) { updateSetting('hide_notification_content', o.id !== 'text'); updateSetting('notification_show_sender', o.id === 'name'); } }}
                         className="ld-row w-full text-left"
                         style={{ paddingLeft: 0, paddingRight: 0 }}
                       >

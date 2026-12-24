@@ -44,6 +44,7 @@ import { BoundedEdgeRateLimiter, buildCgnatClientKey, checkUpstashEdgeLimit } fr
 import { edgeCountry, isGeoExemptPath, resolveRestrictedCountries } from './lib/security/geoPolicy';
 import { backupDomain, backupSiteOpen, isBackupHost, onPrimary, relatedOrigins, WEBAUTHN_WELL_KNOWN } from './lib/auth/site-domains';
 
+import { FIXED_LOCALE_HEADER, fixedLocale } from './lib/i18n/locales';
 import { isPhoneRequest, LANDING_ACCEPT_CH, LANDING_TREE_HEADER, LANDING_VARY } from './lib/landing/device';
 
 // ── Public routes: accessible to EVERYONE (no auth required) ──────────────────
@@ -90,6 +91,7 @@ const PUBLIC_PATHS = new Set([
   '/play',       // Overlap, the game (app/play): no account, no API, nothing leaves the device
   '/play/opengraph-image', // its preview image (app/play/opengraph-image.tsx)
   '/lab',        // Laboratory of the blind mailboxes (app/lab): no account, no API; the two servers run inside the page
+  '/lab/opengraph-image', // its preview image (app/lab/opengraph-image.tsx)
   '/dashboard',  // Dashboard (app/dashboard): a public shell; the data is computed in the visitor's browser
   '/opengraph-image', // Social preview image of the landing (app/opengraph-image.tsx)
   '/manifest.json',
@@ -625,6 +627,10 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     // /play and /lab are drawn without the app's shell on every device, like the phone landing: it must open at once.
     const tree = landing ?? (pathname === '/play' || pathname === '/lab' ? 'bare' : null);
     if (tree) sanitizedHeaders.set(LANDING_TREE_HEADER, tree);
+    // /lab has one language for everybody. Never the visitor's own header.
+    sanitizedHeaders.delete(FIXED_LOCALE_HEADER);
+    const language = fixedLocale(pathname);
+    if (language) sanitizedHeaders.set(FIXED_LOCALE_HEADER, language);
     const publicRes = NextResponse.next({ request: { headers: sanitizedHeaders } });
     publicRes.headers.set('x-nonce', publicNonce);
     publicRes.headers.set('Content-Security-Policy', buildCsp(publicNonce));
