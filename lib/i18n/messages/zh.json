@@ -7660,5 +7660,16 @@
  "Could not be checked": "无法查看",
  "In common": "共同点",
  "With {name}": "与 {name}",
- "Only communities you are both in. Their member lists already show this to every member.": "只显示你们都加入的社区。这些社区的成员名单本来就对每位成员可见。"
+ "Only communities you are both in. Their member lists already show this to every member.": "只显示你们都加入的社区。这些社区的成员名单本来就对每位成员可见。",
+ "Preparing your chats on this device": "正在此设备上准备你的聊天",
+ "Your chats are on this device": "你的聊天已在此设备上",
+ "Some chats are not on this device yet": "部分聊天尚未出现在此设备上",
+ "Everything is decrypted here, on this device. You can start writing: the rest keeps arriving.": "所有内容都在此设备上解密。你现在就可以开始写消息：其余内容会陆续到达。",
+ "Ready here": "已就绪",
+ "Not all yet": "尚未全部",
+ "{total} on your contact list": "联系人列表中有 {total} 个",
+ "They arrive when another of your devices is open.": "当你的另一台设备打开时，它们会到达。",
+ "They stay on your other devices. New ones arrive here.": "它们保留在你的其他设备上。新消息会到达这里。",
+ "They are tried again about every minute; keeping another of your devices open helps.": "大约每分钟重试一次；让你的另一台设备保持打开会有帮助。",
+ "Your other devices were asked to add this one to your chats.": "已请求你的其他设备将此设备加入你的聊天。"
 }

@@ -20,6 +20,8 @@
  *   /chat?e2e=chatlist&state=select    two chats selected (056): Stop selecting, how many, the bar
  *   /chat?e2e=chatlist&state=folders  the folder chips and the Folders sheet (052)
  *   /chat?e2e=chatlist&state=folder-edit  editing a folder: its name and its chats (052)
+ *   /chat?e2e=chatlist&state=first-sync   a new device opening its chats, in the wide content column (030);
+ *                                         &state=first-sync-partial when some could not be opened yet
  *   /chat?e2e=conversation             a conversation with every message kind (and, from 1400 px,
  *                                      the details column, design 061)
  *   /chat?e2e=conversation&theme=<id>  the same under a chat theme (lib/chat/themes.ts); a dark one
@@ -50,6 +52,7 @@ import { ArchivedHeader, ArchivedNote } from '@/components/chat/list/ArchivedCha
 import { ContactsList } from '@/components/chat/list/ContactsList';
 import { ChatListDesktopTitle, ChatListMobileBar, ChatListSearch } from '@/components/chat/list/ChatListHeader';
 import { ChatPickPane } from '@/components/chat/list/ChatPickPane';
+import type { DeviceSetup } from '@/lib/sync/device-setup';
 import { LocalSearchResults } from '@/components/chat/list/LocalSearchResults';
 import { localSearch, type SearchKind } from '@/lib/chat/local-search';
 import { formatBytes } from '@/lib/chat/large-file';
@@ -74,6 +77,14 @@ import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_SEARCH_CHATS, FIXTURE_SEARCH_I
 const param = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
 
 /** Design 052: two folders, as LedgerChatV2 reads them from the sync store. */
+/** &state=first-sync | first-sync-partial (030): the device-setup state of a new installation. */
+const harnessFirstSync = (): DeviceSetup | undefined => {
+  const st = param('state');
+  if (st === 'first-sync') return { phase: 'opening', total: 26, opened: 0, at: 1, history: false };
+  if (st === 'first-sync-partial') return { phase: 'partial', total: 26, opened: 18, at: 1, history: false };
+  return undefined;
+};
+
 const HARNESS_FOLDERS: ChatFolder[] = [
   { id: 'harnesswork1', name: 'Work', peers: ['0x1111111111111111111111111111111111111111', '0x2222222222222222222222222222222222222222'] },
   { id: 'harnessfam01', name: 'Family', peers: ['group-harness-family'] },
@@ -425,7 +436,7 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
               )}
               {/* The same pane LedgerChatV2 shows on a wide screen with no chat open (design 041). */}
               <div className="hidden min-[900px]:flex flex-1 min-w-0">
-                <ChatPickPane onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()} onShowShortcuts={() => undefined} />
+                <ChatPickPane onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()} onShowShortcuts={() => undefined} setup={harnessFirstSync()} />
               </div>
             </>
           )}

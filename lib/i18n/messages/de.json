@@ -7660,5 +7660,16 @@
  "Could not be checked": "Konnte nicht geprüft werden",
  "In common": "Gemeinsam",
  "With {name}": "Mit {name}",
- "Only communities you are both in. Their member lists already show this to every member.": "Nur Communitys, in denen ihr beide seid. Ihre Mitgliederlisten zeigen das schon jedem Mitglied."
+ "Only communities you are both in. Their member lists already show this to every member.": "Nur Communitys, in denen ihr beide seid. Ihre Mitgliederlisten zeigen das schon jedem Mitglied.",
+ "Preparing your chats on this device": "Deine Chats werden auf diesem Gerät vorbereitet",
+ "Your chats are on this device": "Deine Chats sind auf diesem Gerät",
+ "Some chats are not on this device yet": "Einige Chats sind noch nicht auf diesem Gerät",
+ "Everything is decrypted here, on this device. You can start writing: the rest keeps arriving.": "Alles wird hier auf diesem Gerät entschlüsselt. Du kannst schon schreiben: Der Rest kommt nach und nach.",
+ "Ready here": "Hier bereit",
+ "Not all yet": "Noch nicht alle",
+ "{total} on your contact list": "{total} in deiner Kontaktliste",
+ "They arrive when another of your devices is open.": "Sie kommen an, wenn eines deiner anderen Geräte geöffnet ist.",
+ "They stay on your other devices. New ones arrive here.": "Sie bleiben auf deinen anderen Geräten. Neue kommen hier an.",
+ "They are tried again about every minute; keeping another of your devices open helps.": "Es wird etwa jede Minute erneut versucht; es hilft, ein anderes deiner Geräte geöffnet zu lassen.",
+ "Your other devices were asked to add this one to your chats.": "Deine anderen Geräte wurden gebeten, dieses zu deinen Chats hinzuzufügen."
 }

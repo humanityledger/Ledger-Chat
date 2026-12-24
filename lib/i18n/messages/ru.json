@@ -7660,5 +7660,16 @@
  "Could not be checked": "Не удалось проверить",
  "In common": "Общее",
  "With {name}": "С {name}",
- "Only communities you are both in. Their member lists already show this to every member.": "Только сообщества, в которых состоите вы оба. Их списки участников и так видны каждому участнику."
+ "Only communities you are both in. Their member lists already show this to every member.": "Только сообщества, в которых состоите вы оба. Их списки участников и так видны каждому участнику.",
+ "Preparing your chats on this device": "Готовим ваши чаты на этом устройстве",
+ "Your chats are on this device": "Ваши чаты уже на этом устройстве",
+ "Some chats are not on this device yet": "Некоторых чатов на этом устройстве пока нет",
+ "Everything is decrypted here, on this device. You can start writing: the rest keeps arriving.": "Всё расшифровывается здесь, на этом устройстве. Можно уже писать: остальное подтянется.",
+ "Ready here": "Готовы здесь",
+ "Not all yet": "Пока не все",
+ "{total} on your contact list": "В списке контактов: {total}",
+ "They arrive when another of your devices is open.": "Они придут, когда откроется другое ваше устройство.",
+ "They stay on your other devices. New ones arrive here.": "Они остаются на других ваших устройствах. Новые приходят сюда.",
+ "They are tried again about every minute; keeping another of your devices open helps.": "Попытка повторяется примерно раз в минуту; поможет, если другое ваше устройство будет открыто.",
+ "Your other devices were asked to add this one to your chats.": "Другие ваши устройства получили просьбу добавить это устройство в ваши чаты."
 }
