@@ -17,6 +17,10 @@ import { ZoomWrapper } from './ZoomWrapper';
 import { isPublicContentPage } from '@/lib/routing/publicPages';
 import { t } from '@/lib/i18n/runtime';
 import dynamic from 'next/dynamic';
+import { installPassKeeper } from '@/lib/personhood/pass-keeper';
+
+// Before the first request of the page: a verified person whose pass has ended gets it back without noticing.
+installPassKeeper();
 
 const UniversalEliteWallpaper = dynamic(
   () => import('@/components/shared/UniversalEliteWallpaper').then(m => ({ default: m.UniversalEliteWallpaper })),
