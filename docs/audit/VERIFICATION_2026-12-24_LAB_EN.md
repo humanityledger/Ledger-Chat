@@ -15,6 +15,8 @@ Revisión interna. No es una auditoría externa. El diseño y sus límites no ca
 
 ## Unión con los despertares (#728)
 
+El #727 y el #728 se fusionaron antes de terminar esta revisión, así que las correcciones van en un PR aparte. Comprobado sobre el `main` del 24-12-2026 a las 04:53: puerta completa, `next build` y la página a 390, 320 y 1280.
+
 - La página tenía dos gráficas del mismo hueco con modelos distintos (82 % en un día; 100 % en catorce). Queda la de los despertares, que además enseña el arreglo.
 - La espera en un iPhone se calculaba siempre con el 67 % de los despertares, que solo vale para 20 minutos. Con 5 minutos la página decía unos 5 de espera; a dos despertares por hora son unos 28. Ahora sale de `appleShare`.
 - «El ataque se mueve menos que la diferencia entre tiradas» no lo sostenían los datos: va de 1,1 a 2,0 % con errores de 0,1 a 0,2. La página y el documento dan ahora ese rango.
