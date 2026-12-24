@@ -564,7 +564,7 @@ const nextConfig = {
                 ]
             },
             // The texts of each language (app/i18n/[file]). Next.js 15.5 adds the Content-Type of a route in a way that its own compressor does
-            // not read, so nothing a route answers is pressed. Given here it is: 238 KB instead of 767 KB in Spanish.
+            // not read, so nothing a route answers is pressed. Given here it is: 239 KB instead of 767 KB in Spanish.
             {
                 source: '/i18n/:file*',
                 headers: [

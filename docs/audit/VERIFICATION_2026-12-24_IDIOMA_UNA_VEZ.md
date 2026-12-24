@@ -8,13 +8,13 @@ Misma máquina, compilación de antes y de ahora. HTML comprimido, en español:
 
 | Página | Antes | Ahora |
 |---|---|---|
-| Portada en el móvil | 293 KB | 77 KB |
-| `/chat` | 251 KB | 12 KB |
-| `/connect` | 252 KB | 12 KB |
-| `/docs` | 249 KB | 9 KB |
-| `/play` | 252 KB | 15 KB |
+| Portada en el móvil | 310 KB | 95 KB |
+| `/chat` | 257 KB | 19 KB |
+| `/connect` | 258 KB | 20 KB |
+| `/docs` | 251 KB | 13 KB |
+| `/play` | 258 KB | 22 KB |
 
-El archivo de idioma pesa 238 KB comprimido en español y 278 KB en ruso, una sola vez.
+El archivo de idioma pesa 239 KB comprimido en español y 279 KB en ruso, una sola vez.
 
 Móvil simulado en Chrome (1,6 Mbit/s, 150 ms, procesador cuatro veces más lento), mediana de tres. «Responde» es cuando React toma la página:
 
@@ -26,7 +26,8 @@ Móvil simulado en Chrome (1,6 Mbit/s, 150 ms, procesador cuatro veces más lent
 
 ## Comprobado
 
-- **Ningún texto perdido:** 78 páginas comparadas, antes y después, en español, alemán, ruso y chino, en móvil y ordenador. Cinco salen distintas, y las cinco por contenido que cambia solo (nombres de ejemplo al azar y el aviso de mantenimiento).
+- **Ningún texto perdido:** 78 páginas comparadas, antes y después, en español, alemán, ruso y chino, en móvil y ordenador. Cinco salieron distintas, y las cinco por contenido que cambia solo (nombres de ejemplo al azar y el aviso de mantenimiento).
+- Repetida con `main` unido y compilada como en producción: 28 distintas, ninguna por falta de traducción. 11 son pantallas de prueba y 4 son `/agent/chat`, que en producción están apagadas; 10 son textos que cambió `main` (`/how-it-works`, `/security`, `/changelog`); 3 cambian solas (`/beta`, `/status`).
 - La lista de textos de cada página ligera se genera siguiendo sus importaciones con el compilador (`scripts/page-strings.mjs`); un test falla si se queda atrás.
 - Si el archivo falla, llega roto o tarda más de 8 segundos, la página arranca en inglés, lo pide otra vez y cambia sola.
 - El service worker lo guarda para usar la app sin conexión, y conserva solo la versión actual.
