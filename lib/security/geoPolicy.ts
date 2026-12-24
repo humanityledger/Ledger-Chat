@@ -71,10 +71,14 @@ export function isCountryRestricted(
 const GEO_EXEMPT_EXACT = new Set([
   '/', '/docs', '/developers', '/status', '/changelog', '/blog', '/contact', '/company', '/privacy',
   '/terms', '/legal', '/whitepaper', '/security', '/security/audits', '/trust', '/network/status', '/how-it-works', '/play', '/play/opengraph-image', '/lab', '/lab/opengraph-image',
+  // The law again, and what Google Play asks to be open from any country: its child safety page and the page to delete an account.
+  '/child-safety', '/account/delete',
   '/protocol', '/record', '/brief', '/opengraph-image', '/manifest.json', '/manifest.webmanifest',
   '/sw.js', '/ledger-sw.js', '/llms.txt', '/favicon.ico', '/robots.txt', '/sitemap.xml', '/api/ping',
 ]);
 const GEO_EXEMPT_PREFIXES = [
+  // Which app belongs to this site (assetlinks.json, apple-app-site-association). Google and Apple read it from the United States.
+  '/.well-known/',
   '/_next/', '/i18n/', '/legal/', '/docs/', '/blog/', '/company/', '/fonts/', '/images/', '/icons/', '/static/',
   '/opengraph', '/lottie/', '/sounds/', '/api/webhooks/', '/api/health', '/api/status', '/api/protocol/',
   '/api/stats/', '/api/metrics/', '/api/security/integrity', '/api/xmtp/jwks',
@@ -83,6 +87,27 @@ const GEO_EXEMPT_PREFIXES = [
 export function isGeoExemptPath(pathname: string): boolean {
   if (GEO_EXEMPT_EXACT.has(pathname)) return true;
   return GEO_EXEMPT_PREFIXES.some((p) => pathname === p.replace(/\/$/, '') || pathname.startsWith(p));
+}
+
+/**
+ * Countries of the restricted list where the chat opens without its money (GEOBLOCK_CHAT_ONLY_COUNTRIES, empty by default: then
+ * nothing changes). There, every page and API about money still answers 451, and the pages leave money out as in the Android app
+ * (app/layout.tsx marks them, lib/platform/play-edition.ts reads the mark). A country is put here by the operator, after asking
+ * a lawyer. A country that is not in the restricted list is not affected by this one.
+ */
+export const isChatOnlyCountry = (country: string, raw: string | undefined = process.env.GEOBLOCK_CHAT_ONLY_COUNTRIES, restricted?: string): boolean =>
+  !!raw?.trim() && /^[A-Z]{2}$/.test(country) && raw.toUpperCase().split(/[\s,;]+/).includes(country) && isCountryRestricted(country, restricted ?? process.env.GEOBLOCK_RESTRICTED_COUNTRIES);
+
+const MONEY_PATHS = ['/wallet', '/dashboard', '/beta', '/alpha', '/fees', '/studio', '/api/alpha', '/api/beta', '/api/bridge', '/api/gifts', '/api/market', '/api/oxide', '/api/payments', '/api/portal', '/api/qds', '/api/zk', '/api/wallet', '/api/wallets', '/api/aztec'];
+/** Under /api/aztec, but about the account: the copies of its passkeys, and the switch that only ever restricts. */
+const NOT_MONEY = ['/api/aztec/passkeys', '/api/aztec/value-mode', '/api/aztec/identity-status'];
+const under = (pathname: string, p: string) => pathname === p || pathname.startsWith(`${p}/`);
+export const isMoneyPath = (pathname: string): boolean => MONEY_PATHS.some((p) => under(pathname, p)) && !NOT_MONEY.some((p) => under(pathname, p));
+
+/** Whether this visitor gets a 451 on this path. */
+export function geoClosed(country: string, pathname: string): boolean {
+  if (!country || isGeoExemptPath(pathname) || !resolveRestrictedCountries().includes(country)) return false;
+  return !isChatOnlyCountry(country) || isMoneyPath(pathname);
 }
 
 /**

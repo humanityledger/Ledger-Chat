@@ -41,7 +41,7 @@ import { verifyPersonhoodPass } from './lib/personhood/pass';
 import { ETHEREUM_WALLET_PAGE, isEthereumAccessPath } from './lib/access/ethereum-wallet';
 import { documentNeededFor } from './lib/access/chat-without-document';
 import { BoundedEdgeRateLimiter, buildCgnatClientKey, checkUpstashEdgeLimit } from './lib/security/edgeRateLimit';
-import { edgeCountry, isGeoExemptPath, resolveRestrictedCountries } from './lib/security/geoPolicy';
+import { edgeCountry, geoClosed } from './lib/security/geoPolicy';
 import { backupDomain, backupSiteOpen, isBackupHost, onPrimary, relatedOrigins, WEBAUTHN_WELL_KNOWN } from './lib/auth/site-domains';
 
 import { FIXED_LOCALE_HEADER, fixedLocale } from './lib/i18n/locales';
@@ -571,7 +571,7 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   // (2 Dec 2026): sign-in, the chat and every account or payment API are public paths, and they used
   // to skip this check. Pages that explain the service and the law stay open (isGeoExemptPath).
   const country = edgeCountry(req.headers);
-  if (country && !isGeoExemptPath(pathname) && resolveRestrictedCountries().includes(country)) {
+  if (geoClosed(country, pathname)) {
     if (pathname.startsWith('/api/')) {
       return NextResponse.json(
         { error: 'Ledger Chat is not available in your jurisdiction.', code: 'GEO_RESTRICTED' },
@@ -666,6 +666,8 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     }
     const signInUrl = new URL('/connect', req.url);
     signInUrl.searchParams.set('redirect', pathname);
+    // The Android app says which edition it is in its first address (lib/platform/play-edition.ts).
+    if (req.nextUrl.searchParams.get('app') === 'play') signInUrl.searchParams.set('app', 'play');
     // /wallet is the page of the accounts that sign in with an Ethereum wallet (lib/access/ethereum-wallet.ts).
     if (pathname === ETHEREUM_WALLET_PAGE && isEthereumAccessPath(pathname)) signInUrl.searchParams.set('wallet', '1');
     // Use 303 See Other to force the browser to change POST/PUT to GET
