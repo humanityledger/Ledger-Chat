@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation";
 import { ChevronRight, CornerDownLeft, FileText, Hash, LoaderCircle, Search } from "lucide-react";
 import type { SearchEntry } from "@/lib/docs/registry";
+import { moneyInApp, pageInMessaging } from "@/lib/edition/play";
 import { useLocale, useT } from "@/lib/i18n/client";
 import s from "./Docs.module.css";
 
@@ -141,7 +142,8 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
       return m.buildIndex((p) => translatePage(p, tr), (s) => (tr(s) !== s ? tr(s) : t(s)));
     };
     load()
-      .then((ix) => !cancelled && setIndex(ix))
+      // The Android app 1.0 finds only the pages it opens.
+      .then((ix) => !cancelled && setIndex(moneyInApp() ? ix : ix.filter((e) => pageInMessaging(e.href.split("#")[0]))))
       .catch(() => !cancelled && setIndex([]));
     return () => {
       cancelled = true;

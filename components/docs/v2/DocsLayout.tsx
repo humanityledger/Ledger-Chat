@@ -11,6 +11,7 @@ import { DocsNav } from "./DocsNav";
 import { Toc } from "./Toc";
 import { Blocks } from "./Blocks";
 import { AmbientField } from "@/components/landing/site/AmbientField";
+import { WebOnly } from "@/components/edition/WebOnly";
 import { SiteFooter } from "@/components/landing/site/Chrome";
 import { GoldSeal } from "@/components/personhood/IdentityCard";
 import site from "@/components/landing/site/site.module.css";
@@ -159,28 +160,30 @@ export async function DocsLayout({ current, page: original, group, before, after
                 )}
               </div>
 
-              {(prev || next) && (
-                <nav className={s.pager} aria-label={t("Previous and next pages")}>
-                  {prev && (
-                    <Link href={prev.href} className={s.pagerLink}>
-                      <ChevronLeft size={18} strokeWidth={1.9} aria-hidden="true" />
-                      <span className={s.pagerText}>
-                        <span className={s.pagerLabel}>{t("Previous")}</span>
-                        <span className={s.pagerTitle}>{label(prev.label)}</span>
-                      </span>
-                    </Link>
-                  )}
-                  {next && (
-                    <Link href={next.href} className={`${s.pagerLink} ${s.pagerNext}`}>
-                      <span className={s.pagerText}>
-                        <span className={s.pagerLabel}>{t("Next")}</span>
-                        <span className={s.pagerTitle}>{label(next.label)}</span>
-                      </span>
-                      <ChevronRight size={18} strokeWidth={1.9} aria-hidden="true" />
-                    </Link>
-                  )}
-                </nav>
-              )}
+              <WebOnly>
+                {(prev || next) && (
+                  <nav className={s.pager} aria-label={t("Previous and next pages")}>
+                    {prev && (
+                      <Link href={prev.href} className={s.pagerLink}>
+                        <ChevronLeft size={18} strokeWidth={1.9} aria-hidden="true" />
+                        <span className={s.pagerText}>
+                          <span className={s.pagerLabel}>{t("Previous")}</span>
+                          <span className={s.pagerTitle}>{label(prev.label)}</span>
+                        </span>
+                      </Link>
+                    )}
+                    {next && (
+                      <Link href={next.href} className={`${s.pagerLink} ${s.pagerNext}`}>
+                        <span className={s.pagerText}>
+                          <span className={s.pagerLabel}>{t("Next")}</span>
+                          <span className={s.pagerTitle}>{label(next.label)}</span>
+                        </span>
+                        <ChevronRight size={18} strokeWidth={1.9} aria-hidden="true" />
+                      </Link>
+                    )}
+                  </nav>
+                )}
+              </WebOnly>
 
               <div className={s.siteFoot}>
                 {t("© 2026 {tradingName}. Ledger Chat is in early access. {notice}, {terms} and {privacy}.", {
@@ -208,9 +211,12 @@ export async function DocsLayout({ current, page: original, group, before, after
 
         <Toc items={toc} />
       </div>
-      <div className={`${site.site} ${s.siteFooter}`}>
-        <SiteFooter />
-      </div>
+      {/* The Android app 1.0 opens these legal pages: the footer sells payments and links to pages it does not have. */}
+      <WebOnly>
+        <div className={`${site.site} ${s.siteFooter}`}>
+          <SiteFooter />
+        </div>
+      </WebOnly>
     </div>
   );
 }
