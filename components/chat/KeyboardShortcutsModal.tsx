@@ -4,7 +4,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useT } from '@/lib/i18n/client';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 
 interface KeyboardShortcutsModalProps {
   isOpen: boolean;

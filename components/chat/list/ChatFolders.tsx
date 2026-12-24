@@ -26,7 +26,7 @@ export function ChatFoldersSheet({ open, folders, countOf, onClose, onOpenFolder
   onClose: () => void;
   onOpenFolder: (id: string) => void;
   onEditFolder: (id: string) => void;
-  /** Not in the Android app (lib/platform/play-edition.ts). */
+  /** Not in the Android app (lib/edition/play.ts). */
   onPayments?: () => void;
   onNewFolder: () => void;
 }) {

@@ -18,6 +18,7 @@
 !.env.example
 
 # Heavy dev-only directories (not needed at runtime)
+/android
 # 'scripts' is required for production background workers (system-mesh.ts etc)
 /k8s
 /typechain-types

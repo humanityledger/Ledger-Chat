@@ -17,7 +17,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { LdNote, LdStatus, LdWarn } from '@/components/ledger-ds';
 import { useT } from '@/lib/i18n/client';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { CATEGORY_LABELS, STATUS_LABELS, TICKET_CATEGORIES, type TicketCategory, type TicketStatus } from '@/lib/support/categories';
 import { Frame, ago, cx, when } from '@/components/operator/kit';
 import { ProblemReportForm, ProblemSent, problemSubject, type ProblemSubmit } from '@/components/support/ProblemReport';

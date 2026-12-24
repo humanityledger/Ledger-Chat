@@ -8,7 +8,7 @@ import { GLYPH_COUNT, safetyGlyphs, type InboxDevices } from '@/lib/chat/safety-
 import { groupMetaLine, type GroupSummary } from '@/lib/chat/group-roster';
 import { ContactInfoSections } from './ContactInfoPanel';
 import { ChatCredit } from './ChatCredit';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { LdStatus } from '@/components/ledger-ds';
@@ -59,7 +59,7 @@ export function ChatDetailsPanel({
   myAddress: string;
   isMuted: boolean;
   onCall: (type: 'audio' | 'video') => void;
-  /** Not in the Android app (lib/platform/play-edition.ts). */
+  /** Not in the Android app (lib/edition/play.ts). */
   onPay?: () => void;
   onToggleMute: () => void;
   onBlock: () => void;

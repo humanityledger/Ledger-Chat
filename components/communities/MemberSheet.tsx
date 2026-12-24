@@ -8,7 +8,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { ArrowLeft, Copy, Flag, MessageCircle, Search, ShieldCheck, UserMinus, UserPlus, Wallet, X } from 'lucide-react';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { UserAvatar } from '@/components/chat/UserAvatar';

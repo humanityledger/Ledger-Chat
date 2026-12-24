@@ -4,9 +4,9 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { OtherWords, useT } from '@/lib/i18n/client';
-import { outsidePlay } from '@/lib/platform/play-edition';
-import { PLAY_WORDS } from '@/lib/platform/play-words';
-import { useInsidePlayApp, usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { outsidePlay } from '@/lib/edition/play';
+import { PLAY_WORDS } from '@/lib/edition/play-words';
+import { useInsidePlayApp, usePlayEdition } from '@/lib/edition/usePlayEdition';
 
 /** Around the whole app, the chat that is kept alive and the island included: the texts, and the parts of the site marked data-web-only. */
 export function PlayWords({ children }: { children: React.ReactNode }) {

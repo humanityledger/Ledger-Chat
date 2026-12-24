@@ -10,7 +10,7 @@ import React from 'react';
 import { ChevronLeft, Flame, MoreVertical, Phone, ShieldCheck, Timer, Video, Wallet } from 'lucide-react';
 import { GoldTick } from '@/components/personhood/GoldTick';
 import { PresenceLine } from '@/components/chat/PresenceLine';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 
 export interface ConversationHeaderProps {

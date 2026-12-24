@@ -2,7 +2,7 @@
 /** Settings > Verified identity: the card, what it means, and removing it from this device. */
 import React, { useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { clearLocalIdentity } from '@/lib/personhood/identity-local';
 import { IdentityCard } from './IdentityCard';

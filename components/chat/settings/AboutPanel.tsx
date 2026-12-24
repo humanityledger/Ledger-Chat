@@ -17,7 +17,7 @@ import { ChevronRight, Code2, FileText, Info, Newspaper, Scale, Shield } from 'l
 import { BuiltOnAztec } from '@/components/brand/AztecWordmark';
 import { LdCard } from '@/components/ledger-ds';
 import { CLIENT_BUILD_EPOCH } from '@/lib/aztec/value-mode';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { WhatsNewPanel } from '@/components/chat/settings/WhatsNewPanel';
 import { LicensesPanel } from '@/components/chat/settings/LicensesPanel';

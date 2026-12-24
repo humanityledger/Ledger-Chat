@@ -7,7 +7,7 @@
 import React from 'react';
 import { GlassTabs } from '@/components/ui/GlassTabs';
 import { FolderOpen, MessagesSquare } from 'lucide-react';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 
 export type ChatFilter = 'all' | 'unread' | 'groups' | 'payments';

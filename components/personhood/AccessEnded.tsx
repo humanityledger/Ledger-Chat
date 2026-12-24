@@ -9,7 +9,7 @@
  * lib/personhood/pass-keeper.ts), never from the clock of the device.
  */
 import React from 'react';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { ETHEREUM_WALLET_PAGE } from '@/lib/access/ethereum-wallet';

@@ -1,91 +1,99 @@
-# The Android app of Google Play (android/): builds it, and hands over the file that is uploaded by hand in the Play Console.
-# It publishes nothing. docs/play/README.md says when to run it and what to do with the file.
 name: Android app
 
+# Builds the Android app (android/, written by scripts/android/generate.mjs) and runs its tests.
+# A pull request gets an unsigned bundle: proof that it builds, nothing Google Play would accept.
+# The signed one is made by hand from main, after a person approves the google-play environment.
 on:
   pull_request:
     branches: [main]
-    paths: ['android/**', '.github/workflows/android.yml']
+    paths: ['android/**', 'scripts/android/**', '.github/workflows/android.yml']
   workflow_dispatch:
-    inputs:
-      version_name:
-        description: 'The version people see (1.0, 1.1…)'
-        required: true
-        default: '1.0'
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}', github.ref, github.sha) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-permissions:
-  contents: read
-
-env:
-  GRADLE_VERSION: '8.11.1'
-  # https://gradle.org/release-checksums/ (binary only), read on 24 December 2026.
-  GRADLE_SHA256: f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6
-
 jobs:
   build:
+    name: Build and test (unsigned)
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-
-      - name: Gradle, checked against its published sum
-        run: |
-          curl -fsSL --proto '=https' -o "$RUNNER_TEMP/gradle.zip" "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip"
-          echo "${GRADLE_SHA256}  $RUNNER_TEMP/gradle.zip" | sha256sum --check --strict
-          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
-          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
-
-      # On a pull request nothing is signed: the key is only read when a person runs this from main.
-      - name: Check, and build the app to try it
+      - name: The Gradle wrapper is the published one
         working-directory: android
-        env:
-          ANDROID_VERSION_CODE: ${{ github.run_number }}
-        run: gradle --no-daemon --warning-mode=all lintRelease assembleDebug bundleRelease
-
-      - name: The signed file for Google Play
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-        working-directory: android
-        env:
-          UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
-          ANDROID_UPLOAD_PASSWORD: ${{ secrets.ANDROID_UPLOAD_PASSWORD }}
-          ANDROID_VERSION_NAME: ${{ inputs.version_name }}
-          # Google Play asks for a higher number each time. The number of the run only goes up.
-          ANDROID_VERSION_CODE: ${{ github.run_number }}
         run: |
-          if [ -z "$UPLOAD_KEYSTORE_BASE64" ] || [ -z "$ANDROID_UPLOAD_PASSWORD" ]; then
-            echo "::error::The upload key is not in the secrets of the repository yet (docs/play/README.md, step 3)."; exit 1
-          fi
-          [[ "$ANDROID_VERSION_NAME" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::The version is numbers and dots, like 1.0"; exit 1; }
-          umask 077
-          export ANDROID_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.keystore"
-          trap 'rm -f "$ANDROID_UPLOAD_KEYSTORE"' EXIT
-          printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_UPLOAD_KEYSTORE"
-          gradle --no-daemon clean bundleRelease
-          mkdir -p "$RUNNER_TEMP/out"
-          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/ledger-chat-${ANDROID_VERSION_NAME}-${ANDROID_VERSION_CODE}.aab"
-          "$JAVA_HOME/bin/jarsigner" -verify "$RUNNER_TEMP"/out/*.aab | grep -q 'jar verified'
-          ( cd "$RUNNER_TEMP/out" && sha256sum ./*.aab | tee SHA256SUMS >> "$GITHUB_STEP_SUMMARY" )
-          # The fingerprint of the upload key is public. It goes in ANDROID_APP_CERTS beside the one of Google Play.
-          "$JAVA_HOME/bin/keytool" -printcert -jarfile "$RUNNER_TEMP"/out/*.aab | grep 'SHA256:' >> "$GITHUB_STEP_SUMMARY"
-
+          set -euo pipefail
+          version=$(sed -nE 's/.*gradle-([0-9.]+)-bin\.zip/\1/p' gradle/wrapper/gradle-wrapper.properties)
+          curl -sSfL "https://services.gradle.org/distributions/gradle-${version}-wrapper.jar.sha256" -o /tmp/wrapper.sha256
+          echo "$(cat /tmp/wrapper.sha256)  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+      - name: Test, lint and build
+        working-directory: android
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain testReleaseUnitTest lintRelease bundleRelease assembleRelease
+      - name: What the built app declares
+        run: |
+          set -euo pipefail
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          apk=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          "$tools/aapt2" dump badging "$apk" | grep -E "^(package|targetSdkVersion|minSdkVersion|sdkVersion|uses-permission|native-code)" | tee declared.txt
+          grep -q "name='org.ledgerchat.app'" declared.txt
+          grep -q "targetSdkVersion:'36'" declared.txt
+          # Any permission a library adds must be named here before it ships.
+          grep '^uses-permission' declared.txt | sed -E "s/.*name='([^']+)'.*/\1/" | sort -u > permissions.txt
+          printf '%s\n' android.permission.POST_NOTIFICATIONS org.ledgerchat.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION | sort > allowed.txt
+          test -z "$(comm -23 permissions.txt allowed.txt)" || { echo "New permissions:"; comm -23 permissions.txt allowed.txt; exit 1; }
+          ls -l android/app/build/outputs/bundle/release/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: always()
         with:
-          name: google-play
-          path: ${{ runner.temp }}/out/
-          if-no-files-found: error
-          retention-days: 30
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: to-try-on-a-phone
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          name: ledger-chat-android-unsigned
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/reports/**
           retention-days: 7
+
+  sign:
+    name: Sign for Google Play
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: google-play
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ledger-chat-android-unsigned
+          path: built
+      - name: Sign with the upload key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_B64 }}
+          STORE_PASS: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ks="$RUNNER_TEMP/upload.keystore"
+          trap 'rm -f "$ks"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$ks"
+          aab=$(find built -name '*.aab' | head -1)
+          "$JAVA_HOME_17_X64/bin/jarsigner" -keystore "$ks" -storepass:env STORE_PASS -keypass:env KEY_PASS -sigalg SHA256withRSA -digestalg SHA-256 "$aab" upload
+          "$JAVA_HOME_17_X64/bin/jarsigner" -verify "$aab"
+          mv "$aab" ledger-chat.aab
+          sha256sum ledger-chat.aab | tee ledger-chat.aab.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ledger-chat-google-play
+          path: |
+            ledger-chat.aab
+            ledger-chat.aab.sha256
+          retention-days: 14

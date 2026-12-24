@@ -14,7 +14,7 @@ import { WALLPAPER_OPTIONS } from './WallpaperPickerSheet';
 import { agreementMessageKind, isAgreementMessage } from '@/lib/aztec/agreement-message';
 import { GiftShelf } from '@/components/gifts/GiftShelf';
 import { parseAttachmentMessage } from '@/lib/chat/remote-attachment';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';

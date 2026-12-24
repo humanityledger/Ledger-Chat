@@ -4,59 +4,37 @@
 
 ## 1. Qué es la app
 
-`android/` es `ledgerchat.org` abierto a pantalla completa por Chrome (Trusted Web Activity). No guarda mensajes, claves ni dinero, y pide un solo permiso: notificaciones. Los pasos de Chrome que necesita el chat (passkeys, base de mensajes, cámara, llamadas) son los del navegador, así que no hay una segunda versión que mantener.
+`android/` es `ledgerchat.org` abierto a pantalla completa por el navegador del móvil. Cómo se construye, se firma y se sube está en `android/README.md`. Aquí están la ficha, los formularios y lo que la app deja fuera.
 
 | Pieza | Dónde |
 |---|---|
-| Proyecto de Android | `android/` (id `org.ledgerchat.app`, que no se puede cambiar nunca; API 36; Android 10 o posterior) |
-| Construirla y firmarla | `.github/workflows/android.yml`. No publica nada: deja el archivo para subirlo a mano |
-| La app dice que es de la web, y la web que la app es suya | `asset_statements` en `strings.xml` y `/.well-known/assetlinks.json` (`ANDROID_APP_CERTS`) |
-| Qué deja fuera | `lib/platform/play-edition.ts`, `lib/platform/play-words.ts`, `components/layout/PlayGate.tsx` |
-| Ficha | `android/store/listing/` (textos), `scripts/play/` (imágenes) |
+| La app y su firma | `android/`, `scripts/android/`, `.github/workflows/android.yml` |
+| Qué deja fuera la versión 1.0 | `lib/edition/play.ts`, `lib/edition/play-words.ts`, `components/layout/PlayGate.tsx` |
+| Ficha | `docs/play/listing/` (textos en cinco idiomas), `scripts/play/` (imágenes) |
 
-El proyecto de Android se construye por primera vez en el workflow: el 24 de diciembre solo se comprobaron el código Java contra clases de prueba, los XML y las normas de `test/unit/platform/`.
+**La versión 1.0 no lleva dinero.** Google exige cuenta de organización a quien publica una cartera de criptomonedas, y hoy la cuenta es de una persona. La app es el chat: mensajes, llamadas, comunidades y sello verificado. La cuenta, los mensajes y el dinero de cada uno siguen igual en `ledgerchat.org`. Un pago recibido se ve como «Este mensaje no se muestra en la app». Quien borra su cuenta desde la app sí lee que antes tiene que mover su dinero.
 
-**La edición de Google Play no lleva dinero.** Google exige cuenta de organización a quien publica una cartera de criptomonedas, y hoy la cuenta es de una persona. La app es el chat: mensajes, llamadas, comunidades y sello verificado. La cuenta, los mensajes y el dinero de cada uno siguen igual en `ledgerchat.org`. Un pago recibido se ve como «Este mensaje no se muestra en la app». Quien borra su cuenta desde la app sí lee que antes tiene que mover su dinero.
-
-Con una cuenta de organización se construye la web con `NEXT_PUBLIC_PLAY_EDITION=full`, se cambian la ficha y la declaración financiera, y la app lo enseña todo.
+No hay un interruptor que meta la cartera en una app ya revisada. Con una cuenta de organización se hace una versión nueva, que dice otra edición en su dirección, se cambian la ficha y la declaración financiera, y Google la revisa.
 
 ## 2. Países
 
 `GEOBLOCK_RESTRICTED_COUNTRIES` está vacío por defecto y entonces vale `US, CU, IR, KP, SY, RU, BY`: desde esos países el chat y la entrada contestan 451. Afecta a Google Play de dos formas:
 
 - Google revisa y prueba las apps también desde Estados Unidos. Si allí contesta 451, verá una app que no abre.
-- Google lee `assetlinks.json` y la página de seguridad infantil desde sus servidores. Por eso `/.well-known/`, `/child-safety` y `/account/delete` se abren ya desde cualquier país.
+- Google lee `assetlinks.json` y la página de seguridad infantil desde sus servidores. Por eso `/.well-known/`, `/child-safety` y `/account/delete` se abren desde cualquier país (#770).
 
 `GEOBLOCK_CHAT_ONLY_COUNTRIES=US` abre en Estados Unidos el chat sin dinero: las páginas y rutas de dinero siguen contestando 451 (`lib/security/geoPolicy.ts`, `test/unit/security/geofence-order.test.ts`). Viene vacío. Es una decisión del operador con un abogado.
 
-## 3. La clave de subida (una vez, en el PC del operador)
+## 3. Crear la app en Play Console
 
-Google guarda la clave con la que se firma lo que llega a los teléfonos (Play App Signing). La nuestra solo demuestra quién sube el archivo, y si se pierde Google permite cambiarla. No se pega en un chat, en una incidencia ni en el repositorio.
+1. Seguir `android/README.md`: clave de subida, entorno `google-play`, flujo **Android app** y archivo firmado.
+2. Crear aplicación: nombre `Ledger Chat: private messenger`, inglés (Estados Unidos), app, gratis.
+3. Prueba interna: subir el archivo y añadirse uno mismo. No cuenta para los 14 días.
+4. Poner la huella de Google Play en `ANDROID_APP_CERT_SHA256` y comprobar `assetlinks.json`. Sin ella sale la barra del navegador.
+5. Pasar la lista de §5 en un teléfono.
+6. Prueba cerrada con 12 personas o más. Los 14 días son seguidos y por persona.
 
-```powershell
-winget install EclipseAdoptium.Temurin.17.JDK
-keytool -genkeypair -keystore ledgerchat-upload.keystore -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Ledger Chat"
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("ledgerchat-upload.keystore")) | Set-Clipboard
-```
-
-En GitHub, Settings › Secrets and variables › Actions:
-
-- `ANDROID_UPLOAD_KEYSTORE_BASE64`: lo que ha quedado en el portapapeles.
-- `ANDROID_UPLOAD_PASSWORD`: la contraseña que pidió `keytool`.
-
-Copia del archivo y de la contraseña en dos sitios que no sean ese PC.
-
-## 4. Construir y subir
-
-1. Actions › Android app › Run workflow, desde `main`, con la versión (`1.0`). Descargar `google-play` y sacar el `.aab`.
-2. Play Console › Crear aplicación: nombre `Ledger Chat: private messenger`, inglés (Estados Unidos), app, gratis.
-3. Prueba interna: subir el `.aab` y añadirse uno mismo. Sirve para lo siguiente, no cuenta para los 14 días.
-4. Play Console › Integridad de la app › Firma de aplicaciones: copiar el **SHA-256 del certificado de la clave de firma de la app** y el del **certificado de la clave de subida**. En Railway, `ANDROID_APP_CERTS=<primero>,<segundo>` y volver a desplegar.
-5. Abrir `https://ledgerchat.org/.well-known/assetlinks.json`: tiene que salir `org.ledgerchat.app` con las dos huellas. Sin esto Chrome enseña su barra de direcciones encima de la app.
-6. Pasar la lista de §6 en un teléfono.
-7. Prueba cerrada con 12 personas o más. Los 14 días son seguidos y por persona.
-
-## 5. Formularios de la consola
+## 4. Formularios de la consola
 
 Contestados con el código delante. Si el código cambia, cambian.
 
@@ -83,7 +61,7 @@ No contiene anuncios. No es una app de noticias, de salud ni de un gobierno. No 
 
 ### Funciones financieras
 
-«Mi app no ofrece funciones financieras». Solo es verdad con la edición de Google Play. Con `NEXT_PUBLIC_PLAY_EDITION=full` hay que declarar la cartera sin custodia, y la cuenta tiene que ser de organización.
+«Mi app no ofrece funciones financieras». Solo es verdad con la versión sin dinero. Una versión con la cartera la declara, y la cuenta tiene que ser de organización.
 
 ### Público objetivo
 
@@ -136,7 +114,7 @@ Comunicación. No «Finanzas». Correo `humanityledger@icloud.com`, web `https:/
 
 Google pregunta si se actúa como comerciante. Si la respuesta es sí, enseña al público nombre, dirección, teléfono y correo. Lo contesta el operador con su gestor.
 
-## 6. Lista para el teléfono
+## 5. Lista para el teléfono
 
 Nada de esto se ha probado en un teléfono todavía.
 
@@ -153,7 +131,7 @@ Nada de esto se ha probado en un teléfono todavía.
 - [ ] Sin conexión; con letra grande; en una tableta
 - [ ] Borrar la cuenta desde la app
 
-## 7. Lo que no se hace
+## 6. Lo que no se hace
 
 - Enviar la cartera desde una cuenta personal, o esconderla y no decirlo: a la revisión se le dice que la web la tiene y la app no.
 - Un modo de revisión que se salte una comprobación del servidor.
@@ -161,13 +139,13 @@ Nada de esto se ha probado en un teléfono todavía.
 - Comprar instalaciones, reseñas o probadores que no usan la app.
 - Escribir en la ficha algo que `lib/landing/claims.ts` no permita, o que hay una auditoría.
 
-## 8. Cada año
+## 7. Cada año
 
 - Subir `targetSdk` antes del 31 de agosto, y `compileSdk` y el plugin con él.
-- Volver a hacer las imágenes si cambia el diseño: `scripts/play/icons.mjs` y `scripts/play/shots.mjs`.
+- Volver a hacer las imágenes si cambia el diseño: `scripts/play/icon.mjs` y `scripts/play/shots.mjs`.
 - Al publicar: `APP_STORES.android` en `lib/constants/links.ts`, y poner el enlace en la portada (hoy ninguna página lo enseña).
 
-## 9. Fuentes
+## 8. Fuentes
 
 - Cuenta de organización y carteras: https://support.google.com/googleplay/android-developer/answer/13634885
 - Prueba cerrada: https://support.google.com/googleplay/android-developer/answer/14151465

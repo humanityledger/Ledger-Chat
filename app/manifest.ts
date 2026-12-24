@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
       params: { title: 'title', text: 'text', url: 'url' },
     },
     // The Android app of Google Play is this site (android/). Naming it here lets a window ask Chrome whether it is installed
-    // (lib/platform/play-edition.ts); it is not what the browser offers to install.
+    // (lib/edition/play.ts); it is not what the browser offers to install.
     prefer_related_applications: false,
     related_applications: [{ platform: 'play', id: 'org.ledgerchat.app', url: 'https://play.google.com/store/apps/details?id=org.ledgerchat.app' }],
     icons: [

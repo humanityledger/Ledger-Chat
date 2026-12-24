@@ -17,7 +17,7 @@
  * lib/access/ethereum-wallet.ts); the balance stays in the person's Aztec account whatever they do.
  */
 import React, { useEffect, useState } from 'react';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { ethereumAccessClosingSoon, ethereumAccessDaysLeft } from '@/lib/access/ethereum-wallet';

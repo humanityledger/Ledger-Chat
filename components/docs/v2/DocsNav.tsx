@@ -4,8 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { NAV } from "@/lib/docs/registry";
 import { useT } from "@/lib/i18n/client";
-import { outsidePlay } from "@/lib/platform/play-edition";
-import { useInsidePlayApp } from "@/lib/platform/usePlayEdition";
+import { outsidePlay } from "@/lib/edition/play";
+import { useInsidePlayApp } from "@/lib/edition/usePlayEdition";
 import s from "./Docs.module.css";
 
 /**

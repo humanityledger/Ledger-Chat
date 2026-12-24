@@ -28,7 +28,7 @@ import { GoldSeal } from "@/components/personhood/IdentityCard";
 import s from "./ConnectView.module.css";
 import { safeNativeWalletLink, safeWalletHref } from "@/lib/auth/wallet-links";
 import { openMobileWalletApp, detectConnectedMobileWallet, METAMASK_DAPP_URL, metamaskOpenHref, phonePlatform, type PhonePlatform } from "@/lib/wallet/mobileWallet";
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { INDEPENDENCE_NOTICE } from '@/lib/brand/notice';
 import { chatWithoutDocument } from "@/lib/access/chat-without-document";
@@ -823,7 +823,7 @@ export function ConnectView(props: ConnectViewProps) {
         {inPlayApp ? null : <BuiltOnAztec label={t("Built on")} align="center" width={96} className={s.builtOnPanel} />}
       </main>
 
-      {/* On a tablet: the panel talks about payments, which the Android app does not have (lib/platform/play-edition.ts). */}
+      {/* On a tablet: the panel talks about payments, which the Android app does not have (lib/edition/play.ts). */}
       {inPlayApp ? null : <aside className={s.about} aria-labelledby="connect-about-title">
         {/* The brand's texture on ink (app/brand.css): what everybody else sees of a conversation. */}
         <div className={`${s.aboutField} brand-cipher-ink`} aria-hidden="true" />

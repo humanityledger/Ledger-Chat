@@ -46,5 +46,5 @@
 @media (forced-colors: active) { .brand-cipher, .brand-cipher-ink, .brand-cipher-lime { background-image: none; } }
 @media print { .brand-cipher, .brand-cipher-ink, .brand-cipher-lime { background-image: none; } }
 
-/* 6. THE ANDROID APP (lib/platform/play-edition.ts): the footer of the site is about the site, with its payments. */
+/* 6. THE ANDROID APP (lib/edition/play.ts): the footer of the site is about the site, with its payments. */
 html[data-play-app] [data-web-only] { display: none !important; }

@@ -77,7 +77,7 @@ export function translateWith(messages: Messages, value: unknown, vars?: Record<
   return createElement(Fragment, null, ...parts);
 }
 
-/** Texts this page says another way (the Android app: lib/platform/play-words.ts), before they are translated. */
+/** Texts this page says another way (the Android app: lib/edition/play-words.ts), before they are translated. */
 let otherWords: Messages | null = null;
 export function setOtherWords(words: Messages | null): void {
   otherWords = words;

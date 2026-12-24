@@ -189,9 +189,9 @@ import { PaymentNoticePending } from '@/components/chat/PaymentNoticePending';
 import { showsComposerPay } from '@/lib/payments/pay-entry';
 import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { AlphaNetworkBanner } from '@/components/zk/AlphaNetworkBanner';
-import { currentEdition } from '@/lib/platform/play-edition';
-import { labelInPlay } from '@/lib/platform/play-words';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { currentEdition } from '@/lib/edition/play';
+import { labelInPlay } from '@/lib/edition/play-words';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { SyncStatusStrip } from '@/components/chat/SyncStatusStrip';
 import { StoriesRow } from '@/components/chat/list/StoriesRow';
 import { SharedTextBanner } from '@/components/chat/SharedTextBanner';
@@ -445,7 +445,7 @@ const messageLabel = (content: string): string => {
   return isBurn ? `Disappearing: ${cleanContent}` : cleanContent;
 };
 
-/** The same, as it is shown: in the Android app a payment is a message like any other (lib/platform/play-words.ts). */
+/** The same, as it is shown: in the Android app a payment is a message like any other (lib/edition/play-words.ts). */
 export const formatMessagePreview = (content: string): string => (currentEdition() === 'play' ? labelInPlay(messageLabel(content)) : messageLabel(content));
 
 export const parseMessageText = (text: string, isMe: boolean) => {
@@ -556,7 +556,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const { settings: ledgerSettings, isLoaded: pxeLoaded, updateBatch } = useLedgerSettings(effectiveAddress);
   // SETTINGS ENGINE: Apply all settings as real side effects (CSS vars, localStorage, audio, etc.)
   useSettingsEffect(ledgerSettings);
-  // The Android app of Google Play has no money in it (lib/platform/play-edition.ts): no button, no sheet, no card.
+  // The Android app of Google Play has no money in it (lib/edition/play.ts): no button, no sheet, no card.
   const inPlayApp = usePlayEdition();
   const moneyShown = !inPlayApp && (ledgerSettings as any)?.payments_enabled !== false;
 

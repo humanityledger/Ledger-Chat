@@ -38,7 +38,7 @@ import { isRecordMessage, parseLegacyMessage, parseRecordMessage } from '@/vendo
 import { RecordCard } from './RecordCard';
 // Design 177: the summary of a finished call, loaded when someone opens one.
 const CallSummarySheet = dynamic(() => import('./call/CallSummarySheet').then(m => m.CallSummarySheet), { ssr: false });
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { isArticleMessage } from '@/lib/chat/article';
@@ -976,7 +976,7 @@ const MessageBubbleBody = React.memo(({
             ) : agentLink && agentMessage ? (
               <AgentMessageCard message={agentMessage} linkName={agentLink.name} peerAddress={agentLink.agentAddress} />
             ) : inPlayApp && (isAgreement || isZkPayment || isZkEscrow || isZkTip || isZkStream || isZkInvoice || isPayment || isTip || isHandoffRecord(recordMessage)) ? (
-              // The Android app has no money in it (lib/platform/play-edition.ts): the message is said to be there, and where to read it.
+              // The Android app has no money in it (lib/edition/play.ts): the message is said to be there, and where to read it.
               <div className={`${CARD} px-4 py-3 max-w-[320px]`} role="note" data-testid="not-in-this-app">
                 <p className="text-[14px] font-semibold text-[#141900]">{tr("This message is not shown in the app")}</p>
                 <p className="text-[13px] text-[#4b4f3b] leading-snug mt-1">{tr("You can read it at ledgerchat.org in your browser.")}</p>

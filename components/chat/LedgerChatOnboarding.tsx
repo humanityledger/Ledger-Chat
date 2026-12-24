@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, Camera, ChevronRight, Check, MapPin, AtSign, User, Shield, Bell, Lock, Globe, Key } from 'lucide-react';
 import { useLedgerSettings } from '@/lib/hooks/useLedgerSettings';
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { AVATAR_RADIUS } from '@/components/chat/UserAvatar';
 import { downscaleAvatar } from '@/lib/chat/profileSync';

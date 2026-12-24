@@ -1,7 +1,7 @@
 /**
  * scripts/play/words.mjs: what the pictures of the Google Play page say (scripts/play/shots.mjs), in its five languages.
  *
- * CAPTIONS: one headline per screen. Each one says only what lib/landing/claims.ts allows (test/unit/platform/store-listing.test.ts).
+ * CAPTIONS: one headline per screen. Each one says only what lib/landing/claims.ts allows (test/unit/edition/store-listing.test.ts).
  * SAY: the fixtures of the tests speak Spanish and of contracts. Here people talk about their day, in the language of the page.
  */
 export const CAPTIONS = {

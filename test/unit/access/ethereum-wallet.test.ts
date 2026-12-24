@@ -148,7 +148,7 @@ describe('/connect and /wallet', () => {
     expect(v).toContain('if ((p.ethereumAccess || p.ethereumExits) && p.showLegacyWallets) return <EthereumEntry {...p} />;');
     // R6, option B: after the date the option names what it does now and lands on /wallet.
     expect(v).toContain('window.location.assign("/connect?wallet=1&redirect=%2Fwallet")');
-    expect(read('components/landing/ConnectPage.tsx')).toContain('ethereumExits={ethereumExitsOnly() && !inPlayApp}'); // not in the Android app (lib/platform/play-edition.ts)
+    expect(read('components/landing/ConnectPage.tsx')).toContain('ethereumExits={ethereumExitsOnly() && !inPlayApp}'); // not in the Android app (lib/edition/play.ts)
     expect(read('components/landing/ConnectPage.tsx')).toContain('!isEthereumAccessPath(targetPath) && documentNeededFor(targetPath)');
     expect(v).toMatch(/\{p\.ethereumAccess \? \(\s*<Option icon=\{Wallet\} name=\{t\("Enter with an Ethereum wallet"\)\}/);
     expect(read('components/landing/ConnectPage.tsx')).toContain('ethereumAccess={ethereumAccessOpen() && !inPlayApp}');

@@ -76,7 +76,7 @@ import { LinkedDevicesPanel } from '@/components/link/LinkedDevicesPanel';
 import { LastAccessPanel } from '@/components/link/LastAccessPanel';
 import { ServerSeesPanel } from '@/components/chat/settings/ServerSeesPanel';
 import { ProfileHeaderCard, ProfilePanel, ProfileSharePanel, UsernameEditor } from './profile/ProfileShare';
-import { usePlayEdition } from '@/lib/platform/usePlayEdition';
+import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { AVATAR_RADIUS, UserAvatar } from '@/components/chat/UserAvatar';
 
@@ -410,9 +410,9 @@ const NukeModalContent: React.FC<{
 // ─── Main Component ───────────────────────────────────────────────────────────
 export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddress, myName, onClose }) => {
   const tr = useT();
-  // No money in the Android app (lib/platform/play-edition.ts).
+  // No money in the Android app (lib/edition/play.ts).
   const inPlayApp = usePlayEdition();
-  // The Android app has no Payments, and the status of the service is a page of the site (lib/platform/play-edition.ts).
+  // The Android app has no Payments, and the status of the service is a page of the site (lib/edition/play.ts).
   const sections = inPlayApp ? SETTINGS_SECTIONS.filter((x) => x.title !== 'Payments').map((x) => ({ ...x, items: x.items.filter((i) => i.id !== 'help') })) : SETTINGS_SECTIONS;
   const { connector, address, chain } = useAccount();
   const { signMessageAsync } = useSignMessage();

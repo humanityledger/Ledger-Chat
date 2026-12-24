@@ -1,18 +1,18 @@
 /**
  * scripts/play/shots.mjs: the pictures of the Google Play page, in its five languages, taken from the app itself as the Android app
- * shows it (lib/platform/play-edition.ts). Same rule as scripts/ui/press-shots.mjs: nothing is drawn, every name and message is
+ * shows it (lib/edition/play.ts). Same rule as scripts/ui/press-shots.mjs: nothing is drawn, every name and message is
  * made up, and after a change of design they are taken again.
  *
  *   NEXT_PUBLIC_E2E_HARNESS=1 NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on NEXT_PUBLIC_HUMAN_GATE=1 npm run build && npx next start -p 3107
  *   CHROMIUM=/path/to/chrome PLAYWRIGHT_CORE=/path/to/playwright-core/index.js node scripts/play/shots.mjs http://localhost:3107 [en-US [band]]
  *
- * Writes android/store/out/<language>/: feature.jpg (1024 x 500), 1.jpg to 6.jpg (1080 x 1920) and tablet-1.jpg to tablet-4.jpg.
+ * Writes docs/play/out/<language>/: feature.jpg (1024 x 500), 1.jpg to 6.jpg (1080 x 1920) and tablet-1.jpg to tablet-4.jpg.
  * Google Play: no prices, no rankings, no "download now", and the words take at most a fifth of a picture (answer/9866151).
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import { CAPTIONS, SAY } from './words.mjs';
 
-const BASE = process.argv[2] || 'http://localhost:3107', OUT = 'android/store/out/', only = process.argv[3], bandOnly = process.argv[4] === 'band';
+const BASE = process.argv[2] || 'http://localhost:3107', OUT = 'docs/play/out/', only = process.argv[3], bandOnly = process.argv[4] === 'band';
 const pw = (await import(process.env.PLAYWRIGHT_CORE || 'playwright-core')).default;
 const b = await pw.chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--force-color-profile=srgb'] });
 const ANDROID = 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36';
@@ -41,7 +41,7 @@ async function screen(lang, url, { w, h, scale, tablet = false, setup }) {
   const p = await c.newPage();
   // There is no database behind these screens, and the notice of maintenance would cover them.
   await p.route('**/api/status/summary**', (r) => r.fulfill({ json: { maintenance: { on: false, reason: null } } }));
-  await p.goto(`${BASE}/chat?e2e=${url}&app=play`, { waitUntil: 'domcontentloaded' });
+  await p.goto(`${BASE}/chat?e2e=${url}&source=twa`, { waitUntil: 'domcontentloaded' });
   await p.waitForSelector('[data-harness-ready], [data-chat-page]', { timeout: 20_000 }); await p.waitForTimeout(2600);
   if (setup) await setup(p, lang);
   await speak(p, SAY[lang]); await p.waitForTimeout(400);
