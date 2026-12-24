@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, Check, Download, Fingerprint, LogOut, Maximize2, QrCode, RotateCcw, ScanFace, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { ZkPassportQr } from './ZkPassportQr';
+import { documentNeededFor } from '@/lib/access/chat-without-document';
 import { applyPersonhoodQuery, disclosed, type PersonhoodStatus } from '@/lib/personhood/config';
 import { loadLocalIdentity, saveLocalIdentity, setPendingIdentity, type LocalIdentity } from '@/lib/personhood/identity-local';
 import { IdentityCard } from '@/components/personhood/IdentityCard';
@@ -25,7 +26,13 @@ import s from './PersonhoodVerify.module.css';
 function wantsName(): boolean {
   try { return new URLSearchParams(window.location.search).get('name') === '1'; } catch { return false; }
 }
-const doneFor = (st: { verified?: boolean; needsName?: boolean } | null | undefined) => !!st?.verified && !(wantsName() && st?.needsName);
+/**
+ * An account whose document we checked without a face (lib/personhood/chip.ts, off) is done here unless it came for the
+ * face check, or from a page where new money starts: the middleware keeps those closed to it, so sending it back would
+ * go round for ever.
+ */
+const wantsFace = () => { try { return new URLSearchParams(window.location.search).get('face') === '1' || documentNeededFor(returnPath().split(/[?#]/)[0], true); } catch { return false; } };
+export const doneFor = (st: { verified?: boolean; needsName?: boolean; method?: string | null } | null | undefined) => !!st?.verified && !(wantsName() && st?.needsName) && !(st?.method === 'chip' && wantsFace());
 
 const ZKPASSPORT_SITE = 'https://zkpassport.id';
 
@@ -208,7 +215,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
     if (body?.code === 'REQUEST_EXPIRED') {
       // The same request may have been finished in the page the ZKPassport app opened.
       const st = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      if (st?.verified) { void enter(st.wallet); return; }
+      if (doneFor(st)) { void enter(st.wallet); return; }
     }
     setError({ code: body?.code || 'NETWORK', otherWallet: body?.otherWallet, detail: body?.detail });
     setPhase('error');

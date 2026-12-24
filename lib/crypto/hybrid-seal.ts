@@ -61,6 +61,13 @@ export async function newHybridKeyPair(): Promise<HybridKeyPair> {
   return { p256: ec.privateKey, seed: k.secretKey, pub: join(p, k.publicKey) };
 }
 
+/** A pair that already exists: the long-lived key of our server (lib/document/seal-key.ts). `point`: 65 bytes, uncompressed. */
+export async function hybridPairFrom(p256: CryptoKey, point: Uint8Array, seed: Uint8Array): Promise<HybridKeyPair> {
+  if (point.length !== P256_PUB || point[0] !== 4) throw new Error('BAD_DEVICE_KEY');
+  const k = (await xwing()).keygen(seed);
+  return { p256, seed: k.secretKey, pub: join(point, k.publicKey) };
+}
+
 async function ecdh(priv: CryptoKey, peer: Uint8Array): Promise<Uint8Array> {
   // importKey refuses a point that is not on the curve.
   const pub = await crypto.subtle.importKey('raw', ab(peer), P256, false, []);

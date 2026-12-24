@@ -7,8 +7,7 @@
  * Replace it every three months: whoever obtains it could open readings recorded while it was in use.
  */
 import { createECDH, createHash } from 'node:crypto';
-import { getXWing } from '@/lib/crypto/pq-envelope/runtime';
-import type { HybridKeyPair } from '@/lib/crypto/hybrid-seal';
+import { hybridPairFrom, type HybridKeyPair } from '@/lib/crypto/hybrid-seal';
 
 export interface SealKey { id: string; pub: Uint8Array; expires: string; pair: HybridKeyPair }
 
@@ -22,9 +21,8 @@ export async function readSealKey(value: string | undefined, now: Date): Promise
     const point = ec.getPublicKey();
     const jwk = { kty: 'EC', crv: 'P-256', d: secret.subarray(0, 32).toString('base64url'), x: point.subarray(1, 33).toString('base64url'), y: point.subarray(33).toString('base64url') };
     const p256 = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
-    const seed = new Uint8Array(secret.subarray(32));
-    const pub = new Uint8Array(Buffer.concat([point, getXWing().keygen(seed).publicKey]));
-    return { id: createHash('sha256').update(pub).digest('hex'), pub, expires: m[1], pair: { p256, seed, pub } };
+    const pair = await hybridPairFrom(p256, new Uint8Array(point), new Uint8Array(secret.subarray(32)));
+    return { id: createHash('sha256').update(pair.pub).digest('hex'), pub: pair.pub, expires: m[1], pair };
   } catch {
     return null;
   } finally {

@@ -154,6 +154,10 @@ export type PersonhoodStatus = {
   since?: string | null;
   /** The signed-in account the answer is about. */
   wallet?: string;
+  /** 'chip': a document we checked ourselves, no face compared. No gold tick, no payments (lib/personhood/store.ts faceChecked). */
+  method?: 'zkpassport' | 'chip' | null;
+  /** When we last checked the document's chip ourselves (PERSONHOOD_CHIP, off). */
+  chipAt?: string | null;
   /** The verified name shown with the gold tick ("Ana G."). */
   name?: string | null;
   /** Verified before the name was kept: one more scan adds it (/connect?verify=1&name=1). */

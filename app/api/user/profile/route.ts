@@ -3,7 +3,7 @@ import { storeUnavailable } from '@/lib/api/store-unavailable';
 import crypto from 'crypto';
 import { prisma, prismaRead } from '@/lib/prisma';
 import { z } from 'zod';
-import { bindingForWallet } from '@/lib/personhood/store';
+import { bindingForWallet, faceChecked } from '@/lib/personhood/store';
 import { validateSecureRequest } from '@/lib/security/premium-security';
 import { safeRedisGet, safeRedisSet } from '@/lib/redis';
 import { isR2Enabled, parseAvatarDataUrl, putAvatarObject } from '@/lib/storage/chat-attachment-store';
@@ -105,7 +105,7 @@ export async function GET(req: NextRequest) {
     // The verified name wins over any name saved before verification (29 Nov 2026).
     const vb = await bindingForWallet(addrLower).catch(() => null);
     if (vb?.displayName) user = { ...user, displayName: vb.displayName };
-    if (vb) user = { ...user, verified: true };
+    if (faceChecked(vb)) user = { ...user, verified: true };
 
     // The owner's privacy choices, kept beside the public profile in the cache; never sent as such.
     const aud = audiencesFrom(user.extendedSettings);

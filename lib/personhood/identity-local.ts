@@ -14,8 +14,13 @@ export type LocalIdentity = {
   birthdate: string | null;
   nationality: string | null;
   verifiedAt: string;
-  method: 'zkpassport';
+  method: IdentityMethod;
 };
+
+/** How the document was checked. 'chip': by us, without comparing a face (lib/personhood/chip.ts, off). */
+export type IdentityMethod = 'zkpassport' | 'chip';
+/** Every card kept until 24 Dec 2026 came from ZKPassport; so does one that says nothing we know. */
+export const identityMethod = (v: unknown): IdentityMethod => (v === 'chip' ? 'chip' : 'zkpassport');
 
 const STORE = 'kv';
 const dbName = (wallet: string) => `hl_identity_v1_${wallet.toLowerCase()}`;
