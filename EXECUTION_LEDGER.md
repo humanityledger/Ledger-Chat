@@ -14,6 +14,7 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 ## Estado por sesión
 - [~] SESSION 24-Dic (Claude): Ledger Agent, modo de prueba (#739) y mejoras (#742), fusionados por el operador; el idioma se descarga una vez (#744) | claude/idioma-una-vez
   - #744 verificado sobre 68212a7a: copy, patterns, brand, tsc, eslint; `npx vitest run` 6.750 pasan, 0 fallan. `next build` y 78 páginas comparadas en cuatro idiomas sobre fac6155f. Cifras en `docs/audit/VERIFICATION_2026-12-24_IDIOMA_UNA_VEZ.md`.
+  - Corrección: #744 también se fusionó con «Unit Tests» en rojo. Los 6.750 tests pasaban, pero `provider.dom.test.ts` dejaba sin recoger 3 avisos de React que él mismo provoca, y la puerta local no los contó. Arreglado en claude/idioma-aviso-en-la-prueba: el test los recoge y los exige.
   - #742 se fusionó con «Unit Tests» en rojo: `hostile-messages.test.ts` mide tiempos (límite 250 ms; dio 265-323). Esa prueba corrió sobre 3cc13f7, sin el arreglo d5ea4b96; en `main` pasa.
   - Falta: una respuesta real con la clave del operador, iPhone y Android reales, el efecto en producción y la política de privacidad (OD-8). El agente sigue apagado salvo que el operador ponga `NEXT_PUBLIC_AGENT_CHAT`.
 - [~] SESSION 24-Dic-W90 (Claude, scheduled run: one wave of PROMPT_INTEGRACION_TOTAL; block B, «Falta una parte»: report an account) | claude/wave-90-report-account
