@@ -1,4 +1,4 @@
-# Data inventory: who sees what (25 November 2026)
+# Data inventory: who sees what (25 November 2026, completed on 25 December 2026)
 
 Written from the code on `main` at `ee6ed46`, not from intentions. Each line names the file that
 shows it. When the code changes, this file changes in the same pull request. It is the source for
@@ -15,11 +15,31 @@ Legend: **Server** = our Next.js app, its Postgres, Redis and R2 storage on Rail
 | The copy of the messages in the browser | Whoever can open this browser profile on an unlocked device. **It is not encrypted**: the XMTP browser SDK writes it in the clear. It never leaves the device. | `docs/security/XMTP_DB_KEY.md`, `scripts/xmtp/local-db-encryption.mjs` |
 | Attachments and voice notes | Encrypted on the sender's device; the server stores ciphertext in R2 and never sees the key. | `app/api/chat/attachments/route.ts`, `lib/chat/remote-attachment.ts` |
 | Community posts | Communities created from 24 November 2026: the members only, in an XMTP MLS group made by the creator's client; the server stores the group id and the post route answers 410. **Communities created before: the server can read them** (posts in Postgres in plain text; not migrated). | `app/api/chat/communities/route.ts` (`mlsGroupId`, `COMMUNITY_MLS_NEW`), `components/communities/CommunityReader.tsx` |
-| Presence and typing | The server (Redis, 30 s and 5 s TTL) and the contacts it is shared with. | `app/api/chat/telemetry/route.ts`, `app/api/chat/presence/route.ts` |
+| When an account was last online | The server (Redis, **30 days**, also when the person hides it from others) and, unless hidden, their mutual contacts. | `app/api/chat/presence/route.ts`, `lib/chat/presencePolicy.ts` |
+| That somebody is typing | The people in the conversation (XMTP). | `components/terminal/LedgerChatV2.tsx` |
 | Contact list | **The server stores it** (who has whom as a contact), to answer presence checks. | `app/api/chat/contacts/route.ts` |
 | Gifts of the first edition | **The server stores them** (tables `FreeGift` and `FreeGiftHand`): who gave each one, who has it, who had it before and since when. The note is never sent to the server. Other people see one, with who gave it, once its owner has opened it and until they take it off their profile. Deleting the account deletes the gifts it has and removes its address from the ones it gave or passed on. | `lib/gifts/free.ts`, `app/api/gifts/free/route.ts`, `lib/account/deletion.ts` |
 | Username ↔ wallet address | The server (table `ChatUsername`). Lookup is exact-match only, 30 per minute. | `app/api/chat/username/lookup/route.ts` |
 | Push notifications | The push service sees that a notification was sent; with "hide content" on, it carries no text. | `lib/wallet/NotificationEngine.ts`, `lib/push/usePushNotifications.ts` |
+
+| Stories and who opened them | **The server can read them** (not end-to-end encrypted: the key of a photo or a video is in the record). Kept 24 hours; the list of who opened each one, 48. | `app/api/chat/stories/route.ts`, `lib/chat/status-media.ts`, `lib/chat/story-views.ts`, `lib/ops/retention.ts` |
+| Locations shared in a chat | The people in the conversation (XMTP). OpenStreetMap sees the place and the IP address of whoever looks at the map. The app reads the position only while the person is sharing it. | `components/chat/MessageBubble.tsx` |
+| GIF searches | The server passes the words to GIPHY, without the account or the IP address. The images load from GIPHY's servers, which see the IP address of whoever looks at them. | `app/api/gifs/route.ts`, `lib/chat/expression-notes.ts` |
+| Calls | The people in the call. The signalling server sees which browsers connect; the relay sees addresses and times. Without our relay, the public PeerJS cloud and the STUN servers of Google and Cloudflare. | `lib/calls/media.ts`, `app/api/calls/ice/route.ts` |
+
+## What a person gives us, and the agent (25 December 2026)
+
+| Data | Who can read it | Evidence |
+|---|---|---|
+| People you blocked | The server, to refuse what they send. | `lib/chat/blockFirewall.ts` |
+| Settings | The server, so that the devices of one person share them. | `app/api/chat/settings/route.ts` |
+| Support tickets | The operator. Not end-to-end encrypted. | `app/api/support/tickets/route.ts` |
+| Reports | The operator: what is reported, its account or community, the reason, and the text or details only when the person adds them. | `app/api/moderation/report/route.ts`, `lib/moderation/report-reasons.ts` |
+| Devices that get notifications | The server keeps the address that the browser's push service gives to each one. | `lib/push/devices.ts` |
+| Delivery problems | The server writes the kind of problem and the browser family to its log, without the account or the message, and counts them by hour. | `app/api/chat/delivery-report/route.ts`, `app/api/chat/sync-report/route.ts` |
+| Questions and answers of Ledger Agent | Anthropic, with the person's own key, straight from the browser. The page cannot talk to our server; a reported answer goes to Support only when the person sends it. | `lib/assistant/config.ts`, `lib/assistant/report.ts` |
+
+What each account deletion does with every table is in `lib/account/deletion.ts`; how long each thing lasts, in `lib/ops/retention.ts`.
 
 ## Verification and stickers (24 November 2026)
 
