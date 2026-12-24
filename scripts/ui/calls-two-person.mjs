@@ -1,6 +1,6 @@
 // scripts/ui/calls-two-person.mjs: two people call each other in the real chat, and every word the call
 // screen shows on both sides is written down with its time.
-//   npm install --no-save playwright node-turn
+//   npm install --no-save playwright; sudo apt-get install -y --no-install-recommends coturn
 //   NEXT_PUBLIC_E2E_HARNESS=1 npx next dev -p 3100
 //   node scripts/ui/calls-two-person.mjs http://localhost:3100 <outDir>
 //   DELAY=150 KINDS=audio ONLY=hang-up,tap node scripts/ui/calls-two-person.mjs ...
@@ -13,6 +13,7 @@
 // Not covered: Safari, a real phone, a real network, the sound itself.
 //
 // Development server only: the messaging client is put in place in the module as `next dev` serves it.
+import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -27,10 +28,14 @@ const only = (process.env.ONLY || '').split(',').filter(Boolean);
 fs.mkdirSync(out, { recursive: true });
 
 // ── The relay ────────────────────────────────────────────────────────────────
+// coturn, the same kind of server the calls use. (node-turn 0.0.6 does not read channel data: every call
+// through it dropped at 40 s, with or without Ledger Chat.)
 const ip = Object.values(os.networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address || '127.0.0.1';
-const { default: Turn } = await import('node-turn');
-const turn = new Turn({ listeningPort: 3478, listeningIps: ['0.0.0.0'], relayIps: [ip], authMech: 'long-term', credentials: { u: 'p' }, realm: 'ledger', debugLevel: 'OFF' });
-turn.start();
+const TURN_PORT = 3489;
+const turn = spawn('turnserver', ['-n', `--listening-port=${TURN_PORT}`, `--listening-ip=${ip}`, `--relay-ip=${ip}`, '--user=u:p', '--realm=ledger', '--lt-cred-mech', '--no-tls', '--no-dtls', '--no-cli',
+  '--allow-loopback-peers', '--log-file=stdout', '--simple-log', `--pidfile=${path.join(os.tmpdir(), 'calls-turn.pid')}`, `--userdb=${path.join(os.tmpdir(), 'calls-turn.db')}`], { stdio: 'ignore' });
+turn.on('error', (e) => { console.error('The relay did not start. Install coturn.', String(e)); process.exit(1); });
+process.on('exit', () => turn.kill());
 
 // ── Two people ───────────────────────────────────────────────────────────────
 const PEOPLE = { ana: '0x' + 'a1'.repeat(20), bruno: '0x' + 'b2'.repeat(20) };
@@ -53,6 +58,14 @@ function person(address) {
     localStorage.setItem('ledger_onboarded_' + address, 'true');
     localStorage.setItem('ledger_onboarded_global', 'true');
   } catch { /* storage of about:blank */ }
+  // What the page opens, to look at and to break: connections, and the tracks of the microphone and camera.
+  window.__pcs = []; window.__tracks = [];
+  const RealPc = window.RTCPeerConnection;
+  window.RTCPeerConnection = class extends RealPc { constructor(...a) { super(...a); window.__pcs.push(this); } };
+  if (navigator.mediaDevices) {
+    const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (c) => { const st = await real(c); window.__tracks.push(...st.getTracks()); return st; };
+  }
   const never = () => new Promise(() => {});
   const stream = { [Symbol.asyncIterator]: () => ({ next: never, return: async () => ({ done: true }) }), return: async () => {}, end: async () => {} };
   const api = (answer) => new Proxy({}, { get: (_, k) => (k === 'then' ? undefined : /stream/i.test(String(k)) ? async () => stream : answer(String(k)))});
@@ -95,7 +108,7 @@ async function open() {
       const u = new URL(r.request().url()).pathname;
       const json = u.startsWith('/api/auth/session') ? { user: { address, walletAddress: address, isZkVerified: true }, authenticated: true, address, walletAddress: address }
         : u.startsWith('/api/auth/enclave-pin') ? { hasPin: true, configured: true }
-        : u.startsWith('/api/calls/ice') ? { iceServers: [{ urls: [`turn:${ip}:3478?transport=udp`], username: 'u', credential: 'p' }], ttl: 21600, source: 'coturn' }
+        : u.startsWith('/api/calls/ice') ? { iceServers: [{ urls: [`turn:${ip}:${TURN_PORT}?transport=udp`], username: 'u', credential: 'p' }], ttl: 21600, source: 'coturn' }
         : u.startsWith('/api/calls/preflight') ? { ok: true }
         : u.startsWith('/api/personhood/status') ? { verified: true, since: '2026-12-01T00:00:00Z', name } : {};
       return r.fulfill({ json });
@@ -145,7 +158,7 @@ async function finger(p, x, y, move = 3) {
 const controls = (p) => p.evaluate(() => { const d = document.querySelector('[data-testid="call-screen"] [role="toolbar"]'); return !!d && d.getAttribute('aria-hidden') !== 'true'; });
 async function showControls(p) { for (let i = 0; i < 4 && !(await controls(p)); i++) { await finger(p, 190, 330); await p.waitForTimeout(400); } }
 /** Taps a button of the call, once it is there, still and not covered, and gives back the moment of the tap. */
-async function press(p, name) {
+async function press(p, name, stays = false) {
   for (let i = 0; ; i++) {
     await showControls(p);
     await p.mouse.move(190 + i, 420); // any movement keeps the controls for 4.5 s more
@@ -155,7 +168,7 @@ async function press(p, name) {
       const r = await b.boundingBox();
       const t = Date.now(); await finger(p, r.x + r.width / 2, r.y + r.height / 2, 0);
       // Every button here changes its name or goes away.
-      await b.waitFor({ state: 'detached', timeout: 1500 });
+      if (!stays) await b.waitFor({ state: 'detached', timeout: 1500 });
       return t;
     } catch (e) { if (i === 2) throw e; }
   }
@@ -176,6 +189,21 @@ async function bothEnd(t, me, them, within) {
   const wrong = [...a, ...b].map((x) => x[1].match(WRONG)?.[0]).filter(Boolean);
   return { ok: mine != null && theirs != null && Math.abs(theirs - mine) <= within && !wrong.length, why: `this side ${mine} ms, the other ${theirs} ms, untrue words: ${[...new Set(wrong)].join(', ') || 'none'}` };
 }
+
+/** What arrives at one side in `ms`: sound packets with something in them, and pictures. */
+async function arrives(p, ms = 1500) {
+  const read = () => p.evaluate(async () => {
+    const o = { packets: 0, energy: 0, frames: 0 };
+    for (const pc of window.__pcs) if (pc.connectionState === 'connected') (await pc.getStats()).forEach((r) => { if (r.type !== 'inbound-rtp') return; if (r.kind === 'audio') { o.packets += r.packetsReceived; o.energy += r.totalAudioEnergy || 0; } else o.frames += r.framesDecoded || 0; });
+    return o;
+  });
+  const a = await read(); await p.waitForTimeout(ms); const b = await read();
+  return { packets: b.packets - a.packets, energy: b.energy - a.energy, frames: b.frames - a.frames };
+}
+const openTracks = (p, kind) => p.evaluate((k) => window.__tracks.filter((t) => t.kind === k && t.readyState === 'live').length, kind);
+/** Another app takes the device: the browser ends the track. */
+const breakDevice = (p, kind) => p.evaluate((k) => { const t = window.__tracks.filter((x) => x.kind === k && x.readyState === 'live').at(-1); t.stop(); t.dispatchEvent(new Event('ended')); }, kind);
+async function choose(p, name, close = true) { await press(p, 'More', true); await p.locator('[role="menu"] [role^="menuitem"]').filter({ hasText: name }).first().click({ timeout: 5000 }); await p.waitForTimeout(400); if (close) { await p.keyboard.press('Escape'); await p.waitForTimeout(1200); } }
 
 const CASES = {
   'caller hangs up': async ({ ana, bruno }, kind) => { await connected(ana, bruno, kind); return bothEnd(await press(ana, 'End call'), ana, bruno, 1500); },
@@ -217,6 +245,36 @@ const CASES = {
     await press(ana, 'Turn camera on'); const t = Date.now(); while (/Camera off|Waiting for video/.test(await last(bruno)) && Date.now() - t < 8000) await bruno.waitForTimeout(25);
     const back = await bruno.evaluate(() => { const v = [...document.querySelectorAll('[data-hl-call-stage] video')][0]; return !!v && v.videoWidth > 0; });
     return { ok: back && !/Camera off/.test(await last(bruno)), why: `picture back: ${back}` };
+  },
+  'devices change while they talk': async ({ ana, bruno }, kind) => {
+    await connected(ana, bruno, kind);
+    const steps = {};
+    const check = async (step, picture = kind === 'video') => {
+      const got = await arrives(bruno); const mics = await openTracks(ana, 'audio'); const cams = await openTracks(ana, 'video');
+      steps[step] = got.packets > 20 && got.energy > 0 && (!picture || got.frames > 3) && mics === 1 && cams === (picture ? 1 : 0) ? 'ok' : JSON.stringify({ ...got, mics, cams });
+    };
+    await check('start');
+    await choose(ana, /Noise suppression/); await check('noise off');
+    await breakDevice(ana, 'audio'); await ana.waitForTimeout(1200); await check('microphone lost');
+    if (kind === 'video') {
+      const lines = () => bruno.evaluate(() => { const v = document.querySelector('[data-hl-call-stage] video'); return Math.min(v?.videoWidth || 0, v?.videoHeight || 0); });
+      const saver = async () => { await choose(ana, /Call settings/, false); await ana.getByRole('switch', { name: 'Data saver' }).click({ timeout: 5000 }); await ana.waitForTimeout(400); await ana.keyboard.press('Escape'); await ana.waitForTimeout(3000); };
+      await showControls(ana);
+      const covered = await ana.evaluate(() => {
+        const words = [...document.querySelectorAll('[data-testid="call-video-quality"], [data-testid="call-video-meta"]')].map((e) => e.getBoundingClientRect());
+        const v = document.querySelector('[data-testid="call-self-view"]').getBoundingClientRect();
+        return words.some((a) => a.left < v.right && v.left < a.right && a.top < v.bottom && v.top < a.bottom);
+      });
+      if (covered) steps.start = 'the words of the top bar are on our own picture';
+      const before = await lines(); await saver(); const less = await lines(); await check('data saver');
+      if (less > 400 || less >= before) steps['data saver'] = `the picture went from ${before} to ${less} lines`;
+      await saver(); await check('data saver off');
+      const t = Date.now(); await choose(ana, /Switch camera/); await check('camera around');
+      if ((await since(ana, t)).some((x) => /Camera off/.test(x[1]))) steps['camera around'] = 'our own picture said «Camera off»';
+      await breakDevice(ana, 'video'); await until(bruno, /Camera off/, 5000); await check('camera lost', false);
+      await press(ana, 'Turn camera on', true); await until(ana, /^(?!.*Camera off)/, 10000); await ana.waitForTimeout(1500); await check('camera back');
+    }
+    return { ok: Object.values(steps).every((x) => x === 'ok'), why: Object.entries(steps).map((x) => x.join(': ')).join(', ') };
   },
   'a tap shows the controls': async ({ ana, bruno }, kind) => {
     if (kind !== 'video') return null;
@@ -262,5 +320,5 @@ const failed = results.filter((r) => !r.ok).length;
 fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ delay: DELAY, results, errors }, null, 1));
 console.log(`${results.length - failed} of ${results.length}; page errors: ${errors.length ? errors.join(' | ') : 'none'}`);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Calls between two people (${DELAY} ms per hop)\n\n| Call | Case | Result |\n|---|---|---|\n${results.map((r) => `| ${r.kind} | ${r.name} | ${r.ok ? 'ok' : 'FAILED'}: ${r.why.replaceAll('|', '/')} |`).join('\n')}\n`);
-await bench.browser.close(); turn.stop();
+await bench.browser.close();
 process.exit(failed || errors.length ? 1 : 0);

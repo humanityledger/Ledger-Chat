@@ -33,7 +33,7 @@ jobs:
           cache: 'npm'
       - run: npm ci --legacy-peer-deps
       - name: Playwright and a relay for this machine
-        run: npm install --no-save --no-audit --no-fund playwright@1.49.1 node-turn@0.0.6 && npx playwright install --with-deps chromium
+        run: npm install --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium && sudo apt-get install -y --no-install-recommends coturn
       - name: Two people, one call
         env:
           NEXT_PUBLIC_E2E_HARNESS: '1'

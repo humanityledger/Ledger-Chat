@@ -478,6 +478,7 @@ import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPee
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
 import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, callQualityFromStats, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute, type LossCounters } from '@/lib/calls/metrics';
 import { CLEAN_CLOSE_GRACE_MS, closeWithBye, closedWhileUp, idleVideoSender, listenControl, mediaStateOf, sendControl, trackPath, type MediaState } from '@/lib/calls/control';
+import { recoverMicrophone, setDataSaverOn, setNoiseSuppression, turnCamera } from '@/lib/calls/devices';
 import { callBytesDelta, callBytesFromStats, recordDataUsage } from '@/lib/chat/data-usage';
 import { DISCONNECTED_GRACE_MS, RESUME_ATTEMPT_MS, RESUME_DEADLINE_MS, acceptResume, glareKeepsMine, isResumeMeta, resumeDelay, shouldDialResume } from '@/lib/calls/resume';
 /** Opus tuned for speech on every offer and answer (lib/calls/media.ts). */
@@ -1726,16 +1727,60 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const incomingCallNoteRef = useRef<CallNoteHandle | null>(null);
   // B31: our own microphone or camera can stop in a call (another app takes it, a headset is unplugged,
   // iOS interrupts): the call went on in silence. Now it says so.
+  // The microphone is opened again by itself (lib/calls/devices.ts); a camera that stopped shows as off, on
+  // both sides, and is turned on again with its button.
   const watchLocalTracksRef = useRef<(stream: MediaStream) => void>(() => {});
+  const watchedTracksRef = useRef<WeakSet<MediaStreamTrack>>(new WeakSet());
+  const stopMicRecoveryRef = useRef<() => void>(() => {});
   watchLocalTracksRef.current = (stream: MediaStream) => {
     for (const track of stream.getTracks()) {
+      if (watchedTracksRef.current.has(track)) continue;
+      watchedTracksRef.current.add(track);
       track.addEventListener('ended', () => {
-        if (localStreamRef.current !== stream || callStateRef.current === 'idle') return;
-        toast.error(track.kind === 'audio'
-          ? tr("Your microphone stopped working in this call. Check it, or hang up and call again.")
-          : tr("Your camera stopped working in this call."), { duration: 7000 });
+        const ours = () => callStateRef.current !== 'idle' && !!localStreamRef.current?.getTracks().includes(track);
+        if (!ours()) return;
+        if (track.kind === 'video') { cameraStoppedRef.current(track); return; }
+        sayMediaStateRef.current();
+        stopMicRecoveryRef.current();
+        stopMicRecoveryRef.current = recoverMicrophone({
+          media: navigator.mediaDevices,
+          noiseSuppression: () => voiceIsolationRef.current,
+          wanted: ours,
+          got: (next) => putLocalTrackRef.current(track, next),
+          failed: () => toast.error(tr("Your microphone stopped working in this call. Check it, or hang up and call again."), { duration: 7000 }),
+        });
       });
     }
+  };
+  const cameraStoppedRef = useRef<(track: MediaStreamTrack) => void>(() => {});
+  cameraStoppedRef.current = (track) => {
+    track.enabled = false;
+    setIsCamOff(true);
+    sayMediaStateRef.current();
+    if (peerSaysRef.current) releaseCameraRef.current();
+    toast.error(tr("Your camera stopped working in this call."), { duration: 7000 });
+  };
+  /** Puts `next` where `old` was: in the connection, in our own picture and under the same watch. */
+  const putLocalTrackRef = useRef<(old: MediaStreamTrack, next: MediaStreamTrack) => Promise<void>>(async () => {});
+  putLocalTrackRef.current = async (old, next) => {
+    if (old === next) return;
+    const stream = localStreamRef.current;
+    const pc: RTCPeerConnection | undefined = activeConnectionRef.current?.peerConnection;
+    const sender = pc?.getSenders().find((x) => x.track === old);
+    try {
+      if (!stream || !sender || callStateRef.current === 'idle') throw new Error('The call is over');
+      next.enabled = old.enabled;
+      await sender.replaceTrack(next);
+      // Only now: muted or hung up while it was being put in place.
+      if ((callStateRef.current as string) === 'idle') throw new Error('The call is over');
+      next.enabled = old.enabled;
+    } catch (e) { try { next.stop(); } catch {} throw e; }
+    try { old.stop(); } catch {}
+    const latest = localStreamRef.current ?? stream;
+    const whole = new MediaStream([...latest.getTracks().filter((x) => x !== old), next]);
+    setLocalStream(whole);
+    watchLocalTracksRef.current(whole);
+    sayMediaStateRef.current();
   };
   // L30: the same moment on a monotonic clock, for the call's length (the wall clock can jump).
   const callStartedMonoRef = useRef<number | null>(null);
@@ -1793,6 +1838,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [peerMedia, setPeerMedia] = useState<MediaState | null>(null);
   const peerSaysRef = useRef(false);
   const [activeCamera, setActiveCamera] = useState<'user'|'environment'>('user');
+  const [cameraTurning, setCameraTurning] = useState(false);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [showCallSettings, setShowCallSettings] = useState(false);
   // In-call chrome (components/chat/call/CallChrome.tsx): the self view's corner, a swap of the two
@@ -1810,6 +1856,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   }, []);
   const pushCallReactionRef = useRef(pushCallReaction); pushCallReactionRef.current = pushCallReaction;
   const [voiceIsolation, setVoiceIsolation] = useState(true);
+  const voiceIsolationRef = useRef(true); voiceIsolationRef.current = voiceIsolation;
   const [dataSaver, setDataSaver] = useState(false);
   const dataSaverRef = useRef(false); dataSaverRef.current = dataSaver;
   // Design 180: how a call starts, from Settings › Calls. The defaults are what every call did before
@@ -1904,6 +1951,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useBackLayer(showUserSearch, () => setShowUserSearch(false), compactLayout);
   useBackLayer(showPollCreator, () => setShowPollCreator(false), compactLayout);
   useBackLayer(showCallSettings, () => setShowCallSettings(false), compactLayout);
+  useEffect(() => {
+    if (!showCallSettings && !showE2EE) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); if (showE2EE) setShowE2EE(false); else setShowCallSettings(false); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showCallSettings, showE2EE]);
   useBackLayer(showE2EE, () => setShowE2EE(false), compactLayout);
   useBackLayer(showProfile, () => setShowProfile(false), compactLayout);
 
@@ -4160,7 +4213,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // tell: when the other person's app says its camera is off, their photo and name show instead.
   const remoteHasVideo = peerMedia?.cam !== false && (remoteVideoLive || !!remoteStream?.getVideoTracks().some((t) => t.readyState === 'live'));
   const peerMuted = peerMedia?.mic === false;
-  const localHasVideo = !!localStream?.getVideoTracks().some((t) => t.readyState === 'live');
+  // While it turns around, one camera is closed and the other is on its way: that is not «Camera off».
+  const localHasVideo = !!localStream?.getVideoTracks().some((t) => t.readyState === 'live' || cameraTurning);
   // The other person's camera fills the screen; the call's chrome then hides after a few seconds
   // without a touch and comes back on a tap (CallChrome.useAutoHide).
   const remoteVideoOn = callType === 'video' && remoteHasVideo && (callState === 'active' || remoteVideoLive);
@@ -4282,6 +4336,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const performEndCall = useCallback(() => {
     stopRingtone();
     incomingCallNoteRef.current?.close(); incomingCallNoteRef.current = null;
+    stopMicRecoveryRef.current();
     callBeganAtRef.current = 0;
     goLiveDetachRef.current?.();
     stopScreenShareRef.current();
@@ -5380,115 +5435,56 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   };
 
   // ─── toggleVoiceIsolation ────────────────────────────────────────────────────────
+  // One change of device at a time: a second tap while the first is on its way would open two.
+  const deviceBusyRef = useRef(false);
   const toggleVoiceIsolation = useCallback(async () => {
-    if (!localStreamRef.current || !activeConnectionRef.current) return;
-    const nextIsolation = !voiceIsolation;
-    let newAudioTrack: MediaStreamTrack | null = null;
+    const track = localStreamRef.current?.getAudioTracks()[0];
+    if (!track || !activeConnectionRef.current || deviceBusyRef.current) return;
+    const next = !voiceIsolation;
+    deviceBusyRef.current = true;
     try {
-      const newStream = await navigator.mediaDevices.getUserMedia({
-        audio: { ...CALL_AUDIO, noiseSuppression: nextIsolation }
-      });
-      newAudioTrack = newStream.getAudioTracks()[0];
-      const oldAudioTrack = localStreamRef.current.getAudioTracks()[0];
-      const peerConn = activeConnectionRef.current.peerConnection;
-      if (peerConn) {
-        const sender = peerConn.getSenders().find((s: any) => s.track?.kind === 'audio');
-        if (sender) {
-          await sender.replaceTrack(newAudioTrack);
-          localStreamRef.current.removeTrack(oldAudioTrack);
-          localStreamRef.current.addTrack(newAudioTrack);
-          oldAudioTrack.stop();
-          setVoiceIsolation(nextIsolation);
-          newAudioTrack.enabled = !isMicMuted;
-        }
-      }
-    } catch (e) {
-      try { newAudioTrack?.stop(); } catch {} // prevent track leak
+      await putLocalTrackRef.current(track, await setNoiseSuppression(navigator.mediaDevices, track, next));
+      setVoiceIsolation(next);
+    } catch {
       toast.error(tr("Could not change noise suppression"));
-    }
-  }, [voiceIsolation, isMicMuted]);
+    } finally { deviceBusyRef.current = false; }
+  }, [voiceIsolation]);
 
   // ─── toggleDataSaver ──────────────────────────────────────────────────────────
   const toggleDataSaver = useCallback(async () => {
-    if (!localStreamRef.current || !activeConnectionRef.current || callTypeRef.current !== 'video') return;
+    if (!localStreamRef.current || !activeConnectionRef.current || callTypeRef.current !== 'video' || deviceBusyRef.current) return;
     const nextSaver = !dataSaver;
     // Camera off: there is no picture to change, and opening it here would leave it on. The choice is kept
     // for when it is turned on.
-    if (!localStreamRef.current.getVideoTracks().length) { setDataSaver(nextSaver); return; }
-    let newVideoTrack: MediaStreamTrack | null = null;
+    const track = localStreamRef.current.getVideoTracks()[0];
+    if (!track) { setDataSaver(nextSaver); return; }
+    deviceBusyRef.current = true;
     try {
-      const newStream = await navigator.mediaDevices.getUserMedia({
-        video: callVideo(activeCamera as 'user' | 'environment', nextSaver)
-      });
-      newVideoTrack = newStream.getVideoTracks()[0];
-      const oldVideoTrack = localStreamRef.current.getVideoTracks()[0];
-      const peerConn = activeConnectionRef.current.peerConnection;
-      if (peerConn) {
-        const sender = peerConn.getSenders().find((s: any) => s.track?.kind === 'video');
-        if (sender) {
-          await sender.replaceTrack(newVideoTrack);
-          localStreamRef.current.removeTrack(oldVideoTrack);
-          localStreamRef.current.addTrack(newVideoTrack);
-          oldVideoTrack.stop();
-          // The bitrate cap follows the camera: 0.5 Mbps in data saver, 2.5 Mbps (HD) otherwise.
-          void tuneSenders(peerConn as any, { saver: nextSaver });
-          setDataSaver(nextSaver);
-          newVideoTrack.enabled = !isCamOff;
-        }
-      }
-    } catch (e) {
-      try { newVideoTrack?.stop(); } catch {} // prevent track leak
+      await putLocalTrackRef.current(track, await setDataSaverOn(navigator.mediaDevices, track, activeCamera, nextSaver));
+      // The bitrate cap follows the camera: 0.5 Mbps in data saver, 2.5 Mbps (HD) otherwise.
+      void tuneSenders(activeConnectionRef.current?.peerConnection, { saver: nextSaver });
+      setDataSaver(nextSaver);
+    } catch {
       toast.error(tr("Could not change data saver"));
-    }
-  }, [dataSaver, activeCamera, isCamOff]);
+    } finally { deviceBusyRef.current = false; }
+  }, [dataSaver, activeCamera]);
 
-  // ─── Hardware Media Routing (replaceTrack) ──────────────────────────────────
+  // ─── Turning the camera around ──────────────────────────────────────────────
   const switchCamera = async () => {
-    if (!localStreamRef.current || !activeConnectionRef.current) return;
-    const newFacingMode = activeCamera === 'user' ? 'environment' : 'user';
-    let newVideoTrack: MediaStreamTrack | null = null;
+    const old = localStreamRef.current?.getVideoTracks()[0];
+    if (!old || !activeConnectionRef.current || deviceBusyRef.current) return;
+    deviceBusyRef.current = true;
+    setCameraTurning(true);
     try {
-      const newStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { exact: newFacingMode } },
-        audio: false
-      });
-      newVideoTrack = newStream.getVideoTracks()[0];
-      const oldVideoTrack = localStreamRef.current.getVideoTracks()[0];
-      
-      const peerConn = activeConnectionRef.current.peerConnection;
-      if (!peerConn) return;
-      const sender = peerConn.getSenders().find((s: any) => s.track?.kind === 'video');
-      
-      if (sender) {
-        await sender.replaceTrack(newVideoTrack);
-        localStreamRef.current.removeTrack(oldVideoTrack);
-        localStreamRef.current.addTrack(newVideoTrack);
-        oldVideoTrack.stop();
-        setActiveCamera(newFacingMode);
-      }
-    } catch (e) {
-      try { newVideoTrack?.stop(); } catch {}
-      toast.error(tr("Could not switch camera"));
-      // Fallback if exact fails
-      try {
-         const newStream = await navigator.mediaDevices.getUserMedia({
-           video: { facingMode: newFacingMode }, audio: false
-         });
-         newVideoTrack = newStream.getVideoTracks()[0];
-         const oldVideoTrack = localStreamRef.current.getVideoTracks()[0];
-         const peerConn = activeConnectionRef.current.peerConnection;
-         const sender = peerConn.getSenders().find((s: any) => s.track?.kind === 'video');
-         if (sender) {
-           await sender.replaceTrack(newVideoTrack);
-           localStreamRef.current.removeTrack(oldVideoTrack);
-           localStreamRef.current.addTrack(newVideoTrack);
-           oldVideoTrack.stop();
-           setActiveCamera(newFacingMode);
-         }
-      } catch (err) {
-         try { newVideoTrack?.stop(); } catch {}
-      }
-    }
+      const { track, facing, turned } = await turnCamera(navigator.mediaDevices, old, activeCamera, dataSaverRef.current);
+      if (!track) throw new Error('No camera opens');
+      await putLocalTrackRef.current(old, track);
+      setActiveCamera(facing);
+      if (!turned) toast.error(tr("Could not switch camera"));
+    } catch {
+      // The first camera was let go: without another one, the same as a camera that stopped.
+      if (callStateRef.current !== 'idle') cameraStoppedRef.current(old);
+    } finally { deviceBusyRef.current = false; setCameraTurning(false); }
   };
 
   // Screen sharing, as in Telegram and WhatsApp, in voice and video calls: the screen goes as a
