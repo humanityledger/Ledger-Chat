@@ -10,7 +10,10 @@ import { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { injected } from 'wagmi/connectors';
 import { getAccount } from '@wagmi/core';
+import { usePathname } from 'next/navigation';
 import { activePasskeyAccount } from '@/lib/g8/passkeySession';
+import { guardWalletReports } from '@/lib/privacy/wallet-library';
+import { isPageWithoutWallet } from '@/lib/routing/publicPages';
 // SIWE Config will be defined below
 
 // 1. Get projectId  Falls back to real project ID so the app renders even without the env var.
@@ -215,9 +218,16 @@ export const ONE_CLICK_AUTH = process.env.NEXT_PUBLIC_ONE_CLICK_AUTH === 'true' 
 
 let appKitInitialized = false;
 
-try {
-    if (!appKitInitialized) {
-        appKitInitialized = true;
+/**
+ * Opens the wallet library, once. It contacts Reown as soon as it starts, so a page that connects no wallet does not start it
+ * (isPageWithoutWallet in lib/routing/publicPages.ts); it did on every page until 24 Dec 2026. `useAppKit` throws before this has run,
+ * so Web3ModalProvider calls it while it draws, ahead of the pages under it.
+ */
+function startWalletLibrary(): void {
+    if (appKitInitialized) return;
+    appKitInitialized = true;
+    try {
+        if (typeof window !== 'undefined') guardWalletReports();
         createAppKit({
             adapters: [wagmiAdapter],
             networks,
@@ -262,13 +272,14 @@ try {
             enableEIP6963: true, // MUST BE TRUE for wagmi 2.x to detect injected wallets like MetaMask properly
             enableCoinbase: true,
         });
+    } catch (e) {
+        console.warn('[AppKit] Initialization skipped (already initialized):', e);
     }
-} catch (e) {
-    console.warn('[AppKit] Initialization skipped (already initialized):', e);
 }
 
 
 export function Web3ModalProvider({ children, cookies }: { children: ReactNode; cookies: string | null }) {
+    if (!isPageWithoutWallet(usePathname())) startWalletLibrary();
     let initialState;
     try {
         initialState = cookieToInitialState(wagmiAdapter.wagmiConfig, cookies);
