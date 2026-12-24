@@ -1,5 +1,7 @@
 # Calls Infrastructure Decision
 
+> **Esto no describe Ledger Chat (24 de diciembre de 2026).** Es una decisión de octubre de 2025 que no se llevó a cabo. Las llamadas de la app son de dos personas, con PeerJS sobre WebRTC, y pasan por un relé TURN (`/api/calls/ice`); no hay LiveKit en el código y `/api/call/token` está retirada (`lib/security/retiredRoutes.ts`). Cómo funcionan hoy: `docs/CALLS.md`. Qué falta: `docs/plan/PROMPT_LLAMADAS_2026-12-24.md`. Se conserva como historia; no lo uses para decidir ni para atender una incidencia.
+
 > **Date**: 2025-10-20  
 > **Status**: Decided — LiveKit Cloud (initial), self-hosted later
 
