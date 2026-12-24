@@ -9,7 +9,7 @@ import { verifyActiveAuthentication, type Presence } from './chip-presence';
 import { verifyChain } from './chain';
 import { DocError, refuse, type DocCode } from './errors';
 import { assertCurrent, parseDg1, type Mrz } from './mrz';
-import { weakest, type Level } from './policy';
+import { sizeOf, weakest, type Level } from './policy';
 import type { RootList } from './roots';
 import { assertDataGroup, openSod, type SecurityObject } from './sod';
 import { MAX_DG } from './tlv';
@@ -29,6 +29,8 @@ export interface VerifiedDocument {
   mrz: Mrz;
   security: SecurityObject;
   root: { country: string; sha256: string };
+  /** Sizes of the keys in the chain, for the record of this check: 'ec384,rsa4096'. */
+  algorithms: string;
 }
 
 export type DocumentCheck = { ok: true; document: VerifiedDocument } | { ok: false; code: DocCode };
@@ -53,7 +55,8 @@ export function verifyDocument(r: DocumentReading, ctx: { challenge: Uint8Array;
       verifyActiveAuthentication({ dg15: r.dg15, dg14: r.dg14, challenge: ctx.challenge, signature: r.chipSignature });
       presence = 'active';
     }
-    return { ok: true, document: { level: weakest(chain.level), presence, mrz, security, root: { country: chain.root.country, sha256: chain.root.sha256 } } };
+    const algorithms = [...new Set([sizeOf(chain.root.key), sizeOf(security.signer.publicKey)])].sort().join(',');
+    return { ok: true, document: { level: weakest(chain.level), presence, mrz, security, root: { country: chain.root.country, sha256: chain.root.sha256 }, algorithms } };
   } catch (e) {
     return { ok: false, code: e instanceof DocError ? e.code : 'INTERNAL' };
   }

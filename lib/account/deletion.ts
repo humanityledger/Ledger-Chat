@@ -136,6 +136,7 @@ export const PLAN: readonly Step[] = [
     model: 'PersonhoodBinding', kind: 'anonymise', why: 'The two keyed fingerprints stay so the same person cannot open a second account (Privacy Policy, docs/PERSONHOOD.md); the verified name goes.',
     run: async (db, ids) => count(await db.personhoodBinding.updateMany({ where: { wallet: ids.wallet }, data: { displayName: null } })),
   },
+  del('PersonhoodChipCheck', byWallet('wallet'), 'When we last checked the chip of your document, and with which algorithms.'),
   keep('PersonhoodDocument', 'Keyed fingerprint of the document, kept for the same reason as the binding.'),
   {
     model: 'HumanCredential', kind: 'revoke', why: 'The credential leaf is revoked and leaves the tree at the next publication; deleting the row would break the published tree.',

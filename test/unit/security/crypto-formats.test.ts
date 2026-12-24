@@ -25,6 +25,9 @@ describe('crypto format register', () => {
       'lib/aztec/oxide/operation.ts': 'the Ethereum signature an Oxide withdrawal needs',
       'lib/aztec/oxide/nitro.ts': 'checks what AWS and Aztec Labs sign',
       'lib/aztec/oxide/x509.ts': 'checks what AWS signs',
+      'lib/document/policy.ts': 'which curves a country may sign with',
+      'lib/document/legacy-id.ts': 'reads the signature of a country',
+      'lib/document/seal-key.ts': 'document-reading',
       'lib/aztec/wallet/passkey.ts': 'asks the browser for a passkey; its signature is not used',
       'lib/g8/passkeyAccount.ts': 'the account key, layer account-key of the post-quantum inventory',
     };

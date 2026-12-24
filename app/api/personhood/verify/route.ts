@@ -26,6 +26,7 @@ import { docKey, normalizeBirthdate, normalizeNameTokens, personhoodSecret, pers
 import { applyPersonhoodPass } from '@/lib/personhood/pass';
 import { bindingFor, bindingForWallet, bindPerson, consumeChallenge, markVerified } from '@/lib/personhood/store';
 import { countNewVerification, dailyNewMax, newVerificationGate } from '@/lib/personhood/new-count';
+import { zkpassportOpenToNew } from '@/lib/document/config';
 import { signInLimited } from '@/lib/security/signInLimit';
 import { acquireVerifySlot } from '@/lib/personhood/verifyQueue';
 
@@ -87,6 +88,8 @@ export async function POST(req: NextRequest) {
   const existing = await bindingFor(dKey, pKey);
   const isNew = !existing && !(wallet && (await bindingForWallet(wallet)));
   if (isNew) {
+    // The operator can close this way in to new people for good (D6), once another one exists.
+    if (!zkpassportOpenToNew()) return fail(429, 'NEW_PAUSED');
     // ID-04: with the brake set, an unreadable count refuses (lib/personhood/new-count.ts newVerificationGate).
     if (!(await newVerificationGate(dailyNewMax()))) return fail(429, 'NEW_PAUSED');
   }

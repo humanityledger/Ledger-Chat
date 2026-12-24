@@ -46,4 +46,7 @@ export function levelOfKey(key: KeyObject): Level {
   return bits >= 384 ? 'strong' : 'legacy';
 }
 
+/** "rsa4096", "ec384": the size and not the name of the curve, which would point at a few countries. */
+export const sizeOf = (key: KeyObject): string => (key.asymmetricKeyType === 'ec' ? `ec${CURVE_BITS[key.asymmetricKeyDetails?.namedCurve ?? ''] ?? 0}` : `rsa${key.asymmetricKeyDetails?.modulusLength ?? 0}`);
+
 export const weakest = (levels: readonly Level[]): Level => (levels.includes('legacy') ? 'legacy' : 'strong');

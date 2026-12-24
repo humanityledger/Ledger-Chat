@@ -34,6 +34,12 @@ export const PERSONHOOD_VERIFIED_TTL_MS = 30 * 60 * 1000;
 /** HttpOnly cookie that ties a ZKPassport request to the browser that asked for it. */
 export const PERSONHOOD_NONCE_COOKIE = 'hl_ph_nonce';
 
+/** The same for a document read by the app (app/api/personhood/document). Sent to those two routes only. */
+export const DOCUMENT_NONCE_COOKIE = 'hl_doc_nonce';
+export function documentNonceCookie() {
+  return { httpOnly: true as const, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' as const, path: '/api/personhood/document' as const, maxAge: PERSONHOOD_CHALLENGE_TTL_MS / 1000 };
+}
+
 /** On unless the operator writes PERSONHOOD_REQUIRED=off (emergency switch, see docs/PERSONHOOD.md). */
 export function personhoodRequired(v: string | undefined = process.env.PERSONHOOD_REQUIRED): boolean {
   const s = String(v ?? '').trim().toLowerCase();

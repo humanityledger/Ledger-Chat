@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { personhoodRequired, type PersonhoodStatus } from '@/lib/personhood/config';
 import { applyPersonhoodPass } from '@/lib/personhood/pass';
-import { readBinding } from '@/lib/personhood/store';
+import { faceChecked, readBinding } from '@/lib/personhood/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -27,9 +27,9 @@ export async function GET(req: NextRequest) {
   const body: PersonhoodStatus = {
     required: personhoodRequired(), verified: !!row, since: row ? new Date(row.createdAt).toISOString() : null, wallet,
     // The gold-tick name (given name + surname initial); missing on accounts verified before it was kept.
-    name: row?.displayName ?? null, needsName: !!row && !row.displayName,
+    name: row?.displayName ?? null, needsName: faceChecked(row) && !row?.displayName,
   };
   const res = NextResponse.json(body, { headers: NO_STORE });
-  await applyPersonhoodPass(res, wallet, !!row);
+  await applyPersonhoodPass(res, wallet, !!row, faceChecked(row));
   return res;
 }
