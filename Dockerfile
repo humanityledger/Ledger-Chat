@@ -194,7 +194,8 @@ ARG NEXT_PUBLIC_L2_RAILS
 ARG NEXT_PUBLIC_NEMI_URL
 # "Is it still the same person?" (docs/design/SAME_PERSON.md): on unless it says off.
 ARG NEXT_PUBLIC_SAME_PERSON
-# Claude on the phone with each person's own Anthropic key (docs/design/AGENT_ON_PHONE.md): off unless "1".
+# Claude on the phone with each person's own Anthropic key (docs/design/AGENT_ON_PHONE.md): "1" for everyone, "pilot" for
+# AGENT_PILOT_ACCOUNTS (a server variable, not a build one), off otherwise.
 ARG NEXT_PUBLIC_AGENT_CHAT
 ARG NEXT_PUBLIC_ZKPASSPORT_ADDRESS
 # The laboratory of the blind mailboxes (/lab, docs/research/BLIND_MAILBOXES.md). Empty: it says that there are no servers.

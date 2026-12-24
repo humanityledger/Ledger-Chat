@@ -8,13 +8,7 @@
  * This decides what Ledger Chat shows. It guards no money: Oxide's contracts are open to anyone, and each account's
  * money moves only with its own keys.
  */
-const ADDRESS = /^0x[0-9a-f]{40}$/;
-
-/** Read strictly: one malformed entry empties the list, so a typo never opens it to someone else. */
-export function pilotAccounts(raw: string | undefined): ReadonlySet<string> {
-  const parts = String(raw ?? '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
-  return new Set(parts.length <= 10 && parts.every((x) => ADDRESS.test(x)) ? parts : []);
-}
+export { pilotAccounts } from '@/lib/access/pilot-accounts';
 
 export async function askOxidePilot(account: string, fetchImpl: typeof fetch = fetch): Promise<boolean> {
   try {

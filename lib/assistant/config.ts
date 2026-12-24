@@ -1,10 +1,14 @@
 /**
  * lib/assistant/config.ts: Claude on the phone, with the person's own Anthropic key and no computer
- * (docs/design/AGENT_ON_PHONE.md). Off unless the build says NEXT_PUBLIC_AGENT_CHAT=1.
+ * (docs/design/AGENT_ON_PHONE.md). NEXT_PUBLIC_AGENT_CHAT, fixed at build time: "1" for everyone, "pilot" for a few accounts
+ * (pilot.ts), anything else off.
  *
  * No imports: middleware.ts reads this file on the Edge runtime.
  */
-export const agentChatOn = (v: string | undefined = process.env.NEXT_PUBLIC_AGENT_CHAT): boolean => v === '1';
+export type AgentMode = 'off' | 'pilot' | 'on';
+export const agentChatMode = (v: string | undefined = process.env.NEXT_PUBLIC_AGENT_CHAT): AgentMode => (v === '1' ? 'on' : v === 'pilot' ? 'pilot' : 'off');
+/** Whether the page exists. Who is led to it is useAgentEntry (pilot.ts). */
+export const agentChatOn = (v: string | undefined = process.env.NEXT_PUBLIC_AGENT_CHAT): boolean => agentChatMode(v) !== 'off';
 
 export const AGENT_CHAT_PATH = '/agent/chat';
 export const API_ORIGIN = 'https://api.anthropic.com';

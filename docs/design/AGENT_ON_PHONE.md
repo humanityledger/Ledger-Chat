@@ -1,6 +1,6 @@
 # Ledger Agent on the phone: Claude with the person's own key, and no computer
 
-24 December 2026. **Built, off by default.** It exists only in a build with `NEXT_PUBLIC_AGENT_CHAT=1`; in any other, `/agent/chat` is a 404 and nothing leads to it. The agent of `docs/design/AGENT_BRIDGE.md`, which works on a computer, is a different thing and does not change.
+24 December 2026. **Built, off by default.** `NEXT_PUBLIC_AGENT_CHAT` decides, at build time: `pilot` shows it in the app only to the accounts of `AGENT_PILOT_ACCOUNTS`, `1` to everyone. With anything else `/agent/chat` is a 404 and nothing leads to it. In a pilot the page opens for anyone who has its address: it holds nothing of ours, and each person brings their own key. The agent of `docs/design/AGENT_BRIDGE.md`, which works on a computer, is a different thing and does not change.
 
 ## 1. What a person gets
 
@@ -56,7 +56,7 @@ Refused on purpose: the sign-in of a Claude subscription, which Anthropic does n
 1. A real question with a real key, on an iPhone and on an Android phone. The steps are in `docs/audit/VERIFICATION_2026-12-24_AGENT_ON_PHONE.md`.
 2. The privacy policy (OD-8, for counsel; `lib/docs/pages/legal.ts` is not touched). Proposal: *"If you choose to use Ledger Agent with your own Anthropic key, what you send to it goes from your device straight to Anthropic, PBC, under your agreement with them. It does not pass through our servers and we do not receive a copy."*
 3. In the App Store, rule 5.1.2(i) asks to say which company gets the data and to ask first. The first screen does both.
-4. Build variable `NEXT_PUBLIC_AGENT_CHAT=1`. To turn it off, empty it and build again; what people saved stays on their devices until they erase it.
+4. Build variable `NEXT_PUBLIC_AGENT_CHAT`: first `pilot`, with the operator's address in `AGENT_PILOT_ACCOUNTS`; then `1`. To turn it off, empty it and build again; what people saved stays on their devices until they erase it.
 
 ## 6. Known limits
 

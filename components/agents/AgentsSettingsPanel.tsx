@@ -5,7 +5,8 @@
  */
 import React, { useState } from 'react';
 import { Bot, Copy, Check, Trash2 } from 'lucide-react';
-import { AGENT_CHAT_PATH, agentChatOn } from '@/lib/assistant/config';
+import { AGENT_CHAT_PATH } from '@/lib/assistant/config';
+import { useAgentEntry } from '@/lib/assistant/pilot';
 import { useT } from '@/lib/i18n/client';
 import { useLinkedAgents } from '@/lib/agents/linked-agents';
 import { AgentLinkByCode } from './AgentLinkByCode';
@@ -26,6 +27,7 @@ const ERRORS: Record<string, string> = {
 function short(a: string) { return `${a.slice(0, 6)}…${a.slice(-4)}`; }
 
 export function AgentsSettingsPanel() {
+  const agentEntry = useAgentEntry();
   const t = useT();
   const { status, agents, refresh } = useLinkedAgents();
   const [address, setAddress] = useState('');
@@ -74,7 +76,7 @@ export function AgentsSettingsPanel() {
         <p className="text-[14px] leading-relaxed text-[#4b4f3b]">{t('A linked agent, such as Claude Code on your computer, can message you here and ask before risky steps. It has its own identity, sees only your chat with it, and cannot send money or act as you.')}</p>
       </div>
 
-      {agentChatOn() && (
+      {agentEntry && (
         <div className="lg-card rounded-[20px] border border-[#e8e8e6] bg-white p-5 space-y-3">
           <p className="text-[15px] font-semibold text-[#141900]">{t('Ask on this device')}</p>
           <p className="text-[14px] leading-relaxed text-[#4b4f3b]">{t('Claude answers here with your own Anthropic key, with no computer. Your questions go straight to Anthropic, not through Ledger Chat.')}</p>
