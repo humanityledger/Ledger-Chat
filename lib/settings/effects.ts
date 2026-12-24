@@ -64,6 +64,7 @@ export const SETTING_EFFECTS: Partial<Record<keyof LedgerProtocolSettings, Setti
   watermark_enabled: { effect: 'lib/hooks/useSettingsEffect.ts', what: 'Faint watermark behind the conversation (CSS variable).' },
   sticker_effects: { effect: 'components/chat/LedgerSettingsFull.tsx', what: 'Full-screen sticker effects; the synced value is applied to the sticker scene (StickerSceneHost).' },
   high_contrast: { effect: 'lib/wallet/SettingsEnginePXE.ts', what: 'More contrast (design 232): ld-contrast-more on <html>; app/ledger-ds.css darkens borders and secondary text, not the status colours.' },
+  emoji_style: { effect: 'lib/wallet/SettingsEnginePXE.ts', what: 'Which emoji you see (design 234): data-emoji="app" on <html> puts Twemoji, served from our site, in the --font-emoji slot of app/ledger-tokens.css; the characters sent do not change.' },
   story_archive: { effect: 'components/chat/LedgerUpdatesTab.tsx', what: 'Archived stories (design 154): each device that opens Stories keeps a copy of your stories in IndexedDB and shows it after 24 hours.' },
   language: { effect: 'lib/wallet/SettingsEnginePXE.ts', what: 'The language chosen on one device is applied on the others; empty = each device keeps its own.' },
 

@@ -7666,5 +7666,14 @@
  "Video call · Ledger Chat": "Видеозвонок · Ledger Chat",
  "Only the name": "Только имя",
  "Sara Ruiz · Wrote to you": "Сара Руис · Пишет вам",
- "The alert shows who wrote, not what: the text does not show on the lock screen. This device writes the name; an alert that comes through our server says only “New message”.": "Уведомление показывает, кто написал, но не что: текст не появляется на экране блокировки. Имя подставляет это устройство; уведомление, пришедшее через наш сервер, сообщает только «Новое сообщение»."
+ "The alert shows who wrote, not what: the text does not show on the lock screen. This device writes the name; an alert that comes through our server says only “New message”.": "Уведомление показывает, кто написал, но не что: текст не появляется на экране блокировки. Имя подставляет это устройство; уведомление, пришедшее через наш сервер, сообщает только «Новое сообщение».",
+ "Emoji": "Эмодзи",
+ "Which emoji you see": "Какие эмодзи вы видите",
+ "Your device's": "Как на вашем устройстве",
+ "Apple, Google, Microsoft or others, depending on the device": "Apple, Google, Microsoft или другие — в зависимости от устройства",
+ "Twemoji": "Twemoji",
+ "The same on every device. Fetched once from our site, about 0.5 MB.": "Одинаковые на всех устройствах. Загружаются один раз с нашего сайта, около 0,5 МБ.",
+ "The emoji you send are the same; only how they are drawn on your screen changes. The choice reaches your other devices.": "Отправляемые эмодзи не меняются — меняется только то, как они выглядят на вашем экране. Выбор действует и на других ваших устройствах.",
+ "Twemoji art by Twitter and contributors, CC BY 4.0.": "Рисунки Twemoji — Twitter и соавторы, CC BY 4.0.",
+ "Licence": "Лицензия"
 }

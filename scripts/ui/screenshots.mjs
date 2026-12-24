@@ -297,6 +297,17 @@ const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help',
         await page.getByRole('switch', { name: 'More contrast' }).click({ timeout: 10000 });
         await page.waitForTimeout(300);
         await page.screenshot({ path: path.join(out, `harness-settings-contrast-390x844.png`) });
+        // Chat appearance › Emoji (design 234): the device's own, then Twemoji from our site.
+        await page.goto(`${base}/chat?e2e=settings`, { waitUntil: 'networkidle', timeout: 60000 });
+        await page.click(`[data-settings-item="chat"]`, { timeout: 10000 });
+        await page.getByRole('button', { name: /^Emoji/ }).first().click({ timeout: 10000 });
+        await page.waitForSelector('[data-testid="settings-emoji"]', { timeout: 10000 });
+        await page.screenshot({ path: path.join(out, `harness-settings-emoji-390x844.png`) });
+        await page.getByRole('radio', { name: /^Twemoji/ }).click({ timeout: 10000 });
+        await page.waitForSelector('[data-testid="emoji-preview"][data-emoji-style="app"]', { timeout: 10000 });
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: path.join(out, `harness-settings-emoji-app-390x844.png`) });
       }
       // About › What's new (design 048): the newest releases of the changelog, English, no request.
       if (id === 'about') {
