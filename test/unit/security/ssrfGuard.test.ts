@@ -25,6 +25,11 @@ describe('validateUrlForFetch (B-031 SSRF Guard)', () => {
     expect(validateUrlForFetch('http://localhost:3000/api').safe).toBe(false);
   });
 
+  it('blocks private IPv6 addresses, and not the names that begin like one', () => {
+    for (const ip of ['fc00::1', 'fd12:3456::1', 'fe80::1', '::1', '::ffff:10.0.0.1']) expect(validateUrlForFetch(`https://[${ip}]/x`).safe, ip).toBe(false);
+    for (const name of ['fcm.googleapis.com', 'www.fcbarcelona.com', 'fda.gov', 'fd.nl']) expect(validateUrlForFetch(`https://${name}/x`).safe, name).toBe(true);
+  });
+
   it('blocks non-HTTP protocols (file://, ftp://, gopher://)', () => {
     expect(validateUrlForFetch('file:///etc/passwd').safe).toBe(false);
     expect(validateUrlForFetch('ftp://anonymous@ftp.example.com').safe).toBe(false);

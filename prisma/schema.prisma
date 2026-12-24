@@ -1942,6 +1942,21 @@ model CommunityPermission {
   community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
 }
 
+/// One row per browser with notifications on (lib/push/devices.ts). PushSubscription, below, keeps one per account and is only there
+/// for the version before this one.
+model PushDevice {
+  id            String   @id @default(uuid())
+  walletAddress String
+  endpointHash  String   @unique
+  endpoint      String   @db.Text
+  p256dh        String
+  auth          String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([walletAddress, updatedAt])
+}
+
 model PushSubscription {
   id            String   @id @default(uuid())
   walletAddress String   @unique

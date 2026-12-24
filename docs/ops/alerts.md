@@ -13,7 +13,7 @@
 
 Funciona sola desde que se despliega. Para que llegue al teléfono hace falta una variable en Railway:
 
-- `OPS_ALERT_WALLETS`: tu cuenta de Ledger Chat (la dirección). Recibe una notificación si la tienes activada en Ajustes.
+- `OPS_ALERT_WALLETS`: tu cuenta de Ledger Chat (la dirección). Recibe una notificación en cada aparato donde la tengas activada en Ajustes.
 - `OPS_ALERT_EMAIL`: un correo. Usa `RESEND_API_KEY`.
 
 Avisa la segunda vez seguida que ve el problema (entre 5 y 10 minutos), junta varios en un mensaje, lo repite cada 6 horas y dice cuándo termina. Sin ninguna de las dos variables solo queda escrito en el registro del servidor.
