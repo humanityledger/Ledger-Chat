@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 24-dic, ola 88 (fichas del bloque B):** 123, 214 y 088 solo con ficha («Necesita decisión» del operador), sin código: 123 es moderación con efectos sobre terceros; 214 usa WebAuthn junto a la llave de la cuenta y su forma segura guarda credenciales nuevas en el servidor; 088 cambia la seguridad de la página (CSP o un lector de PDF de terceros). Las «Solo diseño» 004 y 054 siguen con su duda abierta y las demás «Falta una parte» con el motivo de su fila. 208 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 6ea38af.
+
 **Actualización 24-dic, ola 87 (primer arranque, bloque B):** integrada 030 con lo que ya sabe el dispositivo; sin rutas, ajustes ni datos nuevos, así que 220 no cambia. 015 sigue «Falta una parte»: la app entra directa en los chats tras recuperar, sin señal de recuperación, y el avance de comunidades y wallet no se mide. Las «Solo diseño» 004 y 054 siguen con su duda abierta y las demás «Falta una parte» con el motivo de su fila. 208 filas en «Integrado» según `scripts/design/map-status.py` sobre main a7f9487 (tras fusionar las olas 84, 85 y 86).
 
 **Actualización 24-dic, ola 86 (emoji, bloque C, ola 65 del plan):** integrada 234 con su ficha: los emoji del dispositivo o Twemoji, servidos desde nuestro sitio; nada nuevo sale del dispositivo salvo el ajuste. Las «Solo diseño» 004 y 054 siguen con su duda abierta y las «Falta una parte» con el motivo de su fila; 290, 291, 026, 034 y 035 están en PR abiertos. 207 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` b612efa (tras fusionar las olas 84 y 85).
