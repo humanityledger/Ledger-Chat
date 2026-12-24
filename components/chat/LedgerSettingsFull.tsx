@@ -14,6 +14,8 @@ import { MessagingStatusPanel } from '@/components/chat/settings/MessagingStatus
 import { MutedChatsSheet } from '@/components/chat/settings/MutedChatsSheet';
 import { NotificationExceptionsSheet } from '@/components/chat/settings/NotificationExceptionsSheet';
 import { AccessibilityPanel } from '@/components/chat/settings/AccessibilityPanel';
+import { EmojiStylePanel } from '@/components/chat/settings/EmojiStylePanel';
+import { emojiStyleOf } from '@/lib/chat/emoji-style';
 import { AboutPanel } from '@/components/chat/settings/AboutPanel';
 import { HelpArticlesPanel } from '@/components/chat/settings/HelpArticlesPanel';
 import { HumanVerificationCenter } from '@/components/g8/HumanVerificationCenter';
@@ -28,7 +30,7 @@ import {
   QrCode, Link, Unlink, Sun, Sliders, HardDrive, Archive, Clock,
   Mic, Video, VideoOff, WifiOff, BellOff, BellRing, EyeOff, FileText, Star, Hash,
   ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle,
-  Pencil, History, Gamepad2,
+  Pencil, History, Gamepad2, Smile,
 } from 'lucide-react';
 import { IdentitySettingsPanel, IdentitySummary } from '@/components/personhood/IdentitySettingsPanel';
 import { GoldTick, GoldTickFor } from '@/components/personhood/GoldTick';
@@ -1460,6 +1462,12 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   onTap={() => setModal('font_family')}
                 />
                 <Row
+                  icon={<Smile size={18} />}
+                  label={tr("Emoji")}
+                  value={emojiStyleOf(settings.emoji_style) === 'app' ? tr("Twemoji") : tr("Your device's")}
+                  onTap={() => setModal('emoji_style')}
+                />
+                <Row
                   icon={<Sliders size={18} />}
                   label={tr("Text size")}
                   value={tr(textSizeName(settings.text_size ?? DEFAULT_TEXT_SIZE_LEVEL))}
@@ -2118,6 +2126,11 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   onOpenTextSize={() => setModal('font_size')}
                   onClose={() => setModal(null)}
                 />
+              )}
+
+              {/* ── Emoji (234) ── */}
+              {modal === 'emoji_style' && (
+                <EmojiStylePanel value={settings.emoji_style} onChange={v => updateSetting('emoji_style', v)} onClose={() => setModal(null)} />
               )}
 
               {/* ── Manage Media ── */}

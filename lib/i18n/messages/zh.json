@@ -7660,5 +7660,14 @@
  "Could not be checked": "无法查看",
  "In common": "共同点",
  "With {name}": "与 {name}",
- "Only communities you are both in. Their member lists already show this to every member.": "只显示你们都加入的社区。这些社区的成员名单本来就对每位成员可见。"
+ "Only communities you are both in. Their member lists already show this to every member.": "只显示你们都加入的社区。这些社区的成员名单本来就对每位成员可见。",
+ "Emoji": "表情符号",
+ "Which emoji you see": "你看到的表情符号",
+ "Your device's": "设备自带",
+ "Apple, Google, Microsoft or others, depending on the device": "Apple、Google、Microsoft 或其他，取决于设备",
+ "Twemoji": "Twemoji",
+ "The same on every device. Fetched once from our site, about 0.5 MB.": "在每台设备上都一样。从我们的网站下载一次，约 0.5 MB。",
+ "The emoji you send are the same; only how they are drawn on your screen changes. The choice reaches your other devices.": "你发送的表情符号不变，只是在你屏幕上的画法不同。这个选择会同步到你的其他设备。",
+ "Twemoji art by Twitter and contributors, CC BY 4.0.": "Twemoji 图案由 Twitter 及贡献者绘制，CC BY 4.0。",
+ "Licence": "许可证"
 }

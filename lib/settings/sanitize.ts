@@ -1,6 +1,7 @@
 import { DEFAULT_PXE_SETTINGS, SYNCED_SETTING_KEYS } from '@/lib/settings/schema';
 import { isAutoDeleteTimer } from '@/lib/chat/autoDelete';
 import { CHAT_FONTS } from '@/lib/chat/fonts';
+import { isEmojiStyle } from '@/lib/chat/emoji-style';
 import { PUBLIC_TIP_TOKENS } from '@/lib/payments/publicTipTokens';
 
 /** Settings with a closed set of values: anything else is dropped. */
@@ -9,6 +10,7 @@ const ENUMS: Record<string, (v: unknown) => boolean> = {
   font_family: v => CHAT_FONTS.some(f => f.id === v) || v === 'space-mono' || v === 'satoshi',
   default_token: v => PUBLIC_TIP_TOKENS.some(t => t.symbol === v),
   text_size: v => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 4,
+  emoji_style: isEmojiStyle,
   language: v => v === '' || v === 'en' || v === 'es' || v === 'de' || v === 'ru' || v === 'zh',
 };
 

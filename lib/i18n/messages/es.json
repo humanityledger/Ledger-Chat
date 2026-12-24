@@ -7660,5 +7660,14 @@
  "Could not be checked": "No se pudo comprobar",
  "In common": "En común",
  "With {name}": "Con {name}",
- "Only communities you are both in. Their member lists already show this to every member.": "Solo las comunidades en las que estáis los dos. Sus listas de miembros ya lo muestran a cada miembro."
+ "Only communities you are both in. Their member lists already show this to every member.": "Solo las comunidades en las que estáis los dos. Sus listas de miembros ya lo muestran a cada miembro.",
+ "Emoji": "Emoji",
+ "Which emoji you see": "Qué emoji ves",
+ "Your device's": "Los de tu dispositivo",
+ "Apple, Google, Microsoft or others, depending on the device": "Apple, Google, Microsoft u otros, según el dispositivo",
+ "Twemoji": "Twemoji",
+ "The same on every device. Fetched once from our site, about 0.5 MB.": "Iguales en todos los dispositivos. Se descargan una vez de nuestro sitio, unos 0,5 MB.",
+ "The emoji you send are the same; only how they are drawn on your screen changes. The choice reaches your other devices.": "Los emoji que envías son los mismos; solo cambia cómo se dibujan en tu pantalla. La elección llega a tus otros dispositivos.",
+ "Twemoji art by Twitter and contributors, CC BY 4.0.": "Dibujos de Twemoji, de Twitter y colaboradores, CC BY 4.0.",
+ "Licence": "Licencia"
 }
