@@ -14,6 +14,7 @@
  * 24 Dec 2026: and so are its format and its rule (lib/boot/chunk-recovery.ts). The script keeps a list and
  * this file kept one number, so neither could read the other and together they had no limit at all.
  */
+import { onceStill } from '@/lib/aztec/single-flight';
 import { decideChunkRecovery, MAX_AUTO_RELOADS, MIN_RELOAD_GAP_MS, RELOAD_WINDOW_MS } from '@/lib/boot/chunk-recovery';
 
 export const CHUNK_RELOAD_KEY = 'chunk_reload_ts';
@@ -56,7 +57,7 @@ export function reloadForFreshChunks(
   } catch {
     return false;
   }
-  const reload = () => window.location.reload();
+  const reload = () => onceStill(() => window.location.reload());
   if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return;

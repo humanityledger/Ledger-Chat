@@ -1,27 +1,52 @@
 name: ️ System Core  Contract Tests & API Coverage
 
+# 24 Dec 2026: "Contract Tests (Hardhat)" is required to merge, and this ran only when certain folders changed, so a pull request
+# that touched none of them waited for ever for a check that would never come. It now always answers: with the tests when
+# something they cover changed, and as skipped, which GitHub counts as passed, when nothing did. Pushes to other branches are
+# tested by their pull request (X-80).
 on:
   push:
+    branches: [main]
     paths:
       - 'contracts/**'
       - 'test/**'
       - 'app/api/**'
       - 'scripts/deploy-system.ts'
   pull_request:
-    paths:
-      - 'contracts/**'
-      - 'test/**'
-      - 'app/api/**'
+    branches: [main]
 
 permissions:
   contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.look.outputs.code }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        # If GitHub does not say, the tests run.
+        run: |
+          if [ -z "$NUMBER" ] || ! files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files" --jq '.[].filename'); then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if grep -qE '^(contracts|test|app/api|lib|scripts|ignition)/|^(hardhat|foundry|package|tsconfig)|^\.github/workflows/system-core' <<< "$files"; then echo "code=true"; else echo "code=false"; fi >> "$GITHUB_OUTPUT"
+
   # 
   # JOB 1: Smart Contract Unit Tests (Hardhat + hardhat-network-helpers)
   # 
   contract-tests:
     name:  Contract Tests (Hardhat)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
@@ -62,6 +87,8 @@ jobs:
   # 
   api-typecheck:
     name:  API Routes Type Safety
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
 

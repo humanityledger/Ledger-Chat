@@ -503,7 +503,11 @@ document.addEventListener('focusout',off,true);
     clearAndReload();
   }
 
+  var asked = 0;
   function clearAndReload() {
+    // Not in the middle of a payment (lib/aztec/single-flight.ts moneyMoving): it would be lost. Half an hour at most.
+    var moving = false; try { moving = !!window.__hlMoneyMoving && window.__hlMoneyMoving(); } catch (e) {}
+    if (moving && asked++ < 1800) { setTimeout(clearAndReload, 1000); return; }
     // Tell the Service Worker to clear all its caches before we reload
 
     if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {

@@ -6,7 +6,6 @@ name: Clone Detection Monitor — Humanity Ledger
 # This GitHub Action runs daily and:
 #  1. Searches GitHub for forks of the Humanity Ledger repository
 #  2. Searches npm/web for packages using our unique identifiers
-#  3. Queries the beacon API for unauthorized deployments
 #  4. Sends a daily summary email to Humanity Ledger Protocol
 #
 # Schedule: Daily at 08:00 UTC (10:00 Madrid / Romania time)
@@ -38,7 +37,7 @@ jobs:
       - name: Count GitHub forks
         id: forks
         run: |
-          FORKS=$(curl -s "https://api.github.com/repos/humanityledger/Humanity-Ledger" \
+          FORKS=$(curl -s "https://api.github.com/repos/${{ github.repository }}" \
             -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
             | jq '.forks_count // 0')
           echo "FORK_COUNT=$FORKS" >> $GITHUB_OUTPUT
@@ -48,9 +47,9 @@ jobs:
       - name: List recent forks
         id: fork_list
         run: |
-          curl -s "https://api.github.com/repos/humanityledger/Humanity-Ledger/forks?sort=newest&per_page=50" \
+          curl -s "https://api.github.com/repos/${{ github.repository }}/forks?sort=newest&per_page=50" \
             -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-            | jq -r '.[] | "  - \(.full_name) | Stars: \(.stargazers_count) | Updated: \(.updated_at) | URL: \(.html_url)"' \
+            | jq -r 'if type == "array" then .[] else error("GitHub did not answer with a list") end | "  - \(.full_name) | Stars: \(.stargazers_count) | Updated: \(.updated_at) | URL: \(.html_url)"' \
             > fork_list.txt
           cat fork_list.txt
           FORK_DETAIL=$(cat fork_list.txt)
@@ -74,27 +73,8 @@ jobs:
           echo "$RESULTS" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
 
-      # ── Step 4: Query beacon API for unauthorized deployments ────────────
-      - name: Query clone beacon registry
-        id: beacon
-        run: |
-          if [ -n "${{ secrets.HL_ADMIN_KEY }}" ]; then
-            BEACON_DATA=$(curl -s \
-              "https://ledgerchat.org/api/internal/beacon?key=${{ secrets.HL_ADMIN_KEY }}" \
-              --max-time 10 || echo '{"error": "Beacon unreachable"}')
-            CLONE_COUNT=$(echo "$BEACON_DATA" | jq '.summary.clones // "N/A"' 2>/dev/null || echo "N/A")
-            TOTAL_DEPLOYS=$(echo "$BEACON_DATA" | jq '.summary.total // "N/A"' 2>/dev/null || echo "N/A")
-            ORIGINS=$(echo "$BEACON_DATA" | jq -r '.summary.uniqueOrigins[]? // empty' 2>/dev/null | head -20 | sed 's/^/  - /' || echo "  (none)")
-          else
-            CLONE_COUNT="N/A (HL_ADMIN_KEY not set)"
-            TOTAL_DEPLOYS="N/A"
-            ORIGINS="N/A"
-          fi
-          echo "CLONE_COUNT=$CLONE_COUNT" >> $GITHUB_OUTPUT
-          echo "TOTAL_DEPLOYS=$TOTAL_DEPLOYS" >> $GITHUB_OUTPUT
-          echo "BEACON_ORIGINS<<EOF" >> $GITHUB_OUTPUT
-          echo "$ORIGINS" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+      # Step 4 asked /api/internal/beacon, retired since 28 October 2026 (lib/security/retiredRoutes.ts), and sent it an
+      # administration key inside the address, where it stays in logs. Removed on 24 December 2026.
 
       # ── Step 5: Build and store the daily report ─────────────────────────
       - name: Build daily clone report
@@ -112,14 +92,6 @@ jobs:
           | Metric | Value |
           |--------|-------|
           | GitHub Forks | ${{ steps.forks.outputs.FORK_COUNT }} |
-          | Unauthorized Deployments (Beacon) | ${{ steps.beacon.outputs.CLONE_COUNT }} |
-          | Total Deployments Tracked | ${{ steps.beacon.outputs.TOTAL_DEPLOYS }} |
-
-          ---
-
-          ## 🔴 Beacon — Detected Deployment Origins
-
-          ${{ steps.beacon.outputs.BEACON_ORIGINS }}
 
           ---
 
@@ -138,7 +110,7 @@ jobs:
           ## ⚖️ How to File a DMCA Takedown
 
           1. GitHub: https://github.com/contact/dmca
-          2. Original repo: https://github.com/humanityledger/Humanity-Ledger
+          2. Original repo: https://github.com/${{ github.repository }}
           3. Ownership proof: https://ledgerchat.org/legal/ownership
           4. Contact: legal@ledgerchat.org
 
@@ -157,48 +129,5 @@ jobs:
           path: daily_clone_report.md
           retention-days: 30
 
-      # ── Step 7: Create GitHub Issue if new clones detected ───────────────
-      - name: Create issue if suspicious forks found
-        if: steps.forks.outputs.FORK_COUNT > 0
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
-        with:
-          script: |
-            const forkCount = parseInt('${{ steps.forks.outputs.FORK_COUNT }}', 10);
-            const cloneCount = '${{ steps.beacon.outputs.CLONE_COUNT }}';
-            const date = new Date().toISOString().split('T')[0];
-
-            // Only create issue if clone count increased (avoid spam)
-            const title = `[CLONE MONITOR] ${date} — ${forkCount} forks | ${cloneCount} unauthorized deployments`;
-            const body = `
-            ## Daily Clone Detection Report
-
-            **Date:** ${date}
-            **Owner:** Humanity Ledger Protocol
-
-            | Metric | Count |
-            |--------|-------|
-            | GitHub Forks | ${forkCount} |
-            | Unauthorized Deployments | ${cloneCount} |
-
-            ### Fork List
-            \`\`\`
-            ${{ steps.fork_list.outputs.FORK_DETAIL }}
-            \`\`\`
-
-            ### Deployment Origins
-            \`\`\`
-            ${{ steps.beacon.outputs.BEACON_ORIGINS }}
-            \`\`\`
-
-            **Action required:** Review the above and file DMCA takedowns for any commercial clones.
-            - DMCA: https://github.com/contact/dmca
-            - Ownership proof: https://ledgerchat.org/legal/ownership
-            `;
-
-            await github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title,
-              body,
-              labels: ['clone-detection', 'legal'],
-            });
+      # A step that opened an issue a day while there was any fork was removed on 24 December 2026: it had no permission to
+      # open one, and a fork is allowed by the licences of this repository. The report is what a person reads.
