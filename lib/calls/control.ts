@@ -20,6 +20,8 @@ export interface MediaState {
   mic: boolean;
   /** A camera is on and being sent. */
   cam: boolean;
+  /** The camera is on and its picture stopped, to leave the network to the voice (lib/calls/adapt.ts). */
+  hold?: boolean;
 }
 
 export type CallControl = { t: 'bye' } | { t: 'bye-ack' } | ({ t: 'state' } & MediaState);
@@ -50,7 +52,7 @@ export function parseControl(data: unknown): CallControl | null {
   try { m = JSON.parse(data); } catch { return null; }
   if (!m || typeof m !== 'object' || m.hl !== VERSION) return null;
   if (m.t === 'bye' || m.t === 'bye-ack') return { t: m.t };
-  if (m.t === 'state' && typeof m.mic === 'boolean' && typeof m.cam === 'boolean') return { t: 'state', mic: m.mic, cam: m.cam };
+  if (m.t === 'state' && typeof m.mic === 'boolean' && typeof m.cam === 'boolean') return { t: 'state', mic: m.mic, cam: m.cam, ...(m.hold === true && !m.cam ? { hold: true } : {}) };
   return null;
 }
 

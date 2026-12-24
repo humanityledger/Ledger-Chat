@@ -488,6 +488,8 @@
   margin: 0 auto;
   z-index: 1;
 }
+/* Video call with your own picture in a top corner: over the dock, where nothing is drawn. */
+.weakNoteLow { top: auto; bottom: calc(max(32px, env(safe-area-inset-bottom, 32px)) + 100px); }
 .weakNoteIcon { flex: none; margin-top: 1px; color: var(--ld-warn, #8f5b00); }
 /* The other person's microphone or camera is off (lib/calls/control.ts). */
 .peerNote { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 8px 0 0; font-size: 14px; color: #626554; }
