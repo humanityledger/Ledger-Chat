@@ -1,6 +1,22 @@
 # Changelog
 
-## Unreleased
+## 3.3.0 (2026-12-24)
+
+It installs with one line from ledgerchat.org, with no npm and no Node.js, and opens with an icon.
+
+Added
+- **An installer for Windows, macOS and Linux** (`installer/`). For one user, without administrator rights, with its own copy of Node.js. Node.js and the agent are checked against SHA-256 values in the script, each library against the lock file. Only the native libraries of that system are kept.
+- **`start`**, which the icon opens. The first time it links the agent, asks for a folder and checks Claude Code; after that it asks nothing and listens. If Claude Code is missing it shows Anthropic's own install command and runs it only after a yes. If the agent was revoked in Ledger Chat, it links it again. It says when there is a newer version.
+- `check-install`: whether the native library of the network in use loads on this computer.
+
+Changed
+- Closing the window stops the agent in order, and it says goodbye in the chat.
+- A folder dropped on the terminal is understood, in `setup` too.
+- `mcp` prints the full path of the command when it was installed this way.
+- Ledger Chat calls the section "Ledger Agent" instead of "AI agents".
+
+Known limit
+- XMTP SDK 8 has no library for Macs with an Intel processor. They work on the XMTP Labs network, and will stop when Ledger Chat moves to its own.
 
 Fixed
 - On Ledger Chat's own network the agent keeps the inbox it has on the XMTP Labs network. SDK 8 derives another one by default.

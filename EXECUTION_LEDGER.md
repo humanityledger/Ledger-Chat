@@ -12,6 +12,10 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 24-Dic (Claude): Ledger Agent en el ordenador sin npm ni Node.js: instalador propio, icono y todo en Ajustes → Ledger Agent | claude/agente-en-el-ordenador
+  - Partía de un comando que nadie podía ejecutar: `ledgerchat-agent` no existe en npm (404). Ahora lo sirve ledgerchat.org desde el propio despliegue (`scripts/agent-installer.mjs`).
+  - Verificado: paquete 141 pasan y 1 omitido; `install.sh` entero en Linux; `npx vitest run` 6.665 pasan (10 archivos sin cliente de Prisma en este entorno). Windows y macOS, en CI. Detalle: `docs/audit/VERIFICATION_2026-12-24_AGENT_ON_COMPUTER.md`.
+  - Falta: un Windows real con cuenta real. Antes de pasar a la red XMTP propia, una versión del agente que la use por defecto.
 - [~] SESSION 24-Dic (Claude): Ledger Agent, modo de prueba (#739) y mejoras (#742), fusionados por el operador; el idioma se descarga una vez (#744) | claude/idioma-una-vez
   - #744 verificado sobre 68212a7a: copy, patterns, brand, tsc, eslint; `npx vitest run` 6.750 pasan, 0 fallan. `next build` y 78 páginas comparadas en cuatro idiomas sobre fac6155f. Cifras en `docs/audit/VERIFICATION_2026-12-24_IDIOMA_UNA_VEZ.md`.
   - Corrección: #744 también se fusionó con «Unit Tests» en rojo. Los 6.750 tests pasaban, pero `provider.dom.test.ts` dejaba sin recoger 3 avisos de React que él mismo provoca, y la puerta local no los contó. Arreglado en claude/idioma-aviso-en-la-prueba: el test los recoge y los exige.
