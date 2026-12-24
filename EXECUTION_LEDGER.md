@@ -1132,6 +1132,11 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - scripts/xmtp/sdk-surface.mjs + sdk-map.json: the 53 members of SDK 5.2 in use, each with its replacement; a test keeps the list closed.
 - Evidence: docs/audit/VERIFICATION_2026-12-24_XMTP_F0.md. Not run against a backend. The switch is off.
 
+## 24 Dec 2026 — Calls: the programme, its register and its open decisions (claude/prompt-llamadas)
+- docs/plan/PROMPT_LLAMADAS_2026-12-24.md: 28 findings (what was measured, what was only read), 72 cases of what each person sees, network profiles from 3G to 5G, phases F0 to F10. No code changes.
+- docs/plan/LLAMADAS/: DECISIONES.md (D-01 to D-08, all open, for the operator) and REGISTRO.md.
+- Four documents in docs/infra/ that described LiveKit and a test with 8 people now say, on top, that they do not describe this app. The fifth, docs/runbooks/livekit.md, was already replaced in main by docs/runbooks/llamadas.md.
+
 ## 24 Dec 2026 — Encrypted communities open from the device, never stuck on loading (claude/communities-never-stuck)
 - Cause: opening a channel waited for a sync (up to 25 s) and then for every author's address, one after another without a limit. One answer that never came hid posts already on the device. Details that did not load also left "Loading the posts…" for ever.
 - Fix: posts held on the device show first (getGroupMessages `held`); addresses are asked at once and shown when they arrive; after 30 s without posts the screen offers Try again, which also asks for the details and drops a read that hangs.
