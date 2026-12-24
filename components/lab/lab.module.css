@@ -70,6 +70,26 @@
   .lists { gap: 28px; }
 }
 
+.h3 { font-size: 15px; margin: 40px 0 16px; }
+.bars { list-style: none; margin: 0 0 12px; padding: 0; max-width: 46em; display: grid; gap: 4px; }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--hl-border-strong); }
+.barLabel { font-size: 16px; line-height: 1.4; }
+.barValue { font-size: 18px; font-variant-numeric: tabular-nums; text-align: right; }
+.barTrack { grid-column: 1 / -1; height: 10px; background: var(--hl-bg-muted); border-radius: 999px; overflow: hidden; }
+.barFill, .barFillBad { display: block; height: 100%; border-radius: 999px; }
+.barFill { background: var(--ink); }
+.barFillBad { background: var(--lime); }
+.costs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 20px 0; max-width: 46em; }
+.costs div { display: flex; flex-direction: column; border-top: 1px solid var(--hl-border-strong); padding-top: 10px; }
+.costs dt { font: 500 13px/1.3 var(--font-text); letter-spacing: var(--type-label-tracking); text-transform: uppercase; color: var(--hl-ink-2); }
+.costs dd { margin: 4px 0 0; font-size: 26px; font-variant-numeric: tabular-nums; align-self: start; margin-top: auto; padding-top: 4px; }
+
+@media (min-width: 760px) {
+  .costs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .bar { grid-template-columns: minmax(0, 24em) minmax(0, 1fr) auto; }
+  .bar .barTrack { grid-column: auto; }
+}
+
 /* What helps to read the page: components/lab/Trick.tsx and Explain.tsx. */
 .contents { margin-top: 32px; }
 .contents ol { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0; padding: 0; list-style: none; }

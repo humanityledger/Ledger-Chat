@@ -74,6 +74,8 @@ And what the technique does not hide. A model of 64 people who open the applicat
 
 The numbers of the model are ours, not measured on people. The conclusion does not depend much on them: **hiding the box without hiding the hours is not enough.**
 
+[WAKEUP_PRIVACY.md](WAKEUP_PRIVACY.md) is what we did about it: a wake-up schedule that is a function of the clock alone, which takes that 100 % down to 1.4 % against a floor of 0.8 %, and costs 2.19 % of battery a day and up to an hour of waiting on an iPhone. Also simulated, also unreviewed.
+
 With five lines and a band of 99 %, about one run in twenty shows one of them outside by luck: run it again, and worry if it is the same line. Four runs on 23 December gave 49.3 to 50.8 %.
 
 This looks for mistakes in our code. It does not prove that no better attack exists.

@@ -13,6 +13,7 @@ import { Contents, Hours, Legend, Questions, WhoSees } from './Explain';
 import { Grid } from './Grid';
 import { Thread, type Line } from './Thread';
 import { Trick } from './Trick';
+import { Wakeups } from './Wakeups';
 import s from './lab.module.css';
 
 const LETTERS = 'ABCDE';
@@ -165,12 +166,13 @@ export function BlindLab() {
       <Trick />
       <Demo />
       <Game />
+      <Wakeups />
       <WhoSees />
       <section className={s.block} aria-labelledby="lab-limits">
         <h2 id="lab-limits" className={`brand-display ${s.h2}`}>{t('What it does not hide')}</h2>
         <ul className={s.limits}>
           <li>{t('If the two servers share what they see, they know who talks to whom, though not what is said. They must belong to two organisations with nothing in common. We have only one.')}</li>
-          <li>{t('When your phone is connected. In our own simulation, coincidences in connection times gave away most pairs within a day.')}</li>
+          <li>{t('When your phone is connected, unless it wakes on the timetable above: without it, coincidences in connection times gave away most pairs within a day.')}</li>
           <li>{t('That you use it, and your network address.')}</li>
           <li>{t('It does not work with the application closed, and it has not been measured on real phones.')}</li>
         </ul>
