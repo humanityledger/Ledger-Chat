@@ -304,7 +304,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted, onInboxRe
           <LdCard padded>
             <div className="flex flex-col items-center text-center gap-1">
               {avatar(r.user.address, r.user.avatarUrl, 72)}
-              <p className="ld-title mt-2 flex items-center gap-1">{r.user.nickname}<GoldTickFor address={r.user.address} size={15} /></p>
+              <p className="ld-title !mt-2 flex items-center gap-1">{r.user.nickname}<GoldTickFor address={r.user.address} size={15} /></p>
               <p className="ld-small tabular-nums">{short(r.user.address)}</p>
             </div>
           </LdCard>
@@ -339,7 +339,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted, onInboxRe
           <LdCard padded>
             <div className="flex flex-col items-center text-center gap-1">
               {avatar(p, null, 72)}
-              <p className="ld-title mt-2 flex items-center gap-1 tabular-nums">{short(p)}<GoldTickFor address={p} size={15} /></p>
+              <p className="ld-title !mt-2 flex items-center gap-1 tabular-nums">{short(p)}<GoldTickFor address={p} size={15} /></p>
               <p className="ld-small">{t('Wrote to you for the first time')}</p>
             </div>
           </LdCard>
@@ -407,7 +407,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted, onInboxRe
         <div className="flex flex-col gap-3" data-testid="invite">
           <LdCard padded>
             <p className="ld-body" style={{ fontWeight: 600 }}>{t('Join Ledger Chat')}</p>
-            <p className="ld-meta mt-1 [overflow-wrap:anywhere]">{invite}</p>
+            <p className="ld-meta !mt-1 [overflow-wrap:anywhere]">{invite}</p>
           </LdCard>
           <LdCard>
             {canShare && <LdRow leading={<Send size={18} aria-hidden="true" />} title={t('Send with another app')} onClick={shareInvite} />}
@@ -427,7 +427,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted, onInboxRe
           <EmptyState icon={<Shield size={22} />} title={t('We do not read your contacts')} text={t("Ledger Chat does not upload your phone's contacts. Nobody learns who you know, not even us.")} />
           <LdCard padded>
             <p className="ld-body" style={{ fontWeight: 600 }}>{t('How to find your people')}</p>
-            <ul className="ld-meta mt-2 list-disc pl-5 space-y-1">
+            <ul className="ld-meta !mt-2 list-disc pl-5 space-y-1">
               <li>{t('Share your username or your link.')}</li>
               <li>{t('Scan each other’s codes in person.')}</li>
               <li>{t('Join a community with an invitation.')}</li>

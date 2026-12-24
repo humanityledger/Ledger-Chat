@@ -75,7 +75,7 @@ export function LocalSearchResults(p: LocalSearchResultsProps) {
             <SearchX size={28} strokeWidth={1.6} />
           </div>
           <h2 className="ld-title">{tr("No results")}</h2>
-          <p className="ld-meta mt-1.5 max-w-[300px]">{tr("No chats, messages or files with those words on this device.")}</p>
+          <p className="ld-meta !mt-1.5 max-w-[300px]">{tr("No chats, messages or files with those words on this device.")}</p>
         </div>
         {(firstWord && p.onSearchFirstWord) || p.onFindUsername ? (
           <section className="px-4 md:px-3">

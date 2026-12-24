@@ -119,7 +119,7 @@ export function ChatListInboxEmpty({ onSearch, onShowCode }: { onSearch?: () => 
         <MessagesSquare size={28} strokeWidth={1.6} />
       </div>
       <h2 className="ld-title">{tr("You have no chats yet")}</h2>
-      <p className="ld-meta mt-1.5 max-w-[300px]">{tr("Share your username or your code so people can write to you, or search for someone.")}</p>
+      <p className="ld-meta !mt-1.5 max-w-[300px]">{tr("Share your username or your code so people can write to you, or search for someone.")}</p>
       {(onSearch || onShowCode) && (
         <div className="w-full max-w-[320px] mt-6 flex flex-col gap-2">
           {onSearch && (

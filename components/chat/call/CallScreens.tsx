@@ -477,11 +477,11 @@ function useVoicePulse(stream: MediaStream | null | undefined, active: boolean, 
 }
 
 /** «Camera off» and «Muted», with their icon: what the other person's app says about itself. */
-export function PeerMediaNote({ muted, cameraOff }: { muted: boolean; cameraOff: boolean }) {
+export function PeerMediaNote({ muted, cameraOff, pictureHeld = false }: { muted: boolean; cameraOff: boolean; pictureHeld?: boolean }) {
   const tr = useT();
   return (
     <p className={s.peerNote} role="status" data-testid="call-peer-media">
-      {cameraOff && <span><VideoOff size={14} strokeWidth={2} aria-hidden="true" />{tr("Camera off")}</span>}
+      {cameraOff && <span><VideoOff size={14} strokeWidth={2} aria-hidden="true" />{pictureHeld ? tr("Video paused: weak connection") : tr("Camera off")}</span>}
       {muted && <span><MicOff size={14} strokeWidth={2} aria-hidden="true" />{tr("Muted")}</span>}
     </p>
   );
@@ -499,6 +499,8 @@ export function AudioCallStage({
   levelStream,
   muted = false,
   cameraOff = false,
+  pictureHeld = false,
+  noteLow = false,
 }: {
   peerName: string;
   peerAddress?: string | null;
@@ -517,6 +519,10 @@ export function AudioCallStage({
   muted?: boolean;
   /** In a video call, their app says their camera is off: their picture shows instead of a black one. */
   cameraOff?: boolean;
+  /** Their camera is on, and its picture stopped to leave a weak network to the voice (lib/calls/adapt.ts). */
+  pictureHeld?: boolean;
+  /** In a video call your own picture is in a top corner: the note goes above the dock, not under it. */
+  noteLow?: boolean;
 }) {
   const tr = useT();
   const pulse = React.useRef<HTMLDivElement>(null);
@@ -528,7 +534,7 @@ export function AudioCallStage({
   return (
     <div className={s.stage}>
       {weak && (
-        <p className={`ld-note ${s.weakNote}`} data-testid="call-weak-note">
+        <p className={`ld-note ${s.weakNote} ${noteLow ? s.weakNoteLow : ''}`} data-testid="call-weak-note">
           <AlertTriangle size={16} strokeWidth={2.2} aria-hidden="true" className={s.weakNoteIcon} />
           <span>{tr("Weak connection: the sound may cut out.")}</span>
         </p>
@@ -547,7 +553,7 @@ export function AudioCallStage({
               ? tr("Low quality")
               : tr("Connected")}
         clock={connected ? (durationLabel ?? <CallClock startedAt={startedAt} />) : undefined}
-        note={connected && (muted || cameraOff) ? <PeerMediaNote muted={muted} cameraOff={cameraOff} /> : undefined}
+        note={connected && (muted || cameraOff) ? <PeerMediaNote muted={muted} cameraOff={cameraOff} pictureHeld={pictureHeld} /> : undefined}
       />
     </div>
   );

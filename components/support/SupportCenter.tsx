@@ -140,7 +140,7 @@ export function SupportCenter() {
         <>
           <LdNote>{t('Write to us about abuse, a child at risk, your account, payments, something that does not work, or to appeal a moderation decision. To report one message, account or community, use Report on it: it is faster.')}</LdNote>
           <Btn variant="secondary" className="w-full" data-testid="open-problem-report" onClick={() => { setView('problem'); setError(null); }}>{t('Report a problem')}</Btn>
-          <h2 className="ld-label mt-1">{unseen > 0 ? t('My tickets · {count} new answers', { count: unseen }) : t('My tickets')}</h2>
+          <h2 className="ld-label !mt-1">{unseen > 0 ? t('My tickets · {count} new answers', { count: unseen }) : t('My tickets')}</h2>
           {tickets === null && <p className="ld-meta" role="status">{t('Loading…')}</p>}
           {tickets && tickets.length === 0 && (
             <div className="ld-card flex flex-col items-center gap-3 px-4 py-8 text-center">
@@ -172,7 +172,7 @@ export function SupportCenter() {
       {view === 'new' && (
         <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
           <fieldset className="flex flex-col gap-1.5">
-            <legend className="ld-label mb-1.5">{t('What is it about?')}</legend>
+            <legend className="ld-label !mb-1.5">{t('What is it about?')}</legend>
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2" role="radiogroup" aria-label={t('What is it about?')}>
               {TICKET_CATEGORIES.filter((c) => c !== 'payments' || !inPlayApp).map((c) => (
                 <button

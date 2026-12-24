@@ -467,7 +467,7 @@ function AccessSummary() {
           </div>
         ))}
       </div>
-      <p className="ld-meta mt-2" data-testid="beta-access-note">
+      <p className="ld-meta !mt-2" data-testid="beta-access-note">
         {eth ? `${t(eth.key, { date: formatAccessDate(eth.until, locale) })} ` : ''}{t(PAYMENTS_NOTE)}
       </p>
     </div>

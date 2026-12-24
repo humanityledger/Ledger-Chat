@@ -120,7 +120,7 @@ export function MemberSheet({ people, address, me, nameFor, communityName, onClo
         <div className="flex flex-col items-center px-6 pt-3 pb-4 text-center">
           <UserAvatar address={a} size={96} />
           <h2 className="mt-3 text-[21px] font-semibold text-[var(--ld-ink)] leading-tight break-words max-w-full inline-flex items-center justify-center gap-1.5 flex-wrap">{name}{isMe ? ` (${t('You')})` : ''}<GoldTickFor address={a} size={20} /></h2>
-          <p className="ld-meta mt-0.5"><span className="font-mono">{short(a)}</span>{joinedText ? ` · ${joinedText}` : ''}</p>
+          <p className="ld-meta !mt-0.5"><span className="font-mono">{short(a)}</span>{joinedText ? ` · ${joinedText}` : ''}</p>
           {/* 29 Nov 2026: identity verified with ZKPassport (the gold tick), replacing the older green badge. */}
           {verifiedPerson.verified && (
             <span className="icon-btn mt-2.5 inline-flex items-center gap-1 h-6 px-2 rounded-full text-[12px] font-semibold text-[#6e470c] bg-[#fbf1d6] ring-1 ring-[#e2c67f]">

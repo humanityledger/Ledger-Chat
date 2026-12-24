@@ -34,7 +34,7 @@ export function ConfirmDialog({ open, title, text, confirmLabel, danger = true, 
       <div className="lg-scrim fixed inset-0 z-[260600] flex items-center justify-center p-5" onClick={onCancel}>
         <div role="alertdialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={textId} className="w-full max-w-[360px] lg-sheet rounded-3xl p-5" onClick={e => e.stopPropagation()} data-testid="confirm-dialog">
           <h2 id={titleId} className="ld-title">{title}</h2>
-          <p id={textId} className="ld-meta mt-2">{text}</p>
+          <p id={textId} className="ld-meta !mt-2">{text}</p>
           <div className="grid grid-cols-2 gap-2 mt-5">
             <button ref={cancelRef} type="button" onClick={onCancel} className="h-11 rounded-xl lg-card text-[15px] font-semibold text-[#141900] hover:bg-[#f9f3ea]">
               {t("Cancel")}
