@@ -7,7 +7,8 @@ import {
   type Body, type GameEvent, type Move, type Power, type State,
 } from '@/lib/play/engine';
 import type { Skin } from '@/lib/play/progress';
-import { GOLD, SKIN_COLORS, clearArt, drawBubble, drawCrossing, type Look } from './art';
+import { GOLD, PIXEL, SKIN_COLORS, clearArt, drawBubble, drawCrossing, type Look } from './art';
+import { freshTuner, tune } from '@/lib/play/quality';
 import type { Sound } from './sound';
 
 export interface GameHooks {
@@ -33,7 +34,10 @@ export class Game {
   paused = false;
   /** Nobody is playing: the bubbles behind the title. */
   demo = false;
-  dark = false;
+  /** A dark sky changes the guide line's colour, which is kept between frames, so set it through here. */
+  get dark(): boolean { return this.isDark; }
+  set dark(v: boolean) { if (v !== this.isDark) { this.isDark = v; this.guide = null; } }
+  private isDark = false;
 
   private c: CanvasRenderingContext2D;
   private scale = 1;
@@ -115,14 +119,17 @@ export class Game {
     return ok;
   }
 
+  /** How much of the screen's own resolution the box is drawn at; see lib/play/quality.ts. */
+  private tuner = freshTuner();
+
   private resize(): void {
     const b = this.el.getBoundingClientRect();
     if (!b.width) return;
-    const d = Math.min(2.5, window.devicePixelRatio || 1);
+    const d = Math.min(2.5, window.devicePixelRatio || 1) * this.tuner.quality;
     const w = Math.round(b.width * d);
     if (this.el.width === w) return;
     this.el.width = w; this.el.height = Math.round((w * H) / W);
-    this.scale = w / W; clearArt(); this.still = false;
+    this.scale = w / W; this.guide = null; clearArt(); this.still = false;
   }
 
   /* The finger */
@@ -204,6 +211,7 @@ export class Game {
     const dt = Math.min(0.1, (now - this.then) / 1000 || 0); this.then = now;
     if (this.paused || document.hidden) { if (!this.still) { this.draw(1); this.still = true; } return; }
     this.still = false; this.time += dt;
+    if (tune(this.tuner, dt)) this.resize();
     if (this.freeze > 0) { this.freeze -= dt; this.fx(dt * 0.4); this.draw(this.rest / TICK); return; }
     const s = this.s, before = s.score, was = s.over;
     if (this.demo) this.demoTurn(dt);
@@ -280,8 +288,11 @@ export class Game {
       // The one in your hand
       if (!s.over && !this.aiming) {
         const r = radiusOf(s.now), ready = s.wait === 0 ? 1 : 1 - s.wait / 26, x = clampX(this.shown, r);
-        const g = c.createLinearGradient(0, DROP_Y + r, 0, H); g.addColorStop(0, this.dark ? 'rgba(255,255,255,.34)' : 'rgba(21,23,28,.24)'); g.addColorStop(1, 'rgba(128,128,128,0)');
-        c.strokeStyle = g; c.lineWidth = 2; c.setLineDash([3, 9]); c.lineCap = 'round'; c.beginPath(); c.moveTo(x, DROP_Y + r + 6); c.lineTo(x, H); c.stroke(); c.setLineDash([]);
+        c.strokeStyle = this.guide ||= (() => {
+          const g = c.createLinearGradient(0, DROP_Y + r, 0, H);
+          g.addColorStop(0, this.isDark ? 'rgba(255,255,255,.34)' : 'rgba(21,23,28,.24)'); g.addColorStop(1, 'rgba(128,128,128,0)');
+          return g;
+        })(); c.lineWidth = 2; c.setLineDash([3, 9]); c.lineCap = 'round'; c.beginPath(); c.moveTo(x, DROP_Y + r + 6); c.lineTo(x, H); c.stroke(); c.setLineDash([]);
         const pop = ready < 1 ? ready * ready * (3 - 2 * ready) : 1 + Math.sin(this.time * 3) * 0.02;
         drawBubble(c, s.now.kind, s.now.size, x, DROP_Y + Math.sin(this.time * 2.4) * 2, r * Math.max(0.05, pop), Math.max(-0.4, Math.min(0.4, (this.x - this.shown) * 0.012)), k, this.skin, { lx: 0, ly: 1, blink: this.time % 3 < 0.12 ? 1 : 0, fear: 0, joy: 0, t: this.time });
       }
@@ -299,8 +310,18 @@ export class Game {
       c.globalAlpha = 1;
     }
     for (const q of this.crosses) drawCrossing(c, q.from, q.x, q.y, q.r, q.k, q.color);
-    for (const q of this.rings) { c.globalAlpha = (1 - q.k) * 0.75; c.strokeStyle = q.color; c.lineWidth = 6 * (1 - q.k) + 0.5; c.beginPath(); c.arc(q.x, q.y, q.r * (0.9 + q.k * 0.75), 0, Math.PI * 2); c.stroke(); }
-    for (const b of this.bits) { c.globalAlpha = Math.min(1, (b.life / b.max) * 1.6); c.fillStyle = b.color; c.beginPath(); c.arc(b.x, b.y, b.r * (0.4 + 0.6 * (b.life / b.max)), 0, Math.PI * 2); c.fill(); }
+    // The ring a merge throws out: a square one, in whole blocks, for the same reason.
+    for (const q of this.rings) {
+      const u = PIXEL, side = Math.round((q.r * (0.9 + q.k * 0.75) * 2) / u) * u;
+      c.globalAlpha = (1 - q.k) * 0.7; c.strokeStyle = q.color; c.lineWidth = Math.max(u, Math.round((6 * (1 - q.k)) / u) * u);
+      c.strokeRect(Math.round((q.x - side / 2) / u) * u, Math.round((q.y - side / 2) / u) * u, side, side);
+    }
+    // Square, and sitting on the grid: a round speck would be the one thing on screen that is not pixel art.
+    for (const b of this.bits) {
+      const k = b.life / b.max, u = PIXEL, s2 = Math.max(u, Math.round((b.r * (0.5 + 0.7 * k)) / u) * u);
+      c.globalAlpha = Math.min(1, k * 1.6); c.fillStyle = b.color;
+      c.fillRect(Math.round(b.x / u) * u, Math.round(b.y / u) * u, s2, s2);
+    }
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     const font = this.font ||= getComputedStyle(this.el).fontFamily;
     for (const q of this.notes) {
@@ -309,9 +330,15 @@ export class Game {
     }
     c.globalAlpha = 1;
     if (this.flash > 0) { c.fillStyle = `rgba(255,236,184,${this.flash * 0.32})`; c.fillRect(-20, -20, W + 40, H + 40); }
-    if (near > 0.3) { const g = c.createLinearGradient(0, 0, 0, 170); g.addColorStop(0, `rgba(240,68,56,${Math.min(0.42, near * 0.25)})`); g.addColorStop(1, 'rgba(240,68,56,0)'); c.fillStyle = g; c.fillRect(-20, -20, W + 40, 200); }
+    if (near > 0.3) {
+      const g = c.createLinearGradient(0, 0, 0, 170);
+      g.addColorStop(0, `rgba(240,68,56,${Math.min(0.42, near * 0.25)})`); g.addColorStop(1, 'rgba(240,68,56,0)');
+      c.fillStyle = g; c.fillRect(-20, -20, W + 40, 200);
+    }
   }
   private font = '';
+  /** Kept because it is the same every frame; thrown away when the box or the sky changes. */
+  private guide: CanvasGradient | null = null;
 
   /** A picture of the box, for sharing. `paint` draws the sky under it and the words over it. */
   snapshot(paint: (c: CanvasRenderingContext2D, box: HTMLCanvasElement) => void, w: number, h: number): Promise<Blob | null> {
