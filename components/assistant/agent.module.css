@@ -117,7 +117,7 @@
 .before { list-style: none; padding: 0 10px 0 0; display: grid; gap: 6px; max-height: 8em; overflow-y: auto; font-size: 15px; color: var(--hl-ink-2); }
 .before li { overflow-wrap: anywhere; white-space: pre-wrap; }
 .before b { font-weight: 560; color: var(--ink); }
-.quoteCard .toggle { justify-self: start; margin-left: -12px; }
+.quoteCard .toggle { justify-self: start; max-width: 100%; margin-left: -12px; }
 .quoteCard .toggle[aria-pressed='true'] { margin-left: 0; }
 .quoteTop { display: flex; align-items: center; justify-content: space-between; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; padding-right: 10px; }
