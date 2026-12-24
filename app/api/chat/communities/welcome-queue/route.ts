@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { addressSpellings } from '@/lib/security/address-spellings';
 import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
@@ -121,7 +122,7 @@ export async function GET(req: NextRequest) {
     if (!(await store.anyPending())) return NextResponse.json({ pending: [] });
     const [memberships, owned] = await Promise.all([
       (prisma as any).communityMember.findMany({ where: { walletAddress: caller }, select: { communityId: true }, take: 500 }),
-      (prisma as any).community.findMany({ where: { ownerAddress: { equals: caller, mode: 'insensitive' } }, select: { id: true }, take: 500 }),
+      (prisma as any).community.findMany({ where: { ownerAddress: { in: addressSpellings(caller) } }, select: { id: true }, take: 500 }),
     ]);
     const mine = new Set<string>([
       ...memberships.map((m: { communityId: string }) => m.communityId),

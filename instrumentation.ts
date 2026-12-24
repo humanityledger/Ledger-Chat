@@ -9,6 +9,8 @@ export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME === 'nodejs' && process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build') {
     const { cleanConsole } = await import('./lib/ops/console');
     cleanConsole();
+    const { readJsonTypeAsText } = await import('./lib/ops/compress-json');
+    readJsonTypeAsText();
     const { startJobs } = await import('./lib/ops/schedule');
     startJobs();
   }

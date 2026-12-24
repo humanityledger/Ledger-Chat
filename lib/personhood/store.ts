@@ -5,6 +5,7 @@
  * (prisma/migrations/20261128220000_personhood). A second account for the same document or person
  * fails at insert time, even when two requests race.
  */
+import { addressSpellings } from '@/lib/security/address-spellings';
 import { randomBytes } from 'node:crypto';
 import { prisma } from '@/lib/prisma';
 import { PERSONHOOD_CHALLENGE_TTL_MS, PERSONHOOD_VERIFIED_TTL_MS } from './config';
@@ -165,7 +166,7 @@ export async function bindPerson(wallet: string, docKey: string, personKey: stri
     if (e?.code === 'P2002') return { ok: false, code: 'DOCUMENT_TAKEN' };
     throw e;
   }
-  await db.user?.updateMany?.({ where: { walletAddress: { equals: w, mode: 'insensitive' } }, data: { isZkVerified: true } }).catch(() => {});
+  await db.user?.updateMany?.({ where: { walletAddress: { in: addressSpellings(w) } }, data: { isZkVerified: true } }).catch(() => {});
   return { ok: true, already: false };
 }
 

@@ -8,6 +8,7 @@
  * communities are left out. Nothing is stored and nothing is logged about who was asked for.
  */
 import { NextRequest, NextResponse } from 'next/server';
+import { countByCommunity } from '@/lib/communities/member-counts';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
@@ -38,9 +39,10 @@ export async function GET(req: NextRequest) {
     if (ids.length === 0) return NextResponse.json({ communities: [] }, { headers: NO_STORE });
     const rows = await prisma.community.findMany({
       where: { id: { in: ids.slice(0, IN_COMMON_SCAN) } },
-      select: { id: true, name: true, moderationStatus: true, _count: { select: { members: true } } },
+      select: { id: true, name: true, moderationStatus: true },
     });
-    return NextResponse.json({ communities: inCommonList(rows).slice(0, IN_COMMON_MAX) }, { headers: NO_STORE });
+    const members = await countByCommunity(prisma.communityMember, rows.map((c: { id: string }) => c.id));
+    return NextResponse.json({ communities: inCommonList(rows.map((c: { id: string; name: string; moderationStatus: string }) => ({ ...c, _count: { members: members.get(c.id) ?? 0 } }))).slice(0, IN_COMMON_MAX) }, { headers: NO_STORE });
   } catch (e) {
     console.error('[communities in-common GET]', e instanceof Error ? e.message : 'error');
     return fail(503, 'UNAVAILABLE');
