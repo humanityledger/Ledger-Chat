@@ -92,8 +92,9 @@ export function usePushNotifications(walletAddress?: string) {
   }, []);
 
   // Send push when tab is hidden and a new message arrives. `content` is null unless the person
-  // turned notification previews on (lib/privacy/defaults.ts pushRelayText): then the server sends
-  // its own "You have a new message" and never sees the text.
+  // turned notification previews on (lib/privacy/defaults.ts pushRelayText): then the server asks the
+  // worker for its own words ("New message", in the person's language) and never sees the text. Never
+  // the sender's name, also with «Only the name» (design 290): that one is written by this device only.
   const notifyIfHidden = useCallback((senderAddress: string, content: string | null) => {
     if (!document.hidden || !walletAddress || senderAddress.toLowerCase() === walletAddress.toLowerCase()) return;
     fetch('/api/push/send', {

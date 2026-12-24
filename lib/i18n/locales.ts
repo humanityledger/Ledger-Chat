@@ -15,6 +15,13 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
 export const LOCALE_COOKIE = 'hl_locale';
 
+/** Set by middleware.ts on the request of a page that has one language for everybody; it goes before the cookie and the browser. */
+export const FIXED_LOCALE_HEADER = 'x-hl-fixed-locale';
+/** /lab is read in English everywhere (the operator's decision, 24 December 2026). Take its line out and it follows the visitor again. */
+export function fixedLocale(pathname: string): Locale | null {
+  return pathname === '/lab' ? 'en' : null;
+}
+
 /** Names shown in the language picker, each in its own language. */
 export const LOCALE_NAMES: Record<Locale, string> = {
   en: 'English',

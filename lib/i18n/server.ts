@@ -3,12 +3,14 @@
  */
 import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
-import { DEFAULT_LOCALE, LOCALE_COOKIE, localeFromAcceptLanguage, normalizeLocale, type Locale } from './locales';
+import { DEFAULT_LOCALE, FIXED_LOCALE_HEADER, LOCALE_COOKIE, localeFromAcceptLanguage, normalizeLocale, type Locale } from './locales';
 import { translateWith, type Messages, type Translate } from './runtime';
 import { mergeMessages, readFragments, type FragmentLocale } from './fragments';
 
-/** The cookie set by the language picker, else the browser's languages, else English. */
+/** The language of a page that has only one, else the cookie set by the language picker, else the browser's languages, else English. */
 export const getServerLocale = cache(async (): Promise<Locale> => {
+  const fixed = normalizeLocale((await headers()).get(FIXED_LOCALE_HEADER));
+  if (fixed) return fixed;
   const fromCookie = normalizeLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   if (fromCookie) return fromCookie;
   return localeFromAcceptLanguage((await headers()).get('accept-language')) ?? DEFAULT_LOCALE;

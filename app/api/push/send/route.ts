@@ -67,7 +67,10 @@ export async function POST(req: NextRequest) {
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
       JSON.stringify({
         title: text(title, 'Ledger Chat', 60),
-        body: text(body, 'You have a new message', 140),
+        // Without a text (the person keeps previews off, or chose «Only the name», design 290), the
+        // worker writes its own words in the person's language (public/sw.js, V12): it used to show
+        // an English sentence put here.
+        ...(typeof body === 'string' && body.trim() ? { body: text(body, '', 140) } : { hideContent: true }),
         icon: '/icon.png',
         badge: '/icon.png',
         url: safeUrl,

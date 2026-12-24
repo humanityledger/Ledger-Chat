@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-17",
-  "total": 45,
+  "generated": "2026-12-23",
+  "total": 49,
   "counts": {
-    "works": 45
+    "works": 49
   },
   "surfaces": [
     {
@@ -24,6 +24,8 @@
       ],
       "effects": [
         "components/terminal/LedgerChatV2.tsx",
+        "lib/activities/in-app-notice.ts",
+        "lib/chat/notify-exceptions.ts",
         "lib/privacy/defaults.ts"
       ],
       "registry": {
@@ -70,6 +72,24 @@
       }
     },
     {
+      "key": "notification_show_sender",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "lib/privacy/defaults.ts"
+      ],
+      "registry": {
+        "kind": "effect",
+        "value": "lib/privacy/defaults.ts"
+      }
+    },
+    {
       "key": "do_not_disturb",
       "default": "false",
       "status": "works",
@@ -81,6 +101,8 @@
       ],
       "effects": [
         "components/terminal/LedgerChatV2.tsx",
+        "lib/activities/in-app-notice.ts",
+        "lib/chat/notify-exceptions.ts",
         "lib/privacy/defaults.ts"
       ],
       "registry": {
@@ -324,6 +346,25 @@
       }
     },
     {
+      "key": "link_previews",
+      "default": "true",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "components/chat/LedgerLinkPreview.tsx",
+        "lib/chat/link-previews.ts"
+      ],
+      "registry": {
+        "kind": "effect",
+        "value": "components/chat/LedgerLinkPreview.tsx"
+      }
+    },
+    {
       "key": "anti_screenshot",
       "default": "false",
       "status": "works",
@@ -515,7 +556,7 @@
     },
     {
       "key": "accent_color",
-      "default": "'#1c7aff'",
+      "default": "'#626554'",
       "status": "works",
       "surfaces": [],
       "effects": [
@@ -567,7 +608,7 @@
     },
     {
       "key": "font_family",
-      "default": "'inter'",
+      "default": "'geist'",
       "status": "works",
       "surfaces": [
         {
@@ -616,6 +657,42 @@
       }
     },
     {
+      "key": "high_contrast",
+      "default": "false",
+      "status": "works",
+      "surfaces": [
+        {
+          "file": "components/chat/LedgerSettingsFull.tsx",
+          "reachable": true
+        }
+      ],
+      "effects": [
+        "app/ledger-ds.css",
+        "components/chat/settings/AccessibilityPanel.tsx",
+        "lib/chat/contrast.ts"
+      ],
+      "registry": {
+        "kind": "effect",
+        "value": "lib/wallet/SettingsEnginePXE.ts"
+      }
+    },
+    {
+      "key": "story_archive",
+      "default": "false",
+      "status": "works",
+      "surfaces": [],
+      "effects": [
+        "components/chat/LedgerUpdatesTab.tsx",
+        "components/chat/status/StoryArchiveSheet.tsx",
+        "components/chat/status/useStoryArchive.ts",
+        "lib/chat/story-archive.ts"
+      ],
+      "registry": {
+        "kind": "effect",
+        "value": "components/chat/LedgerUpdatesTab.tsx"
+      }
+    },
+    {
       "key": "language",
       "default": "''",
       "status": "works",
@@ -626,15 +703,18 @@
         }
       ],
       "effects": [
-        "app/api/forum/user/preferences/route.ts",
+        "app/api/docs/whats-new/route.ts",
         "app/api/internal/moonpay/sign/route.ts",
+        "app/api/push/send/route.ts",
         "app/api/user/profile/route.ts",
         "app/api/user/settings/apply/route.ts",
         "app/api/user/settings/route.ts",
-        "app/api/wallet/pass/google/route.ts",
         "app/hl-immersive.css",
         "app/layout.tsx",
+        "components/activities/CallWindow.tsx",
+        "components/activities/activities.module.css",
         "components/activities/callPip.ts",
+        "components/activities/presentations.tsx",
         "components/beta/BetaGateView.module.css",
         "components/beta/BetaGateView.tsx",
         "components/chat/ExpressionPicker.tsx",
@@ -644,6 +724,8 @@
         "components/chat/article/ArticleEditor.tsx",
         "components/chat/article/ArticleView.tsx",
         "components/chat/paymentCardUi.tsx",
+        "components/chat/same-person/SamePersonSheets.tsx",
+        "components/chat/settings/WhatsNewPanel.tsx",
         "components/chat/sheets/HumanSheet.module.css",
         "components/communities/CommunityReader.tsx",
         "components/connect/ConnectView.module.css",
@@ -653,15 +735,29 @@
         "components/docs/v2/SearchDialog.tsx",
         "components/docs/v2/route.tsx",
         "components/i18n/LanguagePicker.tsx",
+        "components/i18n/LanguageSelect.tsx",
         "components/landing/site/Architecture.tsx",
+        "components/landing/site/IdentityShowcase.tsx",
         "components/landing/site/SiteLanding.tsx",
+        "components/layout/AppShell.tsx",
+        "components/layout/ClientLayout.tsx",
         "components/settings/Medallion.tsx",
+        "components/status/StatusBoard.tsx",
+        "components/support/ProblemReport.tsx",
+        "components/terminal/LedgerChatV2.tsx",
+        "components/terminal/PadlockLoader.tsx",
         "components/zk/wallet/WalletUI.tsx",
+        "components/zk/wallet/walletLogic.ts",
         "lib/academic-integrity-engine.ts",
+        "lib/account/settings-write.ts",
         "lib/aztec/oxide/texts.ts",
         "lib/aztec/sequencer/types.ts",
+        "lib/backup/chat-export.ts",
         "lib/beta/access-summary.ts",
+        "lib/chat/chat-files.ts",
+        "lib/chat/init-errors.ts",
         "lib/chat/presence.ts",
+        "lib/chat/story-archive.ts",
         "lib/docs/i18n-server.ts",
         "lib/docs/i18n.ts",
         "lib/docs/pages/changelog.ts",
@@ -671,22 +767,29 @@
         "lib/docs/pages/legal.ts",
         "lib/docs/registry.ts",
         "lib/docs/searchIndex.ts",
+        "lib/docs/whats-new.ts",
+        "lib/errors/catalog.ts",
         "lib/i18n/LanguageContext.tsx",
         "lib/i18n/client.tsx",
         "lib/i18n/deep.ts",
         "lib/i18n/dictionaries.ts",
+        "lib/i18n/fragments.ts",
         "lib/i18n/languageHint.ts",
         "lib/i18n/locales.ts",
         "lib/i18n/runtime.ts",
         "lib/i18n/server.ts",
         "lib/landing/chapters.ts",
         "lib/news-service.ts",
+        "lib/notifications/inbox.ts",
         "lib/privacy/defaults.ts",
+        "lib/push/usePushNotifications.ts",
         "lib/security/signInLimit.ts",
         "lib/settings-validation.ts",
         "lib/store/ui-store.ts",
         "lib/store/useSettingsStore.ts",
-        "lib/translations.ts"
+        "lib/translations.ts",
+        "lib/xmtp/client.ts",
+        "lib/xmtp/pq-bridge.ts"
       ],
       "registry": {
         "kind": "effect",
@@ -754,27 +857,15 @@
         }
       ],
       "effects": [
-        "app/api/admin/seed-forum/route.ts",
         "app/api/chat/contacts/request/[action]/route.ts",
         "app/api/chat/contacts/request/route.ts",
         "app/api/chat/stories/[id]/views/route.ts",
         "app/api/chat/username/lookup/route.ts",
         "app/api/chat/users/search/route.ts",
-        "app/api/forum/admin/queue/route.ts",
-        "app/api/forum/search/route.ts",
-        "app/api/forum/settings/route.ts",
-        "app/api/forum/topics/[id]/route.ts",
-        "app/api/forum/topics/route.ts",
-        "app/api/forum/user/[address]/route.ts",
-        "app/api/forum/user/[address]/settings/route.ts",
-        "app/api/forum/user/[address]/summary/route.ts",
-        "app/api/forum/user/preferences/route.ts",
-        "app/api/forum/users/leaderboard/route.ts",
         "app/api/personhood/challenge/route.ts",
         "app/api/personhood/claim/route.ts",
         "app/api/personhood/status/route.ts",
         "app/api/user/export/route.ts",
-        "app/api/user/nuke/route.ts",
         "app/api/user/profile/route.ts",
         "app/api/user/profiles/route.ts",
         "app/api/user/register/route.ts",
@@ -789,8 +880,12 @@
         "components/chat/VirtualizedMessageList.tsx",
         "components/chat/conversation/ConversationHeader.tsx",
         "components/chat/e2e/ChatListHarness.tsx",
+        "components/chat/e2e/CommunitiesHarness.tsx",
+        "components/chat/e2e/GiftsHarness.tsx",
         "components/chat/e2e/GroupHarness.tsx",
         "components/chat/settings/MutedChatsSheet.tsx",
+        "components/chat/settings/NotificationExceptionsSheet.tsx",
+        "components/communities/ReceivedInvitesSheet.tsx",
         "components/personhood/IdentityCard.tsx",
         "components/terminal/LedgerChatV2.tsx",
         "components/zk/ZkWalletPanel.tsx",
@@ -801,6 +896,7 @@
         "lib/chat/profileSync.ts",
         "lib/communities/member-names.ts",
         "lib/g8/passkeyAccount.ts",
+        "lib/gifts/names.ts",
         "lib/personhood/identity-local.ts",
         "lib/personhood/store.ts",
         "lib/store/useSettingsStore.ts"
@@ -821,17 +917,12 @@
         }
       ],
       "effects": [
-        "app/api/auth/complete-signup/route.ts",
-        "app/api/auth/passkey/generate-options/route.ts",
-        "app/api/call/token/route.ts",
         "app/api/calls/ice/route.ts",
         "app/api/chat/username/link/route.ts",
         "app/api/chat/username/lookup/route.ts",
         "app/api/chat/username/route.ts",
         "app/api/chat/users/search/route.ts",
-        "app/api/gamification/leaderboard/route.ts",
         "app/api/internal/moonpay/sign/route.ts",
-        "app/api/notifications/discord/route.ts",
         "app/api/user/profile/route.ts",
         "app/api/user/register/route.ts",
         "app/trust/page.tsx",
@@ -841,6 +932,7 @@
         "components/chat/list/ChatListChrome.tsx",
         "components/chat/list/ChatListHeader.tsx",
         "components/chat/list/ContactsList.tsx",
+        "components/chat/list/LocalSearchResults.tsx",
         "components/chat/profile/HumanIdCard.tsx",
         "components/chat/profile/ProfileShare.tsx",
         "components/communities/MemberSheet.tsx",
@@ -866,6 +958,7 @@
         "lib/privacy/server-sees.ts",
         "lib/relay/client.ts",
         "lib/relay/relays.ts",
+        "lib/scan/chatScan.ts",
         "lib/security/publicFetch.ts",
         "lib/security/webhookTarget.ts",
         "lib/services/PrivyRelayerService.ts",
@@ -889,14 +982,6 @@
         }
       ],
       "effects": [
-        "app/api/admin/seed-forum/route.ts",
-        "app/api/forum/settings/route.ts",
-        "app/api/forum/topics/[id]/route.ts",
-        "app/api/forum/topics/route.ts",
-        "app/api/forum/user/[address]/route.ts",
-        "app/api/forum/user/[address]/settings/route.ts",
-        "app/api/forum/user/[address]/summary/route.ts",
-        "app/api/forum/user/preferences/route.ts",
         "app/api/user/export/route.ts",
         "app/api/user/privacy/route.ts",
         "app/api/user/profile/route.ts",
@@ -927,7 +1012,6 @@
         }
       ],
       "effects": [
-        "app/api/notifications/discord/route.ts",
         "components/chat/LedgerChatOnboarding.tsx",
         "components/terminal/LedgerChatV2.tsx"
       ],
