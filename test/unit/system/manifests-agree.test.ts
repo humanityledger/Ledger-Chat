@@ -15,6 +15,6 @@ describe('both manifests are the same (V07)', () => {
   it('no orientation lock, start in the chat', () => {
     const m = manifest() as Record<string, unknown>;
     expect(m.orientation).toBeUndefined();
-    expect(m.start_url).toBe('/chat');
+    expect(m.start_url).toBe('/chat?source=pwa');
   });
 });

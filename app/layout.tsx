@@ -43,6 +43,7 @@ import { getServerLocale, getT, loadMessages } from '@/lib/i18n/server';
 import { pickMessages } from '@/lib/i18n/runtime';
 import { CHUNK_RECOVERY_TEXTS, MAX_AUTO_RELOADS, MIN_RELOAD_GAP_MS, RELOAD_WINDOW_MS, decideChunkRecovery } from '@/lib/boot/chunk-recovery';
 import { I18nProvider } from '@/lib/i18n/client';
+import { edgeCountry, isChatOnlyCountry } from '@/lib/security/geoPolicy';
 import { HTML_LANG } from '@/lib/i18n/locales';
 import { legacyReadOnlyOn } from '@/lib/communities/legacy';
 
@@ -229,6 +230,8 @@ export default async function RootLayout({
   const cookies = headersList.get('cookie');
 
   const nonce = headersList.get('x-nonce') || '';
+  // A country where the chat opens without its money (lib/security/geoPolicy.ts).
+  const chatOnly = isChatOnlyCountry(edgeCountry(headersList));
   // The phone landing (/, a phone; set by middleware.ts from lib/landing/device.ts) is a page of
   // plain HTML: none of the app's fixed layers or providers, which cost frames while scrolling and
   // which it does not use. Its links into the app are full page loads, so the app arrives with
@@ -306,7 +309,7 @@ export default async function RootLayout({
 
   return (
 
-    <html lang={HTML_LANG[locale]} className={`light bg-white ${fontVariables}`} suppressHydrationWarning data-scroll-behavior="smooth">
+    <html lang={HTML_LANG[locale]} className={`light bg-white ${fontVariables}`} suppressHydrationWarning data-scroll-behavior="smooth" data-chat-only={chatOnly ? '' : undefined}>
 
       <head>
         {/* The boot mark's image (components/layout/BootMark.tsx): fetched before the first paint so it never pops in.

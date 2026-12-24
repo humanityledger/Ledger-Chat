@@ -5,13 +5,13 @@
  */
 import React, { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { insteadInMessaging, pageInMessaging } from '@/lib/edition/play';
-import { useMoneyInApp } from './useMoneyInApp';
+import { insteadInMessaging, pageInMessaging } from '@/lib/edition/pages';
+import { useInsideApp } from './useMoneyInApp';
 
 export function EditionGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? '/';
   const router = useRouter();
-  const messaging = !useMoneyInApp();
+  const messaging = useInsideApp();
   const out = messaging && !pageInMessaging(pathname);
 
   useEffect(() => { if (out) router.replace(insteadInMessaging(pathname)); }, [out, pathname, router]);

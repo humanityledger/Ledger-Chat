@@ -91,6 +91,27 @@ export function isGeoExemptPath(pathname: string): boolean {
 }
 
 /**
+ * Countries of the restricted list where the chat opens without its money (GEOBLOCK_CHAT_ONLY_COUNTRIES, empty by default: then
+ * nothing changes). There, every page and API about money still answers 451, and the pages leave money out as in the Android app
+ * (app/layout.tsx marks them, lib/edition/play.ts reads the mark). A country is put here by the operator, after asking
+ * a lawyer. A country that is not in the restricted list is not affected by this one.
+ */
+export const isChatOnlyCountry = (country: string, raw: string | undefined = process.env.GEOBLOCK_CHAT_ONLY_COUNTRIES, restricted?: string): boolean =>
+  !!raw?.trim() && /^[A-Z]{2}$/.test(country) && raw.toUpperCase().split(/[\s,;]+/).includes(country) && isCountryRestricted(country, restricted ?? process.env.GEOBLOCK_RESTRICTED_COUNTRIES);
+
+const MONEY_PATHS = ['/wallet', '/dashboard', '/beta', '/alpha', '/fees', '/studio', '/api/alpha', '/api/beta', '/api/bridge', '/api/gifts', '/api/market', '/api/oxide', '/api/payments', '/api/portal', '/api/qds', '/api/zk', '/api/wallet', '/api/wallets', '/api/aztec'];
+/** Under /api/aztec, but about the account: the copies of its passkeys, and the switch that only ever restricts. */
+const NOT_MONEY = ['/api/aztec/passkeys', '/api/aztec/value-mode', '/api/aztec/identity-status'];
+const under = (pathname: string, p: string) => pathname === p || pathname.startsWith(`${p}/`);
+export const isMoneyPath = (pathname: string): boolean => MONEY_PATHS.some((p) => under(pathname, p)) && !NOT_MONEY.some((p) => under(pathname, p));
+
+/** Whether this visitor gets a 451 on this path. */
+export function geoClosed(country: string, pathname: string): boolean {
+  if (!country || isGeoExemptPath(pathname) || !resolveRestrictedCountries().includes(country)) return false;
+  return !isChatOnlyCountry(country) || isMoneyPath(pathname);
+}
+
+/**
  * The visitor's country as the edge reports it, upper case, or ''.
  *
  * ID-02 (21 Dec 2026): x-vercel-ip-country is read only when running on Vercel, where Vercel's edge sets it. Off

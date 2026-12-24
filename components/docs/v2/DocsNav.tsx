@@ -4,8 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { NAV } from "@/lib/docs/registry";
 import { useT } from "@/lib/i18n/client";
-import { useMoneyInApp } from "@/components/edition/useMoneyInApp";
-import { pageInMessaging } from "@/lib/edition/play";
+import { useInsideApp } from "@/components/edition/useMoneyInApp";
+import { pageInMessaging } from "@/lib/edition/pages";
 import s from "./Docs.module.css";
 
 /**
@@ -14,7 +14,7 @@ import s from "./Docs.module.css";
  */
 export function DocsNav({ current, onNavigate }: { current: string; onNavigate?: () => void }) {
   const t = useT();
-  const money = useMoneyInApp();
+  const money = !useInsideApp();
   // The Android app 1.0 opens the legal pages and the contact, not the rest of the documentation.
   const nav = money ? NAV : NAV.map((g) => ({ ...g, pages: g.pages.filter((p) => pageInMessaging(p.href)) })).filter((g) => g.pages.length > 0);
   return (
