@@ -88,6 +88,11 @@ export async function wipeLocalChatData(address: string): Promise<void> {
     const { wipePqStore } = await import('@/lib/chat/pq-store');
     await wipePqStore();
   } catch {}
+  // The agent on the phone: the Anthropic key, its conversations and files (lib/assistant/store.ts).
+  try {
+    const { eraseAll } = await import('@/lib/assistant/store');
+    await eraseAll();
+  } catch {}
   try { wipeLocalKeys(localStorage); } catch {}
   try { sessionStorage.clear(); } catch {}
 }

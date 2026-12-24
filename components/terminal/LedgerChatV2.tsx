@@ -193,6 +193,8 @@ import { SharedTextBanner } from '@/components/chat/SharedTextBanner';
 import { isTombstone, REVOKED_MARK, tombstoneOf } from '@/lib/chat/revoked-tombstone';
 import { ScamShieldBanner } from '@/components/chat/safety/ScamShieldBanner';
 import { detectSecret, loadWordlist, SECRET_TEXT, type SecretKind } from '@/lib/safety/secret-guard';
+import { agentChatOn } from '@/lib/assistant/config';
+import { quotable } from '@/lib/assistant/handoff';
 import { mergeIntoDraft } from '@/lib/chat/share-target';
 import { RevokedDeviceBanner } from '@/components/chat/RevokedDeviceBanner';
 import { attachmentPreview, isAttachmentMessage, parseAttachmentMessage } from '@/lib/chat/remote-attachment';
@@ -229,6 +231,7 @@ import { showsInAppNotice } from '@/lib/activities/in-app-notice';
 import { chatDB } from '@/lib/chat/indexeddb';
 import { EncryptedMediaEngine } from '@/lib/chat/media';
 // Rarely shown: fetched on first use, not parsed with /chat.
+const AskSheet = dynamic(() => import('@/components/assistant/AskSheet').then(m => ({ default: m.AskSheet })), { ssr: false });
 const SavedMessagesModal = dynamic(() => import('@/components/chat/SavedMessagesModal').then(m => ({ default: m.SavedMessagesModal })), { ssr: false });
 // Rarely shown: fetched on first use, not parsed with /chat.
 const KeyboardShortcutsModal = dynamic(() => import('@/components/chat/KeyboardShortcutsModal').then(m => ({ default: m.KeyboardShortcutsModal })), { ssr: false });
@@ -486,7 +489,7 @@ function attachVideo(el: HTMLVideoElement | null, stream: MediaStream | null) {
   el.muted = true;
   if (stream && el.paused) el.play().catch(() => {});
 }
-import { Archive, ArchiveRestore, ChevronUp, ChevronDown, MessageSquare, Plus, ArrowUp, WifiOff, Pin, Check, ScanQrCode, Camera, FileText, Sticker, ListChecks, CreditCard, Receipt, Waves, Navigation, Timer, Info, Minimize2, Mail, ShieldCheck, Reply, Forward, Pencil, Flag, MessagesSquare, Globe, Gift } from 'lucide-react';
+import { Archive, ArchiveRestore, ChevronUp, ChevronDown, MessageSquare, MessageCircleQuestion, Plus, ArrowUp, WifiOff, Pin, Check, ScanQrCode, Camera, FileText, Sticker, ListChecks, CreditCard, Receipt, Waves, Navigation, Timer, Info, Minimize2, Mail, ShieldCheck, Reply, Forward, Pencil, Flag, MessagesSquare, Globe, Gift } from 'lucide-react';
 import { MonitorUp, SwitchCamera } from 'lucide-react';
 import { SquarePen, Palette, BellOff, Keyboard, CalendarClock, CalendarPlus, CircleDot, CheckCheck, PinOff, QrCode, AtSign, BookOpen, CheckSquare } from 'lucide-react';
 import { MEETING_JOIN_EVENT, MEETINGS_EVENT, loadMeetings, meetingPreview, parseMeeting, rememberMeeting, upcomingMeetings, type StoredMeeting } from '@/lib/chat/meeting';
@@ -1156,6 +1159,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const rateLimitRef = useRef<{ timestamps: number[] }>({ timestamps: [] });
   // Guardián de secretos (lib/safety/secret-guard.ts): asks once before a recovery phrase or a private key goes out.
   const [secretGuard, setSecretGuard] = useState<SecretKind | null>(null);
+  // The agent over the chat, with the one message picked in the menu (lib/assistant/handoff.ts).
+  const [askAgent, setAskAgent] = useState<{ text: string; mine: boolean } | null>(null);
   const secretOkRef = useRef(false);
   const wordlistRef = useRef<ReadonlySet<string> | null>(null);
   useEffect(() => { let live = true; loadWordlist().then((l) => { if (live) wordlistRef.current = l; }); return () => { live = false; }; }, []);
@@ -11842,6 +11847,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       ) : null}
 
        
+       {askAgent && (
+         <AskSheet quote={askAgent} onClose={() => setAskAgent(null)}
+           onDraft={(text) => { setInputText((cur) => mergeIntoDraft(cur, text).slice(0, 1000)); setTimeout(() => inputRef.current?.focus(), 100); }} />
+       )}
        {/* Message actions menu — Signal-parity right-click/long-press menu */}
        {(contextMenu && typeof document !== 'undefined')
          ? createPortal(
@@ -11940,6 +11949,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  }} className={item}>
                    <Copy size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Copy")}
                  </button>
+                 {agentChatOn() && quotable(contextMenu.content, carriesSecret) && (
+                   <button role="menuitem" type="button" data-testid="ask-agent" onClick={() => { const text = quotable(contextMenu.content, carriesSecret); setContextMenu(null); if (text) setAskAgent({ text, mine }); }} className={item}>
+                     <MessageCircleQuestion size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" aria-hidden="true" />{" "}{tr("Ask Ledger Agent")}
+                   </button>
+                 )}
                  {/* Design 097: the link carries only the message id; it opens for people already in this chat. */}
                  {canLinkMessage(contextMenu.id, contextMenu.content) && (
                    <button role="menuitem" type="button" data-testid="copy-message-link" onClick={() => {
