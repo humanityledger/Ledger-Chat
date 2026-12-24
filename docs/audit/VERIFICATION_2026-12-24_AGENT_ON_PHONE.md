@@ -21,6 +21,8 @@ Diseño: `docs/design/AGENT_ON_PHONE.md`. Apagado por defecto (`NEXT_PUBLIC_AGEN
 
 La clave se pega solo en la página. No se manda por ningún chat.
 
+0. En Railway: `NEXT_PUBLIC_AGENT_CHAT` = `pilot` y `AGENT_PILOT_ACCOUNTS` = la dirección de la cuenta con la que se entra en Ledger Chat. Volver a desplegar. Lo ve solo esa cuenta, en todos sus dispositivos. Para apagarlo, vaciar la primera y desplegar.
+
 1. En la Consola de Anthropic, crear una clave solo para esto, con un límite bajo.
 2. Abrir el agente desde la lista de chats, aceptar y pegar la clave.
 3. Preguntar algo. La respuesta aparece poco a poco, con su precio debajo.

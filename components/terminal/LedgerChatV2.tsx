@@ -193,7 +193,7 @@ import { SharedTextBanner } from '@/components/chat/SharedTextBanner';
 import { isTombstone, REVOKED_MARK, tombstoneOf } from '@/lib/chat/revoked-tombstone';
 import { ScamShieldBanner } from '@/components/chat/safety/ScamShieldBanner';
 import { detectSecret, loadWordlist, SECRET_TEXT, type SecretKind } from '@/lib/safety/secret-guard';
-import { agentChatOn } from '@/lib/assistant/config';
+import { useAgentEntry } from '@/lib/assistant/pilot';
 import { quotable } from '@/lib/assistant/handoff';
 import { AgentRow } from '@/components/assistant/AgentRow';
 import { mergeIntoDraft } from '@/lib/chat/share-target';
@@ -1162,6 +1162,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [secretGuard, setSecretGuard] = useState<SecretKind | null>(null);
   // The agent over the chat, with the one message picked in the menu (lib/assistant/handoff.ts).
   const [askAgent, setAskAgent] = useState<{ text: string; mine: boolean } | 'open' | null>(null);
+  const agentEntry = useAgentEntry(address || null);
   const secretOkRef = useRef(false);
   const wordlistRef = useRef<ReadonlySet<string> | null>(null);
   useEffect(() => { let live = true; loadWordlist().then((l) => { if (live) wordlistRef.current = l; }); return () => { live = false; }; }, []);
@@ -10027,7 +10028,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               {!showArchived && chatFilter === 'all' && (
                 <div className="pb-1">
                   <PrivateNotesRow active={privateNotesOpen} onOpen={() => { setPrivateNotesOpen(true); if (!compactLayout) setActivePeer(null); }} />
-                  {agentChatOn() && <AgentRow onOpen={() => setAskAgent('open')} />}
+                  {agentEntry && <AgentRow onOpen={() => setAskAgent('open')} />}
                   <div className="mx-5 md:mx-4 mt-1 h-px bg-black/[0.06]" aria-hidden="true" />
                 </div>
               )}
@@ -11938,7 +11939,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  }} className={item}>
                    <Copy size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Copy")}
                  </button>
-                 {agentChatOn() && quotable(contextMenu.content, carriesSecret) && (
+                 {agentEntry && quotable(contextMenu.content, carriesSecret) && (
                    <button role="menuitem" type="button" data-testid="ask-agent" onClick={() => { const text = quotable(contextMenu.content, carriesSecret); setContextMenu(null); if (text) setAskAgent({ text, mine }); }} className={item}>
                      <MessageCircleQuestion size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" aria-hidden="true" />{" "}{tr("Ask Ledger Agent")}
                    </button>

@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ASK_FIRST_MICRO, MAX_ANSWER, MIN_ANSWER, monthOf, planSend } from '@/lib/assistant/budget';
 import { AgentError, ask, checkKey, countTokens, SILENCE_MS, troubleOf, type Fetch } from '@/lib/assistant/client';
-import { agentChatCsp, agentChatOn, API_ORIGIN } from '@/lib/assistant/config';
+import { agentChatCsp, agentChatMode, agentChatOn, API_ORIGIN } from '@/lib/assistant/config';
 import { fitInside, readyPdf, toBase64 } from '@/lib/assistant/files';
 import { harmless, quotable, safeDraft } from '@/lib/assistant/handoff';
 import { keyTail, readKey } from '@/lib/assistant/key';
@@ -30,8 +30,9 @@ const end = (output_tokens = 9, stop_reason = 'end_turn') => [{ type: 'message_d
 const body = () => made([user('Hello')]).body;
 
 describe('the page', () => {
-  it('exists only when the build says exactly 1', () => {
-    expect([undefined, '', '0', 'true', 'on', '1'].map((v) => agentChatOn(v))).toEqual([false, false, false, false, false, true]);
+  it('exists only when the build says exactly 1 or pilot', () => {
+    expect([undefined, '', '0', 'true', 'on', 'PILOT', '1', 'pilot'].map((v) => agentChatMode(v))).toEqual(['off', 'off', 'off', 'off', 'off', 'off', 'on', 'pilot']);
+    expect([undefined, '1', 'pilot'].map((v) => agentChatOn(v))).toEqual([false, true, true]);
   });
   it('may talk to Anthropic and to nobody else, us included', () => {
     const csp = agentChatCsp('N', false);
