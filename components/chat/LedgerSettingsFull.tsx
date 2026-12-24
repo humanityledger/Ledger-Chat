@@ -77,6 +77,8 @@ import { LastAccessPanel } from '@/components/link/LastAccessPanel';
 import { ServerSeesPanel } from '@/components/chat/settings/ServerSeesPanel';
 import { ProfileHeaderCard, ProfilePanel, ProfileSharePanel, UsernameEditor } from './profile/ProfileShare';
 import { useT } from '@/lib/i18n/client';
+import { moneyOnly, useMoneyInApp } from '@/components/edition/useMoneyInApp';
+import { pageInMessaging } from '@/lib/edition/play';
 import { AVATAR_RADIUS, UserAvatar } from '@/components/chat/UserAvatar';
 
 function downloadSettingsBackup(): void {
@@ -239,6 +241,11 @@ const SETTINGS_SECTIONS: { title: string; items: SettingsItem[] }[] = [
     ],
   },
 ];
+
+/** The sections this edition has (lib/edition/play.ts): without money, no payments and no page that speaks of them. */
+const sectionsFor = (money: boolean) => money ? SETTINGS_SECTIONS : SETTINGS_SECTIONS
+  .map((s) => ({ ...s, items: s.items.filter((i) => i.id !== 'payments' && (!i.href || pageInMessaging(i.href))) }))
+  .filter((s) => s.items.length > 0);
 
 /** The line icon for each section, on the ld-row icon tile. Gold only for the verified identity. */
 const SECTION_ICON: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number; style?: React.CSSProperties; 'aria-hidden'?: boolean }>> = {
@@ -409,6 +416,7 @@ const NukeModalContent: React.FC<{
 // ─── Main Component ───────────────────────────────────────────────────────────
 export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddress, myName, onClose }) => {
   const tr = useT();
+  const money = useMoneyInApp();
   const { connector, address, chain } = useAccount();
   const { signMessageAsync } = useSignMessage();
   const { disconnect } = useDisconnect();
@@ -822,7 +830,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   </button>
 
                   {/* ETH balance */}
-                  {balance && (
+                  {money && balance && (
                     <div className="flex items-center gap-2 lg-card rounded-xl px-4 py-2">
                       <span className="text-[13px] font-semibold text-[#627EEA]">Ξ</span>
                       <span className="text-[13px] font-semibold text-[#141900]">
@@ -872,14 +880,15 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   onTap={() => setEditingBio(true)}
                 />
                 
-                <Row
+                {money && <Row
                   icon={<Globe size={18} />}
                   label={tr("Network")}
                   value={chain?.name || tr("Ethereum")}
-                />
+                />}
               </Group>
 
               <Group title={tr("Data and backup")}>
+                {money && <>
                 <Row
                   icon={<Wallet size={18} />}
                   label={tr("Payments")}
@@ -892,6 +901,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   sublabel={tr("Use your own node for the private wallet. The default is the public node.")}
                   onTap={() => setModal('aztec_node')}
                 />
+                </>}
                 <Row
                   icon={<Eye size={18} />}
                   label={tr("Who sees what")}
@@ -1010,7 +1020,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
             <IdentitySummary wallet={walletAddrForDevices} />
             {/* The closed beta: active once an invitation was redeemed on /beta, with the day. */}
             <BetaMembership />
-            {SETTINGS_SECTIONS.map(section => (
+            {sectionsFor(money).map(section => (
               <div key={section.title} role="group" aria-label={tr(section.title)} className="ld-card">
                 {section.items.map((item) => {
                   const Icon = SECTION_ICON[item.glyph] ?? ChevronRight;
@@ -1691,7 +1701,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 onDataSaver={(on) => updateSetting('call_data_saver', on)}
               />
 
-              <MemoryDiagnostics />
+              {money && <MemoryDiagnostics />}
 
               <Group title={tr("Manage")} footer={tr("Clearing cache removes temporary data only. Your conversations are stored via XMTP and are safe.")}>
                 <Row icon={<RefreshCw size={18} />} label={tr("Clear cache")} sublabel={tr("Remove temporary files")} onTap={() => setModal('clearCache')} />
@@ -1716,7 +1726,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           {activeTab === 'guides' && <HelpArticlesPanel />}
           {activeTab === 'about' && <AboutPanel />}
 
-          {activeTab === 'payments' && (
+          {money && activeTab === 'payments' && (
             <div className="space-y-6">
               {/* Real private wallet: balances, Fee Juice and local storage, read on this device only. */}
               <PrivateWalletStatus address={myAddress} />
@@ -1933,7 +1943,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     ['Communities', 'Community posts are stored on our server and are not end to end encrypted.'],
                     ['Your account', 'Your wallet is your account. To use another device, sign in with the same wallet there.'],
                     ['Payments', `Private payments run on Aztec Alpha in ${PRIVATE_ASSET.phrase}, with a cap per payment and no external audit. ${FEE_PRIVACY.long}`],
-                  ].map(([t, d]) => (
+                  ].filter(([t]) => money || t !== 'Payments').map(([t, d]) => (
                     <div key={t} className="py-3 border-t border-black/[0.05] first:border-0">
                       <p className="text-[14px] font-semibold text-[#141900]">{tr(t)}</p>
                       <p className="text-[13px] text-[#4b4f3b] leading-relaxed mt-0.5">{d.startsWith('Private payments run on Aztec Alpha') ? tr("Private payments run on Aztec Alpha in {asset}, with a cap per payment and no external audit.", { asset: PRIVATE_ASSET.phrase }) + ' ' + tr(FEE_PRIVACY.long) : tr(d)}</p>
@@ -2039,9 +2049,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
 
               {/* ── Clear Cache ── */}
               {modal === 'history_backup' && <HistoryBackupSheet account={myAddress || address} onClose={() => setModal(null)} />}
-              {modal === 'aztec_node' && <NodeChoiceSheet onClose={() => setModal(null)} />}
+              {money && modal === 'aztec_node' && <NodeChoiceSheet onClose={() => setModal(null)} />}
               {modal === 'call_relay' && <RelaySheet onClose={() => setModal(null)} />}
-              {modal === 'payments_settings' && <PaymentsSettingsSheet onClose={() => setModal(null)} />}
+              {money && modal === 'payments_settings' && <PaymentsSettingsSheet onClose={() => setModal(null)} />}
               {modal === 'clearCache' && (() => {
                 // Design 215 (14 Dec 2026): what goes and what stays, then one action. The board lists
                 // space per chat; the app does not measure files per chat, so it lists what this button
@@ -2052,7 +2062,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 const media = storageUsage ? formatBytes(storageUsage.mediaBytes) : null;
                 const removed: { label: string; hint: string; size: { value: string; unit: string } | null }[] = [
                   { label: tr("Offline app files"), hint: tr("The app downloads them again on your next visit."), size: offline },
-                  { label: tr("Prover parameters"), hint: tr("Downloaded again on your next private payment."), size: null },
+                  ...(money ? [{ label: tr("Prover parameters"), hint: tr("Downloaded again on your next private payment."), size: null }] : []),
                   { label: tr("Cached photos and previews"), hint: tr("Copies kept in this browser."), size: media },
                   { label: tr("Local copy of messages"), hint: tr("They come back from your encrypted inbox."), size: null },
                 ];

@@ -140,7 +140,7 @@ describe('079 pinned banner and 082 unreadable message', () => {
   it('a message this device cannot read is a notice, not a bubble', () => {
     const b = read('components/chat/MessageBubble.tsx');
     expect(b).toContain("const unreadable = typeof msg.content !== 'string' && !msg.fallback;");
-    expect(b).toContain('const isPlainText = !unreadable && !(isAgreement');
+    expect(b).toContain('const isPlainText = !unreadable && !moneyElsewhere && !(isAgreement');
     expect(b).toContain('data-testid="unreadable-message"');
   });
 });

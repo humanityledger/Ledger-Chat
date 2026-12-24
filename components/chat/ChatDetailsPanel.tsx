@@ -9,6 +9,7 @@ import { groupMetaLine, type GroupSummary } from '@/lib/chat/group-roster';
 import { ContactInfoSections } from './ContactInfoPanel';
 import { ChatCredit } from './ChatCredit';
 import { useT } from '@/lib/i18n/client';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { LdStatus } from '@/components/ledger-ds';
 import { useVerifiedName } from '@/lib/personhood/verified-names';
@@ -68,6 +69,7 @@ export function ChatDetailsPanel({
   group?: GroupSummary;
 }) {
   const t = useT();
+  const money = useMoneyInApp();
   const { verified } = useVerifiedName(isGroupId(peerAddress) ? null : peerAddress);
   const selfInboxId: string | undefined = client?.inboxId;
   const isGroup = isGroupId(peerAddress);
@@ -123,7 +125,7 @@ export function ChatDetailsPanel({
   const actions = [
     { id: 'call', label: t("Call"), icon: <Phone {...ic} />, onClick: () => onCall('audio') },
     { id: 'video', label: t("Video"), icon: <Video {...ic} />, onClick: () => onCall('video') },
-    { id: 'pay', label: t("Pay"), icon: <Wallet {...ic} />, onClick: onPay },
+    ...(money ? [{ id: 'pay', label: t("Pay"), icon: <Wallet {...ic} />, onClick: onPay }] : []),
     { id: 'mute', label: isMuted ? t("Unmute") : t("Mute"), icon: isMuted ? <Bell {...ic} /> : <BellOff {...ic} />, onClick: onToggleMute, pressed: isMuted },
   ];
 

@@ -1199,3 +1199,9 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Found by breaking things: a full disk said nothing until Postgres stopped (OPS_DB_ALERT_GB); only JWT_SECRET signs people out. 264,000 requests over 44 minutes without a failure, and memory that stays flat at 550 MB with a 400 MB heap.
 - Notifications reached only the last device that turned them on: every device now (table PushDevice, additive). The wallet library started on every page and contacted its maker: only where a wallet is connected.
 - Evidence: docs/audit/VERIFICATION_2026-12-24_OPERACIONES.md, twelve sentences: three yes, six halfway, three no. Not verified: Railway, a real copy, real phones, Firefox. Waiting for the operator: docs/ops/REGISTRO_OPERACIONES.md.
+
+## 24 Dec 2026 — Google Play, 3 of 3: the edition without a wallet (claude/play-f3-edicion-sin-dinero)
+- The Android app 1.0 opens the web with ?source=twa and gets messages, calls and communities: no wallet, no payments and no words about them (lib/edition/play.ts). The web does not change.
+- Money can only arrive with a newer app version, declared and reviewed: today any twa… value gets this same edition.
+- A test walks every file the app's pages load; a new text about money fails until somebody decides what the app says instead.
+- Evidence: docs/audit/VERIFICATION_2026-12-24_PLAY_EDITION.md. Not verified on a real phone.

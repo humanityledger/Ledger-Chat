@@ -8,6 +8,7 @@
 import React from 'react';
 import { ExternalLink, Eye, Info, Lock, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { SERVER_CANNOT_READ, SERVER_CAN_READ, type ServerSeesRow } from '@/lib/privacy/server-sees';
 
 function Rows({ rows, kind }: { rows: readonly ServerSeesRow[]; kind: 'encrypted' | 'seen' }) {
@@ -39,6 +40,7 @@ function Rows({ rows, kind }: { rows: readonly ServerSeesRow[]; kind: 'encrypted
 
 export function ServerSeesPanel({ onClose }: { onClose: () => void }) {
   const t = useT();
+  const money = useMoneyInApp();
   return (
     <div className="px-6 pb-6" data-testid="server-sees">
       <div className="sticky top-0 z-10 -mx-6 mb-2 flex items-center justify-between gap-2 px-6 py-2" style={{ background: 'var(--ld-surface)' }}>
@@ -47,17 +49,19 @@ export function ServerSeesPanel({ onClose }: { onClose: () => void }) {
           <X size={16} style={{ color: 'var(--ld-text-3)' }} aria-hidden="true" />
         </button>
       </div>
-      <a
-        href="/docs/data-inventory"
-        target="_blank"
-        rel="noopener"
-        className="ld-btn ld-btn--text mb-2"
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: 0, minHeight: 44, color: 'var(--ld-ink)', fontWeight: 600 }}
-        data-testid="server-sees-full-list"
-      >
-        {t('Full list')}
-        <ExternalLink size={14} aria-hidden="true" />
-      </a>
+      {money && (
+        <a
+          href="/docs/data-inventory"
+          target="_blank"
+          rel="noopener"
+          className="ld-btn ld-btn--text mb-2"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: 0, minHeight: 44, color: 'var(--ld-ink)', fontWeight: 600 }}
+          data-testid="server-sees-full-list"
+        >
+          {t('Full list')}
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
+      )}
 
       <p className="ld-label !mb-2">{t('It cannot read')}</p>
       <Rows rows={SERVER_CANNOT_READ} kind="encrypted" />

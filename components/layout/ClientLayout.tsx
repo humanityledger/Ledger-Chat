@@ -12,6 +12,7 @@ import { TitaniumGate } from '@/components/layout/TitaniumGate';
 import { ThemeApplier } from '@/components/layout/ThemeApplier';
 import { setSessionActivity } from '@/lib/activities/hooks';
 import { ChatKeepAlive } from '@/components/chat/surface/ChatKeepAlive';
+import { EditionGuard } from '@/components/edition/EditionGuard';
 
 import { ZoomWrapper } from './ZoomWrapper';
 import { isPublicContentPage } from '@/lib/routing/publicPages';
@@ -298,7 +299,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
                     touchAction: 'pan-y',
                   } : undefined}
                 >
-                  {displayContent}
+                  <EditionGuard>{displayContent}</EditionGuard>
                   {/* Same place for every route, so a live call's chat is never remounted. */}
                   <ChatKeepAlive />
                 </main>

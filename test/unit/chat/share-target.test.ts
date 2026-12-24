@@ -3,6 +3,7 @@
  * itself. lib/chat/share-target.ts, public/sw.js, app/manifest.ts, public/manifest.json,
  * app/share-target/route.ts, components/chat/SharedTextBanner.tsx.
  */
+import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
@@ -105,7 +106,7 @@ describe('the worker, the manifests and the server route agree', () => {
     expect(sw).toMatch(/target\.pathname === SHARE_PATH\) event\.respondWith\(receiveShare\(req\)\)/);
     // V02/V03 (18 Dec 2026): activation keeps only the current build's pages and the kept caches, the share among them.
     expect(sw).toMatch(/k !== SHELL_CACHE && k !== STATIC_CACHE && k !== SHARE_CACHE/);
-    expect(sw).toMatch(/Response\.redirect\(new URL\('\/chat\?shared=1', self\.location\.origin\)\.href, 303\)/);
+    expect(sw).toMatch(/new URL\('\/chat\?shared=1', self\.location\.origin\);[\s\S]*Response\.redirect\(chat\.href, 303\)/);
     // Only text fields, capped; files are not read.
     expect(sw).toMatch(/typeof v === 'string' \? v\.slice\(0, 8000\)/);
     const body = sw.slice(sw.indexOf('async function receiveShare'), sw.indexOf("self.addEventListener('fetch'"));
@@ -126,7 +127,7 @@ describe('the worker, the manifests and the server route agree', () => {
   it('without a worker, the server redirects and never reads what was shared', () => {
     const route = read('app/share-target/route.ts');
     expect(route).not.toMatch(/formData|\.text\(\)|\.json\(\)|req\.body|console\./);
-    expect(route).toMatch(/NextResponse\.redirect\(new URL\('\/chat', req\.url\), 303\)/);
+    expect(route).toMatch(/new URL\('\/chat', req\.url\)[\s\S]*NextResponse\.redirect\(chat, 303\)/);
   });
   it('the chat never sends a share by itself: it only goes into the message box', () => {
     const banner = read('components/chat/SharedTextBanner.tsx');
@@ -134,5 +135,27 @@ describe('the worker, the manifests and the server route agree', () => {
     const chat = read('components/terminal/LedgerChatV2.tsx');
     expect(chat).toMatch(/<SharedTextBanner place="composer" onInsert=\{\(text\) => setInputText\(\(cur\) => mergeIntoDraft\(cur, text\)\)\} \/>/);
     expect(chat).toMatch(/<SharedTextBanner place="list" \/>/);
+  });
+});
+
+describe('the Android app shares into its own edition (lib/edition/play.ts)', () => {
+  const sw = read('public/sw.js');
+  const body = sw.slice(sw.indexOf('async function receiveShare'), sw.indexOf("self.addEventListener('fetch'"));
+  const receive = runInNewContext(`${body}; receiveShare`, {
+    URL, Response, self: { location: { origin: 'https://ledgerchat.org' } }, SHARE_CACHE: 'c', SHARE_KEY: 'k',
+    caches: { open: async () => ({ put: async () => undefined }) },
+  }) as (r: { url: string; formData: () => Promise<FormData> }) => Promise<Response>;
+  const shared = async (query: string) => (await receive({ url: `https://ledgerchat.org/share-target${query}`, formData: async () => new FormData() })).headers.get('location');
+
+  it('the worker tells the chat which edition the share came from, and nothing else', async () => {
+    expect(await shared('')).toBe('https://ledgerchat.org/chat?shared=1');
+    expect(await shared('?source=twa')).toBe('https://ledgerchat.org/chat?shared=1&source=twa');
+    expect(await shared('?source=%2F%2Fevil.example&next=/wallet')).toBe('https://ledgerchat.org/chat?shared=1');
+  });
+  it('so does the server when no worker answers', async () => {
+    const { GET, POST } = await import('@/app/share-target/route');
+    const to = (r: Response) => r.headers.get('location');
+    expect(to(POST(new Request('https://ledgerchat.org/share-target?source=twa', { method: 'POST' })))).toBe('https://ledgerchat.org/chat?source=twa');
+    expect(to(GET(new Request('https://ledgerchat.org/share-target?source=x')))).toBe('https://ledgerchat.org/chat');
   });
 });

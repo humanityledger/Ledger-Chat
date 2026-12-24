@@ -7,6 +7,7 @@
 import React from 'react';
 import { GlassTabs } from '@/components/ui/GlassTabs';
 import { FolderOpen, MessagesSquare } from 'lucide-react';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { useT } from '@/lib/i18n/client';
 
 export type ChatFilter = 'all' | 'unread' | 'groups' | 'payments';
@@ -31,10 +32,11 @@ export function ChatListFilters({ value, onChange, unreadChats = 0, folders, onF
   onFolders?: () => void;
 }) {
   const tr = useT();
+  const money = useMoneyInApp();
   const chip = (on: boolean) => `icon-btn shrink-0 h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap transition-colors ${on ? 'bg-[#141900] lg-ink text-white font-semibold' : 'lg-card text-[#141900] font-medium hover:bg-[#f9f3ea]'}`;
   return (
     <GlassTabs tone="ink" drag={false} items="button" role="group" aria-label={tr("Filter chats")} className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 md:-mx-5 md:px-5 py-1" data-chat-filters="">
-      {CHAT_FILTERS.map(([id, label]) => (
+      {CHAT_FILTERS.filter(([id]) => money || id !== 'payments').map(([id, label]) => (
         <button
           key={id}
           type="button"

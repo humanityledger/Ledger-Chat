@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { AztecWordmark } from '@/components/brand/AztecWordmark';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { HLLogo } from '@/components/shared/HLLogo';
 import { EXTERNAL_LINKS } from '@/lib/constants/links';
 import { LEGAL_ENTITY } from '@/lib/constants/legalEntity';
@@ -20,9 +21,11 @@ const MAKER = LEGAL_ENTITY.kind === 'company' ? LEGAL_ENTITY.name : LEGAL_ENTITY
 
 export function ChatCredit({ align = 'start', className = '' }: { align?: 'start' | 'end'; className?: string }) {
   const t = useT();
+  const money = useMoneyInApp();
   const end = align === 'end';
   return (
     <footer className={`flex flex-col gap-2 ${end ? 'items-end text-right' : 'items-start'} ${className}`}>
+      {money && <>
       <p className="m-0 text-[12.5px] leading-[1.5] text-[#4b4f3b]">
         {t("{0}, made by {MAKER}. Built on{value}{1}.", { 0: <span className="font-semibold text-[#141900]">{t("Ledger Chat")}</span>, MAKER, value: ' ', 1: <a
           href={EXTERNAL_LINKS.aztec}
@@ -33,6 +36,7 @@ export function ChatCredit({ align = 'start', className = '' }: { align?: 'start
           {t("Aztec Network")}
         </a> })}</p>
       <AztecWordmark width={80} className="py-2" />
+      </>}
       <p className="m-0 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#4b4f3b]">
         <HLLogo size={20} variant="mark" />
         <span>© 2026 {t(LEGAL_ENTITY.tradingName)}</span>
