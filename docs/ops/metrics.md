@@ -21,9 +21,16 @@ El reparto del tiempo es plano: ninguna función pasa del 5 %, aparte de la memo
 
 4.000 conexiones a la vez en una instancia: unos 127 KB cada una, y una petición normal sigue tardando 4 ms. La 4.001 recibe un «vuelve en un minuto» (`MAX_EVENT_STREAMS`). Tras cortarlas todas, 1.000 vuelven en 2,6 segundos sin que quede ninguna fuera.
 
-## 24 minutos seguidos
+## Horas seguidas: ¿crece la memoria?
 
-100 peticiones por segundo sin parar, 144.001 en total, mientras en la misma máquina se provocaban los fallos de `docs/runbooks/gameday.md`: ninguna falló. La memoria empezó en 1.329 MB y acabó en 1.484; el tiempo de la mitad de las peticiones, entre 34 y 50 ms de principio a fin. **No se ve una fuga**, pero 24 minutos no son tres días: la gráfica de memoria de Railway de una semana sin desplegar es la prueba buena.
+100 peticiones por segundo sin parar, dos veces, mientras en la misma máquina se provocaban los fallos de `docs/runbooks/gameday.md` y se compilaba:
+
+| Prueba | Peticiones | Fallaron | Memoria |
+|---|---|---|---|
+| 24 minutos, sin límite | 144.001 | 0 | 1.329 MB al empezar, 1.350 a los 23 minutos, un salto a 1.484 en el último |
+| 20 minutos, con el límite de Node en 400 MB | 119.987 | 0 | 506 MB al empezar, 551 como mucho, 524 al acabar |
+
+El salto de la primera no era una fuga: Node pide memoria al sistema mientras le dejan. Con el límite puesto, la misma carga se queda quieta. **Consecuencia:** si Railway cobra por memoria, `NODE_OPTIONS=--max-old-space-size=1024` en el servicio gastaría menos de la mitad para el mismo trabajo. No se ha puesto; es una variable de producción. Veinte minutos no son tres días: la gráfica de una semana sin desplegar es la prueba buena.
 
 ## Una página que nadie toca
 
