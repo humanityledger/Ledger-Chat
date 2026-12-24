@@ -16,7 +16,8 @@ export default function manifest(): MetadataRoute.Manifest {
     // and locked the installed app to portrait on tablets, foldables and computers too.
     background_color: '#FFF9F2',
     theme_color: '#FFF9F2',
-    categories: ['finance', 'security', 'productivity', 'utilities'],
+    // Not 'finance': the site is a messenger first, and the Android app 1.0, which names this manifest, declares no financial features.
+    categories: ['social', 'productivity', 'utilities'],
     // Ledger Chat in the system share sheet (9 Dec 2026). The service worker reads the share on the
     // device (public/sw.js); the words never reach the server (lib/chat/share-target.ts).
     share_target: {
