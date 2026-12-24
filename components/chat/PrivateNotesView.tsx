@@ -302,7 +302,7 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
           {shown.map((n) => (
             <li key={n.id} data-note="">
               <div className="ld-card ld-card--pad">
-                  <p className="ld-meta mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
+                  <p className="ld-meta !mb-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
                     <span>{noteWhen(n.createdAt, Date.now(), { today: tr('Today'), yesterday: tr('Yesterday') })}</span>
                     {n.pinned && <span className="flex items-center gap-1 font-semibold"><Pin size={12} aria-hidden="true" /> {tr('Pinned')}</span>}
                     {n.starred && <span className="flex items-center gap-1 font-semibold"><Star size={12} className="fill-current" aria-hidden="true" /> {tr('Starred')}</span>}

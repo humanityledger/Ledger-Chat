@@ -104,7 +104,7 @@ export function CameraFrame({
       </div>
 
       {recording && (
-        <p className="ld-meta m-0 mt-3 flex items-center justify-center gap-2" role="status" aria-live="polite" style={{ color: 'var(--ld-ink)' }}>
+        <p className="ld-meta m-0 !mt-3 flex items-center justify-center gap-2" role="status" aria-live="polite" style={{ color: 'var(--ld-ink)' }}>
           <Video size={16} strokeWidth={2} aria-hidden />
           <span>{t("Recording")} {recordingClock(recordingMs)}</span>
           {noSound && <span style={{ color: 'var(--ld-text-2)' }}>· {t("Without sound")}</span>}

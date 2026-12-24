@@ -484,7 +484,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
               <button type="button" onClick={() => fileRef.current?.click()} className="ld-btn ld-btn--secondary w-full" style={{ minHeight: 44 }}>
                 {file ? t("Choose another") : mode === 'image' ? t("Choose a photo") : t("Choose a video (up to {STATUS_VIDEO_MAX_SECONDS} s)", { STATUS_VIDEO_MAX_SECONDS })}
               </button>
-              <p className="ld-small mt-1">{t("Up to 20 MB.")}</p>
+              <p className="ld-small !mt-1">{t("Up to 20 MB.")}</p>
               {/* Design 152: where the photo goes and for how long (app/api/chat/stories/media: 24 h, then 404). */}
               <p className="ld-note mt-3" data-testid="story-media-note">
                 <span className="mt-[2px] shrink-0" aria-hidden="true">{G.info}</span>
@@ -503,7 +503,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
             rows={5}
             className="ld-body w-full resize-none outline-none rounded-[10px] border p-3 bg-[var(--ld-surface)] border-[var(--ld-control-line)] placeholder:text-[var(--ld-text-3)] focus:border-[var(--ld-ink)]"
           />
-          <p className="ld-small text-right tabular-nums mt-1">{draft.length} / {MAX}</p>
+          <p className="ld-small text-right tabular-nums !mt-1">{draft.length} / {MAX}</p>
           </>)}
 
           {/* Design 148: who will see it, one row that opens 149. */}

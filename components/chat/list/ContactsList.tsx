@@ -76,7 +76,7 @@ export function ContactsList({ contacts, onOpen, verifiedName = verifiedNameOf }
             <Users size={24} strokeWidth={1.7} aria-hidden="true" />
           </div>
           <div>
-            <p className="ld-title mb-1" style={{ color: 'var(--ld-ink)' }}>{tr("No saved contacts")}</p>
+            <p className="ld-title !mb-1" style={{ color: 'var(--ld-ink)' }}>{tr("No saved contacts")}</p>
             <p className="ld-meta max-w-[240px]">{tr("Open a chat and choose Save contact from its menu.")}</p>
           </div>
         </div>

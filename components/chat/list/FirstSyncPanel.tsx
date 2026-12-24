@@ -43,8 +43,8 @@ export function FirstSyncPanel({ view, onNewChat }: { view: FirstSyncView; onNew
     <div className="w-full max-w-[480px] flex flex-col gap-4" data-testid="first-sync" data-phase={view.phase}>
       <div className="flex flex-col items-center text-center">
         <LedgerChatLogo variant="mark" size={56} />
-        <h1 className="ld-title mt-4">{tr(view.title)}</h1>
-        <p className="ld-meta mt-1.5">{tr(FIRST_SYNC_BODY)}</p>
+        <h1 className="ld-title !mt-4">{tr(view.title)}</h1>
+        <p className="ld-meta !mt-1.5">{tr(FIRST_SYNC_BODY)}</p>
       </div>
       <LdCard>
         <LdRow

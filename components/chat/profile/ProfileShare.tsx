@@ -364,7 +364,7 @@ export function UsernameEditor({ onDone }: { onDone: () => void }) {
           className="flex items-center h-12 px-3 rounded-[10px] border bg-[var(--ld-surface)]"
           style={{ borderColor: status?.tone === 'danger' ? 'var(--ld-danger)' : status?.tone === 'ok' ? 'var(--ld-ok)' : 'var(--ld-control-line)' }}
         >
-          <span className="ld-body mr-0.5" style={{ fontWeight: 600, color: 'var(--ld-text-3)' }} aria-hidden="true">@</span>
+          <span className="ld-body !mr-0.5" style={{ fontWeight: 600, color: 'var(--ld-text-3)' }} aria-hidden="true">@</span>
           <input
             id={inputId}
             value={value}
