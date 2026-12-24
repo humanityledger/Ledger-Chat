@@ -5,10 +5,16 @@ import { BlindLab } from '@/components/lab/BlindLab';
 // Per request, like every public page: the script nonce of the security policy changes each time.
 export const dynamic = 'force-dynamic';
 
+const TITLE = 'Laboratory: can a chat hide who talks to whom?';
+const DESCRIPTION = 'An open experiment of Ledger Chat. It is not part of the application and nobody outside has reviewed it.';
+
 export const metadata: Metadata = {
-  title: 'Laboratory: can a chat hide who talks to whom?',
-  description: 'An open experiment of Ledger Chat. It is not part of the application and nobody outside has reviewed it.',
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: '/lab' },
+  // What a shared link shows. The picture is the one of the site (app/opengraph-image.tsx).
+  openGraph: { title: TITLE, description: DESCRIPTION, url: '/lab', siteName: 'Ledger Chat', locale: 'en_US', type: 'website' },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: '#fff9f2' };
