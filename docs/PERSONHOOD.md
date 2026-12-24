@@ -134,7 +134,7 @@ and what it could not:
 - **Could:** open a second verified account (a new `docKey` and `personKey`), or claim a document that
   has never been used on Ledger Chat, so that its real holder is later refused with `DOCUMENT_TAKEN`.
 - **Could not:** open an existing account, read its messages or move its funds. Those need the
-  account's passkey (P-256), which the warning does not concern. A document already bound to an
+  secret the account's passkey gives (WebAuthn PRF, an HMAC). A document already bound to an
   account stays bound to it: `bindPerson` refuses it for any other wallet.
 
 What runs today (`lib/personhood/new-count.ts`, `app/api/personhood/verify/route.ts`):

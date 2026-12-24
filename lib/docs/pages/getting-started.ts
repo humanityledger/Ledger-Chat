@@ -237,7 +237,7 @@ export const identity: DocPage = {
       items: [
         { title: "The new device asks", text: "It creates its own passkey and a temporary key pair, and opens a request that lives fifteen minutes. A request is opened either with a fresh ZKPassport proof of the same document, or with a single use code shown on your computer." },
         { title: "Both screens show a pairing code", text: "The code is derived from the new device's public key. If it differs between the screens, someone is in the middle: refuse the request." },
-        { title: "Your other device confirms", text: "It asks for its own passkey, then seals the account key to the new device with ECDH, HKDF-SHA-256 and AES-256-GCM. The server relays public keys and ciphertext only." },
+        { title: "Your other device confirms", text: "It asks for its own passkey, then seals the account key to the new device with X-Wing and P-256 together, HKDF-SHA-256 and AES-256-GCM. The server relays public keys and ciphertext only." },
         { title: "The new device keeps it", text: "It wraps the account key under its own passkey. From then on, its Face ID or fingerprint opens the same account, with the same address and balances." },
       ],
     },

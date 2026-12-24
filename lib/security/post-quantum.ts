@@ -52,7 +52,7 @@ export interface PqLayer {
   mitigation?: string;
 }
 
-export const PQ_INVENTORY_DATE = '2026-12-07';
+export const PQ_INVENTORY_DATE = '2026-12-24';
 
 export const PQ_LAYERS: PqLayer[] = [
   {
@@ -84,6 +84,26 @@ export const PQ_LAYERS: PqLayer[] = [
     today:
       'Message signatures use Ed25519 and MLS key updates use X25519. XMTP states that its quantum protection does not cover every part of the protocol. Message content itself is sealed with a symmetric cipher.',
     verified: 'The XMTP security documentation, which states the limits of its post-quantum protection.',
+  },
+  {
+    id: 'device-keys',
+    layer: 'Adding a device and linking a computer',
+    primitives: 'X-Wing (ML-KEM-768 + X25519) together with ECDH P-256, HKDF-SHA-256, AES-256-GCM',
+    status: 'hybrid',
+    owner: 'Ledger Chat',
+    today:
+      'The account key that travels to a new device, and the channel key of a linked computer, are sealed under a key agreed with X-Wing and P-256 at once: all three problems have to be broken to open them. The earlier format used P-256 alone and is refused. A recording made while it was in use is not protected by this change.',
+    verified: '`test/unit/crypto/hybrid-seal.test.ts` hands the attacker any two of the three agreements and the seal stays shut; `test/unit/auth/qr-link-e2e.test.ts` links a computer through the real routes. The ML-KEM-768 and X-Wing underneath are our own code, matched against official vectors, with no external review.',
+  },
+  {
+    id: 'account-key',
+    layer: 'Your account key',
+    primitives: 'WebAuthn PRF (HMAC-SHA-256), HKDF-SHA-256, secp256k1 signatures',
+    status: 'classical-forgery',
+    owner: 'Ledger Chat',
+    today:
+      'Your passkey gives a secret made with HMAC-SHA-256, which a quantum computer does not threaten. The account key derived from it signs with secp256k1, and the keys of the private wallet are derived from one of those signatures. Whoever could compute a secp256k1 private key from its signatures could sign in as you and open that wallet.',
+    verified: '`lib/g8/passkeyAccount.ts` and `lib/aztec/wallet/keys.ts`. Our server never relies on the P-256 signature of a passkey: no route reads one.',
   },
   {
     id: 'aztec-notes',
@@ -124,7 +144,7 @@ export const PQ_LAYERS: PqLayer[] = [
     status: 'classical-weakened',
     owner: 'ZKPassport and browsers',
     today:
-      'A ZKPassport proof reveals nothing that a quantum computer could later decrypt. Its proofs are made over BN254, which the Ethereum Foundation advised on 6 December 2026 to treat as insecure, including against attackers without a quantum computer: a forged proof could open a second verified account. Passkeys sign with P-256, which the warning does not concern, and move to post-quantum keys when browsers and authenticators do.',
+      'A ZKPassport proof reveals nothing that a quantum computer could later decrypt. Its proofs are made over BN254, which the Ethereum Foundation advised on 6 December 2026 to treat as insecure, including against attackers without a quantum computer: a forged proof could open a second verified account. Passkeys sign with P-256, but your account does not rest on that signature: it opens with the secret the passkey gives.',
     verified: 'ZKPassport proofs are UltraHonk over BN254; passkeys sign with P-256 under WebAuthn Level 3. Ethereum Foundation, A security warning about the BN254 curve (6 December 2026).',
   },
   {
@@ -188,7 +208,8 @@ export const PQ_PHASES: PqPhase[] = [
     state: 'in progress',
     items: [
       'No new feature carries messages or payment details over a classical-only key exchange. The onion relay layer stays without traffic until it uses a hybrid KEM whose implementation has been externally reviewed.',
-      'An ML-KEM-768 implementation written from FIPS 203 is in our repository (lib/crypto/ml-kem), matched against OpenSSL in both directions, including implicit rejection. It protects no data until an external cryptographic review.',
+      'An ML-KEM-768 implementation written from FIPS 203 is in our repository (lib/crypto/ml-kem), matched against OpenSSL in both directions, including implicit rejection. It has had no external review, so it is used only together with older key exchanges and never on its own.',
+      'The account key that travels when you add a device, and the channel key of a linked computer, are agreed with X-Wing and P-256 together. The earlier format is refused.',
       'Aztec addresses travel only inside end-to-end encrypted conversations, never on public pages or profiles. Explain to each person that a Fee Juice deposit from Ethereum makes the receiving address public there.',
       'Algorithm names are versioned in every format we define, so a key exchange can be replaced without breaking old messages.',
       'XMTP releases that extend post-quantum protection are adopted after review.',

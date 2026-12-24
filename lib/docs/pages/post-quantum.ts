@@ -28,6 +28,7 @@ export const PQ_LAYER_MAP = `flowchart LR
   You --> CF
   CF -.-> Srv
   You --> X
+  You --> Dev[Your other devices<br/>X-Wing and P-256]:::ok
   You --> Az
   You --> Sig`;
 
@@ -69,7 +70,7 @@ export const postQuantum: DocPage = {
       t: "hint",
       tone: "info",
       title: "Abstract",
-      text: "This note states, for each cryptographic layer of Ledger Chat, which quantum threat applies, what has been deployed against it and how each statement was verified. Two layers already establish keys with hybrid ML-KEM-768 and X25519: the connection to ledgerchat.org and the XMTP Welcome messages that carry the secrets of every conversation. Every other layer remains classical, and its migration follows Aztec, Ethereum, XMTP and the platforms we run on, on the dates given in section 5.",
+      text: "This note states, for each cryptographic layer of Ledger Chat, which quantum threat applies, what has been deployed against it and how each statement was verified. Three layers already establish keys with hybrid ML-KEM-768 and X25519: the connection to ledgerchat.org, the XMTP Welcome messages that carry the secrets of every conversation, and the transfer of keys to a new device or a linked computer. Every other layer remains classical, and its migration follows Aztec, Ethereum, XMTP and the platforms we run on, on the dates given in section 5.",
     },
     {
       t: "hint",
@@ -138,6 +139,7 @@ export const postQuantum: DocPage = {
       t: "ol",
       items: [
         "**Proofs over BN254.** Since 6 December 2026 the Ethereum Foundation treats BN254 as insecure against classical attackers too, so a forged Aztec or ZKPassport proof is a nearer risk than any quantum one. See the [BN254 notice](/docs/bn254).",
+        "**Your account key.** It signs with secp256k1, and the keys of the private wallet are derived from one of its signatures. A break of that curve would open both.",
         "**Private payment notes.** Notes posted to Aztec today could be read later by an adversary who also knows the recipient's address. Ledger Chat never publishes addresses, which withholds one of the two inputs for most payments; a Fee Juice deposit from Ethereum is the exception, because it names the address in public.",
         "**MLS key updates after a Welcome.** XMTP documents that its post-quantum protection covers the Welcome message; later key updates within a conversation use X25519.",
         "**The hop from Cloudflare to our servers,** which we have not yet observed and therefore treat as classical.",
@@ -156,7 +158,7 @@ export const postQuantum: DocPage = {
         "The observation of the connection depends on the reader's browser: one without ML-KEM support negotiates X25519 alone.",
         "For XMTP we rely on its published description of the guarantee and on the presence of X-Wing in the module we ship; we have not audited XMTP.",
         "XMTP does not document whether a Welcome sent to an installation of another app on an older version uses X-Wing, and we have not inspected individual Welcome messages on the network.",
-        "Our own ML-KEM-768 implementation agrees with OpenSSL on every vector tested, and the X-Wing built on it matches the three official IETF vectors. That shows functional correctness, not the absence of side channels, and there is no external audit. It protects messages only in private chats where both people turn on post-quantum encryption, an option that stays off until the operator enables it.",
+        "Our own ML-KEM-768 implementation agrees with OpenSSL on every vector tested, and the X-Wing built on it matches the three official IETF vectors. That shows functional correctness, not the absence of side channels, and there is no external audit. It takes part, always together with P-256, when you add a device or link a computer. It protects messages only in private chats where both people turn on post-quantum encryption, an option that stays off until the operator enables it.",
         "The dates of phases 2 to 4 are those published by Aztec and the Ethereum Foundation, and they may move with them.",
       ],
     },

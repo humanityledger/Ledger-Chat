@@ -9,7 +9,7 @@
  */
 import type { Block, DocPage } from "../types";
 import { PQ_LAYERS } from "@/lib/security/post-quantum";
-import { BN254_ASSESSED_ON, BN254_BY_LAYER, BN254_WARNING, EXPOSURE_TEXT, OXIDE_STAGE_TEXT, publicOxideStage } from "@/lib/security/bn254";
+import { BN254_ASSESSED_ON, BN254_BY_LAYER, BN254_WARNING, CURVES_NOTICE, EXPOSURE_TEXT, OXIDE_STAGE_TEXT, publicOxideStage } from "@/lib/security/bn254";
 
 const stage = publicOxideStage();
 
@@ -86,7 +86,7 @@ const blocks: Block[] = [
   { t: "h2", text: "5. Your verified account", id: "verified" },
   {
     t: "p",
-    text: "Ledger Chat gives each person one verified account through [ZKPassport](/docs/zkpassport). The proof that the ZKPassport app makes from your passport or identity card is made over BN254. If such proofs can be forged, someone could open a second verified account with a gold tick, or claim a document that has not been used on Ledger Chat yet. A forged proof does not open your account or your messages: those need your passkey, which uses P-256.",
+    text: "Ledger Chat gives each person one verified account through [ZKPassport](/docs/zkpassport). The proof that the ZKPassport app makes from your passport or identity card is made over BN254. If such proofs can be forged, someone could open a second verified account with a gold tick, or claim a document that has not been used on Ledger Chat yet. A forged proof does not open your account or your messages: those need the secret only your passkey gives.",
   },
   {
     t: "p",
@@ -105,7 +105,26 @@ const blocks: Block[] = [
     text: "ZKPassport belongs to Aztec Labs. Our questions to them about BN254 are public in our repository, in `docs/aztec/ASKS_FOR_AZTEC_LABS_2026-12.md`.",
   },
 
-  { t: "h2", text: "6. What you need to do", id: "action" },
+  { t: "h2", text: "6. Other elliptic curves", id: "curves" },
+  {
+    t: "p",
+    text: `On 2 December 2026 the NSA advised a fast move to post-quantum cryptography. Its inventory step asks people to look for elliptic curves other than P-384 and P-521, EdDSA and pairing-based cryptography. It does not say that any of them is broken. The cryptographer Filippo Valsorda [reads it](${CURVES_NOTICE.url}) as a sign that 256-bit curves such as P-256 and Curve25519 are much weaker than thought. No practical attack on them has been published.`,
+  },
+  {
+    t: "p",
+    text: "Ledger Chat uses 256-bit curves in several places, and this is where each one stands:",
+  },
+  {
+    t: "ul",
+    items: [
+      "**Adding a device and linking a computer.** The key is agreed with ML-KEM-768 as well, so breaking the curves alone does not open it. Before that change it was agreed with P-256 alone.",
+      "**Your account key** signs with secp256k1, as every Ethereum account does. The keys of your private wallet are derived from one of its signatures, so they rest on the same curve.",
+      "**Your messages** use X25519 and Ed25519 inside XMTP, with X-Wing for the secrets of each conversation.",
+      "**Your passport or identity card** carries a signature chosen by the country that issued it. Some countries use 256-bit curves, and no app can change that.",
+    ],
+  },
+
+  { t: "h2", text: "7. What you need to do", id: "action" },
   {
     t: "ul",
     items: [
@@ -115,11 +134,11 @@ const blocks: Block[] = [
     ],
   },
 
-  { t: "h2", text: "7. Changes to this notice", id: "changes" },
+  { t: "h2", text: "8. Changes to this notice", id: "changes" },
   {
     t: "table",
     head: ["Date", "Change"],
-    rows: [["7 December 2026", "First version."]],
+    rows: [["24 December 2026", "Other elliptic curves added."], ["7 December 2026", "First version."]],
   },
 
   { t: "h2", text: "References", id: "references" },
@@ -127,6 +146,7 @@ const blocks: Block[] = [
     t: "ul",
     items: [
       `[Ethereum Foundation: A security warning about the BN254 curve (6 December 2026)](${BN254_WARNING.url})`,
+      `[Filippo Valsorda: What to Make of the NSA Advisory (2 December 2026)](${CURVES_NOTICE.url})`,
       "[Vitalik Buterin on Aztec's 2-of-2 between cryptography and TEEs, with the right bridges (7 December 2026)](https://x.com/VitalikButerin/status/2129827340578640150)",
       "[Crypto Briefing: Aztec open sources Oxide (7 December 2026)](https://cryptobriefing.com/aztec-open-sources-oxide-privacy-protocol/)",
       "[Our post-quantum plan](/docs/post-quantum)",
