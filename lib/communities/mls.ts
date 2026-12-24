@@ -61,9 +61,12 @@ export interface GroupPost {
   createdAt: number;
 }
 
-/** Text posts of the group, oldest first. Non-text content (reactions, receipts) is left out. */
-export async function readGroupPosts(client: any, groupId: string): Promise<GroupPost[]> {
-  const msgs = await getGroupMessages(client, groupId);
+/**
+ * Text posts of the group, oldest first. Non-text content (reactions, receipts) is left out.
+ * `held`: only those already on this device, without asking the network.
+ */
+export async function readGroupPosts(client: any, groupId: string, opts: { held?: boolean } = {}): Promise<GroupPost[]> {
+  const msgs = await getGroupMessages(client, groupId, opts);
   return msgs
     .filter((m: any) => {
       if (m?.deliveryStatus === 2 || m?.deliveryStatus === 'failed') return false;
