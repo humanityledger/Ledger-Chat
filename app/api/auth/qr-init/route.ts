@@ -3,13 +3,14 @@ import { qrEphKey, setOnce, QR_UUID_RE } from '@/lib/security/qrLogin';
 import { describeUserAgent } from '@/lib/auth/linkedDevices';
 import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
 import { readJson } from '@/lib/security/readJson';
+import { LINK_PUB_RE } from '@/lib/link/pairing';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * POST /api/auth/qr-init — a computer opens a "link this device" QR code.
  *
- * Body: { uuid, pub, ecdh?, exp? }. Stores the computer's ephemeral public key and a plain
+ * Body: { uuid, pub, exp? }. Stores the computer's one-time public key (lib/link/pairing.ts) and a plain
  * description of it ("Chrome on macOS", from its User-Agent) for 5 minutes, once per uuid.
  * The phone shows that description on its approval screen (GET /api/auth/link?uuid=…), so the
  * person can tell whether the code is really on their own computer.
@@ -24,12 +25,13 @@ export async function POST(req: NextRequest) {
 
     const read = await readJson<any>(req, { allowEmpty: true });
     if (read.refused) return read.refused;
-    const { uuid, pub, ecdh, exp } = read.body;
+    const { uuid, pub, exp } = read.body;
     if (typeof uuid !== 'string' || !QR_UUID_RE.test(uuid)) {
       return NextResponse.json({ error: 'Invalid uuid format' }, { status: 400 });
     }
-    // The key is base64url: "x" (X25519) or "x,y" (P-256, what lib/web-crypto makes).
-    if (typeof pub !== 'string' || pub.length > 400 || !/^[A-Za-z0-9+/=_,-]{20,}$/.test(pub)) {
+    // One format, one exact size (lib/crypto/hybrid-seal.ts). A page still open from before 24 Dec 2026
+    // sends a P-256 key alone: it is refused, and reloading the page fixes it.
+    if (typeof pub !== 'string' || !LINK_PUB_RE.test(pub)) {
       return NextResponse.json({ error: 'Invalid pub key format' }, { status: 400 });
     }
 
@@ -39,7 +41,7 @@ export async function POST(req: NextRequest) {
     // Once per uuid: another browser cannot swap in its own key for a code someone else is showing.
     const created = await setOnce(
       qrEphKey(uuid),
-      JSON.stringify({ pub, ecdh: ecdh === true || ecdh === '1' ? '1' : '0', exp: Date.now() + life * 1000, label: describeUserAgent(req.headers.get('user-agent')), createdAt: Date.now() }),
+      JSON.stringify({ v: 2, pub, exp: Date.now() + life * 1000, label: describeUserAgent(req.headers.get('user-agent')), createdAt: Date.now() }),
       life,
     );
     if (!created) {

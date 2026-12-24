@@ -127,7 +127,7 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
       if (r?.status !== 'ready') break;
       setPhase({ k: 'opening' });
       try {
-        const sealed = { ephPub: r.ephPub, iv: r.iv, ct: r.ct, xiv: r.xiv, xct: r.xct };
+        const sealed = { v: r.v, enc: r.enc, iv: r.iv, ct: r.ct, xiv: r.xiv, xct: r.xct };
         const root = await m.dk.openRoot(kp, sealed, { id, wallet });
         if ((await m.g8.accountFromPrf(root)).address.toLowerCase() !== wallet) throw new Error('WRONG_ACCOUNT');
         // The identity card, if the other device sent it: kept encrypted on this device only.

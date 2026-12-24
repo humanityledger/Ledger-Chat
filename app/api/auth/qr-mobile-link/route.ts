@@ -8,13 +8,14 @@ import { personhoodRequired } from '@/lib/personhood/config';
 import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 import { bindingForWallet } from '@/lib/personhood/store';
 import { readJson } from '@/lib/security/readJson';
+import { LINK_COMMIT_RE, LINK_ENC_RE, linkCommitment } from '@/lib/link/pairing';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * POST /api/auth/qr-mobile-link — the phone approves linking a computer.
  *
- * Body: { uuid, desktopPub, encryptedPayload, iv, tag?, mobilePub, claimHash, deviceId }
+ * Body: { v: 2, uuid, commit, enc, encryptedPayload, iv, claimHash, deviceId } (lib/link/pairing.ts)
  *
  * Only the phone that holds the account may do this: a session from a wallet sign-in, not a
  * linked computer (a computer cannot link further computers) and never the readable
@@ -22,14 +23,13 @@ export const dynamic = 'force-dynamic';
  * identity here; since /api/auth/* passes the middleware without a JWT, setting it to anyone's
  * address minted a session for that address. Fixed: only a verified, unrevoked JWT counts.
  *
- * The phone encrypted, to the computer's key (ECDH + HKDF), a random claim code and the
+ * The phone encrypted, to the computer's key (P-256 and X-Wing together), a random claim code and the
  * 256-bit channel key the two devices use from now on for signing requests
  * (lib/auth/linkedDevices.ts). The server stores only the ciphertext and the claim's SHA-256.
  * It mints the computer's session now (source 'linked-device', `did`) and hands it over in
  * /qr-hydrate to the browser that proves it decrypted the claim.
  */
 const B64_RE = /^[A-Za-z0-9+/=_-]{8,20000}$/;
-const PUB_RE = /^[A-Za-z0-9+/=_,-]{20,400}$/;
 const HASH_RE = /^[0-9a-f]{64}$/;
 
 export async function POST(req: NextRequest) {
@@ -52,15 +52,14 @@ export async function POST(req: NextRequest) {
 
     const { body, refused } = await readJson<any>(req, { allowEmpty: true });
     if (refused) return refused;
-    const { uuid, desktopPub, encryptedPayload, iv, tag, mobilePub, claimHash, deviceId } = body ?? {};
+    const { v, uuid, commit, enc, encryptedPayload, iv, claimHash, deviceId } = body ?? {};
     if (typeof uuid !== 'string' || !QR_UUID_RE.test(uuid)) {
       return NextResponse.json({ error: 'Missing or invalid uuid' }, { status: 400 });
     }
-    if (typeof encryptedPayload !== 'string' || !B64_RE.test(encryptedPayload)
+    if (v !== 2 || typeof encryptedPayload !== 'string' || !B64_RE.test(encryptedPayload)
       || typeof iv !== 'string' || !B64_RE.test(iv)
-      || (tag != null && (typeof tag !== 'string' || !B64_RE.test(tag)))
-      || typeof mobilePub !== 'string' || !PUB_RE.test(mobilePub)
-      || typeof desktopPub !== 'string' || !PUB_RE.test(desktopPub)
+      || typeof enc !== 'string' || !LINK_ENC_RE.test(enc)
+      || typeof commit !== 'string' || !LINK_COMMIT_RE.test(commit)
       || typeof claimHash !== 'string' || !HASH_RE.test(claimHash)
       || typeof deviceId !== 'string' || !DEVICE_ID_RE.test(deviceId)) {
       return NextResponse.json({ error: 'This version of Ledger Chat on your phone is out of date. Reload it and scan again.' }, { status: 400 });
@@ -70,12 +69,12 @@ export async function POST(req: NextRequest) {
     const eph = await readKey(qrEphKey(uuid));
     let rec: { pub?: string; label?: string } = {};
     try { rec = eph ? JSON.parse(eph) : {}; } catch { rec = {}; }
-    if (!rec.pub || rec.pub !== desktopPub) {
+    if (!rec.pub || (await linkCommitment(rec.pub)) !== commit) {
       return NextResponse.json({ error: 'This QR code has expired. Refresh it on the computer.' }, { status: 410 });
     }
 
     // First answer wins: a second phone cannot replace the one that linked.
-    const first = await setOnce(qrSessionKey(uuid), JSON.stringify({ encryptedPayload, iv, tag: tag ?? null, mobilePub }), QR_TTL_SEC);
+    const first = await setOnce(qrSessionKey(uuid), JSON.stringify({ v: 2, enc, encryptedPayload, iv }), QR_TTL_SEC);
     if (!first) return NextResponse.json({ error: 'This QR code was already used.' }, { status: 409 });
 
     const jwt = await mintJWT({ sub: wallet, address: wallet, iss: 'humanity-ledger', source: 'linked-device', did: deviceId });
