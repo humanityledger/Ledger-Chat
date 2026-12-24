@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { serviceWorkerUrl } from '@/lib/pwa/sw-url';
+import { forgetThisBrowser, tellAgain } from './this-browser';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - base64String.length % 4) % 4);
@@ -40,6 +41,7 @@ export function usePushNotifications(walletAddress?: string) {
       if (!reg) return;
       const sub = await reg.pushManager.getSubscription();
       setState(s => ({ ...s, isSubscribed: !!sub }));
+      if (sub && walletAddress) await tellAgain(sub, walletAddress);
     } catch {}
   };
 
@@ -83,9 +85,7 @@ export function usePushNotifications(walletAddress?: string) {
 
   const unsubscribe = useCallback(async () => {
     try {
-      const reg = await navigator.serviceWorker.getRegistration('/sw.js');
-      if (!reg) return;
-      const sub = await reg.pushManager.getSubscription();
+      const sub = await forgetThisBrowser();
       if (sub) await sub.unsubscribe();
       setState(s => ({ ...s, isSubscribed: false }));
     } catch {}

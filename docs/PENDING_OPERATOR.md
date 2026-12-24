@@ -16,6 +16,6 @@ Agents cannot close these from the repository. Each line says who closes it and 
 | P-10 | Public and legal texts on Alpha (readiness R2) | `lib/docs/pages/legal.ts` still describes a test-network-only wallet | The operator with counsel | Agents do not edit legal text |
 | P-11 | External audit | No claim of audited contracts may be made | The operator | Engage an auditor; report into `audits/` and `deployments/aztec-mainnet.json` → `audit` |
 | P-12 | ~~Sponsor's Fee Juice balance on `/protocol`~~ | Closed 15 Nov 2026: no sponsorship; `/protocol` states that each account pays its own fees | — | — |
-| P-13 | Dependency chain `pm2` → `basic-ftp` (5 moderate) | Not exploitable here (`audits/README.md`) | Agent with network access | Upgrade pm2 or add an override and regenerate `package-lock.json` |
+| P-13 | ~~Dependency chain `pm2` → `basic-ftp`~~ | Closed 24 Dec 2026: `pm2` is gone, nothing used it; `npm audit` finds 0 | — | — |
 | P-14 | Written word from Aztec about their wordmark | It is shown since 23 Dec 2026 by the operator's decision, with the rules they publish. Nothing in writing from Aztec is on file | The operator, in the Aztec Apps listing conversation | Record their answer in `public/brand/README.md`. If they say no: `null` in `lib/brand/aztec.ts` |
 | P-15 | The provider's name in the binding legal texts | Removed everywhere else on 23 Dec 2026. The law asks for it while the provider is a person | The operator with counsel (OD-8) | `docs/legal/PROPOSAL_2026-12-23_NOMBRE.md` |

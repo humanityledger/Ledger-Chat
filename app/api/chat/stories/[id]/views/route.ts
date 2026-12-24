@@ -9,6 +9,7 @@ import { NextResponse } from 'next/server';
 import { prisma, prismaRead } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { cleanName } from '@/lib/communities/member-names';
 import { VIEW_TTL_MS, viewDecision, viewersList } from '@/lib/chat/story-views';
 
 export const dynamic = 'force-dynamic';
@@ -67,6 +68,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
         select: { walletAddress: true, chatName: true, displayName: true, avatarUrl: true },
       }).catch(() => [])
     : [];
-  const profiles = Object.fromEntries(users.map((u: any) => [String(u.walletAddress).toLowerCase(), { name: u.chatName || u.displayName, avatarUrl: u.avatarUrl }]));
+  const profiles = Object.fromEntries(users.map((u: any) => [String(u.walletAddress).toLowerCase(), { name: cleanName(u.chatName, u.displayName), avatarUrl: u.avatarUrl }]));
   return NextResponse.json({ viewers: viewersList(views, profiles) }, { headers: NO_STORE });
 }

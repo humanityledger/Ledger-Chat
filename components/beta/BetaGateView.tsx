@@ -370,7 +370,9 @@ function BetaPass({ wallet, human, signedOut, active }: { wallet?: string; human
   const t = useT();
   const verified = !!human?.verified;
   // Before sign-in a random name, fixed for this visit; then the wallet's own.
-  const [visitSeed] = useState(() => Math.random());
+  // Chosen after the first paint: a random one on the server never matched the browser's, and React drew the whole page again.
+  const [visitSeed, setVisitSeed] = useState(0);
+  useEffect(() => { setVisitSeed(Math.random()); }, []);
   const name = passName(signedOut ? null : wallet, () => visitSeed);
   return (
     <aside className={s.about} aria-label={t("Beta pass")}>

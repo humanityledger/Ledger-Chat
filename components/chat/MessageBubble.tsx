@@ -4,6 +4,7 @@ import { InlineVideo } from './InlineVideo';
 import { revealMessage } from '@/lib/chat/reveal-message';
 import { parseStoryReplyId, storyQuoteOwner } from '@/lib/chat/story-reply';
 import { StoryQuote } from './status/StoryQuote';
+import { dropRepeatedQuote } from '@/lib/chat/unwrap-message';
 import { sendStatusLabel } from '@/lib/chat/optimistic-send';
 import { stickerRef } from '@/lib/chat/stickers';
 import { claimAutoPlay, requestStickerScene } from './StickerSceneHost';
@@ -701,7 +702,7 @@ const MessageBubbleBody = React.memo(({
         replyToId = parts[0];
         replyText = parts[1];
       }
-      content = p.slice(1).join('__::');
+      content = dropRepeatedQuote(p.slice(1).join('__::'));
       replyMsg = { id: replyToId, content: replyText };
     }
   }

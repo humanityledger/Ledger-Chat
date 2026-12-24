@@ -23,7 +23,7 @@ import { hoursLeft, isExpired } from '@/lib/chat/story-expiry';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { PeerAvatar } from '@/components/chat/ui/kit';
-import type { ViewerRow } from '@/lib/chat/story-views';
+import { viewerName, type ViewerRow } from '@/lib/chat/story-views';
 import type { StoryReply } from '@/lib/chat/story-replies';
 import { storyQuoteKind, storyQuoteSnippet } from '@/lib/chat/story-reply';
 import { LdToggleRow } from '@/components/ledger-ds';
@@ -117,7 +117,7 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   defaultOptionsOpen?: boolean;
   /** Design 158, your own story: the replies on this device by story id; null while counting. Without it there is no Replies button. */
   replies?: ReadonlyMap<string, StoryReply[]> | null;
-  /** The name you see for whoever replied. */
+  /** The name you see for whoever replied or saw the story. */
   replyName?: (address: string) => string;
   /** Design 158: opens your private chat with whoever replied. */
   onOpenReply?: (address: string) => void;
@@ -324,13 +324,16 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
             <p className={s.empty}>{t('No views yet.')}</p>
           ) : (
             <ul className={s.viewersList}>
-              {viewers.map(v => (
+              {viewers.map(v => {
+                const name = viewerName(v, replyName?.(v.address));
+                return (
                 <li key={v.address} className={s.viewer}>
-                  <PeerAvatar address={v.address} name={v.name} size={40} />
-                  <span className={s.viewerName}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.name}</span><GoldTickFor address={v.address} size={14} /></span>
+                  <PeerAvatar address={v.address} name={name} size={40} />
+                  <span className={s.viewerName}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span><GoldTickFor address={v.address} size={14} /></span>
                   <span className={s.viewerTime}>{since(v.viewedAt, t)}</span>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
           {onDelete ? (

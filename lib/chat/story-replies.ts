@@ -13,6 +13,7 @@ import { parseStoryReplyId } from './story-reply';
 import { normalizeSentAt } from './indexeddb';
 import { parseAttachmentMessage } from './remote-attachment';
 import { parseLargeFileMessage } from './large-file';
+import { dropRepeatedQuote } from './unwrap-message';
 
 /** How much of a reply the row shows, on one line. */
 export const REPLY_TEXT_MAX = 120;
@@ -74,7 +75,7 @@ export function readStoryReply(content: unknown): { storyId: string; body: strin
   const cut = meta.indexOf('__SNIPPET__');
   const story = parseStoryReplyId(cut < 0 ? meta : meta.slice(0, cut));
   if (!story) return null;
-  return { storyId: story.storyId, body: s.slice(end + 4) };
+  return { storyId: story.storyId, body: dropRepeatedQuote(s.slice(end + 4)) };
 }
 
 /**

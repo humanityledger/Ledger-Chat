@@ -11,10 +11,11 @@
 
 ### Dentro
 
-Funciona sola desde que se despliega. Para que llegue al teléfono hace falta una variable en Railway:
+Funciona sola desde que se despliega. Para que llegue al teléfono hace falta una de las dos primeras variables en Railway:
 
-- `OPS_ALERT_WALLETS`: tu cuenta de Ledger Chat (la dirección). Recibe una notificación si la tienes activada en Ajustes.
+- `OPS_ALERT_WALLETS`: tu cuenta de Ledger Chat (la dirección). Recibe una notificación en cada aparato donde la tengas activada en Ajustes.
 - `OPS_ALERT_EMAIL`: un correo. Usa `RESEND_API_KEY`.
+- `OPS_DB_ALERT_GB`: a partir de cuántos gigas avisa de lo que ocupa la base de datos. Pon el 75 % del disco. **Un disco lleno no avisa de otra forma hasta que Postgres se para.**
 
 Avisa la segunda vez seguida que ve el problema (entre 5 y 10 minutos), junta varios en un mensaje, lo repite cada 6 horas y dice cuándo termina. Sin ninguna de las dos variables solo queda escrito en el registro del servidor.
 
@@ -48,17 +49,19 @@ Opciones, con lo que publicaban en diciembre de 2026:
 | Fallan envíos de mensajes | Más del 5 % en 24 h, con 20 informes o más | `docs/runbooks/xmtp.md` |
 | El nodo de Aztec está parado o no responde | 10 minutos | Esperar: no depende de nosotros |
 | Muchas verificaciones nuevas | `lib/personhood/new-count.ts` | `PERSONHOOD_DAILY_NEW_MAX=0` las detiene |
+| La base de datos ocupa mucho | Más de `OPS_DB_ALERT_GB`, si la has puesto | `docs/runbooks/db-size-alert.md` |
+| Quedan pocas conexiones | El 80 % de las que admite Postgres | `docs/runbooks/database.md` |
+| Redis se queda sin memoria | El 80 % de su límite, si tiene límite | `docs/runbooks/redis.md` |
+| Comprobación de GitHub «…» | La última vez que corrió sola, o tras un despliegue, falló. Se dice una vez, y otra cuando se arregla | GitHub, pestaña Actions, ese nombre |
 | Una tarea no ha corrido a su hora | 2 periodos y 10 minutos | `GET /api/status/alpha`, campo `jobs` |
 
 ## Lo que todavía no avisa
 
-Errores 5xx, tiempo de respuesta, conexiones de Postgres y memoria de Redis. Railway los mide y permite crear avisos por correo; configurarlos es cambiar producción y lo hace el operador. Propuesta: 5xx por encima del 1 % durante 3 minutos y p95 por encima de 1.000 ms durante 5 minutos en `/api/chat/*`.
+Errores 5xx, tiempo de respuesta, y cuánto disco queda de verdad. Railway los mide y permite crear avisos por correo; configurarlos es cambiar producción y lo hace el operador. Propuesta: 5xx por encima del 1 % durante 3 minutos y p95 por encima de 1.000 ms durante 5 minutos en `/api/chat/*`.
 
-## Restauración de copias, una vez al mes
+## Copias
 
-1. En Railway, `list-service-backups` del servicio Postgres para elegir la copia más reciente.
-2. Restaurarla en un entorno aparte, nunca sobre producción.
-3. Anotar en `docs/ops/restore-log.md` la fecha, cuánto tardó y si `/api/health` respondió bien contra la base restaurada.
+Que exista una copia no avisa de nada. Los pasos para restaurarla y comprobarla están en `docs/runbooks/backup.md`; el resultado se apunta en `docs/ops/restore-log.md`.
 
 ## TURN en varias regiones
 

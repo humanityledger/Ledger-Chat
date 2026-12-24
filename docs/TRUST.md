@@ -1,6 +1,6 @@
 # Trust and limits, on one page
 
-State on 23 December 2026. Each line points to the file that makes it true. If this page and the code disagree, the code is right and this page is a bug: please open an issue.
+State on 23 December 2026. Each line points to the file that makes it true. If this page and the code disagree, the code is right and this page is a bug: please write to `help@ledgerchat.org`.
 
 ## Where the project stands
 
@@ -62,4 +62,4 @@ Transactions on Alpha can be read on Aztecscan from the hashes in [`EVALUATION_D
 
 ## Report a problem
 
-Security issues: a private advisory on GitHub or `humanityledger@icloud.com` ([`../SECURITY.md`](../SECURITY.md)). Everything else: [issues](https://github.com/humanityledger/Ledger-Chat/issues).
+Security issues: a private advisory on GitHub or `humanityledger@icloud.com` ([`../SECURITY.md`](../SECURITY.md)). Everything else: `help@ledgerchat.org`.

@@ -54,7 +54,7 @@ describe('reports: only outcomes, a role and a time', () => {
 describe('joinAnswer: the newest fact for this channel since the wait began', () => {
   const at = (ms: number, o: AnswerReport['ch'][string], extra: Partial<AnswerReport> = {}): AnswerReport => ({ at: ms, role: 'member', ch: { [G]: o }, ...extra });
   const base = { groupId: G.toUpperCase(), waitingSince: 10_000, now: 40_000, canManage: false };
-  it('nothing yet, then "no device answered" after 20 s; owner may recreate after 2 min', () => {
+  it('nothing yet, then "no device answered" after 20 s; owner may recreate after 45 s', () => {
     expect(joinAnswer({ ...base, reports: [], now: 15_000 }).text).toBeNull();
     expect(joinAnswer({ ...base, reports: [] }).text).toBe('No device that is in this channel has answered yet.');
     expect(joinAnswer({ ...base, reports: [] }).canRecreate).toBe(false);

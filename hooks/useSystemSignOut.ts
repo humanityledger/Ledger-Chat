@@ -6,6 +6,7 @@ import { signOut } from 'next-auth/react';
 import { useWalletStore } from '@/lib/store/wallet-store';
 import { useUIStore } from '@/lib/store/ui-store';
 import { isWalletRecordKey } from '@/lib/aztec/wallet/history';
+import { forgetThisBrowser } from '@/lib/push/this-browser';
 
 /**
  * [Cryptographic SYSTEM LOGOUT]
@@ -239,6 +240,8 @@ export function useSystemSignOut() {
             // mid-flight — the Set-Cookie headers (which clear ledger_session) were never received
             // by the browser. Result: users stayed logged in after clicking Disconnect.
             // [FIX] Added one retry on network error for reliability.
+            // Before the session ends, since the server only takes it from the account itself: this browser stops getting its notifications.
+            await forgetThisBrowser();
             const doLogoutFetch = async () => {
                 const res = await fetch('/api/auth/logout', {
                     method: 'POST',

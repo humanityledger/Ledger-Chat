@@ -59,7 +59,7 @@ working TURN.
 be the fallback no longer allocates (every URL answers error 701, checked from ledgerchat.org on
 12 Nov 2026), so it was removed: browsers get STUN only. Two people on the same network, or behind
 friendly routers, still connect directly; a phone on a mobile carrier usually does not. Such a call
-now stays on "Connecting" and ends after 20 s with "The call couldn't connect through this
+now stays on "Connecting" and ends after 40 s with "The call couldn't connect through this
 network" instead of a running clock over silence. The browser console says
 `No TURN relay configured` when this is the reason.
 

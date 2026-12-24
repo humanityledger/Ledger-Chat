@@ -168,7 +168,6 @@ NOTICE
 !tsconfig.json
 !middleware.ts
 !instrumentation.ts
-!ecosystem.config.json
 !server.js
 !server.ts
 !contracts/**

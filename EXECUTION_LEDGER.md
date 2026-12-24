@@ -1135,7 +1135,7 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 ## 24 Dec 2026 — Calls: the programme, its register and its open decisions (claude/prompt-llamadas)
 - docs/plan/PROMPT_LLAMADAS_2026-12-24.md: 28 findings (what was measured, what was only read), 72 cases of what each person sees, network profiles from 3G to 5G, phases F0 to F10. No code changes.
 - docs/plan/LLAMADAS/: DECISIONES.md (D-01 to D-08, all open, for the operator) and REGISTRO.md.
-- Five documents that described LiveKit and a test with 8 people now say, on top, that they do not describe this app. Nothing was deleted.
+- Four documents in docs/infra/ that described LiveKit and a test with 8 people now say, on top, that they do not describe this app. The fifth, docs/runbooks/livekit.md, was already replaced in main by docs/runbooks/llamadas.md.
 
 ## 24 Dec 2026 — Encrypted communities open from the device, never stuck on loading (claude/communities-never-stuck)
 - Cause: opening a channel waited for a sync (up to 25 s) and then for every author's address, one after another without a limit. One answer that never came hid posts already on the device. Details that did not load also left "Loading the posts…" for ever.
@@ -1157,3 +1157,13 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Also fixed: a history request that arrived before its sync group was listed was lost (lib/sync/runtime.ts).
 - Evidence: docs/audit/VERIFICATION_2026-12-24_LINK_COMPUTER_FLOW.md. Not verified on a real phone or in production.
 - Second pass, same day (production log and the real engine): a second window started the XMTP engine empty and as a new device, which is why chats were empty and the phone was asked again. Nothing starts now without the message files (lib/xmtp/db-lock.ts, scripts/xmtp/two-windows.mjs). Also: device signals drawn as messages, the same signal sent five times, the page crash that could not recover, and push notifications, which never worked (web-push was not installed).
+
+## 24 Dec 2026 — Operations: what keeps the app up, checked and rehearsed in local (#748, #750, #751, #754, #755, claude/ops-manuales-verdaderos, claude/wallet-solo-donde-hace-falta, claude/avisos-en-todos-tus-aparatos)
+- 31 December rehearsed with the clock moved: a verified person kept their session and lost the chat when the 12 hour pass ended. The pass is renewed by itself now, and a database outage no longer says "not verified".
+- The server watches itself every 5 minutes and tells the operator (OPS_ALERT_WALLETS, OPS_ALERT_EMAIL), cleans what has ended (OPS_JOBS=on; until then it only counts) and leaves each error with a code and without personal data.
+- Fifteen reads answered an empty list when the database was down: 503 now. Redis frozen: from 8 s per list to 0.02 s. Data export 991 to 26 ms. Three instances work together.
+- A copy is restored and compared (5.4 million rows, invented). Each deploy is asked fourteen questions. STRICT_START refuses to start without the secrets. No page loads again in the middle of a payment.
+- Fourteen manuals described Clerk, LiveKit, a testnet, Grafana and routes that never were. Rewritten; a test reads every file, link and variable they name. Index: docs/ops/README.md.
+- Found by breaking things: a full disk said nothing until Postgres stopped (OPS_DB_ALERT_GB); only JWT_SECRET signs people out. 264,000 requests over 44 minutes without a failure, and memory that stays flat at 550 MB with a 400 MB heap.
+- Notifications reached only the last device that turned them on: every device now (table PushDevice, additive). The wallet library started on every page and contacted its maker: only where a wallet is connected.
+- Evidence: docs/audit/VERIFICATION_2026-12-24_OPERACIONES.md, twelve sentences: three yes, six halfway, three no. Not verified: Railway, a real copy, real phones, Firefox. Waiting for the operator: docs/ops/REGISTRO_OPERACIONES.md.
