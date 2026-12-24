@@ -23,15 +23,9 @@ export const INIT_ERROR = {
   generic: "Ledger Chat could not open your messages ({value}). Try again.",
 } as const;
 
-/** Messages from lib/xmtp (database key) whose remedy is clearing this device. */
-export const CLEAR_DEVICE_MESSAGES = [
-  'The message database key on this device could not be unlocked, so the database was not opened. Clear this device and retry: your messages come back from the network.',
-  'The message database key on this device was removed by the browser, so the database was not opened. Clear this device and retry: your messages come back from the network.',
-] as const;
-
 export type InitErrorKind = 'limit' | 'wallet' | 'other';
 
-const LIMIT = [INIT_ERROR.limitRevokeFailed, INIT_ERROR.limitFull, ...CLEAR_DEVICE_MESSAGES];
+const LIMIT = [INIT_ERROR.limitRevokeFailed, INIT_ERROR.limitFull];
 const WALLET = [INIT_ERROR.notSynced, INIT_ERROR.walletLost, INIT_ERROR.walletLostEarly];
 
 /**

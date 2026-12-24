@@ -27,6 +27,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-24",
+    title: "24 December 2026",
+    date: "2026-12-24",
+    changes: [
+      { kind: "security", text: "Correction: the copy of your messages that your browser keeps is not encrypted. The XMTP browser SDK does not use the key we gave it, and we had said the opposite on the landing, on the security page and when asking for a signature. Between devices, messages are end to end encrypted as before. Keep your device locked, and on a shared one clear the data of this site when you finish." },
+      { kind: "fixed", text: "Ledger Chat no longer asks for a signature to unlock that copy, and no longer refuses to open your messages when the browser has lost its key." },
+    ],
+  },
+  {
     id: "2026-12-23",
     title: "23 December 2026",
     date: "2026-12-23",

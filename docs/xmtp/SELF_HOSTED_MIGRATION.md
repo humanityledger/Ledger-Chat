@@ -31,7 +31,7 @@ What "our own XMTP" means here:
 | Reaching people on other XMTP apps | Yes | **No.** Self-hosted networks do not interconnect, and everyone in a conversation must use the same deployment |
 | Existing conversations | Active | **Read-only after import.** Imported conversations can be read but cannot send or receive. New conversations are created on our network |
 | Contacts | Already connected | Each contact must sign in to Ledger Chat on the new network before you can message them there |
-| Local message database | Encrypted with our device key (`lib/xmtp/device-key-vault.ts`) | **Not encrypted by the SDK.** SDK 8 rejects `storage.encryptionKey` (section 6, R3) |
+| Local message database | **Not encrypted**: SDK 5.2 ignores the key it is given (corrected 24 Dec 2026, `docs/security/XMTP_DB_KEY.md`) | **Not encrypted**: SDK 8 rejects `storage.encryptionKey` (section 6, R3) |
 | Identity | Ethereum wallet | Ethereum wallet, plus optional passkey and handle identities |
 | Usernames | Our server's registry | XMTP handles (`name#1234`) can replace or back our registry (phase M4) |
 | Installations | 10 per inbox | 10 per inbox by default (`[mls] max_installations_per_inbox`) |
@@ -95,7 +95,7 @@ Each phase is a pull request (or several), with tests in CI, and ends with an up
 |---|---|---|
 | R1 | Release candidates. An `rc` backend or SDK can change its schema or API | Pin by digest, stay on staging until stable, and back up Postgres before each upgrade |
 | R2 | No in-place upgrade path. A schema change can need a fresh database | Do not move users (M6) until XMTP documents upgrades, and rehearse the upgrade in M7 |
-| R3 | The SDK 8 browser database is not encrypted | Raise it with XMTP. Until then, state it in `DATA_INVENTORY.md` and the security pages, keep our own metadata encrypted (`lib/chat/indexeddb.ts`), and offer the app lock. Never claim encryption at rest for the XMTP store |
+| R3 | The browser database is not encrypted, today or with SDK 8. Moving does not make it worse | Said on the landing, the security page, `DATA_INVENTORY.md` and `docs/security/XMTP_DB_KEY.md`, which has the plan to encrypt it for real. Never claim encryption at rest for the XMTP store: `check:copy` fails if a page does |
 | R4 | No interoperability. People on other XMTP apps cannot reach us | Say so before the cutover; it is the price of independence |
 | R5 | Losing active conversations. Imported history is read-only | Reconnect in one tap (M6) and keep the archive on the device |
 | R6 | We become the operator: uptime, abuse, backups, legal requests | M7 runbook, rate limits, access only for signed-in users, and retention set to 90 days |

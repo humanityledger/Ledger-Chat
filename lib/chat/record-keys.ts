@@ -3,8 +3,8 @@
  * that stays in this browser profile. A copy of the profile's files cannot
  * use that key. Wiping the store removes the keys from this device only.
  *
- * This is the same boundary as the message database key: an unlocked browser
- * profile on this device can still unwrap. It is not a passphrase lock.
+ * An unlocked browser profile on this device can still unwrap. It is not a
+ * passphrase lock.
  */
 const DB_NAME = 'hl-record-keys';
 const STORE = 'keys';

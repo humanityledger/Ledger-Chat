@@ -1,0 +1,5 @@
+{
+ "Messages kept in your browser’s private storage. That copy is not encrypted: only your device’s lock protects it": "消息保存在浏览器的私有存储中。这份副本未加密：仅由设备锁保护",
+ "Made and kept on your device, in the browser’s private storage. That copy is not encrypted: whoever can open your browser profile can read it": "在你的设备上生成，并保存在浏览器的私有存储中。这份副本未加密：能打开你浏览器配置文件的人就能读取",
+ "Your messages and this device's keys. Not cache.": "你的消息和本设备的密钥。不是缓存。"
+}

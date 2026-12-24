@@ -183,8 +183,7 @@ export function PadlockLoader({
   const preparing = signLink === null && !waitedLong;
   const walletName = walletInfo.name && !/^wallet( app)?$/i.test(walletInfo.name) ? walletInfo.name : 'your wallet';
 
-  // V37: the kind is found in the reader's language too (lib/chat/init-errors.ts). The device's
-  // database key being unusable has the same remedy as the device limit: clear this device.
+  // V37: the kind is found in the reader's language too (lib/chat/init-errors.ts).
   const kind = initErrorKind(initError, tr);
   const isLimitError = kind === 'limit';
   const isWalletError = kind === 'wallet';
