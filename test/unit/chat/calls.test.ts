@@ -200,7 +200,9 @@ describe('call resume: network changes and voice → video', () => {
   });
 
   it('a resume replaces the connection only once it carries the other person (make before break)', () => {
-    expect(chat).toMatch(/if \(opts\.resume && activeConnectionRef\.current !== conn\) \{\s*adoptConnectionRef\.current\(conn\);/);
+    // The stream arrives before the path does (ICE): it is taken only when there is one (24 Dec 2026).
+    expect(chat).toMatch(/if \(opts\.resume && activeConnectionRef\.current !== conn\) \{\s*if \(callStateRef\.current !== 'active'\) return;\s*adoptConnectionRef\.current\(conn\);/);
+    expect(chat).toMatch(/if \(opts\.resume\) conn\.on\('close', whenUp\(conn\.peerConnection, take\)\); else take\(\);/);
     expect(chat).toMatch(/if \(isResumeMeta\(connection\.metadata\)\) \{\s*if \(!acceptResume\(/);
     expect(chat).toMatch(/connection\.answer\(localStreamRef\.current!, CALL_SDP\);\s*wireCallRef\.current\(connection, \{ resume: true \}\);/);
   });

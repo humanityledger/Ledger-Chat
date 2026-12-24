@@ -80,7 +80,7 @@ describe('the chat wiring', () => {
     expect((chat.match(/\/\/ L08:/g) || []).length).toBeGreaterThanOrEqual(2);
   });
   it('B02: one call at a time', () => {
-    expect(chat).toMatch(/const startCall = async \(type: 'audio' \| 'video', targetPeerOverride\?: string\) => \{\n(?:\s*\/\/.*\n)*\s+if \(callStateRef\.current !== 'idle'\) return;/);
+    expect(chat).toMatch(/const startCall = async \(type: 'audio' \| 'video', targetPeerOverride\?: string\) => \{\n(?:\s*\/\/.*\n)*\s+if \(callStateRef\.current !== 'idle' \|\| callPreparingRef\.current\) return;/);
   });
   it('L09, L10: answering that fails ends the call and tells the caller', () => {
     expect((chat.match(/\/\/ L10:/g) || []).length).toBe(1);

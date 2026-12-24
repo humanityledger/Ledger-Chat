@@ -1159,6 +1159,13 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Texts corrected (landing, /security, Settings, developer page, public changelog, es/de/ru/zh) and documents (dossier §7, threat models, F-01, data inventory, migration plan). check:copy fails if the claim returns.
 - Evidence: docs/audit/VERIFICATION_2026-12-24_LOCAL_COPY.md. Not verified on a phone or in production.
 
+## 24 Dec 2026 — Calls: the screen at the tap, and back on the new network in seconds (claude/llamadas-arranque-y-red)
+- lib/calls/network.ts listens to the path twice a second: silence starts the recovery at 3 s (1.2 s after a change of network) instead of near 10. Measured with two people: 10.9 s without voice before, 3.7 to 5.5 s after.
+- A new connection is taken when it has a path, not when its answer arrives: turning the camera on cut the voice for up to 1.6 s.
+- A signalling socket that looks open and carries nothing is replaced; the call did not come back before.
+- The calling screen shows at the tap and can be cancelled before anything is dialled.
+- Evidence: docs/audit/VERIFICATION_2026-12-24_CALL_START_AND_NETWORK.md. Not verified on a phone, in Safari or on a real mobile network.
+
 ## 24 Dec 2026 — Calls: camera and microphone that change or stop do not end the talk (claude/llamadas-dispositivos)
 - lib/calls/devices.ts: turning the camera lets go of the first one before it opens the second, at the size of the call, and comes back if it cannot; a microphone that stops is opened again; noise suppression and data saver change the open track.
 - The words of the top bar are no longer drawn on your own picture; Escape closes the sheets of a call.

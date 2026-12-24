@@ -47,12 +47,17 @@ export function basePeerId(id: string | null | undefined): string {
   return String(id ?? '').replace(/-r\d+$/, '');
 }
 
+/** The person called waits this long for the caller to dial before dialling too. */
+export const CALLEE_RESUME_AFTER_MS = 1_500;
+
 /**
  * Who dials to recover: the caller, unless our own peer id changed during the call (then the other
- * side cannot reach us at the old one, so we dial). Never both by rule; glare is still handled.
+ * side cannot reach us at the old one, so we dial). The person called dials too if nothing came in
+ * CALLEE_RESUME_AFTER_MS: the caller may not have noticed yet, or be the one without a network.
+ * If both dial, glareKeepsMine decides.
  */
-export function shouldDialResume(o: { isCaller: boolean; myId: string; myIdAtStart: string }): boolean {
-  return o.isCaller || (!!o.myIdAtStart && o.myId !== o.myIdAtStart);
+export function shouldDialResume(o: { isCaller: boolean; myId: string; myIdAtStart: string; waitedMs?: number }): boolean {
+  return o.isCaller || (!!o.myIdAtStart && o.myId !== o.myIdAtStart) || (o.waitedMs ?? 0) >= CALLEE_RESUME_AFTER_MS;
 }
 
 /** Both sides dialled at once: the larger peer id keeps its own connection, the other answers. */
