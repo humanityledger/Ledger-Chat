@@ -41,6 +41,16 @@ export interface ViewerRow {
   viewedAt: string;
 }
 
+/**
+ * The name shown for a viewer: the one this app shows for them everywhere else (their verified name, or
+ * the one you saved), else the name in their profile. Until 24 Dec 2026 the list used the profile alone,
+ * so the same person had a name under "Replies" and only an address under "Viewed by".
+ */
+export function viewerName(v: Pick<ViewerRow, 'address' | 'name'>, known?: string | null): string {
+  const k = (known ?? '').trim();
+  return k && !/^0x[0-9a-f]/i.test(k) ? k : v.name;
+}
+
 /** Newest first, one row per viewer, a readable name for everyone. */
 export function viewersList(
   views: Array<{ viewerAddress: string; viewedAt: Date | string }>,

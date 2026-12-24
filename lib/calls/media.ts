@@ -220,29 +220,74 @@ export async function loadIceServers(fetchImpl: typeof fetch = fetch): Promise<R
  * self-hosted PeerServer (the `peerjs/peerjs-server` image, one small Railway service) removes that
  * dependency: NEXT_PUBLIC_PEERJS_HOST (+ _PORT, _PATH, _KEY). All clients must use the same one.
  */
+type Health = 'ok' | 'wrong' | 'silent';
+
+/** ok: the relay answered. wrong: something else did, or it answered an error. silent: nothing did. */
+async function relayHealth(url: string, fetchImpl: typeof fetch, ms: number): Promise<Health> {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<Health>((resolve) => { timer = setTimeout(() => { ctrl?.abort(); resolve('silent'); }, ms); });
+  const ask = (async (): Promise<Health> => {
+    try {
+      const res = await fetchImpl(url, { cache: 'no-store', signal: ctrl?.signal });
+      const body = res.ok ? await res.json().catch(() => null) : null;
+      return body && body.ok === true ? 'ok' : 'wrong';
+    } catch {
+      return 'silent';
+    }
+  })();
+  try { return await Promise.race([ask, late]); } finally { if (timer) clearTimeout(timer); }
+}
+
+/** Whether this device's own network works: our site answers at all. */
+async function siteAnswers(fetchImpl: typeof fetch, ms: number): Promise<boolean> {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<boolean>((resolve) => { timer = setTimeout(() => { ctrl?.abort(); resolve(false); }, ms); });
+  const ask = fetchImpl('/api/ping', { cache: 'no-store', signal: ctrl?.signal }).then((r) => r.ok, () => false);
+  try { return await Promise.race([ask, late]); } finally { if (timer) clearTimeout(timer); }
+}
+
+const isRelayChoice = (o: { host?: string; path?: string; key?: string }) => !!o.host && o.path === '/peerjs/' && o.key === 'peerjs';
+const healthUrl = (o: { host?: string; port?: number }) => `https://${o.host}${o.port && o.port !== 443 ? `:${o.port}` : ''}/health`;
+
 /**
- * The PeerServer to use now. When the Ledger Relay is the choice, its /health must answer within
- * `timeoutMs`; otherwise call set-up falls back to the public PeerJS cloud, so calls keep working
- * while the relay is down or misconfigured (a relay domain serving another site fails this check).
+ * The PeerServer to use now. When the Ledger Relay is the choice and it is down or misconfigured (a
+ * relay domain serving another site), call set-up falls back to the public PeerJS cloud.
+ *
+ * Two people find each other only on the same server, so this must not depend on how fast one phone's
+ * network is. Until 24 Dec 2026 a relay that took more than 2.5 s to answer counted as down: a phone with
+ * a weak signal went to the cloud while the other stayed on the relay, the call rang (that travels by
+ * XMTP) and never connected. Now a silent relay is "down" only when our own site does answer this device
+ * and the relay still says nothing after `patientMs`.
  */
 export async function pickPeerServer(
   opts: { host?: string; port?: number; path?: string; key?: string; secure?: boolean } = peerServerOptions(),
   fetchImpl: typeof fetch = fetch,
   timeoutMs = 2500,
+  patientMs = 8000,
 ): Promise<{ host?: string; port?: number; path?: string; key?: string; secure?: boolean }> {
-  if (!opts.host || opts.path !== '/peerjs/' || opts.key !== 'peerjs') return opts; // not the relay
-  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
-  try {
-    const port = opts.port && opts.port !== 443 ? `:${opts.port}` : '';
-    const res = await fetchImpl(`https://${opts.host}${port}/health`, { cache: 'no-store', signal: ctrl?.signal });
-    const body = res.ok ? await res.json().catch(() => null) : null;
-    return body && body.ok === true ? opts : {};
-  } catch {
-    return {};
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
+  if (!isRelayChoice(opts)) return opts; // not the relay
+  const first = await relayHealth(healthUrl(opts), fetchImpl, timeoutMs);
+  if (first === 'ok') return opts;
+  if (first === 'wrong') return {};
+  // Nothing answered. If our site does not answer either, it is this device's network: keep the relay,
+  // where the other person is. PeerJS keeps trying to reach it.
+  if (!(await siteAnswers(fetchImpl, timeoutMs))) return opts;
+  return (await relayHealth(healthUrl(opts), fetchImpl, patientMs)) === 'ok' ? opts : {};
+}
+
+/** While on the public cloud because the relay was down: how often to look whether it is back. */
+export const RELAY_RETURN_MS = 30_000;
+
+/** True when this device is on the public cloud (`chosen`) though the relay is the choice, and the relay answers again. */
+export async function relayIsBack(
+  chosen: { host?: string },
+  opts: { host?: string; port?: number; path?: string; key?: string; secure?: boolean } = peerServerOptions(),
+  fetchImpl: typeof fetch = fetch,
+): Promise<boolean> {
+  if (chosen.host || !isRelayChoice(opts)) return false;
+  return (await relayHealth(healthUrl(opts), fetchImpl, 5000)) === 'ok';
 }
 
 export function peerServerOptions(env: Record<string, string | undefined> = {

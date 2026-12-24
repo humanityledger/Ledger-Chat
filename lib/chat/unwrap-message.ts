@@ -19,3 +19,35 @@ export function unwrapMessage(content: string): { text: string; burn: boolean } 
     at = end + END.length;
   }
 }
+
+/**
+ * Whether the text already carries a quote, in front or inside another wrapper. The composer puts the
+ * quote on and hands the text to `executeSend`, which used to put it on a second time: the other person
+ * read "__REPLY__story-image-…__SNIPPET____::Alo" (24 Dec 2026).
+ */
+export function hasQuote(content: string): boolean {
+  let at = 0;
+  for (;;) {
+    if (content.startsWith('__REPLY__', at)) return content.indexOf(END, at) >= 0;
+    const wrapper = WRAPPERS.find((w) => content.startsWith(w, at));
+    const end = wrapper ? content.indexOf(END, at) : -1;
+    if (end < 0) return false;
+    at = end + END.length;
+  }
+}
+
+/**
+ * The body of a quoted reply, without the second quote that messages sent before 24 Dec 2026 carry
+ * (and the disappearing wrapper that was left between the two). Walks the text once.
+ */
+export function dropRepeatedQuote(body: string): string {
+  let at = 0, clean = 0;
+  for (;;) {
+    const quote = body.startsWith('__REPLY__', at);
+    if (!quote && !body.startsWith('__BURN_', at)) return clean ? body.slice(clean) : body;
+    const end = body.indexOf(END, at);
+    if (end < 0) return clean ? body.slice(clean) : body;
+    at = end + END.length;
+    if (quote) clean = at;
+  }
+}

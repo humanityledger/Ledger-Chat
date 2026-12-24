@@ -427,6 +427,8 @@ export async function syncCommunitiesMlsMembership(
   force = false,
   /** Communities where someone is waiting for access (welcome-queue): send them a capsule too. */
   capsuleFor?: ReadonlySet<string>,
+  /** This account owns or administers a community where someone waits, and this device is outside every channel. */
+  onOutside?: (c: { id: string; name: string }) => void,
 ): Promise<Set<string>> {
   const me = (myAddress || '').trim().toLowerCase();
   const cached = mlsKnownGroupIds.get(me) ?? new Set<string>();
@@ -488,6 +490,10 @@ export async function syncCommunitiesMlsMembership(
                 headers: { ...headers, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ communityId: String(summary.id), report: outcomes }),
               }).catch(() => null);
+              const said = Object.values(outcomes);
+              if (isAdmin && said.length && said.every((o) => o === 'outside')) {
+                onOutside?.({ id: String(summary.id), name: typeof full.name === 'string' ? full.name : '' });
+              }
               for (const [gid, o] of Object.entries(outcomes)) {
                 if (o !== 'outside') await sendHistoryCapsule(client, me, String(summary.id), gid).catch(() => 0);
               }

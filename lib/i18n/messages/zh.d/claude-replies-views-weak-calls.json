@@ -1,0 +1,4 @@
+{
+ "Nobody can enter {name}": "没有人能进入 {name}",
+ "No open device holds its encrypted channel, so people who join see nothing. Open it to recreate the channel.": "没有任何在线设备持有其加密频道，因此加入的人什么也看不到。请打开它以重新创建频道。"
+}

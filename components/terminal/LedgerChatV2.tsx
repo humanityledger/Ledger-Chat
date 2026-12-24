@@ -137,6 +137,7 @@ import { canLinkMessage, isMessageLink, messageLink, parseMessageLinkHash, resol
 import { Link2 } from 'lucide-react';
 import { isOwnMessage, messageTimeMs, threadIndex, threadOf } from '@/lib/chat/reply-thread';
 import { ReplyThreadSheet } from '@/components/chat/conversation/ReplyThreadSheet';
+import { hasQuote } from '@/lib/chat/unwrap-message';
 import { parseStoryReplyId, storyReplyContext } from '@/lib/chat/story-reply';
 import { StoryReplyBanner } from '@/components/chat/status/StoryQuote';
 import { CrystalNavBar, NavTab } from '@/components/chat/CrystalNavBar';
@@ -473,14 +474,16 @@ import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/l
 import { findSent, flushOutbox, leaveParked, localOutbox, park, unpark } from '@/lib/chat/outbox';
 import { destroyPeerOnPurpose, destroyedOnPurpose, peerInitRetryDelay, peerNeedsRebuild, reinitOnError, wantedIcePolicy, type IcePolicy } from '@/lib/calls/peer-lifecycle';
 import { CALL_END_SIGNAL_MAX_AGE_MS, SIGNAL_SCAN_WINDOW, callSignalBucket, CALL_OFFER_LIMIT, CALL_REACTION_LIMIT, isCallSignalText, isEndSignal, parseCallSignal, signalAgeMs } from '@/lib/calls/signals';
-import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
+import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer, relayIsBack, RELAY_RETURN_MS } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
 import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, callQualityFromStats, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute, type LossCounters } from '@/lib/calls/metrics';
 import { callBytesDelta, callBytesFromStats, recordDataUsage } from '@/lib/chat/data-usage';
 import { DISCONNECTED_GRACE_MS, RESUME_ATTEMPT_MS, RESUME_DEADLINE_MS, acceptResume, glareKeepsMine, isResumeMeta, resumeDelay, shouldDialResume } from '@/lib/calls/resume';
 /** Opus tuned for speech on every offer and answer (lib/calls/media.ts). */
 /** How long an answered call may look for a network path before it is reported as failed. */
-const ICE_CONNECT_MS = 20_000;
+// 40 s (it was 20 s): on a weak mobile signal the relay path can take longer than 20 s, and a call that was
+// about to connect was ended. A path that ICE itself gives up on still ends at once.
+const ICE_CONNECT_MS = 40_000;
 const CALL_SDP = { sdpTransform: (sdp: string) => tuneOpusSdp(sdp) };
 
 /**
@@ -1820,7 +1823,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // ── Back stack (phones and narrow screens): swipe-back / Android Back close one layer at a time ──
   // Level 1: the open conversation or community. Level 2: side panels. Level 3: sheets and modals.
   // Members waiting for a community's encrypted channel are welcomed from here within seconds.
-  useCommunityWelcomer(client, address);
+  // An owner or admin hears when nobody can let them in: only they can recreate the channel.
+  useCommunityWelcomer(client, address, (c) => {
+    toast.warning(tr("Nobody can enter {name}", { name: c.name || tr("Community") }), {
+      id: `locked-${c.id}`,
+      duration: 20_000,
+      description: tr("No open device holds its encrypted channel, so people who join see nothing. Open it to recreate the channel."),
+      action: { label: tr("Open"), onClick: () => { setSidebarTab('communities'); setActivePeer(null); setActiveCommunity(c.id); } },
+    });
+  });
   // A new phone or computer of this person joins every conversation this device holds (1 Dec 2026).
   useOwnDevicesCoverage(client);
   // Phase 3 (NEXT_PUBLIC_EVENTS_SSE): one server event stream per tab replaces the background polls.
@@ -3361,6 +3372,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   }, []);
 
 
+  /** The server said our PeerJS id is taken: the next peer uses a suffix. */
+  const peerIdTakenRef = useRef(false);
   // ─── PeerJS Initialisation ───────────────────────────────────────────────────
   // [WEBRTC RE-INIT FIX] This effect now depends on BOTH address AND peerInitKey.
   // When the peer dies (disconnect, error, ID conflict), we increment peerInitKey
@@ -3399,12 +3412,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // This means: Caller computes derivePeerId(activePeer) → dials the receiver.
       // No XMTP signaling of PeerID needed. Connection is instantaneous.
       const basePeerId = derivePeerId(address);
-      // [FIX] For peerInitKey > 0 (i.e. this is a re-init after a failure),
-      // append a short suffix to avoid 'unavailable-id' if the previous session
-      // is still registered on the PeerJS server (lingering ~30s after disconnect).
-      const stablePeerId = thisKey === 0
-        ? basePeerId
-        : `${basePeerId}-r${thisKey}`;
+      // The suffix is used only right after the server said the id is taken (another device of this
+      // account, or our previous session still registered). It used to be added on every re-init, so one
+      // lost socket (common on a weak signal) left this device at an id nobody dials: its calls came in
+      // only through the slower XMTP path (24 Dec 2026).
+      const stablePeerId = peerIdTakenRef.current ? `${basePeerId}-r${thisKey}` : basePeerId;
+      peerIdTakenRef.current = false;
 
       // L04: the setting as it is now (a ref, not this effect's first render), remembered with the peer.
       const icePolicy = wantedIcePolicy(ipMaskingWantedRef.current);
@@ -3655,6 +3668,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           // destroying the peer would close the call's media; 'disconnected' keeps reconnecting.
           if (!reinitOnError(err.type, callStateRef.current)) return;
           console.warn('[Ledger Chat:PeerJS] ID unavailable — re-init with session suffix');
+          peerIdTakenRef.current = true;
           schedulePeerReinit(1000);
         } else if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed') {
           // Only the signalling socket failed. During a call, destroying the peer would close the
@@ -3710,6 +3724,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       };
       refreshIce(ice.refreshInMs);
       peer.on('close', () => { if (iceTimer) clearTimeout(iceTimer); });
+
+      // On the public cloud because the relay was down when this started (it restarts with every deploy):
+      // go back as soon as it answers and no call is running, or the people on the relay cannot reach us.
+      if (!peerServer.host) {
+        const back = setInterval(async () => {
+          if (destroyed || peer.destroyed) { clearInterval(back); return; }
+          if (callStateRef.current !== 'idle' || !(await relayIsBack(peerServer))) return;
+          if (destroyed || peer.destroyed || callStateRef.current !== 'idle') return;
+          clearInterval(back);
+          console.warn('[Ledger Chat:PeerJS] Relay is back — moving to it');
+          schedulePeerReinit(0);
+        }, RELAY_RETURN_MS);
+        peer.on('close', () => clearInterval(back));
+      }
 
       peer.on('close', () => {
         console.warn('[Ledger Chat:PeerJS] Peer closed');
@@ -4640,7 +4668,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       const myStableId = myPeerIdRef.current || derivePeerId(address!);
       executeSend(`__CALL_ANSWER__:${myStableId}`, { to: callPeerAddrRef.current || undefined }).catch(() => {});
 
-      // Failsafe: if the remote stream does not arrive within 30 s, abort. B10: the ring timer is
+      // Failsafe: if the remote stream does not arrive within 45 s, abort. B10: the ring timer is
       // cleared first, never left running under a new handle.
       if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
       callTimeoutRef.current = setTimeout(() => {
@@ -4649,7 +4677,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           recordFailedCallRef.current();
           performEndCallRef.current();
         }
-      }, 30000);
+      }, ICE_CONNECT_MS + 5_000);
 
     } catch (e: any) {
       if (stream) { try { stream.getTracks().forEach(t => t.stop()); } catch {} }
@@ -8829,7 +8857,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
     // Phase 2: Message Quoting
     let finalContent = content;
-    if (replyingTo && !isSignal && !isAgreementMsg && !isRecordMsg) {
+    // The composer already quoted it (handleSend): once is enough, and a second quote outside a
+    // disappearing wrapper kept the message from disappearing.
+    if (replyingTo && !isSignal && !isAgreementMsg && !isRecordMsg && !hasQuote(content)) {
       const snippet = (carriesSecret(replyingTo.content) ? formatMessagePreview(replyingTo.content) : (replyingTo.content || '')).replace(/__/g, '').slice(0, 80);
       finalContent = `__REPLY__${replyingTo.id}__SNIPPET__${snippet}__::${content}`;
       setReplyingTo(null);

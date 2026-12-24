@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Replies, story views, calls on a weak signal, locked communities (24 December 2026)
+
+- A reply written in the composer carried its quote twice and showed its internal text. It goes out once, messages
+  already sent read clean, and a quoted reply in a disappearing chat disappears again.
+- "Viewed by" shows the same name as "Replies".
+- Calls: a slow answer from the relay no longer sends a phone to another signalling server than the person it calls;
+  after a real outage it goes back to the relay by itself. A lost socket keeps the id people dial. 40 s to connect, not 20 s.
+- Encrypted communities: the owner and admins are told when no open device can let people in, and can recreate the
+  channel after 45 s, not 2 minutes.
+
 ### The brand, the documents and the name (23 December 2026)
 
 - Design: paper, ink and one lime over the app, the site, `/docs` and the emails, after the published

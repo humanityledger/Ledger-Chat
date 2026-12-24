@@ -142,8 +142,17 @@ export interface JoinAnswer {
   canRecreate: boolean;
 }
 
-/** After this long with no device in the channel answering, an owner or admin may recreate it. */
-export const JOIN_RECREATE_MS = 120_000;
+/**
+ * After this long with no device in the channel answering, an owner or admin may recreate it: when the
+ * screen starts to say that only a device already inside can add this one. It was 2 minutes until
+ * 24 Dec 2026, and owners left the screen before the button appeared.
+ */
+export const JOIN_RECREATE_MS = JOIN_HINT_MS;
+
+/** Whether the answers say that a device inside this community's channels was open lately. */
+export function someoneInside(reports: readonly AnswerReport[]): boolean {
+  return reports.some((r) => Object.values(r.ch ?? {}).some((o) => o !== 'outside'));
+}
 /** After this long, "nobody answered yet" is worth saying. */
 export const JOIN_NO_ANSWER_MS = 20_000;
 
