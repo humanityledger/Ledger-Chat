@@ -9,8 +9,8 @@ earlier version: `docs/runbooks/rollback.md`.
 1. A pull request is merged into `main`. Railway starts at once: it does **not** wait for the GitHub checks.
 2. It builds the image with `Dockerfile` and runs `start.sh`: migrations first, then the server through `scripts/serve.js`.
 3. When `/api/health` answers 200 the traffic moves. The old version has the margins of `railway.toml` to finish its requests.
-4. `.github/workflows/post-deploy.yml` asks the new version fourteen questions with `scripts/ops/smoke.mjs`, and opens an
-   issue if an answer is wrong. By hand: `node scripts/ops/smoke.mjs https://ledgerchat.org`.
+4. `.github/workflows/post-deploy.yml` asks the new version fourteen questions with `scripts/ops/smoke.mjs`, and the server tells the operator if an
+   answer is wrong (`lib/ops/github.ts`). By hand: `node scripts/ops/smoke.mjs https://ledgerchat.org`.
 
 Before merging, the required checks have to be green: "Enable auto-merge" in GitHub waits for them for you.
 

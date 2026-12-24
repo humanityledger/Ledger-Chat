@@ -89,7 +89,7 @@ export const overview: DocPage = {
       t: "hint",
       tone: "info",
       title: "Found a mistake?",
-      text: "Every page can be corrected on GitHub. Use the link at the bottom of the page, or [open an issue](https://github.com/humanityledger/Ledger-Chat/issues).",
+      text: "Every page can be corrected on GitHub, with the link at the bottom of the page. You can also write to [help@ledgerchat.org](mailto:help@ledgerchat.org).",
     },
   ],
 };

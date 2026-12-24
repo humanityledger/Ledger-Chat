@@ -52,6 +52,7 @@ Opciones, con lo que publicaban en diciembre de 2026:
 | La base de datos ocupa mucho | Más de `OPS_DB_ALERT_GB`, si la has puesto | `docs/runbooks/db-size-alert.md` |
 | Quedan pocas conexiones | El 80 % de las que admite Postgres | `docs/runbooks/database.md` |
 | Redis se queda sin memoria | El 80 % de su límite, si tiene límite | `docs/runbooks/redis.md` |
+| Comprobación de GitHub «…» | La última vez que corrió sola, o tras un despliegue, falló. Se dice una vez, y otra cuando se arregla | GitHub, pestaña Actions, ese nombre |
 | Una tarea no ha corrido a su hora | 2 periodos y 10 minutos | `GET /api/status/alpha`, campo `jobs` |
 
 ## Lo que todavía no avisa
