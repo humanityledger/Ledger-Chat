@@ -38,6 +38,7 @@
     "ship": "bash scripts/ship.sh",
     "blind:server": "tsx scripts/blind/server.ts",
     "blind:attack": "tsx scripts/blind/attack.ts",
+    "blind:presence": "gcc -O3 -march=native -o /tmp/presence scripts/blind/presence.c -lm && /tmp/presence 20",
     "check:copy": "node scripts/check-forbidden-copy.mjs",
     "check:brand": "node scripts/brand/check.mjs",
     "check:artifacts": "node scripts/aztec/pin-artifacts.mjs --check",
