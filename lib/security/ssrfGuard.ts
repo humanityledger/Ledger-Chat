@@ -64,6 +64,8 @@ function isPrivateIpv4(ip: string): boolean {
 /** Checks if a hostname looks like an IPv6 private/loopback address */
 function isPrivateIpv6(host: string): boolean {
   const normalized = host.toLowerCase().replace(/^\[/, '').replace(/\]$/, '');
+  // Only an address has colons. Without this, every name that starts with "fc" or "fd" was refused: fcm.googleapis.com, fcbarcelona.com.
+  if (!normalized.includes(':')) return false;
   return (
     normalized === '::1' ||
     normalized.startsWith('fc') ||  // fc00::/7 (unique local)

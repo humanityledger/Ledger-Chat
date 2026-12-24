@@ -125,6 +125,7 @@ export const PLAN: readonly Step[] = [
   del('UserSettings', byWallet('walletAddress'), 'Your settings.'),
   del('ChatUsername', byWallet('walletAddress'), 'Your username.'),
   del('PushSubscription', byWallet('walletAddress'), 'Your push notification subscription.'),
+  del('PushDevice', byWallet('walletAddress'), 'The devices where you get notifications.'),
   del('AztecPasskeyRecord', byWallet('walletAddress'), 'Wrapped account key backups (ciphertext that only your passkey opens).'),
   del('DeviceKeyRecord', byWallet('wallet'), 'Keys of the devices you linked.'),
   del('PersonhoodChallenge', byWallet('wallet'), 'Open verification challenges.'),

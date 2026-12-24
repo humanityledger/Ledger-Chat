@@ -9,7 +9,6 @@ import { storeUnavailable } from '@/lib/api/store-unavailable';
 
 const RIGHT: Record<string, string> = {
   'provenance/log': 'says success: false',
-  'push/send': 'says skipped, with the reason: the notification was not sent',
   'auth/session': 'a session that cannot be read is not a session; the database apart',
   'user/profile': 'saved, with a warning that names what was not',
 };

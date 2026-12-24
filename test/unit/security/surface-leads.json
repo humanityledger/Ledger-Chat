@@ -62,7 +62,6 @@
  "POST /api/payments/webhook: sin límite propio",
  "POST /api/personhood/claim: sin límite propio",
  "POST /api/provenance/log: sin límite propio",
- "POST /api/push/subscribe: sin límite propio",
  "POST /api/security/csp-report: escritura sin extractor de identidad",
  "POST /api/security/csp-report: sin límite propio",
  "POST /api/settings: sin límite propio",

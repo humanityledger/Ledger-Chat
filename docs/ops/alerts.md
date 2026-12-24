@@ -13,7 +13,7 @@
 
 Funciona sola desde que se despliega. Para que llegue al teléfono hace falta una de las dos primeras variables en Railway:
 
-- `OPS_ALERT_WALLETS`: tu cuenta de Ledger Chat (la dirección). Recibe una notificación si la tienes activada en Ajustes.
+- `OPS_ALERT_WALLETS`: tu cuenta de Ledger Chat (la dirección). Recibe una notificación en cada aparato donde la tengas activada en Ajustes.
 - `OPS_ALERT_EMAIL`: un correo. Usa `RESEND_API_KEY`.
 - `OPS_DB_ALERT_GB`: a partir de cuántos gigas avisa de lo que ocupa la base de datos. Pon el 75 % del disco. **Un disco lleno no avisa de otra forma hasta que Postgres se para.**
 
