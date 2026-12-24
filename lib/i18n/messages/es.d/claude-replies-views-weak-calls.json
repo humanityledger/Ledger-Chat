@@ -1,0 +1,4 @@
+{
+ "Nobody can enter {name}": "Nadie puede entrar en {name}",
+ "No open device holds its encrypted channel, so people who join see nothing. Open it to recreate the channel.": "Ningún dispositivo abierto tiene su canal cifrado, así que quien se une no ve nada. Ábrela para recrear el canal."
+}
