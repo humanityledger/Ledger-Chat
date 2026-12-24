@@ -2,6 +2,7 @@
  * Report a problem (282) and Problem sent (289), 23 Dec 2026, docs/plan/fichas/282-contar-un-problema.md.
  * The rules are called; the screens are drawn with react-dom/server; the wiring is read from the source.
  */
+import { readDictionary } from '@/lib/i18n/fragments';
 import { describe, expect, it, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
@@ -13,8 +14,8 @@ import { diagnosticsFor, firstMessages, validateNewTicket } from '@/lib/support/
 import { SERVER_CAN_READ } from '@/lib/privacy/server-sees';
 
 const read = (f: string) => readFileSync(f, 'utf8');
-const dict = (l: string) => JSON.parse(read(`lib/i18n/messages/${l}.json`)) as Record<string, string>;
-const DICTS = ['es', 'de', 'ru', 'zh'].map(dict);
+// With the fragments of each branch, as the app reads them (lib/i18n/messages/README.md).
+const DICTS = (['es', 'de', 'ru', 'zh'] as const).map((l) => readDictionary(l) as Record<string, string>);
 const translated = (k: string) => DICTS.every((d) => typeof d[k] === 'string' && d[k].length > 0);
 const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
