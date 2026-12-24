@@ -79,6 +79,7 @@ import { setSelfLink } from "@/lib/link/channel";
 import { ONE_CLICK_AUTH } from "@/config/appkit";
 import { keepTicket } from '@/lib/same-person/document-check';
 import { useT } from '@/lib/i18n/client';
+import { usePlayEdition } from '@/lib/platform/usePlayEdition';
 
 /** A signature request with no answer after this long is abandoned; a late answer is ignored. */
 const SIGN_TIMEOUT_MS = 120_000;
@@ -276,7 +277,9 @@ export default function ConnectPage() {
   // 29 Nov 2026: sign-in is ZKPassport. A browser wallet that wagmi reconnects on its own (MetaMask
   // remembered from before) must not flash "connect / sign in your wallet" or ask for a signature.
   // Wallet stages and the SIWE signature exist only on /connect?wallet=1 (accounts made with a wallet).
-  const legacyWalletMode = mounted && inWalletMode();
+  // The Android app has no wallet in it, to sign in with either (lib/platform/play-edition.ts).
+  const inPlayApp = usePlayEdition();
+  const legacyWalletMode = mounted && inWalletMode() && !inPlayApp;
   const effectiveIsConnected = legacyWalletMode && isConnected && !readDisconnectGuard();
 
   /* ── Wallet connection errors ─────────────────────────────────────────── */
@@ -1268,8 +1271,8 @@ export default function ConnectPage() {
           ) : undefined}
         />}
         showLegacyWallets={legacyWalletMode}
-        ethereumAccess={ethereumAccessOpen()}
-        ethereumExits={ethereumExitsOnly()}
+        ethereumAccess={ethereumAccessOpen() && !inPlayApp}
+        ethereumExits={ethereumExitsOnly() && !inPlayApp}
       />
 
       {linkScanner ? (

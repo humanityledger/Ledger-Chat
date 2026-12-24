@@ -28,6 +28,7 @@ import { GoldSeal } from "@/components/personhood/IdentityCard";
 import s from "./ConnectView.module.css";
 import { safeNativeWalletLink, safeWalletHref } from "@/lib/auth/wallet-links";
 import { openMobileWalletApp, detectConnectedMobileWallet, METAMASK_DAPP_URL, metamaskOpenHref, phonePlatform, type PhonePlatform } from "@/lib/wallet/mobileWallet";
+import { usePlayEdition } from '@/lib/platform/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { INDEPENDENCE_NOTICE } from '@/lib/brand/notice';
 import { chatWithoutDocument } from "@/lib/access/chat-without-document";
@@ -326,6 +327,7 @@ function EthereumEntry(p: ConnectViewProps) {
  */
 function ChatFirst(p: ConnectViewProps) {
   const t = useT();
+  const inPlayApp = usePlayEdition();
   const create = { mode: "create" as const, label: p.accountHere ? t("Create another account") : t("Create my account") };
   const open = { mode: "signin" as const, label: p.accountHere ? t("Open my account") : t("I already have an account") };
   const [first, second] = p.accountHere ? [open, create] : [create, open];
@@ -398,7 +400,7 @@ function ChatFirst(p: ConnectViewProps) {
           <section className={s.zkSlot} aria-labelledby="connect-zk-title">
             <p id="connect-zk-title" className={s.sectionLabel}>{t("Verify with ZKPassport")}</p>
             <p className={s.sectionText}>
-              {t("Optional. It adds the gold tick and lets you send private payments. Already verified? Sign in here.")}{" "}
+              {inPlayApp ? t("Optional. It adds the gold tick. Already verified? Sign in here.") : t("Optional. It adds the gold tick and lets you send private payments. Already verified? Sign in here.")}{" "}
               <a href="https://zkpassport.id" target="_blank" rel="noopener noreferrer" className={s.inlineLink}>{t("Get the ZKPassport app")}</a>
             </p>
             {p.verifyPanel}
@@ -416,12 +418,13 @@ function ChatFirst(p: ConnectViewProps) {
 
 function Choose(p: ConnectViewProps) {
   const t = useT();
+  const inPlayApp = usePlayEdition();
   if ((p.ethereumAccess || p.ethereumExits) && p.showLegacyWallets) return <EthereumEntry {...p} />;
   if (p.chatFirst && p.onPasskey) return <ChatFirst {...p} />;
   return (
     <>
       <h1 className={s.title}>{t("Sign in to Ledger Chat")}</h1>
-      <p className={s.subtitle}>{p.chatFirst ? t("Start chatting now. Verify with ZKPassport when you want private payments and the verified seal.") : t("Create or open your account, then verify with ZKPassport: one person, one account.")}</p>
+      <p className={s.subtitle}>{p.chatFirst ? (inPlayApp ? t("Start chatting now. Verify with ZKPassport when you want the verified seal.") : t("Start chatting now. Verify with ZKPassport when you want private payments and the verified seal.")) : t("Create or open your account, then verify with ZKPassport: one person, one account.")}</p>
 
       {p.onPasskey ? null : <PersonhoodGuide />}
 
@@ -773,6 +776,7 @@ function Done(p: ConnectViewProps) {
 
 export function ConnectView(props: ConnectViewProps) {
   const t = useT();
+  const inPlayApp = usePlayEdition();
   const { stage } = props;
 
   const body =
@@ -811,15 +815,16 @@ export function ConnectView(props: ConnectViewProps) {
           </div>
         </div>
 
-        <p className={s.panelFoot}>{t("Signing in is free. Nothing is written to the blockchain.")}</p>
+        <p className={s.panelFoot}>{inPlayApp ? t("Signing in is free.") : t("Signing in is free. Nothing is written to the blockchain.")}</p>
         <div className="mt-3 flex justify-center">
           <LanguagePicker variant="compact" />
         </div>
         {/* A phone does not show the ink panel, where this stands on a computer. */}
-        <BuiltOnAztec label={t("Built on")} align="center" width={96} className={s.builtOnPanel} />
+        {inPlayApp ? null : <BuiltOnAztec label={t("Built on")} align="center" width={96} className={s.builtOnPanel} />}
       </main>
 
-      <aside className={s.about} aria-labelledby="connect-about-title">
+      {/* On a tablet: the panel talks about payments, which the Android app does not have (lib/platform/play-edition.ts). */}
+      {inPlayApp ? null : <aside className={s.about} aria-labelledby="connect-about-title">
         {/* The brand's texture on ink (app/brand.css): what everybody else sees of a conversation. */}
         <div className={`${s.aboutField} brand-cipher-ink`} aria-hidden="true" />
         <div className={s.aboutTop}>
@@ -859,7 +864,7 @@ export function ConnectView(props: ConnectViewProps) {
           <p className={s.notice}>{t("Ledger Chat is in early access. Our contracts have not been independently audited yet.")}</p>
           <FooterLinks />
         </div>
-      </aside>
+      </aside>}
     </div>
   );
 }

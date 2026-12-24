@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { LdNote, LdStatus, LdWarn } from '@/components/ledger-ds';
 import { useT } from '@/lib/i18n/client';
+import { usePlayEdition } from '@/lib/platform/usePlayEdition';
 import { CATEGORY_LABELS, STATUS_LABELS, TICKET_CATEGORIES, type TicketCategory, type TicketStatus } from '@/lib/support/categories';
 import { Frame, ago, cx, when } from '@/components/operator/kit';
 import { ProblemReportForm, ProblemSent, problemSubject, type ProblemSubmit } from '@/components/support/ProblemReport';
@@ -58,6 +59,7 @@ export function SupportCenter() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const inPlayApp = usePlayEdition();
   const [category, setCategory] = useState<TicketCategory>(TICKET_CATEGORIES.includes(startCategory as TicketCategory) ? (startCategory as TicketCategory) : 'abuse');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
@@ -172,7 +174,7 @@ export function SupportCenter() {
           <fieldset className="flex flex-col gap-1.5">
             <legend className="ld-label mb-1.5">{t('What is it about?')}</legend>
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2" role="radiogroup" aria-label={t('What is it about?')}>
-              {TICKET_CATEGORIES.map((c) => (
+              {TICKET_CATEGORIES.filter((c) => c !== 'payments' || !inPlayApp).map((c) => (
                 <button
                   key={c}
                   type="button"

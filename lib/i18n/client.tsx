@@ -10,7 +10,7 @@
  */
 import React, { createContext, use, useContext, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_LOCALE, LOCALE_COOKIE, type Locale } from './locales';
-import { setActiveLanguage, t as globalT, translateWith, type Messages, type Translate } from './runtime';
+import { inOtherWords, setActiveLanguage, setOtherWords, t as globalT, translateWith, type Messages, type Translate } from './runtime';
 
 export { t } from './runtime';
 export { LOCALES, LOCALE_NAMES, type Locale } from './locales';
@@ -71,6 +71,14 @@ export function I18nProvider({ locale, messages: given, file, children }: { loca
     () => ({ locale, t: ((v: unknown, vars?: Record<string, unknown>) => translateWith(messages, v, vars)) as Translate }),
     [locale, messages],
   );
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+/** Under it, the texts of `words` are said the other way. With null nothing changes, and the tree below stays the same one. */
+export function OtherWords({ words, children }: { words: Messages | null; children: React.ReactNode }) {
+  const over = useContext(I18nContext);
+  if (typeof window !== 'undefined') setOtherWords(words);
+  const value = useMemo<Ctx>(() => (words ? { locale: over.locale, t: ((v: unknown, vars?: Record<string, unknown>) => (over.t as (v: unknown, vars?: Record<string, unknown>) => unknown)(inOtherWords(v, words), vars)) as Translate } : over), [over, words]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

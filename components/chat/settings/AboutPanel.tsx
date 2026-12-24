@@ -17,6 +17,7 @@ import { ChevronRight, Code2, FileText, Info, Newspaper, Scale, Shield } from 'l
 import { BuiltOnAztec } from '@/components/brand/AztecWordmark';
 import { LdCard } from '@/components/ledger-ds';
 import { CLIENT_BUILD_EPOCH } from '@/lib/aztec/value-mode';
+import { usePlayEdition } from '@/lib/platform/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { WhatsNewPanel } from '@/components/chat/settings/WhatsNewPanel';
 import { LicensesPanel } from '@/components/chat/settings/LicensesPanel';
@@ -51,6 +52,7 @@ function Row({ icon, title, subtitle, href, onClick }: { icon: React.ReactNode; 
 
 export function AboutPanel() {
   const t = useT();
+  const inPlayApp = usePlayEdition();
   const [commit, setCommit] = useState<string | null>(null);
   const [whatsNew, setWhatsNew] = useState(false);
   const [licenses, setLicenses] = useState(false);
@@ -73,7 +75,7 @@ export function AboutPanel() {
         <p className="ld-title !mt-2">Ledger Chat</p>
         <p className="ld-small tabular-nums">{version ? `${version} · ` : ''}{t('by Humanity Ledger')}</p>
       </div>
-      <BuiltOnAztec label={t('Built on')} align="center" width={104} />
+      {inPlayApp ? null : <BuiltOnAztec label={t('Built on')} align="center" width={104} />}
       <LdCard>
         <Row icon={<Newspaper size={18} />} title={t("What's new")} subtitle={t('The latest changes to Ledger Chat')} onClick={() => setWhatsNew(true)} />
       </LdCard>

@@ -8,6 +8,7 @@ import { GLYPH_COUNT, safetyGlyphs, type InboxDevices } from '@/lib/chat/safety-
 import { groupMetaLine, type GroupSummary } from '@/lib/chat/group-roster';
 import { ContactInfoSections } from './ContactInfoPanel';
 import { ChatCredit } from './ChatCredit';
+import { usePlayEdition } from '@/lib/platform/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { LdStatus } from '@/components/ledger-ds';
@@ -58,7 +59,8 @@ export function ChatDetailsPanel({
   myAddress: string;
   isMuted: boolean;
   onCall: (type: 'audio' | 'video') => void;
-  onPay: () => void;
+  /** Not in the Android app (lib/platform/play-edition.ts). */
+  onPay?: () => void;
   onToggleMute: () => void;
   onBlock: () => void;
   onGift?: () => void;
@@ -68,6 +70,7 @@ export function ChatDetailsPanel({
   group?: GroupSummary;
 }) {
   const t = useT();
+  const inPlayApp = usePlayEdition();
   const { verified } = useVerifiedName(isGroupId(peerAddress) ? null : peerAddress);
   const selfInboxId: string | undefined = client?.inboxId;
   const isGroup = isGroupId(peerAddress);
@@ -123,7 +126,7 @@ export function ChatDetailsPanel({
   const actions = [
     { id: 'call', label: t("Call"), icon: <Phone {...ic} />, onClick: () => onCall('audio') },
     { id: 'video', label: t("Video"), icon: <Video {...ic} />, onClick: () => onCall('video') },
-    { id: 'pay', label: t("Pay"), icon: <Wallet {...ic} />, onClick: onPay },
+    ...(onPay && !inPlayApp ? [{ id: 'pay', label: t("Pay"), icon: <Wallet {...ic} />, onClick: onPay }] : []),
     { id: 'mute', label: isMuted ? t("Unmute") : t("Mute"), icon: isMuted ? <Bell {...ic} /> : <BellOff {...ic} />, onClick: onToggleMute, pressed: isMuted },
   ];
 

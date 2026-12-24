@@ -76,6 +76,7 @@ import { LinkedDevicesPanel } from '@/components/link/LinkedDevicesPanel';
 import { LastAccessPanel } from '@/components/link/LastAccessPanel';
 import { ServerSeesPanel } from '@/components/chat/settings/ServerSeesPanel';
 import { ProfileHeaderCard, ProfilePanel, ProfileSharePanel, UsernameEditor } from './profile/ProfileShare';
+import { usePlayEdition } from '@/lib/platform/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { AVATAR_RADIUS, UserAvatar } from '@/components/chat/UserAvatar';
 
@@ -409,6 +410,10 @@ const NukeModalContent: React.FC<{
 // ─── Main Component ───────────────────────────────────────────────────────────
 export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddress, myName, onClose }) => {
   const tr = useT();
+  // No money in the Android app (lib/platform/play-edition.ts).
+  const inPlayApp = usePlayEdition();
+  // The Android app has no Payments, and the status of the service is a page of the site (lib/platform/play-edition.ts).
+  const sections = inPlayApp ? SETTINGS_SECTIONS.filter((x) => x.title !== 'Payments').map((x) => ({ ...x, items: x.items.filter((i) => i.id !== 'help') })) : SETTINGS_SECTIONS;
   const { connector, address, chain } = useAccount();
   const { signMessageAsync } = useSignMessage();
   const { disconnect } = useDisconnect();
@@ -822,7 +827,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   </button>
 
                   {/* ETH balance */}
-                  {balance && (
+                  {balance && !inPlayApp && (
                     <div className="flex items-center gap-2 lg-card rounded-xl px-4 py-2">
                       <span className="text-[13px] font-semibold text-[#627EEA]">Ξ</span>
                       <span className="text-[13px] font-semibold text-[#141900]">
@@ -872,15 +877,15 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   onTap={() => setEditingBio(true)}
                 />
                 
-                <Row
+                {inPlayApp ? null : <Row
                   icon={<Globe size={18} />}
                   label={tr("Network")}
                   value={chain?.name || tr("Ethereum")}
-                />
+                />}
               </Group>
 
               <Group title={tr("Data and backup")}>
-                <Row
+                {inPlayApp ? null : <><Row
                   icon={<Wallet size={18} />}
                   label={tr("Payments")}
                   sublabel={tr("Receive only, limits per payment, a 30-day summary and a CSV report.")}
@@ -891,11 +896,11 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   label={tr("Aztec node")}
                   sublabel={tr("Use your own node for the private wallet. The default is the public node.")}
                   onTap={() => setModal('aztec_node')}
-                />
+                /></>}
                 <Row
                   icon={<Eye size={18} />}
                   label={tr("Who sees what")}
-                  sublabel={tr("What our server, XMTP and the Aztec network can and cannot see.")}
+                  sublabel={inPlayApp ? tr("What our server and XMTP can and cannot see.") : tr("What our server, XMTP and the Aztec network can and cannot see.")}
                   onTap={() => setModal('server_sees')}
                 />
                 <Row
@@ -925,7 +930,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 <Row
                   icon={<LogOut size={18} />}
                   label={tr("Sign out")}
-                  sublabel={tr("Disconnect your wallet")}
+                  sublabel={inPlayApp ? tr("On this device") : tr("Disconnect your wallet")}
                   danger
                   onTap={handleSignOut}
                 />
@@ -1009,8 +1014,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
             {/* Verified identity (ZKPassport), always in view at the top of Settings. */}
             <IdentitySummary wallet={walletAddrForDevices} />
             {/* The closed beta: active once an invitation was redeemed on /beta, with the day. */}
-            <BetaMembership />
-            {SETTINGS_SECTIONS.map(section => (
+            {inPlayApp ? null : <BetaMembership />}
+            {sections.map(section => (
               <div key={section.title} role="group" aria-label={tr(section.title)} className="ld-card">
                 {section.items.map((item) => {
                   const Icon = SECTION_ICON[item.glyph] ?? ChevronRight;
@@ -1074,7 +1079,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               onEditUsername={() => setActiveTab('username')}
               onOpenShare={() => setActiveTab('share')}
             >
-              <GiftShelf address={walletAddrForDevices} own />
+              {inPlayApp ? null : <GiftShelf address={walletAddrForDevices} own />}
               {accountGroups}
             </ProfilePanel>
           )}
@@ -1155,7 +1160,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 <Row
                   icon={<BellOff size={18} />}
                   label={tr("Blocked addresses")}
-                  sublabel={tr("Manage blocked wallets")}
+                  sublabel={inPlayApp ? tr("Manage blocked accounts") : tr("Manage blocked wallets")}
                   onTap={() => setModal('blocked_list')}
                 />
               </Group>
@@ -1661,7 +1666,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       const d = storageUsage.details;
                       const rows: { label: string; bytes: number; hint: string }[] = [
                         { label: tr("Message database"), bytes: Math.max(opfs, d?.fileSystem ?? 0), hint: tr("Your messages and this device's keys. Not cache.") },
-                        { label: tr("Private wallet and local data"), bytes: d?.indexedDB ?? 0, hint: tr("Private wallet notes, prover files and the local copy of messages.") },
+                        inPlayApp ? { label: tr("Local data"), bytes: d?.indexedDB ?? 0, hint: tr("The local copy of messages.") } : { label: tr("Private wallet and local data"), bytes: d?.indexedDB ?? 0, hint: tr("Private wallet notes, prover files and the local copy of messages.") },
                         { label: tr("Offline app files"), bytes: (d?.caches ?? 0) + (d?.serviceWorker ?? 0), hint: tr("{count} files. Cleared by Clear cache.", { count: storageUsage.cacheEntries }) },
                         { label: tr("Settings and lists"), bytes: storageUsage.localBytes, hint: tr("{count} Ledger Chat items.", { count }) },
                       ].filter(r => r.bytes > 0 || r.label === tr("Settings and lists"));
@@ -1716,7 +1721,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
           {activeTab === 'guides' && <HelpArticlesPanel />}
           {activeTab === 'about' && <AboutPanel />}
 
-          {activeTab === 'payments' && (
+          {activeTab === 'payments' && !inPlayApp && (
             <div className="space-y-6">
               {/* Real private wallet: balances, Fee Juice and local storage, read on this device only. */}
               <PrivateWalletStatus address={myAddress} />
@@ -1933,7 +1938,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     ['Communities', 'Community posts are stored on our server and are not end to end encrypted.'],
                     ['Your account', 'Your wallet is your account. To use another device, sign in with the same wallet there.'],
                     ['Payments', `Private payments run on Aztec Alpha in ${PRIVATE_ASSET.phrase}, with a cap per payment and no external audit. ${FEE_PRIVACY.long}`],
-                  ].map(([t, d]) => (
+                  ].filter(([t]) => !inPlayApp || (t !== 'Payments' && t !== 'Your account')).map(([t, d]) => (
                     <div key={t} className="py-3 border-t border-black/[0.05] first:border-0">
                       <p className="text-[14px] font-semibold text-[#141900]">{tr(t)}</p>
                       <p className="text-[13px] text-[#4b4f3b] leading-relaxed mt-0.5">{d.startsWith('Private payments run on Aztec Alpha') ? tr("Private payments run on Aztec Alpha in {asset}, with a cap per payment and no external audit.", { asset: PRIVATE_ASSET.phrase }) + ' ' + tr(FEE_PRIVACY.long) : tr(d)}</p>
@@ -2039,9 +2044,9 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
 
               {/* ── Clear Cache ── */}
               {modal === 'history_backup' && <HistoryBackupSheet account={myAddress || address} onClose={() => setModal(null)} />}
-              {modal === 'aztec_node' && <NodeChoiceSheet onClose={() => setModal(null)} />}
+              {modal === 'aztec_node' && !inPlayApp && <NodeChoiceSheet onClose={() => setModal(null)} />}
               {modal === 'call_relay' && <RelaySheet onClose={() => setModal(null)} />}
-              {modal === 'payments_settings' && <PaymentsSettingsSheet onClose={() => setModal(null)} />}
+              {modal === 'payments_settings' && !inPlayApp && <PaymentsSettingsSheet onClose={() => setModal(null)} />}
               {modal === 'clearCache' && (() => {
                 // Design 215 (14 Dec 2026): what goes and what stays, then one action. The board lists
                 // space per chat; the app does not measure files per chat, so it lists what this button
@@ -2110,7 +2115,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 <div className="px-6 pb-6">
                   <h3 className="text-[20px] font-semibold text-[#141900] mb-2">{tr("Sign out?")}</h3>
                   <p className="text-[14px] text-[#626554] mb-6 leading-relaxed">
-                    {tr("This ends your session on this device and disconnects your wallet. Your chats stay in your encrypted inbox; sign in again with the same wallet to see them.")}
+                    {inPlayApp ? tr("This ends your session on this device. Your chats stay in your encrypted inbox; sign in again with the same account to see them.") : tr("This ends your session on this device and disconnects your wallet. Your chats stay in your encrypted inbox; sign in again with the same wallet to see them.")}
                   </p>
                   <button
                     type="button"

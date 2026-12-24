@@ -1,6 +1,7 @@
 'use client';
 
 import { serviceWorkerUrl } from '@/lib/pwa/sw-url';
+import { PlayGate } from '@/components/layout/PlayGate';
 import React, { useEffect } from 'react';
 // Axioma 452  SW registered here (non-blocking)
 // Axioma 350  Funnel tracking per navigation
@@ -155,7 +156,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   // Documentation, company and legal pages are public and must never be
   // wrapped in LinkedGate, which redirects visitors without a session.
   const isPublicPath = pathname === '/' || PUBLIC_PREFIXES.some(p => pathname.startsWith(p)) || isPublicContentPage(pathname);
-  const content = !isPublicPath ? <LinkedGate>{children}</LinkedGate> : children;
+  const content = <PlayGate>{!isPublicPath ? <LinkedGate>{children}</LinkedGate> : children}</PlayGate>;
 
   // For non-landing, non-dashboard pages: content is constrained to the left
   // portion of the screen. There is NO hard visual border  the wallpaper's

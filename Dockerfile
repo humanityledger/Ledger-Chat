@@ -187,6 +187,8 @@ ARG NEXT_PUBLIC_PQ_DM
 ARG NEXT_PUBLIC_HUMAN_GATE
 # Chat first, document later (lib/access/chat-without-document.ts): off unless "on", and only with the human gate.
 ARG NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT
+# The Android app without money (lib/platform/play-edition.ts). "full" only when an organisation publishes it.
+ARG NEXT_PUBLIC_PLAY_EDITION
 ARG NEXT_PUBLIC_PASSKEY_ACCOUNTS
 # Second domain for backup passkeys (lib/auth/site-domains.ts). Empty: the feature does not exist in the build.
 ARG NEXT_PUBLIC_PASSKEY_BACKUP_DOMAIN

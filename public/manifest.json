@@ -84,5 +84,13 @@
       "description": "Your account, computed on this device",
       "url": "/dashboard"
     }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "play",
+      "id": "org.ledgerchat.app",
+      "url": "https://play.google.com/store/apps/details?id=org.ledgerchat.app"
+    }
   ]
 }

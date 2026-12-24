@@ -77,5 +77,13 @@ export function translateWith(messages: Messages, value: unknown, vars?: Record<
   return createElement(Fragment, null, ...parts);
 }
 
+/** Texts this page says another way (the Android app: lib/platform/play-words.ts), before they are translated. */
+let otherWords: Messages | null = null;
+export function setOtherWords(words: Messages | null): void {
+  otherWords = words;
+}
+export const inOtherWords = (value: unknown, words: Messages | null = otherWords): unknown =>
+  words && typeof value === 'string' && Object.prototype.hasOwnProperty.call(words, value) ? words[value] : value;
+
 export const t: Translate = ((value: unknown, vars?: Record<string, unknown>) =>
-  translateWith(activeMessages, value, vars)) as Translate;
+  translateWith(activeMessages, inOtherWords(value), vars)) as Translate;

@@ -33,15 +33,20 @@ import { parseAttachmentMessage } from '@/lib/chat/remote-attachment';
 import { RemoteAttachmentBubble } from './RemoteAttachmentBubble';
 import { LargeFileBubble } from './LargeFileBubble';
 import { parseLargeFileMessage } from '@/lib/chat/large-file';
-import { isRecordMessage } from '@/vendor/ledger-record/src/index';
+import { isRecordMessage, parseLegacyMessage, parseRecordMessage } from '@/vendor/ledger-record/src/index';
+
 import { RecordCard } from './RecordCard';
 // Design 177: the summary of a finished call, loaded when someone opens one.
 const CallSummarySheet = dynamic(() => import('./call/CallSummarySheet').then(m => m.CallSummarySheet), { ssr: false });
+import { usePlayEdition } from '@/lib/platform/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { isArticleMessage } from '@/lib/chat/article';
 import { ArticleBubble } from './article/ArticleBubble';
 import { MessageBoundary } from './MessageBoundary';
+
+/** A sealed record that opens a payment or an agreement. */
+const isHandoffRecord = (m: string | null): boolean => !!m && (parseRecordMessage(m) ?? parseLegacyMessage(m))?.kind === 'handoff';
 
 // Loaded only when a conversation contains an agreement message.
 const AgreementCard = dynamic(() => import('./AgreementCard').then((m) => m.AgreementCard), { ssr: false });
@@ -645,6 +650,7 @@ const MessageBubbleBody = React.memo(({
 }: MessageProps) => {
   const tr = useT();
   const { agents: linkedAgents } = useLinkedAgents();
+  const inPlayApp = usePlayEdition();
   const controls = useAnimation();
   // Captured at mount only (see `enter`). The class carries `will-change`, removed when the
   // animation ends so the layer is not kept alive for every bubble on screen.
@@ -969,6 +975,12 @@ const MessageBubbleBody = React.memo(({
               </div>
             ) : agentLink && agentMessage ? (
               <AgentMessageCard message={agentMessage} linkName={agentLink.name} peerAddress={agentLink.agentAddress} />
+            ) : inPlayApp && (isAgreement || isZkPayment || isZkEscrow || isZkTip || isZkStream || isZkInvoice || isPayment || isTip || isHandoffRecord(recordMessage)) ? (
+              // The Android app has no money in it (lib/platform/play-edition.ts): the message is said to be there, and where to read it.
+              <div className={`${CARD} px-4 py-3 max-w-[320px]`} role="note" data-testid="not-in-this-app">
+                <p className="text-[14px] font-semibold text-[#141900]">{tr("This message is not shown in the app")}</p>
+                <p className="text-[13px] text-[#4b4f3b] leading-snug mt-1">{tr("You can read it at ledgerchat.org in your browser.")}</p>
+              </div>
             ) : isAgreement ? (
               <AgreementCard raw={content} isMe={isMe} dmPeerInboxId={dmPeerInboxId} senderInboxId={msg.senderInboxId} selfInboxId={clientInboxId} sentAtMs={typeof msg.sentAtNs === 'number' ? (msg.sentAtNs > 1e15 ? msg.sentAtNs / 1e6 : msg.sentAtNs) : undefined} />
             ) : meeting ? (
