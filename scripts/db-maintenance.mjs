@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 /**
  * scripts/db-maintenance.mjs — batched retention & TTL purge for high-volume PostgreSQL tables.
+ *
+ * 24 Dec 2026: the server does this by itself every six hours (lib/ops/schedule.ts, rules in lib/ops/retention.ts, OPS_JOBS=on),
+ * and also deletes the photo of a status from the file store, which this does not. By hand or from a cron it still works.
  * Deletes expired rows in bounded chunks (LIMIT $batch) with brief pauses between chunks so
  * tables never lock or spike vacuum I/O under 3M+ users.
  *

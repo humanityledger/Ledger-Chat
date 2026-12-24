@@ -41,12 +41,12 @@ Estados posibles:
 | M-055 | Reintentos únicos | Helper y primer uso: #694. Falta migrar los `fetch` del cliente que fallan a la primera |
 | X-40 | Límites de error por zona | 3 zonas: #696. Siguientes: visor de fotos, llamadas, hilo |
 | M-081 | Catálogo único de errores | Parcial: existe `lib/errors/catalog.ts`; falta comprobar que todos los errores visibles salgan de ahí |
-| M-014 | Aztec fuera del bundle de `/chat` | A comprobar: hay `dynamic(() => import(…))` en `LedgerChatV2.tsx` y `EthereumWalletLoader.tsx`; falta medir el bundle |
+| M-014 | Aztec fuera del bundle de `/chat` | Medido el 24-12-2026: no está en la primera descarga (128 KB, menos que la portada). Carril de operaciones |
 | M-013 | Partir `LedgerChatV2.tsx` | Pendiente |
 | X-22 | Consultas e índices | Pendiente (necesita un sandbox de Railway con datos sintéticos) |
 | X-41 | Bandeja de salida única | Pendiente: ningún módulo común de cola de salida |
 | M-012 | Virtualización de la lista de chats | Pendiente: ninguna librería ni ventana propia |
-| M-015 | Presupuesto de bundle en CI | Pendiente |
+| M-015 | Presupuesto de bundle en CI | PR abierto por el carril de operaciones (`perf/budgets.json`, 11 páginas, 10 % de margen) |
 | X-21 | Tres réplicas en sandbox | Pendiente |
 | M-075 | Prueba de carga de 10k | Pendiente: no hay guion de k6/autocannon/artillery en el repo |
 | X-29 | Modelo de capacidad y coste | Pendiente |
@@ -66,3 +66,5 @@ Estados posibles:
 | X-43 | Interruptores | Existe `lib/flags/rollout.ts`: inventario pendiente |
 
 Las demás mejoras de la Parte 5 (pagos M-025 a M-044, onboarding, ayuda, cripto-agilidad) siguen pendientes de verificar, en el orden de la puntuación.
+
+**Aviso de carril (24-12-2026).** El carril de operaciones (`docs/ops/REGISTRO_OPERACIONES.md`) lleva la vigilancia, las copias, los despliegues, Redis y la base de datos, los flujos programados y el tope de peso. M-012, M-013 y M-017 siguen libres.

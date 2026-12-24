@@ -13,6 +13,7 @@ says which one is the source. The words to use and to avoid are in [GLOSSARY.md]
 
 ## Runbooks
 
+- [ops/README.md](ops/README.md): **start here when something is wrong** (in Spanish): if this happens, open that.
 - [alpha/DEPLOY_RUNBOOK.md](alpha/DEPLOY_RUNBOOK.md): deploying the closed alpha.
 - [alpha/HLC_REDEPLOY_RUNBOOK.md](alpha/HLC_REDEPLOY_RUNBOOK.md): HLC Test Token with a neutral name (package 1).
 - [alpha/INCIDENT.md](alpha/INCIDENT.md) and [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md).

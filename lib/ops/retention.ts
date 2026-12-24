@@ -26,6 +26,9 @@ export const RULES: readonly Rule[] = [
   { model: 'PersonhoodChallenge', column: 'expiresAt', after: 30 * MIN, why: 'A verified request waits 30 minutes to be claimed (PERSONHOOD_VERIFIED_TTL_MS)' },
   { model: 'Session', column: 'expiresAt', after: DAY, why: 'A session that has ended, with its IP address' },
   { model: 'HumanitySession', column: 'expiresAt', after: DAY, why: 'The same, with the browser it was opened in' },
+  // The two of scripts/db-maintenance.mjs that had no other owner. That script can still be run by hand.
+  { model: 'PendingChatMessage', column: 'createdAt', after: 7 * DAY, why: 'A message that waits for a device, seven days (app/api/chat/queue)' },
+  { model: 'LoginGeoEvent', column: 'createdAt', after: 90 * DAY, why: 'Where an account was opened from, ninety days' },
   { model: 'Notification', column: 'createdAt', after: 90 * DAY, why: 'C-009: ninety days' },
 ];
 

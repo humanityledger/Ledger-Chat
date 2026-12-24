@@ -1,105 +1,46 @@
-# Humanity Ledger — Incident Response Playbook
+# Ledger Chat: incidents of security and of the network
 
-> **Internal audit, 18 November 2026 (IA-10).** Partly design. There is no "Revoke this device" action in settings, no deployed VK registry and no admin multisig; steps that rely on them cannot be run today. The Aztec section (what Aztec can and cannot do) stands. See `docs/audit/INTERNAL_AUDIT_2026-11-18.md`.
-**Version 1.0 — 2026-10-31**  
-**Classification**: NORMATIVE  
-**Authority**: `docs/PROTOCOL_SPEC.md` §6 (Threat Model P1–P6)
+> **Corrected on 24 December 2026.** Earlier versions relied on things that do not exist: sessions in Clerk, a canary module, a deployed registry of verification keys, an admin multisig and a dead man's switch. Those steps are gone. For an outage, a bad deploy or a slow app, start at `docs/runbooks/oncall.md` (in Spanish); this file covers a stolen device, a break-in on the server and trouble in Aztec.
 
----
-
-## Preamble
-
-This playbook defines the response procedures for the four principal incident classes in the Humanity Ledger threat model. All private state, identity claims, and value-bearing operations remain client-side UltraHonk proofs. No server-side key custody exists — this shapes every response procedure.
-
-**Response SLA**: All CRITICAL actions in Sections 1–4 must be initiated within **1 hour** of confirmed detection.
+One person operates Ledger Chat. There is no on-call rota and no promised response time.
 
 ---
 
-## Incident Class 1: Compromised Device (P1 — User Device Compromise)
+## Incident Class 1: Someone loses a device
 
-**Threat**: Adversary gains access to a user's device containing Aztec EmbeddedWallet key material or XMTP device identity.
+**What is at stake**: whoever unlocks the phone reads the chats on it and, with the passkey, can move the money of that account. The server cannot lock it from afar.
 
-### Detection Signals
-- User reports unexpected transactions or message decryption
-- Canary tripwire fires (`lib/security/canary.ts` breach detector)
-- Unusual session from unknown IP/device via auth provider
+| Step | Who | What |
+|---|---|---|
+| 1 | The person | Lock or erase the device with Apple's Find My or Google's Find Hub. It is the only step that protects the wallet and the messages stored on it |
+| 2 | The person | A computer linked by QR: unlink it from the phone, in Settings, Linked devices |
+| 3 | The person | If the account opens on another device of theirs and the passkey may be known to someone, move the money to a new account from there |
+| 4 | Operator | The person can ask for the account to be closed. Nothing on the server recovers a passkey |
 
-### Response Steps
-
-| Step | Action | Owner | Time Target |
-|---|---|---|---|
-| 1 | User triggers "Revoke this device" in account settings | User | T+0 |
-| 2 | MLS device removal: client sends `Remove` proposal to group, members Commit | Client | T+5 min |
-| 3 | MLS epoch advances — old device loses forward-decryption ability | Protocol | T+10 min |
-| 4 | Aztec note migration: user generates new EmbeddedWallet, re-deposits via new nullifier | User | T+15 min |
-| 5 | Revoke all active sessions in auth provider (Clerk session invalidation) | User/Admin | T+20 min |
-| 6 | If server-side canary was breached: log scrub audit per RISK-01 | Admin | T+30 min |
-| 7 | Post-incident review: document timeline in `docs/postmortems/` | Protocol Lead | T+48h |
-
-### Invariants Preserved
-- **P1 (Client-Side Custody)**: New wallet keys are CSPRNG-derived on the replacement device. No server ever holds key material.
-- **P3 (Forward Secrecy)**: MLS epoch advance ensures the compromised device cannot decrypt future messages.
-- **Aztec Notes**: Notes belonging to the old nullifier are abandoned; user re-creates value under new key.
+Do not promise that messages or money are safe: it depends on the lock of the device.
 
 ---
 
-## Incident Class 2: Compromised Verification Key (Circuit VK Integrity)
+## Incident Class 2: A circuit or a contract is wrong
 
-**Threat**: A VK registered on-chain does not match the intended circuit, or a malicious VK has been queued via the `HumanityTimeLockVault` timelock.
-
-### Detection Signals
-- `VK_MONITORING.md` on-chain listener fires a mismatch alert within 60 seconds
-- Client VK hash assertion (`lib/aztec/verifier.ts`) fails on wallet init
-- Community reports accepting proofs from an unexpected circuit version
-
-### Response Steps
-
-| Step | Action | Owner | Time Target |
-|---|---|---|---|
-| 1 | Confirm mismatch: compare `keccak256(registered_vk)` vs `circuits/*/target/*.vk.json` hash | Protocol Lead | T+0 |
-| 2 | Queue `DEPRECATED` status on affected VK registry entry (14-day timelock begins) | Admin Multisig | T+1h |
-| 3 | Broadcast public notice: GitHub advisory + in-app banner `[VK DEPRECATION NOTICE]` | Protocol Lead | T+2h |
-| 4 | Compile replacement circuit with `nargo compile` on a clean, air-gapped machine | Circuit Engineer | T+24h |
-| 5 | Audit replacement VK: independent verification by second engineer | Reviewer | T+48h |
-| 6 | Queue new VK on `HumanityTimeLockVault` (14-day timelock begins for replacement) | Admin Multisig | T+72h |
-| 7 | Update `circuits/*/target/*.vk.json`, `docs/CIRCUITS.md`, `TRACEABILITY_MATRIX.md` | Engineer | T+72h |
-| 8 | After 14 days: execute VK replacement on-chain | Admin Multisig | T+14d |
-| 9 | Mark old VK as `RETIRED` — clients must not construct proofs using it | Protocol | T+14d |
-
-### Client Behavior During VK Transitions
-- **DEPRECATED**: Client shows warning banner. User can still prove but is urged to migrate.
-- **RETIRED**: Client blocks proof construction. UI shows migration path to new circuit.
-- Reference: `docs/PROTOCOL_SPEC.md` §8
+The standalone circuits were retired on 25 November 2026, and no registry of verification keys is deployed. What remains is the Aztec contracts pinned in `deployments/aztec-mainnet.json`: they have no admin and no pause. The answer is the one of Class 5, step 2: stop new value and keep the exits open.
 
 ---
 
-## Incident Class 3: Suspected Server Breach (P5 — Server-Side Compromise)
+## Incident Class 3: Someone got into the server or a provider
 
-**Threat**: Unauthorized access to the Next.js/Railway server, database, or infrastructure. Note: no private keys are server-held, but metadata and session data may be at risk.
+**What is at stake**: accounts, contacts, communities, push subscriptions and settings. Messages are end to end encrypted and Aztec keys are not on the server. But whoever controls the server controls the code people load, so treat it as serious from the first minute.
 
-### Detection Signals
-- Canary key accessed without authorization (`lib/security/canary.ts`)
-- Anomalous database queries or exports detected
-- Auth provider logs show admin login from unexpected location
-- Dependency in `package.json` tampered (supply-chain attack vector)
-
-### Response Steps
-
-| Step | Action | Owner | Time Target |
-|---|---|---|---|
-| 1 | Activate `LedgerDeadmanSwitch` if protocol-level freeze warranted | Admin Multisig | T+0 |
-| 2 | Rotate all server-side credentials: database, Redis, Railway API keys, Clerk secret | Admin | T+15 min |
-| 3 | Run canary check: `lib/security/canary.ts` full audit | Admin | T+30 min |
-| 4 | Log scrub audit: confirm no private key material in Railway logs, error logs, or database | Admin | T+1h |
-| 5 | Revoke all active user sessions (Clerk mass session invalidation) | Admin | T+1h |
-| 6 | Notify affected users: "Security event — please reconnect your wallet" | Protocol Lead | T+2h |
-| 7 | `npm audit` + `npx tsx scripts/verify-l1-bytecode.ts` to verify no dependency tampering | Engineer | T+2h |
-| 8 | Reproduce incident in isolated staging; document root cause | Engineer | T+48h |
-| 9 | Publish postmortem in `docs/postmortems/YYYY-MM-DD-server-breach.md` | Protocol Lead | T+72h |
-
-### Invariants Preserved
-- **P5 (Server Compromise)**: Server holds no Aztec private keys, no MLS leaf secrets. User funds and private note state are unaffected.
-- **Canary**: Breach of canary key (`lib/security/canary.ts`) is detectable without knowing the key value.
+| Step | What | Where |
+|---|---|---|
+| 1 | Write down the time you learned of it. The 72 hours of the GDPR start there | `docs/legal/breach.md` |
+| 2 | Close the door: change the password and the second factor of Railway, GitHub, Cloudflare and the domain, and end their other sessions | Each provider |
+| 3 | Is the code being served ours? Compare the build of `/api/health` with the last commit of `main`. If in doubt, `MAINTENANCE_MODE=on` | Railway |
+| 4 | Save the logs before restarting anything: a new deploy hides the old ones | Railway |
+| 5 | Change the secrets. `JWT_SECRET` signs everybody out, which is what you want; the others do not | `docs/runbooks/secrets.md` |
+| 6 | Take a copy of the database as it is, then compare it with an earlier copy | `docs/runbooks/backup.md` |
+| 7 | Say what happened, with the texts of `docs/runbooks/oncall.md`. Never write "your messages were not affected" before checking it | |
+| 8 | Post-mortem | `docs/postmortems/template.md` |
 
 ---
 
@@ -111,8 +52,7 @@ This playbook defines the response procedures for the four principal incident cl
 
 ### Detection Signals
 - User transaction not included after >60 seconds
-- Client detects: response from `aztec-testnet.drpc.org` returns pending status repeatedly
-- Network-level monitoring shows inclusion time outlier (p95 breached)
+- `/status` shows the Aztec node stopped or late
 
 ### Response Steps
 
@@ -124,7 +64,7 @@ This playbook defines the response procedures for the four principal incident cl
 | 4 | If all RPC endpoints unavailable: user retains client-side witness; no state loss | Client | T+180s |
 | 5 | If censorship is targeted/persistent: escalate to Aztec Labs via GitHub issue | Protocol Lead | T+1h |
 | 6 | Explore L1 direct submission path (Aztec "escape hatch" mechanism) | Engineer | T+4h |
-| 7 | Document event; assess whether `LedgerDeadmanSwitch` activation is warranted | Protocol Lead | T+24h |
+| 7 | Write down what happened | Operator | T+24h |
 
 ### Invariants Preserved
 - **P6 (Censorship Resistance)**: Private witnesses are retained client-side. No user state loss due to sequencer censorship.
@@ -167,48 +107,21 @@ This playbook defines the response procedures for the four principal incident cl
 
 - Exits-only mode stops the interface, not the capability: a modified client can still call the contracts directly. Fee Juice bridging stays open, since exits need fees.
 - No automated watch on the Aztec status page.
-- This playbook has not been rehearsed.
+- Rehearsed only in local (24 December 2026): the switch to exits-only. See `docs/runbooks/gameday.md`.
 
 ---
 
 ## 5. Communication Templates
 
-### 5.1 VK Deprecation Notice (in-app banner)
-```
-⚠️ CIRCUIT UPDATE: A verification key update has been queued for the [escrow/streams/identity] 
-circuit. Your existing proofs remain valid for 14 days. Please update the app before [DATE] 
-to continue transacting. Contact support if you need assistance.
-```
-
 ### 5.3 Aztec Network Notice (in-app banner and /docs/status)
 
 > Aztec has reported an issue affecting the network version Ledger Chat uses for private payments. New private payments and agreements are switched off. Your messages are not affected. If you have an open escrow or stream, you can still claim, refund or withdraw it from the agreement card. We cannot pause or recover funds on your behalf. Source: [link to the Aztec notice].
 
-### 5.2 Server Security Event Notice (email/in-app)
-```
-SECURITY NOTICE: We detected unusual activity on our servers on [DATE]. 
-No private keys or proof witnesses were exposed (these are held exclusively on your device). 
-As a precaution, please reconnect your wallet. If you see unexpected activity, 
-contact support immediately.
-```
-
 ---
 
-## 6. Post-Incident Review Requirements
+## 6. After an incident
 
-Every incident must produce:
-1. A postmortem in `docs/postmortems/YYYY-MM-DD-[type].md`
-2. An updated residual risk entry in `docs/AUDIT_DOSSIER.md` if the incident reveals a new risk
-3. A regression test added to the relevant test suite to prevent recurrence
-4. An entry in the next monthly review (see `docs/AUDIT_DOSSIER.md` §Monthly Review)
-
----
-
-## 7. Contact & Escalation
-
-| Role | Contact Method |
-|---|---|
-| Protocol Lead | GitHub issue tagged `security-incident` |
-| Admin Multisig | Hardware wallet holders (3-of-5 threshold) |
-| Aztec Labs | `https://discord.gg/aztec` + GitHub issue |
-| Immunefi Bug Bounty | `docs/BUG_BOUNTY.md` |
+1. A page in `docs/postmortems/`, from `docs/postmortems/template.md`.
+2. A test that fails without the fix.
+3. If it reveals a new risk, a line in `docs/AUDIT_DOSSIER.md`.
+4. If it was in Aztec: the Aztec Discord and an issue in their repository. Reports from outside arrive as `SECURITY.md` says.

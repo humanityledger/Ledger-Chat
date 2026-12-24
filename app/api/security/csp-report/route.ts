@@ -7,7 +7,7 @@ import { readJson } from '@/lib/security/readJson';
  * Receives Content-Security-Policy-Report-Only violation reports from browsers.
  * Violations are logged for security monitoring without blocking page functionality.
  * 
- * Reference: docs/OBSERVABILITY.md — hl_csp_violations_total metric
+ * What is measured: docs/OBSERVABILITY.md
  * Reference: middleware.ts — Content-Security-Policy-Report-Only header
  */
 export async function POST(req: NextRequest) {

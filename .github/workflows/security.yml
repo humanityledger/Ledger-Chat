@@ -218,6 +218,10 @@ jobs:
       - name: Build Next.js
         run: npm run build
 
+      # M-015: what a page downloads before it can be used (perf/budgets.json), so that weight never comes back unseen.
+      - name: Weight of each page
+        run: node scripts/perf/bundle-budget.mjs --check
+
       - name: Upload build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

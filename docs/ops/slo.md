@@ -1,17 +1,17 @@
-# Objetivo de Nivel de Servicio (SLO) - 99.9% Mensual
+# Objetivos de servicio
 
----
+Reescrito el 24-12-2026. La página anterior prometía un 99,9 % que nadie medía. Estos son objetivos internos, no un compromiso con nadie.
 
-## 1. Definición del SLO
-- **Objetivo de Disponibilidad:** 99.9% de uptime mensual para servicios del núcleo (Autenticación, Entrega SSE y Comunidades).
-- **Presupuesto de Error (Error Budget):** 43 minutos y 49 segundos de indisponibilidad máxima permitida al mes.
+| Qué | Objetivo | Cómo se mide hoy |
+|---|---|---|
+| La app contesta | 99,5 % al mes (3 h 39 min de margen) | Un vigilante de fuera (`alerts.md`). **Sin él no hay dato** |
+| Se puede entrar | 99,5 % | `/status`, parte «entrada», con 90 días de historia |
+| Los mensajes salen | Menos del 5 % de envíos fallidos en 24 h | `/api/status/alpha` |
+| Los pagos se envían | Menos del 10 % de fallos en 24 h | `/api/status/alpha` |
+| Enterarse de un fallo | Menos de 10 minutos | `lib/ops/watch.ts`, cada 5 minutos |
+| Volver a la versión anterior | Menos de 10 minutos | Pendiente de un ensayo tuyo en Railway (`runbooks/rollback.md`) |
+| Perder datos | Lo que vaya de la última copia al fallo | Depende de cada cuánto haya copias |
 
----
+**Por qué 99,5 y no 99,9.** Con una sola instancia y una sola base de datos, 43 minutos al mes no dejan margen ni para un mal despliegue. Subirlo exige dos instancias y una base de datos con reserva: es dinero, y se decide con gente usándola.
 
-## 2. Medición e Indicador de Nivel de Servicio (SLI)
-$$\text{SLI} = \frac{\text{Peticiones HTTP Exitosas (códigos } < 500)}{\text{Total de Peticiones Válidas}} \times 100 \ge 99.9\%$$
-
-## 3. Política de Presupuesto de Error
-Si se consume más del 50% del presupuesto de error en los primeros 10 días del mes:
-1. Se congelan despliegues no relacionados con estabilidad o seguridad.
-2. Toda la capacidad de ingeniería se orienta a robustecer los subsistemas causantes.
+**Si un mes se gasta más de la mitad del margen**, la semana siguiente solo entran arreglos.

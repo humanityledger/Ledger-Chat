@@ -1,67 +1,41 @@
-# Runbook: Database
+# La base de datos
 
-**Owner**: On-call engineer  
-**Last updated**: October 2025
+Comprobado el 24-12-2026 apagándola en local. Es lo único que no se arregla reiniciando la app.
 
----
+**Grave si** `/api/health?strict=1` dice `db`. La gente ve errores claros y conserva lo que tenía en pantalla; los mensajes ya enviados no dependen de ella.
 
-## 1. Database Down / Unreachable
+## No responde
 
-### Symptoms
-- `/api/health` returns 503
-- All authenticated API routes return 500
-- Railway dashboard shows Postgres service as crashed
+1. Railway → Postgres. ¿Caído, reiniciándose o sin disco?
+2. Caído: reinícialo. La app vuelve sola en un segundo; no hay que desplegar.
+3. Vivo: mira **Conexiones** abajo.
+4. ¿Empezó justo después de un despliegue? `rollback.md`.
+5. Sin disco: `db-size-alert.md`. No borres nada con prisa.
+6. Datos dañados: para, no escribas más, y `backup.md`.
 
-### Steps
+## Conexiones agotadas
 
-1. **Check Railway status**: railway.app → your project → Postgres service → Logs
-2. **Check connection limit**: `SHOW max_connections;` via Railway query tool
-3. **Restart if needed**: Railway dashboard → Postgres → Restart
-4. **Check for migration failure**: look for `prisma migrate` errors in deploy logs
-5. **Roll back deploy** if crash occurred after a deployment (see `docs/runbooks/rollback.md`)
+Síntoma: todo lento y `Timed out fetching a new connection`.
 
-### Prevention
-- `connection_limit=10&pool_timeout=20` appended to `DATABASE_URL`
-- PgBouncer in transaction mode (see C-007)
-- Daily backups (see `docs/runbooks/backup.md`)
+```sql
+SELECT state, count(*), max(now() - state_change) AS desde FROM pg_stat_activity GROUP BY 1;
+SELECT pid, now() - query_start AS lleva, left(query, 80) FROM pg_stat_activity WHERE state = 'active' ORDER BY 2 DESC LIMIT 10;
+```
 
----
+Una consulta que lleva minutos se corta con `SELECT pg_cancel_backend(<pid>);`. Para que no se repita, `docs/db/connection-limit.md`.
 
-## 2. Slow Queries
+## Va lenta
 
-### Symptoms
-- p95 > 1s on Railway metrics
-- Specific routes timing out
+```sql
+SELECT calls, round(mean_exec_time) AS ms, rows, left(query, 100) FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 10;
+```
 
-### Steps
+Una consulta que lee una tabla entera suele buscar una dirección sin distinguir mayúsculas (`ILIKE`) o contar todo para enseñar un poco: `test/unit/scale/no-full-scans.test.ts` tiene los casos conocidos. Un índice nuevo va en su propia migración y con `CONCURRENTLY`.
 
-1. Enable `pgaudit` logging temporarily
-2. Run `EXPLAIN ANALYZE` on the slow query
-3. Check for missing indexes (see `docs/db/explain.md`)
-4. Add index in a migration (do NOT use `--accept-data-loss`)
+## Una migración a medias
 
----
+`MIGRATIONS.md`. Nunca `prisma db push --accept-data-loss`.
 
-## 3. Migration Failure
+## Está resuelto cuando
 
-### Steps
-
-1. **Do NOT run** `prisma db push --accept-data-loss`
-2. Check the migration error in Railway deploy logs
-3. Fix the migration file locally
-4. Test against a staging database
-5. Restore from backup if data was corrupted (see `docs/runbooks/backup.md`)
-
----
-
-## 4. Connection Pool Exhaustion
-
-### Symptoms
-- `Error: Connection pool timeout`
-- All routes slow
-
-### Steps
-
-1. Check active connections: `SELECT count(*) FROM pg_stat_activity;`
-2. Kill idle connections: `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE state = 'idle' AND state_change < NOW() - INTERVAL '10 minutes';`
-3. Reduce `connection_limit` in `DATABASE_URL` if running multiple replicas
+`/api/health?strict=1` da 200 y la primera consulta de arriba no enseña nada que lleve más de un minuto.

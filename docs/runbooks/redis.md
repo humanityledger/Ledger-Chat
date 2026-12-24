@@ -1,55 +1,26 @@
-# Runbook: Redis
+# Redis
 
-**Owner**: On-call engineer  
-**Last updated**: October 2025
+Comprobado el 24-12-2026 apagándolo y congelándolo en local.
 
----
+**Grave si** `/status` dice que Redis no responde. **La app sigue funcionando sin él:** más despacio, con los límites contados por instancia y sin avisos entre dispositivos al momento.
 
-## 1. Redis Down
+## No responde
 
-### Symptoms
-- Rate limiting not working (fail-open)
-- Sessions not validated (if Redis stores sessions)
-- SSE events not delivered (pub/sub broken)
-- `/api/health` reports Redis unhealthy
+1. `https://ledgerchat.org/api/health?strict=1` → `degraded: ["redis"]`.
+2. Railway → Redis → registros. Si está caído, reinícialo. La app se reconecta sola en un segundo; no hay que desplegar.
+3. Si está vivo pero no contesta, míralo igual: la app deja de esperarle a la primera llamada que tarda más de 1,5 segundos y prueba otra vez cada 3.
+4. ¿Cambió `REDIS_URL`? Tiene que empezar por `redis://` o `rediss://`.
 
-### Steps
+**Mientras no hay Redis, una sesión que alguien cerró puede volver a valer** hasta que caduque, y un código de un solo uso podría aceptarse en otra instancia. Con `REDIS_REQUIRED_IN_CLUSTER=true` la instancia no se da por sana.
 
-1. Check Railway Redis service status
-2. Restart Railway Redis if crashed
-3. Verify `REDIS_URL` environment variable is correct
-4. Check Redis persistence settings (AOF or RDB should be enabled)
+## Memoria llena
 
-### Impact
-- Rate limiters fail open (no rate limiting — abuse risk)
-- SIWE nonces not validated (replay attack risk during outage)
-- SSE not delivered to users on other replicas
+Síntoma: `OOM command not allowed`. **No pongas `allkeys-lru`** (esta página lo recomendaba): echaría sesiones cerradas y límites como si fueran copias. Sube el tamaño, o busca qué crece con la tabla de `docs/db/redis-keys.md`.
 
----
+## Cambiar la contraseña
 
-## 2. Redis Memory Full
+`docs/runbooks/secrets.md`. Vaciar Redis no pierde datos de nadie, pero reabre lo de arriba: hazlo solo si hace falta.
 
-### Symptoms
-- `OOM command not allowed when used memory > maxmemory`
+## Está resuelto cuando
 
-### Steps
-
-1. Check memory: `INFO memory` → `used_memory_human`
-2. Check for keys without TTL: `SCAN 0 COUNT 1000` → inspect expiry
-3. Force eviction: ensure `maxmemory-policy allkeys-lru` is set
-4. All Humanity Ledger keys MUST have TTL — see `docs/db/redis-keys.md`
-
----
-
-## 3. Redis Key Inventory
-
-All keys must have TTL. See `docs/db/redis-keys.md` for the full list.
-
----
-
-## 4. Credentials Rotation
-
-When rotating Redis credentials (see `docs/runbooks/secrets.md`):
-1. Update `REDIS_URL` in Railway environment variables
-2. Deploy (connections will reconnect)
-3. Verify old URL no longer connects
+`/api/health?strict=1` da 200 y `/status` vuelve a verde.

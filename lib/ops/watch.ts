@@ -2,7 +2,7 @@
  * lib/ops/watch.ts (server only): tells the operator that something is wrong, on their phone, within minutes.
  *
  * Every five minutes one server looks at the measured state (lib/status/summary.ts), at the counts of payments and
- * messages (GET /api/status/alpha) and at the heartbeats of the jobs, and decides whether to speak:
+ * messages (GET /api/status/alpha), at the room left (room.ts) and at the heartbeats of the jobs, and decides whether to speak:
  *  - a problem is told when it is seen twice in a row, so one slow answer wakes nobody up;
  *  - several at once are one message;
  *  - one that goes on is told again every six hours, and its end once.
@@ -23,6 +23,7 @@ const WORDS: Record<string, string> = {
   payment_failures: 'Fallan pagos', delivery_failures: 'Fallan envíos de mensajes', node_stalled: 'El nodo de Aztec está parado',
   node_unreachable: 'El nodo de Aztec no responde', personhood_spike: 'Muchas verificaciones nuevas', job_late: 'Una tarea no ha corrido a su hora',
   database: 'La base de datos no responde', cache: 'Redis no responde', migrations: 'La base de datos no coincide con esta versión', signin: 'No se puede entrar',
+  database_size: 'La base de datos ocupa mucho', database_connections: 'Quedan pocas conexiones a la base de datos', cache_memory: 'Redis se queda sin memoria',
 };
 const word = (key: string) => WORDS[key] ?? key;
 
@@ -49,11 +50,12 @@ export function message(told: readonly Problem[], ended: readonly string[], memo
 /** Everything that is wrong now. `late` are the jobs whose heartbeat did not come. */
 export async function problemsNow(late: readonly string[]): Promise<Problem[]> {
   const [{ statusSummary }, { GET }] = await Promise.all([import('@/lib/status/summary'), import('@/app/api/status/alpha/route')]);
-  const [status, alpha] = await Promise.all([statusSummary(), GET().then((r) => r.json() as Promise<{ alerts?: Problem[] }>)]);
+  const { readRoom, roomProblems } = await import('./room');
+  const [status, alpha, room] = await Promise.all([statusSummary(), GET().then((r) => r.json() as Promise<{ alerts?: Problem[] }>), readRoom()]);
   const parts = status.components.filter((c) => c.group === 'app' && c.state === 'outage' && ['database', 'cache', 'migrations', 'signin'].includes(c.id)).map((c) => ({ key: c.id, detail: c.detail }));
   const jobs = late.length ? [{ key: 'job_late', detail: late.join(', ') }] : [];
   const seen = new Set(parts.map((p) => p.key).concat(jobs.map((p) => p.key)));
-  return [...parts, ...jobs, ...(alpha.alerts ?? []).filter((a) => !seen.has(a.key)).map((a) => ({ key: a.key, detail: a.detail }))];
+  return [...parts, ...jobs, ...(room ? roomProblems(room) : []), ...(alpha.alerts ?? []).filter((a) => !seen.has(a.key)).map((a) => ({ key: a.key, detail: a.detail }))];
 }
 
 /** The channels that took the message; none is a failure of the job, so its heartbeat stops and the outside eye sees it. */

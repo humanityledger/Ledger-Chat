@@ -251,7 +251,6 @@ RUN mkdir -p /home/nextjs/.bb-crs && chown -R nextjs:nodejs /home/nextjs
 ENV HOME=/home/nextjs
 
 # Final integrity checks
-RUN test -f /app/ecosystem.config.json || (echo "FATAL: ecosystem.config.json missing" && exit 1)
 RUN test -f /app/start.sh || (echo "FATAL: start.sh missing" && exit 1)
 RUN chmod +x /app/start.sh
 
