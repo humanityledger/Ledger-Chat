@@ -1,5 +1,6 @@
 {
   "Your face has not been checked": "Ваше лицо не проверено",
   "We checked your document, not that you are its holder. With the face check of ZKPassport you also get the gold tick, and can use the cUSDC beta if you have a place.": "Мы проверили документ, но не то, что он ваш. После проверки лица в ZKPassport вы получите золотую отметку и сможете пользоваться бета-версией cUSDC, если у вас есть место.",
-  "Ledger Chat checked the signature your country put in the chip of your document on {date}.": "Ledger Chat проверил подпись вашей страны в чипе документа: {date}."
+  "Ledger Chat checked the signature your country put in the chip of your document on {date}.": "Ledger Chat проверил подпись вашей страны в чипе документа: {date}.",
+  "We checked your document, not that you are its holder. With the face check of ZKPassport you also get the gold tick.": "Мы проверили ваш документ, но не то, что вы его владелец. Со сверкой лица через ZKPassport вы получите и золотую отметку."
 }

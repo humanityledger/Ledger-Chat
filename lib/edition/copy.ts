@@ -5,6 +5,8 @@
  * when a new one appears in neither.
  */
 export const MESSAGING_TEXT: Readonly<Record<string, string>> = {
+  "We checked your document, not that you are its holder. With the face check of ZKPassport you also get the gold tick, and can use the cUSDC beta if you have a place.":
+    "We checked your document, not that you are its holder. With the face check of ZKPassport you also get the gold tick.",
   "Start chatting now. Verify with ZKPassport when you want private payments and the verified seal.":
     "Start chatting now. Verify with ZKPassport when you want the verified seal.",
   "Optional. It adds the gold tick and lets you send private payments. Already verified? Sign in here.":
