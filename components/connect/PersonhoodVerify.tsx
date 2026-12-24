@@ -65,6 +65,22 @@ function useCoarse(): boolean {
   return coarse;
 }
 
+const BOUNCE_KEY = 'hl.pass-renewed-at';
+/**
+ * Whether this visit is a page the middleware could not open because the pass had ended (twelve hours, lib/personhood/pass.ts).
+ * At most once a minute: a browser that keeps no cookies would otherwise go back and forth for ever, and it sees the card with its button.
+ */
+export function onlyThePassEnded(search: string = window.location.search, now: number = Date.now()): boolean {
+  const q = new URLSearchParams(search);
+  if (q.get('verify') !== '1' || !q.get('redirect')) return false;
+  try {
+    const last = Number(window.sessionStorage.getItem(BOUNCE_KEY) || 0);
+    if (last && Math.abs(now - last) < 60_000) return false;
+    window.sessionStorage.setItem(BOUNCE_KEY, String(now));
+    return true;
+  } catch { return false; }
+}
+
 export default function PersonhoodVerify({ embedded = false, onConfirm, confirmBusy = false, confirmLabel, confirmHint, deviceSlot }: {
   embedded?: boolean;
   /**
@@ -132,12 +148,14 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       if (res?.status === 401) { setSignedOut(true); if (!(await resumeOrFlag())) setPhase('ready'); return; }
       const st = (await res?.json().catch(() => null)) as (PersonhoodStatus & { wallet?: string }) | null;
       setSince(st?.since ?? null);
+      // Verified long ago and sent here by the middleware because the pass had ended: the answer above renewed it, so back to the page they opened.
+      if (doneFor(st) && !comingBack && onlyThePassEnded()) { goOn(); return; }
       if (doneFor(st)) { void enter(st?.wallet); return; }
       if (await resumeOrFlag()) return;
       setPhase('ready');
     })();
     return () => { off = true; };
-  }, [enter]);
+  }, [enter, goOn]);
 
   const submit = useCallback(async (ch: Challenge, proofs: unknown[], result: unknown, mine: number) => {
     if (mine !== attempt.current) return;

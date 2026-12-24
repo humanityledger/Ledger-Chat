@@ -16,6 +16,9 @@ export const PERSONHOOD_SCOPE = 'ledgerchat-person-v1';
 /** Signed "this wallet passed ZKPassport" hint the middleware checks (lib/personhood/pass.ts). */
 export const PERSONHOOD_PASS_COOKIE = 'hl_person_pass';
 export const PERSONHOOD_PASS_TTL_S = 12 * 60 * 60;
+/** What the middleware answers, with a 403, to a signed-in request without a valid pass. In a header too, so the app reads it without the body. */
+export const PERSONHOOD_REQUIRED_CODE = 'PERSONHOOD_REQUIRED';
+export const PERSONHOOD_CODE_HEADER = 'x-hl-code';
 
 /** A verification request (and its nonce) lives this long. */
 export const PERSONHOOD_CHALLENGE_TTL_MS = 10 * 60 * 1000;

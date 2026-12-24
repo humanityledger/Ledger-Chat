@@ -23,6 +23,15 @@ export async function bindingForWallet(wallet: string): Promise<BindingRow | nul
   }
 }
 
+/**
+ * The same, when the caller has to tell "not verified" from "I could not look" (24 Dec 2026, rehearsed with the database
+ * stopped): /api/personhood/status answered `verified: false` and took the pass away from people who are verified.
+ * It throws; nobody is let in by it.
+ */
+export async function readBinding(wallet: string): Promise<BindingRow | null> {
+  return (await db.personhoodBinding.findUnique({ where: { wallet: wallet.toLowerCase() } })) ?? null;
+}
+
 export type ChallengeRow = { nonce: string; wallet: string | null };
 
 /** A single-use request. Signed in: for that wallet. Signed out: wallet null, claimed later by the same browser. */
