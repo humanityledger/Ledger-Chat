@@ -1206,3 +1206,9 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - A chip without a face check opens the chat only: no gold tick, payments or credential.
 - Waiting for the operator: one line in internalRelease (a test is red until then), the identity card (protected, claude/doc-pq-tarjeta), ADR 008 and 009, D1 to D10.
 - Evidence: docs/audit/VERIFICATION_2026-12-24_DOCUMENTO_Y_CLAVES.md. Not verified: a real document, a phone, Safari, production.
+
+## 24 Dec 2026 — Google Play, 3 of 3: the edition without a wallet (claude/play-f3-edicion-sin-dinero)
+- The Android app 1.0 opens the web with ?source=twa and gets messages, calls and communities: no wallet, no payments and no words about them (lib/edition/play.ts). The web does not change.
+- Money can only arrive with a newer app version, declared and reviewed: today any twa… value gets this same edition.
+- A test walks every file the app's pages load; a new text about money fails until somebody decides what the app says instead.
+- Evidence: docs/audit/VERIFICATION_2026-12-24_PLAY_EDITION.md. Not verified on a real phone.

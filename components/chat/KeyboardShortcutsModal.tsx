@@ -4,6 +4,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useT } from '@/lib/i18n/client';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 
 interface KeyboardShortcutsModalProps {
   isOpen: boolean;
@@ -15,6 +16,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
   onClose,
 }) => {
   const t = useT();
+  const money = useMoneyInApp();
   if (!isOpen) return null;
 
   const SHORTCUTS = [
@@ -29,8 +31,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
       { keys: ['/'], label: t("Open the commands menu") },
     ]},
     { section: 'Slash commands', items: [
-      { keys: ['/pay 10'], label: t("Send a payment") },
-      { keys: ['/request 10'], label: t("Request a payment") },
+      ...(money ? [{ keys: ['/pay 10'], label: t("Send a payment") }, { keys: ['/request 10'], label: t("Request a payment") }] : []),
       { keys: ['/poll'], label: t("Create a poll") },
       { keys: ['/schedule'], label: t("Schedule a message") },
       { keys: ['/meet'], label: t("Schedule a call") },

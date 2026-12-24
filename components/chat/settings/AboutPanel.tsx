@@ -14,10 +14,11 @@
  */
 import React, { useEffect, useState } from 'react';
 import { ChevronRight, Code2, FileText, Info, Newspaper, Scale, Shield } from 'lucide-react';
-import { BuiltOnAztec } from '@/components/brand/AztecWordmark';
+import { BuiltOnAztec as BuiltOnAztecWeb } from '@/components/brand/AztecWordmark';
 import { LdCard } from '@/components/ledger-ds';
 import { CLIENT_BUILD_EPOCH } from '@/lib/aztec/value-mode';
 import { useT } from '@/lib/i18n/client';
+import { moneyOnly, useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { WhatsNewPanel } from '@/components/chat/settings/WhatsNewPanel';
 import { LicensesPanel } from '@/components/chat/settings/LicensesPanel';
 
@@ -49,8 +50,11 @@ function Row({ icon, title, subtitle, href, onClick }: { icon: React.ReactNode; 
   return <a className="ld-row" href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{body}</a>;
 }
 
+const BuiltOnAztec = moneyOnly(BuiltOnAztecWeb);
+
 export function AboutPanel() {
   const t = useT();
+  const money = useMoneyInApp();
   const [commit, setCommit] = useState<string | null>(null);
   const [whatsNew, setWhatsNew] = useState(false);
   const [licenses, setLicenses] = useState(false);
@@ -74,9 +78,10 @@ export function AboutPanel() {
         <p className="ld-small tabular-nums">{version ? `${version} · ` : ''}{t('by Humanity Ledger')}</p>
       </div>
       <BuiltOnAztec label={t('Built on')} align="center" width={104} />
-      <LdCard>
+      {/* The list tells every change to the web, payments included. */}
+      {money && <LdCard>
         <Row icon={<Newspaper size={18} />} title={t("What's new")} subtitle={t('The latest changes to Ledger Chat')} onClick={() => setWhatsNew(true)} />
-      </LdCard>
+      </LdCard>}
       <LdCard>
         <Row icon={<FileText size={18} />} title={t('Terms')} href="/terms" />
         <Row icon={<Shield size={18} />} title={t('Privacy')} href="/privacy" />

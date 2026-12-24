@@ -4,6 +4,7 @@
  */
 import type { Address } from 'viem';
 import deployment from '@/deployments/gifts.json';
+import { moneyInApp } from '@/lib/edition/play';
 
 /** The first edition: free, and kept by Ledger Chat until there is a contract (lib/gifts/free.ts). It is no chain. */
 export const FREE = 0;
@@ -33,7 +34,8 @@ export function localChainForTests(contract: string, usdc: string): void {
   if (process.env.NEXT_PUBLIC_E2E_HARNESS === '1') local = readDeployment({ enabled: true, audit: null, chainId: LOCAL, contract, usdc }, true);
 }
 const NONE = `0x${'0'.repeat(40)}` as Address, EDITION: GiftsConfig = { chainId: FREE, contract: NONE, usdc: NONE, test: false, explorer: null, rpc: '', free: true };
-export const giftsConfig = (): GiftsConfig | null => local ?? readDeployment(deployment) ?? ((deployment as Deployment).free === true ? EDITION : null);
+/** The Android app 1.0 has no payments (lib/edition/play.ts): there, only the free edition. */
+export const giftsConfig = (): GiftsConfig | null => (moneyInApp() ? local ?? readDeployment(deployment) : null) ?? ((deployment as Deployment).free === true ? EDITION : null);
 export const giftsOn = (): boolean => giftsConfig() !== null;
 /** Whether the app has a door to the gifts: to give them or, while there is no contract, only to look at them. */
 export const giftsShown = (): boolean => giftsOn() || (deployment as Deployment).preview === true;

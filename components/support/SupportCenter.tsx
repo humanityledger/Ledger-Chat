@@ -9,13 +9,17 @@
  * person turns it on, the technical data they see first (components/support/ProblemReport.tsx). /support?category=bug
  * opens it.
  *
+ * Report an answer of Ledger Agent (24 Dec 2026): /support?category=abuse&from=agent opens the form with the
+ * answer already in it (lib/assistant/report.ts). The person sees it before anything is sent.
+ *
  * Visibility (§6): one column up to 640 px (Frame: safe areas, sticky top bar), long text wraps, the
  * answer box stays above the keyboard and the gesture bar, targets of 44–48 px.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { LdNote, LdStatus, LdWarn } from '@/components/ledger-ds';
+import { takeForReport } from '@/lib/assistant/report';
 import { useT } from '@/lib/i18n/client';
 import { CATEGORY_LABELS, STATUS_LABELS, TICKET_CATEGORIES, type TicketCategory, type TicketStatus } from '@/lib/support/categories';
 import { Frame, ago, cx, when } from '@/components/operator/kit';
@@ -79,6 +83,15 @@ export function SupportCenter() {
   }, [t]);
 
   useEffect(() => { void load(); }, [load]);
+  const fromAgent = params?.get('from') === 'agent';
+  const taken = useRef(false);
+  useEffect(() => {
+    if (!fromAgent || taken.current) return;
+    taken.current = true;
+    const answer = takeForReport();
+    setSubject(t('An answer from Ledger Agent'));
+    if (answer) setBody(`${t('What is wrong with it:')} \n\n${t('What Ledger Agent answered:')}\n${answer}`);
+  }, [fromAgent, t]);
   // Read on this device each time the form opens: nothing is sent until the person turns it on and sends.
   useEffect(() => { if (view === 'problem') setDiagnostics(collectDiagnostics({ buildEpoch: process.env.NEXT_PUBLIC_BUILD_EPOCH })); }, [view]);
 

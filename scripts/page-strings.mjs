@@ -23,6 +23,9 @@ const PAGES = {
   mobile: ['app/page.tsx'],
   bare: ['app/play/page.tsx'],
 };
+/** What the Android app 1.0 says instead of a text about money. Every page loads the file; only the page the app opens needs the texts, and only those of its own. */
+const EDITION = 'lib/edition/copy.ts';
+const IN_THE_APP = ['agent'];
 
 const keys = new Set();
 for (const l of ['es', 'de', 'ru', 'zh']) {
@@ -50,17 +53,23 @@ function look(file) {
   return out;
 }
 
+const instead = [];
+ts.forEachChild(ts.createSourceFile(EDITION, readFileSync(EDITION, 'utf8'), ts.ScriptTarget.Latest, false), function walk(n) {
+  if (ts.isPropertyAssignment(n) && ts.isStringLiteral(n.name) && ts.isStringLiteral(n.initializer)) instead.push([n.name.text, n.initializer.text]);
+  ts.forEachChild(n, walk);
+});
 const lists = {}; const say = [];
 for (const [name, entries] of Object.entries(PAGES)) {
   const seen = new Set(); const todo = [...entries, ...COMMON]; const used = new Set();
   while (todo.length) {
     const f = todo.pop();
-    if (seen.has(f)) continue;
+    if (seen.has(f) || f === EDITION) continue;
     seen.add(f);
     const { texts, imports } = look(f);
     for (const x of texts) used.add(x);
     todo.push(...imports);
   }
+  if (IN_THE_APP.includes(name)) for (const [from, to] of instead) if (used.has(from)) used.add(to);
   lists[name] = [...used].sort();
   say.push(`${name}: ${used.size} texts in ${seen.size} files`);
 }

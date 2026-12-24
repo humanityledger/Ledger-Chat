@@ -94,7 +94,7 @@ describe('wiring', () => {
     expect(r).toMatch(/setOpenMember\(p\.authorAddress!\.toLowerCase\(\)\)/);
     expect(r).toMatch(/!isControlMessage\(x\.content\)/);
     expect(r).toMatch(/prepareAttachmentMessage\(file/);
-    expect(read('components/terminal/LedgerChatV2.tsx')).toMatch(/onPay=\{\(addr\) => \{[\s\S]{0,600}openPay\(\)/); // openPay opens the modal (test/unit/same-person/wiring.test.ts)
+    expect(read('components/terminal/LedgerChatV2.tsx')).toMatch(/onPay=\{!money \? undefined : \(addr\) => \{[\s\S]{0,600}openPay\(\)/); // openPay opens the modal (test/unit/same-person/wiring.test.ts)
   });
   it('admin actions only for someone who outranks the member; the server checks again', () => {
     const m = read('components/communities/MemberSheet.tsx');

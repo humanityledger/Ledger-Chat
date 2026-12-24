@@ -48,6 +48,9 @@ tests/
 test_*.js
 vitest.config.ts
 
+# The Android app is built by .github/workflows/android.yml
+/android/
+
 # Docs & examples
 docs/
 examples/

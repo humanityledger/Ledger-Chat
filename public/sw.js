@@ -163,7 +163,11 @@ async function receiveShare(req) {
   } catch {
     // Nothing kept: the chat opens without a shared text.
   }
-  return Response.redirect(new URL('/chat?shared=1', self.location.origin).href, 303);
+  const chat = new URL('/chat?shared=1', self.location.origin);
+  // The Android app says which edition it is in ?source= (lib/edition/play.ts): the chat has to hear it too.
+  const source = new URL(req.url).searchParams.get('source') || '';
+  if (/^twa[a-z0-9-]{0,24}$/.test(source)) chat.searchParams.set('source', source);
+  return Response.redirect(chat.href, 303);
 }
 
 self.addEventListener('fetch', (event) => {

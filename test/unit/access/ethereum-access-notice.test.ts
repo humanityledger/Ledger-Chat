@@ -57,7 +57,8 @@ describe('the notice in the chat', () => {
   const n = read('components/personhood/EthereumAccessNotice.tsx');
   it('is mounted in the chat next to the welcome', () => {
     const chat = read('components/terminal/LedgerChatV2.tsx');
-    expect(chat).toContain("import { EthereumAccessNotice } from '@/components/personhood/EthereumAccessNotice';");
+    expect(chat).toContain("import { EthereumAccessNotice as EthereumAccessNoticeWeb } from '@/components/personhood/EthereumAccessNotice';");
+    expect(chat).toContain('const EthereumAccessNotice = moneyOnly(EthereumAccessNoticeWeb);'); // not in the Android app 1.0 (lib/edition/play.ts)
     expect(chat).toContain('<EthereumAccessNotice wallet={address} />');
   });
   it('shows only to an account the server calls unverified, in the window, without chat-without-document', () => {
