@@ -25,6 +25,24 @@ El reparto del tiempo es plano: ninguna función pasa del 5 %, aparte de la memo
 
 100 peticiones por segundo sin parar, 144.001 en total, mientras en la misma máquina se provocaban los fallos de `docs/runbooks/gameday.md`: ninguna falló. La memoria empezó en 1.329 MB y acabó en 1.484; el tiempo de la mitad de las peticiones, entre 34 y 50 ms de principio a fin. **No se ve una fuga**, pero 24 minutos no son tres días: la gráfica de memoria de Railway de una semana sin desplegar es la prueba buena.
 
+## Una página que nadie toca
+
+30 segundos quieta en Chromium, con pantalla de teléfono:
+
+| Página | Trabajo del procesador | Peticiones por minuto |
+|---|---|---|
+| Portada | 0,8 % | 6 |
+| Entrar, cartera | 0,2 a 0,3 % | 6 |
+| Laboratorio | 1,2 % | 0 |
+| Estado | 1,0 % | 10 |
+| Ledger Agent | 0,0 % | 0 |
+
+Ninguna gasta batería mientras está abierta. El chat por dentro no se pudo medir sin una cuenta: su tope de peticiones lo vigila `test/unit/scale/polling-budget.test.ts`.
+
+## Lo que se descarga antes de poder usar cada página
+
+Código comprimido, compilación del 24-12-2026: portada 165 KB, entrar 130, chat 128, cartera 129, documentos 240, escanear 638. Aztec y XMTP no están en esa primera descarga: llegan después. `perf/budgets.json` guarda estas cifras y GitHub rechaza un PR que las pase en más de un 10 %.
+
 ## Cómo repetirlo
 
 `scripts/load-tests/` tiene los guiones de k6 y `docs/ops/LOAD_TEST_40K.md` el plan grande, que sigue **sin ejecutar**. Nunca contra ledgerchat.org.

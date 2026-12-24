@@ -27,7 +27,10 @@ Estados: abierto · PR abierto · fusionado · comprobado en producción · desc
 | OP-11.2 | Tests obligatorios | Minuto 9 | Unos 3 minutos, por medir | PR abierto | #755 |
 | OP-12.1 | Recarga en mitad de un pago | Se perdía la prueba | Espera a que termine | PR abierto | #755 |
 | OP-12.2 | Respuestas de la API | Sin comprimir | Comprimidas | PR abierto | #751 |
+| OP-12.3 | Tope de peso por página (M-015) | Nada lo impedía | 11 páginas, con un 10 % de margen | PR abierto | #756 |
+| OP-12.4 | ¿Está Aztec en la primera descarga del chat? (M-014) | Sin medir | No: 128 KB, menos que la portada | medido | #756 |
 | OP-14.1 | Cuánta gente cabe | Cifras inventadas | Medido en laboratorio | PR abierto | #756 |
+| OP-14.2 | Cuotas de Reown y Resend | Nadie las conocía | En `docs/infra/capacity.md` | el plan, operador | #756 |
 | OP-15.1 | Dominio y certificado | Nadie avisaba | Cada lunes, con un mes de margen | PR abierto | #756 |
 | OP-15.2 | Qué pasa al cambiar cada secreto | Supuesto | Probado con seis: solo `JWT_SECRET` cierra sesiones | PR abierto | #756 |
 | OP-15.3 | Si el operador no está | Nada escrito | `docs/runbooks/continuidad.md` | PR abierto; la lista privada, operador | #756 |

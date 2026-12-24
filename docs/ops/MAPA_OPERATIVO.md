@@ -15,9 +15,9 @@
 | `ledgerchat-xmtp` (fly.io) | Servidor propio, pruebas | Nada hoy | Programa «XMTP propio» | Ese programa | — |
 | Nodo de Aztec | Saldos y pagos | La cartera espera | Sí, a los 10 min | No aplica | — |
 | ZKPassport | Verificar personas | Nadie nuevo entra | Solo en `/status` | No aplica | — |
-| WalletConnect | Conectar una wallet | Se entra con llave de acceso | **No** | No aplica | Cuota: operador |
+| WalletConnect | Conectar una wallet | Se entra con llave de acceso | **No** | No aplica | Cuota gratuita: `docs/infra/capacity.md` |
 | TURN | Llamadas difíciles | Algunas fallan | **No** | No aplica | Coste |
-| Resend | Correos | No llegan | **No** | No aplica | Cuota: operador |
+| Resend | Correos | No llegan | **No** | No aplica | 100 al día en el plan gratuito |
 | Avisos del navegador | Notificaciones | No llegan | Solo en `/status` | No aplica | — |
 | Anthropic | Ledger Agent | El agente lo dice | No hace falta | No aplica | La paga cada persona |
 | GitHub | Código y comprobaciones | No se despliega | Abre un aviso | Copias de trabajo | — |

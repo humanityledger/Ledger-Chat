@@ -5,7 +5,7 @@
  *   node scripts/perf/bundle-budget.mjs            print routes: raw, gzip and brotli bytes; top 20 chunks
  *   node scripts/perf/bundle-budget.mjs --record   write perf/bundle.json (used by the baseline)
  *   node scripts/perf/bundle-budget.mjs --check    exit 1 if a route in perf/budgets.json grew more than
- *                                                  2 % or 5 KB (brotli) over its budget
+ *                                                  its margin (budgets.json) or 5 KB (brotli) over its budget
  *
  * Reads .next/app-build-manifest.json and .next/build-manifest.json after `next build`.
  * Raising a budget means editing perf/budgets.json in the same PR, with the reason.
@@ -79,8 +79,11 @@ if (isMain) {
   }
   if (process.argv.includes('--check')) {
     const budgets = JSON.parse(fs.readFileSync('perf/budgets.json', 'utf8'));
-    const bad = overBudget(m, budgets);
+    const bad = overBudget(m, budgets, { pct: budgets.margin ?? 0.02 });
+    for (const r of Object.keys(budgets.routes)) if (!m.routes[r]) console.warn(`::warning::${r} has a budget and is not in the build: take it out of perf/budgets.json`);
     for (const b of bad) console.error(`over budget: ${b.route} ${b.now} B brotli > ${b.limit} (budget ${b.budget})`);
+    if (bad.length) console.error('Load what is not needed at once with next/dynamic, or raise the budget in perf/budgets.json and say why in the PR.');
+    else console.log(`${Object.keys(budgets.routes).length} pages within their budget`);
     process.exit(bad.length ? 1 : 0);
   }
   for (const [r, t] of Object.entries(m.routes).sort((a, b) => b[1].brotli - a[1].brotli).slice(0, 25)) console.log(`${r.padEnd(40)} ${(t.brotli / 1024).toFixed(1)} KB br  ${(t.gzip / 1024).toFixed(1)} KB gz  ${(t.raw / 1024).toFixed(1)} KB raw`);

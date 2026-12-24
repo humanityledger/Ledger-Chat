@@ -1,0 +1,39 @@
+{
+  "note": "Brotli bytes of the JavaScript a page asks for first (scripts/perf/bundle-budget.mjs), measured on a production build on 24 Dec 2026. What loads later, on use, is not counted. Raising one needs a reason in the PR.",
+  "margin": 0.1,
+  "routes": {
+    "/": {
+      "brotli": 169348
+    },
+    "/connect": {
+      "brotli": 132989
+    },
+    "/chat": {
+      "brotli": 130774
+    },
+    "/wallet": {
+      "brotli": 131542
+    },
+    "/fees": {
+      "brotli": 131505
+    },
+    "/status": {
+      "brotli": 153301
+    },
+    "/lab": {
+      "brotli": 162734
+    },
+    "/docs/[slug]": {
+      "brotli": 246041
+    },
+    "/agent/chat": {
+      "brotli": 155890
+    },
+    "/how-it-works": {
+      "brotli": 169354
+    },
+    "/scan": {
+      "brotli": 653671
+    }
+  }
+}
