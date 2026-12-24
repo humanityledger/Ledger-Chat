@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { prisma } from '@/lib/prisma';
 import { verifyJWT } from '@/lib/jwt';
 
@@ -46,8 +47,9 @@ export async function GET(request: NextRequest) {
             },
           }));
         }
-      } catch {
-        // JWT expired or invalid  fall through
+      } catch (e) {
+        // JWT expired or invalid: fall through. The database not answering is another thing (Prisma errors have a clientVersion).
+        if (typeof (e as { clientVersion?: unknown } | null)?.clientVersion === 'string') return storeUnavailable('auth/session GET', e);
       }
     }
 

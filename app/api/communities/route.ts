@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { countByCommunity } from '@/lib/communities/member-counts';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { prisma } from '@/lib/prisma';
-import {
-  listInMemoryCommunities,
-} from '@/lib/communities/in-memory-communities';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,30 +34,26 @@ export async function GET(req: NextRequest) {
           orderBy: { createdAt: 'desc' },
           select: {
             id: true, name: true, description: true, isPrivate: true, joinCode: true, createdAt: true,
-            _count: { select: { members: true, channels: true } },
           },
         }),
         (prisma as any).community.count({ where }),
       ]);
       total = dbTotal;
+      const ids = communities.map((c: any) => c.id);
+      const [members, channels] = await Promise.all([countByCommunity(prisma.communityMember, ids), countByCommunity(prisma.communityChannel, ids)]);
       mapped = communities.map((c: any) => ({
         ...c,
         slug: c.joinCode || c.id,
-        membersCount: c._count.members,
-        channelsCount: c._count.channels,
+        membersCount: members.get(c.id) ?? 0,
+        channelsCount: channels.get(c.id) ?? 0,
       }));
-    } catch {
-      // In-memory fallback
-      const mem = listInMemoryCommunities({ isDiscover: true, search });
-      total = mem.length;
-      mapped = mem.slice(skip, skip + limit);
+    } catch (e) {
+      return storeUnavailable('communities GET', e);
     }
 
     return NextResponse.json({ communities: mapped, total, page, pages: Math.ceil(total / limit) });
   } catch (e) {
-    console.error('[communities GET]', e);
-    const mem = listInMemoryCommunities({ isDiscover: true });
-    return NextResponse.json({ communities: mem, total: mem.length, page: 1, pages: 1 });
+    return storeUnavailable('communities GET', e);
   }
 }
 

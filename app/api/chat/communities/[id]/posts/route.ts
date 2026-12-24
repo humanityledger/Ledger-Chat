@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { postBodyColumns } from '@/lib/communities/postBody';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
@@ -39,8 +40,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     let community: any = null;
     try {
       community = await (prisma as any).community.findUnique({ where: { id: communityId } });
-    } catch {
-      return NextResponse.json({ posts: [] });
+    } catch (e) {
+      return storeUnavailable('chat/communities/[id]/posts GET', e);
     }
 
     if (!community) return NextResponse.json({ error: 'Not found' }, { status: 404 });

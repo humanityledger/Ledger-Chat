@@ -7,6 +7,7 @@
  * GET   — List incoming or outgoing requests for the authenticated wallet
  */
 import { NextRequest, NextResponse } from 'next/server';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { isMutuallyBlocked, blockedCounterparties } from '@/lib/chat/blockFirewall';
@@ -186,7 +187,6 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ requests: enriched });
   } catch (err: any) {
-    console.warn('[ChatContactRequest] GET: Database unavailable, returning empty requests list.');
-    return NextResponse.json({ requests: [] });
+    return storeUnavailable('chat/contacts/request GET', err);
   }
 }

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { countByCommunity } from '@/lib/communities/member-counts';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { cleanCommunityText, channelPrice, channelCurrency, channelPosition, MAX_CHANNELS, maySeeJoinCode } from '@/lib/communities/sanitize';
 import { creationLimit } from '@/lib/moderation/raid';
 import { creationCounts, decideFor, checkSurge } from '@/lib/moderation/raidStore';
@@ -41,13 +43,11 @@ export async function GET(req: NextRequest) {
         const publicCommunities = await (prisma as any).community.findMany({
           // Hidden or removed by Ledger Chat (lib/moderation/policy.ts inDiscover): not in Discover.
           where: { isPrivate: false, moderationStatus: 'ACTIVE' },
-          include: {
-            _count: { select: { members: true, channels: true } },
-            channels: { orderBy: { position: 'asc' } },
-          },
+          include: { channels: { orderBy: { position: 'asc' } } },
           orderBy: { createdAt: 'desc' },
           take: 50,
         });
+        const members = await countByCommunity(prisma.communityMember, publicCommunities.map((c: any) => c.id));
 
         // Strangers get what Discover shows, nothing more (audit C-01, C-02): no encrypted group ids,
         // no moderation notes, no inline picture (it was sent in every listing).
@@ -56,8 +56,8 @@ export async function GET(req: NextRequest) {
           return {
             ...rest,
             channels: (channels || []).map(({ xmtpGroupId: _g, ...ch }: any) => ch),
-            membersCount: c._count?.members || 1,
-            channelsCount: c._count?.channels || 1,
+            membersCount: members.get(c.id) || 1,
+            channelsCount: channels?.length || 1,
             isMember: false,
             postsReadOnly: legacyPostsClosed(c),
           };
@@ -68,7 +68,6 @@ export async function GET(req: NextRequest) {
           include: {
             community: {
               include: {
-                _count: { select: { members: true } },
                 channels: { orderBy: { position: 'asc' } },
                 permissions: true,
               },
@@ -81,11 +80,11 @@ export async function GET(req: NextRequest) {
         const ownedWithoutMembership = await (prisma as any).community.findMany({
           where: { ownerAddress: caller.toLowerCase(), id: { notIn: Array.from(memberCommunityIds) } },
           include: {
-            _count: { select: { members: true } },
             channels: { orderBy: { position: 'asc' } },
             permissions: true,
           },
-        }).catch(() => []);
+        });
+        const members = await countByCommunity(prisma.communityMember, [...memberCommunityIds, ...ownedWithoutMembership.map((c: any) => c.id)] as string[]);
 
         dbCommunities = [
           ...memberships.map((m: any) => {
@@ -95,20 +94,22 @@ export async function GET(req: NextRequest) {
             return {
               ...community,
               ...(maySeeJoinCode(role, m.community.permissions?.addUsers) ? { joinCode } : {}),
-              membersCount: m.community._count?.members || 1,
+              membersCount: members.get(m.communityId) || 1,
               myRole: m.role,
               postsReadOnly: legacyPostsClosed(m.community),
             };
           }),
           ...ownedWithoutMembership.map((c: any) => ({
             ...c,
-            membersCount: c._count?.members || 1,
+            membersCount: members.get(c.id) || 1,
             myRole: 'OWNER',
             postsReadOnly: legacyPostsClosed(c),
           })),
         ];
       }
-    } catch {}
+    } catch (e) {
+      return storeUnavailable('chat/communities GET', e);
+    }
 
     const memCommunities = listInMemoryCommunities({
       walletAddress: caller,
@@ -136,9 +137,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ communities: combined });
   } catch (error: any) {
-    console.error('[chat/communities GET]', error);
-    const fallback = listInMemoryCommunities({ isDiscover: true });
-    return NextResponse.json({ communities: fallback });
+    return storeUnavailable('chat/communities GET', error);
   }
 }
 

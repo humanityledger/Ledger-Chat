@@ -42,6 +42,7 @@ vi.mock('@/lib/security/rateLimiter', () => ({
 vi.mock('@/lib/prisma', () => ({
   prisma: {
     communityMember: {
+      groupBy: async (q: { where: { communityId: { in: string[] } } }) => h.communities.filter((c) => q.where.communityId.in.includes(c.id)).map((c) => ({ communityId: c.id, _count: { _all: c.members } })),
       findMany: async (q: { where: { walletAddress: string }; take: number }) => {
         h.queries.push(q);
         if (h.broken) throw new Error('db down');
@@ -53,7 +54,7 @@ vi.mock('@/lib/prisma', () => ({
         h.queries.push(q);
         if (q.where.ownerAddress) return h.communities.filter((c) => q.where.ownerAddress!.in.includes(c.ownerAddress)).map((c) => ({ id: c.id, ownerAddress: c.ownerAddress }));
         const ids = q.where.id!.in;
-        return h.communities.filter((c) => ids.includes(c.id)).map((c) => ({ id: c.id, name: c.name, moderationStatus: c.moderationStatus, _count: { members: c.members } }));
+        return h.communities.filter((c) => ids.includes(c.id)).map((c) => ({ id: c.id, name: c.name, moderationStatus: c.moderationStatus }));
       },
     },
   },

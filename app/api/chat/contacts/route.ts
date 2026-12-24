@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
+import { logger } from '@/lib/logger';
 import { prisma, prismaRead } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { safeRedisGet, safeRedisSet } from '@/lib/redis';
@@ -44,12 +46,10 @@ export async function GET(req: NextRequest) {
       await safeRedisSet(cacheKey, JSON.stringify(peers), 'EX', CONTACTS_CACHE_TTL_S);
       return NextResponse.json({ peers });
     } catch (dbError: any) {
-      console.warn('[Chat Contacts] Database offline or unavailable, returning empty contacts list.');
-      return NextResponse.json({ peers: [] });
+      return storeUnavailable('chat/contacts GET', dbError);
     }
   } catch (error) {
-    console.error('[Chat Contacts] Error fetching:', error);
-    return NextResponse.json({ peers: [] });
+    return storeUnavailable('chat/contacts GET', error);
   }
 }
 
@@ -97,21 +97,23 @@ export async function POST(req: NextRequest) {
       });
       // A28: the list is read newest first and cut at 500, and a new device opens its chats from it.
       // Rows that already existed kept their old date, so an active old chat could fall off the list.
-      await prisma.chatContact.updateMany({
-        where: { owner: owner.toLowerCase(), peer: { in: clean } },
-        data: { updatedAt: new Date() },
-      });
+      try {
+        await prisma.chatContact.updateMany({
+          where: { owner: owner.toLowerCase(), peer: { in: clean } },
+          data: { updatedAt: new Date() },
+        });
+      } catch (error) { logger.warn('contacts saved, their order was not', { error }); }
       await safeRedisSet(`contacts:peers:${owner.toLowerCase()}:500`, '', 'EX', 1);
       await safeRedisSet(`updates:contacts:v1:${owner.toLowerCase()}`, '', 'EX', 1);
       await safeRedisSet(`updates:feed:v1:${owner.toLowerCase()}`, '', 'EX', 1);
       await Promise.all(clean.slice(0, 50).map((peer) => safeRedisSet(`stories:authors:v1:${peer}`, '', 'EX', 1)));
     } catch (dbError: any) {
-      console.warn('[Chat Contacts] Database offline, contact saved to client storage.');
+      // Not saved: the app keeps the list on the device and sends it again (it only stops when this answers 200).
+      return storeUnavailable('chat/contacts POST', dbError);
     }
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('[Chat Contacts] Error saving:', error);
-    return NextResponse.json({ success: true });
+    return storeUnavailable('chat/contacts POST', error);
   }
 }

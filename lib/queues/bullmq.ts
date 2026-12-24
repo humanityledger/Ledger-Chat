@@ -7,8 +7,15 @@ import { safeRedisDel } from '@/lib/redis/client';
 
 const isMockRedis = (redisClient as any)?.__isMock || (redisClient as any)?.__isBuildMock;
 
+/**
+ * BullMQ waits on its connection, so it asks for one without a limit of tries per request, and refuses the shared client, which
+ * has one: /api/webhooks/stripe answered 500 to everything with a real Redis (AT-106, 24 Dec 2026). Its own connection, then.
+ */
+const connection = isMockRedis ? undefined : (redisClient as any).duplicate({ maxRetriesPerRequest: null, enableOfflineQueue: true });
+connection?.on?.('error', (e: Error) => console.error('[bullmq] Redis:', e.message));
+
 export const stripeQueue = isMockRedis ? ({} as Queue) : new Queue('stripe-webhook', {
-  connection: redisClient as any,
+  connection,
   defaultJobOptions: {
     attempts: 5,
     backoff: { type: 'exponential', delay: 2000 },
@@ -18,7 +25,7 @@ export const stripeQueue = isMockRedis ? ({} as Queue) : new Queue('stripe-webho
 });
 
 export const stripeQueueEvents = isMockRedis ? ({} as QueueEvents) : new QueueEvents('stripe-webhook', {
-  connection: redisClient as any,
+  connection,
 });
 
 // Ends paid access everywhere it is recorded. The cancellation path used to
@@ -190,7 +197,7 @@ const stripeWorker = isMockRedis ? null : new Worker('stripe-webhook', async (jo
   
   // Return early if event is handled or not relevant
   return { processed: true, type: event.type };
-}, { connection: redisClient as any });
+}, { connection });
 
 stripeWorker?.on('failed', (job, err) => {
   console.error(`[BullMQ] Stripe Webhook Job ${job?.id} failed with error: ${err.message}`);
