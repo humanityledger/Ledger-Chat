@@ -101,7 +101,7 @@ Four things to read out of it, including the ones that are not good news:
    not expect and the reason the design has three more lines.
 3. **Lingering makes it worse, not better.** 11.0 % against 1.7 % for the line above it: a long session after a
    conversation is itself a signal, and two people who linger together are easier to pair than two who do not.
-4. **The full design does not reach the floor.** 1.4 ± 0.1 % against 0.8 ± 0.1 %. It is a factor of 75 better than
+4. **The full design does not reach the floor.** 1.4 ± 0.1 % against 0.8 ± 0.1 %. It is about 70 times better than
    today's messengers and still, after a fortnight, measurably above nothing. We do not know whether what remains is the
    decoys being too few or our model of a person being too regular. **It is not zero, and we do not claim zero.**
 
@@ -119,13 +119,16 @@ energy of a wake-up. **This figure is worth what the model is worth, and we have
 | --- | --- | --- | --- | --- |
 | 5 min | 1.8 ± 0.1 % | 288 | 5 min | 8.78 % |
 | 10 min | 1.6 ± 0.1 % | 144 | 10 min | 4.39 % |
+| 15 min | 2.0 ± 0.2 % | 96 | 15 min | 2.93 % |
 | 20 min | 1.4 ± 0.1 % | 72 | 20 min | 2.19 % |
 | 30 min | 1.5 ± 0.1 % | 48 | 30 min | 1.46 % |
 | 60 min | 1.1 ± 0.1 % | 24 | 60 min | 0.73 % |
 
-**The period is not a privacy dial.** Across a factor of twelve it moves the attack by less than the spread between runs.
-That follows from §2: the schedule carries nothing whatever its spacing. So the period is chosen purely against battery
-and waiting, which is a far easier conversation to have with a user than a privacy trade-off would be.
+**The period is hardly a privacy dial.** Across a factor of twelve the attack stays between 1.1 and 2.0 %. The differences
+are larger than their standard errors, so we do not say they are nothing; they are small, and they do not favour waking
+more often. §2 says why the schedule itself carries nothing whatever its spacing: what is left is the person. So the
+period is chosen mostly against battery and waiting, which is a far easier conversation to have with a user than a
+privacy trade-off would be.
 
 **The round and the wake-up have to be one clock.** The laboratory runs rounds of 2 seconds, which is right for someone
 watching a screen. A phone waking every 20 minutes would have to read 600 rounds at each wake-up not to miss anything:
@@ -150,6 +153,9 @@ lost is punctuality, and punctuality was never what the privacy rested on.
 | 67 % (2.0/hour) | 1.4 ± 0.1 % | 0.9 ± 0.1 % | 21 min | 57 min |
 | 33 % (1.0/hour) | 1.1 ± 0.1 % | 1.0 ± 0.1 % | 52 min | 150 min |
 | 10 % (0.3/hour) | 1.0 ± 0.1 % | 1.1 ± 0.1 % | 192 min | 562 min |
+
+The laboratory works out the wait at two wake-ups an hour for any period (`appleShare` in `lib/blind/wake.ts`). A timetable
+of 5 minutes asks for twelve and gets the same two, so on an iPhone it is no faster than one of 20.
 
 So the honest product statement is not "privacy costs you nothing". It is: **privacy costs you waiting, and on an iPhone
 under background wake-ups alone a message can take an hour.** A messenger that only did this would be unusable, which is
@@ -187,16 +193,16 @@ it is a hall with 32 people in it, and that is a property of the idea, not of th
 gcc -O3 -march=native -o /tmp/presence scripts/blind/presence.c -lm && /tmp/presence 20
 ```
 
-Twenty runs take about four minutes on two cores. Every number in this document comes out of that command, except the
+Twenty runs take one to four minutes. Every number in this document comes out of that command, except the
 byte counts of §6, which come out of the constants, and the figures of §7, which come from Apple.
 
 ## 11. Sources
 
-- Raphael Bost et al., **Talek: Private Group Messaging with Hidden Access Patterns**, ACSAC 2020 — hidden access
+- Raymond Cheng et al., **Talek: Private Group Messaging with Hidden Access Patterns**, ACSAC 2020 — hidden access
   patterns, and the statement that it does not hide when a user connects.
-- Saba Eskandarian and Dan Boneh, **Express: Lowering the Cost of Metadata-hiding Communication with Cryptographic
+- Saba Eskandarian, Henry Corrigan-Gibbs, Matei Zaharia and Dan Boneh, **Express: Lowering the Cost of Metadata-hiding Communication with Cryptographic
   Privacy**, USENIX Security 2021.
-- **Myco: Unlocking Polylogarithmic Accesses in Metadata-Private Messaging**, IEEE S&P 2025 — names private
+- Darya Kaviani, Deevashwer Rathee, Bhargav Annem and Raluca Ada Popa, **Myco: Unlocking Polylogarithmic Accesses in Metadata-Private Messaging**, IEEE S&P 2025 — names private
   notifications as an open limitation.
 - Junxian Huang et al., **A Close Examination of Performance and Power Characteristics of 4G LTE Networks**, MobiSys
   2012 — the energy numbers of §6.

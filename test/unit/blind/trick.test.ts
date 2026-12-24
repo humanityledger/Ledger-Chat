@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { answerTo, askFor, DRAWINGS, inTrickList, over, TRICK_BOXES } from '@/lib/blind/trick';
-import { HOURS, WHO_SEES } from '@/components/lab/Explain';
+import { WHO_SEES } from '@/components/lab/Explain';
 
 const every = Array.from({ length: 256 }, (_, coins) => coins);
 const boxes = Array.from({ length: TRICK_BOXES }, (_, i) => i);
@@ -40,10 +40,6 @@ describe('the trick with eight boxes', () => {
 
 describe('what /lab claims is what the document says', () => {
   const paper = readFileSync('docs/research/BLIND_MAILBOXES.md', 'utf8');
-  it('the share of pairs found by the hours, day by day', () => {
-    for (const { days, found } of HOURS) expect(paper).toMatch(new RegExp(`\\| ${days} \\| ${String(found).replace('.', '\\.')} % \\|`));
-    expect(paper).toContain('luck is 1.6 %');
-  });
   it('one server does not learn who you talk to; both together do, and so does the network of today', () => {
     expect(WHO_SEES.find((r) => r.what === 'Who you talk to')?.sees).toEqual([true, false, true]);
     expect(WHO_SEES.filter((r) => r.sees[1] !== r.sees[0])).toHaveLength(1);

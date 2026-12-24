@@ -29,10 +29,6 @@
   "Here, one server": "这里，一台服务器",
   "Here, both together": "这里，两台联手",
   "Sees it": "看得到",
-  "Our chats today: the network that carries them, XMTP. Here: the design of this page, with two real servers.": "我们现在的聊天：传输它们的网络 XMTP。这里：本页的设计，配两台真实的服务器。",
-  "Simulation: pairs found by watching only the hours": "模拟：仅凭上线时间找出的聊天对象",
-  "{n} days": "{n} 天",
-  "By luck it would be 1.6%, and it stays there if every phone is always connected. 64 imaginary people who open the application six times a day: the numbers of the model are ours, not measured on people.": "靠运气是 1.6%；如果每部手机一直在线，就停留在这个水平。模型里是 64 个虚构的人，每天打开应用六次：这些数字是我们设定的，不是对真人的测量。",
   "Are my chats in Ledger Chat sent like this?": "我在 Ledger Chat 里的聊天是这样发送的吗？",
   "Not yet. Today our chats hide what you say, not who you say it to. This page is where we try the next step in the open.": "还没有。现在我们的聊天隐藏你说了什么，但不隐藏你对谁说。这个页面是我们公开尝试下一步的地方。",
   "Does what I write here leave my browser?": "我在这里写的内容会离开浏览器吗？",
@@ -44,7 +40,6 @@
   "Did you invent this?": "这是你们发明的吗？",
   "No. The techniques were published by researchers, and the document linked on this page names them. What we are trying is to bring them to an everyday chat.": "不是。这些技术由研究者发表，本页链接的文档列出了他们。我们想做的是把它们带进日常聊天。",
   "What is missing before people can rely on it?": "在人们能依靠它之前，还缺什么？",
-  "An independent organisation for the second server, a review by cryptographers from outside, a way to hide the hours without spending the battery, and notifications that do not say who wrote to whom.": "第二台服务器需要一个独立的机构，需要外部密码学家的审查，需要一种不耗电就能隐藏上线时间的办法，以及不会透露谁给谁写信的通知。",
   "What you say": "你说了什么",
   "Who you talk to": "你和谁聊天",
   "When you are connected": "你何时在线",
@@ -53,5 +48,10 @@
   "Fish": "鱼",
   "Cup": "杯子",
   "Umbrella": "雨伞",
-  "Tree": "树"
+  "Tree": "树",
+  "When your phone is connected. In our first simulation, coincidences in connection times gave away most pairs within a day. The timetable above would close most of that hole, and it is only a simulation too.": "你的手机何时连线。在我们的第一次模拟里，连线时间的巧合在一天之内就出卖了大多数配对。上面的时间表能堵住这个漏洞的大部分，但它也只是模拟。",
+  "It does not work with the application closed: the timetable is not built, and nothing here has been measured on real phones.": "应用关闭时它不起作用：时间表还没有做出来，这里的一切也没有在真实手机上测量过。",
+  "The hours": "时间",
+  "Our chats today: the network that carries them, XMTP. Here: the boxes of this page, with two real servers. When you are connected is the next part.": "我们现在的聊天：传输它们的网络 XMTP。这里：本页的信箱，配两台真实的服务器。你何时在线是下一部分。",
+  "An independent organisation for the second server, a review by cryptographers from outside, and the timetable of wake-ups working on real phones: today it is only a simulation.": "第二台服务器需要一个独立的机构，需要外部密码学家的审查，还需要唤醒时间表在真实手机上运行：今天它只是模拟。"
 }

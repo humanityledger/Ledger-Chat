@@ -11,7 +11,7 @@
 import { BOX, BOXES_PER_PERSON, KEEP_ROUNDS } from './params';
 import { ANSWER_SIZE, readSize } from './wire';
 
-/** Minutes between wake-ups. Twenty is what fits Apple's two or three background wake-ups an hour with room to spare. */
+/** Minutes between wake-ups. Twenty is three an hour, the most Apple's documentation allows; fewer arrive (appleShare). */
 export const WAKE_PERIOD_MIN = 20;
 export const WAKE_PERIODS_MIN = [5, 10, 15, 20, 30, 60] as const;
 
@@ -60,6 +60,13 @@ export const waitPct95Min = (periodMin: number, delivered = 1) =>
   delivered >= 1 ? periodMin : periodMin * Math.ceil(Math.log(0.05) / Math.log(1 - delivered));
 
 /**
+ * Apple delivers one or two background wake-ups an hour across every application, and guarantees none of them: this is the
+ * share of the timetable that arrives at two an hour. Waking more often than that asks for more and does not get it.
+ */
+export const APPLE_WAKES_PER_HOUR = 2;
+export const appleShare = (periodMin: number) => Math.min(1, (APPLE_WAKES_PER_HOUR * periodMin) / 60);
+
+/**
  * What the attack got, measured: `scripts/blind/presence.c`, 256 people, 20 runs, 14 days, best of ten attacks. `floor`
  * is the same attack against a pairing drawn at random, where there is nothing to find; it is above pure chance (0.39 %)
  * because an attacker that keeps the best of ten tries finds something by luck. Read every number against the floor.
@@ -73,7 +80,7 @@ export const MEASURED: readonly Measured[] = [
   { name: 'floor', day1: 0.9, day14: 0.8 },
 ];
 export const measured = (name: string) => MEASURED.find((m) => m.name === name) ?? MEASURED[MEASURED.length - 1];
-/** Measured at a period of 20 minutes; the period moved it by less than the spread between runs. */
+/** The same at each period. It stays between 1.1 and 2.0 % whatever the period; the table above is at 20 minutes. */
 export const ATTACK_BY_PERIOD: Readonly<Record<number, number>> = { 5: 1.8, 10: 1.6, 15: 2.0, 20: 1.4, 30: 1.5, 60: 1.1 };
 
 /**

@@ -74,7 +74,7 @@ And what the technique does not hide. A model of 64 people who open the applicat
 
 The numbers of the model are ours, not measured on people. The conclusion does not depend much on them: **hiding the box without hiding the hours is not enough.**
 
-[WAKEUP_PRIVACY.md](WAKEUP_PRIVACY.md) is what we did about it: a wake-up schedule that is a function of the clock alone, which takes that 100 % down to 1.4 % against a floor of 0.8 %, and costs 2.19 % of battery a day and up to an hour of waiting on an iPhone. Also simulated, also unreviewed.
+[WAKEUP_PRIVACY.md](WAKEUP_PRIVACY.md) is what we did about it: a wake-up schedule that is a function of the clock alone, which, in its own simulation (256 people, 14 days), takes the pairs found from 100 % with ordinary pushes to 1.4 %, against a floor of 0.8 %, and costs 2.19 % of battery a day and up to an hour of waiting on an iPhone. Also simulated, also unreviewed.
 
 With five lines and a band of 99 %, about one run in twenty shows one of them outside by luck: run it again, and worry if it is the same line. Four runs on 23 December gave 49.3 to 50.8 %.
 
@@ -101,8 +101,8 @@ Four times the people cost about sixteen times the work. Beyond some tens of tho
 
 1. **A second organisation** with nothing in common with us, that runs the second server. Without it there is no privacy to speak of, whatever the code says.
 2. **Outside review** of the design and of `lib/blind`, by people who do this for a living.
-3. **The hours.** Phones that are always there without spending the battery, or a small always-on stand-in for each phone that neither server can link to it. Not solved, here or anywhere we know of for a phone.
-4. **Notifications** through Apple and Google that do not say who wrote to whom. Not solved here.
+3. **The hours.** Phones that are always there without spending the battery, or a small always-on stand-in for each phone that neither server can link to it. We have a design, only simulated: [WAKEUP_PRIVACY.md](WAKEUP_PRIVACY.md). Not solved on a phone, here or anywhere we know of.
+4. **Notifications** through Apple and Google that do not say who wrote to whom. The same design covers them, and it has never woken a real phone.
 5. **Groups, attachments and calls.** None of it fits in 216 bytes every two seconds.
 6. Only then, a proposal to carry real chats, behind a switch, with the text of the threat model changed at the same time.
 
