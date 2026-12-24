@@ -78,7 +78,7 @@ import { ServerSeesPanel } from '@/components/chat/settings/ServerSeesPanel';
 import { ProfileHeaderCard, ProfilePanel, ProfileSharePanel, UsernameEditor } from './profile/ProfileShare';
 import { useT } from '@/lib/i18n/client';
 import { moneyOnly, useMoneyInApp } from '@/components/edition/useMoneyInApp';
-import { pageInMessaging } from '@/lib/edition/play';
+import { pageInMessaging } from '@/lib/edition/pages';
 import { AVATAR_RADIUS, UserAvatar } from '@/components/chat/UserAvatar';
 
 function downloadSettingsBackup(): void {

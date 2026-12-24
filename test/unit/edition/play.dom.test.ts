@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 /** Which edition a tab shows, what it opens, and that the web stays as it was (lib/edition/play.ts). */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import manifest from '@/app/manifest';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { detectEdition, edition, forgetEditionForTests, insteadInMessaging, moneyInApp, pageInMessaging } from '@/lib/edition/play';
+import { appInstalled, detectEdition, edition, forgetEditionForTests, insideApp, moneyInApp, onEdition } from '@/lib/edition/play';
+import { insteadInMessaging, pageInMessaging } from '@/lib/edition/pages';
 import { isMoneyMessage } from '@/lib/edition/money-messages';
 import { moneyOnly, useMoneySheet } from '@/components/edition/useMoneyInApp';
 import { giftsConfig } from '@/lib/gifts/config';
@@ -45,6 +48,10 @@ describe('which pages', () => {
     for (const p of ['/chat', '/connect', '/join/abc', '/u', '/communities/x', '/support', '/child-safety', '/account/delete', '/docs/privacy', '/docs/terms', '/docs/contact', '/agent/chat']) expect(pageInMessaging(p), p).toBe(true);
     for (const p of ['/', '/wallet', '/beta', '/alpha', '/fees', '/dashboard', '/operator', '/lab', '/play', '/protocol', '/status', '/docs', '/docs/payments', '/docs/privacy/x', '/chatx', '/account', '/brief']) expect(pageInMessaging(p), p).toBe(false);
   });
+  it('the front page, which phones get without the shell, asks by itself', () => {
+    expect(readFileSync('app/page.tsx', 'utf8')).toContain('<AppHome />');
+    expect(readFileSync('components/edition/AppHome.tsx', 'utf8')).toContain("if (insideApp()) window.location.replace('/chat')");
+  });
   it('leads somewhere it does open', () => {
     for (const p of ['/', '/wallet', '/docs', '/docs/payments', '/docsx']) expect(pageInMessaging(insteadInMessaging(p)), p).toBe(true);
     expect(insteadInMessaging('/docs/overview')).toBe('/docs/contact');
@@ -81,5 +88,57 @@ describe('screens', () => {
     expect(draw(React.createElement(Sheet))).toBe('<i>closed</i>');
     expect(t('Private messages and payments in one app')).toBe('Private messages and calls in one app');
     expect(giftsConfig()?.free ?? true).toBe(true);
+  });
+});
+
+describe('a window that opened by itself, from a notification', () => {
+  const phone = (installed: unknown, standalone = true) => {
+    vi.stubGlobal('matchMedia', () => ({ matches: standalone }));
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: () => ({ matches: standalone }) });
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 16) Chrome/150.0.0.0 Mobile');
+    Object.defineProperty(navigator, 'getInstalledRelatedApps', { configurable: true, value: async () => installed });
+  };
+  const APP = [{ platform: 'play', id: 'org.ledgerchat.app' }];
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); delete (navigator as { getInstalledRelatedApps?: unknown }).getInstalledRelatedApps; delete (window as { matchMedia?: unknown }).matchMedia; document.documentElement.removeAttribute('data-chat-only'); });
+  it('has no money while Chrome is asked, and stays without it when the app is installed', async () => {
+    phone(APP); at('/chat');
+    expect([moneyInApp(), insideApp()]).toEqual([false, false]);
+    await new Promise((r) => setTimeout(r));
+    expect([moneyInApp(), insideApp(), sessionStorage.getItem('hl:edition')]).toEqual([false, true, 'messaging']);
+  });
+  it('is the installed web when the app is not there: everything comes back, and the screens hear it', async () => {
+    phone([]); at('/wallet');
+    const heard = vi.fn(); const off = onEdition(heard);
+    expect(moneyInApp()).toBe(false);
+    await new Promise((r) => setTimeout(r)); off();
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect([moneyInApp(), insideApp(), sessionStorage.getItem('hl:edition')]).toEqual([true, false, 'web']);
+  });
+  it('the web opened from its own icon is the web, with the app installed too', () => {
+    phone(APP); at(manifest().start_url!);
+    expect(moneyInApp()).toBe(true);
+    const file = JSON.parse(readFileSync('public/manifest.json', 'utf8'));
+    for (const m of [manifest(), file]) {
+      expect([m.id, m.start_url]).toEqual(['/chat', '/chat?source=pwa']);
+      expect(m.related_applications).toEqual([expect.objectContaining({ platform: 'play', id: 'org.ledgerchat.app' })]);
+      expect(m.prefer_related_applications).toBe(false);
+    }
+  });
+  it('a tab of the browser is the web at once', () => {
+    phone(APP, false); at('/chat');
+    expect(moneyInApp()).toBe(true);
+  });
+  it('no answer from Chrome only takes away', async () => {
+    expect(await appInstalled({} as Navigator)).toBe(true);
+    expect(await appInstalled({ getInstalledRelatedApps: async () => { throw new Error('no'); } } as unknown as Navigator)).toBe(true);
+    expect(await appInstalled({ getInstalledRelatedApps: async () => [{ platform: 'play', id: 'org.other' }] } as unknown as Navigator)).toBe(false);
+  });
+  it('a country with the chat only: no money, and the rest of the site can still be read', () => {
+    document.documentElement.setAttribute('data-chat-only', '');
+    at('/docs');
+    expect([moneyInApp(), insideApp(), sessionStorage.getItem('hl:edition')]).toEqual([false, false, null]);
+  });
+  it('signing in does not make the page forget which app it is', () => {
+    expect(readFileSync('middleware.ts', 'utf8')).toMatch(/if \(\/\^twa\[a-z0-9-\]\{0,24\}\$\/\.test\(source\)\) signInUrl\.searchParams\.set\('source', source\);/);
   });
 });

@@ -10,6 +10,7 @@ import { BETA_ACCESS_ROWS, ETHEREUM_ENTRY_NOTE, PAYMENTS_NOTE, ethereumEntryNote
 import { ETHEREUM_ACCESS_UNTIL } from '@/lib/access/ethereum-wallet';
 import { MAX_BETA_TESTERS } from '@/lib/beta/cusdc-beta';
 import { placesLimit, sentAtTime } from '@/components/beta/BetaRequestForm';
+import { readDictionary } from '@/lib/i18n/fragments';
 
 const read = (p: string) => fs.readFileSync(p, 'utf8');
 const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -17,7 +18,7 @@ const gate = read('components/beta/BetaGateView.tsx');
 const form = read('components/beta/BetaRequestForm.tsx');
 const center = read('components/g8/HumanVerificationCenter.tsx');
 const LOCALES = ['es', 'de', 'ru', 'zh'] as const;
-const dicts = Object.fromEntries(LOCALES.map((l) => [l, JSON.parse(read(`lib/i18n/messages/${l}.json`)) as Record<string, string>]));
+const dicts = Object.fromEntries(LOCALES.map((l) => [l, readDictionary(l as 'es') as Record<string, string>]));
 
 const END = Date.parse(ETHEREUM_ACCESS_UNTIL);
 
