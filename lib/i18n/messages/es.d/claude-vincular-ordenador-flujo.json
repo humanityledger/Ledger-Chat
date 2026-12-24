@@ -1,0 +1,12 @@
+{
+  "Send my earlier messages too": "Enviar también mis mensajes anteriores",
+  "They go from this phone to your computer, end-to-end encrypted. Without them, your chats open empty there.": "Van de este móvil a tu ordenador, cifrados de extremo a extremo. Sin ellos, tus chats se abren vacíos allí.",
+  "Computer linked. One step left": "Ordenador vinculado. Falta un paso",
+  "In a few seconds {label} asks to turn on your chats. The question appears here, on this screen.": "En unos segundos {label} pedirá activar tus chats. La pregunta aparece aquí, en esta pantalla.",
+  "Keep Ledger Chat open on this phone for a moment while your earlier messages arrive there.": "Deja Ledger Chat abierto en este móvil un momento mientras tus mensajes anteriores llegan allí.",
+  "If you allow it": "Si lo permites",
+  "Your other device sends the most recent ones, encrypted. A chat history backup brings the rest.": "Tu otro dispositivo envía los más recientes, cifrados. Una copia del historial trae el resto.",
+  "Turn on chats on your computer": "Activa los chats en tu ordenador",
+  "Your computer asks to register itself with the encrypted messaging network (XMTP) so your chats work there. Signing gives it no access to your funds.": "Tu ordenador pide registrarse en la red de mensajería cifrada (XMTP) para que tus chats funcionen allí. Firmar no le da acceso a tus fondos.",
+  "Your computer asks for the signature that opens your private wallet there. It will be able to see your private balance and make payments that you confirm on it. Approve only if this is your computer.": "Tu ordenador pide la firma que abre allí tu private wallet. Podrá ver tu saldo privado y hacer pagos que confirmes en él. Apruébalo solo si es tu ordenador."
+}

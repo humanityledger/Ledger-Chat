@@ -76,11 +76,15 @@ export function getPeers(): Record<string, PeerLink> {
   const p = read<Record<string, PeerLink>>(PEERS_KEY);
   return p && typeof p === 'object' ? p : {};
 }
-export function addPeer(deviceId: string, peer: PeerLink) { write(PEERS_KEY, { ...getPeers(), [deviceId]: peer }); }
+/** The list of linked computers changed on this page: the approver starts, or stops, listening to them at once. */
+export const PEERS_CHANGED_EVENT = 'hl:link-peers';
+const tellPeers = () => { try { window.dispatchEvent(new Event(PEERS_CHANGED_EVENT)); } catch { /* no window */ } };
+export function addPeer(deviceId: string, peer: PeerLink) { write(PEERS_KEY, { ...getPeers(), [deviceId]: peer }); tellPeers(); }
 export function removePeer(deviceId: string) {
   const p = getPeers();
   delete p[deviceId];
   write(PEERS_KEY, p);
+  tellPeers();
 }
 export const hasPeers = () => Object.keys(getPeers()).length > 0;
 

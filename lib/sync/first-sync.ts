@@ -7,9 +7,9 @@
  *   - phase: opening (the run is going), ready (it finished, shown for READY_VISIBLE_MS, like the
  *     chat list's strip) or partial (some chats could not be opened; it is tried again);
  *   - total: the chat partners on the person's server contact list (`/api/chat/contacts`);
- *   - history: whether native history sync runs, so earlier messages can arrive here.
+ *   - history: whether earlier messages can arrive here from another device (lib/sync/history-relay.ts).
  * Not here, because nothing measures them: chat-by-chat progress, a time estimate, communities and
- * files. Nothing claims that older messages are copied: with SDK 5.2 they stay on the other devices.
+ * files.
  */
 import { READY_VISIBLE_MS, type DeviceSetup } from '@/lib/sync/device-setup';
 

@@ -1,0 +1,12 @@
+{
+  "Send my earlier messages too": "同时发送我之前的消息",
+  "They go from this phone to your computer, end-to-end encrypted. Without them, your chats open empty there.": "它们从这部手机发送到你的电脑，全程端到端加密。不发送的话，聊天在电脑上打开时是空的。",
+  "Computer linked. One step left": "电脑已关联，还差一步",
+  "In a few seconds {label} asks to turn on your chats. The question appears here, on this screen.": "几秒钟后，{label} 会请求开启你的聊天。请求会显示在这个屏幕上。",
+  "Keep Ledger Chat open on this phone for a moment while your earlier messages arrive there.": "请让这部手机上的 Ledger Chat 保持打开片刻，等之前的消息传送过去。",
+  "If you allow it": "经你允许",
+  "Your other device sends the most recent ones, encrypted. A chat history backup brings the rest.": "你的另一台设备会加密发送最近的消息。其余的可通过聊天记录备份恢复。",
+  "Turn on chats on your computer": "在电脑上开启聊天",
+  "Your computer asks to register itself with the encrypted messaging network (XMTP) so your chats work there. Signing gives it no access to your funds.": "你的电脑请求在加密消息网络（XMTP）中注册，以便在那里使用聊天。签名不会让它访问你的资金。",
+  "Your computer asks for the signature that opens your private wallet there. It will be able to see your private balance and make payments that you confirm on it. Approve only if this is your computer.": "你的电脑请求签名，以便在那里打开你的私密钱包。它将能看到你的私密余额，并进行你在电脑上确认的付款。只有这是你自己的电脑时才批准。"
+}

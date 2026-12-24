@@ -50,7 +50,7 @@ describe('firstSyncView (030)', () => {
     expect(v.note).toMatch(/tried again about every minute/);
   });
 
-  it('earlier messages: only says they arrive when native history sync runs', () => {
+  it('earlier messages: only says they arrive when a relay or native sync can bring them', () => {
     expect(firstSyncView({ ...base, phase: 'opening', total: 3 }, T0)!.earlier).toBe('They stay on your other devices. New ones arrive here.');
     expect(firstSyncView({ ...base, phase: 'opening', total: 3, history: true }, T0)!.earlier).toBe('They arrive when another of your devices is open.');
   });
@@ -63,7 +63,7 @@ describe('firstSyncView (030)', () => {
 
   it('the state it reads is the one set around bootstrapNewDevice', () => {
     const hook = read('hooks/useOwnDevicesCoverage.ts');
-    expect(hook).toContain("setDeviceSetup({ phase: 'opening', total: peers.length, opened: 0, history: sync.historyActive() })");
+    expect(hook).toContain("setDeviceSetup({ phase: 'opening', total: peers.length, opened: 0, history: true })");
     expect(hook).toMatch(/finally \{[\s\S]*setDeviceSetup\(r \? \{ phase: r\.failed \? 'partial' : 'ready'/);
   });
 });

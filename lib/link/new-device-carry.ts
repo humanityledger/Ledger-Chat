@@ -8,8 +8,9 @@
  *                the new installation (syncMemberInstallations in lib/communities/mls.ts).
  *   new          Messages from the moment it is linked (SyncStatusStrip: "New messages arrive here
  *                from now on").
- *   earlier      Not copied by the SDK in use (5.2: they stay on the other devices, device-setup.ts);
- *                a chat history backup (designs 031/032, restoreChatHistory) brings them.
+ *   earlier      The person's other device sends them, encrypted, after a yes there: up to 500 per chat
+ *                (lib/sync/history-relay.ts, 23 Dec 2026; the yes, lib/sync/history-consent.ts). A chat
+ *                history backup (designs 031/032, restoreChatHistory) brings the rest.
  *   notes        Private notes travel encrypted in the person's own sync channel (lib/sync/runtime.ts,
  *                serializeNoteForSync); a large attachment is stored as ciphertext and its key travels
  *                only in that channel (lib/chat/private-notes.ts).
@@ -36,7 +37,7 @@ export interface CarryRow {
 export const NEW_DEVICE_CARRY: ReadonlyArray<CarryRow> = [
   { id: 'chats', title: 'Your chats and communities', status: 'Yes', kind: 'ok', detail: 'Any that are missing arrive when another of your devices is open.' },
   { id: 'new', title: 'Messages from when you link it', status: 'Yes', kind: 'ok', detail: null },
-  { id: 'earlier', title: 'Earlier messages', status: 'With a backup', kind: 'muted', detail: 'They stay on your other devices. Restore a chat history backup to bring them.' },
+  { id: 'earlier', title: 'Earlier messages', status: 'If you allow it', kind: 'muted', detail: 'Your other device sends the most recent ones, encrypted. A chat history backup brings the rest.' },
   { id: 'notes', title: 'Private notes', status: 'Yes, encrypted', kind: 'ok', detail: null },
   { id: 'wallet', title: 'Wallet', status: 'Yes', kind: 'ok', detail: 'It opens with the same sign-in. A linked computer holds no keys: your phone approves.' },
 ];

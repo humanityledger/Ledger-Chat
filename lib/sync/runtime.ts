@@ -23,7 +23,8 @@ import { onLocalSettingsChange } from './bus';
 import { registerSyncBridge, registerSyncKeysReader } from './syncBridge';
 import { coverOwnInstallations, normInstallation } from '@/lib/xmtp/own-installations';
 import { handleProbe, installProbeConsole, isProbeContent } from './latency-probe';
-import { isDevHistContent } from './history-relay';
+import { HISTORY_APPROVAL_TIMEOUT_MS, isDevHistContent } from './history-relay';
+import { historyConsent } from './history-consent';
 import { HistoryRelay, HISTORY_RELAYED_EVENT, HISTORY_REQUEST_EVENT, type HistoryRelayDeps, type HistoryRequestDetail } from './history-relay-runtime';
 import { reportSyncCode } from './telemetry-report';
 import { clearedAtMs, deletedAtMs } from '@/lib/chat/cleared-chats';
@@ -195,9 +196,6 @@ const SEEN_MSG_CAP = 1000;
 export const BURST_EVERY_MS = 1_500;
 export const BURST_FOR_MS = 45_000;
 
-/** How long the question "send your history to your other device?" waits for the person. */
-const HISTORY_APPROVAL_TIMEOUT_MS = 10 * 60_000;
-
 /** Conversation keys ("dm-…") the account lists on this device (LedgerChatV2 persistToLocal). */
 function listedConversations(account: string): Set<string> {
   const out = new Set<string>();
@@ -236,9 +234,12 @@ function historyRelayDeps(client: Client, account: string, send: (text: string) 
       if (cut > 0 && rec.sentAtNs <= cut) return false;
       return !isHidden(peer, rec.id);
     },
-    // The person approves on this device (LedgerChatV2 shows the question). No answer in time, or no
+    // Said while letting that computer in, with the same Face ID (lib/sync/history-consent.ts): not asked twice.
+    // Otherwise the person approves on this device (components/link/HistoryRequestSheet.tsx shows the question). No answer in time, or no
     // screen listening: no.
     approve: (req) => new Promise<boolean>((resolve) => {
+      const said = historyConsent(account, req.inst);
+      if (said !== null) { resolve(said); return; }
       let settled = false;
       const done = (ok: boolean) => { if (!settled) { settled = true; clearTimeout(timer); resolve(ok); } };
       const timer = setTimeout(() => done(false), HISTORY_APPROVAL_TIMEOUT_MS);
@@ -394,12 +395,16 @@ class SyncRuntime {
     askPeers?: Set<string>,
     allowAnswer = true,
   ): Promise<boolean> {
-    if (msg.id && this.markSeen(String(msg.id))) return false;
+    if (msg.id && this.seenIds.has(String(msg.id))) return false;
     if (!this.channel.accepts(msg)) {
       if ((msg.senderInboxId || '').toLowerCase() !== this.channel.selfInboxId.toLowerCase()) return false;
       await this.channel.refresh();
       if (!this.channel.accepts(msg)) return false;
     }
+    // Marked only once it is accepted (24 Dec 2026): a message from the sync group a new device has just
+    // opened can arrive before this device lists that group. Marked before the check, it was dropped here
+    // and again by every later pull, and the new device's request for the history was never answered.
+    if (msg.id && this.markSeen(String(msg.id))) return false;
     // History relay (requests and capsules): handled on the side, so a pull or a start never waits for
     // an answer to be built and sent. Only from this person's own sync group (checked above).
     if (isDevHistContent(msg.content)) {

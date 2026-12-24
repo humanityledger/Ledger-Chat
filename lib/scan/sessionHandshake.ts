@@ -58,7 +58,7 @@ export function purgeLegacyHandshakeSecrets(storage: Pick<Storage, 'length' | 'k
 }
 
 export type SessionHandshakeResult =
-  | { ok: true; cleanup?: () => void }
+  | { ok: true; /** The computer that was linked. */ deviceId?: string; cleanup?: () => void }
   | { ok: false; message: string; needsWallet?: boolean };
 
 export async function completeSessionHandshake(
@@ -322,5 +322,5 @@ export async function completeSessionHandshake(
 
   // Return cleanup so callers can clear the interval on component unmount
   // (prevents ghost polling after the scan page is navigated away from)
-  return { ok: true, cleanup: () => {} };
+  return { ok: true, deviceId, cleanup: () => {} };
 }

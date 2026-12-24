@@ -6,11 +6,12 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { mutedRows, muteUntilLabel } from '@/lib/chat/muted-list';
 import { muteEnd } from '@/lib/chat/mute';
+import { readDictionary } from '@/lib/i18n/fragments';
 import { NEW_DEVICE_CARRY, NEW_DEVICE_CARRY_NOTE } from '@/lib/link/new-device-carry';
 
 const read = (p: string) => fs.readFileSync(p, 'utf8');
 const LOCALES = ['es', 'de', 'ru', 'zh'] as const;
-const dicts = Object.fromEntries(LOCALES.map((l) => [l, JSON.parse(read(`lib/i18n/messages/${l}.json`)) as Record<string, string>]));
+const dicts = Object.fromEntries(LOCALES.map((l) => [l, readDictionary(l)]));
 const keysIn = (src: string) => [...src.matchAll(/\b(?:t|tr)\(\s*(["'])((?:\\.|(?!\1).)*)\1/g)].map((m) => m[2].replace(/\\'/g, "'").replace(/\\"/g, '"'));
 
 const carry = read('components/link/NewDeviceCarry.tsx');
@@ -84,7 +85,8 @@ describe('039 what comes to a new device', () => {
     expect(read('lib/sync/runtime.ts')).toContain('serializeNoteForSync');
     const earlier = NEW_DEVICE_CARRY.find((r) => r.id === 'earlier');
     expect(earlier?.kind).not.toBe('ok');
-    expect(read('lib/sync/device-setup.ts')).toContain('Nothing claims that older messages');
+    expect(earlier?.status).toBe('If you allow it'); // never without a yes on the other device (lib/sync/history-relay-runtime.ts)
+    expect(read('lib/sync/history-relay-runtime.ts')).toContain('if (!yes) return;');
   });
   it('sits in Linked devices; loading and unlinking are words, not spinning wheels', () => {
     expect(panel).toContain('<NewDeviceCarry />');

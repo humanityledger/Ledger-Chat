@@ -1,0 +1,12 @@
+{
+  "Send my earlier messages too": "Отправить и мои прежние сообщения",
+  "They go from this phone to your computer, end-to-end encrypted. Without them, your chats open empty there.": "Они передаются с этого телефона на компьютер со сквозным шифрованием. Без них чаты там откроются пустыми.",
+  "Computer linked. One step left": "Компьютер связан. Остался один шаг",
+  "In a few seconds {label} asks to turn on your chats. The question appears here, on this screen.": "Через несколько секунд {label} попросит включить ваши чаты. Запрос появится здесь, на этом экране.",
+  "Keep Ledger Chat open on this phone for a moment while your earlier messages arrive there.": "Не закрывайте Ledger Chat на этом телефоне, пока прежние сообщения передаются туда.",
+  "If you allow it": "Если вы разрешите",
+  "Your other device sends the most recent ones, encrypted. A chat history backup brings the rest.": "Другое ваше устройство отправит самые недавние в зашифрованном виде. Остальные вернёт резервная копия истории чатов.",
+  "Turn on chats on your computer": "Включите чаты на компьютере",
+  "Your computer asks to register itself with the encrypted messaging network (XMTP) so your chats work there. Signing gives it no access to your funds.": "Компьютер просит зарегистрироваться в сети зашифрованных сообщений (XMTP), чтобы ваши чаты работали там. Подпись не даёт ему доступа к вашим средствам.",
+  "Your computer asks for the signature that opens your private wallet there. It will be able to see your private balance and make payments that you confirm on it. Approve only if this is your computer.": "Компьютер запрашивает подпись, которая откроет там ваш приватный кошелёк. Он сможет видеть приватный баланс и проводить платежи, которые вы подтвердите на нём. Подтверждайте, только если это ваш компьютер."
+}

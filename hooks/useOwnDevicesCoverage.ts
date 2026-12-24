@@ -80,7 +80,8 @@ export function useOwnDevicesCoverage(client: unknown): void {
         if (!peers.length) return;
         // A new installation: the chat list says what is happening (lib/sync/device-setup.ts).
         const fresh = !isBootstrapDone(client);
-        if (fresh) setDeviceSetup({ phase: 'opening', total: peers.length, opened: 0, history: sync.historyActive() });
+        // history: the person's other devices send the earlier messages, whatever the SDK (lib/sync/history-relay.ts).
+        if (fresh) setDeviceSetup({ phase: 'opening', total: peers.length, opened: 0, history: true });
         try {
           await sync.bootstrap(peers);
         } finally {

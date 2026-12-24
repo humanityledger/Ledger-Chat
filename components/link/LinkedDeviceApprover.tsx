@@ -5,6 +5,11 @@
  * (lib/link/channel.ts, lib/auth/linkedDevices.ts). Each one is shown with what it is for,
  * and signed with this phone's wallet only after the person taps "Approve". Mounted in the
  * chat; it does nothing on a linked computer or on a phone that has linked none.
+ *
+ * 24 Dec 2026 (the operator, iPhone): the question waited behind Settings, where the person had just
+ * scanned the code. It is drawn over everything now (TopSheet), it starts listening the moment a computer
+ * is linked (before, only when the chat happened to redraw), and the same screen asks whether the earlier
+ * messages go to that computer too (lib/sync/history-consent.ts), so its chats do not open empty.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -12,16 +17,23 @@ import { useAccount, useSignMessage, useSignTypedData } from 'wagmi';
 import { useAppKit } from '@reown/appkit/react';
 import { ExternalLink, Laptop, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { getPeers, getSelfLink, hasPeers, open as openSealed, removePeer, seal, SIGN_PURPOSE, type SignPayload } from '@/lib/link/channel';
+import { getPeers, getSelfLink, hasPeers, open as openSealed, PEERS_CHANGED_EVENT, removePeer, seal, SIGN_PURPOSE, type SignPayload } from '@/lib/link/channel';
+import { registerApprover, tellApproval } from '@/lib/link/approval-flow';
+import { noteHistoryConsent } from '@/lib/sync/history-consent';
+import { TopSheet } from '@/components/link/TopSheet';
+import { LdSwitch } from '@/components/ledger-ds';
 import { detectConnectedMobileWallet, isMobileDevice, openMobileWalletApp } from '@/lib/wallet/mobileWallet';
 import { safeNativeWalletLink } from '@/lib/auth/wallet-links';
 import { isPasskeySession, signTypedDataWithPasskey, signWithPasskey } from '@/lib/g8/passkeyAccount';
-import { noteApproved } from '@/lib/same-person/service';
+import { approvedIn, noteApproved } from '@/lib/same-person/service';
 import { useT } from '@/lib/i18n/client';
 
 interface Pending { id: string; deviceId: string; deviceLabel: string; kind: 'xmtp' | 'aztec'; ciphertext: string; iv: string; createdAt: number }
 
 const POLL_MS = 4_000;
+/** Just after linking a computer its question is seconds away: look more often for a while. */
+export const POLL_LINKING_MS = 1_500;
+export const LINKING_FOR_MS = 2 * 60_000;
 /**
  * 18 Dec 2026: how long the phone waits for its wallet app. Before, a wallet that never showed the request
  * (iOS blocks opening an app from a timer, and a WalletConnect session can be stale) left Approve spinning
@@ -41,10 +53,23 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
   const [walletWait, setWalletWait] = useState(false);
   const attempt = useRef(0);
   const seen = useRef(new Set<string>());
+  const linkingUntil = useRef(0);
+  const [linked, setLinked] = useState(() => hasPeers());
+  // The earlier messages go to the computer being approved; the person can turn it off before approving.
+  const [sendHistory, setSendHistory] = useState(true);
 
   const me = (wallet || address || '').toLowerCase();
   // A linked computer never answers; this phone only if it linked one.
-  const active = !!me && !getSelfLink() && hasPeers();
+  const answers = !!me && !getSelfLink();
+  const active = answers && linked;
+
+  useEffect(() => {
+    const onPeers = () => { linkingUntil.current = Date.now() + LINKING_FOR_MS; setLinked(hasPeers()); };
+    setLinked(hasPeers());
+    window.addEventListener(PEERS_CHANGED_EVENT, onPeers);
+    return () => window.removeEventListener(PEERS_CHANGED_EVENT, onPeers);
+  }, []);
+  useEffect(() => (answers ? registerApprover() : undefined), [answers]);
 
   useEffect(() => {
     if (!active) return;
@@ -64,6 +89,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
           try {
             const payload = await openSealed<SignPayload>(peer.key, `req|${req.deviceId}|${req.kind}`, req.ciphertext, req.iv);
             if (payload.kind !== req.kind) throw new Error('kind mismatch');
+            setSendHistory(true);
             setCurrent({ req, payload });
             return;
           } catch {
@@ -73,11 +99,20 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
         }
       } catch { /* offline: next tick */ }
     };
-    tick();
-    const t = setInterval(tick, POLL_MS);
+    let t: ReturnType<typeof setTimeout>;
+    let turn = 0; // one loop at a time: a newly linked computer starts it again
+    const loop = async () => {
+      const mine = ++turn;
+      await tick();
+      if (!stop && mine === turn) t = setTimeout(loop, Date.now() < linkingUntil.current ? POLL_LINKING_MS : POLL_MS);
+    };
+    void loop();
+    // A second computer linked while this one waits its four seconds.
+    const onPeers = () => { clearTimeout(t); t = setTimeout(loop, POLL_LINKING_MS); };
+    window.addEventListener(PEERS_CHANGED_EVENT, onPeers);
     const onVis = () => { if (document.visibilityState === 'visible') tick(); };
     document.addEventListener('visibilitychange', onVis);
-    return () => { stop = true; clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
+    return () => { stop = true; clearTimeout(t); window.removeEventListener(PEERS_CHANGED_EVENT, onPeers); document.removeEventListener('visibilitychange', onVis); };
   }, [active, current]);
 
   const post = (body: unknown) => fetch('/api/auth/link', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -88,8 +123,14 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
     setWalletWait(false);
     setBusy(false);
     await post({ action: 'decline', id: current.req.id }).catch(() => {});
+    tellApproval({ deviceId: current.req.deviceId, kind: current.req.kind, ok: false, history: false });
     setCurrent(null);
   }, [current]);
+
+  /** Kept before the answer leaves: the computer asks for the messages as soon as it has the signature. */
+  const keepHistoryChoice = useCallback((payload: SignPayload) => {
+    if (payload.kind === 'xmtp') noteHistoryConsent(me, approvedIn(payload.message), sendHistory);
+  }, [me, sendHistory]);
 
   /** Stop waiting for the wallet without declining: Approve can be tapped again. */
   const stopWaiting = useCallback(() => {
@@ -113,10 +154,12 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
           ? await signWithPasskey(me, payload.message)
           : await signTypedDataWithPasskey(me, payload.typedData as any);
         const sealed = await seal(peer.key, `ans|${req.id}|${req.kind}`, { signature });
+        keepHistoryChoice(payload);
         const r = await post({ action: 'answer', id: req.id, ...sealed });
         if (!r.ok) throw new Error((await r.json().catch(() => ({})))?.error || 'The answer could not be sent.');
         if (payload.kind === 'xmtp') noteApproved(me, payload.message); // the contacts are told that it is you (lib/same-person)
         toast.success(tr("Approved on {deviceLabel}.", { deviceLabel: req.deviceLabel }));
+        tellApproval({ deviceId: req.deviceId, kind: payload.kind, ok: true, history: payload.kind === 'xmtp' && sendHistory });
         setCurrent(null);
       } catch (e: any) {
         const m = String(e?.message || '');
@@ -153,10 +196,12 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
       const signature = await Promise.race([pending, timeout]).finally(() => clearTimeout(timer));
       if (mine !== attempt.current) return; // cancelled or declined meanwhile
       const sealed = await seal(peer.key, `ans|${req.id}|${req.kind}`, { signature });
+      keepHistoryChoice(payload);
       const r = await post({ action: 'answer', id: req.id, ...sealed });
       if (!r.ok) throw new Error((await r.json().catch(() => ({})))?.error || 'The answer could not be sent.');
       if (payload.kind === 'xmtp') noteApproved(me, payload.message);
       toast.success(tr("Approved on {deviceLabel}.", { deviceLabel: req.deviceLabel }));
+      tellApproval({ deviceId: req.deviceId, kind: payload.kind, ok: true, history: payload.kind === 'xmtp' && sendHistory });
       setCurrent(null);
     } catch (e: any) {
       if (mine !== attempt.current) return;
@@ -167,7 +212,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
     } finally {
       if (mine === attempt.current) { setBusy(false); setWalletWait(false); }
     }
-  }, [current, busy, isConnected, address, me, signMessageAsync, signTypedDataAsync, connector, decline, openAppKit, tr]);
+  }, [current, busy, isConnected, address, me, signMessageAsync, signTypedDataAsync, connector, decline, openAppKit, tr, keepHistoryChoice, sendHistory]);
 
   if (!current) return null;
   const purpose = SIGN_PURPOSE[current.req.kind];
@@ -177,8 +222,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
   const walletName = walletApp?.name && walletApp.name !== 'Wallet App' ? walletApp.name : tr('your wallet');
   const walletHref = walletApp && isMobileDevice() ? safeNativeWalletLink(walletApp.deepLink) : null;
   return (
-    <div className="fixed inset-0 z-[600] bg-[#141900]/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4" role="alertdialog" aria-modal="true" aria-labelledby="link-approve-title">
-      <div className="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+    <TopSheet labelledBy="link-approve-title" testId="link-approve">
         <div className="flex items-start justify-between gap-3">
           <span className="lg-recessed w-10 h-10 rounded-xl bg-[#f2ede4] flex items-center justify-center"><Laptop size={19} /></span>
           <button type="button" aria-label={tr("Decline")} onClick={decline} className="w-8 h-8 rounded-full hover:bg-[#f2ede4] flex items-center justify-center"><X size={16} /></button>
@@ -212,6 +256,15 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
                 {tr("Your account signs with {wallet}. After you tap Approve, open {wallet}, accept the signature request and come back here.", { wallet: walletName })}
               </p>
             )}
+            {current.req.kind === 'xmtp' ? (
+              <div className="mt-4 flex items-center gap-3 rounded-2xl border border-[#e8e8e6] px-4 py-3" data-testid="link-send-history">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-medium text-[#141900]">{tr("Send my earlier messages too")}</span>
+                  <span className="mt-0.5 block text-[12.5px] leading-[1.45] text-[#626554]">{tr("They go from this phone to your computer, end-to-end encrypted. Without them, your chats open empty there.")}</span>
+                </span>
+                <LdSwitch checked={sendHistory} onChange={setSendHistory} label={tr("Send my earlier messages too")} disabled={busy} />
+              </div>
+            ) : null}
             <p className="mt-3 text-[12px] text-[#626554]">{tr("Sent end-to-end encrypted. Not this computer? Decline and unlink it in Settings → Linked devices.")}</p>
             <div className="mt-5 flex gap-2">
               <button type="button" onClick={decline} className="flex-1 h-11 rounded-xl border border-[#e8e8e6] text-[14px] hover:bg-[#f2ede4]">{tr("Decline")}</button>
@@ -221,8 +274,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
             </div>
           </>
         )}
-      </div>
-    </div>
+    </TopSheet>
   );
 }
 
