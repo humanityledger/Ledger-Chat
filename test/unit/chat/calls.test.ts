@@ -183,7 +183,11 @@ describe('call resume: network changes and voice → video', () => {
   const chat = read('components/terminal/LedgerChatV2.tsx');
 
   it('a dropped connection of a running call recovers instead of ending it', () => {
-    expect(chat).toMatch(/if \(active === conn && callStateRef\.current === 'active'\) \{ beginReconnectRef\.current\(\); return; \}/);
+    // Closed by the other device: its hang-up is on its way and recovery waits CLEAN_CLOSE_GRACE_MS. Dropped by
+    // the network: recovery starts at once. Never performEndCall in either case (24 Dec 2026).
+    const dropped = chat.slice(chat.indexOf("if (active === conn && callStateRef.current === 'active') {"), chat.indexOf('// Answered, but no network path was ever found'));
+    expect(dropped).toMatch(/if \(closedWhileUp\(conn\)\) \{\s*setTimeout\(\(\) => \{ if \(activeConnectionRef\.current === conn && callStateRef\.current === 'active'\) beginReconnectRef\.current\(\); \}, CLEAN_CLOSE_GRACE_MS\);\s*return;\s*\}\s*beginReconnectRef\.current\(\);\s*return;/);
+    expect(dropped).not.toContain('performEndCall');
     // Hanging up forgets the connection before closing it, so its close is not read as a loss.
     expect(chat).toMatch(/activeConnectionRef\.current = null;\s*callStateRef\.current = 'idle';\s*stopReconnectRef\.current\(\);/);
     // The deadline ends the call on both sides.
