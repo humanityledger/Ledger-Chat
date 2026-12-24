@@ -1,6 +1,5 @@
 {
   "Your face has not been checked": "尚未核验你的面部",
-  "We checked your document, not that you are its holder. With the face check of ZKPassport you also get the gold tick, and can use the cUSDC beta if you have a place.": "我们核验了你的证件，但没有核验你是持有人。通过 ZKPassport 面部核验后，你会获得金色标记；如有名额，还可使用 cUSDC 测试版。",
   "Ledger Chat checked the signature your country put in the chip of your document on {date}.": "Ledger Chat 已于 {date} 核验你的国家写入证件芯片的签名。",
   "We checked your document, not that you are its holder. With the face check of ZKPassport you also get the gold tick.": "我们核验了你的证件，但没有核验你是否为持有人。通过 ZKPassport 的人脸比对，你还会获得金色标记。"
 }
