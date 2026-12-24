@@ -12,6 +12,7 @@ import { privateKeyToAccount, generatePrivateKey } from 'viem/accounts';
 import { memoryAgentStore } from '@/lib/agents/store';
 import { answerPairing, CODE_ALPHABET, lookupPairing, normalizeCode, PAIR_TTL_SEC, pairStatement, pollPairing, sealFor, startPairing, type PairKv } from '@/lib/agents/pairing';
 import { linkAgent, listAgents } from '@/lib/agents/service';
+import { readDictionary } from '@/lib/i18n/fragments';
 // @ts-expect-error plain ESM package without types
 import * as agent from '../../../packages/ledgerchat-agent/src/link.js';
 
@@ -218,13 +219,13 @@ function createThief() { const e = createECDH('prime256v1'); e.generateKeys(); r
 describe('the screens', () => {
   const ui = readFileSync('components/agents/AgentLinkByCode.tsx', 'utf8');
   it('say who asks, what it can and cannot do, where the words go, and when not to approve', () => {
-    for (const s of ['Link {name} on {computer}?', 'It cannot read your other chats, send money or act as you.', 'What you write to it is read by the AI service that runs it', 'Approve only if you ran the command yourself']) expect(ui).toContain(s);
+    for (const s of ['Link {name} on {computer}?', 'It cannot read your other chats, send money or act as you.', 'What you write to it is read by the AI service that runs it', 'Approve only if you opened Ledger Agent yourself']) expect(ui).toContain(s);
   });
   it('every new sentence is translated', () => {
     const keys = [...ui.matchAll(/\bt\('([^']+)'/g)].map((m) => m[1]).concat([...ui.matchAll(/: '([A-Z][^']{20,})'/g)].map((m) => m[1]));
     expect(keys.length).toBeGreaterThan(15);
-    for (const l of ['es', 'de', 'ru', 'zh']) {
-      const d = JSON.parse(readFileSync(`lib/i18n/messages/${l}.json`, 'utf8'));
+    for (const l of ['es', 'de', 'ru', 'zh'] as const) {
+      const d = readDictionary(l);
       for (const k of keys) expect(d[k], `${l}: ${k}`).toBeTruthy();
     }
   });

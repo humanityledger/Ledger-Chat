@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ledgerchat-agent: link | setup | doctor | run | serve | mcp | send-test …
 import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, hostname } from 'node:os';
 import { join } from 'node:path';
 import { loadConfig, ConfigError, redacted } from '../src/config.js';
 import { createKey, loadKey, KeystoreError } from '../src/keystore.js';
@@ -11,6 +11,7 @@ import { FileStateStore } from '../src/state.js';
 import { LinkError } from '../src/link.js';
 import { acquireInstance, unlock, isLocked, ActivityLog, GuardError } from '../src/guard.js';
 import { homeDir, readSettings } from '../src/settings.js';
+import { StartError } from '../src/start.js';
 import { VERSION } from '../src/version.js';
 
 const err = (...a) => process.stderr.write(`${a.join(' ')}\n`);
@@ -18,7 +19,8 @@ const err = (...a) => process.stderr.write(`${a.join(' ')}\n`);
 const HELP = `ledgerchat-agent ${VERSION}: your AI agent messages you in Ledger Chat, end-to-end encrypted.
 
 Commands
-  link        start here: shows a QR and a code; approve it in Ledger Chat and it is linked
+  start       start here: links it, asks for a folder, checks Claude Code, and listens (what the icon opens)
+  link        only link: shows a QR and a code; approve it in Ledger Chat and it is linked
   mcp [NAME]  how to add it to an MCP client (claude-code, or any other)
   setup       link by hand, and choose folders and what may be done in each
   init        create the agent's own XMTP key (once) and print its address
@@ -67,9 +69,24 @@ async function main(argv) {
   const cmd = argv[0] || 'help';
   if (cmd === 'help' || cmd === '-h' || cmd === '--help') { console.log(HELP); return 0; }
   if (cmd === '-v' || cmd === '--version') { console.log(VERSION); return 0; }
+  if (cmd === 'start') {
+    const { runStart } = await import('../src/start.js');
+    const { terminalPrompts } = await import('../src/setup.js');
+    const cfg = loadConfig(process.env, { requireOwner: false });
+    if (!process.stdin.isTTY) throw new ConfigError('"start" asks questions: run it in a terminal.');
+    const p = terminalPrompts();
+    try { await runStart({ ask: p.ask, home: cfg.home, keyFile: cfg.keyFile, appUrl: cfg.appUrl, claudeBin: cfg.claudeBin, computer: hostname() }); } finally { p.close(); }
+    return main(['run']);
+  }
+  if (cmd === 'check-install') {
+    // The installer runs this last: do the libraries of this computer's system load?
+    await import('@xmtp/node-sdk-labs');
+    const { networkLabel } = await import('../src/transports.js');
+    console.log(`ledgerchat-agent ${VERSION} · ${networkLabel({ network: 'labs', labsEnv: 'production' })}`);
+    return 0;
+  }
   if (cmd === 'link') {
     const { runLink } = await import('../src/link.js');
-    const { hostname } = await import('node:os');
     const cfg = loadConfig(process.env, { requireOwner: false });
     const opt = (n) => { const i = argv.indexOf(`--${n}`); return i > 0 ? argv[i + 1] : undefined; };
     const { terminalPrompts } = await import('../src/setup.js');
@@ -81,7 +98,7 @@ async function main(argv) {
   }
   if (cmd === 'mcp') {
     const { clientHelp } = await import('../src/link.js');
-    console.log(clientHelp(argv[1]));
+    console.log(clientHelp(argv[1], process.env.LEDGERCHAT_LAUNCHER));
     return 0;
   }
   if (cmd === 'setup') {
@@ -109,7 +126,7 @@ async function main(argv) {
     const cfg = loadConfig(process.env, { requireOwner: false, urls: false });
     createKey(cfg.keyFile);
     const address = await agentAddress(cfg);
-    console.log(`Agent key created at ${cfg.keyFile}\nAgent address: ${address}\n\nNext: in Ledger Chat, open Settings → AI agents → Link an agent, paste this address, and copy the agent key it shows once into LEDGERCHAT_AGENT_KEY. Then run "ledgerchat-agent doctor".`);
+    console.log(`Agent key created at ${cfg.keyFile}\nAgent address: ${address}\n\nNext: in Ledger Chat, open Settings → Ledger Agent → Link an agent, paste this address, and copy the agent key it shows once into LEDGERCHAT_AGENT_KEY. Then run "ledgerchat-agent doctor".`);
     return 0;
   }
   if (cmd === 'whoami') {
@@ -185,6 +202,7 @@ async function main(argv) {
     };
     process.on('SIGINT', shutdown);
     process.on('SIGTERM', shutdown);
+    process.on('SIGHUP', shutdown); // the window was closed
     daemon.loop().catch((e) => { err(`ledgerchat-agent: ${e?.stack ?? e}`); shutdown(); });
     return null;
   }
@@ -192,8 +210,17 @@ async function main(argv) {
   return 2;
 }
 
+/** The icon opens a window that closes with the program: wait for Enter, or nobody would read why it stopped. */
+function hold() {
+  if (process.argv[2] !== 'start' || !process.stdin.isTTY) return;
+  err('\nEnter ↵');
+  process.stdin.resume();
+  process.stdin.once('data', () => process.exit());
+}
+
 main(process.argv.slice(2)).then((code) => { if (code !== null) process.exitCode = code; }).catch((e) => {
-  if (e instanceof ConfigError || e instanceof KeystoreError || e instanceof GuardError || e instanceof LinkError) { err(`ledgerchat-agent: ${e.message}`); process.exitCode = 2; return; }
-  err(`ledgerchat-agent: ${e?.stack ?? e}`);
-  process.exitCode = 1;
+  const said = [ConfigError, KeystoreError, GuardError, LinkError, StartError].some((K) => e instanceof K) || e?.closed;
+  err(`ledgerchat-agent: ${said ? e.message : e?.stack ?? e}`);
+  process.exitCode = said ? 2 : 1;
+  hold();
 });

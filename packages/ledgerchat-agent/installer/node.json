@@ -1,0 +1,12 @@
+{
+  "version": "22.24.0",
+  "source": "https://nodejs.org/dist/v22.24.0/SHASUMS256.txt",
+  "sha256": {
+    "win-x64.zip": "4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366",
+    "darwin-arm64.tar.gz": "3c50870c74752340f1413be9b5005f1b1d71dbbe8e1a890a9425568614a75b5b",
+    "darwin-x64.tar.gz": "c31d8e8e0312aa534472f9bbc08745cc00df11ec32038a29a52c34a486478741",
+    "linux-x64.tar.gz": "041b90ba23e6cdf953295aa9eb437e4eba1e161eb492d52b63c1860ae428a463",
+    "linux-arm64.tar.gz": "c43161714546e5d65752727747aa2cec49248b03429bc26d406a8c1b097cee85",
+    "linux-x64-musl.tar.gz": "31ee29a063c5363254ac0f40ba9f11dd38eb3663e0b1be0a5415624a50beea84"
+  }
+}

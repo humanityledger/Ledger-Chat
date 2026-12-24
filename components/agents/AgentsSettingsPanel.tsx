@@ -1,6 +1,6 @@
 'use client';
 /**
- * Settings > AI agents (docs/design/AGENT_BRIDGE.md §3): link an agent, see when each was last used,
+ * Settings > Ledger Agent (docs/design/AGENT_BRIDGE.md §3): link an agent, see when each was last used,
  * revoke one. The agent key is shown once, right after linking, and never again.
  */
 import React, { useState } from 'react';
@@ -9,13 +9,14 @@ import { AGENT_CHAT_PATH } from '@/lib/assistant/config';
 import { useAgentEntry } from '@/lib/assistant/pilot';
 import { useT } from '@/lib/i18n/client';
 import { useLinkedAgents } from '@/lib/agents/linked-agents';
+import { AgentInstall } from './AgentInstall';
 import { AgentLinkByCode } from './AgentLinkByCode';
 
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
 const NAME_RE = /^[\p{L}\p{N} ._-]{1,40}$/u;
 
 const ERRORS: Record<string, string> = {
-  BAD_ADDRESS: 'That is not an agent address. Run "npx ledgerchat-agent init" and paste the address it prints.',
+  BAD_ADDRESS: 'That is not an agent address. Run "ledgerchat-agent init" and paste the address it prints.',
   BAD_NAME: 'Use up to 40 letters, numbers, spaces, dots, dashes or underscores.',
   SELF_LINK: 'That is your own address. Paste the address of the agent.',
   ALREADY_LINKED: 'This agent is already linked.',
@@ -72,7 +73,7 @@ export function AgentsSettingsPanel() {
   return (
     <div className="max-w-2xl mx-auto w-full px-4 py-5 pb-16 space-y-5" data-testid="agents-settings">
       <div className="lg-card rounded-[20px] border border-[#e8e8e6] bg-white p-5 space-y-2">
-        <p className="flex items-center gap-2 text-[15px] font-semibold text-[#141900]"><Bot size={18} strokeWidth={2} aria-hidden="true" />{t('AI agents')}</p>
+        <p className="flex items-center gap-2 text-[15px] font-semibold text-[#141900]"><Bot size={18} strokeWidth={2} aria-hidden="true" />Ledger Agent</p>
         <p className="text-[14px] leading-relaxed text-[#4b4f3b]">{t('A linked agent, such as Claude Code on your computer, can message you here and ask before risky steps. It has its own identity, sees only your chat with it, and cannot send money or act as you.')}</p>
       </div>
 
@@ -89,6 +90,7 @@ export function AgentsSettingsPanel() {
         <p className="text-[14px] text-[#626554]">{t('Agents are not available on this server yet.')}</p>
       ) : (
         <>
+          <AgentInstall />
           <AgentLinkByCode />
 
           <details className="lg-card rounded-[20px] border border-[#e8e8e6] bg-white p-5">

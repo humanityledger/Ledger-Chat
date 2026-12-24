@@ -9,6 +9,7 @@ La entrada sin verificar termina el 31-12-2026 a las 23:59:59 UTC (la 1:59:59 de
 | El pase de ZKPassport dura 12 horas y solo se renovaba al abrir el chat. Hasta el 31 no se exige; un segundo después, sí | **Personas verificadas** con la pestaña abierta o la app dormida más de 12 horas | 403 en casi todas las API hasta recargar | Se renueva cada 4 horas y al volver. Si aun así llega un 403, se renueva y la petición se repite sola |
 | Al abrir la app con el pase caducado | Personas verificadas, una vez al día o más | Una tarjeta «Ya estás verificado» durante 6 segundos | Vuelve sola a la página que abrió |
 | La página abierta que cruza la hora | Cuentas sin verificar | Dejaba de funcionar sin decir nada | Un aviso con las dos salidas: verificarse o abrir la private wallet. No interrumpe un pago en curso |
+| Si la base de datos no contestaba, `/api/personhood/status` decía «no verificada» y retiraba el pase | Personas verificadas, durante un corte | Desde el 1 de enero, un corte de segundos las habría mandado a verificarse otra vez | Contesta 503 y no toca el pase. Quien decide dejar entrar sigue cerrando ante la duda |
 
 ## Qué responde el servidor
 
