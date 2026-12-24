@@ -39,6 +39,17 @@ with the same id and the page's own token, so the server gives the id back to it
 Hanging up, the microphone and the camera are told on the call's own data channel
 (`lib/calls/control.ts`): "bye" goes before the close, and "Muted" and "Camera off" show on the other side.
 
+### Weak networks (3G, the edge of coverage)
+
+The browser lowers the picture by itself, and does it well down to a good 3G. Below that, each side
+decides once a second what it sends (`lib/calls/adapt.ts`): everything, a small picture (180 lines, 12 a
+second), or only the voice. A stopped picture is not a camera turned off: the other side reads "Video
+paused: weak connection", yours says "Paused", and it comes back by itself. After a path that was lost, a
+call starts again with the small picture. `NEXT_PUBLIC_CALL_ADAPT=0` turns this off.
+
+`scripts/ui/slow-link.mjs` slows one person's road to the relay (speed, queue, delay, losses in runs), with
+the networks of Part 7 of `docs/plan/PROMPT_LLAMADAS_2026-12-24.md`.
+
 ### Voice → video
 
 The camera button is shown in voice calls. Turning it on adds a camera track and sends it on a

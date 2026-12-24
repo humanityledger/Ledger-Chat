@@ -1159,6 +1159,13 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Texts corrected (landing, /security, Settings, developer page, public changelog, es/de/ru/zh) and documents (dossier §7, threat models, F-01, data inventory, migration plan). check:copy fails if the claim returns.
 - Evidence: docs/audit/VERIFICATION_2026-12-24_LOCAL_COPY.md. Not verified on a phone or in production.
 
+## 24 Dec 2026 — Calls: on a weak network the voice goes first (claude/llamadas-calidad-adaptativa)
+- Measured first, with a slow road per person (scripts/ui/slow-link.mjs): the browser adapts well on 4G and a good 3G; at the edge of coverage the picture drowned the voice (58 % lost).
+- lib/calls/adapt.ts: a small picture on a bad 3G, only the voice below that, said on both screens, and back by itself. Voice lost at the edge: 8 to 13 %, about what that network loses alone. The picture stops 3 to 5 s after the network falls.
+- Tried without effect: larger voice packets through adaptivePtime.
+- NEXT_PUBLIC_CALL_ADAPT turns it off (on when empty).
+- Evidence: docs/audit/VERIFICATION_2026-12-24_CALL_WEAK_NETWORKS.md. Not verified on a real network, a phone or Safari.
+
 ## 24 Dec 2026 — Calls: the screen at the tap, and back on the new network in seconds (claude/llamadas-arranque-y-red)
 - lib/calls/network.ts listens to the path twice a second: silence starts the recovery at 3 s (1.2 s after a change of network) instead of near 10. Measured with two people: 10.9 s without voice before, 3.7 to 5.5 s after.
 - A new connection is taken when it has a path, not when its answer arrives: turning the camera on cut the voice for up to 1.6 s.
