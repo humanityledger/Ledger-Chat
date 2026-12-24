@@ -38,6 +38,7 @@ export function Panel({ agent, onClose }: { agent: Agent; onClose: () => void })
   const locale = useLocale();
   const { prefs, setPrefs } = agent;
   const [about, setAbout] = useState(prefs.about);
+  const [asking, setAsking] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null;
@@ -58,15 +59,21 @@ export function Panel({ agent, onClose }: { agent: Agent; onClose: () => void })
           <button type="button" className={s.rowButton} onClick={() => { agent.fresh(); onClose(); }} data-testid="agent-new">{t('New conversation')}</button>
           {agent.chats.length > 0 && (
             <ul className={s.chats}>
-              {agent.chats.map((c) => (
+              {agent.chats.map((c) => (asking === c.id ? (
+                <li key={c.id} className={s.asking} role="group" aria-label={`${t('Delete')}: ${titleOf(c, t('Conversation'))}`}>
+                  <span>{t('It cannot be brought back.')}</span>
+                  <button type="button" className={s.danger} autoFocus onClick={() => { setAsking(null); void agent.remove(c); }}>{t('Delete')}</button>
+                  <button type="button" className={s.plainButton} onClick={() => setAsking(null)}>{t('Cancel')}</button>
+                </li>
+              ) : (
                 <li key={c.id}>
                   <button type="button" className={s.chatRow} onClick={() => { agent.show(c); onClose(); }} aria-current={c.id === agent.chat.id || undefined}>
                     <span dir="auto">{titleOf(c, t('Conversation'))}</span>
                     <small>{new Date(c.at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</small>
                   </button>
-                  <button type="button" className={s.plainButton} onClick={() => void agent.remove(c)} aria-label={`${t('Delete')}: ${titleOf(c, t('Conversation'))}`}>{t('Delete')}</button>
+                  <button type="button" className={s.plainButton} onClick={() => setAsking(c.id)} aria-label={`${t('Delete')}: ${titleOf(c, t('Conversation'))}`}>{t('Delete')}</button>
                 </li>
-              ))}
+              )))}
             </ul>
           )}
         </section>

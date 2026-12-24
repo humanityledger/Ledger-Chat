@@ -99,7 +99,9 @@
 .page .box textarea:focus-visible { outline: 0; }
 .box textarea::placeholder, .field input::placeholder, .field textarea::placeholder { color: var(--hl-ink-3); opacity: 1; }
 .tools { display: flex; align-items: center; gap: 4px; }
-.toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--hl-ink-2); font: inherit; font-size: 15px; cursor: pointer; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--hl-ink-2); font: inherit; font-size: 15px; cursor: pointer; }
+.toggle svg { flex: none; }
+.toggle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toggle:hover { background: var(--hl-bg-hover); }
 .toggle[aria-pressed='true'] { color: var(--ink); border-color: var(--ink); font-weight: 560; }
 .send, .stop { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 0; cursor: pointer; }
@@ -125,12 +127,15 @@
 .panelBody legend { padding: 0 0 12px; }
 .chats { list-style: none; padding: 0; }
 .chats li { display: flex; align-items: center; border-top: 1px solid var(--hl-border); }
+.chats .asking { gap: 8px; min-height: 52px; font-size: 15px; }
+.asking span { flex: 1; min-width: 0; }
 .chatRow { flex: 1; min-width: 0; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .chatRow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chatRow[aria-current] span { font-weight: 600; }
 .chatRow small, .choice small { flex: none; font-size: 14px; color: var(--hl-ink-3); font-variant-numeric: tabular-nums; }
 .choice { display: grid; grid-template-columns: 24px 1fr auto; gap: 12px; align-items: center; min-height: 56px; border-top: 1px solid var(--hl-border); cursor: pointer; }
 .choice span { display: grid; }
+.choice > small { text-align: right; max-width: 9em; }
 .choice b { font-weight: 560; }
 .caps { display: flex; flex-wrap: wrap; gap: 8px; }
 .cap { position: relative; cursor: pointer; }

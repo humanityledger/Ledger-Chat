@@ -1,7 +1,7 @@
 /** The agent on the phone, without its screen: what leaves, what it costs, what comes back (docs/design/AGENT_ON_PHONE.md). */
 import { describe, expect, it, vi } from 'vitest';
 import { ASK_FIRST_MICRO, MAX_ANSWER, MIN_ANSWER, monthOf, planSend } from '@/lib/assistant/budget';
-import { AgentError, ask, checkKey, countTokens, troubleOf, type Fetch } from '@/lib/assistant/client';
+import { AgentError, ask, checkKey, countTokens, SILENCE_MS, troubleOf, type Fetch } from '@/lib/assistant/client';
 import { agentChatCsp, agentChatOn, API_ORIGIN } from '@/lib/assistant/config';
 import { fitInside, readyPdf, toBase64 } from '@/lib/assistant/files';
 import { harmless, quotable, safeDraft } from '@/lib/assistant/handoff';
@@ -200,6 +200,27 @@ describe('talking to Anthropic', () => {
   it('an error in the middle keeps the words too', async () => {
     const r = await ask({ key: KEY, body: body(), fetch: async () => sse([start(), ...words(0, 'Some'), { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } }]) });
     expect(r).toMatchObject({ text: 'Some', ending: 'broken', trouble: { trouble: 'busy' } });
+  });
+  it('a line that stays open and silent ends by itself, and one that keeps talking does not', async () => {
+    vi.useFakeTimers();
+    try {
+      const hang: Fetch = (_u, init) => new Promise((_r, no) => { init.signal!.addEventListener('abort', () => no(new DOMException('x', 'AbortError'))); });
+      const key = checkKey(KEY, hang).then(() => null, (e: AgentError) => e.trouble);
+      const count = countTokens(KEY, body(), hang).then(() => null, (e: AgentError) => e.trouble);
+      const whole = ask({ key: KEY, body: body(), fetch: hang }).then(() => null, (e: AgentError) => e.trouble);
+      await vi.advanceTimersByTimeAsync(SILENCE_MS + 1);
+      expect(await Promise.all([key, count, whole])).toEqual(['offline', 'offline', 'offline']);
+      // Pings every minute for ten minutes: Anthropic is thinking, and the call goes on.
+      let out: ReadableStreamDefaultController<Uint8Array>; let gone = false;
+      const say = (e: object) => out.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(e)}\n\n`));
+      const slow = ask({ key: KEY, body: body(), fetch: async (_u, init) => new Response(new ReadableStream<Uint8Array>({ start(c) { out = c; init.signal!.addEventListener('abort', () => { gone = true; c.error(new DOMException('x', 'AbortError')); }); } })) });
+      await vi.advanceTimersByTimeAsync(1); say(start());
+      for (let i = 0; i < 10; i++) { await vi.advanceTimersByTimeAsync(60_000); say({ type: 'ping' }); }
+      expect(gone).toBe(false);
+      for (const e of words(0, 'Half')) say(e);
+      await vi.advanceTimersByTimeAsync(SILENCE_MS + 1);
+      expect(await slow).toMatchObject({ text: 'Half', ending: 'broken', trouble: { trouble: 'offline' } });
+    } finally { vi.useRealTimers(); }
   });
   it('stopping is not an error', async () => {
     const stop = new AbortController();

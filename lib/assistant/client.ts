@@ -36,6 +36,24 @@ function call(f: Fetch, key: string, path: string, body?: unknown, signal?: Abor
   });
 }
 
+/** A short question must be answered in this time; a long answer must give a sign of life in this other one. */
+export const SHORT_MS = 25_000;
+export const SILENCE_MS = 90_000;
+
+/**
+ * Stops when the person stops, and also when nothing has arrived for `ms`: a phone that changes network can leave a call
+ * open for ever, with no error. `alive` starts the wait again.
+ */
+function watch(ms: number, person?: AbortSignal) {
+  const c = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const alive = () => { clearTimeout(timer); timer = setTimeout(() => c.abort(), ms); };
+  const stop = () => c.abort();
+  if (person?.aborted) stop(); else person?.addEventListener('abort', stop, { once: true });
+  alive();
+  return { signal: c.signal, alive, end: () => { clearTimeout(timer); person?.removeEventListener('abort', stop); } };
+}
+
 /** What went wrong, in terms the page can explain. */
 export function troubleOf(status: number, type: string, message: string): Trouble {
   if (/CORS requests are not allowed/i.test(message)) return 'browser';
@@ -69,18 +87,25 @@ const reach = async (go: () => Promise<Response>, signal?: AbortSignal): Promise
 
 /** Asks for the list of models: free, sends nothing of the person's, and fails if the key is wrong. */
 export async function checkKey(key: string, f: Fetch = browserFetch): Promise<string[]> {
-  const res = await reach(() => call(f, key, '/v1/models?limit=100'));
-  const v = (await res.json()) as { data?: Array<{ id?: unknown }> };
-  return (Array.isArray(v?.data) ? v.data : []).map((m) => String(m?.id ?? ''));
+  const w = watch(SHORT_MS);
+  try {
+    const res = await reach(() => call(f, key, '/v1/models?limit=100', undefined, w.signal));
+    const v = (await res.json()) as { data?: Array<{ id?: unknown }> };
+    return (Array.isArray(v?.data) ? v.data : []).map((m) => String(m?.id ?? ''));
+  } catch (e) { throw e instanceof AgentError ? e : new AgentError('offline'); } finally { w.end(); }
 }
 
 /** Anthropic's own count of a prompt, free. Used for documents, whose length cannot be guessed from their size. */
 export async function countTokens(key: string, body: Prepared['body'], f: Fetch = browserFetch, signal?: AbortSignal): Promise<number> {
   const { model, system, messages, tools } = body;
-  const res = await reach(() => call(f, key, '/v1/messages/count_tokens', { model, system, messages, ...(tools ? { tools } : {}) }, signal), signal);
-  const n = Number(((await res.json()) as { input_tokens?: unknown })?.input_tokens);
-  if (!Number.isFinite(n) || n <= 0) throw new AgentError('busy');
-  return Math.ceil(n);
+  // Longer than the key's: the document has to go up first, and a phone's connection can be slow.
+  const w = watch(SILENCE_MS, signal);
+  try {
+    const res = await reach(() => call(f, key, '/v1/messages/count_tokens', { model, system, messages, ...(tools ? { tools } : {}) }, w.signal), signal);
+    const n = Number(((await res.json()) as { input_tokens?: unknown })?.input_tokens);
+    if (!Number.isFinite(n) || n <= 0) throw new AgentError('busy');
+    return Math.ceil(n);
+  } catch (e) { throw e instanceof AgentError || signal?.aborted ? e : new AgentError('offline'); } finally { w.end(); }
 }
 
 export interface Reply { text: string; sources: Source[]; usage: Usage; ending: Ending; trouble?: AgentError }
@@ -103,11 +128,13 @@ export async function ask(p: { key: string; body: Prepared['body']; signal?: Abo
   });
   for (;;) {
     const answer = new Answer();
+    const w = watch(SILENCE_MS, p.signal);
     try {
-      const res = await reach(() => call(f, p.key, '/v1/messages', { ...p.body, messages }, p.signal), p.signal);
+      const res = await reach(() => call(f, p.key, '/v1/messages', { ...p.body, messages }, w.signal), p.signal);
       if (!res.body) throw new AgentError('busy');
       answers.push(answer);
       for await (const e of readEvents(res.body)) {
+        w.alive();
         if (e.type === 'error') {
           const err = e.error as { type?: unknown; message?: unknown } | undefined;
           throw new AgentError(troubleOf(0, String(err?.type ?? 'api_error'), String(err?.message ?? '')));
@@ -121,7 +148,7 @@ export async function ask(p: { key: string; body: Prepared['body']; signal?: Abo
       // Something was counted, so something was paid: say what, with whatever arrived.
       if (answers.some((a) => a.usage.input + a.usage.cacheRead + a.usage.cacheWrite > 0)) return close('broken', trouble);
       throw trouble;
-    }
+    } finally { w.end(); }
     if (p.signal?.aborted) return close('stopped');
     if (!answer.finished) return close('broken', new AgentError('offline'));
     if (answer.stop === 'pause_turn' && answers.length <= MAX_PAUSES) {

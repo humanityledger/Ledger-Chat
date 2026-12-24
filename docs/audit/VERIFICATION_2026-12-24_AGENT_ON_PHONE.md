@@ -1,0 +1,32 @@
+# Ledger Agent en el móvil: comprobaciones del 24-12-2026
+
+Diseño: `docs/design/AGENT_ON_PHONE.md`. Apagado por defecto (`NEXT_PUBLIC_AGENT_CHAT`).
+
+## Demostrado
+
+- **Contra la API real de Anthropic, sin clave válida:** acepta llamadas desde un navegador (CORS y versión `2026-10-21`). Con una clave inventada, la página real en Chrome recibe su 401 en `/v1/models` y en `/v1/messages`, y lo explica con una salida.
+- **Tests** (`test/unit/assistant/`): precios contra el ejemplo resuelto de Anthropic, límite mensual, respuesta cortada por cualquier byte, búsqueda en pausa, red que se corta o se queda muda, doce errores distintos, conversación borrada o abandonada a mitad de una respuesta, almacén cifrado, política de la página y mensajes de otro origen. Se rompió el código a propósito en 12 puntos, y los tests lo detectaron.
+- **Navegador:** 390, 320, 360 y 1280 px en español, alemán, ruso, chino e inglés. Nada se sale de la pantalla y los botones miden 44 px o más.
+- **Sobre el chat:** en el banco de pruebas del chat, el mensaje llega a la hoja y el borrador vuelve entero. Si la hoja no carga, lo dice y se puede cerrar.
+- **La página no puede hablar con nadie más:** `fetch`, XHR, WebSocket, `sendBeacon` y un formulario hacia nuestro servidor, bloqueados por el navegador.
+
+## No verificado
+
+- **Una respuesta de pago con una clave real.** Es la prueba que falta y la hace el operador.
+- iPhone y Android reales: teclado, cámara, pegar la clave, volver atrás.
+- La opción del menú de un mensaje y la fila de la lista dentro de una sesión con XMTP.
+- Un lector de pantalla.
+
+## Prueba del operador (unos cinco minutos)
+
+La clave se pega solo en la página. No se manda por ningún chat.
+
+1. En la Consola de Anthropic, crear una clave solo para esto, con un límite bajo.
+2. Abrir el agente desde la lista de chats, aceptar y pegar la clave.
+3. Preguntar algo. La respuesta aparece poco a poco, con su precio debajo.
+4. Añadir la foto de una carta y tocar «Explicar una carta o un contrato».
+5. En un chat, mantener pulsado un mensaje → «Preguntar a Ledger Agent» → «Escribir una respuesta» → «Ponerlo en el chat».
+6. Encender «Buscar en internet» y preguntar por el tiempo: debe citar sus fuentes.
+7. Parar una respuesta larga a la mitad.
+8. Comparar el gasto de la pantalla con el de la Consola.
+9. «Borrarlo todo» y comprobar que vuelve a pedir la clave.

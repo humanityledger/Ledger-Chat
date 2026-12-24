@@ -237,7 +237,7 @@ function Talk({ agent, quote, setQuote, canDraft, onSettings }: { agent: Agent; 
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia('(pointer: fine)').matches) { e.preventDefault(); void submit(); } }} />
             <div className={s.tools}>
               <button type="button" className={s.icon} onClick={() => picker.current?.click()} aria-label={t('Add a photo or a PDF')}><Plus size={20} aria-hidden="true" /></button>
-              <button type="button" className={s.toggle} aria-pressed={agent.prefs.search} onClick={() => agent.setPrefs({ search: !agent.prefs.search })} data-testid="agent-search"><Globe size={16} aria-hidden="true" /> {t('Search the web')}</button>
+              <button type="button" className={s.toggle} aria-pressed={agent.prefs.search} onClick={() => agent.setPrefs({ search: !agent.prefs.search })} data-testid="agent-search"><Globe size={16} aria-hidden="true" /><span>{t('Search the web')}</span></button>
               <span className={s.space} />
               {busy
                 ? <button type="button" className={s.stop} onClick={agent.stop} aria-label={t('Stop')} data-testid="agent-stop"><Square size={14} fill="currentColor" aria-hidden="true" /></button>
