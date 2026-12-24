@@ -54,7 +54,7 @@ export function IdentitySettingsPanel({ wallet }: { wallet: string }) {
           {method === 'chip' ? (
             <div className="lg-group rounded-[20px] p-5 space-y-3">
               <p className="text-[15px] font-semibold text-[#141900]">{t('Your face has not been checked')}</p>
-              <p className="text-[14px] leading-relaxed text-[#626554]">{t('We checked your document, not that you are its holder. With the face check of ZKPassport you also get the gold tick, and can use the cUSDC beta if you have a place.')}</p>
+              <p className="text-[14px] leading-relaxed text-[#626554]">{t('We checked your document, not that you are its holder. With the face check of ZKPassport you also get the gold tick.')}</p>
               <Link href="/connect?verify=1&face=1" className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-[#141900] text-white text-[15px] font-semibold">{t('Verify with ZKPassport')}</Link>
             </div>
           ) : needsName ? (
