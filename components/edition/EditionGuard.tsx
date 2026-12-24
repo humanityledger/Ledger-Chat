@@ -5,7 +5,7 @@
  */
 import React, { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { insteadInMessaging, pageInMessaging } from '@/lib/edition/play';
+import { insteadInMessaging, pageInMessaging } from '@/lib/edition/pages';
 import { useInsideApp } from './useMoneyInApp';
 
 export function EditionGuard({ children }: { children: React.ReactNode }) {
