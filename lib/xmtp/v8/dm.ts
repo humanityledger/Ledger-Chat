@@ -10,12 +10,12 @@
  *  - one send per user action: the idempotency key makes a retried send the same message, not a second;
  *  - a stream that fails is reported with its state, never swallowed.
  */
-import type { ConnectionState, PublicIdentity } from '@xmtp/browser-sdk-v8';
+import type { Client, ConnectionState, PublicIdentity } from '@xmtp/browser-sdk-v8';
 
 export interface V8Message {
   readonly id: string;
   readonly senderInboxId: string;
-  readonly content: { readonly kind: string; readonly value?: string };
+  readonly content: { readonly kind: string; readonly value?: unknown };
 }
 export interface V8MessageStream extends AsyncIterable<V8Message> {
   return(): Promise<IteratorResult<V8Message>>;
@@ -34,9 +34,15 @@ export interface V8Conversations {
   createDm(peer: PublicIdentity): Promise<V8Dm>;
 }
 export interface V8ClientLike {
-  conversations(): V8Conversations;
-  inboxId(): string;
+  readonly conversations: V8Conversations;
+  readonly inboxId: string;
 }
+/**
+ * The compiler checks the slice above against the real SDK. Until 24 Dec 2026 `conversations` was
+ * written here as a method; it is a property, so opening a chat would have thrown, and the tests passed
+ * because their fake had the same mistake.
+ */
+export const asV8Client = (client: Client): V8ClientLike => client;
 
 export class DmInputError extends Error {}
 
@@ -50,7 +56,7 @@ export function peerIdentity(address: string): PublicIdentity {
 /** The DM with a peer: the existing one if there is one, otherwise a new one. `create: false` only reads. */
 export async function openDm(client: V8ClientLike, peerAddress: string, opts: { create?: boolean } = {}): Promise<V8Dm | null> {
   const id = peerIdentity(peerAddress);
-  const convos = client.conversations();
+  const convos = client.conversations;
   const found = await convos.getDmByIdentity(id);
   if (found) return found;
   if (opts.create === false) return null;

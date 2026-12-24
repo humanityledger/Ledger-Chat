@@ -31,7 +31,7 @@ What "our own XMTP" means here:
 | Reaching people on other XMTP apps | Yes | **No.** Self-hosted networks do not interconnect, and everyone in a conversation must use the same deployment |
 | Existing conversations | Active | **Read-only after import.** Imported conversations can be read but cannot send or receive. New conversations are created on our network |
 | Contacts | Already connected | Each contact must sign in to Ledger Chat on the new network before you can message them there |
-| Local message database | Encrypted with our device key (`lib/xmtp/device-key-vault.ts`) | **Not encrypted by the SDK.** SDK 8 rejects `storage.encryptionKey` (section 6, R3) |
+| Local message database | **Not encrypted**: SDK 5.2 ignores the key it is given (corrected 24 Dec 2026, `docs/security/XMTP_DB_KEY.md`) | **Not encrypted**: SDK 8 rejects `storage.encryptionKey` (section 6, R3) |
 | Identity | Ethereum wallet | Ethereum wallet, plus optional passkey and handle identities |
 | Usernames | Our server's registry | XMTP handles (`name#1234`) can replace or back our registry (phase M4) |
 | Installations | 10 per inbox | 10 per inbox by default (`[mls] max_installations_per_inbox`) |
@@ -95,7 +95,7 @@ Each phase is a pull request (or several), with tests in CI, and ends with an up
 |---|---|---|
 | R1 | Release candidates. An `rc` backend or SDK can change its schema or API | Pin by digest, stay on staging until stable, and back up Postgres before each upgrade |
 | R2 | No in-place upgrade path. A schema change can need a fresh database | Do not move users (M6) until XMTP documents upgrades, and rehearse the upgrade in M7 |
-| R3 | The SDK 8 browser database is not encrypted | Raise it with XMTP. Until then, state it in `DATA_INVENTORY.md` and the security pages, keep our own metadata encrypted (`lib/chat/indexeddb.ts`), and offer the app lock. Never claim encryption at rest for the XMTP store |
+| R3 | The browser database is not encrypted, today or with SDK 8. Moving does not make it worse | Said on the landing, the security page, `DATA_INVENTORY.md` and `docs/security/XMTP_DB_KEY.md`, which has the plan to encrypt it for real. Never claim encryption at rest for the XMTP store: `check:copy` fails if a page does |
 | R4 | No interoperability. People on other XMTP apps cannot reach us | Say so before the cutover; it is the price of independence |
 | R5 | Losing active conversations. Imported history is read-only | Reconnect in one tap (M6) and keep the archive on the device |
 | R6 | We become the operator: uptime, abuse, backups, legal requests | M7 runbook, rate limits, access only for signed-in users, and retention set to 90 days |
@@ -129,3 +129,17 @@ When scaling past staging on `xmtp.ledgerchat.org` to 3M+ MAU / 300k+ concurrent
 2. **Database (PostgreSQL 17+):** Use dedicated primary + read replica sizing with `max_connections` front-ended by PgBouncer (transaction mode for read queries, session mode where prepared statements require), SSD NVMe storage, and daily PITR backups before schema/image upgrades.
 3. **Auth & JWKS CDN Offloading:** `/api/xmtp/jwks` serves `Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400` + weak `ETag` so CDN edge shields Origin during cluster restarts. `/api/xmtp/token` performs zero database reads (stateless HMAC `sub` + ES256 signing + Redis sliding rate limit).
 4. **Browser Client Budget:** Set `maxDms` (default 250 recent DMs) and persistent IndexedDB `inboxId -> Ethereum address` LRU cache (`hl_xmtp_inbox_cache_v1`) with batch `inboxStateFromInboxIds` resolution before streaming.
+
+## 10. Where the work is described now (24 December 2026)
+
+The phases, the attacks to try, the performance budgets and the plan for the day of the move are in [`docs/plan/PROMPT_XMTP_PROPIO_2026-12-24.md`](../plan/PROMPT_XMTP_PROPIO_2026-12-24.md). Where it differs from sections 5 to 7 above, that document is the newer one.
+
+Found and settled in code that day, with the switch still off:
+
+| What | Why it mattered | Where |
+|---|---|---|
+| The inbox id stays the same on both networks | SDK 8 derives another one by default. The G7 proofs name inbox ids, and an archive can only be imported into its own inbox | `INBOX_NONCE`, `test/unit/xmtp/inbox-id.test.ts` (compares the two real engines) |
+| The database on the device is named after the server's identifier | It was named after the address: moving from `fly.dev` to `xmtp.ledgerchat.org` would have given everybody a new database and a new installation. The SDK also refused that name, because of its colons | `storageLabel` |
+| The client stops when another server answers | A production build pointed at the test server would have registered people there | `V8WrongServerError`, `NEXT_PUBLIC_XMTP_BACKEND_ID` |
+| `conversations` is a property in SDK 8 | `lib/xmtp/v8/dm.ts` called it as a method. The tests passed because their fake had the same mistake; the compiler now checks it against the real types | `asV8Client` |
+| What the app uses of SDK 5.2 | 53 members, each with its replacement. A test fails when a new one appears without a row | `scripts/xmtp/sdk-surface.mjs`, `scripts/xmtp/sdk-map.json` |

@@ -6,6 +6,8 @@ import { alertShows } from '@/lib/privacy/defaults';
 import { setLinkPreviewsEnabled } from '@/lib/chat/link-previews';
 import { HistoryBackupSheet } from '@/components/chat/settings/HistoryBackupSheet';
 import { NodeChoiceSheet } from '@/components/chat/settings/NodeChoiceSheet';
+import { RelaySheet } from '@/components/chat/settings/RelaySheet';
+import { relayEnabled } from '@/lib/relay/relays';
 import { PaymentsSettingsSheet } from '@/components/chat/settings/PaymentsSettingsSheet';
 import { PublicTipTokenPicker } from '@/components/chat/settings/PublicTipTokenPicker';
 import { MemoryDiagnostics } from '@/components/chat/settings/MemoryDiagnostics';
@@ -30,7 +32,7 @@ import {
   QrCode, Link, Unlink, Sun, Sliders, HardDrive, Archive, Clock,
   Mic, Video, VideoOff, WifiOff, BellOff, BellRing, EyeOff, FileText, Star, Hash,
   ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle,
-  Pencil, History, Gamepad2, Smile,
+  Pencil, History, Gamepad2, Smile, Server,
 } from 'lucide-react';
 import { IdentitySettingsPanel, IdentitySummary } from '@/components/personhood/IdentitySettingsPanel';
 import { GoldTick, GoldTickFor } from '@/components/personhood/GoldTick';
@@ -1550,6 +1552,16 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   toggle={!!settings.webrtc_ip_masking}
                   onToggle={v => updateSetting('webrtc_ip_masking', v)}
                 />
+                {/* Design 209 (wave 89): the Ledger Relay list, only where the build switches relays on
+                    (NEXT_PUBLIC_LEDGER_RELAY=1, lib/relay/relays.ts); without the flag nothing here changes. */}
+                {relayEnabled() && (
+                  <Row
+                    icon={<Server size={18} />}
+                    label={tr("Relay")}
+                    sublabel={tr("Your organisation's relays, or one of your own")}
+                    onTap={() => setModal('call_relay')}
+                  />
+                )}
               </Group>
 
               {/* Design 180 (wave 53): how a call starts (lib/calls/start-prefs.ts, applied by LedgerChatV2
@@ -1647,7 +1659,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       const opfs = storageUsage.opfsFiles.reduce((a, f) => a + f.bytes, 0);
                       const d = storageUsage.details;
                       const rows: { label: string; bytes: number; hint: string }[] = [
-                        { label: tr("Message database"), bytes: Math.max(opfs, d?.fileSystem ?? 0), hint: tr("Your encrypted messages and this device's keys. Not cache.") },
+                        { label: tr("Message database"), bytes: Math.max(opfs, d?.fileSystem ?? 0), hint: tr("Your messages and this device's keys. Not cache.") },
                         { label: tr("Private wallet and local data"), bytes: d?.indexedDB ?? 0, hint: tr("Private wallet notes, prover files and the local copy of messages.") },
                         { label: tr("Offline app files"), bytes: (d?.caches ?? 0) + (d?.serviceWorker ?? 0), hint: tr("{count} files. Cleared by Clear cache.", { count: storageUsage.cacheEntries }) },
                         { label: tr("Settings and lists"), bytes: storageUsage.localBytes, hint: tr("{count} Ledger Chat items.", { count }) },
@@ -2027,6 +2039,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
               {/* ── Clear Cache ── */}
               {modal === 'history_backup' && <HistoryBackupSheet account={myAddress || address} onClose={() => setModal(null)} />}
               {modal === 'aztec_node' && <NodeChoiceSheet onClose={() => setModal(null)} />}
+              {modal === 'call_relay' && <RelaySheet onClose={() => setModal(null)} />}
               {modal === 'payments_settings' && <PaymentsSettingsSheet onClose={() => setModal(null)} />}
               {modal === 'clearCache' && (() => {
                 // Design 215 (14 Dec 2026): what goes and what stays, then one action. The board lists

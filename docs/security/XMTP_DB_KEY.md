@@ -1,33 +1,48 @@
-# The signature asked when Ledger Chat opens
+# The copy of the messages in the browser is not encrypted
 
-## What happens
+Corrected on 24 December 2026. From 13 November to that day this page said the opposite.
 
-Each time a tab opens Ledger Chat, the wallet is asked for one signature over a fixed message ("Ledger Chat: unlock my message database on this device", with the account and `hl/xmtp-db/v1`). Signing is free and sends nothing to a chain. From that signature the page derives, with HKDF-SHA256, the 32 byte key of the local XMTP database (`lib/xmtp/db-key.ts`, finding F-01). The key lives only in the memory of that tab and is wiped when the tab closes or the account signs out.
+## What is true
 
-The signature is deterministic (RFC 6979), so the same wallet always produces the same key. A wallet whose signatures change every time (some smart contract wallets) is refused instead of creating a new, empty database.
+The XMTP browser SDK keeps the messages in a SQLite database in the browser's private storage (OPFS). It writes them **in the clear**. SDK 5.2 accepts a `dbEncryptionKey` and ignores it; SDK 8 refuses one. XMTP says so in its [documentation](https://docs.xmtp.org/chat-apps/core-messaging/create-a-client) and in [libxmtp #3797](https://github.com/xmtp/libxmtp/issues/3797).
 
-## Why it cannot simply be removed
+Proved with the engine this app ships, in Chrome 159, by `scripts/xmtp/local-db-encryption.mjs`:
 
-The key has to come from somewhere when the tab starts. There are three places it could come from:
+| Asked | Answer (`@xmtp/wasm-bindings` 1.6.6) |
+|---|---|
+| Create a database with key A, write a message, open it with key B | Opens. Same installation, and the message is there |
+| Open it with no key | The same |
+| Look for the message in the raw files | Found, next to the plain header `SQLite format 3` |
 
-| Source | Signature on open | What someone with this computer's disk gets |
-|---|---|---|
-| The wallet (today) | One per tab | Nothing: the key is never written down |
-| The key kept by the browser (IndexedDB, as a non exportable WebCrypto key) | None | The browser profile holds what opens the database; anyone who copies the profile, or malware running as the user, can open it |
-| The key written in plain text (before F-01) | None | The key itself |
+The script exits with an error the day the answer changes.
 
-Removing the signature therefore means storing the key, which is exactly what F-01 removed. The signature is the price of a database that cannot be opened from a copied browser profile.
+## What this does not touch
 
-## What would reduce it without weakening that
+Messages are end to end encrypted between devices with MLS. XMTP's servers and ours cannot read them. This page is only about the copy on the person's own device.
 
-Sharing the key between tabs that are already open (in memory, over a BroadcastChannel of the same origin) would avoid a second signature when a second tab opens while the first is still open. It does not help a reload or a new session, and it adds a channel that must refuse keys for another account. It is not implemented yet.
+## Who can read that copy
 
-## A product choice, if wanted
+- Someone who can open this browser profile, or copy its files, on an unlocked device.
+- Malware running as the same user.
+- A script running on our own origin (XSS). A key held by the page would not stop it either: the page has to be able to open the messages.
 
-A "Remember this device" switch, off by default, could keep a non exportable key in IndexedDB so that device opens without a signature. It should be offered only with plain words about the trade off in the table above, it should never be on for a device the person marks as shared, and signing out must delete it. This needs a decision before it is built.
+What protects it today is the lock and the disk encryption of the device, and the browser keeping each site's storage apart from the others.
 
-## What the person sees
+## What changed in the app
 
-1. Ledger Chat opens and the wallet shows the unlock message.
-2. They sign; the chats appear.
-3. If they decline, the chats stay locked until they sign. Nothing is created, and no other database replaces theirs.
+Until 24 December 2026 the app made a key for this database, guarded it (`lib/xmtp/db-key.ts`, `lib/xmtp/device-key-vault.ts`) and, for some people, asked for a signature to unlock it. The key encrypted nothing. When the browser lost it, the app refused to open the messages and told the person to clear the device. Clearing makes a new XMTP installation: it uses one of the 10 of the account and is outside every encrypted community until somebody lets it in.
+
+Both files are gone. What earlier versions left in the browser is not read and not removed, so that going back to the previous version still opens.
+
+## How to encrypt it for real
+
+Planned, not built. In order of preference:
+
+1. **In the engine.** SDK 8 is built on `sqlite-wasm-rs` 0.5.5, which can be compiled with SQLite3 Multiple Ciphers. A proof first, then a proposal to XMTP. A build of our own only if the operator decides it, with someone who follows every release.
+2. **In native apps.** The Swift and Kotlin SDKs encrypt the database with a key the app gives them.
+
+The key has to come from something the person brings (a passkey with the PRF extension, or a signature of the wallet). A key kept next to the data in the same browser protects very little, and must not be presented as more.
+
+Encrypting the files only when the app closes is not an option: a phone can end the app without warning.
+
+It is done when the script above no longer finds the message, with the app open and closed, in Chrome, Safari and Firefox.

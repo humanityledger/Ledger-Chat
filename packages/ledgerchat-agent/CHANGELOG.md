@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+Fixed
+- On Ledger Chat's own network the agent keeps the inbox it has on the XMTP Labs network. SDK 8 derives another one by default.
+
 ## 3.2.0 (2026-12-23)
 
 `run` feels alive: it says what it is doing, answers when you write while it works, and stops the moment you say so. Nothing in what may be done changed.

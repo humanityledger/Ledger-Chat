@@ -1,0 +1,5 @@
+{
+ "Messages kept in your browser’s private storage. That copy is not encrypted: only your device’s lock protects it": "Сообщения хранятся в закрытом хранилище вашего браузера. Эта копия не зашифрована: её защищает только блокировка устройства",
+ "Made and kept on your device, in the browser’s private storage. That copy is not encrypted: whoever can open your browser profile can read it": "Создаются и хранятся на вашем устройстве, в закрытом хранилище браузера. Эта копия не зашифрована: её может прочитать тот, кто откроет ваш профиль браузера",
+ "Your messages and this device's keys. Not cache.": "Ваши сообщения и ключи этого устройства. Это не кэш."
+}

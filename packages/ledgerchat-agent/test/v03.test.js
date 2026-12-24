@@ -344,6 +344,8 @@ test('transport: the storage label is one folder name the SDK accepts (0.2.0 use
   await t.start(() => {});
   assert.equal(calls.create.storage.label, 'ledgerchat-agent-0x' + 'cd'.repeat(20));
   assert.match(storageLabel('0xAB:/..\\x'), /^ledgerchat-agent-[0-9a-z]+$/);
+  // The same inbox as on the XMTP Labs network (INBOX_NONCE).
+  assert.deepEqual(calls.create.registration, { nonce: 1n });
   await t.stop();
 });
 

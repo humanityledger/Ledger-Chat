@@ -49,10 +49,6 @@ Every hash and figure in [`docs/EVALUATION_DOSSIER.md`](../EVALUATION_DOSSIER.md
 | `2070860440` | [`deployments/aztec-mainnet.json`](../../deployments/aztec-mainnet.json) | 7 |
 | `critical bugs expected` | [`deployments/aztec-mainnet.json`](../../deployments/aztec-mainnet.json) | 2 |
 | `hl/aztec-binding/v1` | [`lib/aztec/peer-binding.ts`](../../lib/aztec/peer-binding.ts) | 24 |
-| `hl/xmtp-db/v1` | [`lib/xmtp/db-key.ts`](../../lib/xmtp/db-key.ts) | 28 |
-| `hl/xmtp/v1/db-key` | [`lib/xmtp/db-key.ts`](../../lib/xmtp/db-key.ts) | 12 |
-| `hl/xmtp/v1/wrap` | [`lib/xmtp/db-key.ts`](../../lib/xmtp/db-key.ts) | 13 |
-| `hl/xmtp/v1/check` | [`lib/xmtp/db-key.ts`](../../lib/xmtp/db-key.ts) | 14 |
 | `MAX_PROCESSABLE_L2_GAS` | [`lib/aztec/fee-juice.ts`](../../lib/aztec/fee-juice.ts) | 217 |
 | `no Sponsored FPC` | [`lib/aztec/fee-juice.ts`](../../lib/aztec/fee-juice.ts) | 19 |
 | `TX_L2_GAS_BUDGET = 3_000_000n` | [`lib/aztec/fee-juice.ts`](../../lib/aztec/fee-juice.ts) | 236 |

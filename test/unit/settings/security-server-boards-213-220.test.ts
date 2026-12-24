@@ -92,12 +92,12 @@ describe('213 backup passkey: the board structure, the same three steps', () => 
   });
 });
 
-describe('209 and 219 are not dressed in this wave, and say why', () => {
-  it('209 has its ficha, still a proposal; its row is not Integrado', () => {
+describe('209 and 219 were not dressed in this wave, and say why', () => {
+  it('209 had only its ficha here; wave 89 rewrote it, approved it and integrated it (relay-board-209.test.ts)', () => {
     const ficha = read('docs/plan/fichas/209-relay-propio.md');
-    expect(ficha).toContain('Estado: Propuesta');
+    expect(ficha).toContain('Estado: Aprobada por delegación del operador (16-12-2026)');
     expect(ficha).toContain('Pantallas: 209');
-    expect(row('209')).toMatch(/\| Diseñado \|$/);
+    expect(row('209')).toMatch(/\| Integrado \|$/);
     expect(row('209')).toContain('fichas/209-relay-propio.md');
   });
   it('219 has no notice to dress: the provider never draws one', () => {

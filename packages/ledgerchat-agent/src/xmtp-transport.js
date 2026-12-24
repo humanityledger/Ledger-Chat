@@ -46,6 +46,12 @@ export function storageLabel(address) {
   return `ledgerchat-agent-${String(address).toLowerCase().replace(/[^0-9a-z]/g, '')}`;
 }
 
+/**
+ * The number an inbox id is derived with. The XMTP Labs SDK uses 1 and SDK 8 uses 0 unless told
+ * otherwise: without this the agent would have a different inbox on each network. Never change it.
+ */
+export const INBOX_NONCE = 1n;
+
 export class XmtpTransport {
   #client = null;
   #dm = null;
@@ -89,6 +95,7 @@ export class XmtpTransport {
         backend: { url: this.cfg.backendUrl, appVersion: this.appVersion, credentials: this.credentials },
         storage: { location: { directory: this.cfg.dbDir }, label: storageLabel(this.#address) },
         deviceSync: false,
+        registration: { nonce: INBOX_NONCE },
       });
     } catch (e) {
       throw this.#explain(e);

@@ -24,7 +24,7 @@ describe('which XMTP network', () => {
     expect(xmtpNetwork({ NEXT_PUBLIC_XMTP_ENV: 'dev' })).toEqual({ kind: 'labs', env: 'dev' });
     expect(xmtpNetwork({ NEXT_PUBLIC_XMTP_BACKEND_URL: 'https://xmtp.ledgerchat.org' })).toEqual({ kind: 'labs', env: 'production' });
     expect(xmtpNetwork({ NEXT_PUBLIC_XMTP_SELF_HOSTED: 'true', NEXT_PUBLIC_XMTP_BACKEND_URL: 'https://xmtp.ledgerchat.org/' }))
-      .toEqual({ kind: 'self-hosted', url: 'https://xmtp.ledgerchat.org' });
+      .toEqual({ kind: 'self-hosted', url: 'https://xmtp.ledgerchat.org', serverId: 'org.ledgerchat.xmtp' });
     expect(() => xmtpNetwork({ NEXT_PUBLIC_XMTP_SELF_HOSTED: 'true' })).toThrow(XmtpBackendConfigError);
   });
 

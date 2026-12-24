@@ -7,7 +7,6 @@ const chat = read('components/terminal/LedgerChatV2.tsx');
 const picker = read('components/chat/ExpressionPicker.tsx');
 const screens = read('components/chat/call/CallScreens.tsx');
 const client = read('lib/xmtp/client.ts');
-const vault = read('lib/xmtp/device-key-vault.ts');
 const audio = read('components/chat/CustomAudioPlayer.tsx');
 
 describe('a call rings whatever chat is open', () => {
@@ -80,15 +79,8 @@ describe('clear chat', () => {
 });
 
 describe('one signature to sign in', () => {
-  it('opens the database from the device vault, and signs only for a signature-locked database', () => {
-    expect(client).toMatch(/fromVault = await loadDeviceDbKey\(address\)/);
-    expect(client).toMatch(/if \(!signatureLocked\) \{[\s\S]{0,200}randomDbKey\(\)/);
-    expect(client).toMatch(/const resolved = await resolveDbKey\(address/);
-  });
-  it('the vault key is non-extractable and verified after writing', () => {
-    expect(vault).toMatch(/generateKey\(\{ name: 'AES-GCM', length: 256 \}, false, \['encrypt', 'decrypt'\]\)/);
-    expect(vault).toMatch(/const back = await loadDeviceDbKey\(address\);/);
-    expect(vault).not.toMatch(/localStorage\.setItem/);
+  it('the chat asks for no signature of its own to open the messages (test/unit/xmtp/local-copy.test.ts)', () => {
+    expect(client).not.toMatch(/dbEncryptionKey|resolveDbKey|loadDeviceDbKey/);
   });
 });
 

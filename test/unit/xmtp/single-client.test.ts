@@ -10,11 +10,6 @@ const creates: Array<{ resolve: (c: unknown) => void; reject: (e: unknown) => vo
 const createSpy = vi.fn(() => new Promise((resolve, reject) => { creates.push({ resolve, reject }); }));
 
 vi.mock('@xmtp/browser-sdk', () => ({ Client: { create: createSpy, canMessage: async () => new Map() } }));
-vi.mock('@/lib/xmtp/device-key-vault', () => ({
-  loadDeviceDbKey: async () => new Uint8Array(32).fill(7),
-  saveDeviceDbKey: async () => true,
-  randomDbKey: () => new Uint8Array(32).fill(1),
-}));
 vi.mock('@/lib/xmtp/wallet-kind', () => ({
   detectWalletKind: async () => ({ type: 'EOA' }),
   isPlainEcdsa: () => true,

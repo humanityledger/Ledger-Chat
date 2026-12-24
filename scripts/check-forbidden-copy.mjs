@@ -23,6 +23,12 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const CLAIMS = [
+  // The browser SDK keeps the messages in the clear, whatever key it is given (24 Dec 2026,
+  // scripts/xmtp/local-db-encryption.mjs). Remove these only when that script says "encrypted".
+  /\bencrypted local (message )?(database|store|storage)\b/i,
+  /\b(local )?message database is encrypted\b/i,
+  /\bencrypts the copy of your messages\b/i,
+  /base (de datos )?local (de mensajes )?(est[aá] )?cifrada/i,
   /production noir circuits?/i,
   /three production (noir )?circuits/i,
   /quantum[- ]aware/i,

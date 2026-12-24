@@ -17,18 +17,30 @@ import { xmtpNetwork, type XmtpNetwork } from '../backend';
 import { TokenCredentialSource } from './credentials';
 
 export class V8NotEnabledError extends Error {}
+/** The server that answered is not the one this build is for. */
+export class V8WrongServerError extends Error {}
+
+/**
+ * SDK 5.2 derives an account's inbox id with nonce 1; SDK 8 with 0 unless told otherwise. Without this
+ * every person would get another inbox id: the G7 proofs that name it (lib/aztec/peer-binding.ts) would
+ * stop matching, and the history could not be imported, because an archive belongs to one inbox.
+ * test/unit/xmtp/inbox-id.test.ts compares the two SDKs. Never change it once anyone has registered.
+ */
+export const INBOX_NONCE = 1n;
 
 /** The part of the SDK module this file uses. */
 export interface V8Sdk {
   Client: { create(signer: Signer, options: ClientOptions): Promise<Client> };
 }
 
-/** One local database per account and per backend, so a database is never bound to two identifiers. */
-export function storageLabel(address: string, backendUrl: string): string {
+/**
+ * One local database per account and per backend, named after the server's own identifier and never after
+ * its address. The SDK makes the label a folder name, so it is one path segment of letters, digits and `-`.
+ */
+export function storageLabel(address: string, serverId: string): string {
   const a = address.trim().toLowerCase();
   if (!/^0x[0-9a-f]{40}$/.test(a)) throw new V8NotEnabledError('An account address is required for the XMTP store.');
-  const host = new URL(backendUrl).host.toLowerCase();
-  return `hl-xmtp8:${host}:${a}`;
+  return `hl-xmtp8-${serverId.toLowerCase().replace(/[^0-9a-z]+/g, '-')}-${a}`;
 }
 
 export function v8ClientOptions(
@@ -42,7 +54,8 @@ export function v8ClientOptions(
   }
   return {
     backend: { url: network.url, appVersion, credentials },
-    storage: { location: 'default', label: storageLabel(address, network.url) },
+    storage: { location: 'default', label: storageLabel(address, network.serverId) },
+    registration: { nonce: INBOX_NONCE },
   };
 }
 
@@ -61,5 +74,11 @@ export async function createV8Client(args: CreateV8ClientArgs): Promise<{ client
   const credentials = args.credentials ?? new TokenCredentialSource();
   const options = v8ClientOptions(network, args.address, credentials, args.appVersion ?? 'ledgerchat-web');
   const client = await args.sdk.Client.create(args.signer, options);
+  // A production build pointed at the test server (or the reverse) stops here, before anything is sent.
+  const answered = client.serverConfiguration?.identifier;
+  if (network.kind === 'self-hosted' && answered !== network.serverId) {
+    await client.end().catch(() => undefined);
+    throw new V8WrongServerError(`The XMTP backend calls itself "${answered ?? 'nothing'}", not "${network.serverId}".`);
+  }
   return { client, credentials };
 }
