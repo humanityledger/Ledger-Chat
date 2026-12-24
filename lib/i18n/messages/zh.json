@@ -7660,5 +7660,11 @@
  "Could not be checked": "无法查看",
  "In common": "共同点",
  "With {name}": "与 {name}",
- "Only communities you are both in. Their member lists already show this to every member.": "只显示你们都加入的社区。这些社区的成员名单本来就对每位成员可见。"
+ "Only communities you are both in. Their member lists already show this to every member.": "只显示你们都加入的社区。这些社区的成员名单本来就对每位成员可见。",
+ "Wrote to you": "给你发了消息",
+ "Voice call · Ledger Chat": "语音通话 · Ledger Chat",
+ "Video call · Ledger Chat": "视频通话 · Ledger Chat",
+ "Only the name": "仅名字",
+ "Sara Ruiz · Wrote to you": "Sara Ruiz · 给你发了消息",
+ "The alert shows who wrote, not what: the text does not show on the lock screen. This device writes the name; an alert that comes through our server says only “New message”.": "通知只显示是谁写的，不显示内容：锁屏上不会出现消息文字。名字由这台设备填写；经由我们服务器送达的通知只显示“新消息”。"
 }
