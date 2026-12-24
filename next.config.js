@@ -562,6 +562,14 @@ const nextConfig = {
                     { key: 'X-DNS-Prefetch-Control',              value: 'off' },
                 ]
             },
+            // The texts of each language (app/i18n/[file]). Next.js 15.5 adds the Content-Type of a route in a way that its own compressor does
+            // not read, so nothing a route answers is pressed. Given here it is: 238 KB instead of 767 KB in Spanish.
+            {
+                source: '/i18n/:file*',
+                headers: [
+                    { key: 'Content-Type', value: 'text/javascript; charset=utf-8' },
+                ]
+            },
             //  API routes: never cache sensitive data endpoints 
             {
                 source: '/api/(health|akashic|golden-ticket|ledger-events|signals|institutional)(.*)',

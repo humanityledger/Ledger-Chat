@@ -1,6 +1,5 @@
 /** The texts of a language travel once, in a file the browser keeps, and a light page carries only its own. */
 import { execFileSync } from 'node:child_process';
-import { NextRequest } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '@/app/i18n/[file]/route';
 import { dictionaryFile } from '@/lib/i18n/dictionary-file';
@@ -11,7 +10,7 @@ import { isGeoExemptPath } from '@/lib/security/geoPolicy';
 import { isPublicPath } from '@/middleware';
 
 const LANGS = ['es', 'de', 'ru', 'zh'] as const;
-const get = (file: string) => GET(new NextRequest(`https://ledgerchat.org/i18n/${file}`, { headers: { 'accept-encoding': 'gzip, deflate, br' } }), { params: Promise.resolve({ file }) });
+const get = (file: string) => GET(new Request(`https://ledgerchat.org/i18n/${file}`, { headers: { 'accept-encoding': 'gzip, deflate, br' } }), { params: Promise.resolve({ file }) });
 /** Runs the file as a browser does and says what it left. */
 const run = (code: string) => { const self: { __HL_I18N?: { l: string; m: Record<string, string> } } = {}; vi.stubGlobal('self', self); (0, eval)(code); return self.__HL_I18N; }; // eslint-disable-line no-eval -- our own file, as the browser reads it
 afterEach(() => vi.unstubAllGlobals());
