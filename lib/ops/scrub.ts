@@ -11,8 +11,8 @@ const HIDDEN = '[hidden]';
 /** Keys whose value is never written, whatever it is. */
 const SECRET_KEY = /(^|[_-])(authorization|cookie|set-cookie|password|passwd|secret|token|jwt|pepper|private_?key|api_?key|signature|seed|mnemonic|otp|pin|code|proof|nonce|ciphertext|body|content|message_?text|plaintext)s?$/i;
 
-export function scrubText(input: string): string {
-  const s = input.length > MAX_TEXT ? `${input.slice(0, MAX_TEXT)}… (${input.length} characters)` : input;
+export function scrubText(input: string, max = MAX_TEXT): string {
+  const s = input.length > max ? `${input.slice(0, max)}… (${input.length} characters)` : input;
   return s
     // user:password@ of any URL, then the query and the fragment, where tokens and keys travel.
     .replace(/\b([a-z][a-z0-9+.-]{1,20}:\/\/)[^\s/@]{1,300}@/gi, `$1${HIDDEN}@`)

@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { scrub, scrubText } from '@/lib/ops/scrub';
 import { logger } from '@/lib/logger';
+import { cleanConsole } from '@/lib/ops/console';
 import { errorCode, recordServerError } from '@/lib/ops/errors';
 
 const ADDRESS = '0x' + 'a1b2c3d4e5'.repeat(4); const KEY = 'f00d'.repeat(16);
@@ -23,6 +24,13 @@ describe('nothing that says who somebody is, or opens something, reaches the log
     logger.info(LINE, { who: ADDRESS }); logger.warn({ msg: LINE, ip: '203.0.113.42' }); logger.error('x', new Error(LINE)); logger.error('a\n{"level":"info","msg":"false"}', { level: 'info', msg: 'also false' });
     expect(out.map((l) => none(l))).toEqual([[], [], [], []]); expect(out.every((l) => !l.includes('\n'))).toBe(true);
     expect(JSON.parse(out[3])).toMatchObject({ level: 'error', msg: 'a {"level":"info","msg":"false"}' });
+  });
+  it('through the console, whoever writes: our code, Next.js or a dependency', () => {
+    const out: string[] = []; const c = Object.fromEntries(['log', 'info', 'warn', 'error', 'debug', 'trace'].map((m) => [m, (...a: unknown[]) => { out.push(a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')); }])) as unknown as Console;
+    cleanConsole(c);
+    const e = Object.assign(new TypeError(LINE, { cause: new Error(LINE) }), { code: 'E_X' });
+    c.error(e); c.warn('[Chat] failed:', LINE, { who: ADDRESS, cookie: 'hl_session=1' }); c.log(LINE); c.error('x', undefined, null, 3, [e]);
+    expect(out.map(none)).toEqual([[], [], [], []]); expect(out[0]).toMatch(/^TypeError: user 0xa1b2.*\(E_X\).* \| at /);
   });
   it('what is usual to read stays: routes, ids of errors, counts', () => {
     expect(scrubText('GET /api/chat/[id] failed 3 times in 120 ms (P2002, ECONNRESET) v2026-12-24')).toBe('GET /api/chat/[id] failed 3 times in 120 ms (P2002, ECONNRESET) v2026-12-24');

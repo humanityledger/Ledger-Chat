@@ -21,9 +21,10 @@ El mismo código se escribe como mucho 10 veces por minuto; el resto solo se cue
 
 Todo pasa por `lib/ops/scrub.ts`: direcciones y claves recortadas, y fuera correos, teléfonos, IP, tokens, cookies, firmas, lo que va detrás de `?` en una dirección y el usuario de la base de datos. Lo comprueba `test/unit/ops/scrub.test.ts`.
 
-`lib/logger.ts` usa el mismo filtro en sus dos argumentos. Hasta el 24-12 solo limpiaba el primero.
+El filtro está puesto en la consola del servidor (`lib/ops/console.ts`), así que vale para nuestro código, para Next.js y para las dependencias. `lib/logger.ts` usa el mismo; hasta el 24-12 solo limpiaba su primer argumento.
 
 ## Lo que falta
 
-- La mayoría de las rutas todavía escribe con `console.error` a mano, sin filtro común (`git grep -c 'console\.' -- app/api lib`).
+- La mayoría de las rutas escribe frases sueltas y no líneas de JSON: se leen, pero no se pueden contar.
+- Lo que escriba el proceso antes de arrancar (`start.sh`, migraciones) no pasa por el filtro.
 - Los errores del navegador no se recogen. Guardarlos es una decisión del operador.
