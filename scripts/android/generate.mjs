@@ -86,8 +86,10 @@ try {
   cpSync(path.join(OWN, 'LaunchUrls.java'), path.join(out, APP[1], 'LaunchUrls.java'));
   cpSync(path.join(OWN, 'LaunchUrlsTest.java'), path.join(out, 'app/src/test/java/org/ledgerchat/app/LaunchUrlsTest.java'));
 
-  for (const d of ['app', 'gradle']) rmSync(path.join(ANDROID, d), { recursive: true, force: true });
-  for (const f of ['app', 'gradle', 'build.gradle', 'gradle.properties', 'gradlew', 'gradlew.bat', 'settings.gradle']) {
+  rmSync(path.join(ANDROID, 'app'), { recursive: true, force: true });
+  // Not the Gradle wrapper: the template ships an old one that matches no published checksum. Ours is Gradle's own
+  // (`gradle wrapper`), and .github/workflows/android.yml checks it.
+  for (const f of ['app', 'build.gradle', 'gradle.properties', 'settings.gradle']) {
     if (!existsSync(path.join(out, f))) throw new Error(`the generator did not write ${f}`);
     cpSync(path.join(out, f), path.join(ANDROID, f), { recursive: true });
   }
