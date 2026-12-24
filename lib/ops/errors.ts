@@ -2,7 +2,7 @@
  * lib/ops/errors.ts: an error of the server that nobody caught leaves a trace that can be found (24 Dec 2026).
  *
  * One line of JSON with a short code, the route as it is written in the code (never the address with its values), the
- * version and the cleaned error (lib/ops/scrub.ts). The code comes from the kind of error and the place, so the same
+ * version, the digest Next.js shows on the error page, and the cleaned error (lib/ops/scrub.ts). The code comes from the kind of error and the place, so the same
  * failure has the same code for everybody: a person who reads it out to support says nothing about themselves, and one
  * that repeats can be counted. Counts are per day, in Redis, without any account.
  *
@@ -39,7 +39,7 @@ export async function recordServerError(err: unknown, at: { method: string; rout
     written.set(code, { minute, n });
     if (n <= PER_MINUTE) {
       const stack = err instanceof Error && err.stack ? scrubText(err.stack.split('\n').slice(1, 9).map((l) => l.trim()).join(' < ')) : undefined;
-      console.error(JSON.stringify({ level: 'error', event: 'server_error', code, method: at.method, route: scrubText(at.route), kind: at.kind, build: (process.env.RAILWAY_GIT_COMMIT_SHA || '').slice(0, 12) || null, error: scrub(err), stack, ts: new Date(now).toISOString() }));
+      console.error(JSON.stringify({ level: 'error', event: 'server_error', code, digest: scrubText(String((err as { digest?: unknown } | null)?.digest ?? '')) || undefined, method: at.method, route: scrubText(at.route), kind: at.kind, build: (process.env.RAILWAY_GIT_COMMIT_SHA || '').slice(0, 12) || null, error: scrub(err), stack, ts: new Date(now).toISOString() }));
     }
     if (process.env.NEXT_RUNTIME !== 'edge') {
       const { bumpError } = await import('./counters');
