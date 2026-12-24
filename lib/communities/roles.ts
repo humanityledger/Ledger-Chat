@@ -91,3 +91,24 @@ export function staffCount(c: { ownerAddress?: string | null; members?: { wallet
   }
   return staff.size;
 }
+
+/**
+ * Design 125: the people who run a community, for the column beside a channel on a wide screen.
+ * The owner first (with or without a member row), then admins, then moderators, each once and in
+ * the order the answer gave them. Members without a role are left out.
+ */
+export function staffList(c: { ownerAddress?: string | null; members?: { walletAddress?: string | null; role?: string | null }[] | null } | null | undefined): { address: string; role: Exclude<CommunityRole, 'MEMBER'> }[] {
+  if (!c) return [];
+  const owner = String(c.ownerAddress || '').toLowerCase();
+  const seen = new Set<string>(owner ? [owner] : []);
+  const out: { address: string; role: Exclude<CommunityRole, 'MEMBER'> }[] = owner ? [{ address: owner, role: 'OWNER' }] : [];
+  for (const role of ['ADMIN', 'MODERATOR'] as const) {
+    for (const m of c.members || []) {
+      const a = String(m?.walletAddress || '').toLowerCase();
+      if (!a || seen.has(a) || m?.role !== role) continue;
+      seen.add(a);
+      out.push({ address: a, role });
+    }
+  }
+  return out;
+}
