@@ -29,10 +29,10 @@ function useRoomForLargeCard() {
 }
 
 export function IdentitySummary({ wallet }: { wallet: string }) {
-  const { loading, verified, since, identity } = usePersonhoodIdentity(wallet);
+  const { loading, verified, since, identity, method } = usePersonhoodIdentity(wallet);
   if (loading || !verified) return null;
   // The card stops at 440 px; where the list is wider (tablet, a zoomed-out page) it sits in the middle.
-  return <div className="flex justify-center"><IdentityCard compact identity={identity} wallet={wallet} verifiedSince={since} /></div>;
+  return <div className="flex justify-center"><IdentityCard compact identity={identity} wallet={wallet} verifiedSince={since} method={method} /></div>;
 }
 
 export function IdentitySettingsPanel({ wallet }: { wallet: string }) {
@@ -47,7 +47,7 @@ export function IdentitySettingsPanel({ wallet }: { wallet: string }) {
     <div className="w-full space-y-5">
       {verified ? (
         <>
-          <div ref={cardRef} className="flex justify-center"><IdentityCard large={roomy} identity={identity} wallet={wallet} verifiedSince={since} /></div>
+          <div ref={cardRef} className="flex justify-center"><IdentityCard large={roomy} identity={identity} wallet={wallet} verifiedSince={since} method={method} /></div>
           {method === 'chip' ? (
             <div className="lg-group rounded-[20px] p-5 space-y-3">
               <p className="text-[15px] font-semibold text-[#141900]">{t('Your face has not been checked')}</p>
