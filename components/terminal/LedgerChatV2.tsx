@@ -5384,6 +5384,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const toggleDataSaver = useCallback(async () => {
     if (!localStreamRef.current || !activeConnectionRef.current || callTypeRef.current !== 'video') return;
     const nextSaver = !dataSaver;
+    // Camera off: there is no picture to change, and opening it here would leave it on. The choice is kept
+    // for when it is turned on.
+    if (!localStreamRef.current.getVideoTracks().length) { setDataSaver(nextSaver); return; }
     let newVideoTrack: MediaStreamTrack | null = null;
     try {
       const newStream = await navigator.mediaDevices.getUserMedia({

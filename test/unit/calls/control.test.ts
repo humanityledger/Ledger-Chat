@@ -134,6 +134,11 @@ describe('in the chat', () => {
     expect(chat).toContain('if (nextOff && peerSaysRef.current) releaseCameraRef.current();');
     expect(between('releaseCameraRef.current = () => {', 'const enableCameraRef')).toContain('if (track.enabled) return sender.replaceTrack(track);');
   });
+  it('data saver does not open a camera that is off', () => {
+    const saver = between('const toggleDataSaver = useCallback', '}, [dataSaver, activeCamera, isCamOff]);');
+    expect(saver.indexOf('getVideoTracks().length) { setDataSaver(nextSaver); return; }')).toBeGreaterThan(-1);
+    expect(saver.indexOf('getVideoTracks().length) { setDataSaver(nextSaver); return; }')).toBeLessThan(saver.indexOf('getUserMedia('));
+  });
   it('the notices over the picture stay in the empty top bar, clear of your own picture', () => {
     const notices = between('{/* Weak connection notice, video only', '{audioBlocked && (');
     expect(notices.match(/16px\)\) \+ 6px\)/g)?.length).toBe(3);
