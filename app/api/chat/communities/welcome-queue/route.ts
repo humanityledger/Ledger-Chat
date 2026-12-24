@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
@@ -127,7 +128,7 @@ export async function GET(req: NextRequest) {
       ...owned.map((c: { id: string }) => c.id),
     ]);
     return NextResponse.json({ pending: await store.pendingFor(mine, caller) });
-  } catch {
-    return NextResponse.json({ pending: [] });
+  } catch (e) {
+    return storeUnavailable('chat/communities/welcome-queue GET', e);
   }
 }

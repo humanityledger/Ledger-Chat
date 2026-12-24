@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { cleanCommunityText, channelPrice, channelCurrency, channelPosition, MAX_CHANNELS, maySeeJoinCode } from '@/lib/communities/sanitize';
 import { creationLimit } from '@/lib/moderation/raid';
 import { creationCounts, decideFor, checkSurge } from '@/lib/moderation/raidStore';
@@ -85,7 +86,7 @@ export async function GET(req: NextRequest) {
             channels: { orderBy: { position: 'asc' } },
             permissions: true,
           },
-        }).catch(() => []);
+        });
 
         dbCommunities = [
           ...memberships.map((m: any) => {
@@ -108,7 +109,9 @@ export async function GET(req: NextRequest) {
           })),
         ];
       }
-    } catch {}
+    } catch (e) {
+      return storeUnavailable('chat/communities GET', e);
+    }
 
     const memCommunities = listInMemoryCommunities({
       walletAddress: caller,
@@ -136,9 +139,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ communities: combined });
   } catch (error: any) {
-    console.error('[chat/communities GET]', error);
-    const fallback = listInMemoryCommunities({ isDiscover: true });
-    return NextResponse.json({ communities: fallback });
+    return storeUnavailable('chat/communities GET', error);
   }
 }
 

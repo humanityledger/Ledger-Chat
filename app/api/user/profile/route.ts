@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
 import crypto from 'crypto';
 import { prisma, prismaRead } from '@/lib/prisma';
 import { z } from 'zod';
@@ -130,8 +131,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ success: true, data: user });
   } catch (error: any) {
-    console.warn('[API] GET User Profile Error (fallback):', error?.message || error);
-    return NextResponse.json({ success: true, data: { walletAddress: null, tier: 'basic' } });
+    return storeUnavailable('user/profile GET', error);
   }
 }
 

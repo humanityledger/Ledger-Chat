@@ -14,6 +14,7 @@
 //   - B-020: Semaphore limits concurrent Argon2id ops to 4
 // ─────────────────────────────────────────────────────────────────────────────
 import { NextRequest, NextResponse } from 'next/server';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/session';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
@@ -310,7 +311,7 @@ export async function GET(req: NextRequest) {
     const user = await prisma.user.findUnique({
       where: { walletAddress: userId.toLowerCase() },
       select: { enclavePinHash: true } as any,
-    }).catch(() => null);
+    });
 
     if (user && (user as any).enclavePinHash) {
       storedPinHash = (user as any).enclavePinHash;
@@ -318,7 +319,7 @@ export async function GET(req: NextRequest) {
       const authUser = await prisma.authUser.findFirst({
         where: { OR: [{ id: userId }, { walletAddress: userId.toLowerCase() }] },
         select: { enclavePinHash: true } as any,
-      }).catch(() => null);
+      });
       if (authUser && (authUser as any).enclavePinHash) {
         storedPinHash = (authUser as any).enclavePinHash;
       }
@@ -335,7 +336,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ hasPin: true });
   } catch (err) {
-    return NextResponse.json({ hasPin: false });
+    return storeUnavailable('auth/enclave-pin GET', err);
   }
 }
 
