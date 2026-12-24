@@ -1,7 +1,8 @@
 /** The schedule of docs/research/WAKEUP_PRIVACY.md: fixed by the clock, costed by the protocol's own sizes. */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  ATTACK_BY_PERIOD, MEASURED, WAKE_PERIOD_MIN, WAKE_PERIODS_MIN, batteryPctDay, bytesPerWake, decoyMinutes, kbPerDay,
+  APPLE_WAKES_PER_HOUR, ATTACK_BY_PERIOD, MEASURED, WAKE_PERIOD_MIN, WAKE_PERIODS_MIN, appleShare, batteryPctDay, bytesPerWake, decoyMinutes, kbPerDay,
   measured, nextWakeMs, retentionMin, roundMsFor, roundsToCatchUp, waitMeanMin, waitPct95Min, wakeIndex, wakesPerDay,
 } from '@/lib/blind/wake';
 
@@ -66,7 +67,39 @@ describe('the decoy sessions, which are the difference between 20.8 % and 1.7 %'
   });
 });
 
+describe('what Apple lets through', () => {
+  it('is two an hour at most, however often the timetable asks', () => {
+    for (const p of WAKE_PERIODS_MIN) expect((appleShare(p) * 60) / p).toBeLessThanOrEqual(APPLE_WAKES_PER_HOUR + 1e-9);
+    expect(appleShare(5)).toBeCloseTo(1 / 6);
+    expect(appleShare(20)).toBeCloseTo(0.67, 2);
+    expect(appleShare(30)).toBe(1);
+    expect(appleShare(60)).toBe(1);
+  });
+
+  it('so a timetable of 5 minutes does not wait less than one of 20', () => {
+    expect(waitMeanMin(5, appleShare(5))).toBeGreaterThan(waitMeanMin(20, appleShare(20)));
+    expect(Math.abs(waitMeanMin(20, appleShare(20)) - 21)).toBeLessThan(2);
+    expect(Math.abs(waitPct95Min(20, appleShare(20)) - 57)).toBeLessThan(5);
+  });
+});
+
 describe('the numbers we publish', () => {
+  const paper = readFileSync('docs/research/WAKEUP_PRIVACY.md', 'utf8');
+  const row = (start: string) => paper.split('\n').find((l) => l.startsWith(start) && l.includes('±'))!.split('|').map((c) => parseFloat(c.replace(/\*/g, '')));
+
+  it('are the ones in the tables of the document, one by one', () => {
+    const names = { today: "| today's messengers | 30", schedule: '| schedule + app opened', decoys: '| + decoy sessions', read: '| **+ one read per wake-up**', floor: '| floor: nothing' };
+    for (const [name, start] of Object.entries(names)) {
+      expect(row(start)[2], name).toBe(measured(name).day1);
+      expect(row(start)[5], name).toBe(measured(name).day14);
+    }
+    for (const p of WAKE_PERIODS_MIN) {
+      expect(row(`| ${p} min |`)[2], `${p} min`).toBe(ATTACK_BY_PERIOD[p]);
+      // The simulator rounds a phone's day in C, and this in JavaScript: 8.78 and 8.77.
+      expect(Math.abs(row(`| ${p} min |`)[5] - batteryPctDay(p, 10)), `${p} min`).toBeLessThan(0.011);
+    }
+  });
+
   it('say today loses every pair and ours stays near the floor', () => {
     expect(measured('today').day14).toBe(100);
     expect(measured('read').day14).toBeLessThan(measured('schedule').day14 / 10);

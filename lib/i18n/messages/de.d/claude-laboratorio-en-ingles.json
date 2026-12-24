@@ -29,10 +29,6 @@
   "Here, one server": "Hier, ein Server",
   "Here, both together": "Hier, beide zusammen",
   "Sees it": "Sieht es",
-  "Our chats today: the network that carries them, XMTP. Here: the design of this page, with two real servers.": "Unsere Chats heute: das Netz, das sie überträgt, XMTP. Hier: der Entwurf dieser Seite mit zwei echten Servern.",
-  "Simulation: pairs found by watching only the hours": "Simulation: Paare, die allein über die Uhrzeiten gefunden wurden",
-  "{n} days": "{n} Tage",
-  "By luck it would be 1.6%, and it stays there if every phone is always connected. 64 imaginary people who open the application six times a day: the numbers of the model are ours, not measured on people.": "Durch Glück wären es 1,6 %, und dabei bleibt es, wenn jedes Telefon immer verbunden ist. 64 erfundene Personen, die die App sechsmal am Tag öffnen: Die Zahlen des Modells sind unsere, nicht an Menschen gemessen.",
   "Are my chats in Ledger Chat sent like this?": "Werden meine Chats in Ledger Chat so gesendet?",
   "Not yet. Today our chats hide what you say, not who you say it to. This page is where we try the next step in the open.": "Noch nicht. Heute verbergen unsere Chats, was du sagst, nicht, wem du es sagst. Auf dieser Seite probieren wir den nächsten Schritt öffentlich aus.",
   "Does what I write here leave my browser?": "Verlässt das, was ich hier schreibe, meinen Browser?",
@@ -44,7 +40,6 @@
   "Did you invent this?": "Habt ihr das erfunden?",
   "No. The techniques were published by researchers, and the document linked on this page names them. What we are trying is to bring them to an everyday chat.": "Nein. Die Techniken wurden von Forschenden veröffentlicht, das auf dieser Seite verlinkte Dokument nennt sie. Wir versuchen, sie in einen alltäglichen Chat zu bringen.",
   "What is missing before people can rely on it?": "Was fehlt, bevor man sich darauf verlassen kann?",
-  "An independent organisation for the second server, a review by cryptographers from outside, a way to hide the hours without spending the battery, and notifications that do not say who wrote to whom.": "Eine unabhängige Organisation für den zweiten Server, eine Prüfung durch externe Kryptografen, ein Weg, die Uhrzeiten zu verbergen, ohne den Akku zu leeren, und Mitteilungen, die nicht verraten, wer wem geschrieben hat.",
   "What you say": "Was du sagst",
   "Who you talk to": "Mit wem du sprichst",
   "When you are connected": "Wann du verbunden bist",
@@ -53,5 +48,10 @@
   "Fish": "Fisch",
   "Cup": "Tasse",
   "Umbrella": "Regenschirm",
-  "Tree": "Baum"
+  "Tree": "Baum",
+  "When your phone is connected. In our first simulation, coincidences in connection times gave away most pairs within a day. The timetable above would close most of that hole, and it is only a simulation too.": "Wann dein Telefon verbunden ist. In unserer ersten Simulation verrieten Überschneidungen der Verbindungszeiten die meisten Paare binnen eines Tages. Der Zeitplan oben würde den größten Teil dieser Lücke schließen, und auch er ist nur eine Simulation.",
+  "It does not work with the application closed: the timetable is not built, and nothing here has been measured on real phones.": "Es funktioniert nicht bei geschlossener Anwendung: Der Zeitplan ist nicht gebaut, und nichts hiervon wurde auf echten Telefonen gemessen.",
+  "The hours": "Die Uhrzeiten",
+  "Our chats today: the network that carries them, XMTP. Here: the boxes of this page, with two real servers. When you are connected is the next part.": "Unsere Chats heute: das Netz, das sie überträgt, XMTP. Hier: die Fächer dieser Seite mit zwei echten Servern. Wann du verbunden bist, ist der nächste Teil.",
+  "An independent organisation for the second server, a review by cryptographers from outside, and the timetable of wake-ups working on real phones: today it is only a simulation.": "Eine unabhängige Organisation für den zweiten Server, eine Prüfung durch externe Kryptografen und der Zeitplan der Weckrufe auf echten Telefonen: Heute ist er nur eine Simulation."
 }

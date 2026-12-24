@@ -1,15 +1,15 @@
 'use client';
 /**
  * /lab: the blind mailboxes, working, inside one page (docs/research/BLIND_MAILBOXES.md). The trick with eight boxes, two phones
- * that talk, what each of the two servers receives, a game in which the visitor is the server, who sees what, what this does not
- * hide, the same between two real phones, and the usual questions. Always in English (fixedLocale in lib/i18n/locales.ts).
+ * that talk, what each of the two servers receives, a game in which the visitor is the server, who sees what, the hours
+ * (docs/research/WAKEUP_PRIVACY.md), what this does not hide, the same between two real phones, and the usual questions. Always in English (fixedLocale in lib/i18n/locales.ts).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { DemoRoom, ServerGame, SUSPECTS, autoplay, type Glass } from '@/lib/blind/demo';
 import { ROUND_MS } from '@/lib/blind/params';
 import { Between } from './Between';
-import { Contents, Hours, Legend, Questions, WhoSees } from './Explain';
+import { Contents, Legend, Questions, WhoSees } from './Explain';
 import { Grid } from './Grid';
 import { Thread, type Line } from './Thread';
 import { Trick } from './Trick';
@@ -166,17 +166,16 @@ export function BlindLab() {
       <Trick />
       <Demo />
       <Game />
-      <Wakeups />
       <WhoSees />
+      <Wakeups />
       <section className={s.block} aria-labelledby="lab-limits">
         <h2 id="lab-limits" className={`brand-display ${s.h2}`}>{t('What it does not hide')}</h2>
         <ul className={s.limits}>
           <li>{t('If the two servers share what they see, they know who talks to whom, though not what is said. They must belong to two organisations with nothing in common. We have only one.')}</li>
-          <li>{t('When your phone is connected, unless it wakes on the timetable above: without it, coincidences in connection times gave away most pairs within a day.')}</li>
+          <li>{t('When your phone is connected. In our first simulation, coincidences in connection times gave away most pairs within a day. The timetable above would close most of that hole, and it is only a simulation too.')}</li>
           <li>{t('That you use it, and your network address.')}</li>
-          <li>{t('It does not work with the application closed, and it has not been measured on real phones.')}</li>
+          <li>{t('It does not work with the application closed: the timetable is not built, and nothing here has been measured on real phones.')}</li>
         </ul>
-        <Hours />
         <a className={`brand-link ${s.paper}`} href={PAPER} target="_blank" rel="noreferrer">{t('How it works, what we measured and where it comes from')}</a>
       </section>
       <Between />

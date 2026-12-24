@@ -1,12 +1,12 @@
 'use client';
-/** What helps to read /lab: where things are, what the squares mean, who sees what, how much the hours give away, and the usual questions. */
+/** What helps to read /lab: where things are, what the squares mean, who sees what, and the usual questions. */
 import React from 'react';
 import { useT } from '@/lib/i18n/client';
 import s from './lab.module.css';
 
 export function Contents() {
   const t = useT();
-  const parts: [string, string][] = [['lab-trick', t('The trick')], ['lab-demo', t('Try it')], ['lab-game', t('Be the server')], ['lab-who', t('Who sees what')], ['lab-limits', t('What it does not hide')], ['lab-questions', t('Questions')]];
+  const parts: [string, string][] = [['lab-trick', t('The trick')], ['lab-demo', t('Try it')], ['lab-game', t('Be the server')], ['lab-who', t('Who sees what')], ['lab-wake', t('The hours')], ['lab-limits', t('What it does not hide')], ['lab-questions', t('Questions')]];
   return (
     <nav className={s.contents} aria-label={t('On this page')}>
       <ol>{parts.map(([id, name]) => <li key={id}><a className="brand-link" href={`#${id}`}>{name}</a></li>)}</ol>
@@ -48,26 +48,8 @@ export function WhoSees() {
           ))}
         </tbody>
       </table>
-      <p className={s.small}>{t('Our chats today: the network that carries them, XMTP. Here: the design of this page, with two real servers.')}</p>
+      <p className={s.small}>{t('Our chats today: the network that carries them, XMTP. Here: the boxes of this page, with two real servers. When you are connected is the next part.')}</p>
     </section>
-  );
-}
-
-/** Section 5 of the same document: the share of pairs found by whoever only watches connection times. */
-export const HOURS: readonly { days: number; found: number }[] = [{ days: 1, found: 81.9 }, { days: 3, found: 99.7 }, { days: 7, found: 100 }];
-
-export function Hours() {
-  const t = useT();
-  return (
-    <figure className={s.hours}>
-      <figcaption className="brand-label">{t('Simulation: pairs found by watching only the hours')}</figcaption>
-      <dl>
-        {HOURS.map(({ days, found }) => (
-          <div key={days}><dt>{days === 1 ? t('1 day') : t('{n} days', { n: days })}</dt><dd><i style={{ width: `${found}%` }} aria-hidden /></dd><dd>{found}%</dd></div>
-        ))}
-      </dl>
-      <p className={s.small}>{t('By luck it would be 1.6%, and it stays there if every phone is always connected. 64 imaginary people who open the application six times a day: the numbers of the model are ours, not measured on people.')}</p>
-    </figure>
   );
 }
 
@@ -79,7 +61,7 @@ export function Questions() {
     [t('Why two servers and not one?'), t('With one, the simple way to hide which box you read is to download them all, every two seconds. With two, each gets a question that means nothing alone, and the answers are small.')],
     [t('Why does my phone send something when I say nothing?'), t('Because silence would give you away. Every phone sends the same amount in every round, with a message or without one.')],
     [t('Did you invent this?'), t('No. The techniques were published by researchers, and the document linked on this page names them. What we are trying is to bring them to an everyday chat.')],
-    [t('What is missing before people can rely on it?'), t('An independent organisation for the second server, a review by cryptographers from outside, a way to hide the hours without spending the battery, and notifications that do not say who wrote to whom.')],
+    [t('What is missing before people can rely on it?'), t('An independent organisation for the second server, a review by cryptographers from outside, and the timetable of wake-ups working on real phones: today it is only a simulation.')],
   ];
   return (
     <section className={s.block} aria-labelledby="lab-questions">

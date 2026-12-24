@@ -8,6 +8,7 @@ import { Between } from '@/components/lab/Between';
 import { Wakeups } from '@/components/lab/Wakeups';
 import { packInvite, readInvite } from '@/lib/blind/invite';
 import { DRAWINGS } from '@/lib/blind/trick';
+import { WAKE_PERIODS_MIN } from '@/lib/blind/wake';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null;
@@ -44,7 +45,7 @@ describe('/lab', () => {
   it('every link of the contents leads to a part of the page, and none of them is taken for an invitation', () => {
     show(React.createElement(BlindLab));
     const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a')].map((a) => a.getAttribute('href')!);
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(7);
     for (const l of links) { expect(document.querySelector(l), l).not.toBeNull(); expect(readInvite(l)).toBeNull(); }
   });
 
@@ -64,10 +65,10 @@ describe('/lab', () => {
 describe('the wake-up section of /lab', () => {
   it('shows what today loses and what ours leaves, against the floor', () => {
     show(React.createElement(Wakeups));
-    expect(at('wake-bar-today')?.textContent).toContain('100.0 %');
-    expect(at('wake-bar-ours')?.textContent).toContain('1.4 %');
-    expect(at('wake-bar-floor')?.textContent).toContain('0.8 %');
-    expect(document.body.textContent).toContain('Pure chance is 0.4 %');
+    expect(at('wake-bar-today')?.textContent).toContain('100.0%');
+    expect(at('wake-bar-ours')?.textContent).toContain('1.4%');
+    expect(at('wake-bar-floor')?.textContent).toContain('0.8%');
+    expect(document.body.textContent).toContain('Pure chance is 0.4%');
   });
 
   it('is honest about it being a simulation and about what Apple does', () => {
@@ -79,12 +80,31 @@ describe('the wake-up section of /lab', () => {
   it('changes the cost when the period changes, and says the attack does not follow', () => {
     show(React.createElement(Wakeups));
     const costs = () => at('wake-costs')?.textContent ?? '';
-    expect(costs()).toContain('2.2 %');
+    expect(costs()).toContain('2.2%');
     expect(costs()).toContain('72');
     act(() => { (at('wake-period-60') as HTMLButtonElement).click(); });
-    expect(costs()).toContain('0.7 %');
+    expect(costs()).toContain('0.7%');
     expect(costs()).toContain('24');
     expect(at('wake-period-60')?.getAttribute('aria-pressed')).toBe('true');
     expect(at('wake-period-note')?.textContent).toContain('360 minutes');
+    expect(at('wake-period-note')?.textContent).toContain('between 1.1% and 2.0%');
+  });
+
+  it('never promises a shorter wait on an iPhone than two wake-ups an hour can give', () => {
+    show(React.createElement(Wakeups));
+    for (const p of WAKE_PERIODS_MIN) {
+      act(() => { (at(`wake-period-${p}`) as HTMLButtonElement).click(); });
+      const [, mean, slow] = at('wake-apple')!.textContent!.match(/about (\d+) minutes on average and (\d+) in/)!.map(Number);
+      expect(mean, `${p} min`).toBeGreaterThanOrEqual(15);
+      expect(slow, `${p} min`).toBeGreaterThanOrEqual(30);
+    }
+  });
+
+  it('speaks of a design, not of something the application does', () => {
+    show(React.createElement(Wakeups));
+    expect(document.body.textContent).toContain('we simulated an application');
+    expect(at('wake-apple')?.textContent).toContain('the design runs at full speed');
+    show(React.createElement(BlindLab));
+    expect(document.body.textContent).toContain('the timetable is not built');
   });
 });
