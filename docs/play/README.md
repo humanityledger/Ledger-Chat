@@ -9,10 +9,10 @@
 | Pieza | Dónde |
 |---|---|
 | La app y su firma | `android/`, `scripts/android/`, `.github/workflows/android.yml` |
-| Qué deja fuera la versión 1.0 | `lib/edition/play.ts`, `lib/edition/play-words.ts`, `components/layout/PlayGate.tsx` |
+| Qué deja fuera la versión 1.0 | `lib/edition/play.ts`, `lib/edition/copy.ts`, `components/edition/` |
 | Ficha | `docs/play/listing/` (textos en cinco idiomas), `scripts/play/` (imágenes) |
 
-**La versión 1.0 no lleva dinero.** Google exige cuenta de organización a quien publica una cartera de criptomonedas, y hoy la cuenta es de una persona. La app es el chat: mensajes, llamadas, comunidades y sello verificado. La cuenta, los mensajes y el dinero de cada uno siguen igual en `ledgerchat.org`. Un pago recibido se ve como «Este mensaje no se muestra en la app». Quien borra su cuenta desde la app sí lee que antes tiene que mover su dinero.
+**La versión 1.0 no lleva dinero.** Google exige cuenta de organización a quien publica una cartera de criptomonedas, y hoy la cuenta es de una persona. La app es el chat: mensajes, llamadas, comunidades y sello verificado. La cuenta, los mensajes y el dinero de cada uno siguen igual en `ledgerchat.org`. Un pago recibido se ve como un mensaje que esta versión no puede abrir. Quien borra su cuenta desde la app sí lee que antes tiene que mover su dinero.
 
 No hay un interruptor que meta la cartera en una app ya revisada. Con una cuenta de organización se hace una versión nueva, que dice otra edición en su dirección, se cambian la ficha y la declaración financiera, y Google la revisa.
 

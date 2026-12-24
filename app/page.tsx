@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PlayHome } from '@/components/layout/PlayHome';
+import { AppHome } from '@/components/edition/AppHome';
 import { SiteLanding } from '@/components/landing/site/SiteLanding';
 
 /**
@@ -44,7 +44,7 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
-      <PlayHome />
+      <AppHome />
       <SiteLanding />
     </>
   );

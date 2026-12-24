@@ -14,8 +14,8 @@ import { WALLPAPER_OPTIONS } from './WallpaperPickerSheet';
 import { agreementMessageKind, isAgreementMessage } from '@/lib/aztec/agreement-message';
 import { GiftShelf } from '@/components/gifts/GiftShelf';
 import { parseAttachmentMessage } from '@/lib/chat/remote-attachment';
-import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { useBackLayer } from '@/hooks/useMobileBackStack';
@@ -236,7 +236,7 @@ export function ContactInfoSections({
   peerAddress, displayName, myAddress, messages = [], variant, onBlock, onGift, onReport, onClearChat, isMuted: mutedProp, onToggleMute, client, group,
 }: ContactInfoSectionsProps) {
   const tr = useT();
-  const inPlayApp = usePlayEdition();
+  const money = useMoneyInApp();
   const key = (peerAddress || '').toLowerCase();
   const compact = variant === 'column';
   const profile = usePeerProfile(peerAddress);
@@ -385,16 +385,16 @@ export function ContactInfoSections({
         ) : (
         <Group title={tr("About")} {...g}>
           {profile?.bio && <p className="py-3 text-[14px] leading-relaxed text-[#292e17] border-b border-[#f2ede4]">{profile.bio}</p>}
-          <Row compact={compact} icon={<Copy {...ICON} />} label={inPlayApp ? tr("Account address") : tr("Wallet address")} sublabel={tr("Tap to copy")} value={shortAddr(peerAddress)} onTap={copyAddress} />
+          <Row compact={compact} icon={<Copy {...ICON} />} label={tr("Wallet address")} sublabel={tr("Tap to copy")} value={shortAddr(peerAddress)} onTap={copyAddress} />
           <Row compact={compact} icon={<Star {...ICON} />} label={tr("Favorite contact")} toggle={isFav} onTap={toggleFav} />
         </Group>
         )}
 
-        {!group && !inPlayApp && <GiftShelf address={peerAddress} onGive={onGift} />}
+        {!group && <GiftShelf address={peerAddress} onGive={onGift} />}
 
         <Group title={tr("Media and files")} {...g}>
           <Row compact={compact} icon={<ImageIcon {...ICON} />} label={tr("Photos and files")} value={String(chatFiles.media.length + chatFiles.files.length)} onTap={() => setFilesTab(firstChatFilesTab(chatFiles))} />
-          {inPlayApp ? null : <Row compact={compact} icon={<Wallet {...ICON} />} label={tr("Payments")} value={String(shared.payments)} />}
+          {money && <Row compact={compact} icon={<Wallet {...ICON} />} label={tr("Payments")} value={String(shared.payments)} />}
           <Row compact={compact} icon={<LinkIcon {...ICON} />} label={tr("Links")} value={String(chatFiles.links.length)} onTap={() => setFilesTab('links')} />
         </Group>
 

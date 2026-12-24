@@ -2,12 +2,14 @@
 /** Settings > Verified identity: the card, what it means, and removing it from this device. */
 import React, { useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { clearLocalIdentity } from '@/lib/personhood/identity-local';
 import { IdentityCard } from './IdentityCard';
-import { AztecCredentialCard } from './AztecCredentialCard';
+import { moneyOnly } from '@/components/edition/useMoneyInApp';
+import { AztecCredentialCard as AztecCredentialCardWeb } from './AztecCredentialCard';
 import { usePersonhoodIdentity } from './useIdentity';
+
+const AztecCredentialCard = moneyOnly(AztecCredentialCardWeb);
 
 /** The full-size card needs this much room: under it "ZKPassport" and the dates break in two. */
 const LARGE_CARD_MIN = 480;
@@ -38,7 +40,6 @@ export function IdentitySummary({ wallet }: { wallet: string }) {
 
 export function IdentitySettingsPanel({ wallet }: { wallet: string }) {
   const t = useT();
-  const inPlayApp = usePlayEdition();
   const { loading, verified, since, identity, refresh, name, needsName } = usePersonhoodIdentity(wallet);
   const [busy, setBusy] = useState(false);
   const { ref: cardRef, roomy } = useRoomForLargeCard();
@@ -60,7 +61,7 @@ export function IdentitySettingsPanel({ wallet }: { wallet: string }) {
           ) : name ? (
             <p className="text-center text-[13.5px] text-[#626554]">{t('Everyone sees you as {name}, with the gold tick.', { name })}</p>
           ) : null}
-          {inPlayApp ? null : <AztecCredentialCard />}
+          <AztecCredentialCard />
         </>
       ) : (
         <div className="lg-group rounded-[20px] p-5 space-y-3">
@@ -74,7 +75,7 @@ export function IdentitySettingsPanel({ wallet }: { wallet: string }) {
         <p className="text-[13px] font-medium text-[#626554]">{t('What this means')}</p>
         <p>{t('ZKPassport checked the chip of your passport or ID card and matched your face with its photo, on your phone.')}</p>
         <p>{t('Ledger Chat keeps two encrypted fingerprints to refuse a second account, and the name everyone sees with your gold tick: your given name and the initial of your surname. Never your document, your date of birth or your nationality. The details on this card are stored encrypted on this device only.')}</p>
-        {inPlayApp ? null : <p>{t('Your private wallet and its balances are not touched: the verification is only linked to your account address.')}</p>}
+        <p>{t('Your private wallet and its balances are not touched: the verification is only linked to your account address.')}</p>
       </div>
 
       {identity ? (

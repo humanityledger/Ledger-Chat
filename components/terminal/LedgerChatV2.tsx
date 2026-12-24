@@ -149,6 +149,9 @@ import { isBubbleStyleId } from '@/lib/chat/bubbleStyles';
 import { resolveWallpaper } from '@/lib/chat/wallpapers';
 import { StickerSceneHost } from '@/components/chat/StickerSceneHost';
 import { useT } from '@/lib/i18n/client';
+import { moneyInApp } from '@/lib/edition/play';
+import { isMoneyMessage } from '@/lib/edition/money-messages';
+import { moneyOnly, useMoneyInApp, useMoneySheet } from '@/components/edition/useMoneyInApp';
 // Panels, sheets and tabs that open on demand load on demand: less JavaScript to parse and keep
 // in memory when the chat opens (the emoji picker and QR scanner alone are several hundred KB).
 const ScanCodeSheet = dynamic(() => import('@/components/scan/ScanCodeSheet').then(m => m.ScanCodeSheet), { ssr: false });
@@ -163,8 +166,8 @@ const ContactRequestsPanel = dynamic(() => import('@/components/chat/ContactRequ
 const ContactInfoPanel = dynamic(() => import('@/components/chat/ContactInfoPanel').then(m => m.ContactInfoPanel), { ssr: false });
 const LedgerUpdatesTab = dynamic(() => import('@/components/chat/LedgerUpdatesTab').then(m => m.LedgerUpdatesTab), { ssr: false });
 const BurnTimerSheet = dynamic(() => import('@/components/chat/BurnTimerSheet').then(m => m.BurnTimerSheet), { ssr: false });
-const NativeCryptoSendModal = dynamic(() => import('@/components/chat/NativeCryptoSendModal').then(m => m.NativeCryptoSendModal), { ssr: false });
-const SendTipModal = dynamic(() => import('@/components/chat/SendTipModal').then(m => m.SendTipModal), { ssr: false });
+const NativeCryptoSendModal = moneyOnly(dynamic(() => import('@/components/chat/NativeCryptoSendModal').then(m => m.NativeCryptoSendModal), { ssr: false }));
+const SendTipModal = moneyOnly(dynamic(() => import('@/components/chat/SendTipModal').then(m => m.SendTipModal), { ssr: false }));
 const ScheduleMessageSheet = dynamic(() => import('@/components/chat/ScheduleMessageSheet').then(m => m.ScheduleMessageSheet), { ssr: false });
 const ChatDetailsPanel = dynamic(() => import('@/components/chat/ChatDetailsPanel').then(m => m.ChatDetailsPanel), { ssr: false });
 const ScheduleMeetingSheet = dynamic(() => import('@/components/chat/ScheduleMeetingSheet').then(m => m.ScheduleMeetingSheet), { ssr: false });
@@ -174,10 +177,10 @@ const LedgerCommunitiesTab = dynamic(() => import('@/components/chat/LedgerCommu
 const CommunityManage = dynamic(() => import('@/components/communities/CommunityManage').then(m => m.CommunityManage), { ssr: false });
 const CommunityReader = dynamic(() => import('@/components/communities/CommunityReader').then(m => m.CommunityReader), { ssr: false });
 const ExpressionPicker = dynamic(() => import('@/components/chat/ExpressionPicker').then(m => m.ExpressionPicker), { ssr: false });
-const ZkMoneyModal = dynamic(() => import('@/components/chat/ZkMoneyModal').then(m => m.ZkMoneyModal), { ssr: false });
-const ZkWalletPanel = dynamic(() => import('@/components/zk/ZkWalletPanel').then(m => m.ZkWalletPanel), { ssr: false });
-const ZkStreamManager = dynamic(() => import('@/components/zk/ZkStreamManager').then(m => m.ZkStreamManager), { ssr: false });
-const ZkInvoiceModal = dynamic(() => import('@/components/zk/ZkInvoiceModal').then(m => m.ZkInvoiceModal), { ssr: false });
+const ZkMoneyModal = moneyOnly(dynamic(() => import('@/components/chat/ZkMoneyModal').then(m => m.ZkMoneyModal), { ssr: false }));
+const ZkWalletPanel = moneyOnly(dynamic(() => import('@/components/zk/ZkWalletPanel').then(m => m.ZkWalletPanel), { ssr: false }));
+const ZkStreamManager = moneyOnly(dynamic(() => import('@/components/zk/ZkStreamManager').then(m => m.ZkStreamManager), { ssr: false }));
+const ZkInvoiceModal = moneyOnly(dynamic(() => import('@/components/zk/ZkInvoiceModal').then(m => m.ZkInvoiceModal), { ssr: false }));
 import { encodeStreamPayload, type ZkPaymentStream } from '@/lib/zk/zkStreaming';
 import { giftsConfig, giftsOn, giftsShown } from '@/lib/gifts/config';
 import { agreementMessageKind, agreementPreview, isAgreementMessage } from '@/lib/aztec/agreement-message';
@@ -188,10 +191,8 @@ import { usePaymentNoticeOutbox } from '@/hooks/usePaymentNoticeOutbox';
 import { PaymentNoticePending } from '@/components/chat/PaymentNoticePending';
 import { showsComposerPay } from '@/lib/payments/pay-entry';
 import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
-import { AlphaNetworkBanner } from '@/components/zk/AlphaNetworkBanner';
-import { currentEdition } from '@/lib/edition/play';
-import { labelInPlay } from '@/lib/edition/play-words';
-import { usePlayEdition } from '@/lib/edition/usePlayEdition';
+import { AlphaNetworkBanner as AlphaNetworkBannerWeb } from '@/components/zk/AlphaNetworkBanner';
+const AlphaNetworkBanner = moneyOnly(AlphaNetworkBannerWeb);
 import { SyncStatusStrip } from '@/components/chat/SyncStatusStrip';
 import { StoriesRow } from '@/components/chat/list/StoriesRow';
 import { SharedTextBanner } from '@/components/chat/SharedTextBanner';
@@ -213,13 +214,13 @@ import { RecordSendError, sealFileMessage, sealNoteInsideMessage, sealNoteMessag
 import { epochForPeer, RecordEpochError, setRecordEpochProvider } from '@/lib/chat/record-epoch';
 import { installRecordWorker } from '@/lib/chat/record-worker';
 import { prepareAttachmentMessage, AttachmentError } from '@/lib/chat/send-attachment';
-const AgreementComposer = dynamic(() => import('@/components/chat/AgreementComposer').then(m => m.AgreementComposer), { ssr: false });
+const AgreementComposer = moneyOnly(dynamic(() => import('@/components/chat/AgreementComposer').then(m => m.AgreementComposer), { ssr: false }));
 const GiftShop = dynamic(() => import('@/components/gifts/GiftShop').then(m => m.GiftShop), { ssr: false });
 const GiftLook = dynamic(() => import('@/components/gifts/GiftLook').then(m => m.GiftLook), { ssr: false });
 const GiftOwed = dynamic(() => import('@/components/gifts/GiftOwed').then(m => m.GiftOwed), { ssr: false });
 const GiftWallet = dynamic(() => import('@/components/gifts/GiftWallet').then(m => m.GiftWallet), { ssr: false });
-const PaymentRequestComposer = dynamic(() => import('@/components/chat/PaymentRequestComposer').then(m => m.PaymentRequestComposer), { ssr: false });
-const IncomingPaymentNotifier = dynamic(() => import('@/components/chat/IncomingPaymentNotifier').then(m => m.IncomingPaymentNotifier), { ssr: false });
+const PaymentRequestComposer = moneyOnly(dynamic(() => import('@/components/chat/PaymentRequestComposer').then(m => m.PaymentRequestComposer), { ssr: false }));
+const IncomingPaymentNotifier = moneyOnly(dynamic(() => import('@/components/chat/IncomingPaymentNotifier').then(m => m.IncomingPaymentNotifier), { ssr: false }));
 import { encodeInvoicePayload, parseInvoicePayload, type ZkInvoice } from '@/lib/zk/zkInvoice';
 import { commandMenu, parseComposerCommand, type ComposerCommandId } from '@/lib/chat/composerCommands';
 import { SHARE_ADDRESS_EVENT, buildAddressRequest } from '@/lib/payments/address-request';
@@ -256,7 +257,8 @@ import { useChatFolders } from '@/lib/chat/use-chat-folders';
 import { clipPreview, groupDmEntriesByPeer, isEmptyChatLine, normalizeChatList, peerKey, profileNameOrNull, queueMessageId, readMarkMs } from '@/lib/chat/chat-list';
 import { isPasskeySession, signWithPasskey } from '@/lib/g8/passkeyAccount';
 import { IdentityWelcome } from '@/components/personhood/IdentityWelcome';
-import { EthereumAccessNotice } from '@/components/personhood/EthereumAccessNotice';
+import { EthereumAccessNotice as EthereumAccessNoticeWeb } from '@/components/personhood/EthereumAccessNotice';
+const EthereumAccessNotice = moneyOnly(EthereumAccessNoticeWeb);
 import { GoldTick } from '@/components/personhood/GoldTick';
 import { ContactsList } from '@/components/chat/list/ContactsList';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
@@ -360,7 +362,7 @@ export const isSystemSignal = (content: any): boolean => {
 /** What may be stored or shown as a conversation's last message: never the text of a secret-bearing message. */
 // Scheduled-call invitations are stored as their label too: the list keeps only the first 30 characters, which would cut the JSON.
 // Articles too: the list would show the start of their JSON.
-const lastMessageOf = (content: string): string => (carriesSecret(content) || (typeof content === 'string' && (content.includes('__MEETING__::') || content.includes('__ARTICLE__::'))) ? messageLabel(content) : content);
+const lastMessageOf = (content: string): string => (carriesSecret(content) || (typeof content === 'string' && (content.includes('__MEETING__::') || content.includes('__ARTICLE__::'))) ? formatMessagePreview(content) : content);
 
 const carriesSecret = (content: unknown): boolean => {
   if (typeof content !== 'string') return false;
@@ -369,8 +371,7 @@ const carriesSecret = (content: unknown): boolean => {
   return isAgreementMessage(content) || isAgreementMessage(inner) || isAttachmentMessage(inner) || isRecordMessage(content) || isRecordMessage(inner);
 };
 
-/** A message in a few words, as it is stored. */
-const messageLabel = (content: string): string => {
+export const formatMessagePreview = (content: string): string => {
   if (typeof content !== 'string') return 'Message';
   if (content === REVOKED_MARK) return 'This message was deleted';
   if (isSystemSignal(content)) return '';
@@ -395,6 +396,8 @@ const messageLabel = (content: string): string => {
   // Scheduled calls: a short label, never the JSON.
   const meeting = parseMeeting(cleanContent);
   if (meeting) return meetingPreview(meeting);
+
+  if (!moneyInApp() && isMoneyMessage(cleanContent)) return 'Message';
 
   // Handle system messages and metadata
   if (cleanContent.startsWith(CALL_LOG_PREFIX)) {
@@ -444,9 +447,6 @@ const messageLabel = (content: string): string => {
 
   return isBurn ? `Disappearing: ${cleanContent}` : cleanContent;
 };
-
-/** The same, as it is shown: in the Android app a payment is a message like any other (lib/edition/play-words.ts). */
-export const formatMessagePreview = (content: string): string => (currentEdition() === 'play' ? labelInPlay(messageLabel(content)) : messageLabel(content));
 
 export const parseMessageText = (text: string, isMe: boolean) => {
   if (typeof text !== 'string') return text;
@@ -542,6 +542,8 @@ function scheduleBurnOnRead(msgId: string, seconds: number, onBurn: (id: string)
 }
 
 export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onRequestVisible }: LedgerChatProps) {
+  // False in the Android app 1.0: no wallet and no payments anywhere (lib/edition/play.ts).
+  const money = useMoneyInApp();
   countRender('LedgerChatV2'); // perf baseline only (NEXT_PUBLIC_PERF_PROBE=1); nothing in production
   const tr = useT();
   const { address, isConnected, isSystemHandshake, isChecking, connector, isZkVerified, isLocalSystemWallet, chainId: walletChainId } = useSystemAccount();
@@ -556,9 +558,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const { settings: ledgerSettings, isLoaded: pxeLoaded, updateBatch } = useLedgerSettings(effectiveAddress);
   // SETTINGS ENGINE: Apply all settings as real side effects (CSS vars, localStorage, audio, etc.)
   useSettingsEffect(ledgerSettings);
-  // The Android app of Google Play has no money in it (lib/edition/play.ts): no button, no sheet, no card.
-  const inPlayApp = usePlayEdition();
-  const moneyShown = !inPlayApp && (ledgerSettings as any)?.payments_enabled !== false;
 
 
   // [PHASE 2 - SILOING] Consume the sandboxed PXE context for Chat Operations
@@ -1316,20 +1315,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [showArticleEditor, setShowArticleEditor] = useState(false);
   const [showBurnSheet, setShowBurnSheet] = useState(false);
   const [showScheduleSheet, setShowScheduleSheet] = useState(false);
-  const [showWalletTransfer, setShowWalletTransfer] = useState(false);
-  const [showTipModal, setShowTipModal] = useState(false);
-  const [showZkModal, setShowZkModal] = useState(false);
+  const [showWalletTransfer, setShowWalletTransfer] = useMoneySheet();
+  const [showTipModal, setShowTipModal] = useMoneySheet();
+  const [showZkModal, setShowZkModal] = useMoneySheet();
   // C24: the chat a private payment was started in. Answering a call during the proof opens the
   // caller's chat; the receipt must still go to the person who was paid.
   const zkPeerRef = useRef<string | null>(null);
   // Community → DM handoff (lib/chat/value-handoff.ts): the modal opens once the DM with that member is active.
   const [pendingValue, setPendingValue] = useState<ValueHandoff | null>(null);
-  const [showZkWallet, setShowZkWallet] = useState(false);
+  const [showZkWallet, setShowZkWallet] = useMoneySheet();
   const [zkWalletInitialSheet, setZkWalletInitialSheet] = useState<'shield' | 'unshield' | 'send' | 'receive' | null>(null);
-  const [showZkStreamModal, setShowZkStreamModal] = useState(false);
-  const [showAgreementComposer, setShowAgreementComposer] = useState(false);
+  const [showZkStreamModal, setShowZkStreamModal] = useMoneySheet();
+  const [showAgreementComposer, setShowAgreementComposer] = useMoneySheet();
   // Payment requests (lib/payments/payment-message.ts): the composer, and the request being paid.
-  const [showRequestComposer, setShowRequestComposer] = useState(false);
+  const [showRequestComposer, setShowRequestComposer] = useMoneySheet();
   // Gifts on Base (docs/gifts/README.md): absent while deployments/gifts.json has none.
   const [showGifts, setShowGifts] = useState(false);
   const [requestAmount, setRequestAmount] = useState('');
@@ -1355,7 +1354,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     else openAgreement();
     setPendingValue(null);
   }, [pendingValue, activePeer]);
-  const [showZkInvoiceModal, setShowZkInvoiceModal] = useState(false);
+  const [showZkInvoiceModal, setShowZkInvoiceModal] = useMoneySheet();
   const [selectedInvoice, setSelectedInvoice] = useState<ZkInvoice | null>(null);
 
   useEffect(() => {
@@ -1942,10 +1941,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [checkingPerson, setCheckingPerson] = useState<string | null>(null);
   const checkSamePerson = samePerson.check;
   /** Everything that gives value to the person of the open chat starts here, never straight from the modal's state. */
-  const openPay = () => inPlayApp ? undefined : samePerson.guard(activePeerRef.current || activePeer || '', () => { zkPeerRef.current = activePeerRef.current || activePeer; setShowZkModal(true); });
-  const openTransfer = () => inPlayApp ? undefined : samePerson.guard(activePeerRef.current || activePeer || '', () => setShowWalletTransfer(true));
-  const openAgreement = () => inPlayApp ? undefined : samePerson.guard(activePeerRef.current || activePeer || '', () => setShowAgreementComposer(true));
-  const openGifts = () => inPlayApp ? undefined : samePerson.guard(activePeerRef.current || activePeer || '', () => setShowGifts(true));
+  const openPay = () => samePerson.guard(activePeerRef.current || activePeer || '', () => { zkPeerRef.current = activePeerRef.current || activePeer; setShowZkModal(true); });
+  const openTransfer = () => samePerson.guard(activePeerRef.current || activePeer || '', () => setShowWalletTransfer(true));
+  const openAgreement = () => samePerson.guard(activePeerRef.current || activePeer || '', () => setShowAgreementComposer(true));
+  const openGifts = () => samePerson.guard(activePeerRef.current || activePeer || '', () => setShowGifts(true));
   useEffect(() => {
     const peer = activePeer;
     const owner = address || '';
@@ -2761,7 +2760,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     const h = () => { void onShare().catch(() => toast.error(tr("Your address was not shared. Check your connection and try again."))); };
     window.addEventListener(SHARE_ADDRESS_EVENT, h);
     return () => window.removeEventListener(SHARE_ADDRESS_EVENT, h);
-  }, [client, activePeerState, tr]);
+  }, [client, activePeerState, tr, setShowZkWallet]);
   // An answer tapped on an agent's question card (components/agents/AgentMessageCard.tsx): sent as
   // ordinary text in this chat, and only when the card belongs to the open conversation.
   useEffect(() => {
@@ -4996,7 +4995,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     setShowSavedModal(false);
     setShowShortcutsModal(false);
     setShowEncryptionInfo(false);
-  }, []);
+  }, [setShowZkWallet]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
@@ -5020,7 +5019,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [showSaveContactModal, showShortcutsModal, showSavedModal, showScanner, showEncryptionInfo, showThemePicker, showWallpaperPicker, showContactInfo, showZkWallet, showHeaderMenu, showAppDrawer]);
+  }, [showSaveContactModal, showShortcutsModal, showSavedModal, showScanner, showEncryptionInfo, showThemePicker, showWallpaperPicker, showContactInfo, showZkWallet, showHeaderMenu, showAppDrawer, setShowZkWallet]);
 
   // ── Scheduled messages ───────────────────────────────────────────────────
   // Kept on this device with the chat they belong to (lib/chat/scheduled.ts).
@@ -7664,7 +7663,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             // A payment message from the other person, sent in the last two minutes: who and how
             // much, in the island, once. A replay after a reconnect (not first sight) or an old
             // message seen on page load never shows.
-            if (firstSight && fromPeer && typeof content === 'string' && content.startsWith('__PAYMENT__') && Date.now() - sentAtNs < 120_000) {
+            if (moneyInApp() && firstSight && fromPeer && typeof content === 'string' && content.startsWith('__PAYMENT__') && Date.now() - sentAtNs < 120_000) {
               try {
                 const p = JSON.parse(content.replace(/^__PAYMENT__(::)?/, '')) as { amount?: unknown; token?: unknown; txHash?: unknown };
                 const from = String(msgConvPeer);
@@ -9520,7 +9519,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   // The "/" commands: one list, each the same action as its button (lib/chat/composerCommands.ts).
   const commandCtx = {
-    paymentsEnabled: moneyShown,
+    paymentsEnabled: money && (ledgerSettings as any)?.payments_enabled !== false,
     isDm: !!activePeer && /^0x[0-9a-fA-F]{40}$/.test(activePeer),
   };
   const runComposerCommand = (id: ComposerCommandId, amount?: string) => {
@@ -9707,10 +9706,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         )}
         <button
           type="button"
-          onClick={() => openAppKit()}
+          onClick={() => { if (money) openAppKit(); else window.location.assign('/connect'); }}
           className="mt-6 h-12 px-6 rounded-full bg-[#141900] lg-ink hover:bg-[#292e17] text-white text-[15px] font-medium transition-colors"
         >
-          {tr("Connect")}
+          {money ? tr("Connect") : tr("Sign in")}
         </button>
       </div>
     );
@@ -10007,7 +10006,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             isMuted={mutedPeers.has(activePeer.toLowerCase())}
             onToggleMute={() => toggleMute(activePeer)}
             client={client}
-            onPay={moneyShown ? () => { setShowContactInfo(false); openPay(); } : undefined}
+            onPay={money && ledgerSettings?.payments_enabled !== false ? () => { setShowContactInfo(false); openPay(); } : undefined}
           />
           </SafeErrorBoundary>
         )}
@@ -10047,7 +10046,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           // Payments opens the Aztec wallet sheet rather than a list, so it is never "current".
           { id: 'payments', label: tr("Private payments on Aztec"), icon: <PaymentsIcon />, badge: 0 },
           { id: 'communities', label: tr("Communities"), icon: <CommunitiesIcon />, badge: 0 },
-        ] as const).filter((t) => !inPlayApp || t.id !== 'payments').map((t) => {
+        ] as const).filter((t) => money || t.id !== 'payments').map((t) => {
           const on = t.id !== 'payments' && sidebarTab === t.id;
           return (
             <button
@@ -10132,7 +10131,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     ...(sidebarTab === 'chats' && conversations.length > 0 ? [{ label: tr("Select chats"), icon: <CheckSquare size={16} strokeWidth={1.75} />, onClick: () => setChatSelection(startChatSelection()) }] : []),
                     { label: tr("My QR code or link"), icon: <QrCode size={16} strokeWidth={1.75} />, onClick: () => { setMyCodeView('share'); setShowMyQR(true); } },
                     { label: tr("Scan a code"), icon: <ScanQrCode size={16} strokeWidth={1.75} />, onClick: () => setShowScanner(true) },
-                    ...(inPlayApp ? [] : [{ label: AZTEC_WALLET_CONFIG.network === 'mainnet' ? 'Private wallet' : 'Private wallet (testnet)', icon: <Lock size={16} strokeWidth={1.75} />, onClick: () => setShowZkWallet(true) }]),
+                    ...(money ? [{ label: AZTEC_WALLET_CONFIG.network === 'mainnet' ? 'Private wallet' : 'Private wallet (testnet)', icon: <Lock size={16} strokeWidth={1.75} />, onClick: () => setShowZkWallet(true) }] : []),
                     { label: tr("Appearance"), icon: <Palette size={16} strokeWidth={1.75} />, onClick: () => openAppearance() },
                     { label: tr("Settings"), icon: <Settings size={16} strokeWidth={1.75} />, onClick: () => setShowFullSettings(true) },
                   ].map((item, i) => (
@@ -10299,7 +10298,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               const isPaymentChat = (c: ConversationMeta) => {
                 const raw = c.lastMessage || '';
                 const inner = raw.startsWith('__') && raw.includes('__::') ? raw.split('__::').pop() || '' : raw;
-                return PAY.some(p => inner.startsWith(p)) || /^(Payment|Private payment|Invoice|Private tip|Payment stream|Escrow|Private agreement)/i.test(messageLabel(raw).replace(/^[^A-Za-z]+/, ''));
+                return PAY.some(p => inner.startsWith(p)) || /^(Payment|Private payment|Invoice|Private tip|Payment stream|Escrow|Private agreement)/i.test(formatMessagePreview(raw).replace(/^[^A-Za-z]+/, ''));
               };
               // One line per person, whichever path added it (React keys are the address too).
               const list = listableChats()
@@ -10539,7 +10538,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   setActivePeer(addr);
                   setShowList(false);
                 }}
-                onPay={inPlayApp ? undefined : (addr) => {
+                onPay={!money ? undefined : (addr) => {
                   // A member's profile → Pay: their private chat opens with the private payment sheet.
                   setActiveCommunity(null);
                   setCommunityManage(false);
@@ -10582,7 +10581,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               secret={isSecretChat}
               tone={chromeDark}
               verifiedE2E={!!activePeer && wasVerified(activePeer)}
-              pay={moneyShown ? { title: tr("Private payment on {networkLabel}", { networkLabel: networkLabel() }), onPay: () => openPay() } : null}
+              pay={money && ledgerSettings?.payments_enabled !== false ? { title: tr("Private payment on {networkLabel}", { networkLabel: networkLabel() }), onPay: () => openPay() } : null}
               menuOpen={showHeaderMenu}
               onBack={() => setShowList(true)}
               onOpenContactInfo={openContactInfo}
@@ -10631,7 +10630,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                           { label: tr("Appearance"), icon: <Palette size={17} strokeWidth={1.8} />, onClick: () => openAppearance() },
                         ],
                         [
-                          ...(inPlayApp ? [] : [{ label: tr("Private wallet"), icon: <Wallet size={17} strokeWidth={1.8} />, onClick: () => setShowZkWallet(true) }]),
+                          ...(money ? [{ label: tr("Private wallet"), icon: <Wallet size={17} strokeWidth={1.8} />, onClick: () => setShowZkWallet(true) }] : []),
                           { label: tr("Scan a code"), icon: <ScanQrCode size={17} strokeWidth={1.8} />, onClick: () => setShowScanner(true) },
                           ...(touch ? [] : [{ label: tr("Keyboard shortcuts"), icon: <Keyboard size={17} strokeWidth={1.8} />, onClick: () => setShowShortcutsModal(true) }]),
                         ],
@@ -10761,7 +10760,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   <div className="flex justify-center pt-4 pb-1 px-4">
                   <button type="button" onClick={() => setShowEncryptionInfo(true)} className="max-w-[460px] flex items-start gap-2.5 px-4 py-3 lg-card rounded-[24px] text-[13px] leading-[1.5] text-[#4b4f3b] text-left hover:bg-[#f9f3ea] transition-colors">
                     <Lock size={15} strokeWidth={1.9} className="text-[#141900] shrink-0 mt-[2px]" aria-hidden="true" />
-                    <span>{tr("Messages in this chat are end-to-end encrypted, and calls are encrypted between your devices.{value}{value2}{0}", { value: moneyShown ? tr(" Private payments on Aztec hide the amount and the recipient; the account that pays the network fee is public.") : '', value2: ' ', 0: <span className="text-[#141900] font-medium underline underline-offset-2">{tr("Details")}</span> })}
+                    <span>{tr("Messages in this chat are end-to-end encrypted, and calls are encrypted between your devices.{value}{value2}{0}", { value: money && ledgerSettings?.payments_enabled !== false ? tr(" Private payments on Aztec hide the amount and the recipient; the account that pays the network fee is public.") : '', value2: ' ', 0: <span className="text-[#141900] font-medium underline underline-offset-2">{tr("Details")}</span> })}
                     </span>
                   </button>
                 </div>
@@ -11031,7 +11030,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               style={{ paddingBottom: `max(8px, env(safe-area-inset-bottom, 0px))` }}
             >
               {/*  Alpha Network Banner — real funds warning, only on Aztec Alpha  */}
-              {inPlayApp ? null : <AlphaNetworkBanner variant="strip" />}
+              <AlphaNetworkBanner variant="strip" />
               {/* This device's installation was revoked: nothing sent here reaches anyone (2 Dec 2026). */}
               <RevokedDeviceBanner address={address} />
               {/*  Offline Banner  */}
@@ -11266,7 +11265,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             { id: 'poll', group: 'Plan', icon: <ListChecks size={19} strokeWidth={1.8} />, label: tr("Poll"), sublabel: tr("Ask a question with options"), onClick: () => { setShowPollCreator(true); setShowAppDrawer(false); } },
                             { id: 'meeting', group: 'Plan', icon: <CalendarPlus size={19} strokeWidth={1.8} />, label: tr("Schedule a call"), sublabel: tr("Voice or video, at a set time"), onClick: () => { setShowMeetingSheet(true); setShowAppDrawer(false); } },
                             { id: 'schedule', group: 'Plan', icon: <CalendarClock size={19} strokeWidth={1.8} />, label: tr("Schedule a message"), sublabel: tr("Write now, send later"), onClick: () => { setShowScheduleSheet(true); setShowAppDrawer(false); } },
-                            ...(peerIsWallet && giftsShown() && !inPlayApp ? [{ id: 'gift', group: 'Share' as const, icon: <Gift size={19} strokeWidth={1.8} />, label: tr("Gift"), sublabel: giftsConfig()?.free ? tr("First edition: free") : giftsOn() ? tr("Something to keep, on Base") : tr("Look at them: they cannot be given yet"), onClick: () => { openGifts(); setShowAppDrawer(false); } }] : []),
+                            ...(peerIsWallet && giftsShown() ? [{ id: 'gift', group: 'Share' as const, icon: <Gift size={19} strokeWidth={1.8} />, label: tr("Gift"), sublabel: giftsConfig()?.free ? tr("First edition: free") : giftsOn() ? tr("Something to keep, on Base") : tr("Look at them: they cannot be given yet"), onClick: () => { openGifts(); setShowAppDrawer(false); } }] : []),
                             ...(peerIsWallet ? [
                               { id: 'zkmoney', group: 'Pay' as const, icon: <ShieldCheck size={19} strokeWidth={1.8} />, label: tr("Private payment"), sublabel: tr("Amount and recipient hidden, {network}", { network: networkLabel() }), onClick: () => { openPay(); setShowAppDrawer(false); } },
                               { id: 'zkinvoice', group: 'Pay' as const, icon: <Receipt size={19} strokeWidth={1.8} />, label: tr("Request a payment"), sublabel: tr("Ask privately in this chat"), onClick: () => { setShowRequestComposer(true); setShowAppDrawer(false); } },
@@ -11275,7 +11274,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             ] : []),
                             { id: 'burn', group: 'Privacy', icon: <Timer size={19} strokeWidth={1.8} />, label: burnTimer ? tr("Disappearing: {time}", { time: burnTimer >= 60 ? `${Math.floor(burnTimer / 60)} min` : `${burnTimer} s` }) : tr("Disappearing messages"), sublabel: burnTimer ? tr("Tap to change the timer") : tr("Messages vanish after they are read"), onClick: () => { setShowBurnSheet(true); setShowAppDrawer(false); } },
                           ];
-                          const items = allItems.filter(app => moneyShown || !PAYMENT_DRAWER_IDS.has(app.id));
+                          const items = allItems.filter(app => (money && (ledgerSettings as any)?.payments_enabled !== false) || !PAYMENT_DRAWER_IDS.has(app.id));
                           const groups = (['Share', 'Plan', 'Pay', 'Privacy'] as const).map((g) => ({ g, list: items.filter((i) => i.group === g) })).filter((x) => x.list.length);
                           const groupLabel = { Share: tr("Share"), Plan: tr("Plan"), Pay: tr("Pay"), Privacy: tr("Privacy") } as const;
                           // Design 063: tiles in a grid, four to a row, by group; the line under each label
@@ -11316,7 +11315,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   </AnimatePresence>
 
                   {/* E-314: a payment that went out without its chat notice (lib/payments/notice-outbox.ts). */}
-                  {inPlayApp ? null : <PaymentNoticePending records={noticeOutbox.problemsFor(activePeer)} onRetry={(tx) => { void noticeOutbox.retry(tx); }} />}
+                  <PaymentNoticePending records={noticeOutbox.problemsFor(activePeer)} onRetry={(tx) => { void noticeOutbox.retry(tx); }} />
 
                   {/* Thread and Bot UI */}
                   {threadParentId && (
@@ -11521,9 +11520,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               myAddress={effectiveAddress || ''}
               isMuted={mutedPeers.has(activePeer.toLowerCase())}
               onCall={(type) => handleStartCall(type)}
-              onPay={inPlayApp ? undefined : () => openPay()}
+              onPay={() => openPay()}
               onToggleMute={() => toggleMute(activePeer)}
-              onGift={!inPlayApp && giftsOn() && /^0x[0-9a-fA-F]{40}$/.test(activePeer) && activePeer.toLowerCase() !== (effectiveAddress || '').toLowerCase() ? () => openGifts() : undefined}
+              onGift={giftsOn() && /^0x[0-9a-fA-F]{40}$/.test(activePeer) && activePeer.toLowerCase() !== (effectiveAddress || '').toLowerCase() ? () => openGifts() : undefined}
               onBlock={() => setConfirmBlockPeer(activePeer)}
             onReport={/^0x[0-9a-f]{40}$/i.test(activePeer || '') ? () => setReportingAccount(activePeer) : undefined}
               onClearChat={() => setShowClearConfirm(true)}
@@ -12293,7 +12292,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                      })()}
                    </>
                  )}
-                 {!mine && activePeer && !inPlayApp && (
+                 {money && !mine && activePeer && (
                    <>
                      <button role="menuitem" type="button" title={tr("Private payment on {networkLabel}, signed in your browser.", { networkLabel: networkLabel() })} onClick={() => { setContextMenu(null); openPay(); }} className={item}>
                        <ShieldCheck size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Send private payment")}
@@ -12841,7 +12840,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        })()}
 
        {/* ── Native Crypto Send Modal (replaces QD Transfer) ── */}
-       {showWalletTransfer && activePeer && !inPlayApp && (
+       {showWalletTransfer && activePeer && (
          <NativeCryptoSendModal
            isOpen={showWalletTransfer}
            recipientAddress={activePeer}
@@ -12881,10 +12880,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        <EthereumAccessNotice wallet={address} />
 
        {/* Incoming private payments found by the wallet (lib/payments/incoming.ts): a notice with the amount in the app, none outside it. */}
-       {inPlayApp ? null : <IncomingPaymentNotifier muted={!!(ledgerSettings as any)?.do_not_disturb || (ledgerSettings as any)?.notifications_private === false} hideContent={hidesNotificationContent(ledgerSettings as any)} />}
+       <IncomingPaymentNotifier muted={!!(ledgerSettings as any)?.do_not_disturb || (ledgerSettings as any)?.notifications_private === false} hideContent={hidesNotificationContent(ledgerSettings as any)} />
 
        {/* Private payment (Aztec, experimental) */}
-       {showZkModal && activePeer && !inPlayApp && (
+       {showZkModal && activePeer && (
          <ZkMoneyModal
            key={zkPeerRef.current || activePeer}
            isOpen={showZkModal}
@@ -12909,7 +12908,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
        {/* ── Aztec zk.money Shielded Wallet Panel ── */}
        <AnimatePresence>
-         {showZkWallet && !inPlayApp && (
+         {showZkWallet && (
            <motion.div
              initial={{ opacity: 0, x: '100%' }}
              animate={{ opacity: 1, x: 0 }}
@@ -12934,7 +12933,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        </AnimatePresence>
 
        {/* ── Private agreement: escrow or payment stream on Aztec (lib/aztec/chat-agreements.ts) ── */}
-       {showAgreementComposer && activePeer && !inPlayApp && (
+       {showAgreementComposer && activePeer && (
          <AgreementComposer
            dmPeerInboxId={activePeerInboxIdRef.current || activePeer}
            selfInboxId={(client as any)?.inboxId}
@@ -12945,20 +12944,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
          />
        )}
 
-       {showGifts && !inPlayApp && !giftsOn() && giftsShown() && <GiftLook onClose={() => setShowGifts(false)} />}
-       {showGifts && !inPlayApp && giftsOn() && activePeer && /^0x[0-9a-fA-F]{40}$/.test(activePeer) && (
+       {showGifts && !giftsOn() && giftsShown() && <GiftLook onClose={() => setShowGifts(false)} />}
+       {showGifts && giftsOn() && activePeer && /^0x[0-9a-fA-F]{40}$/.test(activePeer) && (
          <GiftShop
            peer={{ address: activePeer as `0x${string}`, name: getDisplayName(activePeer), send: (text: string) => executeSend(text) }}
            onClose={() => setShowGifts(false)}
          />
        )}
        {/* One that is already theirs and whose message never went out */}
-       {!showGifts && !inPlayApp && giftsOn() && activePeer && /^0x[0-9a-fA-F]{40}$/.test(activePeer) && (
+       {!showGifts && giftsOn() && activePeer && /^0x[0-9a-fA-F]{40}$/.test(activePeer) && (
          <GiftOwed peer={{ address: activePeer as `0x${string}`, name: getDisplayName(activePeer), send: (text: string) => executeSend(text) }} />
        )}
 
        {/* ── Payment request: amount, token, note and expiry; paid to the address verified in this chat ── */}
-       {showRequestComposer && activePeer && !inPlayApp && (
+       {showRequestComposer && activePeer && (
          <PaymentRequestComposer
            peerName={getDisplayName(activePeer)}
            initialAmount={requestAmount}
@@ -12971,7 +12970,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        )}
 
        {/* ── Aztec zk.money Payment Stream Modal ── */}
-       {showZkStreamModal && activePeer && !inPlayApp && (
+       {showZkStreamModal && activePeer && (
          <div className="lg-scrim fixed inset-0 z-[500] flex items-center justify-center p-4" onClick={() => setShowZkStreamModal(false)}>
            <div className="lg-sheet rounded-3xl border border-black/10 w-full max-w-xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
              <ZkStreamManager
@@ -12990,7 +12989,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        )}
 
        {/* ── Aztec zk.money Invoice Modal ── */}
-       {showZkInvoiceModal && !inPlayApp && (activePeer || selectedInvoice) && (
+       {showZkInvoiceModal && (activePeer || selectedInvoice) && (
           <ZkInvoiceModal
             userAddress={address || ''}
             recipientAddress={selectedInvoice?.recipientAddress || activePeer || ''}
@@ -13109,7 +13108,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               onClose={() => setFoldersOpen(false)}
               onOpenFolder={id => openFolderFilter(folderFilter(id))}
               onEditFolder={id => { setFoldersOpen(false); setFolderEdit(id); }}
-              onPayments={inPlayApp ? undefined : () => openFolderFilter('payments')}
+              onPayments={() => openFolderFilter('payments')}
               onNewFolder={() => { setFoldersOpen(false); setFolderEdit('new'); }}
             />
             {folderEdit && (folderEdit === 'new' || editing) && (

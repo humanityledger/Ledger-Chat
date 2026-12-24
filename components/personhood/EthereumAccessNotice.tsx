@@ -17,7 +17,6 @@
  * lib/access/ethereum-wallet.ts); the balance stays in the person's Aztec account whatever they do.
  */
 import React, { useEffect, useState } from 'react';
-import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { ethereumAccessClosingSoon, ethereumAccessDaysLeft } from '@/lib/access/ethereum-wallet';
@@ -51,7 +50,6 @@ function markSeen(wallet: string): void {
 
 export function EthereumAccessNotice({ wallet }: { wallet: string | null | undefined }) {
   const t = useT();
-  const inPlayApp = usePlayEdition();
   const [open, setOpen] = useState(false);
   const w = String(wallet || '').toLowerCase();
 
@@ -93,7 +91,7 @@ export function EthereumAccessNotice({ wallet }: { wallet: string | null | undef
           <span style={{ fontVariantNumeric: 'tabular-nums' }}>{days === 1 ? t('1 day left') : t('{days} days left', { days })}</span>
         </h2>
         <p className={s.lead}>
-          {inPlayApp ? t('From 1 January, the chat opens only after verifying with ZKPassport.') : t('From 1 January, the chat opens only after verifying with ZKPassport. Your private wallet still opens so you can take your money out: your balance stays in your Aztec account.')}
+          {t('From 1 January, the chat opens only after verifying with ZKPassport. Your private wallet still opens so you can take your money out: your balance stays in your Aztec account.')}
         </p>
         <button type="button" className={s.primary} onClick={verify} autoFocus>
           {t('Verify with ZKPassport')}

@@ -7,7 +7,6 @@
 import type { ReactNode } from 'react';
 import Providers from '@/components/Providers';
 import { ClientLayout } from '@/components/layout/ClientLayout';
-import { PlayWords } from '@/components/layout/PlayGate';
 import { CookieProvider } from '@/components/privacy/CookieContext';
 import { ErrorSuppressor } from '@/components/ui/ErrorSuppressor';
 import LiquidGlassFx from '@/components/ui/LiquidGlassFx';
@@ -18,7 +17,7 @@ import { GlobalErrorBoundary } from '@/components/ui/GlobalErrorBoundary';
 
 export default function AppShell({ cookies, children }: { cookies: string | null; children: ReactNode }) {
   return (
-    <PlayWords>
+    <>
       {/* 29 Nov 2026: no scroll progress line anywhere on the domain, by the owner's decision. */}
       <LiveActivityLayer />
       <Providers cookies={cookies}>
@@ -36,6 +35,6 @@ export default function AppShell({ cookies, children }: { cookies: string | null
           </MobileEnforcer>
         </GlobalErrorBoundary>
       </Providers>
-    </PlayWords>
+    </>
   );
 }

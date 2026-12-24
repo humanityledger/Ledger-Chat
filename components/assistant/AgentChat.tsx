@@ -13,6 +13,7 @@ import { FileError, MAX_FILES, readyFile, type FileProblem, type Ready } from '@
 import { API_ORIGIN } from '@/lib/assistant/config';
 import { readToAgent, tellChat } from '@/lib/assistant/handoff';
 import { plain } from '@/lib/assistant/markdown';
+import { keepForReport, REPORT_PATH } from '@/lib/assistant/report';
 import { modelOf, money } from '@/lib/assistant/models';
 import { loadFile } from '@/lib/assistant/store';
 import type { AgentTurn, FileMeta, Quote, UserTurn } from '@/lib/assistant/types';
@@ -99,6 +100,8 @@ function Theirs({ turn, last, agent, actions, speech }: { turn: AgentTurn; last:
         {last && turn.ending === 'done' && turn.text.length > 200 && FOLLOW.map((x) => <button key={x.title} type="button" className={s.plainButton} onClick={() => void agent.send({ text: t(x.ask) })}>{t(x.title)}</button>)}
         {last && turn.ending === 'cut' && turn.text && <button type="button" className={s.plainButton} onClick={() => void agent.send({ text: t('Go on') })}>{t('Go on')}</button>}
         {last && (turn.ending === 'broken' || turn.ending === 'stopped') && !agent.halt && <button type="button" className={s.plainButton} onClick={() => void agent.again()}>{t('Try again')}</button>}
+        {/* Opens Support in this tab, over the chat it may be framed in. Nothing is sent before the person sends it there. */}
+        {turn.text && <a className={s.plainButton} href={REPORT_PATH} target="_top" onClick={() => keepForReport(plain(turn.text))} data-testid="agent-report">{t('Report this answer')}</a>}
         <span className={s.price}>{t(modelOf(turn.model).label)} · {money(turn.micro, locale)}</span>
       </div>
     </div>

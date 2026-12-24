@@ -115,7 +115,7 @@ const ALPHA_LIVE = AZTEC_WALLET_CONFIG.network === "mainnet" && AZTEC_WALLET_CON
 export function SiteFooter({ lead = true }: { lead?: boolean }) {
   const t = useT();
   return (
-    <footer className={s.footer} data-web-only>
+    <footer className={s.footer}>
       <div className={s.wrap}>
         <div className={`${s.top} ${lead ? "" : s.topSolo}`}>
           {lead && <div className={s.lead}>

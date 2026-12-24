@@ -1,7 +1,6 @@
 'use client';
 
 import { serviceWorkerUrl } from '@/lib/pwa/sw-url';
-import { PlayGate } from '@/components/layout/PlayGate';
 import React, { useEffect } from 'react';
 // Axioma 452  SW registered here (non-blocking)
 // Axioma 350  Funnel tracking per navigation
@@ -13,6 +12,7 @@ import { TitaniumGate } from '@/components/layout/TitaniumGate';
 import { ThemeApplier } from '@/components/layout/ThemeApplier';
 import { setSessionActivity } from '@/lib/activities/hooks';
 import { ChatKeepAlive } from '@/components/chat/surface/ChatKeepAlive';
+import { EditionGuard } from '@/components/edition/EditionGuard';
 
 import { ZoomWrapper } from './ZoomWrapper';
 import { isPublicContentPage } from '@/lib/routing/publicPages';
@@ -156,7 +156,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   // Documentation, company and legal pages are public and must never be
   // wrapped in LinkedGate, which redirects visitors without a session.
   const isPublicPath = pathname === '/' || PUBLIC_PREFIXES.some(p => pathname.startsWith(p)) || isPublicContentPage(pathname);
-  const content = <PlayGate>{!isPublicPath ? <LinkedGate>{children}</LinkedGate> : children}</PlayGate>;
+  const content = !isPublicPath ? <LinkedGate>{children}</LinkedGate> : children;
 
   // For non-landing, non-dashboard pages: content is constrained to the left
   // portion of the screen. There is NO hard visual border  the wallpaper's
@@ -299,7 +299,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
                     touchAction: 'pan-y',
                   } : undefined}
                 >
-                  {displayContent}
+                  <EditionGuard>{displayContent}</EditionGuard>
                   {/* Same place for every route, so a live call's chat is never remounted. */}
                   <ChatKeepAlive />
                 </main>

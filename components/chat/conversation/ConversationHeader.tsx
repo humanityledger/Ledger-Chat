@@ -10,7 +10,6 @@ import React from 'react';
 import { ChevronLeft, Flame, MoreVertical, Phone, ShieldCheck, Timer, Video, Wallet } from 'lucide-react';
 import { GoldTick } from '@/components/personhood/GoldTick';
 import { PresenceLine } from '@/components/chat/PresenceLine';
-import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 
 export interface ConversationHeaderProps {
@@ -49,7 +48,6 @@ export interface ConversationHeaderProps {
 
 export function ConversationHeader(p: ConversationHeaderProps) {
   const tr = useT();
-  const inPlayApp = usePlayEdition();
   return (
     <div className="lg-bar h-[72px] pl-2 pr-3 md:pl-5 md:pr-5 flex items-center justify-between gap-2 shrink-0 z-30 relative" data-conversation-header="" data-ld-tone={p.tone}>
       <div className="flex items-center gap-1 min-w-0">
@@ -89,7 +87,7 @@ export function ConversationHeader(p: ConversationHeaderProps) {
         <button type="button" onClick={p.onVideoCall} className="icon-btn w-10 h-10 md:w-[42px] md:h-[42px] rounded-full lg-orb hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-ink)] transition-colors" title={tr("Video call")} aria-label={tr("Video call")}>
           <Video size={20} strokeWidth={1.8} />
         </button>
-        {p.pay && !inPlayApp && (
+        {p.pay && (
           <button type="button" onClick={p.pay.onPay} className="hidden lg:flex h-[42px] px-4 rounded-xl bg-[#141900] lg-ink hover:bg-[#292e17] text-white text-[14px] font-semibold items-center gap-2 transition-colors" title={p.pay.title} aria-label={tr("Send a private payment")}>
             <Wallet size={17} strokeWidth={1.8} aria-hidden="true" />{" "}{tr("Pay")}
           </button>

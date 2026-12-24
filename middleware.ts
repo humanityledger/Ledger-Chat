@@ -666,8 +666,9 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     }
     const signInUrl = new URL('/connect', req.url);
     signInUrl.searchParams.set('redirect', pathname);
-    // The Android app says which edition it is in the address it opens (lib/edition/play.ts).
-    if (req.nextUrl.searchParams.get('source') === 'twa') signInUrl.searchParams.set('source', 'twa');
+    // The Android app says which edition it is in ?source= (lib/edition/play.ts): the sign-in page has to hear it too.
+    const source = req.nextUrl.searchParams.get('source') ?? '';
+    if (/^twa[a-z0-9-]{0,24}$/.test(source)) signInUrl.searchParams.set('source', source);
     // /wallet is the page of the accounts that sign in with an Ethereum wallet (lib/access/ethereum-wallet.ts).
     if (pathname === ETHEREUM_WALLET_PAGE && isEthereumAccessPath(pathname)) signInUrl.searchParams.set('wallet', '1');
     // Use 303 See Other to force the browser to change POST/PUT to GET

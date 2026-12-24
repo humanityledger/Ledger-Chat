@@ -119,7 +119,7 @@ const Item = ({ l, t }: { l: L; t: Translate }) => (
 export async function SiteFooter() {
   const t = await getT();
   return (
-    <footer className={s.footer} data-web-only>
+    <footer className={s.footer}>
       <div className={s.wrap}>
         <div className={s.footTop}>
           <div>

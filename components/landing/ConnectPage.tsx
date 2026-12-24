@@ -79,7 +79,7 @@ import { setSelfLink } from "@/lib/link/channel";
 import { ONE_CLICK_AUTH } from "@/config/appkit";
 import { keepTicket } from '@/lib/same-person/document-check';
 import { useT } from '@/lib/i18n/client';
-import { usePlayEdition } from '@/lib/edition/usePlayEdition';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 
 /** A signature request with no answer after this long is abandoned; a late answer is ignored. */
 const SIGN_TIMEOUT_MS = 120_000;
@@ -224,6 +224,7 @@ function inVerifyStep(): boolean {
 
 export default function ConnectPage() {
   const t = useT();
+  const money = useMoneyInApp(); // false in the Android app 1.0: a passkey or another device, never a wallet
   const isMobile = useIsMobile();
   const [externalMobile, setExternalMobile] = useState(false);
   const { isConnected, address, status: accountStatus, connector: activeConnector } = useAccount();
@@ -277,9 +278,7 @@ export default function ConnectPage() {
   // 29 Nov 2026: sign-in is ZKPassport. A browser wallet that wagmi reconnects on its own (MetaMask
   // remembered from before) must not flash "connect / sign in your wallet" or ask for a signature.
   // Wallet stages and the SIWE signature exist only on /connect?wallet=1 (accounts made with a wallet).
-  // The Android app has no wallet in it, to sign in with either (lib/edition/play.ts).
-  const inPlayApp = usePlayEdition();
-  const legacyWalletMode = mounted && inWalletMode() && !inPlayApp;
+  const legacyWalletMode = mounted && inWalletMode();
   const effectiveIsConnected = legacyWalletMode && isConnected && !readDisconnectGuard();
 
   /* ── Wallet connection errors ─────────────────────────────────────────── */
@@ -1207,8 +1206,8 @@ export default function ConnectPage() {
       <ConnectView
         stage={stage}
         isMobile={isMobile}
-        externalMobile={externalMobile}
-        wallets={isMobile ? (inAppWalletOption() ? [inAppWalletOption()!] : MOBILE_WALLETS) : DESKTOP_WALLETS}
+        externalMobile={money && externalMobile}
+        wallets={!money ? [] : isMobile ? (inAppWalletOption() ? [inAppWalletOption()!] : MOBILE_WALLETS) : DESKTOP_WALLETS}
         pendingWallet={pendingWallet}
         signStep={signStep}
         errorMessage={signError}
@@ -1222,7 +1221,7 @@ export default function ConnectPage() {
         qrExpired={qrExpired}
         onWallet={(id) => (isMobile ? handleMobileWallet(id) : handleDesktopWallet(id))}
         onOtherWallets={openAppKitSafe}
-        showOtherWallets={!isMobile}
+        showOtherWallets={money && !isMobile}
         onPhone={handlePhone}
         // 8 Dec 2026: "Create a passkey on this device" sits under ZKPassport on every device and replaces the
         // phone-only "Scan the code from your computer" lower down (same scanner, same invite flow).
@@ -1270,9 +1269,9 @@ export default function ConnectPage() {
             </>
           ) : undefined}
         />}
-        showLegacyWallets={legacyWalletMode}
-        ethereumAccess={ethereumAccessOpen() && !inPlayApp}
-        ethereumExits={ethereumExitsOnly() && !inPlayApp}
+        showLegacyWallets={money && legacyWalletMode}
+        ethereumAccess={money && ethereumAccessOpen()}
+        ethereumExits={money && ethereumExitsOnly()}
       />
 
       {linkScanner ? (

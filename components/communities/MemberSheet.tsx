@@ -8,8 +8,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { ArrowLeft, Copy, Flag, MessageCircle, Search, ShieldCheck, UserMinus, UserPlus, Wallet, X } from 'lucide-react';
-import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { ROLE_LABEL, ROLE_RANK, assignableRoles, canActOn, roleOf, type CommunityRole } from '@/lib/communities/roles';
@@ -61,7 +61,7 @@ export function MemberSheet({ people, address, me, nameFor, communityName, onClo
   onChanged?: () => void;
 }) {
   const t = useT();
-  const inPlayApp = usePlayEdition();
+  const money = useMoneyInApp();
   const a = address.toLowerCase();
   const row = people.members.find((m) => m.walletAddress?.toLowerCase() === a);
   const role = roleOf(a, people);
@@ -139,8 +139,8 @@ export function MemberSheet({ people, address, me, nameFor, communityName, onClo
         {!isMe && (
           <div className="px-5 mt-4 flex flex-col gap-2">
             <button type="button" className="ld-btn ld-btn--primary w-full gap-2" onClick={() => { onMessage?.(a); onClose(); }} disabled={!onMessage} data-testid="member-message"><MessageCircle size={19} aria-hidden="true" />{t('Send a private message')}</button>
-            <div className="grid grid-cols-3 gap-2 mt-1">
-              {inPlayApp ? null : <button type="button" className={btn} onClick={() => { (onPay ?? onMessage)?.(a); onClose(); }} disabled={!onPay && !onMessage}><Wallet size={19} aria-hidden="true" />{t('Pay')}</button>}
+            <div className={`grid ${money ? 'grid-cols-3' : 'grid-cols-2'} gap-2 mt-1`}>
+              {money && <button type="button" className={btn} onClick={() => { (onPay ?? onMessage)?.(a); onClose(); }} disabled={!onPay && !onMessage}><Wallet size={19} aria-hidden="true" />{t('Pay')}</button>}
               <button type="button" className={btn} onClick={() => { saveLocalContact(me.toLowerCase(), { peerAddress: a, name }); toast.success(t('Saved to your contacts')); }}><UserPlus size={19} aria-hidden="true" />{t('Add')}</button>
               <button type="button" className={btn} onClick={() => { navigator.clipboard?.writeText(a).then(() => toast.success(t('Wallet copied')), () => {}); }}><Copy size={19} aria-hidden="true" />{t('Copy')}</button>
             </div>

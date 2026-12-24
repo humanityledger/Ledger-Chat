@@ -12,6 +12,8 @@
  * server the request's language while it renders.
  */
 import { createElement, Fragment, type ReactNode } from 'react';
+import { moneyInApp } from '@/lib/edition/play';
+import { messagingText } from '@/lib/edition/copy';
 import { DEFAULT_LOCALE, type Locale } from './locales';
 
 export type Messages = Record<string, string>;
@@ -77,13 +79,5 @@ export function translateWith(messages: Messages, value: unknown, vars?: Record<
   return createElement(Fragment, null, ...parts);
 }
 
-/** Texts this page says another way (the Android app: lib/edition/play-words.ts), before they are translated. */
-let otherWords: Messages | null = null;
-export function setOtherWords(words: Messages | null): void {
-  otherWords = words;
-}
-export const inOtherWords = (value: unknown, words: Messages | null = otherWords): unknown =>
-  words && typeof value === 'string' && Object.prototype.hasOwnProperty.call(words, value) ? words[value] : value;
-
 export const t: Translate = ((value: unknown, vars?: Record<string, unknown>) =>
-  translateWith(activeMessages, inOtherWords(value), vars)) as Translate;
+  translateWith(activeMessages, moneyInApp() ? value : messagingText(value), vars)) as Translate;

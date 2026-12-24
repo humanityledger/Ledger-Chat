@@ -33,20 +33,17 @@ import { parseAttachmentMessage } from '@/lib/chat/remote-attachment';
 import { RemoteAttachmentBubble } from './RemoteAttachmentBubble';
 import { LargeFileBubble } from './LargeFileBubble';
 import { parseLargeFileMessage } from '@/lib/chat/large-file';
-import { isRecordMessage, parseLegacyMessage, parseRecordMessage } from '@/vendor/ledger-record/src/index';
-
+import { isRecordMessage } from '@/vendor/ledger-record/src/index';
 import { RecordCard } from './RecordCard';
 // Design 177: the summary of a finished call, loaded when someone opens one.
 const CallSummarySheet = dynamic(() => import('./call/CallSummarySheet').then(m => m.CallSummarySheet), { ssr: false });
-import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
+import { isMoneyMessage } from '@/lib/edition/money-messages';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { isArticleMessage } from '@/lib/chat/article';
 import { ArticleBubble } from './article/ArticleBubble';
 import { MessageBoundary } from './MessageBoundary';
-
-/** A sealed record that opens a payment or an agreement. */
-const isHandoffRecord = (m: string | null): boolean => !!m && (parseRecordMessage(m) ?? parseLegacyMessage(m))?.kind === 'handoff';
 
 // Loaded only when a conversation contains an agreement message.
 const AgreementCard = dynamic(() => import('./AgreementCard').then((m) => m.AgreementCard), { ssr: false });
@@ -650,7 +647,6 @@ const MessageBubbleBody = React.memo(({
 }: MessageProps) => {
   const tr = useT();
   const { agents: linkedAgents } = useLinkedAgents();
-  const inPlayApp = usePlayEdition();
   const controls = useAnimation();
   // Captured at mount only (see `enter`). The class carries `will-change`, removed when the
   // animation ends so the layer is not kept alive for every bubble on screen.
@@ -738,6 +734,8 @@ const MessageBubbleBody = React.memo(({
   const isZkInvoice  = content.startsWith('__ZK_INVOICE__');
   // Escrow / stream invitations and Aztec address announcements (lib/aztec/agreement-message.ts).
   const isAgreement  = isAgreementMessage(content);
+  // The Android app 1.0 has no payments: a message about money says it opens elsewhere, and shows nothing of it.
+  const moneyElsewhere = !useMoneyInApp() && isMoneyMessage(content);
   // A message from one of this account's own linked agents (lib/agents): only in a DM with the
   // agent's address, never from me, never in a group. The text alone proves nothing.
   const agentLink = !isMe && dmPeerAddress ? activeAgentFor(dmPeerAddress, linkedAgents) : null;
@@ -872,7 +870,7 @@ const MessageBubbleBody = React.memo(({
   // Design 082: no text and no fallback means this device could not read the message; say so as a
   // notice, not as a bubble that looks like something the person wrote.
   const unreadable = typeof msg.content !== 'string' && !msg.fallback;
-  const isPlainText = !unreadable && !(isAgreement || meeting || remoteAttachment || largeFile || recordMessage || isSticker || isArticle || isPoll
+  const isPlainText = !unreadable && !moneyElsewhere && !(isAgreement || meeting || remoteAttachment || largeFile || recordMessage || isSticker || isArticle || isPoll
     || isZkPayment || isZkEscrow || isZkTip || isZkStream || isZkInvoice || isPayment || isTip || isCallLog || isCallOffer
     || isGroupCall || isMissedCall || (isGif && gifUrl) || isPremium || (isAudio && audioSrc) || (isLocation && locationCoords)
     || isMedia || attachment || msg.senderInboxId === '__bot__' || isCodeBlock);
@@ -973,14 +971,12 @@ const MessageBubbleBody = React.memo(({
                 </p>
                 <p className="text-[13px] text-[#4b4f3b] leading-snug mt-1">{tr("This device could not read it. You can ask them to send it again.")}</p>
               </div>
+            ) : moneyElsewhere ? (
+              <div className={`${CARD} px-4 py-3 max-w-[320px]`} role="note" data-testid="money-message">
+                <p className="text-[14px] text-[#4b4f3b] leading-snug">{tr("This message cannot be opened in this version of the app.")}</p>
+              </div>
             ) : agentLink && agentMessage ? (
               <AgentMessageCard message={agentMessage} linkName={agentLink.name} peerAddress={agentLink.agentAddress} />
-            ) : inPlayApp && (isAgreement || isZkPayment || isZkEscrow || isZkTip || isZkStream || isZkInvoice || isPayment || isTip || isHandoffRecord(recordMessage)) ? (
-              // The Android app has no money in it (lib/edition/play.ts): the message is said to be there, and where to read it.
-              <div className={`${CARD} px-4 py-3 max-w-[320px]`} role="note" data-testid="not-in-this-app">
-                <p className="text-[14px] font-semibold text-[#141900]">{tr("This message is not shown in the app")}</p>
-                <p className="text-[13px] text-[#4b4f3b] leading-snug mt-1">{tr("You can read it at ledgerchat.org in your browser.")}</p>
-              </div>
             ) : isAgreement ? (
               <AgreementCard raw={content} isMe={isMe} dmPeerInboxId={dmPeerInboxId} senderInboxId={msg.senderInboxId} selfInboxId={clientInboxId} sentAtMs={typeof msg.sentAtNs === 'number' ? (msg.sentAtNs > 1e15 ? msg.sentAtNs / 1e6 : msg.sentAtNs) : undefined} />
             ) : meeting ? (

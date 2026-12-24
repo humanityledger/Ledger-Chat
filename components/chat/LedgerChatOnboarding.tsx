@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, Camera, ChevronRight, Check, MapPin, AtSign, User, Shield, Bell, Lock, Globe, Key } from 'lucide-react';
 import { useLedgerSettings } from '@/lib/hooks/useLedgerSettings';
 import { pinLockEnabled } from '@/lib/auth/pin-lock';
-import { usePlayEdition } from '@/lib/edition/usePlayEdition';
 import { useT } from '@/lib/i18n/client';
 import { AVATAR_RADIUS } from '@/components/chat/UserAvatar';
 import { downscaleAvatar } from '@/lib/chat/profileSync';
@@ -30,7 +29,6 @@ const COUNTRIES = [
 
 export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
   const t = useT();
-  const inPlayApp = usePlayEdition();
   const { updateBatch, isLoaded } = useLedgerSettings(address);
   const [step, setStep] = useState(1);
   const [displayName, setDisplayName] = useState('');
@@ -208,7 +206,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                 data-testid="onboarding-welcome"
               >
                 <div>
-                  <h1 className="ld-display">{inPlayApp ? t("Private messages and calls") : t("Private messages and payments in one app")}</h1>
+                  <h1 className="ld-display">{t("Private messages and payments in one app")}</h1>
                   <p className="ld-body" style={{ color: 'var(--ld-text-2)', marginTop: 8 }}>{t("Three things worth knowing before you start.")}</p>
                 </div>
 
@@ -232,7 +230,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                     <span className="ld-row__icon" aria-hidden="true"><AlertCircle size={20} strokeWidth={1.9} /></span>
                     <span className="ld-row__text">
                       <span className="ld-body" style={{ display: 'block', fontWeight: 600 }}>{t("It is a beta")}</span>
-                      <span className="ld-small" style={{ display: 'block', color: 'var(--ld-text-2)' }}>{inPlayApp ? t("Some things will change, and some may fail. Tell us in Settings → Support and reports.") : t("Payments have limits during the beta, and the Aztec network is in its alpha.")}</span>
+                      <span className="ld-small" style={{ display: 'block', color: 'var(--ld-text-2)' }}>{t("Payments have limits during the beta, and the Aztec network is in its alpha.")}</span>
                     </span>
                   </div>
                 </div>

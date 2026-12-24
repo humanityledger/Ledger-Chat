@@ -66,7 +66,7 @@ describe('wiring in the chat', () => {
 
   it('the composer has a Pay button that only shows where the header hides its own', () => {
     // The header's button is desktop-only; the composer's is the complement, so no width shows two.
-    expect(header).toMatch(/p\.pay && !inPlayApp && \(\s*<button[^>]*className="hidden lg:flex/);
+    expect(header).toMatch(/p\.pay && \(\s*<button[^>]*className="hidden lg:flex/);
     const i = chat.indexOf('data-testid="composer-pay"');
     expect(i).toBeGreaterThan(0);
     const button = chat.slice(chat.lastIndexOf('<button', i), i);
@@ -82,7 +82,7 @@ describe('wiring in the chat', () => {
     const button = chat.slice(chat.lastIndexOf('<button', i), i);
     // One door for all of them: it asks first when nobody has vouched for the other person's new device (docs/design/SAME_PERSON.md).
     expect(button).toContain('openPay()');
-    expect(chat).toMatch(/const openPay = \(\) => inPlayApp \? undefined : samePerson\.guard\([^\n]*setShowZkModal\(true\)/);
+    expect(chat).toMatch(/const openPay = \(\) => samePerson\.guard\([^\n]*setShowZkModal\(true\)/);
     expect(chat).toContain('showsComposerPay(');
   });
 

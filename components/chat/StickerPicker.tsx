@@ -4,6 +4,7 @@ import { GlassTabs } from '@/components/ui/GlassTabs';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MessageCircle, Lock, Wallet, Sparkles, ImageOff } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 
 /*
  * Ledger stickers.
@@ -529,6 +530,7 @@ export const StickerPicker = React.memo(({ onSend, onClose }: {
   onClose: () => void;
 }) => {
   const t = useT();
+  const money = useMoneyInApp();
   const [activeGroup, setActiveGroup] = useState<StickerGroup>('replies');
   const visible = PREMIUM_STICKERS.filter(s => s.group === activeGroup);
 
@@ -558,7 +560,7 @@ export const StickerPicker = React.memo(({ onSend, onClose }: {
         </div>
 
         <GlassTabs className="flex mx-2 mb-2 p-1 rounded-[18px] lg-recessed" role="tablist">
-          {TABS.map(({ id, label, Icon }) => {
+          {TABS.filter((x) => money || x.id !== 'money').map(({ id, label, Icon }) => {
             const active = activeGroup === id;
             return (
               <button

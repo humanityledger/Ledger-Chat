@@ -74,7 +74,7 @@ describe('welcome on the board structure (001)', () => {
 
   it('one h1, the step line in words, three facts in a card and one primary action', () => {
     expect(src.match(/<h1\b/g)?.length).toBe(1);
-    expect(src).toContain('<h1 className="ld-display">{inPlayApp ? t("Private messages and calls") : t("Private messages and payments in one app")}</h1>');
+    expect(src).toContain('<h1 className="ld-display">{t("Private messages and payments in one app")}</h1>');
     expect(src).toContain('t("Step {n} of {total}", { n: shownStep, total: totalSteps })');
     expect(src).toContain('const shownStep = shownOnboardingStep(step, totalSteps);');
     const welcome = src.slice(src.indexOf('data-testid="onboarding-welcome"'), src.indexOf('STEP 2'));

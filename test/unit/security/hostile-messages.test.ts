@@ -81,7 +81,7 @@ describe('the wrappers of a message (AT-011)', () => {
     ['__POLL__1__::q', '__POLL__1__::q', false],
   ])('%s', (content, text, burn) => { expect(unwrapMessage(content)).toEqual({ text, burn }); });
   it('the preview uses it, and takes nothing apart by itself', () => {
-    const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8'), from = chat.indexOf('const messageLabel = (content: string)'), body = chat.slice(from, chat.indexOf('export const parseMessageText'));
+    const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8'), from = chat.indexOf('export const formatMessagePreview'), body = chat.slice(from, chat.indexOf('export const parseMessageText'));
     expect(body).toContain('unwrapMessage(content)');
     expect(body).not.toMatch(/while\s*\(|\.split\('__::'\)/);
   });

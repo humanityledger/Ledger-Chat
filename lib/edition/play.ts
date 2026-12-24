@@ -1,103 +1,100 @@
 /**
- * lib/edition/play.ts: whether this page runs inside the Android app of Google Play, and what that leaves out.
+ * lib/edition/play.ts: which edition of Ledger Chat this tab shows.
  *
- * Google asks for an organisation account from whoever publishes a software wallet for cryptocurrency (Play Console Help
- * 13634885), and Ledger Chat is published by a person (lib/constants/legalEntity.ts). So the app of the store is the chat:
- * messages, calls, communities and the verified seal. Nothing in it holds, sends, asks for or shows money. The account, the
- * people and the messages are the same ones as on the web, and so is the money: it stays where it was, at ledgerchat.org
- * in a browser. Nothing here touches a key, a balance or a rule of the server.
+ *   web        everything, as always.
+ *   messaging  the Android app 1.0 (android/README.md): messages, calls and communities. No wallet, no payments and
+ *              no word about them, because that is what Google Play is told about it.
  *
- * The Android app is this same site, opened by Chrome (android/), which shares its cookies and storage with the browser. So
- * nothing about the edition may be written where the browser would read it: whoever has money in the web wallet and opens
- * Chrome on that phone has to find it. It is remembered for the tab (sessionStorage) and no longer.
+ * The Android app opens every address with ?source=twa. The edition is kept in sessionStorage, so it belongs to the
+ * tab: Chrome on the same phone keeps the whole web, and the money of whoever has some. Any "twa…" value this code
+ * does not know is messaging too: a newer app never gets more than its web is ready for.
  *
- * How it is known, in order:
- *   1. the app says so when it opens the site: the referrer Chrome gives it, or ?source=twa in its address;
- *   2. a window that opened by itself (a notification) has neither. An installed window on Android is then taken for the app
- *      until Chrome answers whether the app is installed (getInstalledRelatedApps, app/manifest.ts).
+ * Two more cases (docs/play/README.md):
+ *   - A window that opened by itself, from a notification, has neither the address nor the referrer. An installed window on
+ *     Android is messaging until Chrome says whether the app is installed here (app/manifest.ts names it). If it is not,
+ *     that window is the web somebody installed from the browser, and it gets everything back. The installed web says
+ *     ?source=pwa when it is opened from its icon, so whoever has both never loses sight of their money there.
+ *   - In a country where the site opens the chat without its money (lib/security/geoPolicy.ts), the server marks the page and
+ *     every tab is messaging. That is a browser, not the app: the rest of the site can still be read there.
  *
- * The same edition is shown by the site in a country where the chat opens without its money (lib/security/geoPolicy.ts).
- *
- * No switch of ours brings the wallet back into this app: Google reviews what it opens. A version with the wallet says another
- * edition in its first address, and is declared and reviewed (android/README.md).
+ * It is an edition, not a security control: it only takes away. What an account may do is decided by the server.
  */
-import { ANDROID_PACKAGE } from '@/lib/android/asset-links';
+export type Edition = 'web' | 'messaging';
 
-export const PLAY_APP_ID = ANDROID_PACKAGE;
-/** What version 1.0 of the app adds to every address it opens (scripts/android/java/LaunchUrls.java). */
-export const PLAY_PARAM = 'source';
-export const PLAY_VALUE = 'twa';
-const KEY = 'hl.edition';
+const KEY = 'hl:edition';
+const APP_ID = 'org.ledgerchat.app';
+const APP_REFERRER = `android-app://${APP_ID}`;
 
-export type Edition = 'web' | 'play';
-
-/** Pages where money is held, sent or measured. The app does not open them. */
-const MONEY_PAGES = ['/wallet', '/dashboard', '/beta', '/alpha', '/fees', '/studio', '/protocol', '/status', '/lab', '/trust', '/how-it-works', '/record', '/brief'];
-/** The documentation explains the whole service, with its payments. The app opens what a person has to be able to read in it: the law, the rules, the data and how to write to us. */
-const APP_DOCS = ['privacy', 'terms', 'legal-notice', 'cookies', 'disclaimer', 'content-policy', 'community-guidelines', 'data-inventory', 'contact', 'calls', 'devices', 'pin'];
-export function outsidePlay(pathname: string): boolean {
-  if (MONEY_PAGES.some((p) => pathname === p || pathname.startsWith(p + '/'))) return true;
-  const doc = /^\/docs(?:\/([^/]+))?/.exec(pathname);
-  return !!doc && !APP_DOCS.includes(doc[1] ?? '');
-}
-
-export interface PageFacts { referrer: string; search: string; remembered: string | null; installedWindow: boolean; android: boolean; chatOnly?: boolean }
-
-/** 'asking': an installed window on Android that has not said which one it is. Money stays out of sight until it does. */
-export function editionFrom(f: PageFacts): Edition | 'asking' {
-  // The country decides before the app: there, no edition has money.
-  if (f.chatOnly) return 'play';
-  if (f.referrer.startsWith(`android-app://${PLAY_APP_ID}`) || new URLSearchParams(f.search).get(PLAY_PARAM) === PLAY_VALUE) return 'play';
-  if (f.remembered === 'play' || f.remembered === 'web') return f.remembered;
-  return f.android && f.installedWindow ? 'asking' : 'web';
-}
-
-/** The server marked this page: the visitor is in a country where the chat has no money, in a browser or in the app. */
-export const chatOnlyHere = (): boolean => typeof document !== 'undefined' && document.documentElement.hasAttribute('data-chat-only');
-
-function facts(): PageFacts {
-  let remembered: string | null = null;
-  try { remembered = sessionStorage.getItem(KEY); } catch { /* blocked: asked again on each page */ }
-  return {
-    referrer: document.referrer, search: window.location.search, remembered,
-    installedWindow: !!window.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches,
-    android: /Android/i.test(navigator.userAgent), chatOnly: chatOnlyHere(),
-  };
+/** Decides from what the browser says. `stored` is what this tab was told before. */
+export function detectEdition(from: { search: string; referrer: string; stored: string | null; chatOnly?: boolean }): Edition {
+  if (from.chatOnly) return 'messaging';
+  const source = new URLSearchParams(from.search).get('source') ?? '';
+  const app = from.referrer === APP_REFERRER || from.referrer.startsWith(`${APP_REFERRER}/`);
+  return source.startsWith('twa') || app || from.stored === 'messaging' ? 'messaging' : 'web';
 }
 
 let known: Edition | null = null;
-let asked = false;
+/** Chrome has not answered yet: nothing about money is drawn, and nobody is sent to another page. */
+let asking = false;
 const listeners = new Set<() => void>();
-function settle(e: Edition) {
-  if (known === e) return;
-  known = e;
-  try { sessionStorage.setItem(KEY, e); } catch { /* fine */ }
-  listeners.forEach((f) => f());
-}
-
-/** Whether Chrome says our app is installed on this phone. No answer counts as yes: it only hides, and only in this tab. */
-export async function appIsInstalled(nav: Navigator = navigator): Promise<boolean> {
-  const ask = (nav as Navigator & { getInstalledRelatedApps?: () => Promise<{ platform?: string; id?: string }[]> }).getInstalledRelatedApps;
-  if (!ask) return true;
-  try { return (await ask.call(nav)).some((a) => a.platform === 'play' && a.id === PLAY_APP_ID); } catch { return true; }
-}
-
-export function currentEdition(): Edition {
-  if (typeof window === 'undefined') return 'web';
-  if (known) return known;
-  const e = editionFrom(facts());
-  if (e !== 'asking') { settle(e); return e; }
-  if (!asked) { asked = true; void appIsInstalled().then((yes) => settle(yes ? 'play' : 'web')); }
-  return 'play';
-}
-
-/** Only what is certain: null while Chrome has not answered. */
-export const knownEdition = (): Edition | null => known;
-
 export function onEdition(f: () => void): () => void {
   listeners.add(f);
   return () => { listeners.delete(f); };
 }
 
-/** For tests. */
-export function forgetEdition(): void { known = null; asked = false; }
+/** The server marked this page: a country with the chat only. */
+const chatOnlyHere = (): boolean => document.documentElement.hasAttribute('data-chat-only');
+
+/** An installed window on Android that nobody has told which one it is. */
+const untold = (stored: string | null): boolean => stored === null && new URLSearchParams(window.location.search).get('source') !== 'pwa' && /Android/i.test(navigator.userAgent)
+  && !!window.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
+
+/** Whether Chrome says our app is installed on this phone. No answer counts as yes: it only takes away, and only in this window. */
+export async function appInstalled(nav: Navigator = navigator): Promise<boolean> {
+  const ask = (nav as Navigator & { getInstalledRelatedApps?: () => Promise<{ platform?: string; id?: string }[]> }).getInstalledRelatedApps;
+  if (!ask) return true;
+  try { return (await ask.call(nav)).some((a) => a.platform === 'play' && a.id === APP_ID); } catch { return true; }
+}
+
+const keep = (e: Edition) => { try { sessionStorage.setItem(KEY, e); } catch { /* storage closed: this page load still knows */ } };
+
+/** The edition of this tab. On the server it is always 'web': it cannot know, and the browser corrects it. */
+export function edition(): Edition {
+  if (typeof window === 'undefined') return 'web';
+  if (known) return known;
+  let stored: string | null = null;
+  try { stored = sessionStorage.getItem(KEY); } catch { /* storage closed: this page load still knows */ }
+  known = detectEdition({ search: window.location.search, referrer: document.referrer, stored, chatOnly: chatOnlyHere() });
+  if (known === 'messaging') { if (stored !== known && !chatOnlyHere()) keep(known); return known; }
+  if (!untold(stored)) return known;
+  known = 'messaging';
+  asking = true;
+  void appInstalled().then((yes) => { asking = false; known = yes ? 'messaging' : 'web'; keep(known); listeners.forEach((f) => f()); });
+  return known;
+}
+
+/** Whether wallet, payments and everything about them exist in this tab. */
+export const moneyInApp = (): boolean => edition() === 'web';
+
+/** Inside the Android app, and not only without money: there, only its pages are opened. */
+export const insideApp = (): boolean => edition() === 'messaging' && !asking && !chatOnlyHere();
+
+/** For tests: forget what this tab was told. */
+export function forgetEditionForTests(): void { known = null; asking = false; }
+
+/**
+ * The pages the messaging edition opens. A list of what may be opened, not of what may not: a page added later
+ * stays out until somebody puts it here.
+ */
+const PAGES = [
+  '/chat', '/communities', '/join', '/u', '/connect', '/settings', '/support', '/share-target', '/open-elsewhere',
+  '/agent', '/child-safety', '/account/delete', '/privacy', '/terms',
+  '/docs/privacy', '/docs/terms', '/docs/cookies', '/docs/community-guidelines', '/docs/content-policy', '/docs/legal-notice', '/docs/contact',
+] as const;
+
+export function pageInMessaging(pathname: string): boolean {
+  return PAGES.some((p) => pathname === p || (pathname.startsWith(`${p}/`) && !p.startsWith('/docs/')));
+}
+
+/** Where a page that is not in this edition leads: help for the documentation, the chat for the rest. */
+export const insteadInMessaging = (pathname: string): string => (pathname === '/docs' || pathname.startsWith('/docs/') ? '/docs/contact' : '/chat');
