@@ -19,7 +19,9 @@ Funciona sola desde que se despliega. Para que llegue al teléfono hace falta un
 
 Avisa la segunda vez seguida que ve el problema (entre 5 y 10 minutos), junta varios en un mensaje, lo repite cada 6 horas y dice cuándo termina. Sin ninguna de las dos variables solo queda escrito en el registro del servidor.
 
-### Fuera: pendiente del operador
+### Fuera
+
+El operador creó la cuenta de UptimeRobot y puso `OPS_ALERT_WALLETS` el 24-12-2026. Falta ver llegar el primer aviso de cada uno.
 
 **Sin esto, si el servidor se cae de noche no se entera nadie.** El aviso programado de GitHub (`.github/workflows/alpha-alerts.yml`) dice «cada 30 minutos», pero GitHub no lo cumple: 95 ejecuciones de 1.639 entre el 19-11 y el 24-12, con casi 8 horas entre una y otra. Sirve de tercera red, no de alarma.
 
@@ -28,7 +30,8 @@ Qué vigilar, en cualquier servicio:
 | Dirección | Debe contestar |
 |---|---|
 | `https://ledgerchat.org/api/health?strict=1` | 200. Da 503 si falla la base de datos, Redis o una migración, o si la vigilancia de dentro se ha parado |
-| `https://ledgerchat.org/connect` | 200 y el texto `Ledger Chat` |
+
+**Solo esa, y con `/api/health?strict=1` al final.** La portada contesta 200 aunque la base de datos esté apagada (probado en local), así que vigilar `ledgerchat.org` a secas no avisa de casi nada. Y `/connect` da 451 desde Estados Unidos, donde la app está cerrada y desde donde miran muchos de estos servicios: avisaría de una caída que no existe.
 
 Opciones, con lo que publicaban en diciembre de 2026:
 
