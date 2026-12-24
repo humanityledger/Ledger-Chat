@@ -1,0 +1,17 @@
+{
+  "Send my earlier messages too": "Auch meine früheren Nachrichten senden",
+  "They go from this phone to your computer, end-to-end encrypted. Without them, your chats open empty there.": "Sie gehen von diesem Handy an deinen Computer, Ende-zu-Ende-verschlüsselt. Ohne sie sind deine Chats dort leer.",
+  "Computer linked. One step left": "Computer verknüpft. Noch ein Schritt",
+  "In a few seconds {label} asks to turn on your chats. The question appears here, on this screen.": "In wenigen Sekunden fragt {label}, ob deine Chats aktiviert werden sollen. Die Frage erscheint hier auf diesem Bildschirm.",
+  "Keep Ledger Chat open on this phone for a moment while your earlier messages arrive there.": "Lass Ledger Chat auf diesem Handy kurz geöffnet, während deine früheren Nachrichten dort ankommen.",
+  "If you allow it": "Wenn du es erlaubst",
+  "Your other device sends the most recent ones, encrypted. A chat history backup brings the rest.": "Dein anderes Gerät sendet die neuesten verschlüsselt. Eine Sicherung des Chatverlaufs bringt den Rest.",
+  "Turn on chats on your computer": "Chats auf deinem Computer aktivieren",
+  "Your computer asks to register itself with the encrypted messaging network (XMTP) so your chats work there. Signing gives it no access to your funds.": "Dein Computer möchte sich beim verschlüsselten Nachrichtennetzwerk (XMTP) registrieren, damit deine Chats dort funktionieren. Die Signatur gibt ihm keinen Zugriff auf dein Guthaben.",
+  "Your computer asks for the signature that opens your private wallet there. It will be able to see your private balance and make payments that you confirm on it. Approve only if this is your computer.": "Dein Computer fragt nach der Signatur, die deine private Wallet dort öffnet. Er kann dann dein privates Guthaben sehen und Zahlungen ausführen, die du dort bestätigst. Stimme nur zu, wenn es dein Computer ist.",
+  "Ledger Chat is open in another window of this browser, and your messages can be open in only one at a time. Close the other window: this one goes on by itself.": "Ledger Chat ist in einem anderen Fenster dieses Browsers geöffnet, und deine Nachrichten können nur in einem gleichzeitig offen sein. Schließe das andere Fenster: Dieses macht von selbst weiter.",
+  "That request ran out of time. Try again on your computer.": "Diese Anfrage ist abgelaufen. Versuche es auf deinem Computer erneut.",
+  "The answer could not be sent. Check your connection and tap Approve again.": "Die Antwort konnte nicht gesendet werden. Prüfe deine Verbindung und tippe erneut auf Bestätigen.",
+  "This phone could not unlock your account. Close Ledger Chat, open it again and tap Approve.": "Dieses Handy konnte dein Konto nicht entsperren. Schließe Ledger Chat, öffne es erneut und tippe auf Bestätigen.",
+  "Waiting": "Wartet"
+}

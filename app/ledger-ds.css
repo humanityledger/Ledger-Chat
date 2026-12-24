@@ -135,6 +135,10 @@
 .ld-status--danger { color: var(--ld-danger); }
 .ld-status--muted { color: var(--ld-text-3); }
 .ld-switch { width: 48px; height: 28px; flex: none; border: 0; border-radius: 14px; padding: 3px; box-sizing: border-box; display: flex; justify-content: flex-start; background: var(--ld-control-line); cursor: pointer; transition: background-color var(--ld-dur-fade) ease-out; }
+/* On phones globals.css gives every button 44px of height, which stretched the track into a square. The track keeps its
+   28px and the 44px to touch are around it. The class is written twice to win over that rule. */
+.ld-switch.ld-switch { min-height: 28px; position: relative; }
+.ld-switch::after { content: ""; position: absolute; inset: -8px 0; }
 .ld-switch[aria-checked="true"] { justify-content: flex-end; background: var(--ld-ink); }
 .ld-switch__knob { width: 22px; height: 22px; border-radius: 11px; background: #fff9f2; box-shadow: var(--ld-shadow-1); }
 .ld-radio { width: 20px; height: 20px; flex: none; border-radius: 10px; box-sizing: border-box; border: 2px solid var(--ld-text-3); }

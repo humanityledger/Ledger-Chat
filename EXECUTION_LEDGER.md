@@ -1113,3 +1113,10 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Removed lib/xmtp/db-key.ts and device-key-vault.ts, the unlock signature and the XmtpDbKeyError stop. Losing that key locked people out and sent them to "Clear this device", which leaves the device outside its encrypted communities. What earlier versions left in the browser is not touched: going back still opens.
 - Texts corrected (landing, /security, Settings, developer page, public changelog, es/de/ru/zh) and documents (dossier §7, threat models, F-01, data inventory, migration plan). check:copy fails if the claim returns.
 - Evidence: docs/audit/VERIFICATION_2026-12-24_LOCAL_COPY.md. Not verified on a phone or in production.
+
+## 24 Dec 2026 — Linking a computer: one flow, and its earlier messages (claude/vincular-ordenador-flujo)
+- The approval waited behind Settings (z 600 under 1000): it is drawn over everything now, and the scanner stays open until it is answered.
+- Chats opened empty on the computer: the history needed a second yes in a notice that was easy to close. The choice is on the approval itself (lib/sync/history-consent.ts); other devices are asked about in a sheet.
+- Also fixed: a history request that arrived before its sync group was listed was lost (lib/sync/runtime.ts).
+- Evidence: docs/audit/VERIFICATION_2026-12-24_LINK_COMPUTER_FLOW.md. Not verified on a real phone or in production.
+- Second pass, same day (production log and the real engine): a second window started the XMTP engine empty and as a new device, which is why chats were empty and the phone was asked again. Nothing starts now without the message files (lib/xmtp/db-lock.ts, scripts/xmtp/two-windows.mjs). Also: device signals drawn as messages, the same signal sent five times, the page crash that could not recover, and push notifications, which never worked (web-push was not installed).

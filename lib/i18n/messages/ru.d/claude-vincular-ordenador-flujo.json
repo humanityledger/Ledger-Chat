@@ -1,0 +1,17 @@
+{
+  "Send my earlier messages too": "Отправить и мои прежние сообщения",
+  "They go from this phone to your computer, end-to-end encrypted. Without them, your chats open empty there.": "Они передаются с этого телефона на компьютер со сквозным шифрованием. Без них чаты там откроются пустыми.",
+  "Computer linked. One step left": "Компьютер связан. Остался один шаг",
+  "In a few seconds {label} asks to turn on your chats. The question appears here, on this screen.": "Через несколько секунд {label} попросит включить ваши чаты. Запрос появится здесь, на этом экране.",
+  "Keep Ledger Chat open on this phone for a moment while your earlier messages arrive there.": "Не закрывайте Ledger Chat на этом телефоне, пока прежние сообщения передаются туда.",
+  "If you allow it": "Если вы разрешите",
+  "Your other device sends the most recent ones, encrypted. A chat history backup brings the rest.": "Другое ваше устройство отправит самые недавние в зашифрованном виде. Остальные вернёт резервная копия истории чатов.",
+  "Turn on chats on your computer": "Включите чаты на компьютере",
+  "Your computer asks to register itself with the encrypted messaging network (XMTP) so your chats work there. Signing gives it no access to your funds.": "Компьютер просит зарегистрироваться в сети зашифрованных сообщений (XMTP), чтобы ваши чаты работали там. Подпись не даёт ему доступа к вашим средствам.",
+  "Your computer asks for the signature that opens your private wallet there. It will be able to see your private balance and make payments that you confirm on it. Approve only if this is your computer.": "Компьютер запрашивает подпись, которая откроет там ваш приватный кошелёк. Он сможет видеть приватный баланс и проводить платежи, которые вы подтвердите на нём. Подтверждайте, только если это ваш компьютер.",
+  "Ledger Chat is open in another window of this browser, and your messages can be open in only one at a time. Close the other window: this one goes on by itself.": "Ledger Chat открыт в другом окне этого браузера, а ваши сообщения могут быть открыты только в одном. Закройте другое окно: это продолжит работу само.",
+  "That request ran out of time. Try again on your computer.": "Время этого запроса истекло. Попробуйте ещё раз на компьютере.",
+  "The answer could not be sent. Check your connection and tap Approve again.": "Не удалось отправить ответ. Проверьте соединение и снова нажмите «Одобрить».",
+  "This phone could not unlock your account. Close Ledger Chat, open it again and tap Approve.": "Телефон не смог разблокировать вашу учётную запись. Закройте Ledger Chat, откройте снова и нажмите «Одобрить».",
+  "Waiting": "Ожидание"
+}

@@ -8,6 +8,9 @@
  * account, and the server links a computer only for an account verified with ZKPassport
  * (app/api/auth/qr-mobile-link). Afterwards the computer asks this phone, with Face ID, for the
  * signatures it needs (components/link/LinkedDeviceApprover.tsx).
+ *
+ * 24 Dec 2026: the scanner stays open until that first signature, and says so. It used to close after
+ * 1.6 s, back to Settings, with the last step still to come (lib/link/approval-flow.ts).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -16,6 +19,7 @@ import { Check, ImageUp, Laptop, Loader2, RotateCcw, ScanFace, ShieldCheck, X } 
 import { useSecureCamera } from '@/hooks/useSecureCamera';
 import { parseScanPayload } from '@/lib/scan/parseScanPayload';
 import { completeSessionHandshake, previewLink } from '@/lib/scan/sessionHandshake';
+import { APPROVAL_WAIT_MS, approverReady, LINK_APPROVAL_EVENT, type LinkApprovalDetail } from '@/lib/link/approval-flow';
 import { useT } from '@/lib/i18n/client';
 
 type Phase =
@@ -23,7 +27,8 @@ type Phase =
   | { k: 'checking' }
   | { k: 'confirm'; data: string; label: string }
   | { k: 'linking'; label: string }
-  | { k: 'done'; label: string }
+  | { k: 'approve'; label: string; deviceId?: string }
+  | { k: 'done'; label: string; history?: boolean }
   | { k: 'error'; message: string; signIn?: boolean };
 
 /** Decodes a QR from a photo of the code (when the camera is not available). */
@@ -155,14 +160,38 @@ export function LinkComputerScanner({
       // No signer is passed: the phone's session is the account, nothing is signed with a wallet.
       const r = await completeSessionHandshake(data, () => (address ? address.toLowerCase() : null));
       if (!r.ok) { setPhase({ k: 'error', message: t(r.message), signIn: !!r.needsWallet }); return; }
-      setPhase({ k: 'done', label });
+      const more = approverReady();
+      setPhase(more ? { k: 'approve', label, deviceId: r.deviceId } : { k: 'done', label });
       try { navigator.vibrate?.(30); } catch { /* no vibration */ }
       onLinkedRef.current?.(data);
-      setTimeout(() => onCloseRef.current(), 1600);
+      if (!more) setTimeout(() => onCloseRef.current(), 1600);
     } catch {
       setPhase({ k: 'error', message: t('The computer could not be linked. Refresh the code on the computer and scan it again.') });
     }
   }, [phase, address, t]);
+
+  // The last step: the computer asks, the person approves over this screen, and it closes by itself.
+  const waitingFor = phase.k === 'approve' ? phase.deviceId : undefined;
+  const waiting = isOpen && phase.k === 'approve';
+  useEffect(() => {
+    if (!waiting) return;
+    const onApproval = (e: Event) => {
+      const d = (e as CustomEvent<LinkApprovalDetail>).detail;
+      if (!d || d.kind !== 'xmtp' || (waitingFor && d.deviceId !== waitingFor)) return;
+      if (!d.ok) { onCloseRef.current(); return; }
+      setPhase((p) => (p.k === 'approve' ? { k: 'done', label: p.label, history: d.history } : p));
+    };
+    // A computer that was linked before is already registered and asks nothing.
+    const closing = setTimeout(() => onCloseRef.current(), APPROVAL_WAIT_MS);
+    window.addEventListener(LINK_APPROVAL_EVENT, onApproval);
+    return () => { clearTimeout(closing); window.removeEventListener(LINK_APPROVAL_EVENT, onApproval); };
+  }, [waiting, waitingFor]);
+  const approved = isOpen && phase.k === 'done' && phase.history !== undefined;
+  useEffect(() => {
+    if (!approved) return;
+    const id = setTimeout(() => onCloseRef.current(), 4_000);
+    return () => clearTimeout(id);
+  }, [approved]);
 
   const onFile = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
@@ -232,12 +261,24 @@ export function LinkComputerScanner({
             </div>
           </>
         );
+      case 'approve':
+        return (
+          <div role="status" data-testid="link-approve-wait">
+            <div className="flex items-center gap-3">
+              <Loader2 size={20} className="shrink-0 animate-spin text-[#141900]" aria-hidden="true" />
+              <p className="text-[17px] font-semibold text-[#141900]">{t('Computer linked. One step left')}</p>
+            </div>
+            <p className="mt-2 text-[14px] leading-[1.55] text-[#4b4f3b]">{t('In a few seconds {label} asks to turn on your chats. The question appears here, on this screen.', { label: phase.label })}</p>
+            <button type="button" onClick={onClose} className="lg-pill mt-4 h-12 w-full rounded-2xl border border-[#e8e8e6] bg-white text-[15px] font-medium text-[#141900]">{t('Close')}</button>
+          </div>
+        );
       case 'done':
         return (
           <div className="flex flex-col items-center py-2 text-center" role="status">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#141900] text-white motion-safe:animate-[hl-pop_.35s_ease-out]"><Check size={26} strokeWidth={2.4} aria-hidden="true" /></span>
             <p className="mt-3 text-[17px] font-semibold text-[#141900]">{t('Computer linked')}</p>
             <p className="mt-1 text-[14px] text-[#4b4f3b]">{t('{label} is opening your chats.', { label: phase.label })}</p>
+            {phase.history ? <p className="mt-1 text-[14px] leading-[1.5] text-[#4b4f3b]">{t('Keep Ledger Chat open on this phone for a moment while your earlier messages arrive there.')}</p> : null}
           </div>
         );
       case 'error':

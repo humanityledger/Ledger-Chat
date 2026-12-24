@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CHUNK_RELOAD_KEY, RELOAD_GAP_MS, isChunkLoadError, reloadAllowed } from '@/lib/errors/chunk-recovery';
+import { afterEach, vi } from 'vitest';
+import { CHUNK_RELOAD_KEY, isChunkLoadError, reloadForFreshChunks } from '@/lib/errors/chunk-recovery';
+import { MAX_AUTO_RELOADS, MIN_RELOAD_GAP_MS, RELOAD_WINDOW_MS } from '@/lib/boot/chunk-recovery';
+import { retryImport } from '@/lib/errors/retry-import';
+import { crashText } from '@/lib/errors/report-crash';
 import { canUseCssZoom } from '@/components/landing/v2/deviceScale';
 
 const root = join(__dirname, '../../..');
@@ -17,14 +21,42 @@ describe('chunk load errors', () => {
     expect(isChunkLoadError(null)).toBe(false);
   });
 
-  it('reloads again after the gap, never twice inside it', () => {
-    const t = 1_000_000;
-    expect(reloadAllowed(null, t)).toBe(true);
-    expect(reloadAllowed(t, t + 1000)).toBe(false);
-    expect(reloadAllowed(t, t + RELOAD_GAP_MS + 1)).toBe(true);
-    expect(reloadAllowed(Number.NaN, t)).toBe(true);
-    // A clock set back must not lock reloads out.
-    expect(reloadAllowed(t + 60_000, t)).toBe(true);
+  it('reloads, never twice in a row, and stops after a few: with the same memory as the script in the layout', () => {
+    const reload = vi.fn();
+    vi.stubGlobal('window', { location: { reload } });
+    const mem = new Map<string, string>();
+    const kv = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v); } };
+    const t = 1_798_000_000_000;
+    expect(reloadForFreshChunks(kv, t)).toBe(true);
+    expect(reloadForFreshChunks(kv, t + 1_000)).toBe(false);
+    expect(JSON.parse(mem.get(CHUNK_RELOAD_KEY)!)).toEqual([t]); // the list the script reads and writes
+    expect(reloadForFreshChunks(kv, t + MIN_RELOAD_GAP_MS + 1)).toBe(true);
+    expect(MAX_AUTO_RELOADS).toBe(2);
+    expect(reloadForFreshChunks(kv, t + 2 * MIN_RELOAD_GAP_MS + 2)).toBe(false); // no loop
+    expect(reloadForFreshChunks(kv, t + RELOAD_WINDOW_MS + MIN_RELOAD_GAP_MS + 2)).toBe(true);
+    mem.set(CHUNK_RELOAD_KEY, String(t)); // what an earlier version left
+    expect(reloadForFreshChunks(kv, t + 1_000)).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(3);
+  });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('a piece that did not download is asked for again; any other error is passed on at once', async () => {
+    let n = 0;
+    const chunk = () => Object.assign(new Error('Loading chunk 9 failed.'), { name: 'ChunkLoadError' });
+    expect(await retryImport(async () => { if (n++ < 2) throw chunk(); return 'ok'; }, [1, 1])).toBe('ok');
+    n = 0;
+    await expect(retryImport(async () => { n++; throw chunk(); }, [1, 1])).rejects.toThrow('chunk 9');
+    expect(n).toBe(3);
+    n = 0;
+    await expect(retryImport(async () => { n++; throw new Error('a bug'); }, [1, 1])).rejects.toThrow('a bug');
+    expect(n).toBe(1);
+  });
+
+  it('the report of a crash carries no words of the person', () => {
+    expect(crashText('page', new TypeError("Cannot read properties of undefined (reading 'id')"))).toBe("page: TypeError: Cannot read properties of undefined (reading 'id')");
+    const s = crashText('page', new SyntaxError(`Unexpected token 'h', "hola que tal Ana" is not valid JSON`));
+    expect(s).not.toMatch(/hola|Ana/);
+    expect(crashText('page', new Error('Loading chunk 7 failed. (error: https://ledgerchat.org/_next/static/chunks/7-ab.js)'))).toContain('7-ab.js');
   });
 
   it('shares its key with the inline recovery script, so the two never reload in turn', () => {

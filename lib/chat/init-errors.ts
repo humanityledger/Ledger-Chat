@@ -20,10 +20,11 @@ export const INIT_ERROR = {
   walletLost: "Active wallet connection lost or not detected. Connect your wallet app directly to this browser to proceed.",
   walletLostEarly: "Active wallet connection lost or not detected. Reconnect the wallet you signed in with, or sign out and connect again.",
   engineBlocked: "This browser blocked the encryption engine Ledger Chat needs (WebAssembly). Turn off strict security or Lockdown Mode for this site, or use another browser.",
+  openElsewhere: "Ledger Chat is open in another window of this browser, and your messages can be open in only one at a time. Close the other window: this one goes on by itself.",
   generic: "Ledger Chat could not open your messages ({value}). Try again.",
 } as const;
 
-export type InitErrorKind = 'limit' | 'wallet' | 'other';
+export type InitErrorKind = 'limit' | 'wallet' | 'busy' | 'other';
 
 const LIMIT = [INIT_ERROR.limitRevokeFailed, INIT_ERROR.limitFull];
 const WALLET = [INIT_ERROR.notSynced, INIT_ERROR.walletLost, INIT_ERROR.walletLostEarly];
@@ -38,6 +39,7 @@ export function initErrorKind(shown: string, translate: (s: string) => string = 
   const is = (list: readonly string[]) => list.some((m) => shown === m || shown === translate(m));
   if (is(LIMIT)) return 'limit';
   if (is(WALLET)) return 'wallet';
+  if (is([INIT_ERROR.openElsewhere])) return 'busy';
   const lower = shown.toLowerCase();
   if (lower.includes('10/10') || lower.includes('clear this device') || lower.includes('xmtp_limit_reached')) return 'limit';
   if (

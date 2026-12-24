@@ -18,7 +18,7 @@ import {
   selectRecords,
   type RelayRecord,
 } from '@/lib/sync/history-relay';
-import { ANSWERS_PER_WINDOW, HistoryRelay, MAX_REQUESTS, RESEND_AFTER_MS, type HistoryRelayDeps, type HistoryRelayedDetail } from '@/lib/sync/history-relay-runtime';
+import { ANSWERS_PER_WINDOW, HistoryRelay, MAX_REQUESTS, RESEND_AFTER_MS, RETRY_AFTER_MS, type HistoryRelayDeps, type HistoryRelayedDetail } from '@/lib/sync/history-relay-runtime';
 import { SYNC_CODES } from '@/lib/sync/telemetry-codes';
 
 const NOW = Date.UTC(2026, 11, 23, 9, 0, 0);
@@ -237,6 +237,10 @@ describe('runtime: the person\'s devices hand each other the history', () => {
     }
     w.tick(RESEND_AFTER_MS + 1);
     expect(await phone.relay.maybeRequest()).toBe('gave-up');
+    // Not for ever (24 Dec 2026): a day later a device still without history asks again.
+    w.tick(RETRY_AFTER_MS);
+    expect(await phone.relay.maybeRequest()).toBe('sent');
+    expect(await phone.relay.maybeRequest()).toBe('waiting');
   });
 
   it('a device answers a request once, also after a reload, never its own, and at most a few per window', async () => {
@@ -265,6 +269,24 @@ describe('runtime: the person\'s devices hand each other the history', () => {
     // At most ANSWERS_PER_WINDOW answers per window (one per new installation).
     for (let i = 0; i < ANSWERS_PER_WINDOW + 2; i++) await computer.relay.handle(req(String(i + 3).repeat(32).slice(0, 32), `${i + 3}`.repeat(32).slice(0, 32)));
     expect(computer.sent).toHaveLength(ANSWERS_PER_WINDOW);
+  });
+
+  it('an app closed with the question open asks it again; an answered one is not asked twice', async () => {
+    const w = world();
+    const own = { isMe: true, senderAddress: ME, senderInboxId: SELF_INBOX };
+    const kv = new Map<string, string>();
+    const request = encodeRequest({ rid: RID, inst: 'b'.repeat(32), at: NOW });
+    const closed = w.make('phone', 'a'.repeat(32), [rec(own)], { kv, approve: () => new Promise<boolean>(() => {}) });
+    void closed.relay.handle(request);
+    await Promise.resolve();
+    let asked = 0;
+    const again = w.make('phone-again', 'a'.repeat(32), [rec(own)], { kv, approve: async () => { asked++; return false; } });
+    await again.relay.handle(request);
+    expect(asked).toBe(1);
+    const third = w.make('phone-third', 'a'.repeat(32), [rec(own)], { kv, approve: async () => { asked++; return true; } });
+    await third.relay.handle(request);
+    expect(asked).toBe(1);
+    expect(third.sent).toHaveLength(0);
   });
 
   it('a second open device stays quiet when another one is already answering', async () => {
@@ -360,11 +382,11 @@ describe('wiring', () => {
   });
 
   it('the person is asked before any history leaves this device, and silence is a no', () => {
-    const ui = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
-    expect(ui).toContain('window.addEventListener(HISTORY_REQUEST_EVENT, onRequest);');
-    expect(ui).toContain("action: { label: tr(\"Send\"), onClick: () => answer(true) },");
-    expect(ui).toContain('onDismiss: () => answer(false),');
-    expect(ui).toContain('onAutoClose: () => answer(false),');
+    // The sheet itself, and the choice made while approving a computer: test/unit/link/link-flow.dom.test.ts.
+    expect(fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8')).toContain('<HistoryRequestSheet />');
+    const rt = fs.readFileSync('lib/sync/runtime.ts', 'utf8');
+    expect(rt).toContain('const said = historyConsent(account, req.inst);');
+    expect(rt).toContain('if (said !== null) { resolve(said); return; }');
   });
 
   it('the local store never lets a relayed copy replace a message it already has', () => {

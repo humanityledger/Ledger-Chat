@@ -9,7 +9,7 @@
  * Best effort: without VAPID keys (NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY), without the web-push
  * module or without a subscription it does nothing. It never throws.
  */
-import { createRequire } from 'module';
+import { loadWebPush } from './web-push';
 
 export async function notifyOwnDevices(wallet: string, msg: { title: string; body: string; url: string }): Promise<boolean> {
   const vapidPublic = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -20,7 +20,7 @@ export async function notifyOwnDevices(wallet: string, msg: { title: string; bod
     const { prisma } = await import('@/lib/prisma');
     const sub = await (prisma as any).pushSubscription.findUnique({ where: { walletAddress: address } });
     if (!sub) return false;
-    const webpush = createRequire(import.meta.url)('web-push');
+    const webpush = await loadWebPush();
     webpush.setVapidDetails(process.env.VAPID_EMAIL || 'mailto:contact@ledgerchat.org', vapidPublic, vapidPrivate);
     try {
       await webpush.sendNotification(

@@ -99,6 +99,17 @@ describe('Ana buys a phone and keeps the old one', () => {
     expect(hidden()).toHaveLength(3);
   });
 
+  it('several things asking at once say it once per chat', async () => {
+    const next = new Phone(net, ANA.inbox, ANA.address);
+    await ana.mine();
+    await ana.do((c) => answerFor(c, ANA.address, next.id, true));
+    expect(hidden()).toHaveLength(3);
+    // Bruno's chat has not been told yet, and is opened and redrawn a few times while the yes goes out.
+    const all = JSON.parse(ana.disk.get('hl.same-person.v1')!); all[ANA.address].mine.sent = {}; ana.disk.set('hl.same-person.v1', JSON.stringify(all));
+    await ana.do((c) => Promise.all(Array.from({ length: 5 }, () => shareWith(c, ANA.address, BRUNO.inbox))));
+    expect(hidden()).toHaveLength(4);
+  });
+
   it('a third phone, approved from the second, is followed too, and a second old device does not ask again', async () => {
     const tablet = new Phone(net, ANA.inbox, ANA.address);
     expect((await ana.mine()).asks).toHaveLength(1);

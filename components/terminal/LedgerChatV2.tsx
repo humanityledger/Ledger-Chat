@@ -94,7 +94,7 @@ import { deriveCallLog, callLogMessages, decodeCallEntry, callEntryLabel, isCall
 import { startDeviceSync, stopDeviceSync, handleDeviceSyncMessage, syncDeviceSync, setSynced, getSynced, getDeviceStore, DEVICE_SYNC_EVENT, type DeviceSyncEventDetail } from '@/lib/sync/runtime';
 import { bellCount } from '@/lib/notifications/inbox';
 import { backoffDelay } from '@/lib/net/retry';
-import { HISTORY_RELAYED_EVENT, HISTORY_REQUEST_EVENT, type HistoryRelayedDetail, type HistoryRequestDetail } from '@/lib/sync/history-relay-runtime';
+import { HISTORY_RELAYED_EVENT, type HistoryRelayedDetail } from '@/lib/sync/history-relay-runtime';
 import { vault } from '@/lib/core/SecureVault';
 import { getLocalContacts, saveLocalContact, resolveContactName, LocalContact } from '@/lib/wallet/localAddressBook';
 import { collapseCallRecords, getCallHistory, saveCallRecord, CallRecord } from '@/lib/wallet/callHistory';
@@ -224,6 +224,7 @@ import { usePushNotifications } from '@/lib/push/usePushNotifications';
 import { getSelfLink, remoteSign, RemoteSignError } from '@/lib/link/channel';
 import type { ExpressionTab } from '@/components/chat/ExpressionPicker';
 import { LinkedDeviceApprover } from '@/components/link/LinkedDeviceApprover';
+import { HistoryRequestSheet } from '@/components/link/HistoryRequestSheet';
 import { DeviceKeyApprover } from '@/components/link/DeviceKeyApprover';
 import { NewDeviceNotice } from '@/components/link/NewDeviceNotice';
 import { LottieSendButton } from '@/components/chat/LottieSendButton';
@@ -1192,7 +1193,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   //  Playing audio messages 
   const [playingId, setPlayingId] = useState<string | null>(null);
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
-  const ringAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const [isUploading, setIsUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -1534,26 +1534,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     };
     window.addEventListener(HISTORY_RELAYED_EVENT, onRelayed);
     return () => window.removeEventListener(HISTORY_RELAYED_EVENT, onRelayed);
-  }, [tr]);
-  // 23 Dec 2026 (audit): another device of the person asks for the history. Nothing is sent without a
-  // yes here; closing the question, or ten minutes without an answer, is a no (lib/sync/runtime.ts).
-  useEffect(() => {
-    const onRequest = (e: Event) => {
-      const d = (e as CustomEvent<HistoryRequestDetail>).detail;
-      if (!d || typeof d.respond !== 'function') return;
-      let answered = false;
-      const answer = (ok: boolean) => { if (!answered) { answered = true; d.respond(ok); } };
-      toast(tr("Send your chat history to your other device?"), {
-        description: tr("One of your devices ({device}) asks for your earlier messages. Send them only if you just signed in on a new phone or computer yourself.", { device: `…${String(d.inst).slice(-6)}` }),
-        duration: 10 * 60_000,
-        action: { label: tr("Send"), onClick: () => answer(true) },
-        cancel: { label: tr("Don't send"), onClick: () => answer(false) },
-        onDismiss: () => answer(false),
-        onAutoClose: () => answer(false),
-      });
-    };
-    window.addEventListener(HISTORY_REQUEST_EVENT, onRequest);
-    return () => window.removeEventListener(HISTORY_REQUEST_EVENT, onRequest);
   }, [tr]);
 
   const applyPin = useCallback((key: string, on: boolean) => {
@@ -5892,6 +5872,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         const isReject = err?.code === 4001 || errorMsg.toLowerCase().includes('reject') || errorMsg.toLowerCase().includes('deny')
           || /on your phone|your phone did not|unlinked from your phone|not linked to your phone/i.test(errorMsg);
 
+        // Another window holds the messages: said once, and tried again by itself (the effect below).
+        if (err?.name === 'XmtpDbBusyError') {
+          setInitError(tr(INIT_ERROR.openElsewhere));
+          setIsInitializing(false);
+          initInFlight.current = false;
+          return;
+        }
+
         // Immediately stop retrying if user actively rejected the prompt
         if (isReject) {
           setInitError(/phone/i.test(errorMsg) ? errorMsg : tr(INIT_ERROR.signatureDeclined));
@@ -5965,6 +5953,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
   }, [isConnected, address, isEmailUser, client, initError, initClient, forceAutoInit]);
 
+  // The other window may close at any moment: this one takes over without a tap.
+  useEffect(() => {
+    if (!initError || initErrorKind(initError, tr) !== 'busy') return;
+    const t = setTimeout(() => setInitError(''), 3_000);
+    return () => clearTimeout(t);
+  }, [initError, tr]);
+
   // Wallet came back (AppKit reconnect, extension unlocked): clear a wallet error once so the auto-init effect retries.
   // Keyed on the connector, so a failing signer cannot loop.
   const connectorUid = connector?.uid;
@@ -6002,24 +5997,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         .catch(() => {});
     }, 5_000);
   }, [address, effectiveAddress]);
-
-  const syncToAddressBook = async (peerAddr: string) => {
-    try {
-      // Graceful upsert to user's address book
-      await fetch('/api/wallet/address-book', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: `Chat: ${peerAddr.slice(0, 6)}...${peerAddr.slice(-4)}`,
-          address: peerAddr,
-          label: 'LedgerChat', // A08: stored data, not words for the reader: never translated
-          isFavorite: false
-        })
-      });
-    } catch (err) {
-      console.error('[Ledger Chat] Failed to sync address book:', err);
-    }
-  };
 
   // Load messages when active peer changes (handled by loadConversations but filtered in render)
   useEffect(() => {
@@ -6460,7 +6437,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               persistToLocal(updated);
               return updated;
             });
-            uniqueChats(toRevive).forEach(r => syncToAddressBook(r.peerAddress));
           }
 
           // 28 Nov 2026: messages the stream missed in a visible chat only moved its preview; the
@@ -6876,9 +6852,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
                     // Exclude system messages from rendering
                     const toAppend = mapped.filter(m => {
-                       if (m.content.startsWith('__REACT__') || m.content.startsWith('__READ__') || m.content.startsWith('__TYPING__') || m.content.startsWith('__VOTE__') || m.content.startsWith('__EDIT__') || m.content.startsWith('__REVOKE__') || m.content.startsWith('__DELIVERED__') || m.content.startsWith('__PIN__') || m.content.startsWith('__UNPIN__') || m.content.startsWith('__CALL_')) {
-                           return false;
-                       }
+                       if (isSystemSignal(m.content)) return false;
                        return !m.burnAtNs || m.burnAtNs > Date.now();
                     });
 
@@ -8005,7 +7979,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 return updated;
               });
               if (needsSync && msgConvPeer && !isBgGroup) {
-                syncToAddressBook(msgConvPeer);
               }
             }
             } catch (msgErr) {
@@ -8064,8 +8037,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // XMTP must not run in two tabs of one browser at once (lib/xmtp/tab-presence.ts). One tab is
   // active: the one opened or chosen last. Any other tab leaves for a page that runs no XMTP client
   // and offers "Use here" (1 Dec 2026). During a call this tab keeps the call and only says so.
+  // 24 Dec 2026: announced before the client starts, not after. The start needs the database that the other
+  // window holds; starting first, the engine went on empty and as a new device (lib/xmtp/db-lock.ts).
+  const wantsMessages = isConnected && !!address && !isEmailUser;
   useEffect(() => {
-    if (!client) return;
+    if (!wantsMessages) return;
     const lease = watchTabLease(() => {
       reportDelivery('multi_tab', 'another tab runs an XMTP client');
       const callLive = useActivities.getState().activities.some((a) => a.kind === 'call' && a.state.phase !== 'ended');
@@ -8076,7 +8052,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       window.location.replace(PAUSED_TAB_PATH);
     });
     return () => lease.stop();
-  }, [client]);
+  }, [wantsMessages]);
 
   //  Load messages when active peer changes 
   useEffect(() => {
@@ -8100,10 +8076,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           // temporary "optimistic-" id (timestamp in nanoseconds) and once
           // under its real XMTP id. Drop and delete the temporary copies so
           // conversations that already show duplicates heal on this load.
-          const staleIds = (rawLocal || []).filter((m: any) => typeof m.id === 'string' && m.id.startsWith('optimistic-')).map((m: any) => m.id);
+          // Signals kept as messages by an earlier build go too.
+          const stale = (m: any) => typeof m.id === 'string' && (m.id.startsWith('optimistic-') || (isSystemSignal(m.content) && !String(m.content).startsWith(CALL_LOG_PREFIX)));
+          const staleIds = (rawLocal || []).filter(stale).map((m: any) => m.id);
           if (staleIds.length) chatDB.deleteMessages(staleIds).catch(() => {});
           const localMsgs = (rawLocal || [])
-            .filter((m: any) => !(typeof m.id === 'string' && m.id.startsWith('optimistic-')))
+            .filter((m: any) => !stale(m))
             .filter((m: any) => !isHidden(activePeer, m.id))
             .map((m: any) => ({ ...m, sentAtNs: toMs(m.sentAtNs ?? m.sentAt ?? m.sent) }))
             .filter((m: any) => clearTsMsInit === 0 || survivesClear(m.sentAtNs, clearTsMsInit) || isRescuedMessage(activePeer, m.id, [effectiveAddress, address]));
@@ -8391,7 +8369,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           // [BUG FIX] Skip __VOTE__ signals from main message list — they are control signals only
           } else if (typeof content === 'string' && content.startsWith('__VOTE__')) {
             // Already processed above — skip rendering as bubble
-          } else if (typeof content === 'string' && !content.startsWith('__CALL_')) {
+          } else if (typeof content === 'string' && !isSystemSignal(content)) {
              // [CRITICAL FIX] senderInboxId is an XMTP hash, not an eth address!
              // To know if it's from the peer, check if it is NOT from us.
              const selfId = (client as any).inboxId;
@@ -8752,7 +8730,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             return updated;
         });
         if (needsSync && !isGroupId) {
-            syncToAddressBook(peer);
         }
 
         const dmId = `dm-${peer.toLowerCase()}`;
@@ -9686,6 +9663,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       <div className="flex flex-col h-full w-full min-h-0 overflow-hidden">
       {/* Phone: approves what linked computers ask to sign (WhatsApp/Signal model). */}
       <LinkedDeviceApprover wallet={address} />
+      {/* Another device of the person asks for the earlier messages: nothing is sent without a yes here. */}
+      <HistoryRequestSheet />
       {/* The device with the passkey: adds a new device of the same person (ZKPassport + pairing code). */}
       <DeviceKeyApprover wallet={address} />
       {/* Design 037: a computer linked from another of your devices, with It was me and Unlink. */}
@@ -9775,8 +9754,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         )}
       </AnimatePresence>
 
-    {/* ─── WebRTC Ringtone Audio Element ────────────────────────────────────── */}
-    <audio ref={ringAudioRef} loop playsInline x-webkit-airplay="allow" src="/sounds/call_ringtone.mp3" style={{ display: 'none' }} />
     {/* The other person's voice: ONE element, always mounted, so minimising or switching views never
         interrupts it, and no <video> plays the same audio a second time (videos are muted). */}
     <audio ref={remoteAudioRef} autoPlay playsInline style={{ position: 'absolute', width: 0, height: 0, opacity: 0, pointerEvents: 'none' }} />
@@ -10544,20 +10521,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   // XMTP control payloads (group updated, members added) are never a bubble, even when
                   // a cached copy holds them as text: that is the raw JSON that showed as sent by you.
                   if (isControlMessage(m)) return false;
+                  // Signals between devices are never a bubble: one list for the whole chat (isSystemSignal). This
+                  // filter had its own, without __SIGNAL_: "this device is mine too" (lib/same-person) showed as
+                  // messages sent by you (24 Dec 2026). The call-log bubbles built from the call signals do show,
+                  // and so do __PAYMENT__ messages (PaymentBubble).
                   const c = typeof m.content === 'string' ? m.content : '';
-                  // Call signals stay hidden; the call-log bubbles built from them show.
-                  if (c.startsWith('__CALL_') && !c.startsWith(CALL_LOG_PREFIX)) return false;
-                  if (c.startsWith('__REACT__')) return false;
-                  if (c.startsWith('__PIN__')) return false;
-                  if (c.startsWith('__UNPIN__')) return false;
-                  if (c.startsWith('__REVOKE__')) return false;
-                  if (c.startsWith('__EDIT__')) return false;
-                  if (c.startsWith('__READ__')) return false;
-                  if (c.startsWith('__DELIVERED__')) return false;
-                  if (c.startsWith('__VOTE__')) return false;
-                  // __PAYMENT__ messages ARE rendered (as PaymentBubble) — do NOT filter them out
-                  if (c.startsWith('__TYPING__')) return false;
-                  return true;
+                  return !isSystemSignal(c) || c.startsWith(CALL_LOG_PREFIX);
                 })
                   // E-314: one card per payment, even if its notice was sent again.
                   .filter(paymentNoticeDeduper())

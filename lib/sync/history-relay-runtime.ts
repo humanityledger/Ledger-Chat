@@ -43,8 +43,10 @@ export interface HistoryRequestDetail { inst: string; at: number; respond: (ok: 
 
 /** A request with no complete answer is sent again after this long (on the next start or sync). */
 export const RESEND_AFTER_MS = 10 * 60_000;
-/** Requests per installation before this device stops asking by itself. */
+/** Requests per installation before this device stops asking by itself, for RETRY_AFTER_MS. */
 export const MAX_REQUESTS = 5;
+/** After giving up, a device whose chats are still without history starts asking again (24 Dec 2026). */
+export const RETRY_AFTER_MS = 24 * 60 * 60_000;
 /** Request ids this device still accepts capsules for (the newest). */
 const KEEP_RIDS = 5;
 export const ANSWER_WINDOW_MS = 10 * 60_000;
@@ -121,10 +123,13 @@ export class HistoryRelay {
   async maybeRequest(): Promise<RequestOutcome> {
     const inst = this.d.installationId;
     if (!inst) return 'skipped';
-    const mark = this.readMark();
+    let mark = this.readMark();
     if (mark?.doneAt) return 'done';
-    if (mark && mark.attempts >= MAX_REQUESTS) return 'gave-up';
     const now = this.d.now();
+    if (mark && mark.attempts >= MAX_REQUESTS) {
+      if (now - mark.sentAt < RETRY_AFTER_MS) return 'gave-up';
+      mark = { ...mark, attempts: 0 };
+    }
     if (mark && now - mark.sentAt < RESEND_AFTER_MS) return 'waiting';
     const rid = newRequestId(this.d.random);
     this.writeMark({ attempts: (mark?.attempts ?? 0) + 1, sentAt: now, rids: [rid, ...(mark?.rids ?? [])].slice(0, KEEP_RIDS), ...(mark?.got ? { got: mark.got } : {}) });
@@ -170,10 +175,12 @@ export class HistoryRelay {
     if (this.answerTimes.length >= ANSWERS_PER_WINDOW) return;
     this.answering.add(req.rid);
     this.answerTimes.push(now);
-    this.writeJson(ANSWERED_KEY, [[req.rid, now] as [string, number], ...this.answeredIds()].slice(0, KEEP_ANSWERED));
 
-    // The person decides on this device. Nothing is read or sent before a yes.
-    if (!(await this.d.approve({ inst, at: req.at }).catch(() => false))) return;
+    // The person decides on this device. Nothing is read or sent before a yes. The request counts as
+    // answered once they did: an app closed with the question open asks it again (24 Dec 2026).
+    const yes = await this.d.approve({ inst, at: req.at }).catch(() => false);
+    this.writeJson(ANSWERED_KEY, [[req.rid, now] as [string, number], ...this.answeredIds()].slice(0, KEEP_ANSWERED));
+    if (!yes) return;
     const [lo, hi] = ANSWER_JITTER_MS;
     const wait = lo + ((this.d.random(1)[0] ?? 0) / 255) * (hi - lo);
     await this.d.sleep(Math.round(wait));

@@ -53,9 +53,17 @@ describe('linked devices', () => {
   });
 
   it('caps the requests waiting on the phone', async () => {
-    const deviceId = newDeviceId();
-    for (let i = 0; i < 4; i++) expect(typeof (await createRequest(W, { deviceId, kind: 'xmtp', ciphertext: 'Y2lwaGVy', iv: 'aXZpdml2aXY' }))).toBe('object');
-    expect(await createRequest(W, { deviceId, kind: 'xmtp', ciphertext: 'Y2lwaGVy', iv: 'aXZpdml2aXY' })).toBe('TOO_MANY');
+    for (let i = 0; i < 4; i++) expect(typeof (await createRequest(W, { deviceId: newDeviceId(), kind: 'xmtp', ciphertext: 'Y2lwaGVy', iv: 'aXZpdml2aXY' }))).toBe('object');
+    expect(await createRequest(W, { deviceId: newDeviceId(), kind: 'xmtp', ciphertext: 'Y2lwaGVy', iv: 'aXZpdml2aXY' })).toBe('TOO_MANY');
+  });
+
+  it('a computer that asks again replaces its own question: the phone asks the person once', async () => {
+    const deviceId = newDeviceId(), other = newDeviceId();
+    const ask = async (d: string, kind: 'xmtp' | 'aztec') => (await createRequest(W, { deviceId: d, kind, ciphertext: 'Y2lwaGVy', iv: 'aXZpdml2aXY' })) as { id: string };
+    const first = await ask(deviceId, 'xmtp'), wallet = await ask(deviceId, 'aztec'), theirs = await ask(other, 'xmtp');
+    const again = await ask(deviceId, 'xmtp');
+    expect((await pendingRequests(W)).map((x) => x.id)).toEqual([wallet.id, theirs.id, again.id]);
+    expect(await answerRequest(W, first.id, { declined: true, at: 1 })).toBe('GONE');
   });
 });
 

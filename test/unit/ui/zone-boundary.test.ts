@@ -11,7 +11,7 @@ import { SafeErrorBoundary, newErrorId } from '@/components/ui/SafeErrorBoundary
 
 function failed(props: Record<string, unknown> = {}) {
   const b = new SafeErrorBoundary({ children: createElement('p', null, 'panel'), ...props } as never);
-  b.state = SafeErrorBoundary.getDerivedStateFromError();
+  b.state = SafeErrorBoundary.getDerivedStateFromError(new Error('secret detail'));
   return b;
 }
 

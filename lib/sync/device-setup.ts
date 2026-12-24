@@ -9,11 +9,11 @@
  *              other open devices add this one (cover), and new messages arrive from now on
  *   partial  — the run finished but some chats could not be opened; it is tried again
  *
- * The chat list shows it (components/chat/SyncStatusStrip.tsx). Nothing claims that older messages
- * are copied: with SDK 5.2 they stay on the other devices (R1).
+ * The chat list shows it (components/chat/SyncStatusStrip.tsx). Earlier messages come from the person's
+ * other devices, once they say yes there (lib/sync/history-relay.ts, 23 Dec 2026).
  */
 export type DeviceSetupPhase = 'none' | 'opening' | 'ready' | 'partial';
-export interface DeviceSetup { phase: DeviceSetupPhase; total: number; opened: number; at: number; /** Native history sync runs (earlier messages can arrive). */ history: boolean }
+export interface DeviceSetup { phase: DeviceSetupPhase; total: number; opened: number; at: number; /** Earlier messages can arrive from another device (history relay or native sync). */ history: boolean }
 
 let state: DeviceSetup = { phase: 'none', total: 0, opened: 0, at: 0, history: false };
 const subs = new Set<(s: DeviceSetup) => void>();

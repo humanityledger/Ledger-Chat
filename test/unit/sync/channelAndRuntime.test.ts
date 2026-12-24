@@ -213,6 +213,47 @@ describe('runtime end to end (one page, a message from another device)', () => {
     rt.stopDeviceSync();
   });
 
+  it('24 Dec 2026: a request from a computer let in with its history is answered, also when it arrives before its sync group is listed', async () => {
+    const rt = await import('@/lib/sync/runtime');
+    const { noteHistoryConsent } = await import('@/lib/sync/history-consent');
+    const { encodeRequest, DEVHIST_CAP_PREFIX } = await import('@/lib/sync/history-relay');
+    const { chatDB } = await import('@/lib/chat/indexeddb');
+    const me = '0x' + '3'.repeat(40), peer = '0x' + '4'.repeat(40);
+    vi.spyOn(chatDB, 'getAll').mockResolvedValue([{ id: 'e'.repeat(64), conversationId: `dm-${peer}`, senderAddress: me, senderInboxId: '', content: 'hola', sentAtNs: Date.now() - 60_000, status: 'sent', isMe: true }]);
+    const ours = group('g-ours', SYNC_GROUP_NAME, [SELF]);
+    const theirs = group('g-pc', SYNC_GROUP_NAME, [SELF], 2); // the one the computer has just opened
+    const groups = [ours];
+    await rt.startDeviceSync(fakeClient(groups), me);
+    const capsules = () => [...ours.sent, ...theirs.sent].filter((t) => t.startsWith(DEVHIST_CAP_PREFIX));
+    const pc = 'c'.repeat(64), other = 'd'.repeat(64);
+    noteHistoryConsent(me, [pc], true);
+    noteHistoryConsent(me, [other], false);
+    const asks: unknown[] = [];
+    (globalThis as any).window.dispatchEvent = (e: any) => { if (e.type === 'hl:history-request') asks.push(e.detail); return true; };
+    const say = (id: string, inst: string, rid: string) => ({ id, content: encodeRequest({ rid: rid.repeat(32), inst, at: Date.now() }), conversationId: 'g-pc', senderInboxId: SELF });
+
+    const early = say('m1', pc, 'a');
+    rt.handleDeviceSyncMessage(early);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(capsules()).toHaveLength(0); // its group is not listed here yet
+    groups.push(theirs);
+    theirs.storedMessages!.push({ id: early.id, content: early.content, senderInboxId: SELF, sentAtNs: 1n });
+    await rt.syncDeviceSync(true); // the normal poll finds it; before, it was marked as seen and lost
+    await vi.waitFor(() => expect(capsules().length).toBeGreaterThan(0), { timeout: 5_000 });
+    expect(capsules()[0]).toContain('hola');
+    expect(asks).toHaveLength(0); // said with Face ID: not asked twice
+
+    const before = capsules().length;
+    rt.handleDeviceSyncMessage(say('m2', other, 'b')); // the person turned it off
+    await new Promise((r) => setTimeout(r, 100));
+    expect(asks).toHaveLength(0);
+    rt.handleDeviceSyncMessage(say('m3', 'f'.repeat(64), '9')); // a device nobody spoke about still asks
+    await vi.waitFor(() => expect(asks).toHaveLength(1));
+    await new Promise((r) => setTimeout(r, 2_600));
+    expect(capsules()).toHaveLength(before);
+    rt.stopDeviceSync();
+  }, 15_000);
+
   it('re-answers an ask after cooldown when a peer device reloads', async () => {
     vi.resetModules();
     const origNow = Date.now;

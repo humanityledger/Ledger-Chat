@@ -47,6 +47,8 @@ export const TOTAL_MAX = 5_000;
 export const MAX_CONTENT_CHARS = 16_000;
 /** A request older than this is not answered any more. */
 export const REQUEST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+/** How long the question "send your history to your other device?" waits for the person. */
+export const HISTORY_APPROVAL_TIMEOUT_MS = 10 * 60_000;
 /** Times earlier than this are not real chat messages (before XMTP v3 existed). */
 const MIN_SENT_MS = Date.UTC(2023, 0, 1);
 /** Up to this far in the future (another device's clock may run ahead). */
