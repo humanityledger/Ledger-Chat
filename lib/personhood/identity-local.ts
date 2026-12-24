@@ -7,20 +7,8 @@
  * browser's IndexedDB (same construction as lib/chat/private-notes.ts) and are never sent anywhere.
  * Another device shows only "verified on <date>" from the server, without these details.
  */
-export type LocalIdentity = {
-  wallet: string;
-  firstname: string;
-  lastname: string;
-  birthdate: string | null;
-  nationality: string | null;
-  verifiedAt: string;
-  method: IdentityMethod;
-};
-
-/** How the document was checked. 'chip': by us, without comparing a face (lib/personhood/chip.ts, off). */
-export type IdentityMethod = 'zkpassport' | 'chip';
-/** Every card kept until 24 Dec 2026 came from ZKPassport; so does one that says nothing we know. */
-export const identityMethod = (v: unknown): IdentityMethod => (v === 'chip' ? 'chip' : 'zkpassport');
+import type { LocalIdentity } from './identity-words';
+export { displayName, identityMethod, type IdentityMethod, type LocalIdentity } from './identity-words';
 
 const STORE = 'kv';
 const dbName = (wallet: string) => `hl_identity_v1_${wallet.toLowerCase()}`;
@@ -101,12 +89,6 @@ export function wasWelcomed(wallet: string): boolean {
 
 export function markWelcomed(wallet: string): void {
   try { localStorage.setItem(WELCOMED(wallet), '1'); } catch { /* storage unavailable */ }
-}
-
-/** "GARCÍA LÓPEZ" stays as written; ZKPassport may return names in upper case, shown in title case. */
-export function displayName(id: Pick<LocalIdentity, 'firstname' | 'lastname'>): string {
-  const tc = (x: string) => x.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase());
-  return `${tc(id.firstname || '')} ${tc(id.lastname || '')}`.trim();
 }
 
 /**
