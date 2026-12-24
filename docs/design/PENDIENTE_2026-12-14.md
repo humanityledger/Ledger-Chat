@@ -15,6 +15,8 @@
 | **Bloqueado por decisión** | 7 |
 | **Total** | 300 |
 
+**Actualización 24-dic, ola 92 (fichas de 015, 054 y 004):** solo fichas, «Necesita decisión» del operador, sin código. 015: el dispositivo sabe que es una instalación nueva, no una recuperación, y Ajustes › Dispositivos enlazados no cierra un teléfono perdido. 054: «Nuevo chat» lleva hoy el foco al buscador; la hoja del tablero es un cambio de comportamiento. 004: `ChatFirst` ya deja la wallet dentro de «Other ways in», pero solo con `NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT`. Ningún veredicto de clase cambia. 211 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 98ce1ab.
+
 **Actualización 24-dic, ola 91 (comunidad en escritorio, bloque B):** integrada 125 con lo que el lector ya sabía: los canales en una columna y quién lleva la comunidad, en pantallas anchas; sin rutas, ajustes ni datos nuevos, así que 220 no cambia. Las «Solo diseño» 004 y 054 siguen con su duda abierta, las demás «Falta una parte» con el motivo de su fila y las funciones nuevas que quedan, con ficha a la espera del operador. 211 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` 4dc84be.
 
 **Actualización 24-dic, ola 90 (denunciar una cuenta, bloque B):** integrada 195: título del tablero, los motivos «Estafa o inversión falsa» y «Se hace pasar por otra persona», «Detalles (opcional)» en el campo `evidence` que ya existía (el veredicto «necesita una columna nueva» era falso) y «La cuenta no sabrá quién la denunció». Fuera: [PLAZO DE RESPUESTA] (D6, del operador). 210 filas en «Integrado» según `scripts/design/map-status.py` con esta ola sobre `main` ab58df1.
