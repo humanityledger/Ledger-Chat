@@ -10,6 +10,9 @@
  *  - while "chat without document" is off, because with it on the chat stays open after the date;
  *  - once a day per account on this device ("Later").
  *
+ * What a chat already open says at the moment the access ends is in AccessEnded.tsx. This one also tells the keeper of
+ * the ZKPassport pass (lib/personhood/pass-keeper.ts) which account is open.
+ *
  * It changes no rule. After the date the private wallet still opens to take money out (R6, option B,
  * lib/access/ethereum-wallet.ts); the balance stays in the person's Aztec account whatever they do.
  */
@@ -17,6 +20,7 @@ import React, { useEffect, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { ethereumAccessClosingSoon, ethereumAccessDaysLeft } from '@/lib/access/ethereum-wallet';
+import { keepPersonhoodPass } from '@/lib/personhood/pass-keeper';
 import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 import { personhoodVerifyUrl } from '@/lib/personhood/config';
 import s from './IdentityWelcome.module.css';
@@ -48,6 +52,8 @@ export function EthereumAccessNotice({ wallet }: { wallet: string | null | undef
   const t = useT();
   const [open, setOpen] = useState(false);
   const w = String(wallet || '').toLowerCase();
+
+  useEffect(() => { keepPersonhoodPass(/^0x[0-9a-f]{40}$/.test(w) ? w : ''); }, [w]);
 
   useEffect(() => {
     if (!/^0x[0-9a-f]{40}$/.test(w) || !ethereumAccessClosingSoon() || chatWithoutDocument() || seenToday(w)) return;

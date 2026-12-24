@@ -36,7 +36,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose/jwt/verify';
 import { isRetiredApiRoute, retiredPageTarget } from './lib/security/retiredRoutes';
 import { isSessionPayload } from './lib/security/sessionClaims';
-import { isPersonhoodAppPage, isPersonhoodOpenPath, personhoodEnforced, personhoodVerifyUrl, PERSONHOOD_PASS_COOKIE } from './lib/personhood/config';
+import { isPersonhoodAppPage, isPersonhoodOpenPath, personhoodEnforced, personhoodVerifyUrl, PERSONHOOD_CODE_HEADER, PERSONHOOD_PASS_COOKIE, PERSONHOOD_REQUIRED_CODE } from './lib/personhood/config';
 import { verifyPersonhoodPass } from './lib/personhood/pass';
 import { ETHEREUM_WALLET_PAGE, isEthereumAccessPath } from './lib/access/ethereum-wallet';
 import { documentNeededFor } from './lib/access/chat-without-document';
@@ -309,7 +309,7 @@ function personhoodBlock(req: NextRequest, pathname: string): NextResponse {
   if (pathname.startsWith('/api/')) {
     return NextResponse.json(
       { error: 'Verify with ZKPassport first: one person, one account.', code: 'PERSONHOOD_REQUIRED', verifyUrl: '/verify' },
-      { status: 403, headers: { 'Cache-Control': 'no-store' } },
+      { status: 403, headers: { 'Cache-Control': 'no-store', [PERSONHOOD_CODE_HEADER]: PERSONHOOD_REQUIRED_CODE } },
     );
   }
   return NextResponse.redirect(new URL(personhoodVerifyUrl(pathname, req.nextUrl.search), req.url), 303);
