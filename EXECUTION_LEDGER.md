@@ -12,6 +12,13 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 24-Dic-W93 (Claude, scheduled run: one wave of PROMPT_INTEGRACION_TOTAL; ficha for 219, the last screen to integrate without one) | claude/wave-93-cookies
+  - First: open PRs at 10:55 UTC: no `claude/wave-*` PR open; nothing to repair. main fd09269; map-status.py gave 211 rows in «Integrado». Highest wave branch: 92.
+  - Wave choice: «Solo diseño» left are 004 and 054 (fichas from wave 92, need the operator) and 007 008 138 181 207 (excluded by this run's standing orders). «Falta una parte»: 015 088 123 214 have fichas that need the operator; 219 had none. Block C: all 19 have a ficha that needs the operator. No screen could be integrated without a decision, so this wave writes the ficha for 219.
+  - 219: no notice is drawn (`CookieProvider.showBanner` is read by nothing; `privacy-acknowledged` is never written); no third-party analytics in the code. Inventory of `cookies.set` and `document.cookie =`: the Cookie Policy (`lib/docs/pages/legal.ts`, OD-8) misses `system_handshake`, `wallet-auth` (both readable by scripts, with the address) and `hl_human_gate`, and gives two lifetimes the code does not use (`hl_ph_nonce` 40 min, not 10; `hl_locale` one year). The location bubble frames openstreetmap.org (its cookies: not verified). Proposed: step 0, the policy brought up to date by counsel; then A (retire the board, link the policy from Settings › Privacy) or B (one-time informational notice, no toggles). Legal text not changed.
+  - Evidence: standalone vitest 2 in /tmp/vt (same set as wave 92): 35 files, 577 tests pass (ledger-ds, settings-effects, dockerfile-args, message-kind and every test that reads the map, PENDIENTE, the fichas or the ledger); check-forbidden-copy and forbidden-patterns pass. No TS/TSX changed, no strings, no generator change. Not run here: next build, full tsc, UI shots (no screen changed).
+  - Map: 211 rows in «Integrado» per scripts/design/map-status.py with this wave over main fd09269.
+  - Operator: decide 219 with counsel (ficha §9), and the fichas already waiting (004 015 054 088 123 214 and the 19 new functions).
 - [~] SESSION 24-Dic (Claude): Ajustes, tarjeta de identidad centrada y fallos de visibilidad | claude/ajustes-tarjeta-centrada
   - Verificado: `npx vitest run test/unit` 6.284 pasan; 8 fallan igual sin el cambio (sin cliente de Prisma) y 2 son los tiempos de `hostile-messages`, que ejecutado solo pasó 3 de 3. Detalle: `docs/audit/VERIFICATION_2026-12-24_AJUSTES_VISIBILIDAD.md`.
   - Falta: iPhone real, y los mismos márgenes anulados fuera de Ajustes.
