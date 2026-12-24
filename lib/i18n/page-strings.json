@@ -485,7 +485,7 @@
   "Messages are encrypted on your device before they leave it. The network carries ciphertext.",
   "Messages are end-to-end encrypted",
   "Messages disappear 1 hour after they are read",
-  "Messages kept in an encrypted local database",
+  "Messages kept in your browser’s private storage. That copy is not encrypted: only your device’s lock protects it",
   "Messages scale on the XMTP network; payments on Aztec.",
   "Messages travel over the XMTP network. Payments are verified by Aztec Network, which settles on Ethereum.",
   "Messages, calls and private payments. One app.",
