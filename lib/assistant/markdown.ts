@@ -14,7 +14,7 @@ export type Block =
   | { t: 'code'; v: string }
   | { t: 'reply'; v: string; open: boolean };
 
-const INLINE = /`([^`\n]+)`|\*\*([^*\n](?:[^\n]*?[^*\n])?)\*\*|(?<![\w*])\*([^*\s](?:[^*\n]*[^*\s])?)\*(?![\w*])|\[([^\]\n]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s<>()\uE000]+[^\s<>().,;:!?'"\uE000])|\uE000(\d+)\uE001/g;
+const INLINE = /`([^`\n]+)`|\*\*([^*\n](?:[^\n]*?[^*\n])?)\*\*|(?<![\w*])\*([^*\s](?:[^*\n]*[^*\s])?)\*(?![\w*])|!?\[([^\]\n]*)\]\(([^)\s]+)\)|(https?:\/\/[^\s<>()\uE000]+[^\s<>().,;:!?'"\uE000])|\uE000(\d+)\uE001/g;
 
 export function inline(s: string): Inline[] {
   const out: Inline[] = [];
@@ -29,7 +29,7 @@ export function inline(s: string): Inline[] {
     else if (m[7] !== undefined) out.push({ t: 'cite', n: Number(m[7]) });
     else {
       const href = webUrl(m[5] ?? m[6]);
-      if (href) out.push({ t: 'link', v: m[4] ?? m[6], href }); else text(m[0]);
+      if (href) out.push({ t: 'link', v: m[4] || m[6] || new URL(href).hostname, href }); else text(m[0]);
     }
   }
   text(s.slice(at));

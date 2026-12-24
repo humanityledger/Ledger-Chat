@@ -195,6 +195,7 @@ import { ScamShieldBanner } from '@/components/chat/safety/ScamShieldBanner';
 import { detectSecret, loadWordlist, SECRET_TEXT, type SecretKind } from '@/lib/safety/secret-guard';
 import { agentChatOn } from '@/lib/assistant/config';
 import { quotable } from '@/lib/assistant/handoff';
+import { AgentRow } from '@/components/assistant/AgentRow';
 import { mergeIntoDraft } from '@/lib/chat/share-target';
 import { RevokedDeviceBanner } from '@/components/chat/RevokedDeviceBanner';
 import { attachmentPreview, isAttachmentMessage, parseAttachmentMessage } from '@/lib/chat/remote-attachment';
@@ -1160,7 +1161,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Guardián de secretos (lib/safety/secret-guard.ts): asks once before a recovery phrase or a private key goes out.
   const [secretGuard, setSecretGuard] = useState<SecretKind | null>(null);
   // The agent over the chat, with the one message picked in the menu (lib/assistant/handoff.ts).
-  const [askAgent, setAskAgent] = useState<{ text: string; mine: boolean } | null>(null);
+  const [askAgent, setAskAgent] = useState<{ text: string; mine: boolean } | 'open' | null>(null);
   const secretOkRef = useRef(false);
   const wordlistRef = useRef<ReadonlySet<string> | null>(null);
   useEffect(() => { let live = true; loadWordlist().then((l) => { if (live) wordlistRef.current = l; }); return () => { live = false; }; }, []);
@@ -1852,6 +1853,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useEffect(() => { setCameraFor(null); }, [activePeer]);
   useEffect(() => { if (sidebarTab !== 'chats') setPrivateNotesOpen(false); }, [sidebarTab]);
   useBackLayer(privateNotesOpen, () => setPrivateNotesOpen(false), compactLayout);
+  useBackLayer(!!askAgent, () => setAskAgent(null), compactLayout);
   useBackLayer(sidebarTab !== 'communities' && !showList, () => setShowList(true), compactLayout);
   useBackLayer(sidebarTab === 'communities' && !!activeCommunity, () => setActiveCommunity(null), compactLayout);
   useBackLayer(showContactInfo, () => setShowContactInfo(false), compactLayout);
@@ -10043,6 +10045,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               {!showArchived && chatFilter === 'all' && (
                 <div className="pb-1">
                   <PrivateNotesRow active={privateNotesOpen} onOpen={() => { setPrivateNotesOpen(true); if (!compactLayout) setActivePeer(null); }} />
+                  {agentChatOn() && <AgentRow onOpen={() => setAskAgent('open')} />}
                   <div className="mx-5 md:mx-4 mt-1 h-px bg-black/[0.06]" aria-hidden="true" />
                 </div>
               )}
@@ -11848,8 +11851,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
        
        {askAgent && (
-         <AskSheet quote={askAgent} onClose={() => setAskAgent(null)}
-           onDraft={(text) => { setInputText((cur) => mergeIntoDraft(cur, text).slice(0, 1000)); setTimeout(() => inputRef.current?.focus(), 100); }} />
+         <AskSheet quote={askAgent === 'open' ? null : askAgent} onClose={() => setAskAgent(null)}
+           // From the list on a phone no chat is on the screen, so there is no message box to fill.
+           onDraft={activePeer && !(askAgent === 'open' && compactLayout) ? (text) => {
+             setInputText((cur) => mergeIntoDraft(cur, text));
+             setTimeout(() => { const el = inputRef.current; if (!el) return; el.focus(); el.style.height = 'auto'; el.style.height = `${Math.min(Math.max(el.scrollHeight, 44), 184)}px`; }, 100);
+           } : undefined} />
        )}
        {/* Message actions menu — Signal-parity right-click/long-press menu */}
        {(contextMenu && typeof document !== 'undefined')

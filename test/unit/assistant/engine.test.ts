@@ -4,7 +4,7 @@ import { ASK_FIRST_MICRO, MAX_ANSWER, MIN_ANSWER, monthOf, planSend } from '@/li
 import { AgentError, ask, checkKey, countTokens, troubleOf, type Fetch } from '@/lib/assistant/client';
 import { agentChatCsp, agentChatOn, API_ORIGIN } from '@/lib/assistant/config';
 import { fitInside, readyPdf, toBase64 } from '@/lib/assistant/files';
-import { quotable, safeDraft } from '@/lib/assistant/handoff';
+import { harmless, quotable, safeDraft } from '@/lib/assistant/handoff';
 import { keyTail, readKey } from '@/lib/assistant/key';
 import { inline, parse, plain } from '@/lib/assistant/markdown';
 import { costMicro, guessTokens, imageTokens, modelOf, money, MODELS, NO_USAGE, worstMicro } from '@/lib/assistant/models';
@@ -14,7 +14,7 @@ import type { Turn } from '@/lib/assistant/types';
 const KEY = 'sk-ant-api03-' + 'a1B2-_c3'.repeat(8);
 const user = (text: string, more: object = {}): Turn => ({ role: 'user', text, at: 1, ...more });
 const agent = (text: string): Turn => ({ role: 'assistant', text, sources: [], model: 'claude-sonnet-5-6', micro: 1, ending: 'done', at: 2 });
-const made = (turns: Turn[], more: object = {}) => prepare({ turns, model: 'claude-sonnet-5-6', about: '', search: false, maxTokens: 500, data: () => 'QUJD', today: new Date('2026-12-24T10:00:00Z'), ...more });
+const made = (turns: Turn[], more: object = {}) => prepare({ turns, model: 'claude-sonnet-5-6', about: '', search: false, maxTokens: 500, data: () => 'QUJD', today: new Date(2026, 11, 24, 0, 30), ...more });
 
 const sse = (events: object[], cut = 7): Response => {
   const bytes = new TextEncoder().encode(events.map((e) => `event: ${(e as { type: string }).type}\ndata: ${JSON.stringify(e)}\n\n`).join(''));
@@ -88,7 +88,7 @@ describe('what it costs', () => {
     expect([imageTokens(200, 200), imageTokens(1000, 1000), imageTokens(1920, 1080), imageTokens(2000, 1500)]).toEqual([64, 1296, 2691, 3888]); // Anthropic's own table
   });
   it('writes amounts a person can read', () => {
-    expect([0, 40, 1_250, 20_000, 1_234_567, 5_000_000].map((n) => money(n))).toEqual(['$0', '< $0.0001', '$0.0013', '$0.02', '$1.23', '$5']);
+    expect([0, 40, 1_250, 4_000, 20_000, 1_234_567, 5_000_000].map((n) => money(n))).toEqual(['$0', '< $0.0001', '$0.0013', '$0.004', '$0.02', '$1.23', '$5']);
     expect(ASK_FIRST_MICRO).toBe(250_000);
   });
   it('counts a month in the time zone of the person', () => expect(monthOf(new Date(2026, 11, 31, 23, 59))).toBe('2026-12'));
@@ -131,6 +131,14 @@ describe('what leaves', () => {
     expect(kept.at(-1)!.text).toBe('last');
     expect(windowOf([user('y'.repeat(900_000))])).toHaveLength(1);
     expect(made(turns).left).toBe(turns.length - kept.length);
+  });
+  it('a second question about a long document still has the document', () => {
+    const doc = user('What is this?', { files: [{ id: 'd', kind: 'pdf', name: 'd.pdf', mime: 'application/pdf', size: 1, tokens: 160_000, counted: true }] });
+    const { body: b } = made([doc, agent('A contract.'), user('And page 3?')]);
+    expect(b.messages).toHaveLength(3);
+    expect(b.messages[0].content[0].type).toBe('document');
+    // Three such documents are too many: the oldest goes, and the page says that something was left out.
+    expect(made([doc, agent('1'), doc, agent('2'), doc, agent('3'), user('x')]).left).toBe(2);
   });
   it('an answer that never came is not sent back as an empty message', () => {
     expect(made([user('a'), { ...agent(''), ending: 'broken' } as Turn, user('b')]).body.messages.map((m) => m.role)).toEqual(['user', 'user']);
@@ -253,6 +261,8 @@ describe('between a chat and the agent', () => {
     }
     expect(safeDraft('  Hi Ana, see you at 7.\n\nThanks!  ')).toBe('Hi Ana, see you at 7.\n\nThanks!');
     expect(safeDraft('[Name], hello')).toBe('Name, hello');
+    for (const c of ['__PAYMENT__{}', 'x ____TIP__', '[GIF]https://x', '[PREMIUM:gold]']) expect(quotable(harmless(c), never), c).toBe(harmless(c));
+    expect(harmless('def __init__(self): [a]')).toBe('def __init__(self): [a]');
   });
 });
 
@@ -271,7 +281,9 @@ describe('drawing an answer', () => {
     expect(inline('[x](javascript:alert(1)) [y](data:text/html,a) [z](https://user:pw@evil.example/)').some((p) => p.t === 'link')).toBe(false);
     expect(inline('[site](https://a.example/b)')).toEqual([{ t: 'link', v: 'site', href: 'https://a.example/b' }]);
     expect(parse('<img src=x onerror=alert(1)>')).toEqual([{ t: 'p', c: [{ t: 'text', v: '<img src=x onerror=alert(1)>' }] }]);
-    expect(inline('![pic](https://track.example/?q=secret)')[0]).toEqual({ t: 'text', v: '!' });
+    // A picture is never loaded: it is a link that says where it goes.
+    expect(inline('![pic](https://track.example/?q=secret)')).toEqual([{ t: 'link', v: 'pic', href: 'https://track.example/?q=secret' }]);
+    expect(inline('![](https://track.example/)')).toEqual([{ t: 'link', v: 'track.example', href: 'https://track.example/' }]);
   });
   it('hostile text does not hang it', () => {
     const t0 = performance.now();

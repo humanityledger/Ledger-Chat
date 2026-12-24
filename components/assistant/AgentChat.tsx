@@ -5,7 +5,7 @@
  * message, and a draft can go back to the message box.
  */
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUp, FileText, Globe, Plus, Square, X } from 'lucide-react';
+import { ArrowUp, ChevronLeft, FileText, Globe, Plus, Square, X } from 'lucide-react';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { FileError, MAX_FILES, readyFile, type FileProblem, type Ready } from '@/lib/assistant/files';
 import { readToAgent, tellChat } from '@/lib/assistant/handoff';
@@ -77,7 +77,7 @@ function Theirs({ turn, last, agent, onDraft }: { turn: AgentTurn; last: boolean
       <div className={s.after}>
         {turn.text && <CopyButton text={plain(turn.text)} />}
         {last && turn.ending === 'cut' && turn.text && <button type="button" className={s.plainButton} onClick={() => void agent.send({ text: t('Go on') })}>{t('Go on')}</button>}
-        {last && (turn.ending === 'broken' || turn.ending === 'stopped') && !agent.halt && <button type="button" className={s.plainButton} onClick={() => void agent.again()}>{t('Ask again')}</button>}
+        {last && (turn.ending === 'broken' || turn.ending === 'stopped') && !agent.halt && <button type="button" className={s.plainButton} onClick={() => void agent.again()}>{t('Try again')}</button>}
         <span className={s.price}>{t(modelOf(turn.model).label)} · {money(turn.micro, locale)}</span>
       </div>
     </div>
@@ -100,7 +100,7 @@ function Halted({ agent, onSettings }: { agent: Agent; onSettings: () => void })
       <p>{t('Not sent: it could pass your limit of {cap} a month. There is {left} left.', { cap: money(agent.prefs.cap, locale), left: money(h.left, locale) })}</p>
       <div className={s.row}>
         <button type="button" className={s.quiet} onClick={onSettings}>{t('Change the limit')}</button>
-        <button type="button" className={s.quiet} onClick={() => void agent.again()}>{t('Ask again')}</button>
+        <button type="button" className={s.quiet} onClick={() => void agent.again()}>{t('Try again')}</button>
       </div>
     </div>
   );
@@ -111,12 +111,12 @@ function Halted({ agent, onSettings }: { agent: Agent; onSettings: () => void })
   return (
     <div className={s.halt} role="alert" data-testid="agent-halt">
       <p>{troubleText(t, h.error)}</p>
-      <div className={s.row}>{fix}<button type="button" className={s.quiet} onClick={() => void agent.again()}>{t('Ask again')}</button></div>
+      <div className={s.row}>{fix}<button type="button" className={s.quiet} onClick={() => void agent.again()}>{t('Try again')}</button></div>
     </div>
   );
 }
 
-function Talk({ agent, quote, setQuote, embedded, onSettings }: { agent: Agent; quote: Quote | null; setQuote: (q: Quote | null) => void; embedded: boolean; onSettings: () => void }) {
+function Talk({ agent, quote, setQuote, canDraft, onSettings }: { agent: Agent; quote: Quote | null; setQuote: (q: Quote | null) => void; canDraft: boolean; onSettings: () => void }) {
   const t = useT();
   const [text, setText] = useState('');
   const [files, setFiles] = useState<Added[]>([]);
@@ -166,7 +166,7 @@ function Talk({ agent, quote, setQuote, embedded, onSettings }: { agent: Agent; 
 
   const begin = (x: (typeof STARTERS)[number]) => { setText(t(x.ask)); if (x.file) picker.current?.click(); else input.current?.focus(); };
   const lastTurn = chat.turns[chat.turns.length - 1];
-  const onDraft = embedded ? (d: string) => tellChat({ type: 'ledger-agent:draft', text: plain(d) }) : undefined;
+  const onDraft = canDraft ? (d: string) => tellChat({ type: 'ledger-agent:draft', text: d }) : undefined;
 
   return (
     <>
@@ -190,7 +190,7 @@ function Talk({ agent, quote, setQuote, embedded, onSettings }: { agent: Agent; 
             )}
           </div>
           {!busy && lastTurn?.role === 'user' && !agent.halt && (
-            <div className={s.halt}><p>{t('This message has no answer yet.')}</p><button type="button" className={s.quiet} onClick={() => void agent.again()}>{t('Ask again')}</button></div>
+            <div className={s.halt}><p>{t('This message has no answer yet.')}</p><button type="button" className={s.quiet} onClick={() => void agent.again()}>{t('Try again')}</button></div>
           )}
           <Halted agent={agent} onSettings={onSettings} />
         </div>
@@ -268,6 +268,7 @@ export function AgentChat() {
   const locale = useLocale();
   const [embedded, setEmbedded] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
+  const [canDraft, setCanDraft] = useState(false);
   const [panel, setPanel] = useState(false);
   const page = useRef<HTMLDivElement>(null);
   const [fresh] = useState(() => typeof window !== 'undefined' && window.parent !== window);
@@ -277,7 +278,7 @@ export function AgentChat() {
   useEffect(() => {
     if (window.parent === window) return;
     setEmbedded(true);
-    const hear = (e: MessageEvent) => { const q = readToAgent(e); if (q) setQuote(q); };
+    const hear = (e: MessageEvent) => { const m = readToAgent(e); if (!m) return; setCanDraft(m.draft); if (m.quote) setQuote(m.quote); };
     window.addEventListener('message', hear);
     tellChat({ type: 'ledger-agent:ready' });
     return () => window.removeEventListener('message', hear);
@@ -289,15 +290,15 @@ export function AgentChat() {
         {embedded
           ? <button type="button" className={s.plainButton} onClick={() => tellChat({ type: 'ledger-agent:close' })} data-testid="agent-close">{t('Close')}</button>
           // eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load: the chat has another policy (middleware.ts)
-          : <a className={s.plainButton} href="/chat">{t('Back to the chat')}</a>}
-        <p className={s.title}>Ledger Agent</p>
+          : <a className={s.icon} href="/chat" aria-label={t('Back to the chat')}><ChevronLeft size={24} aria-hidden="true" /></a>}
+        <p className={s.title}>Ledger Agent{agent.phase === 'ready' && <small>{t('{spent} this month', { spent: money(agent.spent, locale) })}</small>}</p>
         {agent.phase === 'ready'
-          ? <button type="button" className={s.plainButton} onClick={() => setPanel(true)} aria-label={`${t('Conversations and settings')}. ${t('Spent this month: {spent}', { spent: money(agent.spent, locale) })}`} data-testid="agent-menu">{money(agent.spent, locale)} · {t('Menu')}</button>
+          ? <button type="button" className={s.plainButton} onClick={() => setPanel(true)} data-testid="agent-menu">{t('Menu')}</button>
           : <span className={s.space} />}
       </header>
       {agent.phase === 'nostore' && <p className={s.halt} role="alert">{t('This browser is not letting the page keep anything, so the agent cannot work here. A private window does that.')}</p>}
       {agent.phase === 'setup' && <div className={s.log}><div className={s.column}><Setup agent={agent} /></div></div>}
-      {agent.phase === 'ready' && <main className={s.talk} inert={panel}><Talk agent={agent} quote={quote} setQuote={setQuote} embedded={embedded} onSettings={() => setPanel(true)} /></main>}
+      {agent.phase === 'ready' && <main className={s.talk} inert={panel}><Talk agent={agent} quote={quote} setQuote={setQuote} canDraft={canDraft} onSettings={() => setPanel(true)} /></main>}
       {panel && <Panel agent={agent} onClose={() => setPanel(false)} />}
     </div>
   );

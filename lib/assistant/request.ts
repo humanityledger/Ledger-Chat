@@ -6,8 +6,10 @@ import { guessTokens, modelOf, type ModelId } from './models';
 import type { FileMeta, Quote, Turn, UserTurn } from './types';
 
 export const API_VERSION = '2026-10-21';
-/** Older turns are left out past this: below the length where the fast model starts to cost five times more. */
+/** Older turns are left out when their words pass this: below the length where the fast model starts to cost five times more. */
 export const MAX_PROMPT = 80_000;
+/** Photos and documents count apart, so that a second question about a long document still has the document. */
+export const MAX_ATTACHED = 400_000;
 /** From here on, reading the conversation again from Anthropic's five-minute cache is worth what storing it costs. */
 const CACHE_FROM = 2_000;
 
@@ -35,7 +37,9 @@ What you cannot do, and must say if asked:
 
 export function systemPrompt(about: string, today: Date): string {
   const note = about.trim().slice(0, 1_000);
-  return `${SYSTEM}\n\nToday is ${today.toISOString().slice(0, 10)}.${note ? `\n\nWhat the person wants you to know about them, in their words:\n${note}` : ''}`;
+  // The day where the person is, not in London.
+  const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  return `${SYSTEM}\n\nToday is ${day}.${note ? `\n\nWhat the person wants you to know about them, in their words:\n${note}` : ''}`;
 }
 
 /** The quoted message, fenced. The words inside cannot close the fence. */
@@ -53,19 +57,19 @@ const fileBlock = (f: FileMeta, data: string): Block => ({
   source: { type: 'base64', media_type: f.mime, data },
 });
 
-export function turnTokens(t: Turn): number {
-  const words = guessTokens(t.role === 'user' ? `${t.quote?.text ?? ''}${t.text}` : t.text) + 40;
-  return words + (t.role === 'user' ? (t.files ?? []).reduce((n, f) => n + f.tokens, 0) : 0);
-}
+const wordTokens = (t: Turn): number => guessTokens(t.role === 'user' ? `${t.quote?.text ?? ''}${t.text}` : t.text) + 40;
+const fileTokens = (t: Turn): number => (t.role === 'user' ? (t.files ?? []).reduce((n, f) => n + f.tokens, 0) : 0);
+export const turnTokens = (t: Turn): number => wordTokens(t) + fileTokens(t);
 
 /** The turns that go out: the newest ones that fit, always starting with the person. The last one always goes. */
-export function windowOf(turns: readonly Turn[], max = MAX_PROMPT): Turn[] {
+export function windowOf(turns: readonly Turn[], max = MAX_PROMPT, maxFiles = MAX_ATTACHED): Turn[] {
   const said = turns.filter((t) => t.role === 'user' || t.text.trim());
-  let used = 0; let from = said.length;
+  let words = 0; let files = 0; let from = said.length;
   while (from > 0) {
-    const n = turnTokens(said[from - 1]);
-    if (from < said.length && used + n > max) break;
-    used += n; from -= 1;
+    const t = said[from - 1];
+    const last = from === said.length;
+    if (!last && (words + wordTokens(t) > max || files + fileTokens(t) > maxFiles)) break;
+    words += wordTokens(t); files += fileTokens(t); from -= 1;
   }
   while (from < said.length - 1 && said[from].role !== 'user') from += 1;
   return said.slice(from);

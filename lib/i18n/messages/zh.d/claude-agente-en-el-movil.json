@@ -77,7 +77,7 @@
   "Search the web": "搜索网页",
   "Back to the chat": "返回聊天",
   "Conversations and settings": "对话与设置",
-  "Spent this month: {spent}": "本月已花费：{spent}",
+  "{spent} this month": "本月 {spent}",
   "This browser is not letting the page keep anything, so the agent cannot work here. A private window does that.": "这个浏览器不允许页面保存任何内容，所以代理无法在这里使用。隐私窗口会这样。",
   "Explain a letter or a contract": "解释一封信或一份合同",
   "Explain this in simple words. What does it ask me to do, and by when? Is there anything I should be careful with?": "用简单的话解释这个。它要我做什么，什么时候之前？有什么需要小心的吗？",
@@ -116,5 +116,7 @@
   "Open Ledger Agent": "打开 Ledger Agent",
   "Fast": "快速",
   "Balanced": "均衡",
-  "Deep": "深入"
+  "Deep": "深入",
+  "It is taking longer than usual. Check your connection, or close and try again.": "用时比平常长。请检查网络，或关闭后重试。",
+  "Ask Claude about anything": "有什么都可以问 Claude"
 }

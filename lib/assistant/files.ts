@@ -38,7 +38,7 @@ export async function readyPdf(file: Blob & { name?: string }): Promise<Ready> {
   if (!find(bytes.subarray(0, 1024), '%PDF-')) throw new FileError('kind');
   if (find(bytes, '/Encrypt')) throw new FileError('pdf-locked');
   // Its real length is asked before it is sent (countTokens): this figure is only for the first look.
-  return { kind: 'pdf', name: file.name || 'document.pdf', mime: 'application/pdf', bytes, tokens: Math.max(2_000, Math.ceil(bytes.length / 40)) };
+  return { kind: 'pdf', name: file.name || 'document.pdf', mime: 'application/pdf', bytes, tokens: Math.min(30_000, Math.max(2_000, Math.ceil(bytes.length / 40))) };
 }
 
 export async function readyImage(file: Blob & { name?: string }): Promise<Ready> {

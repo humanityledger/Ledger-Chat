@@ -2,7 +2,8 @@
 /** One answer, drawn with React elements only: nothing a model writes becomes HTML (lib/assistant/markdown.ts). */
 import React, { memo, useMemo, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
-import { parse, plain, type Inline } from '@/lib/assistant/markdown';
+import { harmless, safeDraft } from '@/lib/assistant/handoff';
+import { parse, type Inline } from '@/lib/assistant/markdown';
 import type { Source } from '@/lib/assistant/types';
 import s from './agent.module.css';
 
@@ -26,7 +27,7 @@ function Words({ parts, sources }: { parts: Inline[]; sources: Source[] }) {
 export function CopyButton({ text, className }: { text: string; className?: string }) {
   const t = useT();
   const [done, setDone] = useState<'' | 'ok' | 'no'>('');
-  const copy = () => { navigator.clipboard?.writeText(text).then(() => setDone('ok'), () => setDone('no')); setTimeout(() => setDone(''), 2_000); };
+  const copy = () => { navigator.clipboard?.writeText(harmless(text)).then(() => setDone('ok'), () => setDone('no')); setTimeout(() => setDone(''), 2_000); };
   return <button type="button" className={className ?? s.plainButton} onClick={copy}>{done === 'ok' ? t('Copied') : done === 'no' ? t('Not copied') : t('Copy')}</button>;
 }
 
@@ -42,14 +43,16 @@ export const Answer = memo(function Answer({ text, sources, onDraft }: { text: s
           const items = b.items.map((c, j) => <li key={j}><Words parts={c} sources={sources} /></li>);
           return b.ordered ? <ol key={i} start={b.start}>{items}</ol> : <ul key={i}>{items}</ul>;
         }
+        // Shown, copied and sent to the chat as the same harmless words (lib/assistant/handoff.ts).
+        const draft = b.t === 'reply' ? safeDraft(b.v) : '';
         if (b.t === 'reply') return (
           <div key={i} className={s.draft} data-testid="agent-draft">
             <p className="brand-label">{t('Draft to send')}</p>
-            <p className={s.draftText}>{b.v}</p>
-            {!b.open && b.v && (
+            <p className={s.draftText}>{draft}</p>
+            {!b.open && draft && (
               <div className={s.row}>
-                {onDraft && <button type="button" className={s.button} onClick={() => onDraft(b.v)}>{t('Put it in the chat')}</button>}
-                <CopyButton text={plain(b.v)} className={s.quiet} />
+                {onDraft && <button type="button" className={s.button} onClick={() => onDraft(draft)}>{t('Put it in the chat')}</button>}
+                <CopyButton text={draft} className={s.quiet} />
               </div>
             )}
           </div>

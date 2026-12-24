@@ -77,7 +77,7 @@
   "Search the web": "Buscar en internet",
   "Back to the chat": "Volver al chat",
   "Conversations and settings": "Conversaciones y ajustes",
-  "Spent this month: {spent}": "Gastado este mes: {spent}",
+  "{spent} this month": "{spent} este mes",
   "This browser is not letting the page keep anything, so the agent cannot work here. A private window does that.": "Este navegador no deja que la página guarde nada, así que el agente no puede funcionar aquí. Ocurre en las ventanas privadas.",
   "Explain a letter or a contract": "Explicar una carta o un contrato",
   "Explain this in simple words. What does it ask me to do, and by when? Is there anything I should be careful with?": "Explícame esto con palabras sencillas. ¿Qué me pide que haga y para cuándo? ¿Hay algo con lo que deba tener cuidado?",
@@ -116,5 +116,7 @@
   "Open Ledger Agent": "Abrir Ledger Agent",
   "Fast": "Rápido",
   "Balanced": "Equilibrado",
-  "Deep": "Profundo"
+  "Deep": "Profundo",
+  "It is taking longer than usual. Check your connection, or close and try again.": "Está tardando más de lo normal. Revisa tu conexión, o cierra e inténtalo de nuevo.",
+  "Ask Claude about anything": "Pregunta a Claude lo que quieras"
 }

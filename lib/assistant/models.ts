@@ -55,10 +55,10 @@ export const guessTokens = (text: string): number => Math.ceil(new TextEncoder()
 /** Anthropic counts an image in patches of 28 by 28 pixels. */
 export const imageTokens = (width: number, height: number): number => Math.ceil(width / 28) * Math.ceil(height / 28);
 
-/** "$0.0004", "$0.02", "$5". Never "$0.00" for something that cost money. */
+/** "$0.004", "$0.02", "$5". Never "$0.00" for something that cost money. */
 export function money(micro: number, locale = 'en'): string {
   const usd = micro / 1e6;
-  const digits = usd === 0 || usd >= 1 ? 2 : usd >= 0.01 ? 2 : 4;
+  const digits = usd === 0 || usd >= 0.01 ? 2 : 4;
   if (micro > 0 && usd < 0.0001) return `< ${money(100, locale)}`;
-  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: Number.isInteger(usd) ? 0 : digits, maximumFractionDigits: digits }).format(usd);
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: Number.isInteger(usd) ? 0 : 2, maximumFractionDigits: digits }).format(usd);
 }

@@ -8,10 +8,11 @@
 import type { Quote } from './types';
 
 export const MAX_QUOTE = 20_000;
-export const MAX_DRAFT = 4_000;
+export const MAX_DRAFT = 20_000;
 
 export type FromAgent = { type: 'ledger-agent:ready' } | { type: 'ledger-agent:close' } | { type: 'ledger-agent:draft'; text: string };
-export type ToAgent = { type: 'ledger-agent:quote'; quote: Quote };
+/** `draft`: there is a message box open to receive one. */
+export type ToAgent = { type: 'ledger-agent:hello'; quote: Quote | null; draft: boolean };
 
 /**
  * The words of a chat message, or null when it must not be offered: control messages (payments, calls, receipts), messages
@@ -51,11 +52,15 @@ export function safeDraft(text: string): string {
   return s.slice(0, MAX_DRAFT);
 }
 
-export function readToAgent(e: MessageEvent): Quote | null {
+/** For the clipboard: the same words, unable to start a control message if they are pasted in a chat. `__init__` stays as it is. */
+export const harmless = (text: string): string => text.replace(/_{2,}(?=[A-Z])/g, '_').replace(/^\s*\[([A-Z]+[:\]])/, '$1');
+
+export function readToAgent(e: MessageEvent): { quote: Quote | null; draft: boolean } | null {
   if (window.parent === window || !own(e, window.parent)) return null;
-  const d = e.data as { type?: unknown; quote?: { text?: unknown; mine?: unknown } } | null;
-  if (d?.type !== 'ledger-agent:quote' || typeof d.quote?.text !== 'string' || !d.quote.text.trim()) return null;
-  return { text: d.quote.text.slice(0, MAX_QUOTE), mine: d.quote.mine === true };
+  const d = e.data as { type?: unknown; draft?: unknown; quote?: { text?: unknown; mine?: unknown } | null } | null;
+  if (d?.type !== 'ledger-agent:hello') return null;
+  const words = typeof d.quote?.text === 'string' && d.quote.text.trim() ? d.quote.text.slice(0, MAX_QUOTE) : null;
+  return { quote: words ? { text: words, mine: d.quote?.mine === true } : null, draft: d.draft === true };
 }
 
 export const tellChat = (m: FromAgent): void => { if (window.parent !== window) window.parent.postMessage(m, window.location.origin); };

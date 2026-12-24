@@ -1,6 +1,6 @@
 'use client';
 /** The first screen: where the words go, who charges, and the key. Nothing leaves before the person agrees (Apple 5.1.2(i) asks for the same). */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { AgentError } from '@/lib/assistant/client';
 import type { Agent, KeyResult } from './useAgent';
@@ -20,6 +20,8 @@ export function Setup({ agent }: { agent: Agent }) {
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<KeyResult | null>(null);
+  const [canPaste, setCanPaste] = useState(false);
+  useEffect(() => { setCanPaste(typeof navigator.clipboard?.readText === 'function'); }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -60,10 +62,13 @@ export function Setup({ agent }: { agent: Agent }) {
           <li>{t('Create an API key only for Ledger Chat, and paste it here.')}</li>
         </ol>
         <a className={s.quiet} href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">{t('Open the Console')}</a>
-        <label className={s.field}>
-          <span>{t('API key')}</span>
-          <input type="password" value={raw} onChange={(e) => { setRaw(e.target.value); setResult(null); }} placeholder="sk-ant-api…" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} data-1p-ignore data-lpignore="true" aria-invalid={!!problem} aria-describedby="agent-key-problem" data-testid="agent-key" />
-        </label>
+        <div className={s.field}>
+          <label htmlFor="agent-key">{t('API key')}</label>
+          <div className={s.pasteRow}>
+          <input id="agent-key" type="password" value={raw} onChange={(e) => { setRaw(e.target.value); setResult(null); }} placeholder="sk-ant-api…" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} data-1p-ignore data-lpignore="true" aria-invalid={!!problem} aria-describedby="agent-key-problem" data-testid="agent-key" />
+          {canPaste && <button type="button" className={s.quiet} onClick={() => { navigator.clipboard.readText().then((x) => { setRaw(x.trim()); setResult(null); }, () => document.getElementById('agent-key')?.focus()); }}>{t('Paste')}</button>}
+          </div>
+        </div>
         <label className={s.agree}>
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} data-testid="agent-agree" />
           <span>{t('I agree that what I send here goes to Anthropic, and that they charge my account for it.')}</span>

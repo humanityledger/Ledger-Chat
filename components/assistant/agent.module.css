@@ -5,8 +5,10 @@
 .bar { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: calc(4px + env(safe-area-inset-top)) 8px 4px; border-bottom: 1px solid var(--hl-border); }
 .bar > :last-child { justify-self: end; }
 .bar > :first-child { justify-self: start; }
-.title { font-weight: 560; }
+.title { display: grid; justify-items: center; font-weight: 560; line-height: 1.25; text-align: center; }
+.title small { font-size: 13px; font-weight: 400; color: var(--hl-ink-3); font-variant-numeric: tabular-nums; }
 .panel .bar { grid-template-columns: 1fr auto; padding-left: 20px; }
+.panel .title { justify-items: start; }
 .talk { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .column { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; }
@@ -43,6 +45,8 @@
 .field { display: grid; gap: 6px; font-size: 15px; font-weight: 520; }
 .field input, .field textarea { width: 100%; box-sizing: border-box; min-height: 48px; padding: 11px 14px; font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); background: var(--paper); border: 1px solid var(--hl-ink-4); border-radius: var(--hl-radius); }
 .field textarea { resize: vertical; line-height: 1.45; }
+.pasteRow { display: flex; gap: 8px; }
+.pasteRow input { flex: 1; min-width: 0; }
 .agree { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; padding: 10px 0; cursor: pointer; font-size: 15px; }
 .agree input, .choice input { width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
 .problem { font-size: 15px; color: var(--hl-danger); }
@@ -61,8 +65,8 @@
 .quoted small, .quoteTop small { display: block; font-size: 13px; color: var(--hl-ink-2); }
 .photo { display: block; max-width: min(260px, 100%); max-height: 300px; width: auto; height: auto; border-radius: var(--hl-radius-lg); border: 1px solid var(--hl-border); }
 .fileName { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--hl-border-strong); border-radius: var(--hl-radius-lg); font-size: 15px; overflow-wrap: anywhere; }
-.theirs { display: grid; gap: 8px; min-width: 0; }
-.answer { display: grid; gap: 12px; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 17px; line-height: 1.5; }
+.theirs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.answer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 17px; line-height: 1.5; }
 .answer ul, .answer ol { padding-left: 1.4em; display: grid; gap: 6px; white-space: pre-wrap; }
 .answer ul { list-style: disc; }
 .answer ol { list-style: decimal; }
@@ -71,7 +75,9 @@
 .code, .pre { font-family: var(--font-code); font-size: 0.88em; background: var(--hl-bg-muted); letter-spacing: 0; }
 .code { padding: 1px 5px; border-radius: var(--hl-radius-sm); }
 .pre { margin: 0; padding: 12px 14px; border-radius: var(--hl-radius); overflow-x: auto; white-space: pre; overflow-wrap: normal; }
-.cite { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin: 0 2px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; border: 1px solid var(--hl-ink-4); color: var(--ink); font-size: 12px; line-height: 1; text-decoration: none; vertical-align: 2px; }
+/* Small to read past, easy to touch: the area that answers is 44 px (.cite::after). */
+.page a.cite { position: relative; display: inline-grid; place-items: center; min-width: 20px; min-height: 0; height: 20px; margin: 0 2px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; border: 1px solid var(--hl-ink-4); color: var(--ink); font-size: 12px; line-height: 1; text-decoration: none; vertical-align: 2px; }
+.page a.cite::after { content: ''; position: absolute; inset: -12px; }
 .cite:hover { background: var(--lime); }
 .host { color: var(--hl-ink-3); font-size: 0.88em; }
 .draft { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--ink); border-radius: var(--hl-radius-lg); white-space: normal; }
@@ -85,7 +91,7 @@
 .page > .halt { margin: 20px; }
 
 .composer { flex: none; padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); }
-.composer .column { display: grid; gap: 10px; padding: 0 12px; }
+.composer .column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 0 12px; }
 .composer .halt { margin: 0; }
 .box { border: 1px solid var(--hl-ink-4); border-radius: 24px; padding: 4px; }
 .box:focus-within { border-color: var(--ink); }
@@ -100,7 +106,7 @@
 .send { background: var(--lime); color: var(--ink); }
 .send:disabled { background: var(--hl-bg-pressed); color: var(--hl-ink-3); cursor: default; }
 .stop { background: var(--ink); color: var(--paper); }
-.quoteCard { display: grid; gap: 8px; padding: 6px 6px 12px 16px; border: 1px solid var(--hl-border-strong); border-radius: var(--hl-radius-xl); }
+.quoteCard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 6px 6px 12px 16px; border: 1px solid var(--hl-border-strong); border-radius: var(--hl-radius-xl); }
 .quoteCard > p { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 7.5em; overflow-y: auto; padding-right: 10px; }
 .quoteCard > small { color: var(--hl-ink-2); font-size: 13px; line-height: 1.4; padding-right: 10px; }
 .quoteTop { display: flex; align-items: center; justify-content: space-between; }
@@ -115,7 +121,7 @@
 
 .panel { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; background: var(--paper); outline: 0; }
 .panelBody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; width: 100%; max-width: 720px; margin: 0 auto; box-sizing: border-box; padding: 28px 20px calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 40px; }
-.panelBody > * { flex: none; display: grid; gap: 12px; }
+.panelBody > * { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .panelBody legend { padding: 0 0 12px; }
 .chats { list-style: none; padding: 0; }
 .chats li { display: flex; align-items: center; border-top: 1px solid var(--hl-border); }
@@ -137,8 +143,12 @@
 
 /* Over a chat. The whole screen on a phone, a card on a computer. */
 .scrim { position: fixed; inset: 0; z-index: 100001; background: rgba(20, 25, 0, 0.32); display: grid; place-items: center; }
-.sheet { width: 100%; height: 100%; background: var(--paper); overflow: hidden; }
+.sheet { position: absolute; left: 0; top: var(--sheet-top, 0); width: 100%; height: var(--sheet-height, 100%); background: var(--paper); overflow: hidden; }
+/* Until the page inside answers: a way out that does not depend on it. */
+.waiting { position: absolute; inset: 0; z-index: 1; display: grid; grid-template-rows: auto 1fr; background: var(--paper); color: var(--ink); font-family: var(--font-text); }
+.waiting p { margin: 0; }
+.waiting > p { place-self: center; padding: 0 24px; text-align: center; color: var(--hl-ink-2); font-size: 16px; }
 .frame { display: block; width: 100%; height: 100%; border: 0; }
 @media (min-width: 720px) {
-  .sheet { width: min(640px, 92vw); height: min(820px, 90vh); border-radius: var(--hl-radius-xl); box-shadow: var(--hl-shadow-lg); }
+  .sheet { position: relative; top: 0; width: min(640px, 92vw); height: min(820px, 90vh); border-radius: var(--hl-radius-xl); box-shadow: var(--hl-shadow-lg); }
 }

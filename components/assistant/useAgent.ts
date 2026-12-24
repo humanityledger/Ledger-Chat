@@ -35,6 +35,11 @@ export function useAgent(startFresh: boolean) {
   const [halt, setHalt] = useState<Halt | null>(null);
   const [left, setLeft] = useState(0);
   const running = useRef<AbortController | null>(null);
+  /** The conversation on the screen, for an answer that ends after the person has gone to another one. */
+  const onScreen = useRef(chat.id);
+  onScreen.current = chat.id;
+  /** Conversations erased while an answer was being written: it must not bring them back. */
+  const erased = useRef(new Set<string>());
 
   useEffect(() => {
     let gone = false;
@@ -68,20 +73,27 @@ export function useAgent(startFresh: boolean) {
   }, [setPrefs]);
 
   const keep = useCallback(async (c: Chat) => {
-    setChat(c);
+    if (erased.current.has(c.id)) return;
+    if (onScreen.current === c.id) setChat(c);
     await saveChat(c);
-    setChats((all) => [c, ...all.filter((x) => x.id !== c.id)]);
+    // Erased in the moment it was being written.
+    if (erased.current.has(c.id)) { await deleteChat(c); return; }
+    setChats((all) => [c, ...all.filter((x) => x.id !== c.id)].sort((a, b) => b.at - a.at));
   }, []);
 
   /** Answers the last message of `c`. */
-  const answer = useCallback(async (c: Chat, agreed = false) => {
+  const answer = useCallback(async (asked: Chat, agreed = false) => {
     if (running.current) return;
+    let c = asked;
     const stop = new AbortController();
     running.current = stop;
     setHalt(null); setLive({ text: '', sources: [], searching: null, usage: NO_USAGE });
     const month = monthOf();
     let paid = 0;
-    const pay = async (micro: number) => { const more = micro - paid; if (more <= 0) return; paid = micro; setSpent(await addSpend(month, more)); };
+    const pay = async (micro: number) => { const more = micro - paid; if (more <= 0) return; paid = micro; const total = await addSpend(month, more); setSpent(total); };
+    // The person can leave this conversation, or erase it, at any moment: what is shown is then no longer about it.
+    const here = () => running.current === stop;
+    const tell = (h: Halt) => { if (here()) setHalt(h); };
     try {
       const key = await loadKey();
       if (!key) { setTail(null); setPhase('setup'); return; }
@@ -91,12 +103,22 @@ export function useAgent(startFresh: boolean) {
       const make = (maxTokens: number) => prepare({ turns: c.turns, model: model.id, about: prefs.about, search: prefs.search, maxTokens, data: (id) => data.get(id) });
       const first = make(MAX_ANSWER);
       setLeft(first.left);
-      const hasPdf = windowOf(c.turns).some((t) => t.role === 'user' && t.files?.some((f) => f.kind === 'pdf'));
-      const promptTokens = hasPdf ? await countTokens(key, first.body, undefined, stop.signal) : first.promptTokens;
+      const uncounted = windowOf(c.turns).flatMap((t) => (t.role === 'user' ? (t.files ?? []) : [])).filter((f) => f.kind === 'pdf' && !f.counted);
+      let promptTokens = first.promptTokens;
+      if (uncounted.length) {
+        const all = await countTokens(key, first.body, undefined, stop.signal);
+        const guess = uncounted.reduce((n, f) => n + f.tokens, 0);
+        const each = Math.ceil(Math.max(500, all - (first.promptTokens - guess)) / uncounted.length);
+        promptTokens = Math.max(all, first.promptTokens - guess);
+        const known = new Set(uncounted.map((f) => f.id));
+        c = { ...c, turns: c.turns.map((t) => (t.role === 'user' && t.files ? { ...t, files: t.files.map((f) => (known.has(f.id) ? { ...f, tokens: each, counted: true } : f)) } : t)) };
+        await keep(c);
+      }
       const plan = planSend({ model, promptTokens, search: prefs.search, spent: await spentIn(month), cap: prefs.cap });
-      if (!plan.ok) { setHalt({ kind: 'limit', left: plan.left }); return; }
+      if (!plan.ok) { tell({ kind: 'limit', left: plan.left }); return; }
       const reading = costMicro(model, { ...NO_USAGE, input: promptTokens });
-      if (reading >= ASK_FIRST_MICRO && !agreed) { setHalt({ kind: 'cost', micro: reading }); return; }
+      if (reading >= ASK_FIRST_MICRO && !agreed) { tell({ kind: 'cost', micro: reading }); return; }
+      if (stop.signal.aborted) return;
 
       let frame = 0;
       const reply = await ask({
@@ -105,7 +127,7 @@ export function useAgent(startFresh: boolean) {
           // The prompt is paid for from the first event: noted at once, in case the page is closed half way.
           if (!paid && p.usage.input + p.usage.cacheRead + p.usage.cacheWrite > 0) void pay(costMicro(model, { ...p.usage, output: 0 }));
           cancelAnimationFrame(frame);
-          frame = requestAnimationFrame(() => { if (running.current === stop) setLive(p); });
+          frame = requestAnimationFrame(() => { if (here()) setLive(p); });
         },
       });
       cancelAnimationFrame(frame);
@@ -115,12 +137,11 @@ export function useAgent(startFresh: boolean) {
         const turn: AgentTurn = { role: 'assistant', text: reply.text, sources: reply.sources, model: model.id, micro, ending: reply.ending, at: Date.now() };
         await keep({ ...c, at: turn.at, turns: [...c.turns, turn] });
       }
-      if (reply.trouble) setHalt({ kind: 'trouble', error: reply.trouble });
+      if (reply.trouble) tell({ kind: 'trouble', error: reply.trouble });
     } catch (e) {
-      if (!stop.signal.aborted) setHalt({ kind: 'trouble', error: e instanceof AgentError ? e : new AgentError('offline') });
+      if (!stop.signal.aborted) tell({ kind: 'trouble', error: e instanceof AgentError ? e : new AgentError('offline') });
     } finally {
-      if (running.current === stop) running.current = null;
-      setLive(null);
+      if (here()) { running.current = null; setLive(null); }
     }
   }, [prefs, keep]);
 
@@ -143,19 +164,27 @@ export function useAgent(startFresh: boolean) {
     if (turns.length) await answer({ ...chat, turns }, agreed);
   }, [chat, answer]);
 
-  const show = useCallback((c: Chat) => { running.current?.abort(); running.current = null; setLive(null); setHalt(null); setLeft(0); setChat(c); }, []);
+  /** Leaves what is being written: its words so far are kept in its own conversation. */
+  const show = useCallback((c: Chat) => {
+    const old = running.current;
+    running.current = null; onScreen.current = c.id;
+    setLive(null); setHalt(null); setLeft(0); setChat(c);
+    old?.abort();
+  }, []);
   const remove = useCallback(async (c: Chat) => {
+    erased.current.add(c.id);
     await deleteChat(c);
     setChats((all) => all.filter((x) => x.id !== c.id));
     if (c.id === chat.id) show(blank());
   }, [chat.id, show]);
-  const removeAll = useCallback(async () => { show(blank()); await deleteAllChats(); setChats([]); }, [show]);
+  const forgetAll = useCallback(() => { for (const c of [chat, ...chats]) erased.current.add(c.id); show(blank()); }, [chat, chats, show]);
+  const removeAll = useCallback(async () => { forgetAll(); await deleteAllChats(); setChats([]); }, [forgetAll]);
   const dropKey = useCallback(async () => { running.current?.abort(); await forgetKey(); setTail(null); setPhase('setup'); }, []);
   const erase = useCallback(async () => {
-    show(blank());
+    forgetAll();
     await eraseAll();
     setChats([]); setSpent(0); setTail(null); setPrefsState(DEFAULT_PREFS); setPhase('setup');
-  }, [show]);
+  }, [forgetAll]);
 
   return {
     phase, prefs, setPrefs, tail, takeKey, dropKey, erase,

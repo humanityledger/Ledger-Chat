@@ -77,7 +77,7 @@
   "Search the web": "Искать в интернете",
   "Back to the chat": "Назад в чат",
   "Conversations and settings": "Беседы и настройки",
-  "Spent this month: {spent}": "Потрачено в этом месяце: {spent}",
+  "{spent} this month": "{spent} в этом месяце",
   "This browser is not letting the page keep anything, so the agent cannot work here. A private window does that.": "Этот браузер не даёт странице ничего сохранять, поэтому агент здесь работать не может. Так бывает в приватных окнах.",
   "Explain a letter or a contract": "Объяснить письмо или договор",
   "Explain this in simple words. What does it ask me to do, and by when? Is there anything I should be careful with?": "Объясни это простыми словами. Что от меня требуется и к какому сроку? Есть ли что-то, с чем надо быть осторожнее?",
@@ -116,5 +116,7 @@
   "Open Ledger Agent": "Открыть Ledger Agent",
   "Fast": "Быстрая",
   "Balanced": "Сбалансированная",
-  "Deep": "Глубокая"
+  "Deep": "Глубокая",
+  "It is taking longer than usual. Check your connection, or close and try again.": "Это занимает больше времени, чем обычно. Проверьте соединение или закройте и попробуйте ещё раз.",
+  "Ask Claude about anything": "Спросите Claude о чём угодно"
 }
