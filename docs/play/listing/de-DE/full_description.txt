@@ -1,0 +1,37 @@
+Ledger Chat ist ein Messenger zum Schreiben, Telefonieren und für Communitys, ohne Telefonnummer und ohne E-Mail-Adresse.
+
+Dein Konto ist ein Passkey
+Dein Fingerabdruck, dein Gesicht oder deine Bildschirmsperre öffnet dein Konto. Du musst dir kein Passwort merken, und die App fragt nicht nach deinem Adressbuch. Wähle einen Benutzernamen, damit man dich findet, oder zeige deinen QR-Code.
+
+Nachrichten für die Menschen im Gespräch
+Direktnachrichten sind Ende-zu-Ende verschlüsselt mit MLS, dem offenen Standard RFC 9420, und laufen über das XMTP-Netzwerk. Fotos, Videos, Dateien und Sprachnachrichten werden auf deinem Gerät verschlüsselt, bevor sie hochgeladen werden. Muss eine Nachricht einmal einen anderen Weg nehmen, kennzeichnet der Chat sie.
+
+Alles, was du von einem Chat erwartest
+• Antworten, Reaktionen, Umfragen, GIFs und Sticker
+• Sprachnachrichten, Fotos, Videos und Dateien
+• Nachrichten, die verschwinden, und geplante Nachrichten
+• Ordner, Suche auf deinem Gerät und private Notizen
+• Artikel: lange Texte mit Überschriften, Tabellen und Formeln
+• Designs, Hintergründe und Blasenstile
+
+Anrufe
+Sprach- und Videoanrufe zwischen zwei Personen. Sie gehen von Gerät zu Gerät, bei der Übertragung verschlüsselt, mit einem Relay, wenn das Netz den direkten Weg sperrt. Du kannst deine IP-Adresse in Anrufen verbergen.
+
+Communitys
+Kanäle, Rollen, Umfragen und Einladungslinks, die du widerrufen kannst. In einer privaten Community können nur die Geräte der Mitglieder die Beiträge lesen. Eine öffentliche Community steht allen auf Ledger Chat offen, und unser Server speichert ihre Beiträge: Die App sagt das, bevor du schreibst.
+
+Ein goldener Haken, der etwas bedeutet
+Wenn du möchtest, bestätige mit ZKPassport, dass du ein echter Mensch bist. Dein Telefon liest den Chip deines Reisepasses oder Ausweises und erstellt einen Nachweis. Wir prüfen ihn und behalten deinen Vornamen, den Anfangsbuchstaben deines Nachnamens und zwei Codes mit Schlüssel, die ein zweites Konto verhindern. Nummer und Foto deines Dokuments erhalten wir nie. Das ist freiwillig, zum Chatten brauchst du es nicht.
+
+Auch auf deinem Computer
+Scanne den Code auf dem Bildschirm, und dein Konto öffnet sich dort. Du kannst die Verknüpfung jederzeit aufheben.
+
+Was wir sehen können
+Wir sagen es dir lieber, als dass du es vermuten musst. Unser Server kennt deine Kontakte, deine Communitys, deine Stories und wann du online bist. Deine verschlüsselten Nachrichten kann er nicht lesen. Die ganze Liste steht auf ledgerchat.org/docs/data-inventory. Es gibt keine Werbung und keine Werbe-Tracker.
+
+Sicherheit
+Melde eine Nachricht, ein Konto oder eine Community in der App, blockiere, wen du willst, und lösche dein Konto in den Einstellungen. Ledger Chat duldet keinen sexuellen Missbrauch und keine Ausbeutung von Kindern: ledgerchat.org/child-safety
+
+Auf Deutsch, Englisch, Spanisch, Russisch und Chinesisch. Der Code ist öffentlich, jeder kann ihn lesen.
+
+Ledger Chat ist im Early Access: Wenn etwas nicht klappt, schreib uns über Einstellungen, Support und Meldungen. Die App arbeitet mit dem Browser deines Telefons, halte Chrome also aktuell.

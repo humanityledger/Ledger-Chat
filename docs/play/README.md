@@ -1,0 +1,156 @@
+# Ledger Chat en Google Play
+
+24 de diciembre de 2026. Las normas de Google se leyeron ese día (enlaces al final) y cambian: antes de cada envío se vuelven a abrir.
+
+## 1. Qué es la app
+
+`android/` es `ledgerchat.org` abierto a pantalla completa por el navegador del móvil. Cómo se construye, se firma y se sube está en `android/README.md`. Aquí están la ficha, los formularios y lo que la app deja fuera.
+
+| Pieza | Dónde |
+|---|---|
+| La app y su firma | `android/`, `scripts/android/`, `.github/workflows/android.yml` |
+| Qué deja fuera la versión 1.0 | `lib/edition/play.ts`, `lib/edition/copy.ts`, `components/edition/` |
+| Ficha | `docs/play/listing/` (textos en cinco idiomas), `scripts/play/` (imágenes) |
+
+**La versión 1.0 no lleva dinero.** Google exige cuenta de organización a quien publica una cartera de criptomonedas, y hoy la cuenta es de una persona. La app es el chat: mensajes, llamadas, comunidades y sello verificado. La cuenta, los mensajes y el dinero de cada uno siguen igual en `ledgerchat.org`. Un pago recibido se ve como un mensaje que esta versión no puede abrir. Quien borra su cuenta desde la app sí lee que antes tiene que mover su dinero.
+
+No hay un interruptor que meta la cartera en una app ya revisada. Con una cuenta de organización se hace una versión nueva, que dice otra edición en su dirección, se cambian la ficha y la declaración financiera, y Google la revisa.
+
+## 2. Países
+
+`GEOBLOCK_RESTRICTED_COUNTRIES` está vacío por defecto y entonces vale `US, CU, IR, KP, SY, RU, BY`: desde esos países el chat y la entrada contestan 451. Afecta a Google Play de dos formas:
+
+- Google revisa y prueba las apps también desde Estados Unidos. Si allí contesta 451, verá una app que no abre.
+- Google lee `assetlinks.json` y la página de seguridad infantil desde sus servidores. Por eso `/.well-known/`, `/child-safety` y `/account/delete` se abren desde cualquier país (#770).
+
+`GEOBLOCK_CHAT_ONLY_COUNTRIES=US` abre en Estados Unidos el chat sin dinero: las páginas y rutas de dinero siguen contestando 451 (`lib/security/geoPolicy.ts`, `test/unit/security/geofence-order.test.ts`). Viene vacío. Es una decisión del operador con un abogado.
+
+## 3. Crear la app en Play Console
+
+1. Seguir `android/README.md`: clave de subida, entorno `google-play`, flujo **Android app** y archivo firmado.
+2. Crear aplicación: nombre `Ledger Chat: private messenger`, inglés (Estados Unidos), app, gratis.
+3. Prueba interna: subir el archivo y añadirse uno mismo. No cuenta para los 14 días.
+4. Poner la huella de Google Play en `ANDROID_APP_CERT_SHA256` y comprobar `assetlinks.json`. Sin ella sale la barra del navegador.
+5. Pasar la lista de §5 en un teléfono.
+6. Prueba cerrada con 12 personas o más. Los 14 días son seguidos y por persona.
+
+## 4. Formularios de la consola
+
+Contestados con el código delante. Si el código cambia, cambian.
+
+### Acceso a la aplicación
+
+«Toda o parte de la funcionalidad está restringida». Usuario y contraseña: ninguno. Texto:
+
+> No credentials are needed: anyone can create an account in the app, in about a minute.
+> 1. Use a device with Chrome up to date, a Google account and a screen lock (the account is a passkey).
+> 2. Open the app. A short "human presence" check appears first; "Accessible check without moving" is an alternative.
+> 3. Tap "Create my account" and confirm with the screen lock when Android asks. If it asks a second time, confirm again. The chat opens.
+> 4. To try a conversation and a call, search for the username @[REVIEW USERNAME] and write to it. It is our test account and it answers.
+> 5. To see communities, open the Communities tab, then Public.
+> Verifying with ZKPassport (Settings, Verified identity) is optional. It needs the person's own passport and a second app. It only adds a gold tick to the name. Everything else works without it.
+> This app has no payments and no wallet. The website ledgerchat.org also offers an experimental private wallet; this app does not include it or link to it.
+> Report a message: press and hold it, Report. Report or block an account: open the contact. Delete the account: Settings, Profile and devices, Delete account.
+> A video of these steps: [LINK]
+
+Antes de enviarlo: crear la cuenta de prueba, dejarla atendida y grabar el vídeo.
+
+### Anuncios, noticias, salud, gobierno
+
+No contiene anuncios. No es una app de noticias, de salud ni de un gobierno. No usa el ID de publicidad.
+
+### Funciones financieras
+
+«Mi app no ofrece funciones financieras». Solo es verdad con la versión sin dinero. Una versión con la cartera la declara, y la cuenta tiene que ser de organización.
+
+### Público objetivo
+
+Solo 18 años o más. Los términos dicen 16. Con 18 se evitan las obligaciones de las apps que llegan a menores mientras no haya quien las lleve; se puede bajar después.
+
+### Clasificación de contenido
+
+Categoría: redes sociales o comunicación. Las personas se comunican entre ellas: sí. Contenido creado por usuarios: sí, con denuncia, bloqueo y moderación. Comparten su ubicación: sí, si quieren, con quien hablan. Compras digitales: no. Violencia, sexo, drogas, apuestas: no.
+
+### Normas de seguridad infantil
+
+- Página: `https://ledgerchat.org/child-safety`
+- Denuncia dentro de la app: sí
+- Cumple las leyes de seguridad infantil: sí, si el operador las sigue de verdad (avisar a la autoridad que corresponda)
+- Persona de contacto: nombre y correo de quien vaya a contestar
+
+### Borrar la cuenta
+
+`https://ledgerchat.org/account/delete`. Se crean cuentas dentro de la app: sí, con otro método (passkey).
+
+### Seguridad de los datos
+
+Cifrado en tránsito: sí. Se puede pedir el borrado: sí. Se comparte con terceros: no (los proveedores que trabajan para nosotros no cuentan). Lo que va cifrado de extremo a extremo no se declara.
+
+| Tipo de dato | ¿Se recoge? | Obligatorio | Para qué | De dónde sale |
+|---|---|---|---|---|
+| Nombre | Sí | No | Funciones, cuenta | Nombre visible; nombre verificado |
+| ID de usuario | Sí | Sí | Funciones, cuenta, seguridad | Dirección de la cuenta, nombre de usuario |
+| Otros datos personales | Sí, efímero | No | Cuenta, prevención del fraude | Fecha de nacimiento y nacionalidad, solo en memoria mientras se comprueba ZKPassport |
+| Correo, teléfono, dirección, raza, política, religión | No | | | |
+| Datos financieros | No | | | Edición de Google Play |
+| Contactos | Sí | Sí | Funciones | Quién es contacto de quién dentro de Ledger Chat. La agenda del teléfono no se lee |
+| Otros mensajes en la app | Sí | No | Funciones, seguridad | Comunidades públicas, soporte y mensajes por el camino de reserva, que el chat marca |
+| Fotos y vídeos | Sí | No | Funciones | Foto de perfil, historias, comunidades públicas |
+| Grabaciones de voz | Sí | No | Funciones | Notas de voz en comunidades públicas |
+| Archivos | Sí | No | Funciones | Adjuntos en comunidades públicas |
+| Otro contenido del usuario | Sí | No | Funciones | Biografía, encuestas, nombres de comunidades |
+| Interacciones con la app | Sí | Sí | Funciones | En línea o no, ajustes |
+| Búsquedas en la app | Sí, efímero | No | Funciones | Búsqueda de GIF |
+| Registros de fallos | Sí | Sí | Funciones, análisis de fallos | `app/api/chat/delivery-report` |
+| Diagnóstico | Sí | Sí | Análisis de fallos | `delivery-report`, `sync-report` |
+| ID del dispositivo u otros | Sí | No | Funciones | Suscripción a notificaciones, dispositivos enlazados |
+| Ubicación, calendario, SMS, historial web, apps instaladas, salud | No | | | La ubicación que alguien comparte va en un mensaje cifrado |
+
+### Categoría y contacto
+
+Comunicación. No «Finanzas». Correo `humanityledger@icloud.com`, web `https://ledgerchat.org`, privacidad `https://ledgerchat.org/docs/privacy`.
+
+### Comerciante (Unión Europea)
+
+Google pregunta si se actúa como comerciante. Si la respuesta es sí, enseña al público nombre, dirección, teléfono y correo. Lo contesta el operador con su gestor.
+
+## 5. Lista para el teléfono
+
+Nada de esto se ha probado en un teléfono todavía.
+
+- [ ] Se abre sin barra de direcciones
+- [ ] Crear una cuenta con la huella; cerrar y volver a entrar
+- [ ] Entrar con una cuenta que ya existía en la web
+- [ ] Mensaje, foto, nota de voz y archivo, en los dos sentidos
+- [ ] Llamada de voz y de vídeo; micrófono y cámara piden permiso una vez
+- [ ] Aviso de mensaje y de llamada con la app cerrada; al tocarlo abre ese chat, sin nada de dinero
+- [ ] Compartir un texto desde otra app
+- [ ] Un enlace `ledgerchat.org/join/…` abre la app
+- [ ] Recorrer Ajustes entero: ninguna palabra de dinero
+- [ ] En Chrome, en el mismo teléfono, la cartera de siempre sigue ahí
+- [ ] Sin conexión; con letra grande; en una tableta
+- [ ] Borrar la cuenta desde la app
+
+## 6. Lo que no se hace
+
+- Enviar la cartera desde una cuenta personal, o esconderla y no decirlo: a la revisión se le dice que la web la tiene y la app no.
+- Un modo de revisión que se salte una comprobación del servidor.
+- Rellenar un formulario de memoria.
+- Comprar instalaciones, reseñas o probadores que no usan la app.
+- Escribir en la ficha algo que `lib/landing/claims.ts` no permita, o que hay una auditoría.
+
+## 7. Cada año
+
+- Subir `targetSdk` antes del 31 de agosto, y `compileSdk` y el plugin con él.
+- Volver a hacer las imágenes si cambia el diseño: `scripts/play/icon.mjs` y `scripts/play/shots.mjs`.
+- Al publicar: `APP_STORES.android` en `lib/constants/links.ts`, y poner el enlace en la portada (hoy ninguna página lo enseña).
+
+## 8. Fuentes
+
+- Cuenta de organización y carteras: https://support.google.com/googleplay/android-developer/answer/13634885
+- Prueba cerrada: https://support.google.com/googleplay/android-developer/answer/14151465
+- De cuenta personal a organización: https://support.google.com/googleplay/android-developer/answer/16260648
+- Nivel de API: https://support.google.com/googleplay/android-developer/answer/11926878
+- Imágenes: https://support.google.com/googleplay/android-developer/answer/9866151
+- Seguridad infantil: https://support.google.com/googleplay/android-developer/answer/14747720
+- Contenido de la aplicación: https://support.google.com/googleplay/android-developer/answer/9859455

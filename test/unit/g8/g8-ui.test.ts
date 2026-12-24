@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import path from 'path';
+import { readDictionary } from '@/lib/i18n/fragments';
 
 const root = path.resolve(__dirname, '../../..');
 const read = (p: string) => readFileSync(path.join(root, p), 'utf8');
@@ -11,7 +12,7 @@ describe('G8 UI', () => {
   it('every visible G8 string is translated in es, de, ru and zh', () => {
     const all = ui.flatMap(f => keys(read(f)));
     for (const l of ['es', 'de', 'ru', 'zh']) {
-      const d = JSON.parse(read(`lib/i18n/messages/${l}.json`));
+      const d = readDictionary(l as 'es') as Record<string, string>;
       const missing = all.filter(k => !(k in d));
       expect(missing).toEqual([]);
       for (const k of all) if (/\{(\w+)\}/.test(k)) expect(d[k]).toMatch(new RegExp(k.match(/\{(\w+)\}/)![0].replace(/[{}]/g, '\\$&')));

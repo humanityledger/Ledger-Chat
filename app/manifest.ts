@@ -8,7 +8,9 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: 'Ledger Chat',
     // One description everywhere (store listings included), the README's own line (CLAUDE.md §1).
     description: 'Encrypted messages and private payments in one conversation.',
-    start_url: '/chat',
+    // The identity stays the one it had (its first start_url). ?source=pwa tells this window from the Android app (lib/edition/play.ts).
+    id: '/chat',
+    start_url: '/chat?source=pwa',
     display: 'standalone',
     // V07 (18 Dec 2026): no orientation lock. It was only in this file, not in public/manifest.json,
     // and locked the installed app to portrait on tablets, foldables and computers too.
@@ -23,6 +25,10 @@ export default function manifest(): MetadataRoute.Manifest {
       enctype: 'multipart/form-data',
       params: { title: 'title', text: 'text', url: 'url' },
     },
+    // The Android app of Google Play is this site (android/). Naming it here lets a window ask Chrome whether it is installed
+    // (lib/edition/play.ts); it is not what the browser offers to install.
+    prefer_related_applications: false,
+    related_applications: [{ platform: 'play', id: 'org.ledgerchat.app', url: 'https://play.google.com/store/apps/details?id=org.ledgerchat.app' }],
     icons: [
       { src: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
