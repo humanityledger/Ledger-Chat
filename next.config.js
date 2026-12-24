@@ -570,6 +570,18 @@ const nextConfig = {
                     { key: 'Content-Type', value: 'text/javascript; charset=utf-8' },
                 ]
             },
+            // The installer of Ledger Agent: read as text by the terminal, and always the one of this deploy (its checksum is inside).
+            {
+                source: '/agent/install.:ext(sh|ps1)',
+                headers: [
+                    { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
+                    { key: 'Cache-Control', value: 'no-cache' },
+                ]
+            },
+            {
+                source: '/agent/:file(ledgerchat-agent.tar|version.json)',
+                headers: [{ key: 'Cache-Control', value: 'no-cache' }]
+            },
             //  API routes: never cache sensitive data endpoints 
             {
                 source: '/api/(health|akashic|golden-ticket|ledger-events|signals|institutional)(.*)',

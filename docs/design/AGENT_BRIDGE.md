@@ -9,7 +9,7 @@
   | Rules | `lib/agents/{keys,service,store,protocol,linked-agents}.ts` |
   | Routes | `app/api/agents/**` |
   | Middleware exemption | `isCookielessAgentPath` |
-  | UI | Settings → AI agents; agent cards in `MessageBubble` |
+  | UI | Settings → Ledger Agent; agent cards in `MessageBubble` |
   | Tests | `test/unit/agents/` |
 
 - **Off until the operator sets `AGENT_KEY_PEPPER`** (32+ characters) and the self-hosted XMTP backend keys.
@@ -69,7 +69,7 @@ At most 5 active links per owner.
 - **Label:** a DM whose peer address is an active `AgentLink` of the signed-in owner shows the label "Agent · {name}". It **never** shows the verified gold tick. That tick comes only from a ZKPassport binding, and agents have none.
 - **Consent:** DMs from the owner's own linked agents are allowed automatically. Any other agent-like address is an ordinary unknown contact and goes to requests.
 - **Rendering:** messages render as plain text, with no auto-executed links. The message starts with `[{name}]`, which the agent adds itself.
-- **Settings → AI agents:** link (paste address, name), list (address, name, last used), revoke. The key is shown once with a copy button and the text "Ledger Chat will not show this again."
+- **Settings → Ledger Agent:** link (paste address, name), list (address, name, last used), revoke. The key is shown once with a copy button and the text "Ledger Chat will not show this again."
 
 ## 4. Tests (Ledger Chat repo)
 
@@ -82,7 +82,7 @@ At most 5 active links per owner.
 
 ## 5. Linking by code (22 Dec 2026)
 
-Pasting an address one way and a key the other was where people stopped. `ledgerchat-agent link` shows a QR and an 8-character code; the owner opens `/agent#CODE` (the QR) or types the code in Settings → AI agents, sees which agent on which computer is asking and what it can do, and approves. The key reaches the computer by itself. Linking by hand (§1) stays.
+Pasting an address one way and a key the other was where people stopped. `ledgerchat-agent link` shows a QR and an 8-character code; the owner opens `/agent#CODE` (the QR) or types the code in Settings → Ledger Agent, sees which agent on which computer is asking and what it can do, and approves. The key reaches the computer by itself. Linking by hand (§1) stays.
 
 | Route | Who | What |
 |---|---|---|
@@ -97,6 +97,24 @@ What an attacker gets:
 - **Redis contents:** hashes, public keys and ciphertext.
 
 Not done: a fresh Face ID check at approval. The session is what §1 asks for too.
+
+## 6. On the computer without npm (24 Dec 2026)
+
+The app told people to run a command from a package that was never published. Now the site serves the agent itself.
+
+| Address | What |
+|---|---|
+| `/agent/computer` | The page to open on the computer. Public. Settings → Ledger Agent shows the same card, and the agent on the phone links to it |
+| `/agent/install.ps1`, `/agent/install.sh` | The installers, from `packages/ledgerchat-agent/installer/` |
+| `/agent/ledgerchat-agent.tar` | The agent and its lock file |
+| `/agent/version.json` | What `ledgerchat-agent start` compares itself with |
+
+- **Written in the build** by `scripts/agent-installer.mjs` (Dockerfile). A change in the package reaches people with the next deploy; nobody publishes anything.
+- **What is checked:** the agent and Node.js against SHA-256 values in the script; each library against the lock file, from `registry.npmjs.org`, with no install scripts.
+- **What that does not cover:** the script comes from our server. Who controls the server controls the script, as with the rest of the app. It is not signed with a Windows or Apple certificate.
+- **Where it goes:** `%LOCALAPPDATA%\LedgerChatAgent`, or `~/.local/share/ledgerchat-agent`. One user, no administrator. The agent's key and settings stay in `~/.ledgerchat-agent`, also after an update.
+- **The page of the agent on the phone** (`/agent/chat`) keeps its policy: it links to this in a new tab and asks our server nothing.
+- **To move to another Node.js:** `installer/node.json`. CI compares it with the list nodejs.org publishes and runs the three installers whole.
 
 ## Message grammar, version 1 (`lib/agents/protocol.ts`)
 

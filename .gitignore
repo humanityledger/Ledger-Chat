@@ -216,3 +216,5 @@ docs/audit/screens/**/*.png
 
 # Written in the build by scripts/oss-licenses.mjs from package-lock.json (design 224)
 public/oss-licenses.json
+# Written in the build by scripts/agent-installer.mjs from packages/ledgerchat-agent
+public/agent/

@@ -1,10 +1,10 @@
 name: ledgerchat-agent
 on:
   pull_request:
-    paths: ['packages/ledgerchat-agent/**', '.github/workflows/ledgerchat-agent.yml']
+    paths: ['packages/ledgerchat-agent/**', 'scripts/agent-installer.mjs', '.github/workflows/ledgerchat-agent.yml']
   push:
     branches: [main]
-    paths: ['packages/ledgerchat-agent/**', '.github/workflows/ledgerchat-agent.yml']
+    paths: ['packages/ledgerchat-agent/**', 'scripts/agent-installer.mjs', '.github/workflows/ledgerchat-agent.yml']
 permissions:
   contents: read
 jobs:
@@ -20,3 +20,59 @@ jobs:
           node-version: '22.12'
       - run: npm ci --ignore-scripts
       - run: npm test
+
+  # The installer people run, whole, on each system: the real Node.js from nodejs.org, the real libraries, the icon.
+  # Only the agent itself comes from this checkout and not from ledgerchat.org.
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      LEDGERCHAT_NO_START: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22.12'
+      - name: The files as the site serves them
+        run: node scripts/agent-installer.mjs --origin http://127.0.0.1:8099 --out site/agent
+      - name: The pinned Node.js checksums are the published ones
+        shell: bash
+        run: |
+          curl -fsSL "$(node -p 'require("./packages/ledgerchat-agent/installer/node.json").source')" -o SHASUMS256.txt
+          node -e '
+            const n = require("./packages/ledgerchat-agent/installer/node.json");
+            const all = require("fs").readFileSync("SHASUMS256.txt", "utf8");
+            for (const [k, v] of Object.entries(n.sha256)) if (!all.includes(`${v}  node-v${n.version}-${k}`)) { console.error("not published:", k, v); process.exit(1); }
+            console.log("published:", Object.keys(n.sha256).join(", "));'
+      - name: Install (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: |
+          python3 -m http.server 8099 --bind 127.0.0.1 --directory site &
+          sleep 2
+          for i in 1 2; do curl -fsSL http://127.0.0.1:8099/agent/install.sh | sh; done
+          test "$(env -i HOME="$HOME" "$HOME/.local/bin/ledgerchat-agent" --version)" = "$(node -p 'require("./packages/ledgerchat-agent/package.json").version')"
+          "$HOME/.local/bin/ledgerchat-agent" check-install
+          if [ "$RUNNER_OS" = macOS ]; then test -x "$HOME/Applications/Ledger Agent.command"; else test -f "$HOME/.local/share/applications/ledgerchat-agent.desktop"; fi
+          test "$(ls "$HOME/.local/share/ledgerchat-agent")" = versions
+      - name: Install (Windows PowerShell 5.1, as people have it)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $web = Start-Process python -ArgumentList '-m','http.server','8099','--bind','127.0.0.1','--directory','site' -PassThru -WindowStyle Hidden
+          Start-Sleep 3
+          # Python serves .ps1 as bytes; the site says text/plain, so the text is read here the way irm would.
+          $script = (New-Object Net.WebClient).DownloadString('http://127.0.0.1:8099/agent/install.ps1')
+          1..2 | ForEach-Object { $script | Invoke-Expression }
+          $cmd = Join-Path $env:LOCALAPPDATA 'LedgerChatAgent\bin\ledgerchat-agent.cmd'
+          $v = & $cmd --version
+          if ($v -ne (Get-Content packages/ledgerchat-agent/package.json -Raw | ConvertFrom-Json).version) { throw "version: $v" }
+          & $cmd check-install; if ($LASTEXITCODE) { throw 'check-install' }
+          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Ledger Agent.lnk'))
+          if ($lnk.TargetPath -ne $cmd -or $lnk.Arguments -ne 'start') { throw "icon: $($lnk.TargetPath) $($lnk.Arguments)" }
+          if (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'LedgerChatAgent') -Filter 'tmp-*') { throw 'left its temporary folder' }
+          Stop-Process $web.Id

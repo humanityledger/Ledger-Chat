@@ -33,6 +33,7 @@ export const RELEASES: Release[] = [
     changes: [
       { kind: "security", text: "Correction: the copy of your messages that your browser keeps is not encrypted. The XMTP browser SDK does not use the key we gave it, and we had said the opposite on the landing, on the security page and when asking for a signature. Between devices, messages are end to end encrypted as before. Keep your device locked, and on a shared one clear the data of this site when you finish." },
       { kind: "fixed", text: "Ledger Chat no longer asks for a signature to unlock that copy, and no longer refuses to open your messages when the browser has lost its key." },
+      { kind: "new", text: "Ledger Agent on your computer installs with one line, on Windows, macOS and Linux, and opens with an icon. It is in Settings, Ledger Agent, and at [ledgerchat.org/agent/computer](/agent/computer)." },
     ],
   },
   {

@@ -5,7 +5,7 @@
 ## 1. What a person gets
 
 - **From a message:** hold it, "Ask Ledger Agent", and explain it, translate it, answer it or ask if it is a scam. A draft goes back to the message box with one press. The person sends it, or does not.
-- **From the list of chats:** a row under Private Notes. Also Settings → AI agents.
+- **From the list of chats:** a row under Private Notes. Also Settings → Ledger Agent, which holds the agent of the computer too.
 - **A photo or a PDF:** a letter, a contract, an invoice. Taken there, or received in a chat: the chat opens it, because it has its key, and hands the agent the picture.
 - **The messages before the one picked,** up to ten, if the person adds them. They are shown first, whole, and go without names.
 - **A date** for their calendar, with a reminder; **an e-mail** that opens in their mail app; **something to remember** about them. The answer proposes, the card says exactly what it holds, and nothing happens until they press.
