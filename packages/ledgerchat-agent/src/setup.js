@@ -9,7 +9,7 @@ import { readSettings, writeSettings } from './settings.js';
 const T = {
   en: {
     owner: 'Your Ledger Chat address (0x…): ', name: 'Agent name [Claude Code]: ',
-    link: (a) => `\nAgent address: ${a}\n\nIn Ledger Chat: Settings → AI agents → paste that address → Link agent → Copy the key.\n`,
+    link: (a) => `\nAgent address: ${a}\n\nIn Ledger Chat: Settings → Ledger Agent → paste that address → Link agent → Copy the key.\n`,
     key: 'Paste the key here (it is not shown): ', keyKeep: 'Paste a new key, or press Enter to keep the saved one (it is not shown): ', badKey: 'That is not an agent key (it starts with lca_). Copy it again.',
     folder: 'Folder the agent works in: ', more: 'Another folder (Enter to finish): ', noFolder: 'That folder does not exist.',
     profile: 'What may it do there? chat = talk, read = look only, code = edit and ask you for the rest [read]: ',
@@ -18,7 +18,7 @@ const T = {
   },
   es: {
     owner: 'Tu dirección de Ledger Chat (0x…): ', name: 'Nombre del agente [Claude Code]: ',
-    link: (a) => `\nDirección del agente: ${a}\n\nEn Ledger Chat: Ajustes → AI agents → pega esa dirección → Link agent → Copy en la clave.\n`,
+    link: (a) => `\nDirección del agente: ${a}\n\nEn Ledger Chat: Ajustes → Ledger Agent → pega esa dirección → Link agent → Copy en la clave.\n`,
     key: 'Pega aquí la clave (no se muestra): ', keyKeep: 'Pega una clave nueva, o pulsa Enter para conservar la guardada (no se muestra): ', badKey: 'Eso no es una clave de agente (empieza por lca_). Cópiala otra vez.',
     folder: 'Carpeta en la que trabaja el agente: ', more: 'Otra carpeta (Enter para terminar): ', noFolder: 'Esa carpeta no existe.',
     profile: '¿Qué puede hacer ahí? chat = hablar, read = solo mirar, code = editar y pedirte permiso para lo demás [read]: ',
@@ -27,7 +27,7 @@ const T = {
   },
   ro: {
     owner: 'Adresa ta Ledger Chat (0x…): ', name: 'Numele agentului [Claude Code]: ',
-    link: (a) => `\nAdresa agentului: ${a}\n\nÎn Ledger Chat: Setări → AI agents → lipește adresa → Link agent → Copy la cheie.\n`,
+    link: (a) => `\nAdresa agentului: ${a}\n\nÎn Ledger Chat: Setări → Ledger Agent → lipește adresa → Link agent → Copy la cheie.\n`,
     key: 'Lipește cheia aici (nu se afișează): ', keyKeep: 'Lipește o cheie nouă sau apasă Enter ca să o păstrezi pe cea salvată (nu se afișează): ', badKey: 'Nu este o cheie de agent (începe cu lca_). Copiaz-o din nou.',
     folder: 'Dosarul în care lucrează agentul: ', more: 'Alt dosar (Enter pentru a termina): ', noFolder: 'Dosarul nu există.',
     profile: 'Ce poate face acolo? chat = vorbește, read = doar citește, code = editează și îți cere voie pentru rest [read]: ',
@@ -37,13 +37,42 @@ const T = {
 };
 
 const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
-const unquote = (s) => s.trim().replace(/^"(.*)"$/, '$1');
+const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, '$2');
+/** A folder dropped on a macOS or Linux terminal arrives with its spaces escaped. */
+const dropped = (v) => (process.platform !== 'win32' && !isDir(resolve(v)) ? v.replace(/\\(.)/g, '$1') : v);
+
+const untilValid = async (print, ask, prompt, parse) => { for (;;) { try { return parse(unquote(await ask(prompt))); } catch (e) { if (e?.closed) throw e; print(`  ${e.message}`); } } };
+
+/** Asks for folders and what may be done in each. fallback(): the folder used when the first answer is empty (`start`). */
+export async function askProjects({ ask, print, language, folderPrompt, fallback }) {
+  const t = T[language];
+  const until = (prompt, parse) => untilValid(print, ask, prompt, parse);
+  const projects = [];
+  for (;;) {
+    const path = await until(projects.length ? t.more : folderPrompt ?? t.folder, (v) => {
+      if (!v && projects.length) return null;
+      if (!v && fallback) return fallback();
+      const dir = v && resolve(dropped(v));
+      if (!dir || !isDir(dir)) throw new Error(t.noFolder);
+      return dir;
+    });
+    if (!path) break;
+    const profile = await until(t.profile, (v) => { const p = v.toLowerCase() || 'read'; if (!PROFILE_NAMES.includes(p)) throw new Error(PROFILE_NAMES.join(', ')); return p; });
+    const trustTests = profile === 'code' && /^(y|s|d)/i.test(await until(t.trust, (v) => v));
+    const base = basename(path).replace(/[^\w.-]/g, '-').slice(0, 36) || 'project';
+    let name = base;
+    for (let i = 2; projects.some((p) => p.name.toLowerCase() === name.toLowerCase()); i++) name = `${base}-${i}`;
+    projects.push({ name, path, profile, trustTests });
+  }
+  parseProjects(projects);
+  return projects;
+}
 
 /** ask(prompt) and askSecret(prompt) resolve what was typed; tests replace them. */
 export async function runSetup({ home, keyFile, ask, askSecret, print, addressOf }) {
   let old = {};
   try { old = readSettings(home) ?? {}; } catch { print('The saved configuration was damaged; starting again.'); }
-  const until = async (prompt, parse, fn = ask) => { for (;;) { try { return parse(unquote(await fn(prompt))); } catch (e) { if (e?.closed) throw e; print(`  ${e.message}`); } } };
+  const until = (prompt, parse, fn = ask) => untilValid(print, fn, prompt, parse);
 
   const lang = await until('Language / Idioma / Limba (en, es, ro) [en]: ', (v) => { const l = v.toLowerCase().slice(0, 2) || 'en'; if (!T[l]) throw new Error('en, es, ro'); return l; });
   const t = T[lang];
@@ -57,22 +86,7 @@ export async function runSetup({ home, keyFile, ask, askSecret, print, addressOf
     return k;
   }, askSecret);
 
-  const projects = [];
-  for (;;) {
-    const path = await until(projects.length ? t.more : t.folder, (v) => {
-      if (!v && projects.length) return null;
-      if (!v || !isDir(resolve(v))) throw new Error(t.noFolder);
-      return resolve(v);
-    });
-    if (!path) break;
-    const profile = await until(t.profile, (v) => { const p = v.toLowerCase() || 'read'; if (!PROFILE_NAMES.includes(p)) throw new Error(PROFILE_NAMES.join(', ')); return p; });
-    const trustTests = profile === 'code' && /^(y|s|d)/i.test(await until(t.trust, (v) => v));
-    const base = basename(path).replace(/[^\w.-]/g, '-').slice(0, 36) || 'project';
-    let name = base;
-    for (let i = 2; projects.some((p) => p.name.toLowerCase() === name.toLowerCase()); i++) name = `${base}-${i}`;
-    projects.push({ name, path, profile, trustTests });
-  }
-  parseProjects(projects);
+  const projects = await askProjects({ ask, print, language: lang });
   const file = writeSettings(home, { maxPerHour: 200, ...old, language: lang, owner, agentName, agentKey, projects });
   print(t.done(file));
   return file;

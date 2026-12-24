@@ -16,21 +16,21 @@ export class LinkError extends Error {}
 
 const T = {
   en: {
-    show: (code, url) => `Scan this with your phone's camera, or in Ledger Chat open Settings → AI agents and type:\n\n        ${code}\n\n(${url})\nIt works for 10 minutes. Waiting for you to approve…`,
+    show: (code, url) => `Scan this with your phone's camera, or in Ledger Chat open Settings → Ledger Agent and type:\n\n        ${code}\n\n(${url})\nIt works for 10 minutes. Waiting for you to approve…`,
     ok: (name, file) => `\nLinked: ${name}. Saved in ${file}`,
     mine: (o) => `\nApproved by the Ledger Chat account ${o}\nIs that yours? Your phone shows the same ending. It will be able to give this agent tasks. [y/N]: `,
     notMine: 'Nothing was saved. If you did not approve it, someone else saw the code: run "ledgerchat-agent link" again where nobody can see the screen.',
     denied: 'You refused it in Ledger Chat. Nothing was linked.', expired: 'The code expired. Run "ledgerchat-agent link" again.',
   },
   es: {
-    show: (code, url) => `Escanéalo con la cámara del móvil, o en Ledger Chat abre Ajustes → AI agents y escribe:\n\n        ${code}\n\n(${url})\nVale durante 10 minutos. Esperando a que lo apruebes…`,
+    show: (code, url) => `Escanéalo con la cámara del móvil, o en Ledger Chat abre Ajustes → Ledger Agent y escribe:\n\n        ${code}\n\n(${url})\nVale durante 10 minutos. Esperando a que lo apruebes…`,
     ok: (name, file) => `\nVinculado: ${name}. Guardado en ${file}`,
     mine: (o) => `\nAprobado por la cuenta de Ledger Chat ${o}\n¿Es la tuya? El móvil muestra el mismo final. Podrá darle tareas a este agente. [s/N]: `,
     notMine: 'No se ha guardado nada. Si no lo has aprobado tú, otra persona ha visto el código: ejecuta otra vez "ledgerchat-agent link" donde nadie vea la pantalla.',
     denied: 'Lo has rechazado en Ledger Chat. No se ha vinculado nada.', expired: 'El código ha caducado. Ejecuta otra vez "ledgerchat-agent link".',
   },
   ro: {
-    show: (code, url) => `Scanează cu camera telefonului sau, în Ledger Chat, deschide Setări → AI agents și scrie:\n\n        ${code}\n\n(${url})\nEste valabil 10 minute. Aștept să aprobi…`,
+    show: (code, url) => `Scanează cu camera telefonului sau, în Ledger Chat, deschide Setări → Ledger Agent și scrie:\n\n        ${code}\n\n(${url})\nEste valabil 10 minute. Aștept să aprobi…`,
     ok: (name, file) => `\nConectat: ${name}. Salvat în ${file}`,
     mine: (o) => `\nAprobat de contul Ledger Chat ${o}\nEste al tău? Telefonul arată același final. Va putea da sarcini acestui agent. [d/N]: `,
     notMine: 'Nu s-a salvat nimic. Dacă nu ai aprobat tu, altcineva a văzut codul: rulează din nou "ledgerchat-agent link" unde nimeni nu vede ecranul.',
@@ -114,8 +114,8 @@ export async function runLink({
 }
 
 /** How to add it to an MCP client. No secret in it: `serve` reads what `link` saved. */
-export function clientHelp(client) {
-  const json = JSON.stringify({ mcpServers: { ledgerchat: { command: 'ledgerchat-agent', args: ['serve'] } } }, null, 2);
-  if (client === 'claude-code') return 'Run this once:\n\n  claude mcp add --scope user ledgerchat -- ledgerchat-agent serve';
-  return `Add this to your MCP client's configuration file and restart it:\n\n${json}\n\nOn Windows, if the client does not find it, use "command": "cmd" and "args": ["/c", "ledgerchat-agent", "serve"].`;
+export function clientHelp(client, launcher = 'ledgerchat-agent') {
+  const json = JSON.stringify({ mcpServers: { ledgerchat: { command: launcher, args: ['serve'] } } }, null, 2);
+  if (client === 'claude-code') return 'Run this once:\n\n  claude mcp add --scope user ledgerchat -- ' + (/\s/.test(launcher) ? `"${launcher}"` : launcher) + ' serve';
+  return `Add this to your MCP client's configuration file and restart it:\n\n${json}\n\nOn Windows, if the client does not find it, use "command": "cmd" and "args": ["/c", ${JSON.stringify(launcher)}, "serve"].`;
 }

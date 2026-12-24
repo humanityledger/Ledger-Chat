@@ -1,0 +1,22 @@
+{
+  "On your computer": "Auf deinem Computer",
+  "Your computer": "Dein Computer",
+  "Claude Code works on your computer and you give it tasks from this chat. It changes nothing unless you allow it.": "Claude Code arbeitet auf deinem Computer, und du gibst ihm Aufgaben aus diesem Chat. Es ändert nichts, wenn du es nicht erlaubst.",
+  "Open this address on the computer:": "Öffne diese Adresse auf dem Computer:",
+  "Press the Windows key, type PowerShell and press Enter.": "Drücke die Windows-Taste, tippe PowerShell und drücke Enter.",
+  "Press Command and the space bar, type Terminal and press Enter.": "Drücke Befehl und die Leertaste, tippe Terminal und drücke Enter.",
+  "Open a terminal.": "Öffne ein Terminal.",
+  "Paste this line and press Enter:": "Füge diese Zeile ein und drücke Enter:",
+  "Scan the QR it shows with your phone and approve. Then choose the folder it may look at.": "Scanne den angezeigten QR-Code mit deinem Handy und stimme zu. Wähle dann den Ordner, den es ansehen darf.",
+  "Next time, open it with the Ledger Agent icon.": "Öffne es beim nächsten Mal über das Symbol von Ledger Agent.",
+  "It downloads about 250 MB and needs no administrator. If Claude Code is missing, it offers to install it: that takes a paid Claude plan or an Anthropic Console account.": "Es lädt etwa 250 MB und braucht keine Administratorrechte. Fehlt Claude Code, bietet es die Installation an: Dafür brauchst du einen bezahlten Claude-Tarif oder ein Konto in der Anthropic Console.",
+  "Never paste in a terminal a line that someone sends you. Copy it only from ledgerchat.org.": "Füge nie eine Zeile in ein Terminal ein, die dir jemand schickt. Kopiere sie nur von ledgerchat.org.",
+  "Ledger Agent on your computer shows a QR and a code. Scan the QR with your phone, or type the code here.": "Ledger Agent zeigt auf deinem Computer einen QR-Code und einen Code. Scanne den QR-Code mit dem Handy oder gib den Code hier ein.",
+  "That code does not exist, was already used or has expired. Open Ledger Agent on the computer again to get a new one.": "Dieser Code existiert nicht, wurde schon benutzt oder ist abgelaufen. Öffne Ledger Agent auf dem Computer erneut, um einen neuen zu bekommen.",
+  "Approve only if you opened Ledger Agent yourself, on your own computer, just now.": "Stimme nur zu, wenn du Ledger Agent gerade selbst auf deinem eigenen Computer geöffnet hast.",
+  "That is not an agent address. Run \"ledgerchat-agent init\" and paste the address it prints.": "Das ist keine Agenten-Adresse. Führe „ledgerchat-agent init“ aus und füge die angezeigte Adresse ein.",
+  "Give tasks to Claude on your computer": "Gib Claude auf deinem Computer Aufgaben",
+  "Claude Code can also work on your computer, with tasks you send it from a chat.": "Claude Code kann auch auf deinem Computer arbeiten, mit Aufgaben, die du aus einem Chat schickst.",
+  "Put it on your computer": "Auf deinen Computer holen",
+  "Ledger Agent": "Ledger Agent"
+}

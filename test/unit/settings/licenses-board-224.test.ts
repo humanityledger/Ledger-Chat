@@ -180,7 +180,7 @@ describe('Licences (224): made in the build, never kept in git', () => {
     const gen = docker.indexOf('RUN node scripts/oss-licenses.mjs');
     expect(gen).toBeGreaterThan(-1);
     expect(gen).toBeLessThan(docker.indexOf('RUN npx next build'));
-    expect(pkg.scripts.prebuild).toBe('node scripts/oss-licenses.mjs');
+    expect(pkg.scripts.prebuild).toContain('node scripts/oss-licenses.mjs');
   });
   it('the written file is ignored by git', () => {
     expect(read('.gitignore')).toMatch(/^public\/oss-licenses\.json$/m);

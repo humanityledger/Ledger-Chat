@@ -2,6 +2,7 @@
 /** Settings and past conversations. Every line says what it does, and everything that is kept can be erased here. */
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocale, useT } from '@/lib/i18n/client';
+import { AGENT_COMPUTER_PATH } from '@/lib/agents/install';
 import { CAPS_USD } from '@/lib/assistant/budget';
 import { costMicro, MODELS, money, NO_USAGE } from '@/lib/assistant/models';
 import type { Chat } from '@/lib/assistant/types';
@@ -105,6 +106,13 @@ export function Panel({ agent, onClose }: { agent: Agent; onClose: () => void })
             <textarea rows={3} maxLength={1000} value={about} onChange={(e) => setAbout(e.target.value)} onBlur={() => setPrefs({ about })} placeholder={t('For example: my name is Ana, I live in Timișoara, explain things simply.')} data-testid="agent-about" />
           </label>
           <p className={s.small}>{t('It goes to Anthropic with each message. Empty it and it is gone.')}</p>
+        </section>
+
+        <section>
+          <h2 className="brand-label">{t('On your computer')}</h2>
+          <p className={s.small}>{t('Claude Code can also work on your computer, with tasks you send it from a chat.')}</p>
+          {/* A new tab: this page may open inside the chat, and may talk to Anthropic only. */}
+          <a className={s.rowButton} href={AGENT_COMPUTER_PATH} target="_blank" rel="noopener" data-testid="agent-computer">{t('Put it on your computer')}</a>
         </section>
 
         <section className={s.eraseList}>

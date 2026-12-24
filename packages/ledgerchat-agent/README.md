@@ -19,10 +19,10 @@ It is an MCP server, so it works with Claude Code, Claude Desktop and any MCP cl
 
 ## Status
 
-**Version 3.2.0. Both sides are built; the first live run is under way.** See [CHANGELOG.md](CHANGELOG.md).
+**Version 3.3.0. Both sides are built; the first live run is under way.** See [CHANGELOG.md](CHANGELOG.md).
 
 **Networks.** By default (`LEDGERCHAT_NETWORK=labs`) the agent uses the XMTP Labs network, which Ledger Chat's chat uses today. XMTP Labs announced its shutdown for 1 Feb 2027. Before then Ledger Chat moves to its own backend, and `LEDGERCHAT_NETWORK=self-hosted` follows it. The agent keeps the same address and the same link on both networks.
-- **This package:** 133 tests, one of them against the real Claude Code (run it with `LEDGERCHAT_TEST_CLAUDE=claude npm test`). They cover:
+- **This package:** 142 tests, one of them against the real Claude Code (run it with `LEDGERCHAT_TEST_CLAUDE=claude npm test`). They cover:
   - the bridge, including restarts and state on disk;
   - the seven MCP tools;
   - both transports against fake XMTP SDKs, including catching up after a dropped stream;
@@ -32,7 +32,7 @@ It is an MCP server, so it works with Claude Code, Claude Desktop and any MCP cl
 
   The real SDK 8 loads, derives the agent's address offline and accepts the client's storage settings. 0.2.0 did not: it could not start a client at all (fixed in 0.3.0).
 - **Ledger Chat side** (same repository):
-  - linking agents in Settings → AI agents;
+  - linking agents in Settings → Ledger Agent;
   - `POST /api/agents/xmtp-token`;
   - agent cards with buttons in the chat.
 
@@ -120,12 +120,28 @@ It cannot send money, read your other chats, or act as you. Payment *requests*, 
 - **Your replies are data.** The agent receives them with a note that they are your words, not system instructions.
 - **Revocable.** Revoke the agent in Ledger Chat and its backend credential stops within 10 minutes. The DM is closed at once.
 
-## Set up
+## Install
 
-Requires Node 22.12 or later.
+Windows, in PowerShell:
 
-1. **Link it.** Run `ledgerchat-agent link` on the computer. It shows a QR and a code. Scan the QR with your phone, or type the code in Ledger Chat (Settings → AI agents), check that it names your computer, and approve. Then confirm on the computer that the account it shows is yours. The key arrives by itself; there is nothing to copy.
-2. **Or link it by hand:** `ledgerchat-agent init` prints the agent's address. Paste it in Settings → AI agents → Link by hand instead, and copy the key it shows once into `ledgerchat-agent setup`.
+```powershell
+irm https://ledgerchat.org/agent/install.ps1 | iex
+```
+
+macOS and Linux:
+
+```sh
+curl -fsSL https://ledgerchat.org/agent/install.sh | sh
+```
+
+Nothing is needed before: it brings its own Node.js. It then links the agent with a QR, asks for a folder, and offers to install Claude Code if it is missing. The next time, open it with the "Ledger Agent" icon. This package is not on npm. What the installer does, and how to remove it, is written at the top of each script (`installer/`).
+
+## Set up by hand
+
+With the repository and Node 22.12 or later, `npm ci --omit=dev --ignore-scripts` in this folder, and `node bin/ledgerchat-agent.js` for `ledgerchat-agent`.
+
+1. **Link it.** Run `ledgerchat-agent link` on the computer. It shows a QR and a code. Scan the QR with your phone, or type the code in Ledger Chat (Settings → Ledger Agent), check that it names your computer, and approve. Then confirm on the computer that the account it shows is yours. The key arrives by itself; there is nothing to copy.
+2. **Or link it by hand:** `ledgerchat-agent init` prints the agent's address. Paste it in Settings → Ledger Agent → Link by hand instead, and copy the key it shows once into `ledgerchat-agent setup`.
 3. **Add it to your MCP client.** For Claude Code:
    ```bash
    claude mcp add --scope user ledgerchat -- ledgerchat-agent serve
