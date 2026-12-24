@@ -46,7 +46,7 @@ describe('/connect never redirects on local hints alone', () => {
     expect(handler).toMatch(/openAppKitSafe\(\);/);
     expect(handler).not.toMatch(/connect\(\{/);
     expect(src).not.toMatch(/walletConnectLink|wcPairingCleanupRef|emitter\.on\("message"/);
-    expect(src).toMatch(/showOtherWallets=\{!isMobile\}/);
+    expect(src).toMatch(/showOtherWallets=\{money && !isMobile\}/);
   });
 });
 

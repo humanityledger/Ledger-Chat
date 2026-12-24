@@ -22,11 +22,13 @@ import { requestValueHandoff } from '@/lib/chat/value-handoff';
 import { requestRecordEpoch } from '@/lib/chat/record-epoch';
 import { recallRecordKey, rememberRecordKey } from '@/lib/chat/record-keys';
 import { useT } from '@/lib/i18n/client';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 
 const SEAL_BUBBLES = 12;
 
 export function RecordCard({ message, members, arrive = false }: { message: string; members: string[]; arrive?: boolean }) {
   const t = useT();
+  const money = useMoneyInApp();
   const modern = parseRecordMessage(message);
   const legacy = modern ? null : parseLegacyMessage(message);
   const label = modern ? recordPreview(modern) : legacy ? legacyPreview(legacy) : 'Sealed note';
@@ -129,7 +131,7 @@ export function RecordCard({ message, members, arrive = false }: { message: stri
           {t("Download")}
         </a>
       )}
-      {handoff && (
+      {money && handoff && (
         <button type="button" onClick={() => requestValueHandoff(handoff)} className="mt-3 h-9 px-3 rounded-xl bg-[#141900] lg-ink text-white text-[13px] font-semibold">
           {handoff.action === 'pay' ? t("Open payment") : t("Open agreement")}
         </button>

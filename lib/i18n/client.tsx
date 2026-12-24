@@ -9,6 +9,8 @@
  * module-level t (lib/i18n/runtime.ts), which the provider also sets in the browser.
  */
 import React, { createContext, use, useContext, useEffect, useMemo, useState } from 'react';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
+import { messagingText } from '@/lib/edition/copy';
 import { DEFAULT_LOCALE, LOCALE_COOKIE, type Locale } from './locales';
 import { setActiveLanguage, t as globalT, translateWith, type Messages, type Translate } from './runtime';
 
@@ -67,9 +69,11 @@ export function I18nProvider({ locale, messages: given, file, children }: { loca
   // Set during render, before any child renders, so helpers and toasts that use the module-level t
   // speak the same language as the components. In the browser the page has one language for its life.
   if (typeof window !== 'undefined') setActiveLanguage(locale, messages);
+  // The Android app 1.0 has no payments: a text that speaks of them has another (lib/edition/copy.ts).
+  const money = useMoneyInApp();
   const value = useMemo<Ctx>(
-    () => ({ locale, t: ((v: unknown, vars?: Record<string, unknown>) => translateWith(messages, v, vars)) as Translate }),
-    [locale, messages],
+    () => ({ locale, t: ((v: unknown, vars?: Record<string, unknown>) => translateWith(messages, money ? v : messagingText(v), vars)) as Translate }),
+    [locale, messages, money],
   );
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

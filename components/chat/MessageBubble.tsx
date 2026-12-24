@@ -38,6 +38,8 @@ import { RecordCard } from './RecordCard';
 // Design 177: the summary of a finished call, loaded when someone opens one.
 const CallSummarySheet = dynamic(() => import('./call/CallSummarySheet').then(m => m.CallSummarySheet), { ssr: false });
 import { useT } from '@/lib/i18n/client';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
+import { isMoneyMessage } from '@/lib/edition/money-messages';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { isArticleMessage } from '@/lib/chat/article';
 import { ArticleBubble } from './article/ArticleBubble';
@@ -732,6 +734,8 @@ const MessageBubbleBody = React.memo(({
   const isZkInvoice  = content.startsWith('__ZK_INVOICE__');
   // Escrow / stream invitations and Aztec address announcements (lib/aztec/agreement-message.ts).
   const isAgreement  = isAgreementMessage(content);
+  // The Android app 1.0 has no payments: a message about money says it opens elsewhere, and shows nothing of it.
+  const moneyElsewhere = !useMoneyInApp() && isMoneyMessage(content);
   // A message from one of this account's own linked agents (lib/agents): only in a DM with the
   // agent's address, never from me, never in a group. The text alone proves nothing.
   const agentLink = !isMe && dmPeerAddress ? activeAgentFor(dmPeerAddress, linkedAgents) : null;
@@ -866,7 +870,7 @@ const MessageBubbleBody = React.memo(({
   // Design 082: no text and no fallback means this device could not read the message; say so as a
   // notice, not as a bubble that looks like something the person wrote.
   const unreadable = typeof msg.content !== 'string' && !msg.fallback;
-  const isPlainText = !unreadable && !(isAgreement || meeting || remoteAttachment || largeFile || recordMessage || isSticker || isArticle || isPoll
+  const isPlainText = !unreadable && !moneyElsewhere && !(isAgreement || meeting || remoteAttachment || largeFile || recordMessage || isSticker || isArticle || isPoll
     || isZkPayment || isZkEscrow || isZkTip || isZkStream || isZkInvoice || isPayment || isTip || isCallLog || isCallOffer
     || isGroupCall || isMissedCall || (isGif && gifUrl) || isPremium || (isAudio && audioSrc) || (isLocation && locationCoords)
     || isMedia || attachment || msg.senderInboxId === '__bot__' || isCodeBlock);
@@ -966,6 +970,10 @@ const MessageBubbleBody = React.memo(({
                   <LockOpen size={14} strokeWidth={2} className="text-[#c0362c] shrink-0" aria-hidden="true" />{tr("This message could not be shown")}
                 </p>
                 <p className="text-[13px] text-[#4b4f3b] leading-snug mt-1">{tr("This device could not read it. You can ask them to send it again.")}</p>
+              </div>
+            ) : moneyElsewhere ? (
+              <div className={`${CARD} px-4 py-3 max-w-[320px]`} role="note" data-testid="money-message">
+                <p className="text-[14px] text-[#4b4f3b] leading-snug">{tr("This message cannot be opened in this version of the app.")}</p>
               </div>
             ) : agentLink && agentMessage ? (
               <AgentMessageCard message={agentMessage} linkName={agentLink.name} peerAddress={agentLink.agentAddress} />

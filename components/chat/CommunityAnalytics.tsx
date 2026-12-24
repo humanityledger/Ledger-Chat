@@ -26,7 +26,10 @@ import {
 import { isControlMessage } from '@/lib/communities/media-index';
 import { readGroupPosts } from '@/lib/communities/mls';
 import { resolveInboxIdToAddress } from '@/lib/xmtp/client';
-import { ZkCommunityTreasury } from '@/components/zk/ZkCommunityTreasury';
+import { ZkCommunityTreasury as ZkCommunityTreasuryWeb } from '@/components/zk/ZkCommunityTreasury';
+import { moneyOnly } from '@/components/edition/useMoneyInApp';
+
+const ZkCommunityTreasury = moneyOnly(ZkCommunityTreasuryWeb);
 import { useT } from '@/lib/i18n/client';
 
 /** Identity verified with ZKPassport: the gold tick (29 Nov 2026, replacing the older green badge). */

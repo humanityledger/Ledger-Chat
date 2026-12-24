@@ -218,3 +218,13 @@ docs/audit/screens/**/*.png
 public/oss-licenses.json
 # Written in the build by scripts/agent-installer.mjs from packages/ledgerchat-agent
 public/agent/
+
+# Android: build output, local settings and, above all, signing keys
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.keystore
+*.jks
+*.aab
+*.apk

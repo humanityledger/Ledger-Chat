@@ -29,6 +29,7 @@ import s from "./ConnectView.module.css";
 import { safeNativeWalletLink, safeWalletHref } from "@/lib/auth/wallet-links";
 import { openMobileWalletApp, detectConnectedMobileWallet, METAMASK_DAPP_URL, metamaskOpenHref, phonePlatform, type PhonePlatform } from "@/lib/wallet/mobileWallet";
 import { useT } from '@/lib/i18n/client';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { INDEPENDENCE_NOTICE } from '@/lib/brand/notice';
 import { chatWithoutDocument } from "@/lib/access/chat-without-document";
 
@@ -773,6 +774,7 @@ function Done(p: ConnectViewProps) {
 
 export function ConnectView(props: ConnectViewProps) {
   const t = useT();
+  const money = useMoneyInApp();
   const { stage } = props;
 
   const body =
@@ -816,10 +818,11 @@ export function ConnectView(props: ConnectViewProps) {
           <LanguagePicker variant="compact" />
         </div>
         {/* A phone does not show the ink panel, where this stands on a computer. */}
-        <BuiltOnAztec label={t("Built on")} align="center" width={96} className={s.builtOnPanel} />
+        {money && <BuiltOnAztec label={t("Built on")} align="center" width={96} className={s.builtOnPanel} />}
       </main>
 
-      <aside className={s.about} aria-labelledby="connect-about-title">
+      {/* The panel of a computer or a tablet: its phone shows a payment, so it is not part of the Android app 1.0. */}
+      {money && <aside className={s.about} aria-labelledby="connect-about-title">
         {/* The brand's texture on ink (app/brand.css): what everybody else sees of a conversation. */}
         <div className={`${s.aboutField} brand-cipher-ink`} aria-hidden="true" />
         <div className={s.aboutTop}>
@@ -859,7 +862,7 @@ export function ConnectView(props: ConnectViewProps) {
           <p className={s.notice}>{t("Ledger Chat is in early access. Our contracts have not been independently audited yet.")}</p>
           <FooterLinks />
         </div>
-      </aside>
+      </aside>}
     </div>
   );
 }

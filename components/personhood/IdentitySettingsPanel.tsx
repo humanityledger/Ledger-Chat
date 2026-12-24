@@ -5,8 +5,11 @@ import Link from 'next/link';
 import { useT } from '@/lib/i18n/client';
 import { clearLocalIdentity } from '@/lib/personhood/identity-local';
 import { IdentityCard } from './IdentityCard';
-import { AztecCredentialCard } from './AztecCredentialCard';
+import { moneyOnly } from '@/components/edition/useMoneyInApp';
+import { AztecCredentialCard as AztecCredentialCardWeb } from './AztecCredentialCard';
 import { usePersonhoodIdentity } from './useIdentity';
+
+const AztecCredentialCard = moneyOnly(AztecCredentialCardWeb);
 
 /** The full-size card needs this much room: under it "ZKPassport" and the dates break in two. */
 const LARGE_CARD_MIN = 480;

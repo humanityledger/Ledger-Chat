@@ -67,15 +67,20 @@ export function isCountryRestricted(
  * (/connect, /api/siwe/, /api/auth/, /api/personhood/, /api/g8/humangate/), the chat (/chat) and
  * every account or payment API, answers 451. Before this, the geofence ran after the public-path
  * shortcut, so every public path, sign-in and the chat included, skipped it.
+ *
+ * Google Play (24 Dec 2026): it opens the child safety standards and the account deletion page from its
+ * own countries, and its servers read /.well-known/assetlinks.json to tie the Android app to this domain. They
+ * explain, they do not sign anyone in: deleting needs a session, and the APIs behind them keep answering 451.
  */
 const GEO_EXEMPT_EXACT = new Set([
   '/', '/docs', '/developers', '/status', '/changelog', '/blog', '/contact', '/company', '/privacy',
   '/terms', '/legal', '/whitepaper', '/security', '/security/audits', '/trust', '/network/status', '/how-it-works', '/play', '/play/opengraph-image', '/lab', '/lab/opengraph-image',
   '/protocol', '/record', '/brief', '/opengraph-image', '/manifest.json', '/manifest.webmanifest',
   '/sw.js', '/ledger-sw.js', '/llms.txt', '/favicon.ico', '/robots.txt', '/sitemap.xml', '/api/ping',
+  '/child-safety', '/account/delete',
 ]);
 const GEO_EXEMPT_PREFIXES = [
-  '/_next/', '/i18n/', '/legal/', '/docs/', '/blog/', '/company/', '/fonts/', '/images/', '/icons/', '/static/',
+  '/.well-known/', '/_next/', '/i18n/', '/legal/', '/docs/', '/blog/', '/company/', '/fonts/', '/images/', '/icons/', '/static/',
   '/opengraph', '/lottie/', '/sounds/', '/api/webhooks/', '/api/health', '/api/status', '/api/protocol/',
   '/api/stats/', '/api/metrics/', '/api/security/integrity', '/api/xmtp/jwks',
 ];

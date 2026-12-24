@@ -10,6 +10,7 @@
  */
 import React from 'react';
 import { useT } from '@/lib/i18n/client';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { ETHEREUM_WALLET_PAGE } from '@/lib/access/ethereum-wallet';
 import { personhoodVerifyUrl } from '@/lib/personhood/config';
@@ -17,6 +18,7 @@ import s from './IdentityWelcome.module.css';
 
 export default function AccessEnded({ pathname }: { pathname: string }) {
   const t = useT();
+  const money = useMoneyInApp();
   return (
     <BodyPortal>
       <div className={s.scrim} role="presentation" />
@@ -29,9 +31,9 @@ export default function AccessEnded({ pathname }: { pathname: string }) {
         <button type="button" className={s.primary} onClick={() => window.location.assign(personhoodVerifyUrl(pathname))} autoFocus>
           {t('Verify with ZKPassport')}
         </button>
-        <button type="button" className={s.secondary} onClick={() => window.location.assign(ETHEREUM_WALLET_PAGE)}>
+        {money && <button type="button" className={s.secondary} onClick={() => window.location.assign(ETHEREUM_WALLET_PAGE)}>
           {t('Open my private wallet')}
-        </button>
+        </button>}
       </div>
     </BodyPortal>
   );

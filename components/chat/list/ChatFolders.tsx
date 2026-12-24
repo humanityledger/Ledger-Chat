@@ -11,6 +11,7 @@ import { AlertCircle, Check, Folder, FolderPlus, Lock, Pencil, Receipt, Trash2, 
 import { LdSheet } from '@/components/ledger-ds';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { useT } from '@/lib/i18n/client';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import {
   MAX_FOLDERS, MAX_FOLDER_NAME, cleanFolderName, folderCountLabel, folderNameProblem, folderProblemText,
   type ChatFolder,
@@ -30,6 +31,7 @@ export function ChatFoldersSheet({ open, folders, countOf, onClose, onOpenFolder
   onNewFolder: () => void;
 }) {
   const tr = useT();
+  const money = useMoneyInApp();
   const full = folders.length >= MAX_FOLDERS;
   const [fullKey, fullParams] = folderProblemText('too-many');
   return (
@@ -54,13 +56,13 @@ export function ChatFoldersSheet({ open, folders, countOf, onClose, onOpenFolder
               </div>
             );
           })}
-          <button type="button" className="ld-row w-full" style={folders.length ? { borderTop: '1px solid var(--ld-divider)' } : undefined} onClick={onPayments} data-chat-folder="payments">
+          {money && <button type="button" className="ld-row w-full" style={folders.length ? { borderTop: '1px solid var(--ld-divider)' } : undefined} onClick={onPayments} data-chat-folder="payments">
             <span className="ld-row__icon"><Receipt {...ICON} /></span>
             <span className="ld-row__text min-w-0">
               <span className="ld-body block" style={{ fontWeight: 500 }}>{tr("Payments")}</span>
               <span className="ld-small block">{tr("Chats whose last message is a payment · automatic")}</span>
             </span>
-          </button>
+          </button>}
         </div>
         {folders.length === 0 && (
           <p className="ld-small" style={{ margin: '10px 4px 0' }}>{tr("You have no folders yet. Make one for work, family or anything else.")}</p>

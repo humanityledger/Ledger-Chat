@@ -1550,7 +1550,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const openWallet = (a: string) => {
     const k = a.toLowerCase();
     if (memberSet.has(k)) setOpenMember(k);
-    else void copy(k, 'Wallet address copied.');
+    else void copy(k, 'Wallet address copied');
   };
 
   const menuItems = (p: Shown): MenuItem[] => {
