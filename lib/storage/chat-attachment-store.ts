@@ -14,7 +14,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { r2ConfigFromEnv, r2Put, r2Get, r2PresignPut, r2PresignGet } from './r2';
+import { r2ConfigFromEnv, r2Delete, r2Put, r2Get, r2PresignPut, r2PresignGet } from './r2';
 import { redisClient } from '@/lib/redis/client';
 
 const ID_RE = /^[0-9a-f]{32}$/;
@@ -220,6 +220,15 @@ export async function getChatAttachment(id: string): Promise<Uint8Array | null> 
 
 export async function putStatusMediaObject(id: string, body: Uint8Array): Promise<void> {
   return putScopedObject('status', 'status-media', id, body);
+}
+
+/** The encrypted photo or video of a status that has ended or was taken down (lib/ops/clean.ts). */
+export async function deleteStatusMediaObject(id: string): Promise<void> {
+  if (!ID_RE.test(id)) throw new Error('Invalid object ID format');
+  const r2 = r2ConfigFromEnv();
+  if (r2) await r2Delete(r2, objectKeyForScope('status', id));
+  // A file that went to the disk while R2 was failing.
+  await Promise.all(candidateStoreDirs().map((dir) => fs.promises.rm(path.join(dir, 'status-media', `${id}.bin`), { force: true })));
 }
 
 export async function getStatusMediaObject(id: string): Promise<Uint8Array | null> {

@@ -1,0 +1,18 @@
+/**
+ * instrumentation.ts: what Next.js runs once when a server starts, and each time one of its routes or pages fails.
+ *
+ *  - register(): the jobs that have to happen by themselves (lib/ops/schedule.ts). Not while building, and not in the edge.
+ *  - onRequestError(): every uncaught error of the server leaves one line with a code (lib/ops/errors.ts).
+ */
+export async function register(): Promise<void> {
+  if (process.env.NEXT_RUNTIME !== 'nodejs' || process.env.NEXT_PHASE === 'phase-production-build') return;
+  if (process.env.NODE_ENV !== 'production') return;
+  const { startJobs } = await import('./lib/ops/schedule');
+  startJobs();
+}
+
+type Ctx = { routerKind: string; routePath: string; routeType: string };
+export async function onRequestError(err: unknown, request: { path: string; method: string }, context: Ctx): Promise<void> {
+  const { recordServerError } = await import('./lib/ops/errors');
+  await recordServerError(err, { method: request.method, route: context.routePath, kind: context.routeType });
+}

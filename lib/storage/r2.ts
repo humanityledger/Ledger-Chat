@@ -234,3 +234,16 @@ export async function r2Get(cfg: R2Config, key: string): Promise<Uint8Array | nu
   if (!res.ok) throw new Error(`R2 GET failed with ${res.status}`);
   return new Uint8Array(await res.arrayBuffer());
 }
+
+/** Deleting what is not there is not an error: S3 answers 204 to both. */
+export async function r2Delete(cfg: R2Config, key: string): Promise<void> {
+  const { host, path, url } = target(cfg, key);
+  const headers = signV4({
+    method: 'DELETE', host, path, region: 'auto', service: 's3',
+    payloadHash: sha256Hex(''),
+    amzDate: amzNow(),
+    accessKeyId: cfg.accessKeyId, secretAccessKey: cfg.secretAccessKey,
+  });
+  const res = await fetch(url, { method: 'DELETE', headers, signal: AbortSignal.timeout(10_000) });
+  if (!res.ok && res.status !== 404) throw new Error(`R2 DELETE failed with ${res.status}`);
+}

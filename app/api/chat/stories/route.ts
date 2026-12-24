@@ -3,6 +3,8 @@ import { refuseIfSuspended } from '@/lib/moderation/gates';
 import { prisma, prismaRead } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import crypto from 'crypto';
+import { deleteStatusMediaObject } from '@/lib/storage/chat-attachment-store';
+import { logger } from '@/lib/logger';
 import { audienceAllows, normalizeAudience, parseStatusMedia, statusKindOf } from '@/lib/chat/status-media';
 import { safeRedisGet, safeRedisSet, safeRedisMGet, safeRedisSetMany, safeRedisDel } from '@/lib/redis/client';
 
@@ -276,6 +278,11 @@ export async function DELETE(req: NextRequest) {
     const story = await prisma.story.findFirst({ where: { id, authorAddress: me }, select: { contentUrl: true } }).catch(() => null);
     const mediaId = story ? /\/api\/chat\/stories\/media\/([0-9a-f]{32})(?:#|$)/.exec(story.contentUrl)?.[1] : undefined;
     if (mediaId) await prisma.statusMedia.deleteMany({ where: { id: mediaId, authorAddress: me } }).catch(() => {});
+    // The same photo in the file store, unless somebody else's status names it: an id is not a proof of whose it is.
+    // If it fails, the status goes anyway and the failure is written down.
+    if (mediaId && !(await prisma.story.findFirst({ where: { authorAddress: { not: me }, expiresAt: { gt: new Date() }, contentUrl: { contains: mediaId } }, select: { id: true } }))) {
+      await deleteStatusMediaObject(mediaId).catch((e) => logger.warn('status media not deleted', { error: e }));
+    }
     const { count } = await prisma.story.deleteMany({ where: { id, authorAddress: me } });
     await safeRedisDel(authorStoriesKey(me));
     return NextResponse.json({ deleted: count || (idx !== -1 ? 1 : 0) });

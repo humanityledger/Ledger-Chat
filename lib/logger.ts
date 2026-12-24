@@ -3,15 +3,12 @@
 
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
-const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-const ETH_REGEX = /0x[a-fA-F0-9]{40}/g;
+import { scrub, scrubText } from './ops/scrub';
 
+/** 24 Dec 2026: the second argument was written as it came, so an address in it reached the log whole. Everything passes lib/ops/scrub.ts now. */
 function scrubPII(input: any): string {
   if (input === null || input === undefined) return '';
-  const str = input instanceof Error ? input.stack || input.message : typeof input === 'string' ? input : JSON.stringify(input);
-  return str
-    .replace(EMAIL_REGEX, '[EMAIL_REDACTED]')
-    .replace(ETH_REGEX, (addr) => `${addr.slice(0, 6)}...${addr.slice(-4)}`);
+  return scrubText(input instanceof Error ? input.message : typeof input === 'string' ? input : JSON.stringify(scrub(input)) ?? '');
 }
 
 function normalizeLogArgs(arg1: any, arg2?: any) {
@@ -35,7 +32,8 @@ function normalizeLogArgs(arg1: any, arg2?: any) {
     message = String(arg1 || '');
   }
 
-  return { message: scrubPII(message), meta: metaObj };
+  const safe = metaObj instanceof Error ? { error: scrub(metaObj) } : scrub(metaObj);
+  return { message: scrubPII(message), meta: (safe && typeof safe === 'object' ? safe : {}) as Record<string, any> };
 }
 
 export const logger = {
@@ -47,14 +45,14 @@ export const logger = {
   },
   info: (arg1: any, arg2?: any) => {
     const { message, meta } = normalizeLogArgs(arg1, arg2);
-    console.info(JSON.stringify({ level: 'info', msg: message, ...meta, ts: new Date().toISOString() }));
+    console.info(JSON.stringify({ ...meta, level: 'info', msg: message, ts: new Date().toISOString() }));
   },
   warn: (arg1: any, arg2?: any) => {
     const { message, meta } = normalizeLogArgs(arg1, arg2);
-    console.warn(JSON.stringify({ level: 'warn', msg: message, ...meta, ts: new Date().toISOString() }));
+    console.warn(JSON.stringify({ ...meta, level: 'warn', msg: message, ts: new Date().toISOString() }));
   },
   error: (arg1: any, arg2?: any) => {
     const { message, meta } = normalizeLogArgs(arg1, arg2);
-    console.error(JSON.stringify({ level: 'error', msg: message, ...meta, ts: new Date().toISOString() }));
+    console.error(JSON.stringify({ ...meta, level: 'error', msg: message, ts: new Date().toISOString() }));
   },
 };
