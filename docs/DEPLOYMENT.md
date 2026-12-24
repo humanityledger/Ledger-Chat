@@ -24,8 +24,12 @@ and non-custodial key isolation. The production deployment stack consists of:
 
 ## 2. Environment Variables & Secret Configuration
 
-The protocol enforces fail-closed validation on startup (`lib/env.ts` and `lib/cronAuth.ts`). If any required
-cryptographic secret is absent or shorter than 16 characters, the process exits with code 1.
+Checked on 24 December 2026 against `start.sh`. A missing secret does **not** stop the start by default: it gets a random
+value for that boot, with a warning in the log, so everybody is signed out at each deploy and two servers at once do not
+accept each other's sessions. With `STRICT_START=1` the version does not start, names what is missing and Railway keeps the
+previous one. Before turning it on, these names have to exist in Railway: `ENCLAVE_PIN_PEPPER`, `ENCLAVE_PIN_SECRET`,
+`NEXTAUTH_SECRET`, `JWT_SECRET`, `ENCRYPTION_KEY`, `DATABASE_URL`, `REDIS_URL`, `PERSONHOOD_ID_SECRET`. Every variable the
+code reads is in `.env.example`.
 
 ```bash
 # Core Application & Domains

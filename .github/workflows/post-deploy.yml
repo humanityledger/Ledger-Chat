@@ -1,0 +1,29 @@
+name: After each deploy
+# Railway tells GitHub when a version is live (deployment_status). This asks the public pages whether it is well, with
+# scripts/ops/smoke.mjs: it only reads, and it signs in nobody. A failure notifies the repository's watchers; going back is
+# docs/runbooks/rollback.md, and a person decides it.
+on:
+  deployment_status:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: post-deploy
+  cancel-in-progress: true
+jobs:
+  smoke:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && contains(github.event.deployment.environment, 'production'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Ask the new version
+        env:
+          COMMIT: ${{ github.event.deployment.sha }}
+          SITE: ${{ vars.SITE_URL || 'https://ledgerchat.org' }}
+        # The old version still answers some requests for a while (overlapSeconds in railway.toml): one minute, then twice at most.
+        run: |
+          sleep 60
+          node scripts/ops/smoke.mjs "$SITE" "$COMMIT" || { sleep 60; node scripts/ops/smoke.mjs "$SITE" "$COMMIT"; }
