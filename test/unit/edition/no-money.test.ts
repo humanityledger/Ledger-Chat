@@ -89,6 +89,6 @@ describe('the money screens are closed where they are drawn', () => {
     expect(layout).toMatch(/<WebOnly>\s*\{\(prev \|\| next\) && \(/);
     const header = read('components/docs/v2/DocsHeader.tsx');
     for (const [, href] of header.matchAll(/<Link href="(\/docs\/[^"]+)"/g)) expect(header).toMatch(new RegExp(`<WebOnly>\\s*<Link href="${href}"`));
-    expect(read('components/docs/v2/SearchDialog.tsx')).toContain('moneyInApp() ? ix : ix.filter((e) => pageInMessaging(e.href.split("#")[0]))');
+    expect(read('components/docs/v2/SearchDialog.tsx')).toContain('!insideApp() ? ix : ix.filter((e) => pageInMessaging(e.href.split("#")[0]))');
   });
 });
