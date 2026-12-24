@@ -42,6 +42,15 @@ const warned = new Set<string>();
  * the base dictionary is served, the fault is logged once, and the tests fail on it.
  */
 export async function loadMessages(locale: Locale): Promise<Messages> {
+  const messages = await readMessages(locale);
+  // The page is drawn on the server by another copy of the modules (lib/i18n/client.tsx), in this same process: it finds the
+  // texts here, so that they do not have to travel inside the page.
+  const g = globalThis as { __HL_I18N_SERVER?: Map<string, Messages> };
+  (g.__HL_I18N_SERVER ??= new Map()).set(locale, messages);
+  return messages;
+}
+
+async function readMessages(locale: Locale): Promise<Messages> {
   const base = await baseMessages(locale);
   if (!base) return {};
   const production = process.env.NODE_ENV === 'production';

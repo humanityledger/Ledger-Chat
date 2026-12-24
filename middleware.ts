@@ -142,6 +142,7 @@ const PUBLIC_PREFIXES = [
   '/api/link-preview',   // Safe SSRF-guarded OpenGraph link preview
   '/api/xmtp/jwks',      // Public key of our own XMTP backend's credentials (lib/xmtp/backend-token.ts); public half only
   '/_next/',
+  '/i18n/', // The texts of each language (app/i18n/[file]): public files, the same for everybody
   '/connect',
   '/legal/',
   '/docs/',
