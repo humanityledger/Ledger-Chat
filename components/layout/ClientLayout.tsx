@@ -17,7 +17,10 @@ import { ZoomWrapper } from './ZoomWrapper';
 import { isPublicContentPage } from '@/lib/routing/publicPages';
 import { t } from '@/lib/i18n/runtime';
 import dynamic from 'next/dynamic';
-import { installPassKeeper } from '@/lib/personhood/pass-keeper';
+import { DOCUMENT_NEEDED_EVENT, installPassKeeper } from '@/lib/personhood/pass-keeper';
+import { isPersonhoodAppPage } from '@/lib/personhood/config';
+
+const AccessEnded = dynamic(() => import('@/components/personhood/AccessEnded'), { ssr: false });
 
 // Before the first request of the page: a verified person whose pass has ended gets it back without noticing.
 installPassKeeper();
@@ -62,6 +65,13 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   const _pathname = usePathname();
   const pathname = _pathname ?? '/'; // usePathname() can return null during static rendering
   const { isConnected } = useAccount();
+  // The server refused this account because it has not verified (components/personhood/AccessEnded.tsx).
+  const [accessEnded, setAccessEnded] = React.useState(false);
+  useEffect(() => {
+    const on = () => setAccessEnded(true);
+    window.addEventListener(DOCUMENT_NEEDED_EVENT, on);
+    return () => window.removeEventListener(DOCUMENT_NEEDED_EVENT, on);
+  }, []);
   const { fetchSettings, settings } = useSettingsStore();
 
   useSystemSessionLock();
@@ -269,6 +279,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <ThemeApplier />
+      {accessEnded && isPersonhoodAppPage(pathname) ? <AccessEnded pathname={pathname} /> : null}
       <TitaniumGate>
         <UniversalEliteWallpaper />
 

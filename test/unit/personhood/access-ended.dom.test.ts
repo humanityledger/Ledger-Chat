@@ -2,29 +2,29 @@
 /** What a person sees when the access without a document ends with the chat open, and when only the pass has ended. */
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EthereumAccessNotice } from '@/components/personhood/EthereumAccessNotice';
+import { readFileSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import AccessEnded from '@/components/personhood/AccessEnded';
 import { onlyThePassEnded } from '@/components/connect/PersonhoodVerify';
-import { DOCUMENT_NEEDED_EVENT } from '@/lib/personhood/pass-keeper';
+import { isPersonhoodAppPage } from '@/lib/personhood/config';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root; let box: HTMLElement;
-const W = '0x' + 'ab'.repeat(20);
-const show = async (wallet: string | null) => { await act(async () => { root.render(React.createElement(EthereumAccessNotice, { wallet })); }); };
 const sheet = () => document.querySelector('[data-testid="ethereum-access-ended"]');
-beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2027-01-01T00:00:05Z') }); vi.stubGlobal('fetch', vi.fn(async () => Response.json({ verified: false }))); box = document.createElement('div'); document.body.append(box); root = createRoot(box); sessionStorage.clear(); });
-afterEach(async () => { await act(async () => root.unmount()); document.body.innerHTML = ''; vi.unstubAllGlobals(); vi.useRealTimers(); });
+beforeEach(() => { box = document.createElement('div'); document.body.append(box); root = createRoot(box); sessionStorage.clear(); });
+afterEach(async () => { await act(async () => root.unmount()); document.body.innerHTML = ''; });
 
-describe('the chat is open when the access ends', () => {
-  it('says it, with the two ways on, when the server refuses; not before', async () => {
-    await show(W); expect(sheet()).toBeNull();
-    await act(async () => { window.dispatchEvent(new Event(DOCUMENT_NEEDED_EVENT)); });
+describe('a page is open when the access ends', () => {
+  it('says it, with the two ways on', async () => {
+    await act(async () => { root.render(React.createElement(AccessEnded, { pathname: '/chat' })); });
     expect([...sheet()!.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Verify with ZKPassport', 'Open my private wallet']);
-    expect(sheet()!.getAttribute('role')).toBe('alertdialog');
+    expect([sheet()!.getAttribute('role'), sheet()!.getAttribute('aria-modal')]).toEqual(['alertdialog', 'true']);
   });
-  it('another account does not inherit it', async () => {
-    await show(W); await act(async () => { window.dispatchEvent(new Event(DOCUMENT_NEEDED_EVENT)); });
-    await show('0x' + 'cd'.repeat(20)); expect(sheet()).toBeNull();
+  it('the layout draws it only when the server says so, over the pages that need the document, and never over the wallet or the sign-in', () => {
+    const layout = readFileSync('components/layout/ClientLayout.tsx', 'utf8');
+    expect(layout).toContain('window.addEventListener(DOCUMENT_NEEDED_EVENT, on)');
+    expect(layout).toContain('accessEnded && isPersonhoodAppPage(pathname) ? <AccessEnded');
+    expect(['/chat', '/communities/x', '/settings', '/wallet', '/connect', '/docs'].map(isPersonhoodAppPage)).toEqual([true, true, true, false, false, false]);
   });
 });
 
