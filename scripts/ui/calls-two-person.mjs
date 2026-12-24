@@ -1,6 +1,6 @@
 // scripts/ui/calls-two-person.mjs: two people call each other in the real chat, and every word the call
 // screen shows on both sides is written down with its time.
-//   npm install --no-save playwright node-turn
+//   npm install --no-save playwright; sudo apt-get install -y --no-install-recommends coturn
 //   NEXT_PUBLIC_E2E_HARNESS=1 npx next dev -p 3100
 //   node scripts/ui/calls-two-person.mjs http://localhost:3100 <outDir>
 //   DELAY=150 KINDS=audio ONLY=hang-up,tap node scripts/ui/calls-two-person.mjs ...
@@ -13,6 +13,7 @@
 // Not covered: Safari, a real phone, a real network, the sound itself.
 //
 // Development server only: the messaging client is put in place in the module as `next dev` serves it.
+import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -27,10 +28,14 @@ const only = (process.env.ONLY || '').split(',').filter(Boolean);
 fs.mkdirSync(out, { recursive: true });
 
 // ── The relay ────────────────────────────────────────────────────────────────
+// coturn, the same kind of server the calls use. (node-turn 0.0.6 does not read channel data: every call
+// through it dropped at 40 s, with or without Ledger Chat.)
 const ip = Object.values(os.networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address || '127.0.0.1';
-const { default: Turn } = await import('node-turn');
-const turn = new Turn({ listeningPort: 3478, listeningIps: ['0.0.0.0'], relayIps: [ip], authMech: 'long-term', credentials: { u: 'p' }, realm: 'ledger', debugLevel: 'OFF' });
-turn.start();
+const TURN_PORT = 3489;
+const turn = spawn('turnserver', ['-n', `--listening-port=${TURN_PORT}`, `--listening-ip=${ip}`, `--relay-ip=${ip}`, '--user=u:p', '--realm=ledger', '--lt-cred-mech', '--no-tls', '--no-dtls', '--no-cli',
+  '--allow-loopback-peers', '--log-file=stdout', '--simple-log', `--pidfile=${path.join(os.tmpdir(), 'calls-turn.pid')}`, `--userdb=${path.join(os.tmpdir(), 'calls-turn.db')}`], { stdio: 'ignore' });
+turn.on('error', (e) => { console.error('The relay did not start. Install coturn.', String(e)); process.exit(1); });
+process.on('exit', () => turn.kill());
 
 // ── Two people ───────────────────────────────────────────────────────────────
 const PEOPLE = { ana: '0x' + 'a1'.repeat(20), bruno: '0x' + 'b2'.repeat(20) };
@@ -95,7 +100,7 @@ async function open() {
       const u = new URL(r.request().url()).pathname;
       const json = u.startsWith('/api/auth/session') ? { user: { address, walletAddress: address, isZkVerified: true }, authenticated: true, address, walletAddress: address }
         : u.startsWith('/api/auth/enclave-pin') ? { hasPin: true, configured: true }
-        : u.startsWith('/api/calls/ice') ? { iceServers: [{ urls: [`turn:${ip}:3478?transport=udp`], username: 'u', credential: 'p' }], ttl: 21600, source: 'coturn' }
+        : u.startsWith('/api/calls/ice') ? { iceServers: [{ urls: [`turn:${ip}:${TURN_PORT}?transport=udp`], username: 'u', credential: 'p' }], ttl: 21600, source: 'coturn' }
         : u.startsWith('/api/calls/preflight') ? { ok: true }
         : u.startsWith('/api/personhood/status') ? { verified: true, since: '2026-12-01T00:00:00Z', name } : {};
       return r.fulfill({ json });
@@ -262,5 +267,5 @@ const failed = results.filter((r) => !r.ok).length;
 fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ delay: DELAY, results, errors }, null, 1));
 console.log(`${results.length - failed} of ${results.length}; page errors: ${errors.length ? errors.join(' | ') : 'none'}`);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Calls between two people (${DELAY} ms per hop)\n\n| Call | Case | Result |\n|---|---|---|\n${results.map((r) => `| ${r.kind} | ${r.name} | ${r.ok ? 'ok' : 'FAILED'}: ${r.why.replaceAll('|', '/')} |`).join('\n')}\n`);
-await bench.browser.close(); turn.stop();
+await bench.browser.close();
 process.exit(failed || errors.length ? 1 : 0);
