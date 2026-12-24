@@ -17,7 +17,7 @@ Dos tablas nuevas, `PersonhoodChipCheck` y `AccountSignInKey`. Ninguna existente
 
 ## Qué se comprobó
 
-- **Todos los tests:** 7.102 pasan. Uno falla y es a propósito: ver «Decide el operador».
+- **Todos los tests:** 7.187 pasan. Los dos que esperaban al operador ya no fallan: ver «Decide el operador».
 - **Tipos y estilo:** los mismos 336 avisos de TypeScript que `main` en este entorno, donde falta el cliente de Prisma. ESLint: 0 errores. `npm audit`: 0.
 - **Compilación de producción:** termina, y contra ese servidor se probó de principio a fin, con un país, un chip y una base de datos inventados: entrar con las dos firmas; ser rechazado con una; un documento correcto (unos 100 ms); una copia sin chip; una segunda cuenta con el mismo documento; y el modo `shadow`, que no concede nada. Los datos del documento no aparecen ni en el log ni en lo guardado.
 - **Navegador:** Chromium 159, dos ventanas: vincular, añadir un dispositivo, cambiar la clave por el camino (rechazado) y la segunda firma, en 20 a 35 ms cada paso.
@@ -33,8 +33,8 @@ Dos tablas nuevas, `PersonhoodChipCheck` y `AccountSignInKey`. Ninguna existente
 
 ## Decide el operador
 
-1. **Autorizar un importador de X-Wing.** `test/unit/crypto/pq-envelope.test.ts` falla hasta que añadas `"lib/crypto/hybrid-seal.ts"` a `internalRelease.pq-envelope.importers`, en `deployments/aztec-mainnet.json` y en un commit tuyo (ADR 007).
-2. **La tarjeta de identidad.** Está protegida. Su cambio va aparte, en `claude/doc-pq-tarjeta`: otras palabras cuando el método es un chip, el mismo diseño. Hace falta antes de `PERSONHOOD_CHIP=on`.
+1. **Autorizar un importador de X-Wing: hecho.** El operador lo autorizó el 25-12-2026. `"lib/crypto/hybrid-seal.ts"` está en `internalRelease.pq-envelope.importers`, en un commit aparte de #773 (ADR 007).
+2. **La tarjeta de identidad: hecho.** El operador ordenó fusionar #774 el 24 y el 25-12-2026. Cambian las palabras cuando el método es un chip. La tarjeta de quien ya está verificado con ZKPassport se dibuja igual, comparada letra por letra en 16 variantes.
 3. **D1 a D10** del plan, y los ADR 008 y 009.
 
 ## No verificado
