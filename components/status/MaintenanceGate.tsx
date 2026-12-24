@@ -2,13 +2,15 @@
 /**
  * Maintenance gate for /chat (5 Dec 2026). Asks /api/status/summary?lite=1 about once a minute
  * (every 15 s while in maintenance). When the server says maintenance is on, it covers the chat with
- * a notice; when it ends, it reloads the page so everyone comes back on the latest version.
+ * a notice; when it ends, it reloads the page so everyone comes back on the latest version, but never in the middle of a
+ * payment: then the notice goes and the page waits for the payment to end (24 Dec 2026).
  * If the status cannot be read it does nothing: an unreachable status endpoint never closes the chat.
  */
 import { Wrench } from 'lucide-react';
 import { LdSystemCard } from '@/components/ledger-ds/SystemPage';
 import React, { useEffect, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
+import { onceStill } from '@/lib/aztec/single-flight';
 
 type Lite = { maintenance?: { on: boolean; reason: 'manual' | 'critical' | null }; build?: { commit: string | null } };
 
@@ -27,7 +29,7 @@ export function MaintenanceGate() {
         if (r.ok) {
           const d: Lite = await r.json();
           next = d.maintenance?.on === true;
-          if (wasOn.current && !next) { window.location.reload(); return; }
+          if (wasOn.current && !next) { setOn(false); onceStill(() => window.location.reload()); return; }
         }
       } catch { /* unreadable status: keep the current state */ }
       wasOn.current = next;

@@ -39,7 +39,7 @@ import { isPaymentCapMessage, paymentCapProblem } from '@/lib/payments/payment-c
 import { admitLinkSender } from '@/lib/payments/sender-registration';
 import { assertSignedByAccount, OTHER_SIGNER_MESSAGE } from './root-signer';
 import { recordTiming } from '@/lib/perf/proof-timings';
-import { valueActionsRunning } from '../single-flight';
+import { movesMoney, valueActionsRunning } from '../single-flight';
 import { walletNodeClientOptions, isTransientNodeError } from './node-fetch';
 import { BUSY_ELSEWHERE_MESSAGE, HANDED_OFF_MESSAGE, IDLE_CLOSED_MESSAGE, IDLE_CLOSE_MS, PAUSED_MESSAGE, createTabHandoff, isStoreBusyError } from './tab-handoff';
 import { assertNewValueAllowed, EXITS_ONLY_MESSAGE, STALE_BUILD_MESSAGE, VALUE_MODE_UNCONFIRMED_MESSAGE } from '../value-mode';
@@ -2426,6 +2426,8 @@ export function humanError(err: any): string {
 }
 
 let instance: PrivateWallet | null = null;
+// A page never loads again by itself while this is true (single-flight.ts onceStill).
+movesMoney(() => instance?.transacting ?? false);
 
 /** One wallet per browser tab. */
 export function getPrivateWallet(): PrivateWallet {

@@ -156,7 +156,8 @@ jobs:
   test:
     name: Unit Tests (Vitest)
     runs-on: ubuntu-24.04
-    needs: quality
+    # 24 Dec 2026: it waited for the type check, so the check that a merge needs ended at minute 9 having run for 3. They run
+    # side by side; both are required on main.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -190,7 +191,6 @@ jobs:
   build:
     name: Next.js Production Build
     runs-on: ubuntu-24.04
-    needs: [dependency-audit, quality]
     env:
       NODE_ENV: production
       NODE_OPTIONS: '--max-old-space-size=4096'

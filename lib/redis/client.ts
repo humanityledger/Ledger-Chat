@@ -13,6 +13,18 @@ if (!IS_EDGE && isServer) {
 }
 
 const memoryStore = new Map<string, any>();
+/**
+ * When each key ends. Writing it again changes when, as in Redis. Until 24 Dec 2026 each write left its own timer, so a key
+ * written every few seconds disappeared when the first of them ended: without a real Redis, the maintenance notice went off and
+ * on after five minutes and loaded the page again, which cut the payment of the R8 test between two browsers.
+ */
+const memoryEnds = new Map<string, ReturnType<typeof setTimeout>>();
+function endsIn(k: string, seconds: number | null): void {
+    clearTimeout(memoryEnds.get(k)); memoryEnds.delete(k);
+    if (!seconds || seconds <= 0) return;
+    const timer = setTimeout(() => { memoryStore.delete(k); memoryEnds.delete(k); }, seconds * 1000);
+    (timer as { unref?: () => void }).unref?.(); memoryEnds.set(k, timer);
+}
 
 function createMockRedis(name?: string) {
     return {
@@ -26,19 +38,17 @@ function createMockRedis(name?: string) {
             if (flags.includes('NX') && memoryStore.has(k)) return null;
             memoryStore.set(k, v);
             const ex = flags.indexOf('EX');
-            if (ex !== -1 && Number(args[ex + 1]) > 0) {
-                setTimeout(() => memoryStore.delete(k), Number(args[ex + 1]) * 1000).unref?.();
-            }
+            endsIn(k, ex !== -1 ? Number(args[ex + 1]) : null);
             return 'OK';
         },
         setex: async (k: string, s: number, v: any) => {
             memoryStore.set(k, v);
-            setTimeout(() => memoryStore.delete(k), s * 1000);
+            endsIn(k, s);
             return 'OK';
         },
         del: async (k: string) => {
             const r = memoryStore.has(k) ? 1 : 0;
-            memoryStore.delete(k);
+            memoryStore.delete(k); endsIn(k, null);
             return r;
         },
         //  Set operations (used by feature-flag index) 
