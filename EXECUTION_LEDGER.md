@@ -1154,6 +1154,11 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Texts corrected (landing, /security, Settings, developer page, public changelog, es/de/ru/zh) and documents (dossier §7, threat models, F-01, data inventory, migration plan). check:copy fails if the claim returns.
 - Evidence: docs/audit/VERIFICATION_2026-12-24_LOCAL_COPY.md. Not verified on a phone or in production.
 
+## 24 Dec 2026 — Calls: camera and microphone that change or stop do not end the talk (claude/llamadas-dispositivos)
+- lib/calls/devices.ts: turning the camera lets go of the first one before it opens the second, at the size of the call, and comes back if it cannot; a microphone that stops is opened again; noise suppression and data saver change the open track.
+- The words of the top bar are no longer drawn on your own picture; Escape closes the sheets of a call.
+- Evidence: docs/audit/VERIFICATION_2026-12-24_CALL_DEVICES.md. Not verified on a phone with two cameras or in Safari.
+
 ## 24 Dec 2026 — Linking a computer: one flow, and its earlier messages (claude/vincular-ordenador-flujo)
 - The approval waited behind Settings (z 600 under 1000): it is drawn over everything now, and the scanner stays open until it is answered.
 - Chats opened empty on the computer: the history needed a second yes in a notice that was easy to close. The choice is on the approval itself (lib/sync/history-consent.ts); other devices are asked about in a sheet.

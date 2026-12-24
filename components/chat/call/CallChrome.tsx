@@ -339,7 +339,8 @@ export function SelfView({
         right: corner[1] === 'r' ? FRAMED_INSET.side + 16 : undefined,
       }
     : {
-        top: corner[0] === 't' ? 'calc(max(16px, env(safe-area-inset-top, 16px)) + 64px)' : undefined,
+        // Under the three lines of the top bar: 64 px left the last one («Reconnecting…») on the picture.
+        top: corner[0] === 't' ? 'calc(max(16px, env(safe-area-inset-top, 16px)) + 88px)' : undefined,
         bottom: corner[0] === 'b' ? 'calc(max(32px, env(safe-area-inset-bottom, 32px)) + 100px)' : undefined,
         // Clear of the notch on a phone held sideways (the safe areas are then on the left and right).
         left: corner[1] === 'l' ? 'max(16px, env(safe-area-inset-left, 0px))' : undefined,
