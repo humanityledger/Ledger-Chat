@@ -1,12 +1,7 @@
-# Cryptographic Secrets Inventory
+# Secretos que lee el código
 
-| Secret Environment Variable | Purpose | Derivation Rule |
-|---|---|---|
-| `JWT_SECRET` | Signing `hl_session` cookies | Independent 256-bit random hex |
-| `PIN_PEPPER` | Hashing screen-lock PINs | Independent 256-bit random hex |
-| `LIVEKIT_API_SECRET` | LiveKit WebRTC call tokens | Issued by LiveKit dashboard |
-| `TURN_SECRET` | Ephemeral TURN credentials | Independent secret |
-| `REDIS_URL` | Redis cache and pub/sub connection | Managed database connection string |
-| `DATABASE_URL` | PostgreSQL transactional store | Managed database connection string |
+La lista, con lo que pasa al cambiar cada uno, está en `docs/runbooks/secrets.md`. Todas las variables están en `.env.example`, que sale del código y se comprueba en cada PR.
 
-No secret is derived from another secret or from DATABASE_URL.
+Corregido el 24-12-2026: esta página nombraba `PIN_PEPPER`, que no existe. Se llama `ENCLAVE_PIN_PEPPER`.
+
+Ningún secreto se deriva de otro ni de `DATABASE_URL`. Si falta uno, `start.sh` inventa un valor para ese arranque y lo avisa; con `STRICT_START=1`, no arranca.

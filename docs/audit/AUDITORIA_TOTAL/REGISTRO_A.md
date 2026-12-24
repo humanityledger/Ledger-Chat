@@ -19,7 +19,7 @@ Los demás frentes no se han empezado.
 | AT-103 | A9, A16 | Medio | Perfil · en privado | En privado | Arreglado y fusionado; despliegue sin confirmar | #713 | `profile-writers` |
 | AT-104 | A4 | Bajo | 21 combinaciones de ruta y método daban 500 con un cuerpo mal formado | Cualquiera | Arreglado y fusionado; despliegue sin confirmar | #713, #715 | `json-bodies`, `read-json` |
 | AT-105 | A2 | Medio | Control de origen · en privado | En privado | Arreglado y fusionado; despliegue sin confirmar | #716 | `middleware-perimeter` |
-| AT-106 | A8 | Bajo (funcional) | `webhooks/stripe` contesta 500 a todo con un Redis real: `bullmq` exige `maxRetriesPerRequest: null` y `lib/redis/client.ts` usa 3 | No es un ataque | Abierto. Decide el operador: arreglar o retirar | — | — |
+| AT-106 | A8 | Bajo (funcional) | `webhooks/stripe` contesta 500 a todo con un Redis real: `bullmq` exige `maxRetriesPerRequest: null` y `lib/redis/client.ts` usa 3 | No es un ataque | Arreglado y fusionado; despliegue sin confirmar | #751 | `stripe-queue`, y prueba en local con Redis real |
 
 ## Hipótesis descartadas (qué se probó)
 | Hipótesis | Experimento | Resultado |

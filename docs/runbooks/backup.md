@@ -6,7 +6,7 @@ Comprobado el 24-12-2026 en local. Lo que depende de Railway lo confirma el oper
 
 | Qué | Dónde está | ¿Copia? | Si se pierde |
 |---|---|---|---|
-| Cuentas, contactos, comunidades, avisos | Postgres de Railway | Las de Railway, sin confirmar cada cuánto ni cuánto duran | Nadie encuentra a nadie |
+| Cuentas, contactos, comunidades, avisos | Postgres de Railway | Diarias, semanales y mensuales desde el 1-12-2026 (`docs/SCALABILITY_PLAN.md`). Que sigan activas, y cuánto duran, sin confirmar | Nadie encuentra a nadie |
 | **Secretos** (variables de Railway) | Railway | **Ninguna que se conozca** | Ver abajo: una copia de la base de datos sin ellos vale mucho menos |
 | Fotos y archivos cifrados | Almacén R2 | Sin confirmar | Los archivos viejos no se abren |
 | Mensajes | Red de XMTP y los dispositivos de la gente | No dependen de nosotros hoy | — |
@@ -23,7 +23,7 @@ Guárdalos **fuera de Railway**, en un gestor de contraseñas. Con la base de da
 | `PERSONHOOD_ID_SECRET` | «Una persona, una cuenta»: las huellas guardadas no coinciden y todo el mundo tendría que verificarse otra vez |
 | `PII_ENCRYPTION_KEY` | Los datos cifrados con ella no se pueden leer nunca |
 | `ENCLAVE_PIN_PEPPER` | Todos los PIN dejan de valer |
-| El pepper de las invitaciones de la beta | Los códigos repartidos dejan de valer |
+| `ALPHA_INVITE_PEPPER` | Los códigos de invitación repartidos dejan de valer |
 | `JWT_SECRET` | Se cierra la sesión de todo el mundo. Molesta, no se pierde nada |
 
 ## Ensayo en tu ordenador, con datos inventados

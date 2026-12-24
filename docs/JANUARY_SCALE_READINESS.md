@@ -21,7 +21,7 @@ Estado a 1 de diciembre de 2026. Este documento recoge solo lo que existe en el 
 
 | Métrica | Objetivo | Cómo se mide hoy |
 |---|---|---|
-| Disponibilidad de autenticación, entrega y comunidades | 99,9 % al mes (43 min de margen) | Tasa de 5xx por ruta en Railway (`docs/ops/slo.md`) |
+| Disponibilidad de autenticación, entrega y comunidades | 99,5 % al mes (3 h 39 min de margen), corregido el 24-12-2026 | Un vigilante de fuera (`docs/ops/slo.md`) |
 | p95 de `/api/chat/*` | < 500 ms | `http-response-time` en Railway |
 | Envíos fallidos de mensajes | < 2 % (aviso al 5 %, con al menos 20 informes) | `/api/chat/delivery-report` y `lib/ops/counters.ts` |
 | Pagos fallidos | < 5 % (aviso al 10 %, con al menos 5 intentos) | `/api/wallet/payment-report` y `alpha-alerts.yml` |
@@ -49,7 +49,7 @@ Estado a 1 de diciembre de 2026. Este documento recoge solo lo que existe en el 
    - si empezó con un despliegue, volver al anterior con el rollback de Railway.
 3. **Postgres:**
    - si saturan las conexiones, revisar `pg_stat_statements` y PgBouncer;
-   - si hay que restaurar, seguir `docs/ops/alerts.md`: siempre en un entorno aparte y anotándolo en `docs/ops/restore-log.md`.
+   - si hay que restaurar, seguir `docs/runbooks/backup.md`: siempre en un entorno aparte y anotándolo en `docs/ops/restore-log.md`.
 4. **Redis caído:** los límites de peticiones fallan en abierto y la cola de bienvenida pasa a la memoria de cada instancia. Con varias réplicas, la entrada a comunidades se vuelve lenta hasta que Redis vuelve.
 5. **Pagos:** consultar `docs/INCIDENT_RESPONSE.md`. Los contratos no se despliegan ni se cambian desde aquí; los firma el operador.
 
