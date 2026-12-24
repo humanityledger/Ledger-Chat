@@ -12,7 +12,7 @@ const MAX_IMAGE_IN = 60 * 1024 * 1024;
 /** Enough to read the small print of a letter. */
 export const LONG_EDGE = 2_000;
 
-export type FileProblem = 'kind' | 'pdf-large' | 'pdf-locked' | 'image' | 'many';
+export type FileProblem = 'kind' | 'pdf-large' | 'pdf-locked' | 'image' | 'many' | 'chat';
 export class FileError extends Error { constructor(readonly problem: FileProblem) { super(problem); } }
 
 export interface Ready { kind: 'image' | 'pdf'; name: string; mime: string; bytes: Uint8Array; tokens: number; width?: number; height?: number }

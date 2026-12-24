@@ -10,10 +10,18 @@ Diseño: `docs/design/AGENT_ON_PHONE.md`. Apagado por defecto (`NEXT_PUBLIC_AGEN
 - **Sobre el chat:** en el banco de pruebas del chat, el mensaje llega a la hoja y el borrador vuelve entero. Si la hoja no carga, lo dice y se puede cerrar.
 - **La página no puede hablar con nadie más:** `fetch`, XHR, WebSocket, `sendBeacon` y un formulario hacia nuestro servidor, bloqueados por el navegador.
 
+## Mejoras de la misma mañana
+
+- Fotos y PDF recibidos en un chat, mensajes anteriores, calendario, correo, memoria con permiso y lectura en voz alta.
+- **Lo que sale hacia Anthropic, leído en el navegador:** sin añadir los mensajes anteriores va solo el elegido; al añadirlos van cercados y sin nombres. La foto sale reducida y en JPEG.
+- El archivo de calendario se descarga con la fecha y el recordatorio correctos.
+- Peso de la página en español: de 816 KB a 65 KB (comprimida, de 250 KB a 17 KB).
+- Encontrado y corregido al mirar: en 320×568, la tarjeta del mensaje tapaba la conversación.
+
 ## No verificado
 
 - **Una respuesta de pago con una clave real.** Es la prueba que falta y la hace el operador.
-- iPhone y Android reales: teclado, cámara, pegar la clave, volver atrás.
+- iPhone y Android reales: teclado, cámara, pegar la clave, volver atrás, abrir el archivo de calendario y el correo, y la voz (el navegador de pruebas no tiene ninguna).
 - La opción del menú de un mensaje y la fila de la lista dentro de una sesión con XMTP.
 - Un lector de pantalla.
 
@@ -30,5 +38,6 @@ La clave se pega solo en la página. No se manda por ningún chat.
 5. En un chat, mantener pulsado un mensaje → «Preguntar a Ledger Agent» → «Escribir una respuesta» → «Ponerlo en el chat».
 6. Encender «Buscar en internet» y preguntar por el tiempo: debe citar sus fuentes.
 7. Parar una respuesta larga a la mitad.
-8. Comparar el gasto de la pantalla con el de la Consola.
-9. «Borrarlo todo» y comprobar que vuelve a pedir la clave.
+8. Mantener pulsada una foto recibida → «Preguntar a Ledger Agent». Con una carta que tenga una fecha, pedirle que la ponga en el calendario.
+9. Comparar el gasto de la pantalla con el de la Consola.
+10. «Borrarlo todo» y comprobar que vuelve a pedir la clave.

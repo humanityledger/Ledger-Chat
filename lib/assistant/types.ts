@@ -1,7 +1,10 @@
 /** lib/assistant/types.ts: a conversation as this device keeps it. */
 import type { ModelId } from './models';
 
-export interface Quote { text: string; mine: boolean }
+/** Who wrote a message: 0 is the person themselves; the others are numbered, never named. */
+export interface Said { text: string; who: number }
+/** The message picked in a chat, and those just before it when the person adds them. */
+export interface Quote { text: string; mine: boolean; before?: Said[] }
 export interface FileMeta { id: string; kind: 'image' | 'pdf'; name: string; mime: string; size: number; /** Guessed at first; for a document, Anthropic's own count from its first question on. */ tokens: number; counted?: boolean; width?: number; height?: number }
 export interface Source { url: string; title: string }
 /** How an answer ended. "cut": it reached its ceiling. "stopped": the person stopped it. "broken": the line dropped. */

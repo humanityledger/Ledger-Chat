@@ -2,6 +2,7 @@
 
 import { headers } from 'next/headers'
 import { LANDING_TREE_HEADER } from '@/lib/landing/device'
+import AGENT_STRINGS from '@/lib/assistant/strings.json'
 
 import { fontVariables } from './fonts'
 
@@ -38,6 +39,7 @@ import { AppShellLoader } from "@/components/layout/AppShellLoader";
 
 
 import { getServerLocale, getT, loadMessages } from '@/lib/i18n/server';
+import { pickMessages } from '@/lib/i18n/runtime';
 import { CHUNK_RECOVERY_TEXTS, MAX_AUTO_RELOADS, MIN_RELOAD_GAP_MS, RELOAD_WINDOW_MS, decideChunkRecovery } from '@/lib/boot/chunk-recovery';
 import { I18nProvider } from '@/lib/i18n/client';
 import { HTML_LANG } from '@/lib/i18n/locales';
@@ -219,7 +221,7 @@ export default async function RootLayout({
   const t = await getT();
   // The language of this request (cookie hl_locale, else Accept-Language): rendered in it from the first byte.
   const locale = await getServerLocale();
-  const messages = await loadMessages(locale);
+  const dictionary = await loadMessages(locale);
 
   const headersList = await headers();
 
@@ -231,7 +233,10 @@ export default async function RootLayout({
   // which it does not use. Its links into the app are full page loads, so the app arrives with
   // this whole shell. Every other request gets the shell below, unchanged.
   // 'mobile' is the phone landing and 'bare' is /play and /lab: none of them draws the app's shell.
-  const withoutShell = ['mobile', 'bare'].includes(headersList.get(LANDING_TREE_HEADER) ?? '');
+  // 'agent' is /agent/chat: the same, and it carries only its own texts instead of the whole dictionary (over 700 KB in the page).
+  const tree = headersList.get(LANDING_TREE_HEADER) ?? '';
+  const withoutShell = ['mobile', 'bare', 'agent'].includes(tree);
+  const messages = tree === 'agent' ? pickMessages(dictionary, AGENT_STRINGS) : dictionary;
 
 
 

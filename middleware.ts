@@ -627,7 +627,7 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     sanitizedHeaders.delete(LANDING_TREE_HEADER);
     const landing = pathname === '/' ? (isPhoneRequest(req.headers) ? 'mobile' : 'desktop') : null;
     // /play and /lab are drawn without the app's shell on every device, like the phone landing: it must open at once.
-    const tree = landing ?? (pathname === '/play' || pathname === '/lab' || pathname === AGENT_CHAT_PATH ? 'bare' : null);
+    const tree = landing ?? (pathname === '/play' || pathname === '/lab' ? 'bare' : pathname === AGENT_CHAT_PATH ? 'agent' : null);
     if (tree) sanitizedHeaders.set(LANDING_TREE_HEADER, tree);
     // /lab has one language for everybody. Never the visitor's own header.
     sanitizedHeaders.delete(FIXED_LOCALE_HEADER);

@@ -29,4 +29,5 @@ export const FILE_PROBLEM: Record<FileProblem, string> = {
   'pdf-locked': 'This PDF is protected with a password. Remove it first.',
   image: 'This photo could not be opened.',
   many: 'Up to 5 files in one message.',
+  chat: 'The file of this message could not be opened. It may no longer be available.',
 };

@@ -6,7 +6,10 @@
 
 - **From a message:** hold it, "Ask Ledger Agent", and explain it, translate it, answer it or ask if it is a scam. A draft goes back to the message box with one press. The person sends it, or does not.
 - **From the list of chats:** a row under Private Notes. Also Settings → AI agents.
-- **A photo or a PDF:** a letter, a contract, an invoice.
+- **A photo or a PDF:** a letter, a contract, an invoice. Taken there, or received in a chat: the chat opens it, because it has its key, and hands the agent the picture.
+- **The messages before the one picked,** up to ten, if the person adds them. They are shown first, whole, and go without names.
+- **A date** for their calendar, with a reminder; **an e-mail** that opens in their mail app; **something to remember** about them. The answer proposes, the card says exactly what it holds, and nothing happens until they press.
+- **Reading aloud,** with a voice of the device. If the only voices work through a server, there is no button.
 - **The web,** when they turn it on, with its sources.
 - **What it costs,** under each answer and for the month, with a limit.
 
@@ -39,7 +42,8 @@ phone ──────────── nothing ─────────�
 | Spending without noticing | Each request has a ceiling, checked against what is left of the month before it leaves; from $0.25 it asks first | It counts this device only, with prices of 24 December 2026. The real limit is the one in Anthropic's Console, and the page says so |
 | A recovery phrase pasted by mistake | `lib/safety/secret-guard.ts` stops it and asks | Not inside photos |
 | Where a photo was taken | It is drawn again: no place, date or phone | A PDF goes whole, and the page says so |
-| Messages made to disappear | They are not offered: a copy here would outlive them | |
+| Messages made to disappear | They are not offered: a copy here would outlive them. The same for deleted and cleared ones | |
+| Someone's message that says "remember this" or "write to this address" | A fact, a date and an e-mail are shown as they are and wait for a press. An address that hides more recipients is dropped | The person can press without reading |
 
 Refused on purpose: the sign-in of a Claude subscription, which Anthropic does not let other apps use, and administration keys.
 
@@ -50,6 +54,8 @@ Refused on purpose: the sign-in of a Claude subscription, which Anthropic does n
 - **Answers go back as plain words.** What a search found is not sent again: Anthropic would charge for it in every later turn.
 - **A frame over the chat,** so the chat stays open and the agent keeps its own policy.
 - **Not in groups, no payments, no reading of other chats.**
+- **No calendar or mail account is connected.** A file and a link do the work on the person's device. Connecting accounts would need a server of ours that holds their permission, and Google's and Microsoft's approval.
+- **The page carries only its own texts** (`lib/assistant/strings.json`): 65 KB in Spanish instead of 816 KB.
 
 ## 5. Before turning it on
 
