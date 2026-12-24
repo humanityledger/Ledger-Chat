@@ -65,12 +65,19 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           tmp="$(mktemp -d)"; cp -r "$dir" "$tmp/"
-          if git ls-remote --exit-code origin ui-shots >/dev/null 2>&1; then
-            git fetch origin ui-shots --depth 1 && git checkout -q -B ui-shots FETCH_HEAD
-          else
-            git checkout -q --orphan ui-shots && git rm -rfq . && git clean -fdq
-          fi
-          rm -rf "${GITHUB_SHA::8}"; cp -r "$tmp/${GITHUB_SHA::8}" .
-          git add "${GITHUB_SHA::8}"
-          git commit -qm "ui shots ${GITHUB_SHA::8}"
-          git push -q origin ui-shots
+          # Every branch publishes to this one, and two that finish together collide: the second push is refused (24/12/2026,
+          # #772 and #774 lost their pictures that way). Take what the other one left and put ours on top, a few times.
+          for i in 1 2 3 4 5 6; do
+            if git ls-remote --exit-code origin ui-shots >/dev/null 2>&1; then
+              git fetch origin ui-shots --depth 1 && git checkout -q -B ui-shots FETCH_HEAD
+            else
+              git checkout -q --orphan ui-shots && git rm -rfq . && git clean -fdq
+            fi
+            rm -rf "${GITHUB_SHA::8}"; cp -r "$tmp/${GITHUB_SHA::8}" .
+            git add "${GITHUB_SHA::8}"
+            if git diff --cached --quiet; then echo "already published"; exit 0; fi
+            git commit -qm "ui shots ${GITHUB_SHA::8}"
+            if git push -q origin ui-shots; then exit 0; fi
+            sleep $((i * 5))
+          done
+          echo "::error::ui-shots kept moving: the pictures were taken but not published"; exit 1
