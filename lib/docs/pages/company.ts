@@ -84,7 +84,7 @@ export const contact: DocPage = {
       items: [
         { title: "Help with Ledger Chat", text: "Using the app, your account or a device. help@ledgerchat.org", href: "mailto:help@ledgerchat.org", icon: "mail", external: true },
         { title: "General questions", text: "Account help, partnerships and press. humanityledger@icloud.com", href: "mailto:humanityledger@icloud.com", icon: "mail", external: true },
-        { title: "Report a bug", text: "Something is not working as it should. Open an issue on GitHub.", href: "https://github.com/humanityledger/Ledger-Chat/issues", icon: "bug", external: true },
+        { title: "Report a bug", text: "Something is not working as it should. help@ledgerchat.org", href: "mailto:help@ledgerchat.org", icon: "bug", external: true },
         { title: "Report a vulnerability", text: "A security problem. Please report it privately.", href: "/docs/bug-bounty", icon: "shield" },
         { title: "Privacy requests", text: "Access, correction or deletion of your data.", href: "/docs/privacy", icon: "file" },
       ],
@@ -121,7 +121,7 @@ export const status: DocPage = {
     },
     {
       t: "p",
-      text: "If something is broken and it is not shown here, please [open an issue](https://github.com/humanityledger/Ledger-Chat/issues).",
+      text: "If something is broken and it is not shown here, please write to [help@ledgerchat.org](mailto:help@ledgerchat.org).",
     },
   ],
 };

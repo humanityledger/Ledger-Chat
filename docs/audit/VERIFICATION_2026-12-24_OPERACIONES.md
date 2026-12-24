@@ -44,6 +44,6 @@ Encontrado al final, buscando fuera de la lista:
 
 | Cuándo | Qué | Minutos |
 |---|---|---|
-| Cada semana | Avisos abiertos en GitHub que empiezan por «Falla sola». `/status`, los 90 días | 5 |
+| Cada semana | Los avisos que te hayan llegado de GitHub y sigan abiertos. `/status`, los 90 días | 5 |
 | Cada mes | Restaurar una copia (`docs/runbooks/backup.md`). Factura de Railway. Cuotas de `docs/infra/capacity.md` | 45 |
 | Cada tres meses | El simulacro de `docs/runbooks/gameday.md`. Quién tiene acceso a cada cuenta. Una llave del segundo factor de reserva que funcione | 40 |

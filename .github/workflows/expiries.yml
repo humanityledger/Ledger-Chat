@@ -1,6 +1,6 @@
 name: What ends on a date
-# 24 Dec 2026: nobody was told that the domain or the certificate were about to end. Once a week, reading public data only. A failure
-# opens an issue (scheduled-failures.yml).
+# 24 Dec 2026: nobody was told that the domain or the certificate were about to end. Once a week, reading public data only. The
+# server reads the failure and tells the operator (lib/ops/github.ts).
 on:
   schedule:
     - cron: '23 7 * * 1'

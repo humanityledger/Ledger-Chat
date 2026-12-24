@@ -6,7 +6,7 @@
  *   node scripts/ops/expiries.mjs ledgerchat.org
  *
  * Exit 1 when the domain ends in less than 30 days or the certificate in less than 14 (Railway renews it by itself, about a month
- * before), or when a date cannot be read, so scheduled-failures.yml opens an issue. The mail records
+ * before), or when a date cannot be read, so the server tells the operator (lib/ops/github.ts). The mail records
  * only warn: which ones are right depends on the provider.
  */
 import { resolveTxt } from 'node:dns/promises';

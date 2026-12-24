@@ -2,7 +2,7 @@
  * lib/ops/watch.ts (server only): tells the operator that something is wrong, on their phone, within minutes.
  *
  * Every five minutes one server looks at the measured state (lib/status/summary.ts), at the counts of payments and
- * messages (GET /api/status/alpha), at the room left (room.ts) and at the heartbeats of the jobs, and decides whether to speak:
+ * messages (GET /api/status/alpha), at the room left (room.ts), at the checks of GitHub (github.ts) and at the heartbeats of the jobs, and decides whether to speak:
  *  - a problem is told when it is seen twice in a row, so one slow answer wakes nobody up;
  *  - several at once are one message;
  *  - one that goes on is told again every six hours, and its end once.
@@ -13,7 +13,8 @@
  */
 import type { Job, Store } from './jobs';
 
-export interface Problem { key: string; detail: string }
+/** `once`: told when it starts and when it ends, and not every six hours: it waits for a day at a desk. */
+export interface Problem { key: string; detail: string; once?: boolean }
 interface Known { since: number; seen: number; toldAt: number | null }
 export type Memory = Record<string, Known>;
 const REPEAT_MS = 6 * 3_600_000; const STATE_KEY = 'ops:alerts:state';
@@ -25,14 +26,14 @@ const WORDS: Record<string, string> = {
   database: 'La base de datos no responde', cache: 'Redis no responde', migrations: 'La base de datos no coincide con esta versión', signin: 'No se puede entrar',
   database_size: 'La base de datos ocupa mucho', database_connections: 'Quedan pocas conexiones a la base de datos', cache_memory: 'Redis se queda sin memoria',
 };
-const word = (key: string) => WORDS[key] ?? key;
+const word = (key: string) => WORDS[key] ?? (key.startsWith('github:') ? `Comprobación de GitHub «${key.slice(7)}»` : key);
 
 /** What to say now, and what to remember. Pure, so every case is tested. */
 export function decide(before: Memory, problems: readonly Problem[], now: number): { memory: Memory; told: Problem[]; ended: string[] } {
   const memory: Memory = {}; const told: Problem[] = []; const byKey = new Map(problems.map((p) => [p.key, p]));
   for (const p of byKey.values()) {
     const was = before[p.key]; const k: Known = was ? { ...was, seen: was.seen + 1 } : { since: now, seen: 1, toldAt: null };
-    if (k.seen >= 2 && (k.toldAt === null || now - k.toldAt >= REPEAT_MS || now < k.toldAt)) { told.push(p); k.toldAt = now; }
+    if (k.seen >= 2 && (k.toldAt === null || (!p.once && (now - k.toldAt >= REPEAT_MS || now < k.toldAt)))) { told.push(p); k.toldAt = now; }
     memory[p.key] = k;
   }
   const ended = Object.keys(before).filter((key) => !byKey.has(key) && before[key].toldAt !== null);
@@ -43,19 +44,19 @@ export function message(told: readonly Problem[], ended: readonly string[], memo
   if (!told.length && !ended.length) return null;
   const minutes = (key: string) => Math.max(1, Math.round((now - (memory[key]?.since ?? now)) / 60_000));
   const title = told.length ? (told.length === 1 ? word(told[0].key) : `${told.length} avisos de Ledger Chat`) : 'Resuelto en Ledger Chat';
-  const lines = [...told.map((p) => `${word(p.key)}: ${p.detail} (desde hace ${minutes(p.key)} min)`), ...ended.map((k) => `Resuelto: ${word(k)}`)];
+  const lines = [...told.map((p) => `${word(p.key)}: ${p.detail}${p.once ? '' : ` (desde hace ${minutes(p.key)} min)`}`), ...ended.map((k) => `Resuelto: ${word(k)}`)];
   return { title, body: lines.join('\n').slice(0, 900) };
 }
 
 /** Everything that is wrong now. `late` are the jobs whose heartbeat did not come. */
-export async function problemsNow(late: readonly string[]): Promise<Problem[]> {
+export async function problemsNow(late: readonly string[], store: Store, now: number): Promise<Problem[]> {
   const [{ statusSummary }, { GET }] = await Promise.all([import('@/lib/status/summary'), import('@/app/api/status/alpha/route')]);
-  const { readRoom, roomProblems } = await import('./room');
-  const [status, alpha, room] = await Promise.all([statusSummary(), GET().then((r) => r.json() as Promise<{ alerts?: Problem[] }>), readRoom()]);
+  const [{ readRoom, roomProblems }, { githubProblems }] = await Promise.all([import('./room'), import('./github')]);
+  const [status, alpha, room, github] = await Promise.all([statusSummary(), GET().then((r) => r.json() as Promise<{ alerts?: Problem[] }>), readRoom(), githubProblems(store, now)]);
   const parts = status.components.filter((c) => c.group === 'app' && c.state === 'outage' && ['database', 'cache', 'migrations', 'signin'].includes(c.id)).map((c) => ({ key: c.id, detail: c.detail }));
   const jobs = late.length ? [{ key: 'job_late', detail: late.join(', ') }] : [];
   const seen = new Set(parts.map((p) => p.key).concat(jobs.map((p) => p.key)));
-  return [...parts, ...jobs, ...(room ? roomProblems(room) : []), ...(alpha.alerts ?? []).filter((a) => !seen.has(a.key)).map((a) => ({ key: a.key, detail: a.detail }))];
+  return [...parts, ...jobs, ...(room ? roomProblems(room) : []), ...github, ...(alpha.alerts ?? []).filter((a) => !seen.has(a.key)).map((a) => ({ key: a.key, detail: a.detail }))];
 }
 
 /** The channels that took the message; none is a failure of the job, so its heartbeat stops and the outside eye sees it. */
@@ -81,7 +82,7 @@ export function watchJob(store: Store, lateJobs: () => Promise<string[]>): Job {
   return {
     name: 'watch', everyMs: 5 * 60_000, maxMs: 60_000,
     async run({ now }) {
-      const problems = await problemsNow(await lateJobs());
+      const problems = await problemsNow(await lateJobs(), store, now);
       let before: Memory = {}; try { before = JSON.parse((await store.get(STATE_KEY)) ?? '{}') as Memory; } catch { /* unreadable: starts again */ }
       const { memory, told, ended } = decide(before, problems, now);
       const msg = message(told, ended, { ...before, ...memory }, now);

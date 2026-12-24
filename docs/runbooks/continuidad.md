@@ -32,4 +32,4 @@ La app sigue funcionando mientras se paguen Railway y el dominio. Lo que se para
 
 ## Lo que avisa solo
 
-El dominio y el certificado: cada lunes, `.github/workflows/expiries.yml` abre un aviso si queda menos de un mes. Las tarjetas y las cuotas, no: apúntalas en tu calendario.
+El dominio y el certificado: cada lunes, `.github/workflows/expiries.yml` los mira, y el aviso llega como los demás si al dominio le queda menos de un mes o al certificado menos de dos semanas. Las tarjetas y las cuotas, no: apúntalas en tu calendario.
