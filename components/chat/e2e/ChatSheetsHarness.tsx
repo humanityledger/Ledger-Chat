@@ -49,7 +49,7 @@ import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 import { ChatFilesSheet } from '@/components/chat/ChatFilesSheet';
 
-export const HARNESS_SHEETS = ['ask-agent', 'burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'camera', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'call-waiting', 'backup', 'restore', 'aztec-node', 'relay', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-archive', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
+export const HARNESS_SHEETS = ['ask-agent', 'burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'report-account', 'revoke', 'forward', 'photo-edit', 'camera', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'call-waiting', 'backup', 'restore', 'aztec-node', 'relay', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-archive', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -156,6 +156,8 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
       return <PrivateNotesView wallet={HARNESS_ME} onClose={noop} />;
     case 'report':
       return <ReportMessageSheet open preview={plain[0]?.content ?? ''} onReport={noop} onClose={noop} />;
+    case 'report-account':
+      return <ReportMessageSheet open target="account" preview={FIXTURE_PEER.displayLabel} onReport={noop} onClose={noop} />;
     case 'revoke':
       return <ConfirmDialog open title="Delete for everyone?" text="The message disappears from the other devices in this chat when they next connect. If someone already read or copied it, that cannot be undone." confirmLabel="Delete for everyone" onConfirm={noop} onCancel={noop} />;
     case 'call-incoming':

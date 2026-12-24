@@ -102,6 +102,7 @@ type Open = (a: Ask) => void;
 const REASON_LABEL: Record<string, string> = {
   spam: 'Spam or scam', harassment: 'Harassment or threats', sexual: 'Unwanted sexual content',
   child_safety: 'A child is at risk or is sexualised', other: 'Something else', not_given: 'No reason given',
+  investment_scam: 'Scam or fake investment', impersonation: 'Pretends to be someone else',
 };
 
 function Reports({ open }: { open: Open }) {

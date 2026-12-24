@@ -24,6 +24,7 @@ import { readJson } from '@/lib/security/readJson';
  *   kind, reason, reported account and community, so the operator sees them at /operator (they used to
  *   travel only in the webhook). A whole community can be reported (kind "community"). The reporter may
  *   attach the text they see ("evidence", off by default in the app); otherwise no message text is sent.
+ *   An account report may carry a few lines the reporter wrote (design 195, same field, optional).
  *   A child-safety report also opens an urgent support ticket in the reporter's name, so the person on
  *   duty can ask for more and the reporter can follow it in Support.
  */
@@ -70,7 +71,8 @@ export async function POST(req: NextRequest) {
     const memberMatch = /^member:([A-Za-z0-9_-]{1,64}):/.exec(messageHash);
     const storedKind = memberMatch ? 'member' : kind;
     const storedCommunity = communityId ?? memberMatch?.[1] ?? null;
-    const evidence = kind === 'message' ? cleanEvidence(body?.evidence) : null;
+    // A message: the text the reporter chose to attach. An account: the details they wrote (design 195).
+    const evidence = kind === 'message' || kind === 'account' ? cleanEvidence(body?.evidence) : null;
     const safeReported = reportedValid ? String(reportedAddress).toLowerCase() : 'unknown';
     const childSafety = safeReason === 'child_safety';
 
@@ -142,7 +144,7 @@ export async function POST(req: NextRequest) {
         const ticket = await createTicket(reporterAddress, {
           category: 'child_safety',
           subject: kind === 'community' ? 'Child safety report about a community' : kind === 'account' ? 'Child safety report about an account' : 'Child safety report about a message',
-          body: `Report sent from the app. Target: ${messageHash}.${evidence ? ' The reporter attached the text they see.' : ''} Reply here to ask the reporter for anything else.`,
+          body: `Report sent from the app. Target: ${messageHash}.${evidence ? (kind === 'account' ? ' The reporter added details.' : ' The reporter attached the text they see.') : ''} Reply here to ask the reporter for anything else.`,
           communityId: storedCommunity,
           reportedAddress: reportedValid ? safeReported : null,
         }, { priority: 'urgent', reportKey: messageHash, author: 'system' });

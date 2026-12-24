@@ -7708,5 +7708,13 @@
  "This relay only lets its organisation in.": "Этот ретранслятор пускает только свою организацию.",
  "It did not answer.": "Он не ответил.",
  "Type the relay's address.": "Введите адрес ретранслятора.",
- "Your organisation's relays, or one of your own": "Ретрансляторы вашей организации или свой"
+ "Your organisation's relays, or one of your own": "Ретрансляторы вашей организации или свой",
+ "Scam or fake investment": "Мошенничество или фальшивые инвестиции",
+ "Pretends to be someone else": "Выдаёт себя за другого человека",
+ "Spam": "Спам",
+ "Report an account": "Пожаловаться на аккаунт",
+ "Details (optional)": "Подробности (необязательно)",
+ "What happened, in your own words": "Что произошло, своими словами",
+ "We send moderation this account's address, the reason and the details you wrote. No messages are sent. The chat stays end to end encrypted.": "Мы отправляем модерации адрес этого аккаунта, причину и подробности, которые вы написали. Сообщения не отправляются. Чат остаётся со сквозным шифрованием.",
+ "The account is not told who reported it.": "Аккаунт не узнает, кто на него пожаловался."
 }

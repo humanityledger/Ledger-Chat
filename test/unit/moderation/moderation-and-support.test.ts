@@ -76,7 +76,8 @@ describe('reports', () => {
     const route = read('app/api/moderation/report/route.ts');
     expect(route).toMatch(/kind: storedKind/);
     expect(route).toMatch(/communityId: storedCommunity/);
-    expect(route).toMatch(/const evidence = kind === 'message' \? cleanEvidence\(body\?\.evidence\) : null/);
+    // A message: the text chosen; an account: the details written (design 195, 24 Dec 2026); never for a community.
+    expect(route).toMatch(/const evidence = kind === 'message' \|\| kind === 'account' \? cleanEvidence\(body\?\.evidence\) : null/);
     expect(route).toMatch(/if \(childSafety && !already\)/);
     expect(route).toMatch(/\{ priority: 'urgent', reportKey: messageHash, author: 'system' \}/);
     // The identity is the session's, never the body's.

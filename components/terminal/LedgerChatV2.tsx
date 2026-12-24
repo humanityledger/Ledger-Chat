@@ -16,6 +16,7 @@ import { hear as hearSamePerson } from '@/lib/same-person/service';
 import { HeaderMenu } from '@/components/chat/conversation/HeaderMenu';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
+import { accountReportBody } from '@/lib/moderation/report-reasons';
 import { ForwardSheet } from '@/components/chat/ForwardSheet';
 import { PhotoEditorSheet } from '@/components/chat/conversation/PhotoEditorSheet';
 import { opensPhotoEditor } from '@/lib/chat/photo-edit';
@@ -2282,13 +2283,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
   };
 
-  const reportAccount = async (address: string, reason: string) => {
+  // Report an account (design 195): its address, the reason and, only when written, the details.
+  const reportAccount = async (address: string, reason: string, details = '') => {
     try {
       const r = await fetch('/api/moderation/report', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind: 'account', reportedAddress: address, timestamp: Date.now(), reason }),
+        body: JSON.stringify(accountReportBody(address, reason, details, Date.now())),
       });
       if (!r.ok) throw new Error(String(r.status));
       toast.success(tr("Reported. Thank you."));
@@ -12288,11 +12290,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
          target="account"
          preview={reportingAccount ? getDisplayName(reportingAccount) : ''}
          onClose={() => setReportingAccount(null)}
-         onReport={(reason, alsoBlock) => {
+         onReport={(reason, alsoBlock, _includeText, details) => {
            const who = reportingAccount;
            setReportingAccount(null);
            if (!who) return;
-           void reportAccount(who, reason);
+           void reportAccount(who, reason, details);
            if (alsoBlock) blockPeer(who);
          }}
        />
