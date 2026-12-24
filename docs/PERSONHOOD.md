@@ -142,7 +142,7 @@ nothing: the switch is off, no country is on the list and there is no app that r
 | `on` | A new account can be opened with a document. No face is compared, so it chats and has no gold tick, payments or credential until the face check |
 
 **What is kept.** A keyed fingerprint of the issuing state, kind and number of the document, next to the one of today; the date;
-the key sizes of the chain; and a tag of the country's root that differs between accounts, to find whom to ask again if a root
+the key sizes of the chain and of the chip itself (much of the world still uses RSA-1024 for that one); and a tag of the country's root that differs between accounts, to find whom to ask again if a root
 is withdrawn. Nothing else, and nothing in a log.
 
 **What is refused in every mode.** A document whose chip does not prove that it is here. Documents whose only proof is chip

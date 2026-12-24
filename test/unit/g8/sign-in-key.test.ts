@@ -123,6 +123,22 @@ describe('nobody is locked out', () => {
   });
 });
 
+describe('the library of the second signature does not load', () => {
+  it('"register" lets the person in as always; "require" does not let in an account that has a key', async () => {
+    await enter(account, { root });
+    const real = crypto.subtle.importKey.bind(crypto.subtle) as any;
+    const sub = vi.spyOn(crypto.subtle, 'importKey').mockImplementation(((...a: any[]) => (a[2] === 'HKDF' ? Promise.reject(new Error('chunk failed')) : real(...a))) as any);
+    vi.stubEnv('PQ_SIGNIN', 'register');
+    const b = browser();
+    expect((await enter(account, { root, b })).ok).toBe(true);
+    expect(b.sent[0].pq).toBeUndefined();
+    expect(b.sent[0].message).not.toContain('Resources');
+    vi.stubEnv('PQ_SIGNIN', 'require');
+    expect(await enter(account, { root })).toMatchObject({ ok: false, detail: 'PQ_REQUIRED' });
+    sub.mockRestore();
+  });
+});
+
 describe('A32: the classical signature alone', () => {
   it('does not open an account that has a key, whoever removes the second one', async () => {
     await enter(account, { root });

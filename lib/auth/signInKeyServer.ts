@@ -37,9 +37,8 @@ export type SignInAnswer =
   | { ok: true; hybrid: boolean; /** A key to remember, once the session is about to be made. */ remember?: string }
   | { ok: false; code: 'PQ_REQUIRED' | 'PQ_INVALID' | 'CHECK_UNAVAILABLE' };
 
-/** After the classical signature was accepted for `message` and `wallet` (lower case). */
-export async function checkSignIn(i: { mode: SignInMode; wallet: string; message: unknown; canonical: string; resources: readonly string[] | undefined; proof: unknown }, store: KeyStore = prismaKeyStore): Promise<SignInAnswer> {
-  if (i.mode === 'off') return { ok: true, hybrid: false };
+/** After the classical signature was accepted for `message` and `wallet` (lower case). Not called at all while it is off. */
+export async function checkSignIn(i: { mode: Exclude<SignInMode, 'off'>; wallet: string; message: unknown; canonical: string; resources: readonly string[] | undefined; proof: unknown }, store: KeyStore = prismaKeyStore): Promise<SignInAnswer> {
   const must = i.mode === 'require';
   let registered: string | null;
   try {

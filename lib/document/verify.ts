@@ -29,7 +29,7 @@ export interface VerifiedDocument {
   mrz: Mrz;
   security: SecurityObject;
   root: { country: string; sha256: string };
-  /** Sizes of the keys in the chain, for the record of this check: 'ec384,rsa4096'. */
+  /** Sizes of the keys in the chain and of the chip's own, for the record of this check: 'ec384,rsa4096,chip-rsa1024'. */
   algorithms: string;
 }
 
@@ -49,14 +49,14 @@ export function verifyDocument(r: DocumentReading, ctx: { challenge: Uint8Array;
 
     // The country says which proofs this chip can give. Leaving one out is a refusal, not a weaker yes (A21).
     let presence: Presence = 'unproven';
+    const algorithms = [...new Set([sizeOf(chain.root.key), sizeOf(security.signer.publicKey)])].sort();
     if (security.hashes.has(15)) {
       if (!r.dg15 || !r.chipSignature) refuse('CHIP_REQUIRED');
       if (security.hashes.has(14) && !r.dg14) refuse('DG_MISSING');
-      verifyActiveAuthentication({ dg15: r.dg15, dg14: r.dg14, challenge: ctx.challenge, signature: r.chipSignature });
+      algorithms.push(verifyActiveAuthentication({ dg15: r.dg15, dg14: r.dg14, challenge: ctx.challenge, signature: r.chipSignature }));
       presence = 'active';
     }
-    const algorithms = [...new Set([sizeOf(chain.root.key), sizeOf(security.signer.publicKey)])].sort().join(',');
-    return { ok: true, document: { level: weakest(chain.level), presence, mrz, security, root: { country: chain.root.country, sha256: chain.root.sha256 }, algorithms } };
+    return { ok: true, document: { level: weakest(chain.level), presence, mrz, security, root: { country: chain.root.country, sha256: chain.root.sha256 }, algorithms: algorithms.join(',') } };
   } catch (e) {
     return { ok: false, code: e instanceof DocError ? e.code : 'INTERNAL' };
   }

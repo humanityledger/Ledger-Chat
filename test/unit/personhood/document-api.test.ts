@@ -134,7 +134,7 @@ describe('a document that is right', () => {
     const r = await run(HOLDER);
     expect(r).toMatchObject({ status: 200, body: { verified: true, already: false, level: 'strong' } });
     expect(mem.t.binding).toMatchObject([{ wallet: A, method: 'chip', facematch: false, displayName: null }]);
-    expect(mem.t.chip).toMatchObject([{ wallet: A, level: 'strong', algorithms: 'ec384,rsa3072' }]);
+    expect(mem.t.chip).toMatchObject([{ wallet: A, level: 'strong', algorithms: 'ec384,rsa3072,chip-rsa1024' }]);
     const { documentKeyV2 } = await import('@/lib/personhood/keys');
     const v2 = documentKeyV2(Buffer.from('test-only-secret-with-32-characters!'), { issuer: 'ESP', kind: 'P', number: HOLDER.number });
     expect(mem.t.document).toMatchObject([{ wallet: A, docKey: v2 }]);

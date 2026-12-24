@@ -12,6 +12,7 @@
  */
 import { constants, createHash, createPublicKey, publicDecrypt, verify, type KeyObject } from 'node:crypto';
 import { DocError, guarded, refuse } from './errors';
+import { sizeOf } from './policy';
 import { sameBytes, ber } from './sod';
 import { guardAsn1, MAX_DG, readTlv, unwrap } from './tlv';
 
@@ -29,7 +30,8 @@ const ACTIVE_AUTHENTICATION = '2.23.136.1.1.5';
 /**
  * The chip's own key may be smaller and its hash older than what lib/document/policy.ts asks of a country:
  * they protect one document against being copied, for one challenge that lives minutes, and RSA-1024 with
- * SHA-1 is what much of the world carries. Anything below that is refused.
+ * SHA-1 is what much of the world carries. Anything below that is refused. The size is kept with the check
+ * ('chip-rsa1024'): whoever read a document and can break a key that small can make a copy of it.
  */
 const MIN_CHIP_RSA = 1024;
 const MIN_CHIP_EC_ORDER = 224;
@@ -64,8 +66,8 @@ function ecdsaHash(dg14: Uint8Array): string {
   });
 }
 
-/** dg15 and dg14 have already been matched with the hashes the country signed (lib/document/verify.ts). */
-export function verifyActiveAuthentication(input: { dg15: Uint8Array; dg14: Uint8Array | null; challenge: Uint8Array; signature: Uint8Array }): void {
+/** Returns the size of the chip's key. dg15 and dg14 have already been matched with the hashes the country signed (lib/document/verify.ts). */
+export function verifyActiveAuthentication(input: { dg15: Uint8Array; dg14: Uint8Array | null; challenge: Uint8Array; signature: Uint8Array }): string {
   if (input.challenge.length !== CHALLENGE_BYTES) refuse('CHIP_CHALLENGE');
   if (input.signature.length < 40 || input.signature.length > 1024) refuse('CHIP_SIGNATURE');
   const spki = unwrap(input.dg15, 0x6f, 'CHIP_KEY', 'CHIP_KEY');
@@ -90,6 +92,7 @@ export function verifyActiveAuthentication(input: { dg15: Uint8Array; dg14: Uint
     refuse('CHIP_KEY');
   }
   if (!good) refuse('CHIP_SIGNATURE');
+  return `chip-${sizeOf(key)}`;
 }
 
 export { MAX_DG };

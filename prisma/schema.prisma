@@ -454,7 +454,7 @@ model AccountSignInKey {
 }
 
 /// The last time we checked the chip of this account's document ourselves (24 Dec 2026, lib/document): when,
-/// and the size of the keys in its chain ("ec384,rsa4096"), to know whom to ask again when one of them falls.
+/// and the size of the keys in its chain and of the chip ("ec384,rsa4096,chip-rsa1024"), to know whom to ask again when one of them falls.
 /// root = HMAC(PERSONHOOD_ID_SECRET, fingerprint of the country's root | wallet): it finds the accounts of a
 /// withdrawn root and, without that secret, says nothing about anyone's country.
 model PersonhoodChipCheck {

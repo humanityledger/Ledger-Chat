@@ -19,6 +19,7 @@ import { privateKeyToAccount, type PrivateKeyAccount } from 'viem/accounts';
 import { FR_MODULUS } from '@/lib/g8/constants';
 import type { WebAuthnApi } from '@/lib/aztec/wallet/passkey';
 import { b64u, fromB64u, isDeviceRecord, localDeviceRecord, saveLocalDeviceRecord, unwrapRoot, type DeviceRecord } from '@/lib/g8/deviceKey';
+import { keyResource, SIGNIN_HEADER, signInKeyFromRoot, signInProof } from '@/lib/g8/signInKey';
 import { forgetPasskeyCredentials, passkeyCredentialsFor, rememberPasskeyCredential } from '@/lib/g8/passkeySession';
 
 export const PASSKEY_ACCOUNT_SCHEME = 'hl/g8/passkey-account/v1';
@@ -226,12 +227,19 @@ export async function siweWithAccount(account: PrivateKeyAccount, d: SiweDeps): 
   if (!nr.ok) return { ok: false, status: nr.status };
   const nonce = (await nr.text()).trim();
   const base = { domain: d.domain, address: account.address, uri: d.origin, nonce, issuedAt: (d.now?.() ?? new Date()).toISOString() };
-  const second = d.root ? await import('@/lib/g8/signInKey') : null;
-  const key = second && nr.headers?.get(second.SIGNIN_HEADER) === '1' ? await second.signInKeyFromRoot(d.root!) : null;
-  const message = d.buildMessage(key ? { ...base, resources: [await second!.keyResource(key.publicKey)] } : base);
+  // The second signature, only when the server offers it (PQ_SIGNIN, off). If its library does not load the account signs as
+  // always, and the server decides: it is no reason to leave somebody outside while keys are only being remembered.
+  let message = d.buildMessage(base), pq: unknown = null;
+  if (d.root && nr.headers?.get(SIGNIN_HEADER) === '1') {
+    try {
+      const key = await signInKeyFromRoot(d.root);
+      const named = d.buildMessage({ ...base, resources: [await keyResource(key.publicKey)] });
+      pq = await signInProof(key, named);
+      key.secretKey.fill(0);
+      message = named;
+    } catch { pq = null; }
+  }
   const signature = await account.signMessage({ message });
-  const pq = key ? await second!.signInProof(key, message) : null;
-  key?.secretKey.fill(0);
   const vr = await d.fetch('/api/siwe/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ message, signature, ...(pq ? { pq } : {}), ...(d.extraBody ?? {}) }) });
   if (!vr.ok) { const j = await vr.json().catch(() => null); return { ok: false, status: vr.status, error: j?.error, detail: j?.detail }; }
   return { ok: true, address: account.address.toLowerCase() };
