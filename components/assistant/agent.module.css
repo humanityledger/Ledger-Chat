@@ -91,7 +91,9 @@
 .halt { display: grid; gap: 12px; margin-top: 16px; padding: 16px; border: 1px solid var(--hl-ink-4); border-radius: var(--hl-radius-lg); font-size: 15px; }
 .page > .halt { margin: 20px; }
 
-.composer { flex: none; padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); }
+/* With a message, its context and files it can be taller than a small phone: it scrolls by itself and leaves room to read the answer. */
+.composer { flex: 0 1 auto; max-height: 60%; overflow-y: auto; overscroll-behavior: contain; padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); }
+.composer[data-alone] { max-height: 100%; }
 .composer .column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 0 12px; }
 .composer .halt { margin: 0; }
 .box { border: 1px solid var(--hl-ink-4); border-radius: 24px; padding: 4px; }

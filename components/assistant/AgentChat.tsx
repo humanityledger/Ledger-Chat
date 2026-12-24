@@ -228,7 +228,7 @@ function Talk({ agent, quote, setQuote, incoming, setIncoming, canDraft, onSetti
       </div>
       <p className={s.hidden} role="status">{busy ? t('Thinking…') : lastTurn?.role === 'assistant' ? t('The answer is ready.') : ''}</p>
 
-      <form className={s.composer} onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+      <form className={s.composer} data-alone={chat.turns.length === 0 && !!quote ? '' : undefined} onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <div className={s.column}>
           {quote && (
             <div className={s.quoteCard} data-testid="agent-quote">
