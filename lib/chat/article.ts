@@ -217,6 +217,10 @@ export function safeHref(raw: string): string | null {
   }
 }
 
+/** The only characters that can start something (the marks above, code, math, a link, an escape). */
+const STARTERS = '\\`$[*+~=^';
+const NEXT_STARTER = /[\\`$[*+~=^]/g;
+
 /** Parses the inline syntax into nodes. Never produces HTML; unmatched marks stay text. */
 export function parseInline(src: string, depth = 0): InlineNode[] {
   const out: InlineNode[] = [];
@@ -225,6 +229,12 @@ export function parseInline(src: string, depth = 0): InlineNode[] {
   let i = 0;
   while (i < src.length) {
     const ch = src[i];
+    if (!STARTERS.includes(ch)) {
+      // Plain text is copied in one piece up to the next character that can start something.
+      NEXT_STARTER.lastIndex = i;
+      const next = NEXT_STARTER.exec(src)?.index ?? src.length;
+      buf += src.slice(i, next); i = next; continue;
+    }
     if (ch === '\\' && i + 1 < src.length) { buf += src[i + 1]; i += 2; continue; }
     if (ch === '`') {
       const end = src.indexOf('`', i + 1);
