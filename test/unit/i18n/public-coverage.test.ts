@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import * as chapters from '@/lib/landing/chapters';
 import { textsDeep, translateDeep } from '@/lib/i18n/deep';
+import { readDictionary } from '@/lib/i18n/fragments';
 
 const CLAIM_WORDS = new Set(['Live', 'Closed alpha', 'Not enabled yet', 'In design']);
 
@@ -27,9 +28,9 @@ describe('public pages', () => {
   const texts = pageTexts();
   it('finds the texts', () => expect(texts.size).toBeGreaterThan(250));
 
-  for (const l of ['es', 'ru', 'de', 'zh']) {
+  for (const l of ['es', 'ru', 'de', 'zh'] as const) {
     it(`${l}: every landing, security and trust text has an entry`, () => {
-      const dict: Record<string, string> = JSON.parse(fs.readFileSync(`lib/i18n/messages/${l}.json`, 'utf8'));
+      const dict = readDictionary(l); // the base file and its fragments, as the app merges them
       // Names that stay as written (people, products, standards) may equal the English text.
       const missing = [...texts].filter((k) => !(k in dict));
       expect(missing, missing.slice(0, 15).join('\n')).toEqual([]);

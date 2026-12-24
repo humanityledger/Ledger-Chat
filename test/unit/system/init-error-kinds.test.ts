@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { CLEAR_DEVICE_MESSAGES, INIT_ERROR, initErrorKind } from '@/lib/chat/init-errors';
+import { INIT_ERROR, initErrorKind } from '@/lib/chat/init-errors';
 
 const dict = (l: string): Record<string, string> => JSON.parse(fs.readFileSync(`lib/i18n/messages/${l}.json`, 'utf8'));
 
@@ -15,7 +15,6 @@ describe('error kinds in every language (V37)', () => {
     it(`${l}: the device limit offers clearing, a lost wallet offers reconnecting`, () => {
       expect(initErrorKind(tr(INIT_ERROR.limitFull), tr)).toBe('limit');
       expect(initErrorKind(tr(INIT_ERROR.limitRevokeFailed), tr)).toBe('limit');
-      for (const m of CLEAR_DEVICE_MESSAGES) expect(initErrorKind(tr(m), tr)).toBe('limit');
       expect(initErrorKind(tr(INIT_ERROR.walletLost), tr)).toBe('wallet');
       expect(initErrorKind(tr(INIT_ERROR.walletLostEarly), tr)).toBe('wallet');
       expect(initErrorKind(tr(INIT_ERROR.notSynced), tr)).toBe('wallet');
@@ -40,7 +39,7 @@ describe('plain-language texts, translated (V08)', () => {
   it('every error text has es, ru, de and zh', () => {
     for (const l of ['es', 'ru', 'de', 'zh']) {
       const d = dict(l);
-      for (const k of [...Object.values(INIT_ERROR), ...CLEAR_DEVICE_MESSAGES]) expect(d[k], `${l}: ${k}`).toBeTruthy();
+      for (const k of Object.values(INIT_ERROR)) expect(d[k], `${l}: ${k}`).toBeTruthy();
     }
   });
   it('the chat uses them and the screen picks its buttons by kind', () => {

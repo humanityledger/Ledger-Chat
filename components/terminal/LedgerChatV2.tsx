@@ -5850,16 +5850,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         // returns or the page comes back (Safari restores tabs without reloading them).
         installPublishFlushListeners();
         const convPromise = attempts === 0 ? loadConversations() : Promise.resolve();
-        const realClient = await getXMTPClient(wagmiSigner, {
-          onDbKeyRequest: () =>
-            toast.message(tr("Unlock your messages on this device"), {
-              description: tr("Your wallet will ask for a signature. It encrypts the copy of your messages kept in this browser and is never sent to any server."),
-            }),
-          onLegacyKeyMigrated: () =>
-            toast.success(tr("Message database secured"), {
-              description: tr("Its key is now encrypted with your signature instead of being stored in plain text. Your history is kept."),
-            }),
-        });
+        const realClient = await getXMTPClient(wagmiSigner);
         setClient(realClient);
         if (typeof window !== 'undefined') (window as any)._active_ledger_client = { address };
         
@@ -5895,15 +5886,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         // "…on your phone" / "Your phone…": a linked computer's request was declined or timed out (lib/link/channel.ts).
         const isReject = err?.code === 4001 || errorMsg.toLowerCase().includes('reject') || errorMsg.toLowerCase().includes('deny')
           || /on your phone|your phone did not|unlinked from your phone|not linked to your phone/i.test(errorMsg);
-
-        // The local database key could not be derived or did not match (lib/xmtp/db-key.ts):
-        // retrying would only ask for the same signature again, so stop and say why.
-        if (err?.name === 'XmtpDbKeyError' && !isReject) {
-          setInitError(tr(errorMsg));
-          setIsInitializing(false);
-          initInFlight.current = false;
-          return;
-        }
 
         // Immediately stop retrying if user actively rejected the prompt
         if (isReject) {

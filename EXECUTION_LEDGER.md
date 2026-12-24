@@ -1076,3 +1076,9 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Security: an address stated inside a relayed copy (written by the member who sent it on) is used only when the lookup of the real one ended without an address, never while it runs.
 - Evidence: test/unit/communities/reader-never-stuck.dom.test.ts 7/7 (4 failed before the fix); numbers of the full run in the PR. Not verified on a phone or in production.
 - docs/xmtp/SELF_HOSTED_MIGRATION.md: the Labs network closes on 1 February 2027.
+
+## 24 Dec 2026 — The local copy of the messages is not encrypted: said, and its useless key removed (claude/xmtp-f05-copia-local)
+- Proved with the real engine in Chrome (scripts/xmtp/local-db-encryption.mjs): the browser SDK ignores dbEncryptionKey; any key or none opens the database and the message is readable in the files.
+- Removed lib/xmtp/db-key.ts and device-key-vault.ts, the unlock signature and the XmtpDbKeyError stop. Losing that key locked people out and sent them to "Clear this device", which leaves the device outside its encrypted communities. What earlier versions left in the browser is not touched: going back still opens.
+- Texts corrected (landing, /security, Settings, developer page, public changelog, es/de/ru/zh) and documents (dossier §7, threat models, F-01, data inventory, migration plan). check:copy fails if the claim returns.
+- Evidence: docs/audit/VERIFICATION_2026-12-24_LOCAL_COPY.md. Not verified on a phone or in production.

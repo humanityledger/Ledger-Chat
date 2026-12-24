@@ -52,7 +52,7 @@ export const developers: DocPage = {
         ["PortalToken (aztec-nr)", "`contracts/aztec/portal_token`", "11 TXE tests (`aztec test` in that folder)", "Not deployed."],
         ["Portal configuration", "`lib/portal/config.ts`", "`test/unit/portal/config.test.ts`", "Off unless every value is set and every Ethereum token is canonical."],
         ["Security view", "`components/zk/wallet/SecurityCenter.tsx`", "Rendered from live wallet state", "In the wallet."],
-        ["One signature sign in", "`lib/xmtp/device-key-vault.ts`", "`test/unit/chat/calls-ring-anywhere-and-expressions.test.ts`", "In main. Falls back to the signature where IndexedDB is unavailable."],
+        ["One signature sign in", "`lib/xmtp/client.ts`", "`test/unit/xmtp/local-copy.test.ts`", "In main. The copy of the messages in the browser is not encrypted."],
       ],
     },
     {

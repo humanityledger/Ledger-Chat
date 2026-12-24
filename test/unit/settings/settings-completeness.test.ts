@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'fs';
+import { readDictionary } from '@/lib/i18n/fragments';
 import path from 'path';
 import { CHAT_FONTS, resolveChatFont } from '@/lib/chat/fonts';
 import { AUTO_DELETE_OPTIONS, sendBurnSeconds } from '@/lib/chat/autoDelete';
@@ -9,7 +10,8 @@ import { TEXT_SIZE_PX } from '@/lib/chat/textSize';
 const root = path.resolve(__dirname, '../../..');
 const read = (p: string) => readFileSync(path.join(root, p), 'utf8');
 const LOCALES = ['es', 'de', 'ru', 'zh'] as const;
-const messages = Object.fromEntries(LOCALES.map(l => [l, JSON.parse(read(`lib/i18n/messages/${l}.json`).replace(/^﻿/, ''))])) as Record<string, Record<string, string>>;
+// The base file and its fragments, as the app merges them (lib/i18n/messages/README.md).
+const messages = Object.fromEntries(LOCALES.map(l => [l, readDictionary(l)])) as Record<string, Record<string, string>>;
 
 const SETTINGS_FILES = [
   'components/chat/LedgerSettingsFull.tsx',

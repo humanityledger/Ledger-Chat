@@ -210,7 +210,7 @@ export const MESSAGES = {
   title: 'Messages and calls, in detail',
   spec: [
     { k: 'Message encryption', v: 'MLS (RFC 9420) through XMTP; keys updated as the conversation goes on' },
-    { k: 'On your device', v: 'Messages kept in an encrypted local database' },
+    { k: 'On your device', v: 'Messages kept in your browser’s private storage. That copy is not encrypted: only your device’s lock protects it' },
     { k: 'Call media', v: 'Peer to peer over WebRTC, DTLS-SRTP in transit' },
     { k: 'Strict networks', v: 'A TURN relay with short-lived credentials passes the encrypted stream' },
     { k: 'Network change', v: 'The call moves to a new connection before the old one is closed' },

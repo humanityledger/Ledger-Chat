@@ -1647,7 +1647,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       const opfs = storageUsage.opfsFiles.reduce((a, f) => a + f.bytes, 0);
                       const d = storageUsage.details;
                       const rows: { label: string; bytes: number; hint: string }[] = [
-                        { label: tr("Message database"), bytes: Math.max(opfs, d?.fileSystem ?? 0), hint: tr("Your encrypted messages and this device's keys. Not cache.") },
+                        { label: tr("Message database"), bytes: Math.max(opfs, d?.fileSystem ?? 0), hint: tr("Your messages and this device's keys. Not cache.") },
                         { label: tr("Private wallet and local data"), bytes: d?.indexedDB ?? 0, hint: tr("Private wallet notes, prover files and the local copy of messages.") },
                         { label: tr("Offline app files"), bytes: (d?.caches ?? 0) + (d?.serviceWorker ?? 0), hint: tr("{count} files. Cleared by Clear cache.", { count: storageUsage.cacheEntries }) },
                         { label: tr("Settings and lists"), bytes: storageUsage.localBytes, hint: tr("{count} Ledger Chat items.", { count }) },

@@ -36,7 +36,7 @@ This file is an evaluation dossier. It is written so that an engineer can decide
 4. [G7: binding a chat identity to an Aztec address](#4-g7-binding-a-chat-identity-to-an-aztec-address)
 5. [Passkeys and the account model](#5-passkeys-and-the-account-model)
 6. [Ethereum portal and receiver addresses](#6-ethereum-portal-and-receiver-addresses)
-7. [Encrypted local storage](#7-encrypted-local-storage)
+7. [Local storage](#7-local-storage)
 8. [aztec-nr contracts](#8-aztec-nr-contracts-aztec-600)
 9. [Standalone Noir circuits (retired)](#9-standalone-noir-circuits-retired)
 10. [Cryptographic anchors](#10-cryptographic-anchors)
@@ -65,7 +65,7 @@ This file is an evaluation dossier. It is written so that an engineer can decide
 | G7 peer binding | Client | Real in unit tests. Since 17 Nov 2026 the proof names the Aztec network (scheme v2), and on Alpha a proof without a network is refused. Not yet run between two different people (R8) | [`lib/aztec/peer-binding.ts`](../lib/aztec/peer-binding.ts), `test/unit/aztec/peer-binding.test.ts`, `test/unit/aztec/peer-binding-network.test.ts` |
 | Passkeys for the private wallet | Client and backup | Real in code and unit tests since 17 Nov 2026 (WebAuthn PRF). Not yet tested on a real device | [`lib/aztec/wallet/passkey.ts`](../lib/aztec/wallet/passkey.ts), [`docs/ACCOUNT_MODEL.md`](../docs/ACCOUNT_MODEL.md), `test/unit/aztec/passkey.test.ts` |
 | Ethereum portal, receiver addresses, PortalToken | None | Written 17 Nov 2026. Hardhat suite and 11 TXE tests green in CI. Since 25 Nov 2026 the wallet completes a withdrawal itself: Outbox proof from the Aztec node and the Ethereum payout. A one-click deployment on Sepolia and the Aztec test network is in Actions. Not deployed on any network, not audited | [`contracts/portal/`](../contracts/portal/), [`contracts/aztec/portal_token/`](../contracts/aztec/portal_token/), [`docs/PORTAL.md`](../docs/PORTAL.md), [`docs/RECEIVER_ADDRESSES.md`](../docs/RECEIVER_ADDRESSES.md) |
-| Encrypted local message store | Client | Real since 13 Nov 2026. Since 17 Nov 2026 its key is kept on the device under a non-extractable browser key, so signing in takes one signature | [`lib/xmtp/device-key-vault.ts`](../lib/xmtp/device-key-vault.ts), [`lib/xmtp/db-key.ts`](../lib/xmtp/db-key.ts) |
+| Local message store | Client | **Not encrypted.** The XMTP browser SDK writes it in the clear and ignores any key. Corrected 24 Dec 2026: this table said the opposite since 13 Nov 2026 | [`docs/security/XMTP_DB_KEY.md`](security/XMTP_DB_KEY.md), [`scripts/xmtp/local-db-encryption.mjs`](../scripts/xmtp/local-db-encryption.mjs) |
 | Escrow and payment streams (aztec-nr) | Testnet only | TXE tests in CI (section 8); end to end on testnet | [`docs/AZTEC_TESTNET_DEPLOYMENTS.md`](../docs/AZTEC_TESTNET_DEPLOYMENTS.md) |
 | Escrow and streams on Alpha | Off | Refused in the client and the scripts: no external audit (`audit: null`). cUSDC is refused for agreements in any case: its contract has no `transfer_in_private` | [`lib/protocol/agreement-gate.ts`](../lib/protocol/agreement-gate.ts), [`lib/aztec/agreement-policy.ts`](../lib/aztec/agreement-policy.ts), [`docs/MAINNET_READINESS.md`](../docs/MAINNET_READINESS.md) |
 | Protocol fee (escrow and streams) | None | In the source, settlement only, to the designated treasury. CI compiled it with Aztec 6.0.0 and TXE passed (17 Nov 2026). Current classes: escrow `0x2ade61…9504c6`, streams `0x0251d1…c6777b`. Not deployed. Not on Alpha: no external audit | [`docs/protocol/FEE_CONTRACT_SPEC.md`](../docs/protocol/FEE_CONTRACT_SPEC.md), [`deployments/aztec-testnet.json`](../deployments/aztec-testnet.json) |
@@ -358,29 +358,15 @@ sequenceDiagram
 
 ---
 
-## 7. Encrypted local storage
+## 7. Local storage
 
-The browser keeps the XMTP message history in a local SQLite database. Since 13 November 2026, nothing that can decrypt it is ever stored ([`lib/xmtp/db-key.ts`](../lib/xmtp/db-key.ts), lines 1 to 26).
+The browser keeps the XMTP message history in a local SQLite database, in the browser's private storage. **That copy is not encrypted.** The XMTP browser SDK ignores the key an app gives it (SDK 5.2) or refuses one (SDK 8).
 
-```mermaid
-flowchart LR
-  M["Fixed message<br/>(per address, hl/xmtp-db/v1)"] --> SIG["EIP-191 signature<br/>from the user's wallet"]
-  SIG --> K1["HKDF-SHA256 'hl/xmtp/v1/db-key'<br/>32-byte database key"]
-  SIG --> K2["HKDF-SHA256 'hl/xmtp/v1/wrap'<br/>AES-256-GCM key for a legacy key"]
-  SIG --> K3["HKDF-SHA256 'hl/xmtp/v1/check'<br/>16-byte public check value"]
-```
-
-* **One signature since 17 November 2026.** The database key is now kept on the device, wrapped with AES-256-GCM by a non-extractable browser key in IndexedDB that no script can read or export ([`lib/xmtp/device-key-vault.ts`](../lib/xmtp/device-key-vault.ts)). A new device gets a random key and asks for no signature; a database locked by the signature below is opened by it one last time and then re-wrapped. Where IndexedDB is unavailable, the signature path below is used as before. The trade-off is stated in the file: someone with this browser profile open can read the local copy, as in desktop messengers.
-* The signature path: requested once per page load and kept in memory only. It is free and sends no transaction.
-* The check value detects a different signature before the database is touched.
-* Users from before 13 November keep their history: their old random key is encrypted with the wrap key and the plaintext copy is deleted. Until that date the key was stored in plaintext in `localStorage` (finding F-01).
-* Fail closed: a refused signature, a signature that is not a 65-byte ECDSA signature, a different check value or a ciphertext that does not authenticate all stop the database from opening.
-
-<p align="center">
-  <img src="../docs/readme/entry-screen.jpg" width="900" alt="The entry screen: enter Ledger Chat, and waiting for the unlock signature with an anti-phishing note naming ledgerchat.org">
-</p>
-
-While the wallet asks for this signature, the entry screen names `ledgerchat.org` and tells the user never to sign the message on another site.
+* **Correction of 24 December 2026.** This section said since 13 November that the database was encrypted with a key from the wallet's signature, and since 17 November with a key under a non-extractable browser key. The key existed; it encrypted nothing. Both are removed.
+* **Proof.** [`scripts/xmtp/local-db-encryption.mjs`](../scripts/xmtp/local-db-encryption.mjs) opens the engine this app ships in a real browser: any key, or none, opens the database, and the message is readable in the files.
+* **What protects it** is the device's own lock and the browser keeping each site apart. Someone with this browser profile open can read it.
+* **What it does not affect.** Messages between devices are end to end encrypted with MLS.
+* **Plan.** [`docs/security/XMTP_DB_KEY.md`](security/XMTP_DB_KEY.md) says how it can be encrypted for real, and when that counts as done.
 
 ---
 
@@ -447,7 +433,6 @@ Each value is copied from its source; [`docs/readme/FACTS.md`](../docs/readme/FA
 | Portal deposit content | `sha256ToField(mint_to_private(uint256))`, selector `0x8b3af5e8` | `lib/portal/receivers.ts`, `contracts/portal/AztecMessaging.sol` |
 | Portal withdrawal content | `sha256ToField(withdraw(address,uint256,address,bool))`, selector `0x12eeff7e` (unwrap flag bound since 6 Dec 2026) | `lib/portal/receivers.ts`, `contracts/portal/AztecMessaging.sol` |
 | Receiver address salt | `keccak256(abi.encode(secretHash, rescueSigner))` | `contracts/portal/HLReceiver.sol` |
-| Local store key version | `hl/xmtp-db/v1` | `lib/xmtp/db-key.ts` |
 
 ---
 

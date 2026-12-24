@@ -1,0 +1,5 @@
+{
+ "Messages kept in your browser’s private storage. That copy is not encrypted: only your device’s lock protects it": "Mensajes guardados en el almacenamiento privado de tu navegador. Esa copia no está cifrada: solo la protege el bloqueo de tu dispositivo",
+ "Made and kept on your device, in the browser’s private storage. That copy is not encrypted: whoever can open your browser profile can read it": "Creadas y guardadas en tu dispositivo, en el almacenamiento privado del navegador. Esa copia no está cifrada: quien pueda abrir tu perfil del navegador puede leerla",
+ "Your messages and this device's keys. Not cache.": "Tus mensajes y las claves de este dispositivo. No es caché."
+}

@@ -12,6 +12,7 @@ Legend: **Server** = our Next.js app, its Postgres, Redis and R2 storage on Rail
 | Data | Who can read it | Evidence |
 |---|---|---|
 | Direct and group message text | The people in the conversation only (MLS through XMTP). XMTP nodes store ciphertext. | `lib/xmtp/client.ts` |
+| The copy of the messages in the browser | Whoever can open this browser profile on an unlocked device. **It is not encrypted**: the XMTP browser SDK writes it in the clear. It never leaves the device. | `docs/security/XMTP_DB_KEY.md`, `scripts/xmtp/local-db-encryption.mjs` |
 | Attachments and voice notes | Encrypted on the sender's device; the server stores ciphertext in R2 and never sees the key. | `app/api/chat/attachments/route.ts`, `lib/chat/remote-attachment.ts` |
 | Community posts | Communities created from 24 November 2026: the members only, in an XMTP MLS group made by the creator's client; the server stores the group id and the post route answers 410. **Communities created before: the server can read them** (posts in Postgres in plain text; not migrated). | `app/api/chat/communities/route.ts` (`mlsGroupId`, `COMMUNITY_MLS_NEW`), `components/communities/CommunityReader.tsx` |
 | Presence and typing | The server (Redis, 30 s and 5 s TTL) and the contacts it is shared with. | `app/api/chat/telemetry/route.ts`, `app/api/chat/presence/route.ts` |

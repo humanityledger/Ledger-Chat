@@ -41,7 +41,7 @@ Each claim comes with its evidence in `docs/EVALUATION_DOSSIER.md` §1.
 
 | Area | Files |
 |---|---|
-| Wallet keys and the encrypted store | `lib/aztec/wallet/keys.ts`, `lib/aztec/wallet/client.ts`, `lib/aztec/wallet/passkey.ts`, `lib/xmtp/device-key-vault.ts`, `lib/xmtp/db-key.ts` |
+| Wallet keys | `lib/aztec/wallet/keys.ts`, `lib/aztec/wallet/client.ts`, `lib/aztec/wallet/passkey.ts` |
 | Network identity and fees | `lib/aztec/fees.ts` (`identifyNode`), `lib/aztec/fee-juice.ts`, `lib/aztec/wallet/node-choice.ts` |
 | Token loading (AIP-20 cUSDC, class pinned) | `lib/aztec/standards-token.ts`, `lib/aztec/token-dialect.ts` |
 | Beta gate, checked on the server before every payment | `lib/beta/*`, `app/api/alpha/*`, `lib/payments/personal-limits.ts` |

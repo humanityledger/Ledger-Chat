@@ -43,7 +43,7 @@ describe('What\'s new (048): the data', () => {
         }
       }
     }
-    expect(whatsNew(translatorFrom(dict('es')))[0].changes.map((c) => c.label)).toContain('Nuevo');
+    expect(whatsNew(translatorFrom(dict('es'))).flatMap((r) => r.changes.map((c) => c.label))).toContain('Nuevo');
   });
 
   it('keeps the English kind word when a line has no translation or no bold prefix', () => {
