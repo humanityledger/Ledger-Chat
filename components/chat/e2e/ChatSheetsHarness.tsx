@@ -245,7 +245,7 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
       return (
         <SettingsSheetFrame>
           <div className="px-5 pb-5">
-            <h3 className="ld-title mb-3">{tr("Export a chat")}</h3>
+            <h3 className="ld-title !mb-3">{tr("Export a chat")}</h3>
             <ChatExportSheet peer={FIXTURE_PEER.peerAddress} name={FIXTURE_PEER.displayLabel} account={HARNESS_ME} onClose={noop} onPlainText={noop} />
           </div>
         </SettingsSheetFrame>

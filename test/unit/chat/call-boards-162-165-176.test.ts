@@ -67,7 +67,7 @@ describe('low quality in a voice call (176)', () => {
     const rule = css.slice(css.indexOf('.weakNote {'), css.indexOf('.weakNoteIcon'));
     expect(rule).toContain('position: absolute');
     expect(rule).not.toMatch(/animation|infinite/);
-    expect(code('components/chat/call/CallScreens.tsx')).toContain('className={`ld-note ${s.weakNote}`}');
+    expect(code('components/chat/call/CallScreens.tsx')).toContain('className={`ld-note ${s.weakNote} ${noteLow ? s.weakNoteLow : \'\'}`}');
   });
 });
 
@@ -87,7 +87,7 @@ describe('video call (162)', () => {
   });
 
   it('the self view says whose picture it is, and keeps its spoken label', () => {
-    expect(chat).toMatch(/caption=\{callViewsSwapped \? \(callPeer \? getDisplayName\(callPeer\) : tr\("Your contact"\)\) : tr\("You"\)\}/);
+    expect(chat).toMatch(/caption=\{callViewsSwapped \? \(callPeer \? getDisplayName\(callPeer\) : tr\("Your contact"\)\) : pictureHeld && !isCamOff \? tr\("Paused"\) : tr\("You"\)\}/);
     const html = renderToStaticMarkup(
       React.createElement(SelfView, { corner: 'tr', onCorner: () => {}, label: 'Your camera. Tap to swap, drag to move', caption: 'You', children: React.createElement('div') }),
     );

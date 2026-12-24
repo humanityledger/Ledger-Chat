@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { PeerHub } from '../../relay/src/signalling.mjs';
+import { PROFILES, slowLink } from './slow-link.mjs';
 
 const base = process.argv[2] || 'http://localhost:3100';
 const out = process.argv[3] || 'calls-two-person';
@@ -42,6 +43,10 @@ let turn = startRelay();
 process.on('exit', () => turn.kill());
 /** Every path through the relay is gone for good, as when a phone changes network; a new one can be made. */
 const losePath = async () => { const gone = new Promise((r) => turn.once('exit', r)); turn.kill('SIGKILL'); await gone; turn = startRelay(); };
+
+/** Each person reaches the relay by their own road, free until a case slows it down. */
+const road = { ana: await slowLink({ host: ip, port: TURN_PORT + 2, to: TURN_PORT }), bruno: await slowLink({ host: ip, port: TURN_PORT + 3, to: TURN_PORT }) };
+const roadPort = { ana: TURN_PORT + 2, bruno: TURN_PORT + 3 };
 
 // ── Two people ───────────────────────────────────────────────────────────────
 const sockets = {};
@@ -119,7 +124,7 @@ async function open() {
       const u = new URL(r.request().url()).pathname;
       const json = u.startsWith('/api/auth/session') ? { user: { address, walletAddress: address, isZkVerified: true }, authenticated: true, address, walletAddress: address }
         : u.startsWith('/api/auth/enclave-pin') ? { hasPin: true, configured: true }
-        : u.startsWith('/api/calls/ice') ? { iceServers: [{ urls: [`turn:${ip}:${TURN_PORT}?transport=udp`], username: 'u', credential: 'p' }], ttl: 21600, source: 'coturn' }
+        : u.startsWith('/api/calls/ice') ? { iceServers: [{ urls: [`turn:${ip}:${roadPort[name]}?transport=udp`], username: 'u', credential: 'p' }], ttl: 21600, source: 'coturn' }
         : u.startsWith('/api/calls/preflight') ? { ok: true }
         : u.startsWith('/api/personhood/status') ? { verified: true, since: '2026-12-01T00:00:00Z', name } : {};
       if (preflightMs && u.startsWith('/api/calls/preflight')) await new Promise((ok) => setTimeout(ok, preflightMs));
@@ -186,6 +191,7 @@ async function press(p, name, stays = false) {
     } catch (e) { if (i === 2) throw e; }
   }
 }
+const wakeFor = async (a, b, name) => { await a.screenshot({ path: path.join(out, `${name}-ana.png`) }); await b.screenshot({ path: path.join(out, `${name}-bruno.png`) }); };
 const dial = (p, kind) => p.getByRole('button', { name: kind === 'video' ? 'Video call' : 'Voice call', exact: true }).first().click();
 const ringing = async (from, to, kind) => { await dial(from, kind); await until(to, /<incoming>/, 40000); };
 const answer = (p) => p.locator('[data-kind="incoming"]').getByRole('button', { name: /Answer/ }).first().click();
@@ -232,7 +238,10 @@ const heard = (p) => p.evaluate(() => { window.__heard.on = false; return window
 const openTracks = (p, kind) => p.evaluate((k) => window.__tracks.filter((t) => t.kind === k && t.readyState === 'live').length, kind);
 /** Another app takes the device: the browser ends the track. */
 const breakDevice = (p, kind) => p.evaluate((k) => { const t = window.__tracks.filter((x) => x.kind === k && x.readyState === 'live').at(-1); t.stop(); t.dispatchEvent(new Event('ended')); }, kind);
-async function choose(p, name, close = true) { await press(p, 'More', true); await p.locator('[role="menu"] [role^="menuitem"]').filter({ hasText: name }).first().click({ timeout: 5000 }); await p.waitForTimeout(400); if (close) { await p.keyboard.press('Escape'); await p.waitForTimeout(1200); } }
+async function choose(p, name, close = true) {
+  const menu = p.locator('[role="menu"]').first();
+  for (let i = 0; i < 3 && !(await menu.isVisible()); i++) { await press(p, 'More', true); await menu.waitFor({ timeout: 2000 }).catch(() => {}); }
+  await p.locator('[role="menu"] [role^="menuitem"]').filter({ hasText: name }).first().click({ timeout: 5000 }); await p.waitForTimeout(400); if (close) { await p.keyboard.press('Escape'); await p.waitForTimeout(1200); } }
 
 const CASES = {
   'caller hangs up': async ({ ana, bruno }, kind) => { await connected(ana, bruno, kind); return bothEnd(await press(ana, 'End call'), ana, bruno, 1500); },
@@ -332,6 +341,27 @@ const CASES = {
     await ana.waitForTimeout(22000);
     const a = await heard(ana); const b = await heard(bruno);
     return { ok: [a, b].every((x) => x.gap < 16000 && x.now < 1500), why: `without voice for ${a.gap} and ${b.gap} ms` };
+  },
+  'the voice goes first on a weak network': async ({ ana, bruno }, kind) => {
+    if (kind !== 'video') return null;
+    await connected(ana, bruno, kind); await ana.waitForTimeout(3000);
+    const voice = () => bruno.evaluate(async () => { const o = { got: 0, lost: 0 }; for (const pc of window.__pcs) if (pc.connectionState !== 'closed') (await pc.getStats()).forEach((r) => { if (r.type === 'inbound-rtp' && r.kind === 'audio') { o.got += r.packetsReceived; o.lost += r.packetsLost; } }); return o; });
+    try {
+      const paused = () => ana.evaluate(() => window.__pcs.some((pc) => pc.connectionState === 'connected' && pc.getSenders().some((x) => x.track?.kind === 'video' && x.getParameters().encodings?.[0]?.active === false)));
+      road.ana.use(PROFILES.P6);
+      const t = Date.now(); while (!(await paused()) && Date.now() - t < 20000) await ana.waitForTimeout(100); const took = Date.now() - t;
+      // The word goes by the same full road, so it comes later than the stop itself.
+      await until(bruno, /Video paused: weak connection/, 25000); const said = Date.now() - t;
+      await ana.waitForTimeout(6500); // the notice of a few seconds is gone
+      await wakeFor(ana, bruno, 'video-paused');
+      const covered = await bruno.evaluate(() => { const a = document.querySelector('[data-testid="call-weak-note"]')?.getBoundingClientRect(); const v = document.querySelector('[data-testid="call-self-view"]')?.getBoundingClientRect(); return !!a && !!v && a.left < v.right && v.left < a.right && a.top < v.bottom && v.top < a.bottom; });
+      let lost = 1; let a = await voice();
+      for (let k = 0; k < 4 && lost >= 0.25; k++) { await ana.waitForTimeout(6000); const b = await voice(); lost = (b.lost - a.lost) / Math.max(1, b.lost - a.lost + b.got - a.got); a = b; }
+      road.ana.use(null);
+      const back = Date.now(); while (/Video paused/.test(await last(bruno)) && Date.now() - back < 75000) await bruno.waitForTimeout(200);
+      await bruno.waitForTimeout(2500); const frames = (await arrives(bruno)).frames;
+      return { ok: took < 12000 && lost < 0.25 && !covered && frames > 3 && !/Video paused/.test(await last(bruno)), why: `60 kbps up: paused in ${took} ms, known by the other in ${said}, voice lost after that ${(lost * 100).toFixed(0)} %; on a good network again, the picture is back in ${Date.now() - back} ms${covered ? '; the weak-connection note is under our own picture' : ''}` };
+    } finally { road.ana.use(null); }
   },
   'voice becomes video without a cut': async ({ ana, bruno }, kind) => {
     if (kind !== 'audio') return null;

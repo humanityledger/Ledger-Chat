@@ -534,11 +534,11 @@ export default function ArticleEditor({ draftKey, onSend, onClose, encrypted = t
               {/* Design 094: the screen's title is its only h1 (the preview shows the article's own title as h2). */}
               <h1 className="ld-title truncate">{t('Write an article')}</h1>
               {tooBig ? (
-                <p className="ld-small mt-0.5 inline-flex items-center gap-1" role="status" style={{ color: 'var(--ld-danger)' }}>
+                <p className="ld-small !mt-0.5 inline-flex items-center gap-1" role="status" style={{ color: 'var(--ld-danger)' }}>
                   <AlertTriangle size={14} aria-hidden="true" />{t('Too long to send in one message: shorten it')}
                 </p>
               ) : (
-                <p className="ld-small mt-0.5 tabular-nums truncate">
+                <p className="ld-small !mt-0.5 tabular-nums truncate">
                   {encrypted
                     ? t('{w} words · {n} min read · encrypted end to end', { w: words, n: readingMinutes(article) })
                     : t('{w} words · {n} min read', { w: words, n: readingMinutes(article) })}

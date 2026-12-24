@@ -81,7 +81,7 @@ export function StoryArchiveSheet({ open, onClose, entries, enabled, onToggle, o
         title={t('Archived stories')}
         subtitle={t('Only you see them')}
       >
-        <div data-testid="story-archive" className="flex flex-col gap-4">
+        <div data-testid="story-archive" className="px-5 pb-4 flex flex-col gap-4">
           {saveFailed && (
             <LdNote icon="alert">
               <span role="status">{t('Not kept: this device refused to store the last story. Its storage may be full.')}</span>
@@ -100,8 +100,8 @@ export function StoryArchiveSheet({ open, onClose, entries, enabled, onToggle, o
           ) : shown.length === 0 ? (
             <div className="flex flex-col items-center text-center px-6 py-8" data-testid="story-archive-empty">
               <span className="ld-icon-btn" aria-hidden="true" style={{ width: 48, height: 48, background: 'var(--ld-subtle)' }}><LdIcon name="clock" size={22} /></span>
-              <p className="ld-title mt-3">{t('No archived stories')}</p>
-              <p className="ld-meta mt-1" style={{ maxWidth: 300 }}>
+              <p className="ld-title !mt-3">{t('No archived stories')}</p>
+              <p className="ld-meta !mt-1" style={{ maxWidth: 300 }}>
                 {enabled ? t('Your stories appear here when their 24 hours are up.') : t('Turn on Archive my stories to keep a copy of the next ones.')}
               </p>
             </div>
@@ -113,7 +113,7 @@ export function StoryArchiveSheet({ open, onClose, entries, enabled, onToggle, o
                   <li key={e.id}>
                     <button type="button" onClick={() => setOpenId(e.id)} aria-label={t('Story from {date}', { date: day })} className="block w-full text-left" style={{ minHeight: 44 }}>
                       <ArchivedBody entry={e} />
-                      <span className="ld-small block mt-1">{day}</span>
+                      <span className="ld-small block !mt-1">{day}</span>
                     </button>
                   </li>
                 );

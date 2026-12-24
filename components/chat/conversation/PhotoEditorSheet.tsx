@@ -158,7 +158,7 @@ export function PhotoEditorFrame({
 
       <div className="ld-bar flex-none" style={{ background: 'var(--ld-surface)', borderTop: '1px solid var(--ld-line)', paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
         <div className="w-full max-w-[560px] mx-auto">
-        {failed && <p className="ld-meta m-0 mb-2" role="alert" style={{ color: 'var(--ld-ink)' }}>{t("The photo could not be prepared. Nothing was sent.")}</p>}
+        {failed && <p className="ld-meta m-0 !mb-2" role="alert" style={{ color: 'var(--ld-ink)' }}>{t("The photo could not be prepared. Nothing was sent.")}</p>}
         {phase === 'error' ? (
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className="ld-btn ld-btn--secondary" style={{ ...DARK_SECONDARY, height: 48 }} onClick={onClose}>{t("Cancel")}</button>
@@ -171,7 +171,7 @@ export function PhotoEditorFrame({
             <button type="button" className="ld-btn ld-btn--primary" style={DARK_PRIMARY} onClick={onSend} disabled={phase !== 'ready'}>
               <Send size={18} strokeWidth={2} aria-hidden />{phase === 'sending' ? t("Preparing…") : t("Send")}
             </button>
-            <p className="ld-small text-center m-0 mt-2" style={{ color: 'var(--ld-text-3)' }}>
+            <p className="ld-small text-center m-0 !mt-2" style={{ color: 'var(--ld-text-3)' }}>
               {edited
                 ? t("Encrypted on this device before it leaves. With changes, a new picture is sent, without the camera's data.")
                 : t("Encrypted on this device before it leaves.")}

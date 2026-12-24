@@ -152,7 +152,7 @@ describe('video settings (180): how a call starts', () => {
     expect(chat).toMatch(/call_data_saver: ledgerSettings\?\.call_data_saver,\s*call_camera_off: ledgerSettings\?\.call_camera_off,\s*call_noise_suppression: ledgerSettings\?\.call_noise_suppression/);
     expect(chat.match(/getUserMedia\(callStartConstraints\((type|answerKind), startPrefs\)\)/g)?.length).toBe(2);
     expect(chat.match(/setDataSaver\(startPrefs\.saver\); setVoiceIsolation\(startPrefs\.noiseSuppression\);\s*if \(applyStartCamera\(stream, (type|answerKind), startPrefs\)\) setIsCamOff\(true\);/g)?.length).toBe(2);
-    expect(chat).toContain('void tuneSenders(conn.peerConnection, { saver: dataSaverRef.current });');
+    expect(chat).toContain('void tuneSenders(conn.peerConnection, { saver: dataSaverRef.current, level: sendLevelRef.current });');
     expect(chat).toContain('callVideo(activeCamera, dataSaverRef.current)');
     expect(chat).not.toMatch(/getUserMedia\(callConstraints\(/);
   });

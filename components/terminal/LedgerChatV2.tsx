@@ -478,6 +478,7 @@ import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPee
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
 import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, callQualityFromStats, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute, type LossCounters } from '@/lib/calls/metrics';
 import { CLEAN_CLOSE_GRACE_MS, closeWithBye, closedWhileUp, idleVideoSender, listenControl, mediaStateOf, sendControl, trackPath, type MediaState } from '@/lib/calls/control';
+import { callAdaptOn, createSendController, sendReading, type SendLevel } from '@/lib/calls/adapt';
 import { RECLAIM_ID_MS, UNANSWERED_MS, arrivals, createSilenceMeter, onNetworkChange, signallingToken, stallLimit, whenUp } from '@/lib/calls/network';
 import { recoverMicrophone, setDataSaverOn, setNoiseSuppression, turnCamera } from '@/lib/calls/devices';
 import { callBytesDelta, callBytesFromStats, recordDataUsage } from '@/lib/chat/data-usage';
@@ -1844,6 +1845,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // app that does not say: the call is drawn from the tracks alone, as before.
   const [peerMedia, setPeerMedia] = useState<MediaState | null>(null);
   const peerSaysRef = useRef(false);
+  // What we send on a weak network: everything, a small picture, or only the voice (lib/calls/adapt.ts).
+  const sendLevelRef = useRef<SendLevel>('full');
+  const [pictureHeld, setPictureHeld] = useState(false);
   const [activeCamera, setActiveCamera] = useState<'user'|'environment'>('user');
   const [cameraTurning, setCameraTurning] = useState(false);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
@@ -4044,7 +4048,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   /** Tells the other person's app how our microphone and camera are. */
   const sayMediaStateRef = useRef<(conn?: any) => void>(() => {});
   sayMediaStateRef.current = (conn = activeConnectionRef.current) => {
-    sendControl(conn, { t: 'state', ...mediaStateOf(localStreamRef.current) });
+    const ours = mediaStateOf(localStreamRef.current);
+    const hold = ours.cam && sendLevelRef.current === 'voice';
+    sendControl(conn, { t: 'state', ...ours, ...(hold ? { cam: false, hold } : {}) });
   };
   // One way to wire every call connection (outgoing, answered, reverse-dialled): the other
   // person's stream plays through the single <audio> element, and sending is tuned once connected.
@@ -4065,7 +4071,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           // Said by the call's connection, or by the one about to replace it.
           if (activeConnectionRef.current !== conn && pendingResumeRef.current !== conn && !opts.resume) return;
           peerSaysRef.current = true;
-          setPeerMedia((was) => (was && was.mic === m.mic && was.cam === m.cam ? was : { mic: m.mic, cam: m.cam }));
+          setPeerMedia((was) => (was && was.mic === m.mic && was.cam === m.cam && !!was.hold === !!m.hold ? was : { mic: m.mic, cam: m.cam, hold: m.hold }));
         } else if (m.t === 'bye') {
           sendControl(conn, { t: 'bye-ack' });
           // Any connection of this call may carry it: during a recovery each side can hold a different one.
@@ -4098,7 +4104,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           playRemoteAudio();
         }
         goLiveWhenConnectedRef.current(conn);
-        void tuneSenders(conn.peerConnection, { saver: dataSaverRef.current });
+        void tuneSenders(conn.peerConnection, { saver: dataSaverRef.current, level: sendLevelRef.current });
       };
       // PeerJS gives the stream when the answer arrives, before there is a path (ICE). Taking it then
       // dropped a connection that worked for one that did not yet: the voice was cut each time a camera
@@ -4283,9 +4289,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     if (r?.timer) clearTimeout(r.timer);
     setCallReconnecting(false);
   };
+  /** The connection in use replaced one whose path was lost (not a switch to video). */
+  const pathWasLostRef = useRef(false);
   const adoptConnectionRef = useRef<(conn: any) => void>(() => {});
   adoptConnectionRef.current = (conn: any) => {
     const old = activeConnectionRef.current;
+    if (reconnectRef.current) pathWasLostRef.current = true;
     activeConnectionRef.current = conn;
     setActiveConnection(conn);
     if (pendingResumeRef.current === conn) pendingResumeRef.current = null;
@@ -4381,21 +4390,37 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     });
   };
 
+  const sendAtRef = useRef<(level: SendLevel) => void>(() => {});
+  sendAtRef.current = (level) => {
+    if (level === sendLevelRef.current) return;
+    const held = level === 'voice'; const was = sendLevelRef.current === 'voice';
+    sendLevelRef.current = level;
+    void tuneSenders(activeConnectionRef.current?.peerConnection, { saver: dataSaverRef.current, level });
+    if (held === was) return;
+    sayMediaStateRef.current();
+    setPictureHeld(held);
+    if (held && mediaStateOf(localStreamRef.current).cam) toast.warning(tr("Weak network: your video is paused"), { duration: 5000 });
+  };
   // The path of the call, listened to every half second (lib/calls/network.ts): silence on it, or a change
   // of network, starts the recovery seconds before ICE says "disconnected". It runs with the page hidden too.
   useEffect(() => {
     if (callState !== 'active') return;
     let meter = createSilenceMeter(); let of: any = null; let changedAt = 0; let reading = false; let heard = 0;
+    const sending = callAdaptOn(address) ? createSendController(Date.now()) : null; let turn = 0;
     const id = setInterval(async () => {
       const conn = activeConnectionRef.current;
       const pc: RTCPeerConnection | undefined = conn?.peerConnection;
       if (!pc || reading) return;
-      if (of !== conn) { of = conn; meter = createSilenceMeter(); heard = 0; }
+      if (of !== conn) { of = conn; meter = createSilenceMeter(); heard = 0; if (sending) sendAtRef.current(sending.moved(Date.now(), pathWasLostRef.current)); pathWasLostRef.current = false; }
       reading = true;
       try {
         const now = Date.now();
-        const silent = meter.read(now, arrivals(await pc.getStats()));
+        const stats = await pc.getStats();
+        const silent = meter.read(now, arrivals(stats));
         if (activeConnectionRef.current !== conn) return;
+        // Every second, what this side sends (never while the path itself is being recovered).
+        turn += 1;
+        if (sending && turn % 2 === 0 && !reconnectRef.current) sendAtRef.current(sending.read(now, sendReading(stats), mediaStateOf(localStreamRef.current).cam));
         heard = silent === 0 ? heard + 1 : 0;
         if (!reconnectRef.current) { if (silent >= stallLimit(now, changedAt)) beginReconnectRef.current(); }
         // Heard again for two seconds before a new connection was ready: the old way is back, keep it.
@@ -4468,6 +4493,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     setShowCallSettings(false); setShowE2EE(false);
     setActiveCamera('user');
     setPeerMedia(null); peerSaysRef.current = false;
+    sendLevelRef.current = 'full'; setPictureHeld(false);
     setIsScreenSharing(false); // [AUDIT FIX] Reset screen sharing state
     setNetworkQuality('good'); // [AUDIT FIX] Reset network quality indicator
     isCallerRef.current = false;
@@ -5521,7 +5547,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         setLocalStream(withCamera);
         watchLocalTracksRef.current(withCamera);
         setIsCamOff(false);
-        void tuneSenders(activeConnectionRef.current?.peerConnection, { saver: dataSaverRef.current });
+        void tuneSenders(activeConnectionRef.current?.peerConnection, { saver: dataSaverRef.current, level: sendLevelRef.current });
         sayMediaStateRef.current();
         return;
       } catch { /* this browser wants a new connection: the way below */ }
@@ -5566,7 +5592,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     try {
       await putLocalTrackRef.current(track, await setDataSaverOn(navigator.mediaDevices, track, activeCamera, nextSaver));
       // The bitrate cap follows the camera: 0.5 Mbps in data saver, 2.5 Mbps (HD) otherwise.
-      void tuneSenders(activeConnectionRef.current?.peerConnection, { saver: nextSaver });
+      void tuneSenders(activeConnectionRef.current?.peerConnection, { saver: nextSaver, level: sendLevelRef.current });
       setDataSaver(nextSaver);
     } catch {
       toast.error(tr("Could not change data saver"));
@@ -11621,6 +11647,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   levelStream={remoteStream}
                   muted={peerMuted}
                   cameraOff={callType === 'video' && peerMedia?.cam === false}
+                  pictureHeld={peerMedia?.hold === true}
+                  noteLow={callType === 'video' && pipCorner[0] === 't'}
                 />
               )}
               {/* Design 170: whose picture the tile is, in words (the small one says "You" on its own). */}
@@ -11656,7 +11684,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 onTap={remoteVideoOn && localHasVideo && !isCamOff ? () => setCallSwapped((v) => !v) : undefined}
                 onSwitchCamera={!callViewsSwapped && localHasVideo && !isCamOff ? switchCamera : undefined}
                 label={callViewsSwapped ? tr("{value}'s camera. Tap to swap, drag to move", { value: callPeer ? getDisplayName(callPeer) : tr("Your contact") }) : tr("Your camera. Tap to swap, drag to move")}
-                caption={callViewsSwapped ? (callPeer ? getDisplayName(callPeer) : tr("Your contact")) : tr("You")}
+                caption={callViewsSwapped ? (callPeer ? getDisplayName(callPeer) : tr("Your contact")) : pictureHeld && !isCamOff ? tr("Paused") : tr("You")}
                 framed={callFramed}
               >
                 {callViewsSwapped ? (
@@ -12376,7 +12404,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  </li>
                )}
              </ul>
-             {msgDetails.mine && <p className="ld-small mb-4">{tr("Read shows only while read receipts are on.")}</p>}
+             {msgDetails.mine && <p className="ld-small !mb-4">{tr("Read shows only while read receipts are on.")}</p>}
              <dl className="text-[13.5px] text-[#4b4f3b] space-y-3">
                <div className="flex flex-col gap-0.5">
                  <dt className="text-[12px] font-semibold uppercase tracking-wider text-[#626554]">{tr("From")}</dt>

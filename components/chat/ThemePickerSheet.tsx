@@ -156,7 +156,7 @@ function ThemeTile({ theme, selected, onSelect }: { theme: ChatTheme; selected: 
         <span className="absolute right-[9%] bottom-[14%] h-[20%] w-[48%] rounded-full" style={{ backgroundColor: theme.accent }} />
         {selected && <SelectedDot />}
       </span>
-      <span className="ld-small block mt-1.5 px-0.5 truncate" style={{ color: 'var(--ld-ink)', fontWeight: selected ? 600 : 500 }}>{tr(theme.label)}</span>
+      <span className="ld-small block !mt-1.5 px-0.5 truncate" style={{ color: 'var(--ld-ink)', fontWeight: selected ? 600 : 500 }}>{tr(theme.label)}</span>
     </button>
   );
 }
@@ -195,7 +195,7 @@ function LockedTile({ label, how, preview, tall }: { label: string; how: string;
       <span className={`relative flex items-center justify-center w-full rounded-[10px] overflow-hidden ${tall ? "aspect-[3/4]" : "aspect-[4/3]"}`} style={preview} aria-hidden="true">
         <span className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: "var(--ld-ink)" }}><Lock size={16} strokeWidth={2.4} className="text-white" /></span>
       </span>
-      <span className="ld-small block mt-1.5 px-0.5 truncate" style={{ color: "var(--ld-ink)", fontWeight: 500 }}>{label}</span>
+      <span className="ld-small block !mt-1.5 px-0.5 truncate" style={{ color: "var(--ld-ink)", fontWeight: 500 }}>{label}</span>
       <span className="block px-0.5 text-[12px] text-[#626554] truncate">{how}</span>
     </a>
   );
@@ -233,7 +233,7 @@ function BubbleTile({ id, label, description, theme, wallpaper, selected, onSele
 
 function SectionTitle({ id, children, count }: { id: string; children: React.ReactNode; count?: number }) {
   return (
-    <h3 id={id} className="ld-label flex items-baseline gap-2 mb-2.5">
+    <h3 id={id} className="ld-label flex items-baseline gap-2 !mb-2.5">
       {children}
       {typeof count === "number" && <span className="font-medium normal-case tracking-normal">{count}</span>}
     </h3>
@@ -314,8 +314,8 @@ export function ThemePickerSheet({
   // Overlap, the game: first when there is something won, last while there is not.
   const playSection = (id: string, have: number, of: number, tiles: React.ReactNode) => (
     <section key={id} aria-labelledby={`${titleId}-${id}`} data-testid={id}>
-      <h3 id={`${titleId}-${id}`} className="ld-label flex items-baseline gap-2 mb-1">{tr("Won in Overlap")}<span className="font-medium normal-case tracking-normal">{have}/{of}</span></h3>
-      <p className="ld-meta mb-2.5">{tr("The game of Ledger Chat. What you win there, you use here.")}{" "}<a href={PLAY_HREF} className={`py-1.5 font-semibold underline underline-offset-2 ${FOCUS}`} style={{ color: "var(--ld-ink)" }}>{tr("Play")}</a></p>
+      <h3 id={`${titleId}-${id}`} className="ld-label flex items-baseline gap-2 !mb-1">{tr("Won in Overlap")}<span className="font-medium normal-case tracking-normal">{have}/{of}</span></h3>
+      <p className="ld-meta !mb-2.5">{tr("The game of Ledger Chat. What you win there, you use here.")}{" "}<a href={PLAY_HREF} className={`py-1.5 font-semibold underline underline-offset-2 ${FOCUS}`} style={{ color: "var(--ld-ink)" }}>{tr("Play")}</a></p>
       <div className="grid grid-cols-3 gap-2.5 items-start">{tiles}</div>
     </section>
   );
@@ -410,7 +410,7 @@ export function ThemePickerSheet({
                   {tab === "theme" && (
                     <>
                       {/* Design 225: what the chosen theme is, in words. */}
-                      <p className="ld-meta mb-4" role="status" data-testid="theme-hint">
+                      <p className="ld-meta !mb-4" role="status" data-testid="theme-hint">
                         <span style={{ color: 'var(--ld-ink)', fontWeight: 600 }}>{tr(theme.label)}</span>
                         {" · "}{tr(chatThemeHint(theme))}
                       </p>

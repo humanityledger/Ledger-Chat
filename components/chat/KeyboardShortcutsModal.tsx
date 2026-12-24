@@ -65,7 +65,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {SHORTCUTS.map(group => (
             <section key={group.section} aria-label={t(group.section)}>
-              <p className="ld-label px-1 mb-2">{t(group.section)}</p>
+              <p className="ld-label px-1 !mb-2">{t(group.section)}</p>
               <div className="ld-card">
                 {group.items.map((item, idx) => (
                   <div key={idx} className="ld-row" style={{ minHeight: 48 }}>

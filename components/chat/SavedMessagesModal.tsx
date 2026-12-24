@@ -73,7 +73,7 @@ export const SavedMessagesModal: React.FC<SavedMessagesModalProps> = ({ isOpen, 
         {savedMessages.length === 0 ? (
           <div className="flex flex-col items-center text-center py-10">
             <p className="ld-title">{t("No saved messages")}</p>
-            <p className="ld-meta mt-1 max-w-[300px]">{t("Hold a message, or right-click it, and choose Save message to keep it here.")}</p>
+            <p className="ld-meta !mt-1 max-w-[300px]">{t("Hold a message, or right-click it, and choose Save message to keep it here.")}</p>
           </div>
         ) : list.length === 0 ? (
           <p className="ld-meta text-center py-8">{t("No saved message matches.")}</p>
