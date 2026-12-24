@@ -3,6 +3,7 @@ import { announceLocalSettingsChange } from '@/lib/sync/bus';
 import { registerRemoteSettingsSink, setSynced, syncDeviceSync } from '@/lib/sync/runtime';
 import { chatTextPx } from '@/lib/chat/textSize';
 import { applyHighContrast } from '@/lib/chat/contrast';
+import { applyEmojiStyle } from '@/lib/chat/emoji-style';
 import { sanitizeSyncedSettings } from '@/lib/settings/sanitize';
 
 /**
@@ -588,6 +589,9 @@ class SettingsEnginePXE {
         break;
       case 'high_contrast':
         applyHighContrast(html, value);
+        break;
+      case 'emoji_style':
+        applyEmojiStyle(html, value);
         break;
     }
   }
