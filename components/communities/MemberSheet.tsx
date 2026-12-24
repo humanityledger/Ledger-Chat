@@ -31,16 +31,19 @@ export function RoleBadge({ role }: { role: CommunityRole }) {
   return <span className={`icon-btn inline-flex items-center gap-1 h-6 px-2 rounded-full text-[12px] font-semibold ${ROLE_TONE[role]}`}>{role !== 'MEMBER' && <ShieldCheck size={12} aria-hidden="true" />}{t(ROLE_LABEL[role])}</span>;
 }
 
-/** Loads the member list (members only; the server answers 404 to anyone else). */
-export function useCommunityMembers(communityId: string, refreshKey = 0) {
+/**
+ * Loads the member list (members only; the server answers 404 to anyone else). `fetchImpl` is the
+ * reader's own fetch, so the harness answers from fixtures (design 125); keep it stable across renders.
+ */
+export function useCommunityMembers(communityId: string, refreshKey = 0, fetchImpl?: typeof fetch) {
   const [members, setMembers] = useState<MemberRow[] | null>(null);
   useEffect(() => {
     let alive = true;
-    fetch(`/api/chat/communities/${encodeURIComponent(communityId)}/members`, { credentials: 'include', cache: 'no-store' })
+    (fetchImpl ?? fetch)(`/api/chat/communities/${encodeURIComponent(communityId)}/members`, { credentials: 'include', cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null)).then((d) => { if (alive) setMembers(Array.isArray(d?.members) ? d.members : []); })
       .catch(() => alive && setMembers([]));
     return () => { alive = false; };
-  }, [communityId, refreshKey]);
+  }, [communityId, refreshKey, fetchImpl]);
   return members;
 }
 

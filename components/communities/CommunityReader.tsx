@@ -46,6 +46,7 @@ import { QUICK_REACTIONS, encodeReaction, encodeReply, encodeUnreact, plainSnipp
 import { recordTiming } from '@/lib/perf/client-timings';
 import { CommunityMediaSheet } from '@/components/communities/CommunityMediaSheet';
 import { MemberSheet, MembersPanel, useCommunityMembers } from '@/components/communities/MemberSheet';
+import { ChannelColumn, StaffColumn } from '@/components/communities/CommunityColumns';
 import { PostBody, PollComposer } from '@/components/communities/PostBody';
 import { isControlMessage, type IndexInput } from '@/lib/communities/media-index';
 import { ContextMenu, useContextMenuTrigger, type MenuAt, type MenuItem } from '@/components/chat/ui/ContextMenu';
@@ -334,7 +335,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     fetchPosts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mlsGroup, xmtpClient, openOn]);
-  const memberRows = useCommunityMembers(communityId, peopleKey);
+  const memberRows = useCommunityMembers(communityId, peopleKey, f);
   const senders = useRef(new Map<string, string>());
   /** Authors whose address is being looked up now: asked once, however many reads happen meanwhile. */
   const asking = useRef(new Map<string, Promise<void>>());
@@ -1579,7 +1580,10 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const btn = 'min-h-[48px] min-w-[48px] px-4 rounded-2xl text-[18px] font-semibold flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#141900]/25';
 
   return (
-    <section className="lg-canvas flex-1 flex flex-col h-full min-h-0" aria-label={title}>
+    <section className="lg-canvas flex-1 flex h-full min-h-0 min-w-0" aria-label={title}>
+      {/* Design 125: on a wide screen the channels are a column beside the open one, not tabs. */}
+      {channels.length > 1 && <ChannelColumn channels={channels} activeId={activeChannel?.id ?? null} onPick={setActiveChannelId} />}
+      <div className="flex-1 flex flex-col h-full min-h-0 min-w-0">
       <header className="lg-bar relative z-20 shrink-0 flex items-center gap-2 px-3 sm:px-5 py-3">
         <button type="button" onClick={onBack} className={`${btn} lg-pill px-3 rounded-full`} style={{ color: INK }} aria-label={tr("Back to your communities")}>
           <span aria-hidden="true" className="text-[22px] leading-none">‹</span>
@@ -1609,7 +1613,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         </button>
       </header>
       {channels.length > 1 && (
-        <nav className="lg-bar relative z-10 shrink-0" aria-label={tr("Channels")}>
+        <nav className="lg-bar relative z-10 shrink-0 min-[1280px]:hidden" aria-label={tr("Channels")}>
           <ScrollRow rowClassName="items-center gap-2 px-3 sm:px-5 py-2">
           {channels.map((ch) => {
             const on = ch.id === activeChannel?.id;
@@ -2048,6 +2052,10 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         </div>
       </form>
       )}
+      </div>
+      {/* Design 125: who runs the community, from the member list the Members panel already shows (the
+          server gives it to members only); a tap opens their profile. */}
+      {memberRows && memberRows.length > 0 && <StaffColumn people={{ ownerAddress, members: memberRows }} me={me} nameFor={memberName} onOpen={setOpenMember} />}
     </section>
   );
 }
