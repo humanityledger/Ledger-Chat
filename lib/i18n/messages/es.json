@@ -7708,5 +7708,13 @@
  "This relay only lets its organisation in.": "Este relay solo deja entrar a su organización.",
  "It did not answer.": "No respondió.",
  "Type the relay's address.": "Escribe la dirección del relay.",
- "Your organisation's relays, or one of your own": "Los de tu organización o uno tuyo"
+ "Your organisation's relays, or one of your own": "Los de tu organización o uno tuyo",
+ "Scam or fake investment": "Estafa o inversión falsa",
+ "Pretends to be someone else": "Se hace pasar por otra persona",
+ "Spam": "Spam",
+ "Report an account": "Denunciar una cuenta",
+ "Details (optional)": "Detalles (opcional)",
+ "What happened, in your own words": "Qué ha pasado, con tus palabras",
+ "We send moderation this account's address, the reason and the details you wrote. No messages are sent. The chat stays end to end encrypted.": "Enviamos a moderación la dirección de esta cuenta, el motivo y los detalles que has escrito. No se envía ningún mensaje. El chat sigue cifrado de extremo a extremo.",
+ "The account is not told who reported it.": "La cuenta no sabrá quién la denunció."
 }

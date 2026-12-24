@@ -7708,5 +7708,13 @@
  "This relay only lets its organisation in.": "此中继只允许其组织使用。",
  "It did not answer.": "它没有响应。",
  "Type the relay's address.": "请输入中继的地址。",
- "Your organisation's relays, or one of your own": "你组织的中继，或你自己的中继"
+ "Your organisation's relays, or one of your own": "你组织的中继，或你自己的中继",
+ "Scam or fake investment": "诈骗或虚假投资",
+ "Pretends to be someone else": "冒充他人",
+ "Spam": "垃圾信息",
+ "Report an account": "举报账号",
+ "Details (optional)": "详细说明（可选）",
+ "What happened, in your own words": "用你自己的话说说发生了什么",
+ "We send moderation this account's address, the reason and the details you wrote. No messages are sent. The chat stays end to end encrypted.": "我们会把这个账号的地址、原因和你写的详细说明发给审核团队。不会发送任何消息。聊天仍然是端到端加密的。",
+ "The account is not told who reported it.": "该账号不会知道是谁举报了它。"
 }

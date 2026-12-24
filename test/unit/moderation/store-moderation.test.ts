@@ -36,7 +36,9 @@ describe('reporting', () => {
     expect(read('components/chat/ChatDetailsPanel.tsx')).toMatch(/onReport=\{onReport\}/);
     const v2 = read('components/terminal/LedgerChatV2.tsx');
     expect((v2.match(/onReport=\{\/\^0x\[0-9a-f\]\{40\}\$\/i\.test\(activePeer \|\| ''\) \? \(\) => setReportingAccount\(activePeer\) : undefined\}/g) ?? []).length).toBe(2);
-    expect(v2).toMatch(/JSON\.stringify\(\{ kind: 'account', reportedAddress: address, timestamp: Date\.now\(\), reason \}\)/);
+    // Design 195 (24 Dec 2026): the body is built by accountReportBody (kind "account", address, reason, details only when written).
+    expect(v2).toMatch(/JSON\.stringify\(accountReportBody\(address, reason, details, Date\.now\(\)\)\)/);
+    expect(read('lib/moderation/report-reasons.ts')).toMatch(/kind: 'account' as const, reportedAddress: address, timestamp: now, reason/);
     expect(v2).toMatch(/target="account"/);
   });
 });

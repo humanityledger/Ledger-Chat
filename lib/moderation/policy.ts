@@ -9,8 +9,9 @@
 export const REPORT_KINDS = ['message', 'account', 'member', 'community'] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 
-/** Report reasons the app offers (components/chat/ReportMessageSheet.tsx REPORT_REASONS). */
-export const REPORT_REASON_VALUES = ['spam', 'harassment', 'sexual', 'child_safety', 'other'] as const;
+/** Report reasons the app offers (components/chat/ReportMessageSheet.tsx REPORT_REASONS; for an account, also
+ * lib/moderation/report-reasons.ts ACCOUNT_REPORT_REASONS, design 195). */
+export const REPORT_REASON_VALUES = ['spam', 'harassment', 'sexual', 'child_safety', 'other', 'investment_scam', 'impersonation'] as const;
 
 export const EVIDENCE_MAX = 2000;
 export const MODERATION_REASON_MAX = 500;
