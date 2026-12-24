@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Ledger Chat</string>
+    <string name="host" translatable="false">ledgerchat.org</string>
+    <string name="launch_url" translatable="false">https://ledgerchat.org/chat?app=play</string>
+    <string name="provider_authority" translatable="false">org.ledgerchat.app.fileprovider</string>
+    <string name="shortcut_chats" translatable="false">Chats</string>
+    <string name="shortcut_communities" translatable="false">Communities</string>
+    <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://ledgerchat.org\" } }]</string>
+    <!-- The same as share_target in app/manifest.ts: the words go to the page and never to the server (public/sw.js). -->
+    <string name="share_target" translatable="false">{ \"action\": \"https://ledgerchat.org/share-target\", \"method\": \"POST\", \"enctype\": \"multipart/form-data\", \"params\": { \"title\": \"title\", \"text\": \"text\", \"url\": \"url\" } }</string>
+</resources>

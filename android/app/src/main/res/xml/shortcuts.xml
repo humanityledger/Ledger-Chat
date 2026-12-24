@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="chats" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_chats">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="org.ledgerchat.app"
+            android:targetClass="org.ledgerchat.app.LauncherActivity" android:data="https://ledgerchat.org/chat" />
+    </shortcut>
+    <shortcut android:shortcutId="communities" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_communities">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="org.ledgerchat.app"
+            android:targetClass="org.ledgerchat.app.LauncherActivity" android:data="https://ledgerchat.org/communities" />
+    </shortcut>
+</shortcuts>

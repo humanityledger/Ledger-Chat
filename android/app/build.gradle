@@ -1,0 +1,61 @@
+// The Android app of Google Play: ledgerchat.org opened full screen by Chrome (Trusted Web Activity). Based on the template of
+// Bubblewrap 1.28.1 (Google, Apache-2.0). It holds no message, no key and no money: docs/play/README.md.
+plugins {
+    id 'com.android.application'
+}
+
+// The upload key is never in the repository. The workflow (.github/workflows/android.yml) hands it over; without it the
+// release is built unsigned and Google Play does not take it.
+def uploadKey = System.getenv('ANDROID_UPLOAD_KEYSTORE')
+
+android {
+    namespace 'org.ledgerchat.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'org.ledgerchat.app' // For ever: Google Play never lets it change. Also in lib/platform/play-edition.ts.
+        // Android 10. Chrome, which draws the app, stopped updating on anything older.
+        minSdk 29
+        targetSdk 36
+        versionCode((System.getenv('ANDROID_VERSION_CODE') ?: '1') as Integer)
+        versionName(System.getenv('ANDROID_VERSION_NAME') ?: '1.0')
+    }
+
+    signingConfigs {
+        upload {
+            if (uploadKey) {
+                storeFile file(uploadKey)
+                storePassword System.getenv('ANDROID_UPLOAD_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('ANDROID_UPLOAD_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            if (uploadKey) signingConfig signingConfigs.upload
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+    }
+
+    bundle {
+        // One language of resources: the app's words are the site's.
+        language { enableSplit = false }
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

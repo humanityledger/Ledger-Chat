@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paper (docs/design/BRAND.md). The site has one tone, by day and by night. -->
+    <color name="paper">#FFF9F2</color>
+    <color name="icon_background">#FBFBFC</color>
+</resources>

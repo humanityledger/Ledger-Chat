@@ -1,0 +1,4 @@
+plugins {
+    // Each August Google asks for the next API level: raise compileSdk and targetSdk in app/build.gradle, and this with them.
+    id 'com.android.application' version '8.9.1' apply false
+}
