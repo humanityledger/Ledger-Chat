@@ -42,7 +42,7 @@ export function JoinRequestSentSheet({ name, onClose }: { name: string | null; o
             <LdIcon name="check" size={28} strokeWidth={2.2} />
           </span>
           <h2 id="join-request-sent-title" className="ld-title">{t('Request sent')}</h2>
-          <p className="ld-body mt-1" style={{ color: 'var(--ld-text-2)' }}>{name ? t('The admins of {name} decide whether you join.', { name }) : t('The admins of this community decide whether you join.')}</p>
+          <p className="ld-body !mt-1" style={{ color: 'var(--ld-text-2)' }}>{name ? t('The admins of {name} decide whether you join.', { name }) : t('The admins of this community decide whether you join.')}</p>
           <div className="w-full text-left mt-4">
             <LdNote icon="clock">{t('Until then you cannot read its posts. Once an admin approves you, it appears in Your communities.')}</LdNote>
           </div>

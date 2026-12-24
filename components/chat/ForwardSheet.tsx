@@ -54,7 +54,7 @@ export function ForwardSheet({ open, preview, targets, onSend, onClose }: {
         {targets.length === 0 ? (
           <div className="text-center py-8">
             <p className="ld-title">{t("No conversations yet")}</p>
-            <p className="ld-meta mt-1">{t("Start a conversation first, then you can forward messages to it.")}</p>
+            <p className="ld-meta !mt-1">{t("Start a conversation first, then you can forward messages to it.")}</p>
           </div>
         ) : list.length === 0 ? (
           <p className="ld-meta text-center py-6">{t("No chat matches.")}</p>

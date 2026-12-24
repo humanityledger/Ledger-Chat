@@ -54,7 +54,7 @@ export function ProblemReportForm({ diagnostics, busy, onSubmit, initialAttach =
   return (
     <form className="flex flex-col gap-4" data-testid="problem-report" onSubmit={(e) => { e.preventDefault(); if (ready) onSubmit({ area, body: body.trim(), diagnostics: attach ? diagnostics : null }); }}>
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="ld-label mb-1.5">{t('What does not work?')}</legend>
+        <legend className="ld-label !mb-1.5">{t('What does not work?')}</legend>
         <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2" role="radiogroup" aria-label={t('What does not work?')}>
           {PROBLEM_AREAS.map((a) => (
             <button key={a.value} type="button" role="radio" aria-checked={area === a.value} onClick={() => setArea(a.value)}
@@ -73,7 +73,7 @@ export function ProblemReportForm({ diagnostics, busy, onSubmit, initialAttach =
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <p className="ld-body" style={{ fontWeight: 500 }}>{t('Add technical data')}</p>
-            <p className="ld-small mt-0.5">{t('The version, the browser and the last errors of this tab. Addresses, links, long numbers and quoted text are taken out of the errors.')}</p>
+            <p className="ld-small !mt-0.5">{t('The version, the browser and the last errors of this tab. Addresses, links, long numbers and quoted text are taken out of the errors.')}</p>
           </div>
           <LdSwitch checked={attach} onChange={setAttach} label={t('Add technical data')} />
         </div>
@@ -88,7 +88,7 @@ export function ProblemReportForm({ diagnostics, busy, onSubmit, initialAttach =
                 <dd className="ld-meta break-words">{t(l.value, l.vars)}</dd>
               </div>
             ))}
-            <dd className="ld-small mt-1">{attach ? t('This is added to your ticket when you send it.') : t('Turn on «Add technical data» to add it. Nothing is added now.')}</dd>
+            <dd className="ld-small !mt-1">{attach ? t('This is added to your ticket when you send it.') : t('Turn on «Add technical data» to add it. Nothing is added now.')}</dd>
           </dl>
         )}
       </div>

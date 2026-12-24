@@ -1126,6 +1126,11 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Evidence: 5,617 unit tests, scripts/ui/gifts-e2e.ts 22/22 on an in-memory chain. Open: external audit, Base Sepolia deployment, legal review, real phones.
 - 23 Dec: first edition of the gifts, on: free, three a day, kept in our database (lib/gifts/free.ts, tables FreeGift and FreeGiftHand), with the same screens. Given from the chat or from a profile; wrapped until opened; on the profile of its owner with number, finish, giver and date. Not on a chain. Evidence: docs/audit/VERIFICATION_2026-12-23_FREE_GIFTS.md. Open: a real pair of accounts in production, legal text (OD-8), what happens to these gifts when the contract opens.
 
+## 24 Dec 2026 — Margins the stylesheet cancelled, outside Settings (claude/margenes-anulados)
+- 70 margins beside the ld- text classes did nothing (margin: 0 loads after Tailwind). They apply now; none was added or resized. «Archived stories» was on the edge of the screen.
+- test/unit/design/ld-text-margins.test.ts keeps them from coming back.
+- Evidence: docs/audit/VERIFICATION_2026-12-24_LOST_MARGINS.md. Not verified in Safari or on a phone.
+
 ## 24 Dec 2026 — XMTP of our own, phase F0 (claude/xmtp-f0-linea-base)
 - Plan in docs/plan/PROMPT_XMTP_PROPIO_2026-12-24.md: phases F0 to F11, attacks, budgets, the day of the move.
 - Fixed in lib/xmtp/v8 before anyone uses it: same inbox id on both networks (INBOX_NONCE, also in the agent), database named after the server and not its address (the SDK refused the old name), client closed when another server answers (NEXT_PUBLIC_XMTP_BACKEND_ID), `conversations` read as the property it is.

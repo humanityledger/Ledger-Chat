@@ -55,13 +55,13 @@ export function ReplyThreadSheet({ open, onClose, chatName, root, replies, onRep
         {root ? (
           <article className="ld-card px-4 py-3" aria-label={t('First message')}>
             <p className="ld-meta">{root.isMe ? t('You') : (root.name || t('Someone in this chat'))} · <span className="tabular-nums">{root.time}</span></p>
-            <p className="ld-body mt-1 whitespace-pre-wrap break-words select-text">{root.text}</p>
+            <p className="ld-body !mt-1 whitespace-pre-wrap break-words select-text">{root.text}</p>
           </article>
         ) : (
           <p className="ld-note" role="note">{t('The message that started this thread is not loaded on this device.')}</p>
         )}
 
-        <h3 className="ld-label mt-2">{t('Replies')}</h3>
+        <h3 className="ld-label !mt-2">{t('Replies')}</h3>
         {count === 0 ? (
           <p className="ld-meta">{t('No replies yet.')}</p>
         ) : (
@@ -74,7 +74,7 @@ export function ReplyThreadSheet({ open, onClose, chatName, root, replies, onRep
                   // Inline, so .ld-body's ink colour does not hide your own reply on its ink bubble.
                   style={r.isMe ? { background: 'var(--ld-ink)', color: 'var(--ld-surface)' } : { background: 'var(--ld-subtle)', color: 'var(--ld-ink)' }}
                 >{r.text}</p>
-                <span className="ld-small tabular-nums mt-0.5">{r.time}</span>
+                <span className="ld-small tabular-nums !mt-0.5">{r.time}</span>
               </li>
             ))}
           </ul>

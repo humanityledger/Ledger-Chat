@@ -48,8 +48,8 @@ export function ChatPickPane({
         {firstSync ? <FirstSyncPanel view={firstSync} onNewChat={onNewChat} /> : (
         <div className="w-full max-w-[420px] flex flex-col items-center text-center">
           <LedgerChatLogo variant="mark" size={56} />
-          <h1 className="ld-title mt-4">{tr("Choose a chat")}</h1>
-          <p className="ld-meta mt-1.5">{tr("Your messages are decrypted on this device.")}</p>
+          <h1 className="ld-title !mt-4">{tr("Choose a chat")}</h1>
+          <p className="ld-meta !mt-1.5">{tr("Your messages are decrypted on this device.")}</p>
           <p className="ld-meta">
             {tr("With a chat open, {search} searches in it. {all} shows every shortcut.", {
               search: shortcutLabel('k', platform),

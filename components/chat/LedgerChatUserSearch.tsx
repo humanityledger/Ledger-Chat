@@ -180,7 +180,7 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact, onScan,
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h2 id="add-contact-title" className="ld-title">{t("Add a contact")}</h2>
-              <p className="ld-meta mt-0.5">{t("Search by @username or 0x wallet address")}</p>
+              <p className="ld-meta !mt-0.5">{t("Search by @username or 0x wallet address")}</p>
             </div>
             <button type="button" onClick={onClose} className="ld-icon-btn shrink-0" aria-label={t("Close")}>
               <X size={18} aria-hidden="true" />
@@ -188,7 +188,7 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact, onScan,
           </div>
 
           <div>
-            <label htmlFor="add-contact-query" className="ld-label block mb-2">{t("Username")}</label>
+            <label htmlFor="add-contact-query" className="ld-label block !mb-2">{t("Username")}</label>
             <div className="flex items-center h-12 px-3 gap-2 rounded-[10px] border bg-[var(--ld-surface)]" style={{ borderColor: 'var(--ld-control-line)' }}>
               <Search size={18} aria-hidden="true" style={{ color: 'var(--ld-text-3)' }} className="shrink-0" />
               <input
@@ -222,13 +222,13 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact, onScan,
           ) : query.length === 0 ? (
             <div className="text-center py-6 px-2">
               <p className="ld-body" style={{ fontWeight: 500 }}>{t("Type a name or address to search the network.")}</p>
-              <p className="ld-meta mt-1">{t("You can search with {0} or paste a wallet address.", { 0: <strong className="font-semibold">{t("@username")}</strong> })}</p>
+              <p className="ld-meta !mt-1">{t("You can search with {0} or paste a wallet address.", { 0: <strong className="font-semibold">{t("@username")}</strong> })}</p>
             </div>
           ) : results.length === 0 ? (
             <div className="text-center py-6 px-2" role="status">
               <UserX size={24} strokeWidth={1.75} aria-hidden="true" className="mx-auto mb-2" style={{ color: 'var(--ld-text-3)' }} />
               <p className="ld-body" style={{ fontWeight: 500 }}>{t("No users found for \"{0}\"", { 0: <strong>{query}</strong> })}</p>
-              <p className="ld-meta mt-1">{t("Try searching by wallet address (0x...) or exact username.")}</p>
+              <p className="ld-meta !mt-1">{t("Try searching by wallet address (0x...) or exact username.")}</p>
             </div>
           ) : (
             <ul className="ld-card" data-testid="add-contact-results">

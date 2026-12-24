@@ -54,7 +54,7 @@ describe('No chat open on a wide screen (041)', () => {
   it('has the board structure: the app mark, one h1, one line each, a text button', () => {
     expect(pane).toContain('<LedgerChatLogo variant="mark" size={56} />');
     expect(pane.match(/<h1\b/g)?.length).toBe(1);
-    expect(pane).toContain('<h1 className="ld-title mt-4">{tr("Choose a chat")}</h1>');
+    expect(pane).toContain('<h1 className="ld-title !mt-4">{tr("Choose a chat")}</h1>');
     expect(pane).toContain('tr("Your messages are decrypted on this device.")');
     expect(pane).toContain('className="ld-btn ld-btn--text" data-testid="chat-pick-shortcuts"');
     expect(pane).toContain('{tr("See all shortcuts")}');
@@ -113,7 +113,7 @@ describe('The conversation on a wide screen: third column (061)', () => {
 
   it('groups the column sections in cards; the sheet keeps its glass group', () => {
     expect(contact).toContain("variant === 'column' ? 'ld-card flex flex-col px-3' : 'lg-group rounded-[18px] overflow-hidden px-4'");
-    expect(contact).toContain("variant === 'column' ? 'ld-label px-1 mb-2'");
+    expect(contact).toContain("variant === 'column' ? 'ld-label px-1 !mb-2'");
   });
 
   it('the conversation harness mounts the column', () => {

@@ -81,8 +81,8 @@ describe('FirstSyncPanel in the content column (030)', () => {
 
   it('has the board structure with ld pieces: one h1, the body line, a card, a note and New chat', () => {
     expect(panel.match(/<h1\b/g)?.length).toBe(1);
-    expect(panel).toContain('<h1 className="ld-title mt-4">{tr(view.title)}</h1>');
-    expect(panel).toContain('<p className="ld-meta mt-1.5">{tr(FIRST_SYNC_BODY)}</p>');
+    expect(panel).toContain('<h1 className="ld-title !mt-4">{tr(view.title)}</h1>');
+    expect(panel).toContain('<p className="ld-meta !mt-1.5">{tr(FIRST_SYNC_BODY)}</p>');
     expect(panel).toContain('<LdCard>');
     expect(panel).toContain('trailing={<LdStatus kind={view.chatsStatus}>{tr(view.chatsWord)}</LdStatus>}');
     expect(panel).toContain('<LdNote icon=');

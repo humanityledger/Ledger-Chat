@@ -37,7 +37,7 @@ describe('Appearance studio structure (225, 231)', () => {
   it('uses the ld title, meta, label and a 44 px close button', () => {
     expect(src).toContain('className="ld-title"');
     expect(src).toContain('className="ld-meta truncate"');
-    expect(src).toContain('className="ld-label flex items-baseline gap-2 mb-2.5"');
+    expect(src).toContain('className="ld-label flex items-baseline gap-2 !mb-2.5"');
     expect(src).toContain('className={`ld-icon-btn ${FOCUS}`}');
   });
 

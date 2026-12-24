@@ -160,7 +160,7 @@ const Row = ({
 const Group = ({ title, footer, variant, children }: { title?: string; footer?: string; variant: 'drawer' | 'column'; children: React.ReactNode }) => (
   <section aria-label={title} className={variant === 'column' ? '' : 'mb-5'}>
     {title && (
-      <h4 className={variant === 'column' ? 'ld-label px-1 mb-2' : 'text-[12.5px] font-semibold text-[#626554] px-1 mb-1.5'}>
+      <h4 className={variant === 'column' ? 'ld-label px-1 !mb-2' : 'text-[12.5px] font-semibold text-[#626554] px-1 mb-1.5'}>
         {title}
       </h4>
     )}
@@ -600,7 +600,7 @@ export const ContactInfoPanel: React.FC<ContactInfoPanelProps> = ({
             <div className="mb-4 flex items-center justify-center leading-none"><UserAvatar address={peerAddress} photo={profile?.avatarUrl} size={112} /></div>
             <h1 className="text-[24px] text-[#141900] text-center inline-flex items-center justify-center gap-1.5 max-w-full font-display font-normal leading-[1.25] tracking-[-0.045em]"><span className="truncate">{displayName}</span>{verifiedPerson.verified ? <GoldTick size={22} /> : null}</h1>
             {/* A group shows how many are in it (design 106), never its id. */}
-            {group ? <p className="ld-meta mt-1" data-testid="group-meta">{groupMetaLine(group.roster, tr)}</p>
+            {group ? <p className="ld-meta !mt-1" data-testid="group-meta">{groupMetaLine(group.roster, tr)}</p>
               : displayName !== shortAddr(peerAddress) && <p className="text-[14px] text-[#626554] font-mono tabular-nums mt-1">{shortAddr(peerAddress)}</p>}
             {verifiedPerson.verified ? (
               <p className="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold text-[#6e470c] bg-gradient-to-b from-[#fdf5e6] to-[#f6e7bf] ring-1 ring-[#e2c67f]">

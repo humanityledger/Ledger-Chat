@@ -168,8 +168,8 @@ export function BetaRequestForm({
             <span className="ld-meta tabular-nums">{t("Up to {n}", { n: places })}</span>
           </div>
         </div>
-        <p className="ld-meta mt-3">{t("When it arrives, come back to this page, sign in with your wallet and enter the code.")}</p>
-        {chatsOpen && <p className="ld-meta mt-1">{t("Meanwhile you can use messages, calls and communities.")}</p>}
+        <p className="ld-meta !mt-3">{t("When it arrives, come back to this page, sign in with your wallet and enter the code.")}</p>
+        {chatsOpen && <p className="ld-meta !mt-1">{t("Meanwhile you can use messages, calls and communities.")}</p>}
         {chatsOpen ? (
           <>
             <Link href="/chat" className={`${primaryClass} mt-7`} data-testid="beta-request-chats">{t("Go to my chats")}</Link>

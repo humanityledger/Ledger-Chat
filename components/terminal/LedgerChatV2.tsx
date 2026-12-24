@@ -12404,7 +12404,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  </li>
                )}
              </ul>
-             {msgDetails.mine && <p className="ld-small mb-4">{tr("Read shows only while read receipts are on.")}</p>}
+             {msgDetails.mine && <p className="ld-small !mb-4">{tr("Read shows only while read receipts are on.")}</p>}
              <dl className="text-[13.5px] text-[#4b4f3b] space-y-3">
                <div className="flex flex-col gap-0.5">
                  <dt className="text-[12px] font-semibold uppercase tracking-wider text-[#626554]">{tr("From")}</dt>
