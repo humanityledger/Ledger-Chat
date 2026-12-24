@@ -71,7 +71,7 @@ export function AgentsSettingsPanel() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto w-full px-4 py-5 pb-16 space-y-5" data-testid="agents-settings">
+    <div className="w-full space-y-5" data-testid="agents-settings">
       <div className="lg-card rounded-[20px] border border-[#e8e8e6] bg-white p-5 space-y-2">
         <p className="flex items-center gap-2 text-[15px] font-semibold text-[#141900]"><Bot size={18} strokeWidth={2} aria-hidden="true" />Ledger Agent</p>
         <p className="text-[14px] leading-relaxed text-[#4b4f3b]">{t('A linked agent, such as Claude Code on your computer, can message you here and ask before risky steps. It has its own identity, sees only your chat with it, and cannot send money or act as you.')}</p>

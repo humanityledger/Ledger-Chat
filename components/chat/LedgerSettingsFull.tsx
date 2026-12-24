@@ -31,13 +31,13 @@ import {
   Fingerprint, Zap, RefreshCw, AlertTriangle, Smartphone, Monitor,
   QrCode, Link, Unlink, Sun, Sliders, HardDrive, Archive, Clock,
   Mic, Video, VideoOff, WifiOff, BellOff, BellRing, EyeOff, FileText, Star, Hash,
-  ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, HelpCircle,
+  ChevronDown, Info, Send, ArrowDownToLine, ArrowUpFromLine, Cpu, ChevronLeft, BadgeCheck, Bot, Activity, BookOpen, LifeBuoy,
   Pencil, History, Gamepad2, Smile, Server,
 } from 'lucide-react';
 import { IdentitySettingsPanel, IdentitySummary } from '@/components/personhood/IdentitySettingsPanel';
 import { GoldTick, GoldTickFor } from '@/components/personhood/GoldTick';
 import { type SettingsGlyphName as MedallionGlyph } from '@/components/settings/Medallion';
-type SettingsGlyphName = MedallionGlyph | 'help' | 'about';
+type SettingsGlyphName = MedallionGlyph | 'agent' | 'status' | 'guides' | 'support' | 'about';
 import { useVerifiedName } from '@/lib/personhood/verified-names';
 import { useAccount, useBalance, useDisconnect, useSignMessage } from 'wagmi';
 import { toast } from 'sonner';
@@ -180,7 +180,7 @@ const Group = ({ title, footer, children }: {
 }) => (
   <div className="mb-5">
     {title && (
-      <p className="ld-label px-1 mb-2">
+      <p className="ld-label px-1 !mb-2">
         {title}
       </p>
     )}
@@ -190,7 +190,7 @@ const Group = ({ title, footer, children }: {
       {children}
     </div>
     {footer && (
-      <p className="ld-small px-1 mt-2">{footer}</p>
+      <p className="ld-small px-1 !mt-2">{footer}</p>
     )}
   </div>
 );
@@ -208,12 +208,12 @@ const SETTINGS_SECTIONS: { title: string; items: SettingsItem[] }[] = [
       { id: 'security', label: 'Security', sublabel: pinLockEnabled() ? 'PIN lock, encryption, IP hiding' : 'Encryption, IP hiding', glyph: 'security' as SettingsGlyphName },
       { id: 'privacy', label: 'Privacy', sublabel: 'Last seen, read receipts, disappearing messages', glyph: 'privacy' as SettingsGlyphName },
       // Agents that message their owner here (docs/design/AGENT_BRIDGE.md, packages/ledgerchat-agent).
-      { id: 'agents', label: 'Ledger Agent', sublabel: 'Give tasks to Claude on your computer', glyph: 'chat' as SettingsGlyphName },
-      { id: 'help', label: 'Help and service status', glyph: 'help' as SettingsGlyphName, href: '/status' },
+      { id: 'agents', label: 'Ledger Agent', sublabel: 'Give tasks to Claude on your computer', glyph: 'agent' as SettingsGlyphName },
+      { id: 'help', label: 'Help and service status', glyph: 'status' as SettingsGlyphName, href: '/status' },
       // Design 288 (23 Dec 2026): short articles inside the app, read with no request (lib/help/articles.ts).
-      { id: 'guides', label: 'Help articles', sublabel: 'What to do when messages or alerts do not arrive', glyph: 'help' as SettingsGlyphName },
+      { id: 'guides', label: 'Help articles', sublabel: 'What to do when messages or alerts do not arrive', glyph: 'guides' as SettingsGlyphName },
       // Tickets with Ledger Chat: abuse, a child at risk, account, payments, appeals (16 Dec 2026, app/support).
-      { id: 'support', label: 'Support and reports', sublabel: 'Write to Ledger Chat and follow your reports', glyph: 'help' as SettingsGlyphName, href: '/support' },
+      { id: 'support', label: 'Support and reports', sublabel: 'Write to Ledger Chat and follow your reports', glyph: 'support' as SettingsGlyphName, href: '/support' },
     ],
   },
   {
@@ -242,7 +242,8 @@ const SETTINGS_SECTIONS: { title: string; items: SettingsItem[] }[] = [
 
 /** The line icon for each section, on the ld-row icon tile. Gold only for the verified identity. */
 const SECTION_ICON: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number; style?: React.CSSProperties; 'aria-hidden'?: boolean }>> = {
-  profile: User, identity: BadgeCheck, security: Lock, privacy: Shield, help: HelpCircle, about: Info,
+  profile: User, identity: BadgeCheck, security: Lock, privacy: Shield, about: Info,
+  agent: Bot, status: Activity, guides: BookOpen, support: LifeBuoy,
   chat: Palette, notifications: Bell, calls: Phone, storage: Database, payments: Wallet,
 };
 
@@ -1208,8 +1209,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     </button>
                   )}
                 </div>
-                <p className="ld-meta mt-2">{tr(copy.text)}</p>
-                {homeScreen && <p className="ld-small mt-1">{tr("On iPhone and iPad, alerts arrive with Ledger Chat closed only after you add it to the Home Screen.")}</p>}
+                <p className="ld-meta !mt-2">{tr(copy.text)}</p>
+                {homeScreen && <p className="ld-small !mt-1">{tr("On iPhone and iPad, alerts arrive with Ledger Chat closed only after you add it to the Home Screen.")}</p>}
               </div>
 
               <Group
@@ -1360,7 +1361,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
 
 
               <Group title={tr("Records on this device")} footer={tr("The passphrase wraps record keys on this device only. Other people in the chat keep their own copies. Locking drops the key from memory. A passkey, when this browser has one, is preferred over a passphrase.")}>
-                <div className="px-4 py-3 flex flex-col gap-2">
+                <div className="py-3 flex flex-col gap-2">
                   <input
                     type="password"
                     autoComplete="new-password"
@@ -1646,15 +1647,15 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 return (
                   <div className="ld-card ld-card--pad mb-6" aria-busy={!storageUsage} data-testid="storage-summary">
                     {/* Design 203 (14 Dec 2026): the total on this device first, then each kind as a row. */}
-                    <p className="ld-meta mb-2">{tr("On this device")}</p>
+                    <p className="ld-meta !mb-2">{tr("On this device")}</p>
                     <div className="flex items-end gap-2 mb-3">
                       <p className="leading-none tabular-nums" style={{ fontSize: 36, fontWeight: 600, color: 'var(--ld-ink)' }}>{storageUsage ? shown.value : '…'}</p>
-                      <p className="ld-meta mb-1" style={{ fontSize: 16, fontWeight: 600 }}>{tr(shown.unit)}</p>
+                      <p className="ld-meta !mb-1" style={{ fontSize: 16, fontWeight: 600 }}>{tr(shown.unit)}</p>
                     </div>
                     <div className="w-full rounded-full h-2" style={{ background: 'var(--ld-line)' }} role="img" aria-label={tr("{value} {unit} used on this device", { value: shown.value, unit: tr(shown.unit) })}>
                       <div className="h-2 rounded-full" style={{ background: 'var(--ld-ink)', width: `${Math.max(pct, storageUsage ? 1 : 0)}%` }} />
                     </div>
-                    <p className="ld-small mt-2">{tr("Everything this site keeps in this browser, as the browser counts it.")}</p>
+                    <p className="ld-small !mt-2">{tr("Everything this site keeps in this browser, as the browser counts it.")}</p>
                     {storageUsage && (() => {
                       const opfs = storageUsage.opfsFiles.reduce((a, f) => a + f.bytes, 0);
                       const d = storageUsage.details;
@@ -1669,8 +1670,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                           {rows.map(r => { const f = formatBytes(r.bytes); return (
                             <li key={r.label} className="ld-row" style={{ paddingLeft: 0, paddingRight: 0, alignItems: 'flex-start' }}>
                               <span className="ld-row__text">
-                                <span className="ld-body" style={{ fontWeight: 500 }}>{r.label}</span>
-                                <span className="ld-small">{r.hint}</span>
+                                <span className="ld-body block" style={{ fontWeight: 500 }}>{r.label}</span>
+                                <span className="ld-small block">{r.hint}</span>
                               </span>
                               <span className="ld-body tabular-nums shrink-0" style={{ fontWeight: 600 }}>{f.value} {tr(f.unit)}</span>
                             </li>
@@ -1736,7 +1737,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                       : toast.error(tr("Could not copy. Select and copy it manually.")));
                   }}
                 />
-                <div className="px-4 py-3 border-t border-black/[0.04]">
+                <div className="py-3 border-t border-black/[0.04]">
                   {!editingZkTag ? (
                     <button
                       type="button"
@@ -1993,7 +1994,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                         </div>
                         <span className="text-[20px] font-semibold text-[#141900]" aria-hidden="true">A</span>
                       </div>
-                      <p className="ld-meta text-center mt-1 tabular-nums" role="status">{tr(names[level])} · {px} px</p>
+                      <p className="ld-meta text-center !mt-1 tabular-nums" role="status">{tr(names[level])} · {px} px</p>
                     </div>
                     <div className="ld-note"><span style={{ flex: 'none', marginTop: 2 }}><FileText size={16} aria-hidden="true" /></span><span>{tr("Changes the size of the text in your chats.")}</span></div>
                     {/* Design 235 (14 Dec 2026): on a computer, the browser's own zoom enlarges the whole window. */}
@@ -2059,7 +2060,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                   <div className="px-5 pb-5 flex flex-col gap-3" data-testid="free-space">
                     <div>
                       <h3 className="ld-title">{tr("Clear cache")}</h3>
-                      {total && <p className="ld-meta mt-1 tabular-nums">{tr("{value} {unit} on this device", { value: total.value, unit: tr(total.unit) })}</p>}
+                      {total && <p className="ld-meta !mt-1 tabular-nums">{tr("{value} {unit} on this device", { value: total.value, unit: tr(total.unit) })}</p>}
                     </div>
                     <p className="ld-label">{tr("What is removed")}</p>
                     <ul className="ld-card list-none m-0 p-0">
@@ -2162,7 +2163,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                     <div className="flex items-start gap-2">
                       <div className="flex-1 min-w-0">
                         <h3 className="ld-title">{tr("Manage media")}</h3>
-                        <p className="ld-meta mt-1 tabular-nums" aria-busy={!storageUsage}>{storageUsage ? tr("{value} {unit} on this device", { value: media.value, unit: tr(media.unit) }) : tr("Checking…")}</p>
+                        <p className="ld-meta !mt-1 tabular-nums" aria-busy={!storageUsage}>{storageUsage ? tr("{value} {unit} on this device", { value: media.value, unit: tr(media.unit) }) : tr("Checking…")}</p>
                       </div>
                       <button type="button" onClick={() => setModal(null)} className="ld-icon-btn" aria-label={tr("Close")}><X size={20} aria-hidden="true" /></button>
                     </div>

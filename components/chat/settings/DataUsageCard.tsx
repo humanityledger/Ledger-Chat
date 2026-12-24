@@ -64,7 +64,7 @@ export function DataUsageView({ usage, now, dataSaver, onDataSaver }: {
           );
         })}
       </ul>
-      {nothing && <p className="ld-small mt-2" data-testid="data-usage-empty">{t("Nothing counted yet this month.")}</p>}
+      {nothing && <p className="ld-small !mt-2 !mb-2" data-testid="data-usage-empty">{t("Nothing counted yet this month.")}</p>}
 
       {/* The whole row is the touch target (as Row in LedgerSettingsFull); the switch takes the keyboard. */}
       <div className="ld-row cursor-pointer select-none" style={{ paddingLeft: 0, paddingRight: 0 }} onClick={() => onDataSaver(!dataSaver)}>
@@ -86,8 +86,8 @@ export function DataUsageView({ usage, now, dataSaver, onDataSaver }: {
         </button>
       </div>
 
-      <p className="ld-small mt-2">{t("Counted on this device and never sent.")}</p>
-      <p className="ld-small mt-1">{t("Messages and the wallet are not counted here: their libraries do not report what they use.")}</p>
+      <p className="ld-small !mt-2">{t("Counted on this device and never sent.")}</p>
+      <p className="ld-small !mt-1">{t("Messages and the wallet are not counted here: their libraries do not report what they use.")}</p>
     </section>
   );
 }

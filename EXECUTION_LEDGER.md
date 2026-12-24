@@ -12,6 +12,9 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 24-Dic (Claude): Ajustes, tarjeta de identidad centrada y fallos de visibilidad | claude/ajustes-tarjeta-centrada
+  - Verificado: `npx vitest run test/unit` 6.284 pasan; 8 fallan igual sin el cambio (sin cliente de Prisma) y 2 son los tiempos de `hostile-messages`, que ejecutado solo pasó 3 de 3. Detalle: `docs/audit/VERIFICATION_2026-12-24_AJUSTES_VISIBILIDAD.md`.
+  - Falta: iPhone real, y los mismos márgenes anulados fuera de Ajustes.
 - [~] SESSION 24-Dic-W92 (Claude, scheduled run: one wave of PROMPT_INTEGRACION_TOTAL; fichas for the three screens whose doubt had no ficha: 015, 054, 004) | claude/wave-92-fichas-c
   - First: open PRs at 09:55 UTC: no `claude/wave-*` PR open (only dependabot #10 and #11); nothing to repair. main 98ce1ab; map-status.py gave 211 rows in «Integrado». Highest wave branch: 91.
   - Wave choice: «Solo diseño» left are 004 and 054 (open doubts since waves 32 and 36, no ficha) and 007 008 138 181 207 (excluded by this run's standing orders). «Falta una parte»: 088 123 214 have fichas that need the operator, 219 waits for counsel (OD-8), 015 had no ficha. Block C: all 19 have a ficha that needs the operator. No screen could be integrated without a decision, so this wave writes the three missing fichas.

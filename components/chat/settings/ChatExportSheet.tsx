@@ -86,11 +86,11 @@ export function ChatExportSheet({ peer, name, account, onClose, onPlainText }: C
         </div>
       </div>
       <div>
-        <label className="ld-label block mb-1.5" htmlFor="chat-export-pass">{t("Passphrase to encrypt the file")}</label>
+        <label className="ld-label block !mb-1.5" htmlFor="chat-export-pass">{t("Passphrase to encrypt the file")}</label>
         <input id="chat-export-pass" type="password" autoComplete="new-password" value={pass} onChange={(e) => { setPass(e.target.value); setError(null); }} className={FIELD} style={FIELD_STYLE} />
       </div>
       <div>
-        <label className="ld-label block mb-1.5" htmlFor="chat-export-pass2">{t("Repeat it")}</label>
+        <label className="ld-label block !mb-1.5" htmlFor="chat-export-pass2">{t("Repeat it")}</label>
         <input id="chat-export-pass2" type="password" autoComplete="new-password" value={confirm} onChange={(e) => { setConfirm(e.target.value); setError(null); }} className={FIELD} style={FIELD_STYLE} />
       </div>
       {shown ? <p role="alert" className="ld-meta" style={ERROR_STYLE}>{t(shown.key, shown.params)}</p> : null}

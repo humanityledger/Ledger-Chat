@@ -151,7 +151,7 @@ export function NotificationExceptionsSheet({ account, onClose, doNotDisturb, ch
           </button>
           <div className="flex-1 min-w-0 pt-[11px]">
             <h3 className="ld-title">{tr("Add an exception")}</h3>
-            <p className="ld-meta mt-1">{tr("The chat you choose alerts you even with Do not disturb.")}</p>
+            <p className="ld-meta !mt-1">{tr("The chat you choose alerts you even with Do not disturb.")}</p>
           </div>
         </div>
         {options === null ? (

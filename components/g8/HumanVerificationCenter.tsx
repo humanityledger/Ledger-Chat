@@ -96,11 +96,11 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
         <div className="flex items-start gap-4">
           <div className="min-w-0 flex-1">
             <p className="ld-label" style={{ color: 'var(--ld-text-3)' }}>{t('Identity verification')}</p>
-            <h2 id="g8-title" className="ld-title mt-1">
+            <h2 id="g8-title" className="ld-title !mt-1">
               {ph.loading ? t('Checking your verification') : ph.verified ? t('You are a verified person') : t('Identity not verified')}
             </h2>
             {ph.loading ? null : (
-              <p className="ld-meta mt-2 max-w-[460px]" style={{ color: 'var(--ld-text-2)' }}>
+              <p className="ld-meta !mt-2 max-w-[460px]" style={{ color: 'var(--ld-text-2)' }}>
                 {ph.verified
                   ? t('The mark appears next to your name.')
                   : t('Every Ledger Chat account belongs to one verified person: the chip of a passport or ID card and a face match, checked on the phone with ZKPassport.')}

@@ -127,7 +127,7 @@ export function BackupPasskeyCard({ address, domain }: { address: string; domain
           {step !== 'done' ? <p className="ld-meta">{t('Step {n} of 3', { n: stepNo })}</p> : null}
         </div>
       </div>
-      <p className="ld-body mt-3" style={{ color: 'var(--ld-text-2)' }}>
+      <p className="ld-body !mt-3" style={{ color: 'var(--ld-text-2)' }}>
         {step === 'done'
           ? t('It was tested and opens this account. Your current passkey keeps working as before.')
           : t('A second passkey for this same account, tied to {domain}. If ledgerchat.org ever stops working, it is the key that can open your account there, with the same address and balances. Messages kept only in this browser do not move with it.', { domain })}
