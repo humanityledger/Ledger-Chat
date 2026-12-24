@@ -114,28 +114,28 @@ page('Ayuda.dc.html', 'Ayuda y reporte de problemas', f'''<div class="scr">
     return { aria: on ? 'true' : 'false', track: on ? '#15171c' : '#d0d5dd', side: on ? 'flex-end' : 'flex-start', flip: () => this.setState({ on: !on }) };
   }''')
 
-# 15 Relay
+# 15 Relay (wave 89: the code's truth. The app picks the relay by itself, the first that answers,
+# so there is no choice to make; no latency figures (159, 181); the relay carries calls, not
+# notifications (the app does not use its push yet); the fingerprint stays a proposed function.)
+def relay_row(host, hint, kind, word, remove=False):
+    btn = '<button type="button" class="bs" style="flex: none; height: 36px; padding: 0 12px">Quitar</button>' if remove else ''
+    return f'<div class="row">{svg(P['server'], '#475061', 18, '2')}<span class="mx"><span class="t1" style="display: block">{host}</span><span class="t3" style="display: flex; flex-wrap: wrap; gap: 4px 8px">{hint}{status(kind, word)}</span></span>{btn}</div>'
+
 page('Relay.dc.html', 'Ledger Relay propio', f'''<div class="scr">
-  {header('Relay')}
+  {header('Relay', 'Para las llamadas')}
   <div class="body">
-    <div class="note">{svg(P['server'], '#475061', 16, '2')}<span>El relay conecta llamadas y avisos cuando no hay conexión directa. Solo pasa datos cifrados: no puede leerlos ni oírlos, pero sí ve tu IP.</span></div>
-    <p class="sec">Elige relay</p>
-    <div class="card" role="radiogroup" aria-label="Relay">{RADIO_LOOP % ('relays', '<span class="t3" style="flex: none">{{r.ms}}</span>')}</div>
+    <div class="note">{svg(P['server'], '#475061', 16, '2')}<span>Un relay lleva tus llamadas cuando no pueden conectarse directamente, y siempre mientras «Pasar siempre por relay» está activado. Solo pasa voz y vídeo cifrados, así que no puede escucharlos, pero ve tu IP y cuándo llamas.</span></div>
+    <p class="sec">Relays</p>
+    <div class="card" style="flex: none">{relay_row('relay.tuorganizacion.org', 'De tu organización', 'ok', 'Listo para llamadas')}{relay_row('casa.relay.org', 'Añadido en este dispositivo', 'danger', 'No responde', True)}</div>
+    <p class="t3" style="margin: 0">Las llamadas usan el que responde antes; si ninguno está listo, el de Ledger Chat.</p>
     <p class="sec">Añadir el tuyo</p>
-    <div class="card pad" style="display: flex; flex-direction: column; gap: 12px">
-      <div><label for="url" class="lab">Dirección</label><input id="url" class="fld" placeholder="relay.tudominio.org"></div>
-      <div><label for="fp" class="lab">Huella</label><input id="fp" class="fld" placeholder="La muestra tu relay al arrancar"><p class="t3" style="margin-top: 6px">[FUNCIÓN PROPUESTA] Con la huella, la app comprobaría que habla con tu relay y no con otro.</p></div>
+    <div class="card pad" style="flex: none; display: flex; flex-direction: column; gap: 12px">
+      <div><label for="url" class="lab">Dirección</label><input id="url" class="fld" placeholder="https://relay.tudominio.org"></div>
+      <p class="t3" style="margin: 0">[FUNCIÓN PROPUESTA] Con la huella, la app comprobaría que habla con tu relay y no con otro.</p>
     </div>
     <div style="flex: 1"></div>
     <p class="help" style="margin: 0"><a href="#" style="font-weight: 600">Cómo montar un Ledger Relay</a></p>
   </div>
   <div class="bar"><button type="button" class="bp">Probar y añadir</button></div>
-</div>''', script='''  constructor(p) { super(p); this.state = { pick: 'eu' }; }
-  renderVals() {
-    const s = this.state;
-    const defs = [['auto', 'Automático', 'El más rápido de Ledger Chat', ''], ['eu', 'Ledger Relay Europa', 'De Humanity Ledger', '38 ms'], ['own', 'casa.relay.org', 'Tuyo · añadido el 9 dic', '61 ms']];
-    return {
-      relays: defs.map(([id, label, hint, ms], i) => { const sel = s.pick === id; return Object.assign(''' + RADIO_JS % 'pick' + ''', { ms }); }),
-    };
-  }''')
+</div>''')
 print('batch3 ok')

@@ -26,6 +26,7 @@ import { ScheduleMeetingSheet } from '@/components/chat/ScheduleMeetingSheet';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { HistoryBackupSheet } from '@/components/chat/settings/HistoryBackupSheet';
 import { NodeChoiceSheet } from '@/components/chat/settings/NodeChoiceSheet';
+import { RelaySheet } from '@/components/chat/settings/RelaySheet';
 import { MutedChatsSheet } from '@/components/chat/settings/MutedChatsSheet';
 import { NotificationExceptionsSheet } from '@/components/chat/settings/NotificationExceptionsSheet';
 import { ChatExportSheet } from '@/components/chat/settings/ChatExportSheet';
@@ -48,7 +49,7 @@ import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 import { ChatFilesSheet } from '@/components/chat/ChatFilesSheet';
 
-export const HARNESS_SHEETS = ['ask-agent', 'burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'camera', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'call-waiting', 'backup', 'restore', 'aztec-node', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-archive', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
+export const HARNESS_SHEETS = ['ask-agent', 'burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'revoke', 'forward', 'photo-edit', 'camera', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'call-waiting', 'backup', 'restore', 'aztec-node', 'relay', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-archive', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -102,6 +103,18 @@ function SettingsSheetFrame({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+/** Relay sheet (209): one relay added on this device, kept in memory, never in the browser's storage. */
+function harnessRelayStorage(): Pick<Storage, 'getItem' | 'setItem'> {
+  const mem = new Map<string, string>([['hl.relays.user', JSON.stringify(['https://casa.relay.example'])]]);
+  return { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v) };
+}
+/** The organisation's relay answers with TURN; any other address does not answer. Nothing leaves the page. */
+const harnessRelayFetch: typeof fetch = async (input) => {
+  const url = String(input instanceof Request ? input.url : input);
+  if (url === 'https://relay.example.org/v0/info') return new Response(JSON.stringify({ protocol: 'ledger-relay/0', capabilities: { turn: true, signalling: true, blobs: false, push: false } }), { status: 200 });
+  if (url === 'https://relay.example.org/v0/turn') return new Response(JSON.stringify({ iceServers: [{ urls: 'turns:relay.example.org:5349', username: 'h', credential: 'h' }], ttl: 3600 }), { status: 200 });
+  throw new TypeError('Failed to fetch');
+};
 const plain = FIXTURE_MESSAGES.filter(m => !m.content.startsWith('__') && !m.content.startsWith('['));
 
 /** The article of designs 094 and 095, as data (nothing is sent or fetched). */
@@ -215,6 +228,10 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
       return <SettingsSheetFrame><HistoryBackupSheet account={HARNESS_ME} initialMode="restore" onClose={noop} /></SettingsSheetFrame>;
     case 'aztec-node':
       return <SettingsSheetFrame><NodeChoiceSheet onClose={noop} /></SettingsSheetFrame>;
+    // Settings › Calls › Relay (209): the organisation's relay ready for calls and one added on this
+    // device that does not answer. No network: the fetch is a stub and the list lives in memory.
+    case 'relay':
+      return <SettingsSheetFrame><RelaySheet onClose={noop} organisation={[{ url: 'https://relay.example.org', source: 'organisation' }]} pinned={false} storage={harnessRelayStorage()} fetchImpl={harnessRelayFetch} /></SettingsSheetFrame>;
     // Settings › Notifications › Muted chats (053): three fixture chats muted always, until tomorrow and for 8 hours.
     case 'muted':
       return <MutedHarness />;
