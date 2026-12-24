@@ -86,17 +86,18 @@ function LanguageRow({ locale, onPick }: { locale: Locale; onPick: (next: Locale
         type="button"
         data-testid="language-picker"
         onClick={() => setOpen(true)}
-        className="w-full flex items-center justify-between gap-3 py-3 border-b border-[#f2ede4] text-left"
+        className="ld-row"
+        style={{ paddingLeft: 0, paddingRight: 0 }}
       >
-        <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-[#f2ede4] text-[#141900] [&>svg]:w-[17px] [&>svg]:h-[17px]" aria-hidden="true">
-          <Languages />
+        <span className="ld-row__icon" aria-hidden="true">
+          <Languages size={18} />
         </span>
-        <span className="flex-1 min-w-0 pr-2">
-          <span className="block text-[15px] font-medium leading-tight text-[#141900]">{t('Language')}</span>
-          <span className="block text-[13px] text-[#626554] mt-0.5 leading-snug">{t('The page reloads in the language you choose.')}</span>
+        <span className="ld-row__text pr-2">
+          <span className="ld-body block" style={{ fontWeight: 500 }}>{t('Language')}</span>
+          <span className="ld-small block" style={{ marginTop: 1 }}>{t('The page reloads in the language you choose.')}</span>
         </span>
-        <span className="text-[15px] text-[#626554]" lang={locale === 'zh' ? 'zh-Hans' : locale}>{LOCALE_NAMES[locale]}</span>
-        <ChevronRight size={16} className="text-[#626554] shrink-0" aria-hidden="true" />
+        <span className="ld-meta" lang={locale === 'zh' ? 'zh-Hans' : locale}>{LOCALE_NAMES[locale]}</span>
+        <ChevronRight size={18} strokeWidth={2} aria-hidden="true" style={{ color: 'var(--ld-text-3)', flex: 'none' }} />
       </button>
       <Sheet open={open} title={t('Language')} onClose={() => setOpen(false)}>
         <div className="px-5 pb-4 flex flex-col gap-3" data-testid="language-list">

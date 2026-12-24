@@ -1,6 +1,6 @@
 'use client';
 /** Settings > Verified identity: the card, what it means, and removing it from this device. */
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useT } from '@/lib/i18n/client';
 import { clearLocalIdentity } from '@/lib/personhood/identity-local';
@@ -8,24 +8,46 @@ import { IdentityCard } from './IdentityCard';
 import { AztecCredentialCard } from './AztecCredentialCard';
 import { usePersonhoodIdentity } from './useIdentity';
 
+/** The full-size card needs this much room: under it "ZKPassport" and the dates break in two. */
+const LARGE_CARD_MIN = 480;
+
+/** Whether the place the card goes in is wide enough for the full size, by its own width (a phone, an iPad pane). */
+function useRoomForLargeCard() {
+  const [roomy, setRoomy] = useState(false);
+  const observer = useRef<ResizeObserver | null>(null);
+  const ref = useCallback((el: HTMLDivElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!el) return;
+    const measure = () => setRoomy(el.clientWidth >= LARGE_CARD_MIN);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    observer.current = new ResizeObserver(measure);
+    observer.current.observe(el);
+  }, []);
+  return { ref, roomy };
+}
+
 export function IdentitySummary({ wallet }: { wallet: string }) {
   const { loading, verified, since, identity } = usePersonhoodIdentity(wallet);
   if (loading || !verified) return null;
-  return <IdentityCard compact identity={identity} wallet={wallet} verifiedSince={since} />;
+  // The card stops at 440 px; where the list is wider (tablet, a zoomed-out page) it sits in the middle.
+  return <div className="flex justify-center"><IdentityCard compact identity={identity} wallet={wallet} verifiedSince={since} /></div>;
 }
 
 export function IdentitySettingsPanel({ wallet }: { wallet: string }) {
   const t = useT();
   const { loading, verified, since, identity, refresh, name, needsName } = usePersonhoodIdentity(wallet);
   const [busy, setBusy] = useState(false);
+  const { ref: cardRef, roomy } = useRoomForLargeCard();
 
-  if (loading) return <div className="max-w-2xl mx-auto w-full px-4 py-8 text-[14px] text-[#626554]">{t('Checking your account…')}</div>;
+  if (loading) return <div className="w-full py-3 text-[14px] text-[#626554]">{t('Checking your account…')}</div>;
 
   return (
-    <div className="max-w-2xl mx-auto w-full px-4 py-5 pb-16 space-y-5">
+    <div className="w-full space-y-5">
       {verified ? (
         <>
-          <div className="flex justify-center"><IdentityCard large identity={identity} wallet={wallet} verifiedSince={since} /></div>
+          <div ref={cardRef} className="flex justify-center"><IdentityCard large={roomy} identity={identity} wallet={wallet} verifiedSince={since} /></div>
           {needsName ? (
             // Verified before the name was kept: one more scan adds the name shown with the gold tick.
             <div className="rounded-[20px] border border-[#eadfc4] bg-gradient-to-br from-[#fffdf7] to-[#f6ecd2] p-5 space-y-3">

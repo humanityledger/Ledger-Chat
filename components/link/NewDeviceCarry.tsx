@@ -16,7 +16,7 @@ export function NewDeviceCarry() {
   const t = useT();
   return (
     <section aria-labelledby="new-device-carry-title" data-testid="new-device-carry" className="mb-4">
-      <h4 id="new-device-carry-title" className="ld-label mb-2">{t('What comes to a new device')}</h4>
+      <h4 id="new-device-carry-title" className="ld-label !mb-2">{t('What comes to a new device')}</h4>
       <ul className="ld-card list-none p-0">
         {NEW_DEVICE_CARRY.map((row) => (
           <li key={row.id} className="ld-row">

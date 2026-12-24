@@ -73,8 +73,9 @@ export function HelpArticlesView({ articles = HELP_ARTICLES, onOpen }: { article
     <div className="flex flex-col gap-3" data-testid="settings-help-articles">
       <LdCard>
         <ul className="list-none m-0 p-0">
-          {articles.map((a) => (
-            <li key={a.id}>
+          {articles.map((a, i) => (
+            // The hairline is on the item: each row is the first child of its own <li>, where ld-row draws none.
+            <li key={a.id} style={i ? { borderTop: '1px solid var(--ld-divider)' } : undefined}>
               <button type="button" className="ld-row w-full text-left" data-help-article={a.id} onClick={() => onOpen(a.id)}>
                 <span className="ld-row__text"><span className="ld-body" style={{ display: 'block', fontWeight: 500 }}>{t(a.title)}</span></span>
                 <ChevronRight size={18} strokeWidth={2} style={{ color: 'var(--ld-text-3)', flex: 'none' }} aria-hidden="true" />

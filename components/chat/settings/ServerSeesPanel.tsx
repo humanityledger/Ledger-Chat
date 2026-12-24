@@ -59,10 +59,10 @@ export function ServerSeesPanel({ onClose }: { onClose: () => void }) {
         <ExternalLink size={14} aria-hidden="true" />
       </a>
 
-      <p className="ld-label mb-2">{t('It cannot read')}</p>
+      <p className="ld-label !mb-2">{t('It cannot read')}</p>
       <Rows rows={SERVER_CANNOT_READ} kind="encrypted" />
 
-      <p className="ld-label mb-2">{t('It can see')}</p>
+      <p className="ld-label !mb-2">{t('It can see')}</p>
       <Rows rows={SERVER_CAN_READ} kind="seen" />
 
       <div className="ld-note">
