@@ -148,10 +148,10 @@ describe('/connect and /wallet', () => {
     expect(v).toContain('if ((p.ethereumAccess || p.ethereumExits) && p.showLegacyWallets) return <EthereumEntry {...p} />;');
     // R6, option B: after the date the option names what it does now and lands on /wallet.
     expect(v).toContain('window.location.assign("/connect?wallet=1&redirect=%2Fwallet")');
-    expect(read('components/landing/ConnectPage.tsx')).toContain('ethereumExits={ethereumExitsOnly()}');
+    expect(read('components/landing/ConnectPage.tsx')).toContain('ethereumExits={money && ethereumExitsOnly()}');
     expect(read('components/landing/ConnectPage.tsx')).toContain('!isEthereumAccessPath(targetPath) && documentNeededFor(targetPath)');
     expect(v).toMatch(/\{p\.ethereumAccess \? \(\s*<Option icon=\{Wallet\} name=\{t\("Enter with an Ethereum wallet"\)\}/);
-    expect(read('components/landing/ConnectPage.tsx')).toContain('ethereumAccess={ethereumAccessOpen()}');
+    expect(read('components/landing/ConnectPage.tsx')).toContain('ethereumAccess={money && ethereumAccessOpen()}');
   });
   it('8 Dec 2026: after signing in, an unverified account goes where everyone goes while the access is open', () => {
     expect(read('components/landing/ConnectPage.tsx')).toContain('ph.verified === false && !ethereumAccessOpen()');

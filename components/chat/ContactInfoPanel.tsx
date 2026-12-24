@@ -15,6 +15,7 @@ import { agreementMessageKind, isAgreementMessage } from '@/lib/aztec/agreement-
 import { GiftShelf } from '@/components/gifts/GiftShelf';
 import { parseAttachmentMessage } from '@/lib/chat/remote-attachment';
 import { useT } from '@/lib/i18n/client';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { useBackLayer } from '@/hooks/useMobileBackStack';
@@ -235,6 +236,7 @@ export function ContactInfoSections({
   peerAddress, displayName, myAddress, messages = [], variant, onBlock, onGift, onReport, onClearChat, isMuted: mutedProp, onToggleMute, client, group,
 }: ContactInfoSectionsProps) {
   const tr = useT();
+  const money = useMoneyInApp();
   const key = (peerAddress || '').toLowerCase();
   const compact = variant === 'column';
   const profile = usePeerProfile(peerAddress);
@@ -392,7 +394,7 @@ export function ContactInfoSections({
 
         <Group title={tr("Media and files")} {...g}>
           <Row compact={compact} icon={<ImageIcon {...ICON} />} label={tr("Photos and files")} value={String(chatFiles.media.length + chatFiles.files.length)} onTap={() => setFilesTab(firstChatFilesTab(chatFiles))} />
-          <Row compact={compact} icon={<Wallet {...ICON} />} label={tr("Payments")} value={String(shared.payments)} />
+          {money && <Row compact={compact} icon={<Wallet {...ICON} />} label={tr("Payments")} value={String(shared.payments)} />}
           <Row compact={compact} icon={<LinkIcon {...ICON} />} label={tr("Links")} value={String(chatFiles.links.length)} onTap={() => setFilesTab('links')} />
         </Group>
 
