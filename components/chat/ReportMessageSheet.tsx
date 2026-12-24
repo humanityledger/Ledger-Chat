@@ -66,7 +66,7 @@ export function ReportMessageSheet({ open, preview, onReport, onClose, target = 
       <div className="px-5 pb-4 flex flex-col gap-3" data-testid="report-sheet">
         <div className="ld-card px-4 py-3">
           <p className="ld-small">{target === 'account' ? t("Reported account") : target === 'community' ? t("Reported community") : t("Reported message")}</p>
-          <p className="ld-body mt-0.5 line-clamp-3 break-words">{preview}</p>
+          <p className="ld-body !mt-0.5 line-clamp-3 break-words">{preview}</p>
         </div>
         <LdRadioGroup<ReportReason>
           label={t("Reason")}
@@ -76,7 +76,7 @@ export function ReportMessageSheet({ open, preview, onReport, onClose, target = 
         />
         {account && (
           <div>
-            <label htmlFor="report-account-details" className="ld-body block mb-1.5" style={{ fontWeight: 600 }}>{t("Details (optional)")}</label>
+            <label htmlFor="report-account-details" className="ld-body block !mb-1.5" style={{ fontWeight: 600 }}>{t("Details (optional)")}</label>
             <textarea
               id="report-account-details"
               data-testid="report-account-details"

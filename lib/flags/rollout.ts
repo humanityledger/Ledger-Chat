@@ -43,4 +43,5 @@ export function inRollout(value: string | null | undefined, key: string | null |
 export const ROLLOUT_SALT = {
   nativeHistory: 'xmtp-native-history-v1',
   eventsSse: 'events-sse-v1',
+  callAdapt: 'call-adapt-v1',
 } as const;

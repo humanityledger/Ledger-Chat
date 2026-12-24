@@ -58,7 +58,7 @@ export default function ArticleReader({ article, author, onClose }: { article: A
               {article.title ? <h1 className="ld-display"><Inline text={article.title} /></h1> : null}
               {article.subtitle ? <p className="mt-2 text-[17px] leading-[26px]" style={{ color: 'var(--ld-text-2)' }}><Inline text={article.subtitle} /></p> : null}
               {/* Who wrote it (when the caller knows) and the reading time, as one meta line under the title. */}
-              <p className="ld-meta mt-2 flex flex-wrap items-center gap-x-2" data-testid="article-meta">
+              <p className="ld-meta !mt-2 flex flex-wrap items-center gap-x-2" data-testid="article-meta">
                 {author ? <span className="inline-flex items-center gap-2">{author}<span aria-hidden="true">·</span></span> : null}
                 <span>{t('{n} min read · {w} words', { n: readingMinutes(article), w: wordCount(article) })}</span>
               </p>

@@ -61,7 +61,7 @@ export function EmptyState({ icon, title, text, action }: { icon?: React.ReactNo
     <div className="flex flex-col items-center text-center px-8 py-14">
       {icon && <span className="w-14 h-14 rounded-full lg-tile text-[#4b4f3b] flex items-center justify-center mb-4" aria-hidden="true">{icon}</span>}
       <p className="ld-title">{title}</p>
-      {text && <p className="ld-meta mt-1 max-w-[300px]">{text}</p>}
+      {text && <p className="ld-meta !mt-1 max-w-[300px]">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -178,7 +178,7 @@ export function Sheet({
             <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
               <div className="min-w-0">
                 <h2 id={id} className="text-[17px] font-semibold tracking-[-0.01em] text-[#141900] inline-flex items-center gap-1.5 max-w-full"><span className="truncate">{title}</span>{titleAddon}</h2>
-                {subtitle && <p className="ld-meta mt-0.5">{subtitle}</p>}
+                {subtitle && <p className="ld-meta !mt-0.5">{subtitle}</p>}
               </div>
               <IconButton label={t("Close")} onClick={onClose} className="-mr-1.5 -mt-1">
                 <X size={18} strokeWidth={1.9} />

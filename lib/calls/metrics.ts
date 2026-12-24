@@ -151,6 +151,8 @@ export function callQualityFromStats(
   const counters: LossCounters = new Map();
   let poor = iceState === 'disconnected';
   stats.forEach((r: any) => {
+    // How the other side gets us: a call is not good when only one of the two hears well.
+    if (r?.type === 'remote-inbound-rtp' && r.fractionLost > 0.1) poor = true;
     if (r?.type !== 'inbound-rtp') return;
     const lost = Number(r.packetsLost) || 0;
     const received = Number(r.packetsReceived) || 0;

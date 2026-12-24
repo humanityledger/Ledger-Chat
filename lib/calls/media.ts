@@ -18,6 +18,7 @@
  *     (lib/calls/ice.ts).
  */
 
+import type { SendLevel } from '@/lib/calls/adapt';
 import { hasStun, shapeIceServers } from './ice';
 import { organisationRelays, relayEnabled } from '@/lib/relay/relays';
 import { iceFromRelays } from '@/lib/relay/client';
@@ -114,7 +115,7 @@ export function preferRed(sdp: string): string {
 }
 
 type SenderLike = {
-  track: { kind: string; contentHint?: string } | null;
+  track: { kind: string; contentHint?: string; getSettings?: () => { width?: number; height?: number } } | null;
   getParameters: () => any;
   setParameters: (p: any) => Promise<void>;
 };
@@ -127,10 +128,15 @@ type SenderLike = {
  */
 export const CAMERA_MAX_BITRATE = 2_500_000;
 export const CAMERA_SAVER_BITRATE = 500_000;
+/** The small picture of a bad network (lib/calls/adapt.ts): 180 lines, 12 a second. */
+export const CAMERA_LIGHT = { bitrate: 100_000, fps: 12, lines: 180 };
+/** Voice, by level: Opus stays clear at 16 kbps and leaves room on a way out of 60. */
+export const VOICE_BITRATE = { full: 32_000, light: 24_000, voice: 16_000 } as const;
 
 /** Sending priorities and caps. Best effort: a browser that refuses a field keeps its default. */
-export async function tuneSenders(pc: { getSenders: () => SenderLike[] } | null | undefined, opts: { screen?: boolean; saver?: boolean } = {}) {
+export async function tuneSenders(pc: { getSenders: () => SenderLike[] } | null | undefined, opts: { screen?: boolean; saver?: boolean; level?: SendLevel } = {}) {
   if (!pc?.getSenders) return;
+  const level = opts.level ?? 'full';
   await Promise.all(
     pc.getSenders().map(async (sender) => {
       const kind = sender.track?.kind;
@@ -142,11 +148,21 @@ export async function tuneSenders(pc: { getSenders: () => SenderLike[] } | null 
           if (kind === 'audio') {
             e.priority = 'high';
             e.networkPriority = 'high';
+            e.maxBitrate = VOICE_BITRATE[level];
           } else if (opts.screen) {
             e.maxBitrate = 2_500_000;
             e.maxFramerate = 15;
             e.priority = 'medium';
+          } else if (level !== 'full') {
+            // 'voice': the picture stops, and starts again with a key frame when this is true.
+            e.active = level !== 'voice';
+            e.maxBitrate = CAMERA_LIGHT.bitrate;
+            e.maxFramerate = CAMERA_LIGHT.fps;
+            const { width = 0, height = 0 } = sender.track?.getSettings?.() ?? {};
+            e.scaleResolutionDownBy = Math.max(1, Math.min(width, height) / CAMERA_LIGHT.lines || 1);
+            e.priority = 'low';
           } else {
+            e.active = true;
             e.maxBitrate = opts.saver ? CAMERA_SAVER_BITRATE : CAMERA_MAX_BITRATE;
             e.maxFramerate = opts.saver ? 15 : 30;
             e.scaleResolutionDownBy = 1; // send what the camera captures; congestion control scales on its own

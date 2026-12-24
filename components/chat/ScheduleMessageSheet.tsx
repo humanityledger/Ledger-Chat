@@ -116,7 +116,7 @@ export function ScheduleMessageSheet({ isOpen, onSchedule, onClose }: ScheduleMe
         />
         {choice === 'custom' && (
           <div>
-            <label htmlFor="schedule-at" className="ld-label block mb-1.5">{tr("Date and time")}</label>
+            <label htmlFor="schedule-at" className="ld-label block !mb-1.5">{tr("Date and time")}</label>
             <input
               id="schedule-at"
               type="datetime-local"

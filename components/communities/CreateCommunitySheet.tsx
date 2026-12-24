@@ -170,14 +170,14 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
           <div className="px-6 pb-2" data-testid="create-community-basics">
             <div className="flex flex-col items-center pt-2 pb-5">
               <span className="block w-[72px] h-[72px]"><WalletGlyph address={seed} size={72} /></span>
-              <p className="ld-meta text-center mt-3 max-w-[320px]" data-testid="create-community-privacy">{isPrivate ? t('Posts are end-to-end encrypted. Only members can read them; our server never stores them.') : t(OPEN_VISIBILITY_SENTENCE)}</p>
+              <p className="ld-meta text-center !mt-3 max-w-[320px]" data-testid="create-community-privacy">{isPrivate ? t('Posts are end-to-end encrypted. Only members can read them; our server never stores them.') : t(OPEN_VISIBILITY_SENTENCE)}</p>
             </div>
-            <label className="block ld-meta font-semibold mb-1.5" style={{ color: 'var(--ld-ink)' }} htmlFor="cc-name">{t('Name')}</label>
+            <label className="block ld-meta font-semibold !mb-1.5" style={{ color: 'var(--ld-ink)' }} htmlFor="cc-name">{t('Name')}</label>
             <input id="cc-name" autoFocus value={name} maxLength={MAX_NAME} onChange={(e) => setName(e.target.value)} placeholder={t('e.g. Madrid builders')} className={field} />
-            <p className="text-right ld-small mt-1 tabular-nums">{name.length}/{MAX_NAME}</p>
-            <label className="block ld-meta font-semibold mb-1.5" style={{ color: 'var(--ld-ink)' }} htmlFor="cc-desc">{t('Description')} <span className="font-normal">({t('optional')})</span></label>
+            <p className="text-right ld-small !mt-1 tabular-nums">{name.length}/{MAX_NAME}</p>
+            <label className="block ld-meta font-semibold !mb-1.5" style={{ color: 'var(--ld-ink)' }} htmlFor="cc-desc">{t('Description')} <span className="font-normal">({t('optional')})</span></label>
             <textarea id="cc-desc" value={desc} maxLength={MAX_DESC} rows={3} onChange={(e) => setDesc(e.target.value)} placeholder={t('What is this community about?')} className={`${field} resize-none`} />
-            <p className="ld-label mt-5 mb-2">{t('Who can join?')}</p>
+            <p className="ld-label !mt-5 !mb-2">{t('Who can join?')}</p>
             <LdRadioGroup<'private' | 'public'>
               label={t('Who can join?')}
               value={isPrivate ? 'private' : 'public'}
@@ -189,13 +189,13 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
             />
             <div className="mt-3"><LdNote>{t('To approve each person before they join, turn it on after creating it in Manage › Moderation and slow mode.')}</LdNote></div>
             <button type="button" disabled={!name.trim()} onClick={() => setStep('channels')} className="ld-btn ld-btn--primary mt-5">{t('Continue')}</button>
-            <p className="ld-small text-center mt-2">{t('Step 2: the first channel and a welcome message.')}</p>
+            <p className="ld-small text-center !mt-2">{t('Step 2: the first channel and a welcome message.')}</p>
           </div>
         )}
 
         {(step === 'channels' || step === 'creating') && (
           <div className="px-6 pb-2" data-testid="create-community-channels">
-            <p className="ld-body pt-2 mb-3" style={{ color: 'var(--ld-text-2)' }}>{t('Start with few channels. You can add more when you need them, in Manage › Channels.')}</p>
+            <p className="ld-body pt-2 !mb-3" style={{ color: 'var(--ld-text-2)' }}>{t('Start with few channels. You can add more when you need them, in Manage › Channels.')}</p>
             <div className="ld-card">
               <div className="ld-row">
                 <span className="ld-row__icon" aria-hidden="true"><span className="ld-title">#</span></span>
@@ -206,9 +206,9 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
                 {isPrivate ? <Lock size={17} strokeWidth={2} aria-label={t('End-to-end encrypted')} /> : <Globe size={17} strokeWidth={2} aria-label={t('Public')} />}
               </div>
             </div>
-            <label className="block ld-meta font-semibold mt-5 mb-1.5" style={{ color: 'var(--ld-ink)' }} htmlFor="cc-welcome">{t('Welcome message')} <span className="font-normal">({t('optional')})</span></label>
+            <label className="block ld-meta font-semibold !mt-5 !mb-1.5" style={{ color: 'var(--ld-ink)' }} htmlFor="cc-welcome">{t('Welcome message')} <span className="font-normal">({t('optional')})</span></label>
             <textarea id="cc-welcome" value={welcome} maxLength={MAX_WELCOME} rows={2} disabled={step === 'creating'} onChange={(e) => setWelcome(e.target.value)} placeholder={t('The first post new members will see')} className={`${field} resize-none`} />
-            {error && <p className="mt-3 ld-meta flex items-start gap-2" style={{ color: 'var(--ld-danger)' }} role="alert"><LdIcon name="alert" size={16} strokeWidth={2} />{error}</p>}
+            {error && <p className="!mt-3 ld-meta flex items-start gap-2" style={{ color: 'var(--ld-danger)' }} role="alert"><LdIcon name="alert" size={16} strokeWidth={2} />{error}</p>}
             {step === 'creating'
               ? <div className="mt-5" role="status" aria-live="polite"><LdNote icon="clock">{status}</LdNote></div>
               : <button type="button" onClick={() => void create()} className="ld-btn ld-btn--primary mt-5">{t('Create «{name}»', { name: name.trim() })}</button>}

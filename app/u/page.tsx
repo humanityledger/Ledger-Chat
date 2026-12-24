@@ -34,7 +34,7 @@ export default function ProfileLinkPage() {
         <div className="w-full max-w-sm flex flex-col gap-3">
           <div className="ld-card ld-card--pad text-center" role={bad ? 'alert' : 'status'}>
             <h1 className="ld-title">{bad ? t("This link is not complete") : t("Opening Ledger Chat…")}</h1>
-            <p className="ld-meta mt-2">
+            <p className="ld-meta !mt-2">
               {bad ? t("Ask the person for their link or QR code again.") : t("Sign in, and the chat with the person who shared this link opens.")}
             </p>
           </div>
