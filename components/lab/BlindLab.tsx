@@ -1,21 +1,24 @@
 'use client';
 /**
- * /lab: the blind mailboxes, working, inside one page (docs/research/BLIND_MAILBOXES.md). Two phones that talk, what each of the
- * two servers receives, a game in which the visitor is the server, what this does not hide, and the same between two real phones.
+ * /lab: the blind mailboxes, working, inside one page (docs/research/BLIND_MAILBOXES.md). The trick with eight boxes, two phones
+ * that talk, what each of the two servers receives, a game in which the visitor is the server, who sees what, what this does not
+ * hide, the same between two real phones, and the usual questions. Always in English (fixedLocale in lib/i18n/locales.ts).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { DemoRoom, ServerGame, SUSPECTS, autoplay, type Glass } from '@/lib/blind/demo';
 import { ROUND_MS } from '@/lib/blind/params';
 import { Between } from './Between';
+import { Contents, Hours, Legend, Questions, WhoSees } from './Explain';
 import { Grid } from './Grid';
 import { Thread, type Line } from './Thread';
+import { Trick } from './Trick';
 import { Wakeups } from './Wakeups';
 import s from './lab.module.css';
 
 const LETTERS = 'ABCDE';
 const PAPER = 'https://github.com/humanityledger/Ledger-Chat/blob/main/docs/research/BLIND_MAILBOXES.md';
-const percent = (x: number) => `${Math.round(x * 100)} %`;
+const percent = (x: number) => `${Math.round(x * 100)}%`;
 
 function Demo() {
   const t = useT();
@@ -65,6 +68,8 @@ function Demo() {
           <Grid list={glass?.two ?? null} marks={marks} label={t('A random list of boxes')} />
         </figure>
       </div>
+      <Legend />
+      {secret ? <p className={s.text} role="status" data-testid="lab-secret-why">{t('The lit box is in one list and not in the other. That is the one your phone reads: where the other person leaves messages for you.')}</p> : null}
       <div className={s.row}>
         <button type="button" className={`brand-ink ${s.button}`} aria-pressed={secret} onClick={() => setSecret((v) => !v)} data-testid="lab-secret">
           {secret ? t('Hide it again') : t('Show what only your phone knows')}
@@ -111,10 +116,12 @@ function Game() {
     <section className={s.block} aria-labelledby="lab-game">
       <h2 id="lab-game" className={`brand-display ${s.h2}`}>{t('Now you are the server')}</h2>
       <p className={s.text}>{t('Someone is talking to one of these five people. Every second you receive another list. Who is it?')}</p>
+      <p className={s.text}>{t('Each letter marks the box of one person. Everyone shows up in about half of the lists, including the right one: that is why counting does not help.')}</p>
       <div className={s.pair}>
         <figure className={s.server}>
           <figcaption className="brand-label">{t('What you receive')}</figcaption>
           <Grid list={game?.one ?? null} marks={marks} label={t('A random list of boxes')} />
+          <Legend letters />
         </figure>
         <div className={s.side}>
           <div className={s.suspects} role="group" aria-label={t('The five people')}>
@@ -135,7 +142,7 @@ function Game() {
               : <button type="button" className={`brand-ink ${s.button}`} onClick={() => setBoth(true)} data-testid="lab-both">{t('Give me the other server too')}</button>}
             <button type="button" className={s.quiet} onClick={thousand} disabled={!!auto && auto.done < 1000} data-testid="lab-auto">{t('Let a computer play 1,000 times')}</button>
           </div>
-          {auto ? <p className={s.small} data-testid="lab-auto-result">{t('The computer: {share} right in {done} games. By luck: 20 %.', { share: auto.done ? percent(auto.right / auto.done) : '…', done: auto.done })}</p> : null}
+          {auto ? <p className={s.small} data-testid="lab-auto-result">{t('The computer: {share} right in {done} games. By luck: 20%.', { share: auto.done ? percent(auto.right / auto.done) : '…', done: auto.done })}</p> : null}
         </div>
       </div>
     </section>
@@ -155,20 +162,25 @@ export function BlindLab() {
       <h1 className={`brand-display ${s.h1}`}>{t('Can a chat hide who talks to whom?')}</h1>
       <p className={s.lead}>{t('Encryption hides what you say. The server still sees who you say it to. Here we try to hide that too, even from ourselves.')}</p>
       <p className={s.notice}>{t('This is an experiment. The chats of Ledger Chat do not work this way yet, and nobody outside has reviewed it.')}</p>
+      <Contents />
+      <Trick />
       <Demo />
       <Game />
       <Wakeups />
+      <WhoSees />
       <section className={s.block} aria-labelledby="lab-limits">
         <h2 id="lab-limits" className={`brand-display ${s.h2}`}>{t('What it does not hide')}</h2>
         <ul className={s.limits}>
-          <li>{t('If the two servers share what they see, they know everything. They must belong to two organisations with nothing in common. We have only one.')}</li>
+          <li>{t('If the two servers share what they see, they know who talks to whom, though not what is said. They must belong to two organisations with nothing in common. We have only one.')}</li>
           <li>{t('When your phone is connected, unless it wakes on the timetable above: without it, coincidences in connection times gave away most pairs within a day.')}</li>
           <li>{t('That you use it, and your network address.')}</li>
           <li>{t('It does not work with the application closed, and it has not been measured on real phones.')}</li>
         </ul>
+        <Hours />
         <a className={`brand-link ${s.paper}`} href={PAPER} target="_blank" rel="noreferrer">{t('How it works, what we measured and where it comes from')}</a>
       </section>
       <Between />
+      <Questions />
     </main></div>
   );
 }

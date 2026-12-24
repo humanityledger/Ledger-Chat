@@ -7,6 +7,7 @@ import { BlindLab } from '@/components/lab/BlindLab';
 import { Between } from '@/components/lab/Between';
 import { Wakeups } from '@/components/lab/Wakeups';
 import { packInvite, readInvite } from '@/lib/blind/invite';
+import { DRAWINGS } from '@/lib/blind/trick';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null;
@@ -20,7 +21,31 @@ describe('/lab', () => {
     const text = document.body.textContent ?? '';
     expect(text).toContain('do not work this way yet, and nobody outside has reviewed it');
     expect(text.indexOf('do not work this way yet')).toBeLessThan(text.indexOf('Write, and look'));
-    expect(text).toContain('If the two servers share what they see, they know everything');
+    expect(text).toContain('If the two servers share what they see, they know who talks to whom, though not what is said');
+  });
+
+  it('the trick: another box or other coins change the lists, and what is left is always the box chosen', () => {
+    show(React.createElement(BlindLab));
+    const boxes = [...document.querySelectorAll<HTMLButtonElement>('[data-testid="lab-box"]')];
+    const lists = () => [...document.querySelectorAll('[data-testid="lab-list"]')].map((l) => Number(l.getAttribute('data-list')));
+    const left = () => at('lab-result')?.getAttribute('data-ink');
+    expect(boxes).toHaveLength(8);
+    boxes.forEach((b, i) => {
+      act(() => b.click());
+      expect(b.getAttribute('aria-pressed')).toBe('true');
+      for (let n = 0; n < 5; n++) {
+        expect(lists()[0] ^ lists()[1]).toBe(1 << i);
+        expect(left()).toBe(DRAWINGS[i].ink.join());
+        act(() => (at('lab-coins') as HTMLButtonElement).click());
+      }
+    });
+  });
+
+  it('every link of the contents leads to a part of the page, and none of them is taken for an invitation', () => {
+    show(React.createElement(BlindLab));
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a')].map((a) => a.getAttribute('href')!);
+    expect(links).toHaveLength(6);
+    for (const l of links) { expect(document.querySelector(l), l).not.toBeNull(); expect(readInvite(l)).toBeNull(); }
   });
 
   it('without two servers there is nothing to press', () => {
