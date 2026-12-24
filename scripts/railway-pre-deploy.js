@@ -4,7 +4,8 @@
  * A failed migration is resolved only when the database proves its state (lib/db/migration-inspect.js):
  * fully in place → marked applied; fully absent → marked rolled back and applied again; anything else
  * stops the deploy with the list of missing objects and changes nothing. The script exits non-zero on
- * failure and start.sh does not boot, so a broken schema never serves traffic.
+ * failure. start.sh then boots anyway, with a warning, and /api/health says `migrations`; with STRICT_START=1, or as the
+ * pre-deploy command of the service, it does not boot and the previous version keeps serving.
  */
 
 const { execSync, spawnSync } = require('child_process');

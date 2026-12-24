@@ -13,7 +13,24 @@ secret_or_random() {
     export "$name=$(node -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))")"
   fi
 }
-for v in ENCLAVE_PIN_PEPPER ENCLAVE_PIN_SECRET NEXTAUTH_SECRET JWT_SECRET ENCRYPTION_KEY; do
+SECRETS="ENCLAVE_PIN_PEPPER ENCLAVE_PIN_SECRET NEXTAUTH_SECRET JWT_SECRET ENCRYPTION_KEY"
+
+# STRICT_START=1 (24 Dec 2026): a version that lacks what it cannot live without does not start, and Railway keeps the
+# one that was serving. Without it, a missing secret is invented at each boot: everybody is signed out at each deploy, and two
+# servers at once do not accept each other's sessions. Names only are printed, never a value. Turn it on once every
+# name below is set in Railway (docs/DEPLOYMENT.md).
+if [ "${STRICT_START:-0}" = "1" ]; then
+  missing=""
+  for v in $SECRETS DATABASE_URL REDIS_URL PERSONHOOD_ID_SECRET; do
+    eval "current=\${$v:-}"
+    if [ -z "$current" ]; then missing="$missing $v"; fi
+  done
+  if [ -n "$missing" ]; then
+    echo "[start.sh] FATAL: STRICT_START=1 and these variables are not set:$missing. This version does not start; the previous one keeps serving." >&2
+    exit 1
+  fi
+fi
+for v in $SECRETS; do
   secret_or_random "$v"
 done
 export NEXTAUTH_URL="${NEXTAUTH_URL:-https://ledgerchat.org}"
@@ -39,7 +56,11 @@ if [ -f scripts/railway-pre-deploy.js ] && [ "${MIGRATIONS_IN_PREDEPLOY:-0}" != 
   # deletes or forces anything). The server still starts, as it did up to #80: stopping the boot
   # here failed the healthcheck of every deploy from #81 to #87 and kept the site on old code.
   # /api/health reports the database state, so a schema problem stays visible.
-  node scripts/railway-pre-deploy.js || echo "[start.sh] WARNING: pre-deploy migrations did not complete; see the [pre-deploy] lines above."
+  if [ "${STRICT_START:-0}" = "1" ]; then
+    node scripts/railway-pre-deploy.js || { echo "[start.sh] FATAL: STRICT_START=1 and the migrations did not complete. This version does not start; see the [pre-deploy] lines above." >&2; exit 1; }
+  else
+    node scripts/railway-pre-deploy.js || echo "[start.sh] WARNING: pre-deploy migrations did not complete; see the [pre-deploy] lines above."
+  fi
 fi
 
 # Railway Public Networking default for ledgerchat.org is port 8080, but respects $PORT if set.

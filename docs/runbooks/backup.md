@@ -1,39 +1,58 @@
-# PostgreSQL Backup & Restoration Runbook (A-020, C-010)
+# Copias de seguridad y restauración
 
-## Overview
-This runbook defines the operational procedures for full automated daily backups, point-in-time recovery (PITR), and emergency manual database restoration for Humanity Ledger on Railway.
+Comprobado el 24-12-2026 en local. Lo que depende de Railway lo confirma el operador.
 
-## Daily Automated Backups
-Railway manages automated snapshot backups of the primary PostgreSQL cluster daily.
-Retention policy: 30 days.
+## Qué se perdería
 
-## Manual Full Backup Procedure
-Before executing any disruptive database migrations or schema refactoring:
+| Qué | Dónde está | ¿Copia? | Si se pierde |
+|---|---|---|---|
+| Cuentas, contactos, comunidades, avisos | Postgres de Railway | Las de Railway, sin confirmar cada cuánto ni cuánto duran | Nadie encuentra a nadie |
+| **Secretos** (variables de Railway) | Railway | **Ninguna que se conozca** | Ver abajo: una copia de la base de datos sin ellos vale mucho menos |
+| Fotos y archivos cifrados | Almacén R2 | Sin confirmar | Los archivos viejos no se abren |
+| Mensajes | Red de XMTP y los dispositivos de la gente | No dependen de nosotros hoy | — |
+| Servidor propio de XMTP | Su base de datos | Programa «XMTP propio» | Hoy, solo pruebas |
+| Límites, contadores, tareas | Redis | No hace falta | Se rehacen solos |
+| Código, contratos, direcciones | GitHub | Cada copia de trabajo | — |
+
+### Los secretos que no se pueden rehacer
+
+Guárdalos **fuera de Railway**, en un gestor de contraseñas. Con la base de datos restaurada pero sin ellos:
+
+| Secreto | Qué deja de funcionar |
+|---|---|
+| `PERSONHOOD_ID_SECRET` | «Una persona, una cuenta»: las huellas guardadas no coinciden y todo el mundo tendría que verificarse otra vez |
+| `PII_ENCRYPTION_KEY` | Los datos cifrados con ella no se pueden leer nunca |
+| `ENCLAVE_PIN_PEPPER` | Todos los PIN dejan de valer |
+| El pepper de las invitaciones de la beta | Los códigos repartidos dejan de valer |
+| `JWT_SECRET` | Se cierra la sesión de todo el mundo. Molesta, no se pierde nada |
+
+## Ensayo en tu ordenador, con datos inventados
+
 ```bash
-# 1. Export entire PostgreSQL database dump with schema and data
-pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file=backup_$(date +%Y%m%d_%H%M%S).dump
-
-# 2. Verify dump integrity
-pg_restore --list backup_*.dump > /dev/null && echo "Backup verified valid"
+DRILL_DATABASE_URL=postgresql://postgres@127.0.0.1:5432/drill bash scripts/ops/restore-drill.sh
 ```
 
-## Restoration Test Procedure
-To verify that backups are restorable into an isolated temporary database:
-```bash
-# 1. Provision or target isolated test database
-export TEST_DATABASE_URL="postgresql://user:pass@localhost:5433/humanity_test"
+Copia, toma la huella de cada tabla, **borra la base de datos**, restaura y compara. También comprueba que media copia no pasa por buena. Se niega a trabajar contra otra máquina. Apunta su última línea en `docs/ops/restore-log.md`.
 
-# 2. Restore dump into isolated test database
-pg_restore --clean --if-exists --no-owner --no-acl -d "$TEST_DATABASE_URL" backup_*.dump
+## Una copia real, en 10 pasos
 
-# 3. Verify table counts and referential integrity
-psql "$TEST_DATABASE_URL" -c "SELECT count(*) FROM \"User\";"
-psql "$TEST_DATABASE_URL" -c "SELECT count(*) FROM \"AuthUser\";"
-psql "$TEST_DATABASE_URL" -c "SELECT count(*) FROM \"Community\";"
-```
+Una vez al mes. Lo hace el operador: son datos de personas y no salen de Railway.
 
-## Emergency Rollback
-In the event of a failed migration during deployment:
-1. Railway container fails pre-deploy and exits with code 1 (preventing corrupted deployment).
-2. Restore database state from pre-deployment snapshot if any schema drift occurred.
-3. Fix the failing migration in local test environment before re-deploying.
+1. En Railway, abre el servicio **Postgres** y su pestaña de copias. Apunta la fecha de la más reciente. Si no hay ninguna, para aquí: eso es lo primero que hay que arreglar.
+2. Crea un **entorno nuevo** llamado `restauracion`. Nunca restaures sobre producción.
+3. Restaura la copia en el Postgres de ese entorno. Apunta la hora de inicio y la de fin.
+4. Abre la consola de esa base de datos y ejecuta las consultas de `scripts/ops/restore-check.sql`. Solo leen, y solo dan recuentos y fechas.
+5. La migración más reciente tiene que ser la de producción en la fecha de la copia.
+6. El registro más nuevo de `User` dice **cuánto se habría perdido**: la diferencia con la hora de la copia.
+7. Compara los recuentos con los de producción (el mismo archivo, allí).
+8. Apunta la línea en `docs/ops/restore-log.md`.
+9. **Borra el entorno `restauracion` entero.** Son datos de personas.
+10. Si algo no cuadra, avisa antes de necesitarla.
+
+## Objetivos propuestos
+
+Volver a funcionar en **60 minutos** y perder como mucho **1 hora** de datos. Con una copia al día se pueden perder 24 horas: para bajar de ahí hace falta copia continua. Mira qué ofrece tu plan de Railway y decide.
+
+## Antes de una migración que quite algo
+
+Copia a mano desde Railway, y no fusiones hasta verla terminada.
