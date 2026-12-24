@@ -40,9 +40,10 @@ it('if that did not help either: the full screen, with its code', async () => {
 });
 
 it('a failure that happens once is drawn again and nobody sees it; one that stays is shown', async () => {
-  let n = 0;
-  const Once = () => { if (n++ < 2) throw new Error('not ready'); return h('p', null, 'the chat'); }; // React itself tries twice
+  // Broken until the boundary has caught it (it reports first), so React's own second try fails too.
+  const Once = () => { if (!sent.length) throw new Error('not ready'); return h('p', null, 'the chat'); };
   await draw(h(Once));
+  expect(sent).toHaveLength(1);
   expect(host.textContent).toBe('the chat');
   await act(async () => root.unmount()); root = createRoot(host);
   await draw(h(() => { throw new Error('always'); }));
