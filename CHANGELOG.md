@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Keys that travel between your devices (24 December 2026)
+
+- Adding a device and linking a computer agree their key with X-Wing (ML-KEM-768 and X25519) and P-256 together. Both
+  devices need the current version: an older page is asked to reload.
+- Built and switched off: checking the signature of a passport or identity card on our own server, and a second,
+  post-quantum signature to sign in. Nothing changes until the operator turns them on.
+
 ### Replies, story views, calls on a weak signal, locked communities (24 December 2026)
 
 - A reply written in the composer carried its quote twice and showed its internal text. It goes out once, messages

@@ -1187,3 +1187,10 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Found by breaking things: a full disk said nothing until Postgres stopped (OPS_DB_ALERT_GB); only JWT_SECRET signs people out. 264,000 requests over 44 minutes without a failure, and memory that stays flat at 550 MB with a 400 MB heap.
 - Notifications reached only the last device that turned them on: every device now (table PushDevice, additive). The wallet library started on every page and contacted its maker: only where a wallet is connected.
 - Evidence: docs/audit/VERIFICATION_2026-12-24_OPERACIONES.md, twelve sentences: three yes, six halfway, three no. Not verified: Railway, a real copy, real phones, Firefox. Waiting for the operator: docs/ops/REGISTRO_OPERACIONES.md.
+
+## 24 Dec 2026 — The document checked by us, and keys that rest on no curve alone (claude/doc-pq-f0-q5)
+- On when merged: adding a device and linking a computer seal the key with X-Wing and P-256 together (no fallback to the old format), and the inventory names what every 256-bit curve carries.
+- Off: a verifier of passports and identity cards that checks the country's signature (lib/document, PERSONHOOD_CHIP), a second ML-DSA-65 signature to sign in (PQ_SIGNIN), the root v2 of the private wallet and the server's post-quantum keys (neither connected).
+- A chip without a face check opens the chat only: no gold tick, payments or credential.
+- Waiting for the operator: one line in internalRelease (a test is red until then), the identity card (protected, claude/doc-pq-tarjeta), ADR 008 and 009, D1 to D10.
+- Evidence: docs/audit/VERIFICATION_2026-12-24_DOCUMENTO_Y_CLAVES.md. Not verified: a real document, a phone, Safari, production.

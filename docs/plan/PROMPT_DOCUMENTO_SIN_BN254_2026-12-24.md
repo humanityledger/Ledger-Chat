@@ -6,6 +6,23 @@
 > Mandan antes que este archivo: `CLAUDE.md` y `docs/plan/PROTOCOLO_MAESTRO.md`. Donde este prompt los cambia, lo dice y pide un ADR.
 > Primera sesión: léelo entero. Después: solo las Partes 2, 4 y 5, y la fase activa.
 
+## Estado a 24-dic-2026
+
+| Fase | Estado |
+|---|---|
+| F0, Q1 | Hechas. Se activan al fusionar |
+| F1, F2, F3 | Hechas y apagadas. Falta el documento real del operador |
+| F4 | Hecha. El cambio de la tarjeta espera permiso (`claude/doc-pq-tarjeta`). El aviso «Vuelve a verificar» espera a F5: hoy no habría qué pulsar |
+| Q2 | Hecha sin conectar |
+| Q3 | Hecha y apagada (`PQ_SIGNIN`) |
+| Q4 | Hecha sin conectar y sin esperar a D10: la firma noble. Falta la raíz del operador |
+| Q5 | Cruces semanales hechos. El tramo de Cloudflare al servidor no se puede mirar desde fuera |
+| F5 a F8 | Sin empezar: necesitan móviles, documentos y decisiones |
+
+**Lo que este plan decía mal y el código hace bien.** `personKey` usa solo el primer nombre, porque es lo que da ZKPassport. El identificador antiguo se calcula con una sola forma de la firma, la menor. Los agentes no necesitan X-Wing: su clave la crea el servidor, se puede revocar y viaja dentro de TLS. `assurance` y `proofSystem` son una tabla aparte, para que nada de lo que lee una verificación dependa de ella. Hay un modo más, `recheck`, solo para cuentas ya verificadas. La lógica de `/api/personhood/verify` no se extrajo: cinco tests vigilan esa ruta y la nueva solo usa las mismas funciones.
+
+Evidencia: `docs/audit/VERIFICATION_2026-12-24_DOCUMENTO_Y_CLAVES.md`.
+
 **Para arrancar, pega esto:**
 
 ```text
