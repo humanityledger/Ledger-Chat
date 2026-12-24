@@ -6,6 +6,7 @@
  *        body: { ids: string[] }  or  { all: true }
  */
 import { NextRequest, NextResponse } from 'next/server';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
 import * as prismaModule from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { safeRedisGet, safeRedisSet, safeRedisDel } from '@/lib/redis/client';
@@ -61,8 +62,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(payload);
   } catch (err) {
-    console.error('[Notifications] GET error:', err);
-    return NextResponse.json({ notifications: [], unreadCount: 0 });
+    return storeUnavailable('notifications/inbox GET', err);
   }
 }
 

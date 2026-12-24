@@ -24,6 +24,8 @@ export async function hasServerSession(fetchImpl: typeof fetch = fetch): Promise
   try {
     const r = await fetchImpl('/api/auth/enclave-pin', { credentials: 'include', cache: 'no-store' });
     if (r.status === 401) return false;
+    // It answers 401 before it reads the database: with 503 it knew who was asking.
+    if (r.status === 503) return true;
     if (!r.ok) return false;
     const d = await r.json().catch(() => ({}));
     return !(d as { noSession?: boolean })?.noSession;

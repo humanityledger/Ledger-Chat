@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
 import * as prismaModule from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { blockedCounterparties } from '@/lib/chat/blockFirewall';
@@ -62,8 +63,7 @@ export async function GET(req: NextRequest) {
           .catch(() => {});
       }
     } catch (dbErr: any) {
-      console.warn('[queue GET] Database unavailable, returning empty queue.');
-      return NextResponse.json({ messages: [] });
+      return storeUnavailable('chat/queue GET', dbErr);
     }
 
     // Nothing crosses a block, in either direction (lib/chat/blockFirewall.ts).
@@ -71,8 +71,7 @@ export async function GET(req: NextRequest) {
     if (messages.length > 0 && hidden.size) messages = messages.filter(m => !hidden.has(String(m.sender ?? '').toLowerCase()));
     return NextResponse.json({ messages });
   } catch (e) {
-    console.error('[queue GET]', e);
-    return NextResponse.json({ messages: [] });
+    return storeUnavailable('chat/queue GET', e);
   }
 }
 

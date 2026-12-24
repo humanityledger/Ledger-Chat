@@ -214,6 +214,31 @@ export { redisClient };
 export const createSubClient = (name: string) => createRedisClient({ name, isSubscriber: true });
 
 /**
+ * A Redis that accepts and does not answer (24 Dec 2026, rehearsed by stopping its process): each call waited its whole
+ * limit, one after another, so a list took 5 to 8 seconds. After one call that did not arrive in time, reads go straight
+ * to "not cached" for BREAK_MS, except one that tries; writes are still sent, but nobody waits for them. The first
+ * answer closes it.
+ */
+const BREAK_MS = 3_000;
+let slowUntil = 0; let trying = false;
+export function redisIsSlow(now: number = Date.now()): boolean { return now < slowUntil; }
+
+async function inTime<T, F>(run: () => Promise<T>, ms: number, late: F, kind: 'read' | 'write'): Promise<T | F> {
+    const now = Date.now(); const slow = redisIsSlow(now); const probe = !slow && slowUntil > 0 && !trying;
+    if ((slow || (slowUntil > 0 && !probe)) && kind === 'read') return late;
+    if (probe) trying = true;
+    let timer: ReturnType<typeof setTimeout> | undefined; const LATE = Symbol('late');
+    try {
+        const sent = run();
+        if (slow || (slowUntil > 0 && !probe)) { sent.catch(() => undefined); return late; }
+        const r = await Promise.race([sent, new Promise<typeof LATE>((ok) => { timer = setTimeout(() => ok(LATE), ms); })]);
+        if (r === LATE) { sent.catch(() => undefined); slowUntil = Date.now() + BREAK_MS; return late; }
+        slowUntil = 0;
+        return r as T;
+    } finally { clearTimeout(timer); if (probe) trying = false; }
+}
+
+/**
  *  SAFE REDIS  wraps any redis call in a timeout.
  * Returns 'TIMEOUT' if it takes longer than 1500ms, allowing the caller 
  * to distinguish between a missing key and a network failure.
@@ -225,10 +250,7 @@ export async function safeRedisGet(key: string): Promise<string | null | 'TIMEOU
         }
         
         // Sovereign grade timeout: 1500ms.
-        return await Promise.race([
-            redisClient.get(key),
-            new Promise<'TIMEOUT'>((resolve) => setTimeout(() => resolve('TIMEOUT'), 1500))
-        ]);
+        return await inTime<string | null, 'TIMEOUT'>(() => redisClient.get(key), 1500, 'TIMEOUT', 'read');
     } catch (e) {
         console.error(`[Redis:SafeGet] Critical Infrastructure Error:`, e);
         return 'TIMEOUT';
@@ -246,10 +268,7 @@ export async function safeRedisSet(key: string, value: string, ...args: any[]): 
             return;
         }
         // 2500ms for mutation operations
-        await Promise.race([
-            redisClient.set(key, value, ...args),
-            new Promise<void>((resolve) => setTimeout(resolve, 2500))
-        ]);
+        await inTime(() => redisClient.set(key, value, ...args), 2500, undefined, 'write');
     } catch {
         // Silently ignore  cache is an optimization, not a requirement
     }
@@ -264,10 +283,7 @@ export async function safeRedisMGet(keys: string[]): Promise<Array<string | null
             }
             return await Promise.all(keys.map((k) => (redisClient as any).get(k)));
         }
-        return await Promise.race([
-            redisClient.mget(...keys),
-            new Promise<Array<'TIMEOUT'>>((resolve) => setTimeout(() => resolve(keys.map(() => 'TIMEOUT')), 1500))
-        ]);
+        return await inTime<Array<string | null>, Array<'TIMEOUT'>>(() => redisClient.mget(...keys), 1500, keys.map(() => 'TIMEOUT' as const), 'read');
     } catch {
         return keys.map(() => 'TIMEOUT');
     }
@@ -285,10 +301,7 @@ export async function safeRedisSetMany(entries: Array<{ key: string; value: stri
             if (e.ttlSec && e.ttlSec > 0) pipe.set(e.key, e.value, 'EX', e.ttlSec);
             else pipe.set(e.key, e.value);
         }
-        await Promise.race([
-            pipe.exec(),
-            new Promise<void>((resolve) => setTimeout(resolve, 2500))
-        ]);
+        await inTime(() => pipe.exec(), 2500, undefined, 'write');
     } catch {
         // Cache writes are best-effort optimizations
     }
@@ -302,10 +315,7 @@ export async function safeRedisDel(...keys: string[]): Promise<void> {
             await Promise.all(clean.map((k) => (redisClient as any).del?.(k)));
             return;
         }
-        await Promise.race([
-            redisClient.del(...clean),
-            new Promise<void>((resolve) => setTimeout(resolve, 1500))
-        ]);
+        await inTime(() => redisClient.del(...clean), 1500, undefined, 'write');
     } catch {}
 }
 
@@ -315,10 +325,7 @@ export async function safeRedisSAdd(key: string, member: string): Promise<void> 
             await (redisClient as any).sadd(key, member);
             return;
         }
-        await Promise.race([
-            redisClient.sadd(key, member),
-            new Promise<void>((resolve) => setTimeout(resolve, 2500))
-        ]);
+        await inTime(() => redisClient.sadd(key, member), 2500, undefined, 'write');
     } catch {}
 }
 
@@ -327,10 +334,7 @@ export async function safeRedisSMembers(key: string): Promise<string[]> {
         if ((redisClient as any).__isMock || (redisClient as any).__isBuildMock) {
             return await (redisClient as any).smembers(key);
         }
-        const members = await Promise.race([
-            redisClient.smembers(key),
-            new Promise<string[]>((resolve) => setTimeout(() => resolve([]), 2500))
-        ]);
+        const members = await inTime<string[], string[]>(() => redisClient.smembers(key), 2500, [], 'read');
         return Array.isArray(members) ? members : [];
     } catch {
         return [];

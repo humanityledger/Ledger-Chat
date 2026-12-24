@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { countByCommunity } from '@/lib/communities/member-counts';
 import { prisma } from '@/lib/prisma';
 import { requireOperator, NO_STORE } from '@/lib/moderation/operator';
 import { normalizeCommunityStatus } from '@/lib/moderation/policy';
@@ -29,16 +30,17 @@ export async function GET(req: NextRequest) {
       // A read of the flag: `select:` on the same line, so the R17 guard (never write communityMls: true
       // outside the create route) sees it is not a write.
       select: { communityMls: true, id: true, name: true, description: true, isPrivate: true, ownerAddress: true, createdAt: true,
-        moderationStatus: true, moderationReason: true, moderatedAt: true, _count: { select: { members: true } },
+        moderationStatus: true, moderationReason: true, moderatedAt: true,
       },
     });
+    const members = await countByCommunity(db.communityMember, rows.map((c: any) => c.id));
     const keys = rows.map((c: any) => `community:${c.id}`);
     const open = keys.length
       ? await db.moderationReport.groupBy({ by: ['messageHash'], where: { messageHash: { in: keys }, status: { not: 'RESOLVED' } }, _count: { _all: true } }).catch(() => [])
       : [];
     const openBy = new Map<string, number>(open.map((g: any) => [g.messageHash, g._count._all]));
     return NextResponse.json({
-      communities: rows.map((c: any) => ({ ...c, members: c._count?.members ?? 0, _count: undefined, openReports: openBy.get(`community:${c.id}`) ?? 0 })),
+      communities: rows.map((c: any) => ({ ...c, members: members.get(c.id) ?? 0, openReports: openBy.get(`community:${c.id}`) ?? 0 })),
     }, { headers: NO_STORE });
   } catch (e) {
     console.error('[operator] communities failed:', e);

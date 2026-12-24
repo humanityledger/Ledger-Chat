@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   url.searchParams.set('rating', 'pg-13');
   url.searchParams.set('bundle', 'messaging_non_clips');
   try {
-    const r = await fetch(url, { next: { revalidate: q ? 600 : 300 } });
+    const r = await fetch(url, { next: { revalidate: q ? 600 : 300 }, signal: AbortSignal.timeout(6_000) });
     if (!r.ok) return NextResponse.json({ error: 'UPSTREAM', results: [] }, { status: 502 });
     const data = await r.json();
     const results = (data?.data ?? []).map((g: any) => {

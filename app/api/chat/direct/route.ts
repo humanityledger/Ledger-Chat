@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { blockedCounterparties } from '@/lib/chat/blockFirewall';
@@ -48,8 +49,7 @@ export async function GET(req: NextRequest) {
         take: 100,
       });
     } catch (dbError: any) {
-      console.warn('[chat/direct GET] Database unavailable, returning empty messages.');
-      return NextResponse.json({ messages: [] });
+      return storeUnavailable('chat/direct GET', dbError);
     }
 
     // Merge: undelivered + recent, deduplicated by ID

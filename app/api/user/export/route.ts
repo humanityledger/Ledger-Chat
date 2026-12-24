@@ -5,6 +5,8 @@
  * Does NOT include data encrypted with XMTP (private messages stored client-side).
  */
 import { NextRequest, NextResponse } from 'next/server';
+import { addressSpellings } from '@/lib/security/address-spellings';
+import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { prisma } from '@/lib/prisma';
 
@@ -14,14 +16,13 @@ export async function GET(req: NextRequest) {
 
   const address = caller.walletAddress.toLowerCase();
 
-  // Collect all server-side data for this user
-  const [profile, communityMemberships, posts, contacts] = await Promise.all([
+  // Collect all server-side data for this user. If a part cannot be read, no file is given: one with a part missing
+  // looks complete (24 Dec 2026: each part that failed used to be written as empty).
+  const spellings = addressSpellings(caller.walletAddress);
+  const parts = await Promise.all([
     prisma.user.findFirst({
       where: {
-        OR: [
-          { walletAddress: { equals: address, mode: 'insensitive' } },
-          { walletAddress: address },
-        ],
+        walletAddress: { in: spellings },
       },
       select: {
         id: true,
@@ -33,20 +34,20 @@ export async function GET(req: NextRequest) {
         bio: true,
         avatarUrl: true,
       },
-    }).catch(() => null),
+    }),
 
     prisma.communityMember.findMany({
-      where: { walletAddress: { equals: address, mode: 'insensitive' } },
+      where: { walletAddress: { in: spellings } },
       select: {
         communityId: true,
         role: true,
         joinedAt: true,
       },
       take: 1000,
-    }).catch(() => []),
+    }),
 
     prisma.communityPost.findMany({
-      where: { authorAddress: { equals: address, mode: 'insensitive' } },
+      where: { authorAddress: { in: spellings } },
       select: {
         id: true,
         communityId: true,
@@ -55,17 +56,19 @@ export async function GET(req: NextRequest) {
       },
       take: 1000,
       orderBy: { createdAt: 'desc' },
-    }).catch(() => []),
+    }),
 
     prisma.chatContact.findMany({
-      where: { owner: { equals: address, mode: 'insensitive' } },
+      where: { owner: { in: spellings } },
       select: {
         peer: true,
         updatedAt: true,
       },
       take: 500,
-    }).catch(() => []),
-  ]);
+    }),
+  ]).catch((error: unknown) => storeUnavailable('user/export GET', error));
+  if (parts instanceof Response) return parts;
+  const [profile, communityMemberships, posts, contacts] = parts;
 
   const exportData = {
     exportedAt: new Date().toISOString(),
