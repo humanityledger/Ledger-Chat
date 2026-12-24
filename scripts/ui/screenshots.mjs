@@ -160,6 +160,9 @@ const HARNESS = [
   ['harness-chatlist-select', '/chat?e2e=chatlist&state=select'],
   ['harness-chatlist-folders', '/chat?e2e=chatlist&state=folders'],
   ['harness-chatlist-folder-edit', '/chat?e2e=chatlist&state=folder-edit'],
+  // Design 030: a new device opening its chats, in the content column (seen at 1440).
+  ['harness-chatlist-first-sync', '/chat?e2e=chatlist&state=first-sync'],
+  ['harness-chatlist-first-sync-partial', '/chat?e2e=chatlist&state=first-sync-partial'],
   // Design 037: a computer linked from another of your devices.
   ['harness-chatlist-new-device', '/chat?e2e=chatlist&state=new-device'],
   ['harness-conversation', '/chat?e2e=conversation'],

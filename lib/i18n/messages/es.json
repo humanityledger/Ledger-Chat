@@ -7675,5 +7675,16 @@
  "The same on every device. Fetched once from our site, about 0.5 MB.": "Iguales en todos los dispositivos. Se descargan una vez de nuestro sitio, unos 0,5 MB.",
  "The emoji you send are the same; only how they are drawn on your screen changes. The choice reaches your other devices.": "Los emoji que envías son los mismos; solo cambia cómo se dibujan en tu pantalla. La elección llega a tus otros dispositivos.",
  "Twemoji art by Twitter and contributors, CC BY 4.0.": "Dibujos de Twemoji, de Twitter y colaboradores, CC BY 4.0.",
- "Licence": "Licencia"
+ "Licence": "Licencia",
+ "Preparing your chats on this device": "Preparando tus chats en este dispositivo",
+ "Your chats are on this device": "Tus chats ya están en este dispositivo",
+ "Some chats are not on this device yet": "Algunos chats aún no están en este dispositivo",
+ "Everything is decrypted here, on this device. You can start writing: the rest keeps arriving.": "Todo se descifra aquí, en este dispositivo. Puedes empezar a escribir: lo que falte va llegando.",
+ "Ready here": "Listos aquí",
+ "Not all yet": "Aún no todos",
+ "{total} on your contact list": "{total} en tu lista de contactos",
+ "They arrive when another of your devices is open.": "Llegan cuando otro de tus dispositivos está abierto.",
+ "They stay on your other devices. New ones arrive here.": "Se quedan en tus otros dispositivos. Los nuevos llegan aquí.",
+ "They are tried again about every minute; keeping another of your devices open helps.": "Se vuelve a intentar más o menos cada minuto; ayuda tener abierto otro de tus dispositivos.",
+ "Your other devices were asked to add this one to your chats.": "Se ha pedido a tus otros dispositivos que añadan este a tus chats."
 }

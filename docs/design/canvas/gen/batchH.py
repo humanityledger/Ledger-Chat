@@ -116,16 +116,15 @@ screen('EnlazarAprobar.dc.html', 'Aprobar un dispositivo nuevo', header('Aprobar
     {note('alert', 'Quien tenga ese dispositivo abrirá tu cuenta, tus mensajes y tus saldos. ¿El código es distinto o no eres tú? Pulsa No soy yo.')}''',
        '<div class="bar" style="display: flex; flex-direction: column; gap: 8px"><button type="button" class="bp">Confirmar con tu passkey</button><button type="button" class="bs" style="width: 100%; height: 48px">No soy yo</button></div>')
 
-# Sincronización del primer arranque (escritorio)
-def srow(name, pct, word):
-    return f'<div class="row"><span class="t1 mx">{name}</span><span style="width: 160px; flex: none" class="bar6"><div style="width: {pct}%"></div></span><span class="t3" style="width: 96px; text-align: right">{word}</span></div>'
+# Sincronización del primer arranque (escritorio). Ola 87: lo que dice el código
+# (lib/sync/first-sync.ts, FirstSyncPanel): sin avance chat a chat ni tiempo estimado, que nada mide.
 web('SyncInicial.dc.html', 'Sincronización del primer arranque', f'''
   <div class="card" style="padding: 32px; display: flex; flex-direction: column; gap: 16px">
-    <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Preparando tus chats en este ordenador</h1>
+    <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Preparando tus chats en este dispositivo</h1>
     <p class="t2" style="font-size: 15px; line-height: 22px">Todo se descifra aquí, en este dispositivo. Puedes empezar a escribir: lo que falte va llegando.</p>
-    <div style="display: flex; justify-content: space-between"><span style="font-size: 13px; font-weight: 600">18 de 26 chats</span><span class="t3">Unos 40 s</span></div>
-    <div class="bar6"><div style="width: 69%"></div></div>
-    {card(srow('Chats', 100, 'Listos') + srow('Comunidades', 60, '3 de 5') + srow('Archivos recientes', 20, 'Bajo demanda'))}
+    {card(row(None, 'Chats', '26 en tu lista de contactos', right=status('muted', 'Abriendo'), href=None) + row(None, 'Mensajes anteriores', 'Se quedan en tus otros dispositivos. Los nuevos llegan aquí.', right='', href=None))}
+    {note('check', 'Se ha pedido a tus otros dispositivos que añadan este a tus chats.')}
+    <p class="t3">[FUNCIÓN PROPUESTA] El avance chat a chat («18 de 26»), el tiempo que falta, las comunidades y los archivos: hoy la app no los mide.</p>
   </div>''', 560)
 
 # Copia de seguridad del historial
