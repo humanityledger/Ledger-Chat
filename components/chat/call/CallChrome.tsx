@@ -360,6 +360,7 @@ export function SelfView({
       onTap={onTap}
       transition={SPRING.glide}
       ref={box}
+      data-testid="call-self-view"
       className={`${s.pip} ${wide ? s.pipWide : ''}`}
       data-shape={wide ? 'wide' : 'upright'}
       style={pos}
@@ -450,6 +451,11 @@ export function FloatingReactions({ items }: { items: FloatingReaction[] }) {
 export function useAutoHide(enabled: boolean, ms = 4500, hold = false) {
   const [shown, setShown] = React.useState(true);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  // What was on screen when the finger went down. A finger is never still: its small move wakes the
+  // chrome (pointermove, below) before the tap arrives, and the tap then hid what it had just shown.
+  const shownNow = React.useRef(true);
+  shownNow.current = shown;
+  const atPress = React.useRef<boolean | null>(null);
   const arm = React.useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
     if (!enabled || hold) return;
@@ -460,11 +466,18 @@ export function useAutoHide(enabled: boolean, ms = 4500, hold = false) {
     if (!enabled || hold) { setShown(true); if (timer.current) clearTimeout(timer.current); return; }
     arm();
     const on = () => wake();
+    const press = () => { atPress.current = shownNow.current; };
     window.addEventListener('keydown', on);
+    window.addEventListener('pointerdown', press, { capture: true, passive: true });
     window.addEventListener('pointermove', on, { passive: true });
-    return () => { window.removeEventListener('keydown', on); window.removeEventListener('pointermove', on); if (timer.current) clearTimeout(timer.current); };
+    return () => { window.removeEventListener('keydown', on); window.removeEventListener('pointerdown', press, { capture: true }); window.removeEventListener('pointermove', on); if (timer.current) clearTimeout(timer.current); };
   }, [enabled, hold, arm, wake]);
-  const toggle = React.useCallback(() => { setShown((v) => { const next = !v; if (next) arm(); return next; }); }, [arm]);
+  const toggle = React.useCallback(() => {
+    const next = !(atPress.current ?? shownNow.current);
+    atPress.current = null;
+    setShown(next);
+    if (next) arm();
+  }, [arm]);
   return { shown: shown || !enabled, wake, toggle };
 }
 

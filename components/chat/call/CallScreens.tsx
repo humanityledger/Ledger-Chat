@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { AlertTriangle, Check, ChevronLeft, ChevronRight, Clock, Lock, MessageSquare, PenLine, Phone, PhoneOff, Video } from 'lucide-react';
+import { AlertTriangle, Check, ChevronLeft, ChevronRight, Clock, Lock, MessageSquare, MicOff, PenLine, Phone, PhoneOff, Video, VideoOff } from 'lucide-react';
 import s from './CallScreens.module.css';
 import { formatCallDuration } from '@/lib/calls/format';
 import { useT } from '@/lib/i18n/client';
@@ -117,6 +117,7 @@ function Person({
   clock,
   dark,
   pulseRef,
+  note,
 }: {
   peerName: string;
   peerAddress?: string | null;
@@ -126,6 +127,8 @@ function Person({
   clock?: React.ReactNode;
   dark?: boolean;
   pulseRef?: React.Ref<HTMLDivElement>;
+  /** One line under the status: their microphone or camera is off. */
+  note?: React.ReactNode;
 }) {
   const tr = useT();
   return (
@@ -152,6 +155,7 @@ function Person({
             </>
           )}
         </div>
+        {note}
       </div>
     </div>
   );
@@ -467,6 +471,17 @@ function useVoicePulse(stream: MediaStream | null | undefined, active: boolean, 
   }, [stream, active, target]);
 }
 
+/** «Camera off» and «Muted», with their icon: what the other person's app says about itself. */
+export function PeerMediaNote({ muted, cameraOff }: { muted: boolean; cameraOff: boolean }) {
+  const tr = useT();
+  return (
+    <p className={s.peerNote} role="status" data-testid="call-peer-media">
+      {cameraOff && <span><VideoOff size={14} strokeWidth={2} aria-hidden="true" />{tr("Camera off")}</span>}
+      {muted && <span><MicOff size={14} strokeWidth={2} aria-hidden="true" />{tr("Muted")}</span>}
+    </p>
+  );
+}
+
 export function AudioCallStage({
   peerName,
   peerAddress,
@@ -477,6 +492,8 @@ export function AudioCallStage({
   poorConnection,
   reconnecting,
   levelStream,
+  muted = false,
+  cameraOff = false,
 }: {
   peerName: string;
   peerAddress?: string | null;
@@ -491,6 +508,10 @@ export function AudioCallStage({
   reconnecting?: boolean;
   /** The other person's stream, for the voice pulse. */
   levelStream?: MediaStream | null;
+  /** The other person's app says their microphone is off (lib/calls/control.ts). */
+  muted?: boolean;
+  /** In a video call, their app says their camera is off: their picture shows instead of a black one. */
+  cameraOff?: boolean;
 }) {
   const tr = useT();
   const pulse = React.useRef<HTMLDivElement>(null);
@@ -521,6 +542,7 @@ export function AudioCallStage({
               ? tr("Low quality")
               : tr("Connected")}
         clock={connected ? (durationLabel ?? <CallClock startedAt={startedAt} />) : undefined}
+        note={connected && (muted || cameraOff) ? <PeerMediaNote muted={muted} cameraOff={cameraOff} /> : undefined}
       />
     </div>
   );

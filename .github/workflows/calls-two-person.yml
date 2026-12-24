@@ -1,0 +1,54 @@
+# Two people call each other in the real chat (scripts/ui/calls-two-person.mjs, 24 Dec 2026): ring, answer,
+# mute, camera, hang up, decline, cancel, close the tab. It fails if the two screens disagree or say
+# something untrue. The development server is needed: the bench puts its own messaging client in the page.
+
+name: Calls between two people
+
+on:
+  pull_request:
+    paths:
+      - 'lib/calls/**'
+      - 'components/chat/call/**'
+      - 'relay/src/signalling.mjs'
+      - 'scripts/ui/calls-two-person.mjs'
+      - '.github/workflows/calls-two-person.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calls-two-person-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calls:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --legacy-peer-deps
+      - name: Playwright and a relay for this machine
+        run: npm install --no-save --no-audit --no-fund playwright@1.49.1 node-turn@0.0.6 && npx playwright install --with-deps chromium
+      - name: Two people, one call
+        env:
+          NEXT_PUBLIC_E2E_HARNESS: '1'
+          NEXT_PUBLIC_ZK_MODE: testnet
+          NEXT_TELEMETRY_DISABLED: '1'
+          NODE_OPTIONS: --max-old-space-size=6144
+          JWT_SECRET: test_secret_key_minimum_32_characters_long_for_ci
+          ENCLAVE_PIN_PEPPER: test_pepper_secret_minimum_32_chars
+          ENCLAVE_PIN_SECRET: test_pin_secret_minimum_32_chars
+        run: |
+          npx next dev -p 3100 > next.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -m 300 -o /dev/null http://localhost:3100/chat && break; sleep 3; done
+          node scripts/ui/calls-two-person.mjs http://localhost:3100 calls-two-person || { tail -40 next.log; exit 1; }
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: calls-two-person
+          path: calls-two-person

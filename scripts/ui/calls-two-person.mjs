@@ -1,0 +1,266 @@
+// scripts/ui/calls-two-person.mjs: two people call each other in the real chat, and every word the call
+// screen shows on both sides is written down with its time.
+//   npm install --no-save playwright node-turn
+//   NEXT_PUBLIC_E2E_HARNESS=1 npx next dev -p 3100
+//   node scripts/ui/calls-two-person.mjs http://localhost:3100 <outDir>
+//   DELAY=150 KINDS=audio ONLY=hang-up,tap node scripts/ui/calls-two-person.mjs ...
+//
+// Real: components/terminal/LedgerChatV2.tsx, PeerJS, WebRTC, the relay (TURN on this machine; calls stay
+// relay-only) and our own signalling hub (relay/src/signalling.mjs) behind the socket PeerJS opens. DELAY
+// is the time in ms for each hop to that hub.
+// Played: the session, and the messaging client, which delivers nothing. So every case also proves that
+// the two screens agree without waiting for a message, which is what a weak network looks like.
+// Not covered: Safari, a real phone, a real network, the sound itself.
+//
+// Development server only: the messaging client is put in place in the module as `next dev` serves it.
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { PeerHub } from '../../relay/src/signalling.mjs';
+
+const base = process.argv[2] || 'http://localhost:3100';
+const out = process.argv[3] || 'calls-two-person';
+const DELAY = Number(process.env.DELAY || 40);
+const kinds = (process.env.KINDS || 'video,audio').split(',');
+const only = (process.env.ONLY || '').split(',').filter(Boolean);
+fs.mkdirSync(out, { recursive: true });
+
+// ── The relay ────────────────────────────────────────────────────────────────
+const ip = Object.values(os.networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address || '127.0.0.1';
+const { default: Turn } = await import('node-turn');
+const turn = new Turn({ listeningPort: 3478, listeningIps: ['0.0.0.0'], relayIps: [ip], authMech: 'long-term', credentials: { u: 'p' }, realm: 'ledger', debugLevel: 'OFF' });
+turn.start();
+
+// ── Two people ───────────────────────────────────────────────────────────────
+const PEOPLE = { ana: '0x' + 'a1'.repeat(20), bruno: '0x' + 'b2'.repeat(20) };
+const other = (n) => (n === 'ana' ? 'bruno' : 'ana');
+const later = (f) => (DELAY ? setTimeout(f, DELAY) : f());
+
+/** Runs in the page before the app: signed in, PIN passed, and a messaging client that never delivers. */
+function person(address) {
+  try {
+    localStorage.setItem('system_session_v2', JSON.stringify({ wallet: address, exp: Date.now() + 9e9 }));
+    sessionStorage.setItem('system_wallet_addr', address);
+    sessionStorage.setItem('portfolio_unlocked', 'true');
+    const ts = Date.now(); const token = 'two-person'; const text = `${token}:${ts}:ledger_enclave`;
+    let h = 0; for (let i = 0; i < text.length; i++) h = ((h << 5) - h + text.charCodeAt(i)) | 0;
+    for (const st of [localStorage, sessionStorage]) {
+      st.setItem('__enclave_clearance_v2__', 'granted'); st.setItem('ledger_enclave_clearance', token);
+      st.setItem('ledger_enclave_ts', String(ts)); st.setItem('__enclave_fp__', Math.abs(h).toString(36));
+      st.setItem('ledger_pin_configured', 'true');
+    }
+    localStorage.setItem('ledger_onboarded_' + address, 'true');
+    localStorage.setItem('ledger_onboarded_global', 'true');
+  } catch { /* storage of about:blank */ }
+  const never = () => new Promise(() => {});
+  const stream = { [Symbol.asyncIterator]: () => ({ next: never, return: async () => ({ done: true }) }), return: async () => {}, end: async () => {} };
+  const api = (answer) => new Proxy({}, { get: (_, k) => (k === 'then' ? undefined : /stream/i.test(String(k)) ? async () => stream : answer(String(k)))});
+  const base = {
+    inboxId: 'inbox' + address.slice(2, 10), installationId: 'one', accountIdentifier: { identifier: address, identifierKind: 'Ethereum' },
+    conversations: api((k) => (/^list/.test(k) ? async () => [] : /dm/i.test(k) ? async () => { throw new Error('two-person bench: no messages'); } : async () => undefined)),
+    preferences: api(() => async () => []),
+  };
+  window.__benchClient = new Proxy(base, { get: (t, k) => (k in t ? t[k] : k === 'then' ? undefined : async () => undefined) });
+}
+
+/** Writes down every change of what the call shows. Both pages share this machine's clock. */
+function watch() {
+  const seen = (window.__seen = []); let last;
+  const parts = { 'call-screen': '[data-testid="call-screen"]', 'call-summary': '[data-testid="call-summary"]', 'call-failed': '[data-testid="call-failed"]', outgoing: '[data-kind="outgoing"]', incoming: '[data-kind="incoming"]' };
+  const read = () => {
+    const now = Object.entries(parts).map(([name, sel]) => {
+      const e = document.querySelector(sel);
+      return e && e.getClientRects().length ? `<${name}> ` + e.innerText.replace(/\d+:\d\d(:\d\d)?/g, 'TIME').replace(/\s*\n\s*/g, ' / ').slice(0, 240) : '';
+    }).filter(Boolean).join(' ') || '(no call)';
+    if (now !== last) { last = now; seen.push([Date.now(), now]); }
+    setTimeout(read, 8);
+  };
+  read();
+}
+
+async function open() {
+  const hub = new PeerHub({ key: 'peerjs', expireMs: 5000, aliveMs: 60000, maxClients: 100 });
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || undefined,
+    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream=fps=15', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-gpu', '--mute-audio'],
+  });
+  const pages = {}; const errors = [];
+  for (const [name, address] of Object.entries(PEOPLE)) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-US', isMobile: true, hasTouch: true, permissions: ['microphone', 'camera'] });
+    await ctx.addCookies([{ name: 'system_handshake', value: address, url: base }]);
+    await ctx.addInitScript(person, address);
+    await ctx.route((u) => u.protocol.startsWith('http') && !u.href.startsWith(base), (r) => r.abort());
+    await ctx.route('**/api/**', (r) => {
+      const u = new URL(r.request().url()).pathname;
+      const json = u.startsWith('/api/auth/session') ? { user: { address, walletAddress: address, isZkVerified: true }, authenticated: true, address, walletAddress: address }
+        : u.startsWith('/api/auth/enclave-pin') ? { hasPin: true, configured: true }
+        : u.startsWith('/api/calls/ice') ? { iceServers: [{ urls: [`turn:${ip}:3478?transport=udp`], username: 'u', credential: 'p' }], ttl: 21600, source: 'coturn' }
+        : u.startsWith('/api/calls/preflight') ? { ok: true }
+        : u.startsWith('/api/personhood/status') ? { verified: true, since: '2026-12-01T00:00:00Z', name } : {};
+      return r.fulfill({ json });
+    });
+    await ctx.route('**/*LedgerChatV2_tsx.js*', async (r) => {
+      const res = await r.fetch({ timeout: 180000 });
+      const src = await res.text();
+      const body = src.replace(/(const \[client, setClient\] = \(0,react__WEBPACK_IMPORTED_MODULE_\d+__\.useState\))\(null\)/, '$1(window.__benchClient)');
+      if (body === src) throw new Error('The messaging client was not found in LedgerChatV2.tsx: this bench needs `next dev`.');
+      return r.fulfill({ response: res, body });
+    });
+    await ctx.routeWebSocket(/\/peerjs/, (ws) => {
+      const q = Object.fromEntries(new URL(ws.url()).searchParams);
+      const socket = { send: (d) => later(() => { try { ws.send(d); } catch { /* left */ } }), close: (code, reason) => ws.close({ code, reason }) };
+      if (!hub.connect(socket, q)) return;
+      ws.onMessage((m) => later(() => hub.message(q.id, String(m))));
+      ws.onClose(() => hub.disconnect(q.id, socket));
+    });
+    const page = (pages[name] = await ctx.newPage());
+    page.on('pageerror', (e) => errors.push(`${name}: ${String(e).slice(0, 200)}`));
+    await page.goto(`${base}/chat?to=${PEOPLE[other(name)]}`, { timeout: 280000, waitUntil: 'domcontentloaded' });
+  }
+  for (const page of Object.values(pages)) {
+    await page.getByRole('button', { name: 'Voice call', exact: true }).first().waitFor({ timeout: 180000 });
+    await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' });
+    await page.getByRole('button', { name: /using Ledger Chat/i }).first().click({ timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    await page.evaluate(watch);
+  }
+  return { browser, pages, errors };
+}
+
+// ── What a person does and sees ──────────────────────────────────────────────
+const last = (p) => p.evaluate(() => window.__seen.at(-1)[1]);
+const since = (p, t) => p.evaluate((f) => window.__seen.filter((x) => x[0] >= f), t);
+async function until(p, re, ms = 20000) {
+  for (const t0 = Date.now(); Date.now() - t0 < ms;) { if (re.test(await last(p))) return; await p.waitForTimeout(25); }
+  throw new Error(`never saw ${re}; it says: ${await last(p)}`);
+}
+/** A finger, which is never still: down, a small move, up. */
+async function finger(p, x, y, move = 3) {
+  const c = (p.__cdp ||= await p.context().newCDPSession(p));
+  await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  if (move) await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + move, y }] });
+  await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+const controls = (p) => p.evaluate(() => { const d = document.querySelector('[data-testid="call-screen"] [role="toolbar"]'); return !!d && d.getAttribute('aria-hidden') !== 'true'; });
+async function showControls(p) { for (let i = 0; i < 4 && !(await controls(p)); i++) { await finger(p, 190, 330); await p.waitForTimeout(400); } }
+/** Taps a button of the call, once it is there, still and not covered, and gives back the moment of the tap. */
+async function press(p, name) {
+  for (let i = 0; ; i++) {
+    await showControls(p);
+    await p.mouse.move(190 + i, 420); // any movement keeps the controls for 4.5 s more
+    const b = p.locator(`[data-testid="call-screen"] button[aria-label="${name}"]`).first();
+    try {
+      await b.tap({ timeout: 5000, trial: true });
+      const r = await b.boundingBox();
+      const t = Date.now(); await finger(p, r.x + r.width / 2, r.y + r.height / 2, 0);
+      // Every button here changes its name or goes away.
+      await b.waitFor({ state: 'detached', timeout: 1500 });
+      return t;
+    } catch (e) { if (i === 2) throw e; }
+  }
+}
+const dial = (p, kind) => p.getByRole('button', { name: kind === 'video' ? 'Video call' : 'Voice call', exact: true }).first().click();
+const ringing = async (from, to, kind) => { await dial(from, kind); await until(to, /<incoming>/, 40000); };
+const answer = (p) => p.locator('[data-kind="incoming"]').getByRole('button', { name: /Answer/ }).first().click();
+async function connected(from, to, kind) { await ringing(from, to, kind); await answer(to); await until(from, /<call-screen>.*TIME/); await until(to, /<call-screen>.*TIME/); await from.waitForTimeout(1500); }
+
+const OVER = /^\(no call\)$|<call-summary>|<call-failed>/;
+const WRONG = /Reconnecting|Couldn't connect|Connecting/;
+const at = (rows, re, t) => { const r = rows.find((x) => re.test(x[1])); return r ? r[0] - t : null; };
+/** Both screens end, close together, and neither says anything that is not true on the way. */
+async function bothEnd(t, me, them, within) {
+  await me.waitForTimeout(3500);
+  const a = await since(me, t); const b = await since(them, t);
+  const mine = at(a, OVER, t); const theirs = at(b, OVER, t);
+  const wrong = [...a, ...b].map((x) => x[1].match(WRONG)?.[0]).filter(Boolean);
+  return { ok: mine != null && theirs != null && Math.abs(theirs - mine) <= within && !wrong.length, why: `this side ${mine} ms, the other ${theirs} ms, untrue words: ${[...new Set(wrong)].join(', ') || 'none'}` };
+}
+
+const CASES = {
+  'caller hangs up': async ({ ana, bruno }, kind) => { await connected(ana, bruno, kind); return bothEnd(await press(ana, 'End call'), ana, bruno, 1500); },
+  'callee hangs up': async ({ ana, bruno }, kind) => { await connected(ana, bruno, kind); return bothEnd(await press(bruno, 'End call'), bruno, ana, 1500); },
+  'callee declines': async ({ ana, bruno }, kind) => {
+    await ringing(ana, bruno, kind); await bruno.waitForTimeout(800);
+    const t = Date.now(); await bruno.locator('[data-kind="incoming"]').getByRole('button', { name: 'Decline', exact: true }).first().click();
+    return bothEnd(t, bruno, ana, 2000);
+  },
+  'caller cancels': async ({ ana, bruno }, kind) => {
+    await ringing(ana, bruno, kind); await ana.waitForTimeout(800);
+    const t = Date.now(); await ana.locator('[data-kind="outgoing"]').getByRole('button', { name: /Cancel/ }).click();
+    return bothEnd(t, ana, bruno, 2000);
+  },
+  'the other one closes the tab': async ({ ana, bruno }, kind) => {
+    await connected(ana, bruno, kind);
+    const t = Date.now(); await bruno.goto('about:blank'); await ana.waitForTimeout(4000);
+    const rows = await since(ana, t); const end = at(rows, OVER, t);
+    return { ok: end != null && !rows.some((x) => /Reconnecting/.test(x[1])), why: `ends in ${end} ms`, fresh: true };
+  },
+  'mute is seen': async ({ ana, bruno }, kind) => {
+    await connected(ana, bruno, kind);
+    await press(bruno, 'Mute'); await until(ana, /Muted/, 6000);
+    // Not over our own picture: there it reads as if we were the muted one.
+    await ana.waitForTimeout(5500);
+    const over = await ana.evaluate(() => {
+      const a = document.querySelector('[data-testid="call-peer-muted"]')?.getBoundingClientRect(); const v = document.querySelector('[data-testid="call-self-view"]')?.getBoundingClientRect();
+      return !!a && !!v && a.left < v.right && v.left < a.right && a.top < v.bottom && v.top < a.bottom;
+    });
+    await ana.screenshot({ path: path.join(out, `${kind}-the-other-is-muted.png`) });
+    const t = await press(bruno, 'Unmute'); while (/Muted/.test(await last(ana)) && Date.now() - t < 6000) await ana.waitForTimeout(25);
+    return { ok: !/Muted/.test(await last(ana)) && !over, why: `told on and off; over our own picture: ${over}` };
+  },
+  'camera off is seen': async ({ ana, bruno }, kind) => {
+    if (kind !== 'video') return null;
+    await connected(ana, bruno, kind);
+    await press(ana, 'Turn camera off'); await until(bruno, /Camera off/, 6000);
+    await bruno.screenshot({ path: path.join(out, 'the-others-camera-is-off.png') });
+    await press(ana, 'Turn camera on'); const t = Date.now(); while (/Camera off|Waiting for video/.test(await last(bruno)) && Date.now() - t < 8000) await bruno.waitForTimeout(25);
+    const back = await bruno.evaluate(() => { const v = [...document.querySelectorAll('[data-hl-call-stage] video')][0]; return !!v && v.videoWidth > 0; });
+    return { ok: back && !/Camera off/.test(await last(bruno)), why: `picture back: ${back}` };
+  },
+  'a tap shows the controls': async ({ ana, bruno }, kind) => {
+    if (kind !== 'video') return null;
+    await connected(ana, bruno, kind);
+    const got = [];
+    for (const move of [0, 2, 5]) { for (let i = 0; i < 30 && (await controls(ana)); i++) await ana.waitForTimeout(300); await finger(ana, 190, 330, move); await ana.waitForTimeout(500); got.push(await controls(ana)); }
+    return { ok: got.every(Boolean), why: `finger moving 0, 2 and 5 px: ${got.join(', ')}` };
+  },
+  'called back at once': async ({ ana, bruno }, kind) => {
+    await connected(ana, bruno, kind); await press(ana, 'End call'); await ana.waitForTimeout(900); await tidy({ ana, bruno });
+    await connected(bruno, ana, kind); await ana.waitForTimeout(2500);
+    const a = await last(ana); const b = await last(bruno);
+    return { ok: [a, b].every((x) => /<call-screen>.*TIME/.test(x)), why: 'the second call stays up on both sides' };
+  },
+};
+
+/** Ends whatever is left of a call and closes its sheets. */
+async function tidy(pages) {
+  for (const p of Object.values(pages)) {
+    if (/<call-screen>/.test(await last(p))) await press(p, 'End call').catch(() => {});
+    for (let i = 0; i < 4 && (await last(p)) !== '(no call)'; i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(350); }
+  }
+}
+
+let bench = await open();
+const results = []; const errors = [];
+for (const kind of kinds) for (const [name, run] of Object.entries(CASES)) {
+  if (only.length && !only.some((o) => name.replaceAll(' ', '-').includes(o))) continue;
+  let r;
+  try { await tidy(bench.pages); r = await run(bench.pages, kind); } catch (e) { r = { ok: false, why: String(e).split('\n')[0].slice(0, 300), fresh: true }; }
+  if (!r) continue;
+  if (!r.ok) for (const [n, p] of Object.entries(bench.pages)) {
+    const file = `${kind}-${name.replaceAll(' ', '-')}-${n}`;
+    await p.screenshot({ path: path.join(out, file + '.png') }).catch(() => {});
+    fs.writeFileSync(path.join(out, file + '.json'), JSON.stringify(await since(p, 0).catch(() => []), null, 1));
+  }
+  results.push({ kind, name, ok: r.ok, why: r.why });
+  console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${kind}: ${name} — ${r.why}`);
+  if (r.fresh) { errors.push(...bench.errors); await bench.browser.close(); bench = await open(); }
+}
+errors.push(...bench.errors);
+const failed = results.filter((r) => !r.ok).length;
+fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ delay: DELAY, results, errors }, null, 1));
+console.log(`${results.length - failed} of ${results.length}; page errors: ${errors.length ? errors.join(' | ') : 'none'}`);
+if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Calls between two people (${DELAY} ms per hop)\n\n| Call | Case | Result |\n|---|---|---|\n${results.map((r) => `| ${r.kind} | ${r.name} | ${r.ok ? 'ok' : 'FAILED'}: ${r.why.replaceAll('|', '/')} |`).join('\n')}\n`);
+await bench.browser.close(); turn.stop();
+process.exit(failed || errors.length ? 1 : 0);

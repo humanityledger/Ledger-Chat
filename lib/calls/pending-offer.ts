@@ -21,8 +21,11 @@ export interface CallSignalLike {
 export const OFFER_FRESH_MS = 45_000;
 /** Clocks differ between devices: an offer stamped up to two minutes in the future is still fresh. */
 export const CLOCK_SKEW_MS = 120_000;
-/** How long this device rings for an offer it hears about at once. */
-export const RING_MS = 35_000;
+/**
+ * How long this device rings for an offer it hears about at once: as long as the caller calls. It was 35 s
+ * against the caller's 45: for ten seconds someone was calling a phone that had gone quiet (24 Dec 2026).
+ */
+export const RING_MS = OFFER_FRESH_MS;
 /** Shortest ring for an offer found late, so the screen does not flash and vanish. */
 export const MIN_RING_MS = 5_000;
 

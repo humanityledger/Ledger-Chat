@@ -476,6 +476,7 @@ import { CALL_END_SIGNAL_MAX_AGE_MS, SIGNAL_SCAN_WINDOW, callSignalBucket, CALL_
 import { callVideo, CALL_AUDIO, tuneOpusSdp, tuneSenders, loadIceConfig, pickPeerServer } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
 import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, callQualityFromStats, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute, type LossCounters } from '@/lib/calls/metrics';
+import { CLEAN_CLOSE_GRACE_MS, closeWithBye, closedWhileUp, idleVideoSender, listenControl, mediaStateOf, sendControl, trackPath, type MediaState } from '@/lib/calls/control';
 import { callBytesDelta, callBytesFromStats, recordDataUsage } from '@/lib/chat/data-usage';
 import { DISCONNECTED_GRACE_MS, RESUME_ATTEMPT_MS, RESUME_DEADLINE_MS, acceptResume, glareKeepsMine, isResumeMeta, resumeDelay, shouldDialResume } from '@/lib/calls/resume';
 /** Opus tuned for speech on every offer and answer (lib/calls/media.ts). */
@@ -1784,6 +1785,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   const [isMicMuted, setIsMicMuted] = useState(false);
   const [isCamOff, setIsCamOff] = useState(false);
+  // What the other person's app says about its microphone and camera (lib/calls/control.ts). Null with an
+  // app that does not say: the call is drawn from the tracks alone, as before.
+  const [peerMedia, setPeerMedia] = useState<MediaState | null>(null);
+  const peerSaysRef = useRef(false);
   const [activeCamera, setActiveCamera] = useState<'user'|'environment'>('user');
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [showCallSettings, setShowCallSettings] = useState(false);
@@ -2198,6 +2203,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     if (callState === 'idle') return;
     const onLeave = (ev: PageTransitionEvent) => {
       if (ev.persisted) return; // kept in the back/forward cache: the call may resume
+      sendControl(activeConnectionRef.current, { t: 'bye' });
       try { sendDirectHangupRef.current(); } catch {}
       executeSendRef.current?.('__CALL_HANGUP__', { to: callPeerAddrRef.current || undefined }).catch(() => {});
     };
@@ -3469,19 +3475,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         const ours = from && (from === callRemoteIdRef.current || from === remotePeerIdRef.current || from === activeConnectionRef.current?.peer || from === pendingConnectionRef.current?.peer);
         try { dc.close(); } catch {}
         if (st === 'idle' || !ours) return;
-        const peerAddr = callPeerAddrRef.current;
-        if (address && peerAddr) {
-          saveCallRecord(address, {
-            peerAddress: peerAddr,
-            type: callTypeRef.current || 'audio',
-            direction: isCallerRef.current ? 'outgoing' : 'incoming',
-            status: callRecordStatus(st, { declined: kind === 'decline', isCaller: isCallerRef.current }),
-            durationSeconds: st === 'active' ? callElapsedSeconds() : 0,
-          });
-        }
-        performEndCallRef.current();
-        if (st === 'ringing' && announceMissedCallRef.current(peerAddr, callTypeRef.current || 'audio')) return;
-        toast(st === 'ringing' ? tr("Missed call") : kind === 'decline' ? tr("Call declined") : tr("Call ended"));
+        endedByPeerRef.current(kind);
       });
 
       // ─── Universal Incoming Call Handler ─────────────────────────────────
@@ -3915,10 +3909,58 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
     setIsScreenSharing(false);
   };
+  // The other device ended this call: over the call's own channel ("bye", lib/calls/control.ts) or as a
+  // direct PeerJS signal. Whichever arrives first ends it here; the rest find no call and do nothing.
+  const endedByPeerRef = useRef<(kind: 'hangup' | 'decline') => void>(() => {});
+  endedByPeerRef.current = (kind) => {
+    const st = callStateRef.current;
+    if (st === 'idle') return;
+    const peerAddr = callPeerAddrRef.current;
+    if (address && peerAddr) {
+      saveCallRecord(address, {
+        peerAddress: peerAddr,
+        type: callTypeRef.current || 'audio',
+        direction: isCallerRef.current ? 'outgoing' : 'incoming',
+        status: callRecordStatus(st, { declined: kind === 'decline', isCaller: isCallerRef.current }),
+        durationSeconds: st === 'active' ? callElapsedSeconds() : 0,
+      });
+    }
+    const media = callTypeRef.current || 'audio';
+    performEndCallRef.current();
+    if (st === 'ringing' && announceMissedCallRef.current(peerAddr, media)) return;
+    toast(st === 'ringing' ? tr("Missed call") : kind === 'decline' ? tr("Call declined") : tr("Call ended"));
+  };
+  // Connections whose call is over. They close a moment later (closeWithBye), when another call may already
+  // ring here ("End and answer"): that close must not touch it.
+  const overRef = useRef<WeakSet<object>>(new WeakSet());
+  /** Tells the other person's app how our microphone and camera are. */
+  const sayMediaStateRef = useRef<(conn?: any) => void>(() => {});
+  sayMediaStateRef.current = (conn = activeConnectionRef.current) => {
+    sendControl(conn, { t: 'state', ...mediaStateOf(localStreamRef.current) });
+  };
   // One way to wire every call connection (outgoing, answered, reverse-dialled): the other
   // person's stream plays through the single <audio> element, and sending is tuned once connected.
   const wireCallRef = useRef<(conn: any, opts?: { resume?: boolean }) => void>(() => {});
   wireCallRef.current = (conn: any, opts: { resume?: boolean } = {}) => {
+    trackPath(conn);
+    const began = callBeganAtRef.current; // the call this connection belongs to
+    listenControl(conn, {
+      open: () => sayMediaStateRef.current(conn),
+      message: (m) => {
+        if (m.t === 'state') {
+          // Said by the call's connection, or by the one about to replace it.
+          if (activeConnectionRef.current !== conn && pendingResumeRef.current !== conn && !opts.resume) return;
+          peerSaysRef.current = true;
+          setPeerMedia((was) => (was && was.mic === m.mic && was.cam === m.cam ? was : { mic: m.mic, cam: m.cam }));
+        } else if (m.t === 'bye') {
+          sendControl(conn, { t: 'bye-ack' });
+          // Any connection of this call may carry it: during a recovery each side can hold a different one.
+          const over = overRef.current.has(conn) || callBeganAtRef.current !== began;
+          overRef.current.add(conn);
+          if (!over) endedByPeerRef.current('hangup');
+        }
+      },
+    });
     conn.on('stream', (rStream: MediaStream) => {
       // A resume connection becomes the call's connection once it carries the other person;
       // the old one (still playing until now) is then closed: make before break.
@@ -4086,7 +4128,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       bound.forEach((t) => { t.removeEventListener('unmute', update); t.removeEventListener('mute', update); t.removeEventListener('ended', update); });
     };
   }, [remoteStream]);
-  const remoteHasVideo = remoteVideoLive || !!remoteStream?.getVideoTracks().some((t) => t.readyState === 'live');
+  // A camera turned off keeps sending black frames and its track stays live, so the picture alone cannot
+  // tell: when the other person's app says its camera is off, their photo and name show instead.
+  const remoteHasVideo = peerMedia?.cam !== false && (remoteVideoLive || !!remoteStream?.getVideoTracks().some((t) => t.readyState === 'live'));
+  const peerMuted = peerMedia?.mic === false;
   const localHasVideo = !!localStream?.getVideoTracks().some((t) => t.readyState === 'live');
   // The other person's camera fills the screen; the call's chrome then hides after a few seconds
   // without a touch and comes back on a tap (CallChrome.useAutoHide).
@@ -4232,7 +4277,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     callMyIdRef.current = '';
     if (ls) { try { ls.getTracks().forEach(t => t.stop()); } catch {} }
     if (rs) { try { rs.getTracks().forEach(t => t.stop()); } catch {} }
-    if (ac) { try { ac.close(); } catch {} }
+    // "bye" first, so the other side ends the call instead of trying to recover it.
+    if (ac) {
+      const theyEndedIt = overRef.current.has(ac);
+      overRef.current.add(ac);
+      if (theyEndedIt) { try { ac.close(); } catch {} } else closeWithBye(ac);
+    }
     setLocalStream(null);
     setRemoteStream(null);
     setActiveConnection(null);
@@ -4242,6 +4292,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     setIsCamOff(false);
     setIsCallMinimized(false); // [AUDIT FIX] Always reset minimized state so next call starts full-screen
     setCallSwapped(false); setCallMoreOpen(false); setCallReactions([]);
+    // The sheets of a call go with it: left open, "End call" stayed over the chat after the other person
+    // had hung up. The next call starts on the front camera, so its flip and its mirror do too.
+    setShowCallSettings(false); setShowE2EE(false);
+    setActiveCamera('user');
+    setPeerMedia(null); peerSaysRef.current = false;
     setIsScreenSharing(false); // [AUDIT FIX] Reset screen sharing state
     setNetworkQuality('good'); // [AUDIT FIX] Reset network quality indicator
     isCallerRef.current = false;
@@ -4291,6 +4346,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   };
   const endCallIfCurrentRef = useRef<(conn: any) => void>(() => {});
   endCallIfCurrentRef.current = (conn: any) => {
+    if (overRef.current.has(conn)) return; // its call has already ended here
     const active = activeConnectionRef.current;
     if (active && active !== conn) {
       // A resume attempt that failed: an upgrade to video the other app could not take is undone.
@@ -4302,7 +4358,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
     // The connection of a running call dropped (network change, ICE failed): recover. A hang-up
     // arrives as __CALL_HANGUP__ over XMTP and ends the call; the recovery has a deadline anyway.
-    if (active === conn && callStateRef.current === 'active') { beginReconnectRef.current(); return; }
+    if (active === conn && callStateRef.current === 'active') {
+      // Closed by the other device, not by the network: its hang-up, or the connection that replaces this
+      // one, is on its way. Recovery starts only if neither arrives.
+      if (closedWhileUp(conn)) {
+        setTimeout(() => { if (activeConnectionRef.current === conn && callStateRef.current === 'active') beginReconnectRef.current(); }, CLEAN_CLOSE_GRACE_MS);
+        return;
+      }
+      beginReconnectRef.current();
+      return;
+    }
     // Answered, but no network path was ever found (PeerJS closes on ICE "failed"): say so.
     if (callStateRef.current === 'connecting') { connectFailedRef.current(); return; }
     performEndCallRef.current();
@@ -4880,21 +4945,24 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const declineCall = useCallback(async () => {
     sendDirectHangupRef.current('decline');
     if (callPeerAddrRef.current) callTabsRef.current?.postMessage({ t: 'handled', peer: callPeerAddrRef.current.toLowerCase() });
-    try {
-      if (executeSendRef.current) await executeSendRef.current('__CALL_DECLINE__', { to: callPeerAddrRef.current || undefined });
-    } catch {}
-    // Log declined call to sovereign history
+    // The ring and the screen stop first, as in endCall: they used to wait for the message below to be
+    // sent, so on a weak network the phone kept ringing after the tap, under the word "Connecting".
     const declinedPeer = callPeerAddrRef.current;
+    const declinedType = callTypeRef.current as 'audio' | 'video' || 'audio';
+    performEndCall();
+    // Log declined call to sovereign history
     if (address && declinedPeer) {
       saveCallRecord(address, {
         peerAddress: declinedPeer,
-        type: callTypeRef.current as 'audio' | 'video' || 'audio',
+        type: declinedType,
         direction: 'incoming',
         status: 'declined',
         durationSeconds: 0,
       });
     }
-    performEndCall();
+    try {
+      if (executeSendRef.current) await executeSendRef.current('__CALL_DECLINE__', { to: declinedPeer || undefined });
+    } catch {}
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [performEndCall, address, activePeer]);
 
@@ -4984,6 +5052,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     const nextMuted = !isMicMuted;
     localStream.getAudioTracks().forEach(t => { t.enabled = !nextMuted; });
     setIsMicMuted(nextMuted);
+    sayMediaStateRef.current();
   }, [localStream, isMicMuted]);
 
   // ─── toggleCamera ────────────────────────────────────────────────────────────
@@ -4994,6 +5063,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     const nextOff = !isCamOff;
     localStream.getVideoTracks().forEach(t => { t.enabled = !nextOff; });
     setIsCamOff(nextOff);
+    sayMediaStateRef.current();
+    // Off means off: the camera is released (its light goes out) and no black picture is sent. Only when
+    // the other person's app draws "camera off" by itself; an older one would keep the last frame.
+    if (nextOff && peerSaysRef.current) releaseCameraRef.current();
   }, [localStream, isCamOff]);
 
   // ─── Live activities: the island and the floating window ─────────────────────
@@ -5221,6 +5294,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     setCallType(prev.type);
     toast.error(tr("Your contact's app could not switch to video. The voice call goes on."));
   };
+  const releaseCameraRef = useRef<() => void>(() => {});
+  releaseCameraRef.current = () => {
+    const stream = localStreamRef.current;
+    const pc: RTCPeerConnection | undefined = activeConnectionRef.current?.peerConnection;
+    if (!stream || !pc || callStateRef.current !== 'active' || upgradeRef.current) return;
+    for (const track of stream.getVideoTracks()) {
+      const sender = pc.getSenders().find((s) => s.track === track);
+      if (!sender) continue; // sent by a connection still being made: stays disabled, as before
+      sender.replaceTrack(null).then(() => {
+        // Turned on again while it was being released: the same track goes back.
+        if (track.enabled) return sender.replaceTrack(track);
+        stream.removeTrack(track); track.stop();
+      }).catch(() => {});
+    }
+  };
   const enableCameraRef = useRef<() => Promise<void>>(async () => {});
   enableCameraRef.current = async () => {
     const current = localStreamRef.current;
@@ -5234,6 +5322,21 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       return;
     }
     if (!track || !localStreamRef.current || callStateRef.current !== 'active') { try { track?.stop(); } catch {} return; }
+    // The camera was turned off in this call: its place in the connection is still there.
+    const place = idleVideoSender(activeConnectionRef.current?.peerConnection);
+    if (place) {
+      try {
+        await place.replaceTrack(track);
+        if (callStateRef.current !== 'active') { track.stop(); return; }
+        const withCamera = new MediaStream([...current.getAudioTracks(), track]);
+        setLocalStream(withCamera);
+        watchLocalTracksRef.current(withCamera);
+        setIsCamOff(false);
+        void tuneSenders(activeConnectionRef.current?.peerConnection, { saver: dataSaverRef.current });
+        sayMediaStateRef.current();
+        return;
+      } catch { /* this browser wants a new connection: the way below */ }
+    }
     const prevType: 'audio' | 'video' = callTypeRef.current === 'video' ? 'video' : 'audio';
     const next = new MediaStream([...current.getAudioTracks(), track]);
     preUpgradeRef.current = { stream: current, type: prevType, track };
@@ -11381,6 +11484,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   poorConnection={networkQuality === 'poor'}
                   reconnecting={callReconnecting}
                   levelStream={remoteStream}
+                  muted={peerMuted}
+                  cameraOff={callType === 'video' && peerMedia?.cam === false}
                 />
               )}
               {/* Design 170: whose picture the tile is, in words (the small one says "You" on its own). */}
@@ -11472,6 +11577,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                             : networkQuality === 'poor'
                               ? <><AlertTriangle size={14} strokeWidth={2} aria-hidden="true" />{tr("Low quality")}</>
                               : <><Check size={14} strokeWidth={2.4} aria-hidden="true" />{tr("Good quality")}</>}
+                          {peerMuted && <><span aria-hidden="true">·</span><MicOff size={14} strokeWidth={2} aria-hidden="true" />{tr("Muted")}</>}
                         </p>
                       </>
                     ) : (
@@ -11493,14 +11599,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
             {/* Weak connection notice, video only (voice shows it under the name) */}
             <AnimatePresence>
-              {/* Over the video, only while the top bar is hidden: when it shows it says the same in words
+              {/* In the top bar's own place: 72 px lower they covered your own picture, and «Muted» read as if
+                  it were you.
+                  Over the video, only while the top bar is hidden: when it shows it says the same in words
                   (design 162); without their video the voice stage says it under the name (176). */}
               {callReconnecting && callType === 'video' && remoteVideoOn && !(!!remoteStream && callChrome.shown) && (
                 <motion.div
                   key="reconnecting"
                   initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
                   role="status"
-                  style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 72px)' }}
+                  style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 6px)' }}
                   className="absolute left-1/2 -translate-x-1/2 lg-sheet text-[#141900] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(20,25,0,0.35)]"
                 >
                   <Wifi size={14} strokeWidth={2} className="text-[#8f5b00]" aria-hidden="true" />{" "}{tr("Reconnecting…")}
@@ -11511,10 +11619,23 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   key="weak"
                   initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
                   role="status"
-                  style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 72px)' }}
+                  style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 6px)' }}
                   className="absolute left-1/2 -translate-x-1/2 lg-sheet text-[#141900] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(20,25,0,0.35)]"
                 >
                   <AlertTriangle size={14} strokeWidth={2} className="text-[#8f5b00]" aria-hidden="true" />{" "}{tr("Weak connection")}
+                </motion.div>
+              )}
+              {/* Their microphone is off, with their name: said over the picture while the top bar, which says it too, is hidden. */}
+              {peerMuted && !callReconnecting && networkQuality !== 'poor' && remoteVideoOn && !(!!remoteStream && callChrome.shown) && (
+                <motion.div
+                  key="muted"
+                  initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
+                  role="status"
+                  data-testid="call-peer-muted"
+                  style={{ top: 'calc(max(16px, env(safe-area-inset-top, 16px)) + 6px)' }}
+                  className="absolute left-1/2 -translate-x-1/2 lg-sheet text-[#141900] text-[13px] font-medium px-3.5 py-2 rounded-full z-30 flex items-center gap-2 shadow-[0_8px_24px_-8px_rgba(20,25,0,0.35)]"
+                >
+                  <MicOff size={14} strokeWidth={2} aria-hidden="true" />{" "}<span className="truncate max-w-[40vw]">{callPeer ? getDisplayName(callPeer) : tr("Unknown")}</span><span aria-hidden="true">·</span>{tr("Muted")}
                 </motion.div>
               )}
             </AnimatePresence>

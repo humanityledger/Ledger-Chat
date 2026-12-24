@@ -1140,6 +1140,14 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Evidence: test/unit/communities/reader-never-stuck.dom.test.ts 7/7 (4 failed before the fix); numbers of the full run in the PR. Not verified on a phone or in production.
 - docs/xmtp/SELF_HOSTED_MIGRATION.md: the Labs network closes on 1 February 2027.
 
+## 24 Dec 2026 — Calls: both screens say the same, from the ring to the end (claude/llamadas-dos-pantallas)
+- Hanging up closed the connection before the other side knew why, so it read «Reconnecting…» each time. The call now says "bye" on its own data channel first (lib/calls/control.ts); a connection closed while the path was up waits 1.2 s before recovering.
+- The same channel says microphone and camera: «Muted» and «Camera off» instead of silence and a black picture. The camera is released when the other app understands it.
+- Declining stops the ring before the message is sent; sheets of a call close with it; the phone rings as long as the other one calls (45 s).
+- Found with the new bench: a finger that moved 2 px hid the controls it had just shown, «End call» among them, and the notices were drawn over your own picture.
+- scripts/ui/calls-two-person.mjs and its workflow: two people in the real chat, 16 cases. It fails if the screens disagree or say something untrue.
+- Evidence: docs/audit/VERIFICATION_2026-12-24_CALLS_TWO_SCREENS.md. Not verified on a phone, in Safari or on a real network.
+
 ## 24 Dec 2026 — The local copy of the messages is not encrypted: said, and its useless key removed (claude/xmtp-f05-copia-local)
 - Proved with the real engine in Chrome (scripts/xmtp/local-db-encryption.mjs): the browser SDK ignores dbEncryptionKey; any key or none opens the database and the message is readable in the files.
 - Removed lib/xmtp/db-key.ts and device-key-vault.ts, the unlock signature and the XmtpDbKeyError stop. Losing that key locked people out and sent them to "Clear this device", which leaves the device outside its encrypted communities. What earlier versions left in the browser is not touched: going back still opens.

@@ -489,6 +489,9 @@
   z-index: 1;
 }
 .weakNoteIcon { flex: none; margin-top: 1px; color: var(--ld-warn, #8f5b00); }
+/* The other person's microphone or camera is off (lib/calls/control.ts). */
+.peerNote { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 8px 0 0; font-size: 14px; color: #626554; }
+.peerNote span { display: inline-flex; align-items: center; gap: 6px; }
 
 /* ── Small screens ───────────────────────────────────────────────────────── */
 
