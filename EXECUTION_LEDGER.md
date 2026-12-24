@@ -12,6 +12,9 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 24-Dic (Claude): Ajustes, tarjeta de identidad centrada y fallos de visibilidad | claude/ajustes-tarjeta-centrada
+  - Verificado: `npx vitest run test/unit` 6.284 pasan; 8 fallan igual sin el cambio (sin cliente de Prisma) y 2 son los tiempos de `hostile-messages`, que ejecutado solo pasó 3 de 3. Detalle: `docs/audit/VERIFICATION_2026-12-24_AJUSTES_VISIBILIDAD.md`.
+  - Falta: iPhone real, y los mismos márgenes anulados fuera de Ajustes.
 - [~] SESSION 24-Dic (Claude): Ledger Agent en el ordenador sin npm ni Node.js: instalador propio, icono y todo en Ajustes → Ledger Agent | claude/agente-en-el-ordenador
   - Partía de un comando que nadie podía ejecutar: `ledgerchat-agent` no existe en npm (404). Ahora lo sirve ledgerchat.org desde el propio despliegue (`scripts/agent-installer.mjs`).
   - Verificado: paquete 141 pasan y 1 omitido; `install.sh` entero en Linux; `npx vitest run` 6.665 pasan (10 archivos sin cliente de Prisma en este entorno). Windows y macOS, en CI. Detalle: `docs/audit/VERIFICATION_2026-12-24_AGENT_ON_COMPUTER.md`.

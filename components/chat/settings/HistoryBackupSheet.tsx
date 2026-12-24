@@ -97,7 +97,7 @@ export function HistoryBackupSheet({ onClose, account, initialMode = 'export' }:
           </button>
           <div className="flex-1 min-w-0 pt-[11px]">
             <h3 className="ld-title">{t("Restore a backup")}</h3>
-            <p className="ld-meta mt-1">{t("Adds to what you already have")}</p>
+            <p className="ld-meta !mt-1">{t("Adds to what you already have")}</p>
           </div>
         </div>
         <input ref={fileRef} type="file" accept=".lcarchive,application/json" className="sr-only" aria-label={t("Archive file")} onChange={(e) => { setFile(e.target.files?.[0] ?? null); setError(null); }} />
@@ -112,7 +112,7 @@ export function HistoryBackupSheet({ onClose, account, initialMode = 'export' }:
           </button>
         </div>
         <div>
-          <label className="ld-label block mb-1.5" htmlFor="hist-pass">{t("Backup passphrase")}</label>
+          <label className="ld-label block !mb-1.5" htmlFor="hist-pass">{t("Backup passphrase")}</label>
           <input id="hist-pass" type="password" autoComplete="current-password" placeholder={t("The one you set when you made it")} value={pass} onChange={(e) => setPass(e.target.value)} className={FIELD} style={FIELD_STYLE} />
         </div>
         {alert}
@@ -132,7 +132,7 @@ export function HistoryBackupSheet({ onClose, account, initialMode = 'export' }:
       <div className="flex items-start gap-2">
         <div className="flex-1 min-w-0">
           <h3 className="ld-title">{t("Chat history backup")}</h3>
-          <p className="ld-meta mt-1">{t("A file encrypted with your passphrase")}</p>
+          <p className="ld-meta !mt-1">{t("A file encrypted with your passphrase")}</p>
         </div>
         <button type="button" onClick={onClose} className="ld-icon-btn" aria-label={t("Close")} style={{ marginRight: -10, marginTop: -10 }}>
           <X size={20} aria-hidden="true" />
@@ -143,11 +143,11 @@ export function HistoryBackupSheet({ onClose, account, initialMode = 'export' }:
         <p className="ld-meta">{t("It holds the messages and chats this device keeps. It does not include your keys or sessions, and it is not uploaded anywhere.")}</p>
       </div>
       <div>
-        <label className="ld-label block mb-1.5" htmlFor="hist-pass">{t("Passphrase for the backup")}</label>
+        <label className="ld-label block !mb-1.5" htmlFor="hist-pass">{t("Passphrase for the backup")}</label>
         <input id="hist-pass" type="password" autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} className={FIELD} style={FIELD_STYLE} />
       </div>
       <div>
-        <label className="ld-label block mb-1.5" htmlFor="hist-pass2">{t("Repeat it")}</label>
+        <label className="ld-label block !mb-1.5" htmlFor="hist-pass2">{t("Repeat it")}</label>
         <input id="hist-pass2" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={FIELD} style={FIELD_STYLE} />
       </div>
       {alert}
@@ -171,7 +171,7 @@ export function HistoryBackupSheet({ onClose, account, initialMode = 'export' }:
       {/* GDPR art. 20: what the server holds about this account (GET /api/user/export, signed session). */}
       <div className="ld-card ld-card--pad mt-2" data-testid="server-data-export">
         <p className="ld-body" style={{ fontWeight: 500 }}>{t("What our server holds about you")}</p>
-        <p className="ld-small mt-1">{t("Your profile, community memberships, public community posts and contact list, as a JSON file. Private messages are not on our server.")}</p>
+        <p className="ld-small !mt-1">{t("Your profile, community memberships, public community posts and contact list, as a JSON file. Private messages are not on our server.")}</p>
         <a href="/api/user/export" download className="ld-btn ld-btn--secondary w-full mt-3 no-underline">{t("Download my server data")}</a>
       </div>
     </div>

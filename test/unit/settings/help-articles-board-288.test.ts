@@ -122,7 +122,7 @@ describe('Help articles (288): the screen', () => {
   });
 
   it('Settings has the row (a section, not a link) and draws the panel', () => {
-    expect(settings).toMatch(/\{ id: 'guides', label: 'Help articles', sublabel: 'What to do when messages or alerts do not arrive', glyph: 'help' as SettingsGlyphName \}/);
+    expect(settings).toMatch(/\{ id: 'guides', label: 'Help articles', sublabel: 'What to do when messages or alerts do not arrive', glyph: 'guides' as SettingsGlyphName \}/);
     expect(settings).toContain("{activeTab === 'guides' && <HelpArticlesPanel />}");
     const shots = read('scripts/ui/screenshots.mjs');
     expect(shots).toContain("'guides'");

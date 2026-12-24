@@ -57,7 +57,7 @@ export function LastAccessPanel({ onClose, onOpenDevices }: { onClose: () => voi
         </button>
       </div>
 
-      <p className="ld-label mb-2 mt-2">{t('Your account')}</p>
+      <p className="ld-label !mb-2 !mt-2">{t('Your account')}</p>
       {error && (
         <div className="ld-warn mb-3" role="alert">
           <span>{error}</span>

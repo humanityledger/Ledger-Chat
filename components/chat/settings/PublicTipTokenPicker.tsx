@@ -116,7 +116,7 @@ export function PublicTipTokenPicker({
               tabIndex={on ? 0 : -1}
               onClick={() => void choose(t.symbol)}
               onKeyDown={e => onKeyDown(e, i)}
-              className={`w-full min-h-[52px] flex items-center gap-3 px-2 -mx-2 my-0.5 rounded-xl text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#141900]/30 ${
+              className={`w-[calc(100%+1rem)] min-h-[52px] flex items-center gap-3 px-2 -mx-2 my-0.5 rounded-xl text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#141900]/30 ${
                 on ? 'lg-recessed' : 'hover:bg-[#f9f3ea] active:bg-[#f2ede4]'
               }`}
             >

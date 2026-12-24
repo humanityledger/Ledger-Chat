@@ -102,7 +102,7 @@ export function RelaySheet({
       <div className="flex items-start gap-2">
         <div className="flex-1 min-w-0">
           <h3 className="ld-title">{t("Relay")}</h3>
-          <p className="ld-meta mt-1">{t("For calls")}</p>
+          <p className="ld-meta !mt-1">{t("For calls")}</p>
         </div>
         <button type="button" onClick={onClose} className="ld-icon-btn" aria-label={t("Close")} style={{ marginRight: -10, marginTop: -10 }}>
           <X size={20} aria-hidden="true" />
@@ -151,7 +151,7 @@ export function RelaySheet({
         <>
           <LdSection>{t("Add your own")}</LdSection>
           <div>
-            <label htmlFor="relay-url" className="ld-label block mb-1.5">{t("Address")}</label>
+            <label htmlFor="relay-url" className="ld-label block !mb-1.5">{t("Address")}</label>
             <input
               id="relay-url"
               inputMode="url"
@@ -165,7 +165,7 @@ export function RelaySheet({
               className="w-full h-12 rounded-[10px] border px-4 font-mono text-[14px] outline-none"
               style={{ borderColor: 'var(--ld-line)', background: 'var(--ld-surface)', color: 'var(--ld-ink)' }}
             />
-            {problem && <p role="alert" className="ld-meta mt-2" style={{ color: 'var(--ld-danger)' }}>{t(problem)}</p>}
+            {problem && <p role="alert" className="ld-meta !mt-2" style={{ color: 'var(--ld-danger)' }}>{t(problem)}</p>}
             {addError && (
               <p role="alert" className="mt-2 flex flex-col gap-0.5" data-testid="relay-add-error">
                 <LdStatus kind="danger">{t(addError)}</LdStatus>

@@ -225,11 +225,11 @@ export function ProfilePanel({ address, name, photo, onEditName, onEditUsername,
             )}
           </div>
         ) : (
-          <Row icon={<AtSign size={18} strokeWidth={1.8} style={{ color: INK }} />} onClick={onEditUsername} trailing={<ChevronRight size={16} className="text-[#d3d4ce]" />}>
+          <Row icon={<AtSign size={18} strokeWidth={1.8} style={{ color: INK }} />} onClick={onEditUsername} trailing={<ChevronRight size={18} strokeWidth={2} style={{ color: 'var(--ld-text-3)' }} />}>
             {tr("Choose a username")}
           </Row>
         )}
-        <Row icon={<QrCode size={18} strokeWidth={1.8} style={{ color: INK }} />} onClick={onOpenShare} trailing={<ChevronRight size={16} className="text-[#d3d4ce]" />}>
+        <Row icon={<QrCode size={18} strokeWidth={1.8} style={{ color: INK }} />} onClick={onOpenShare} trailing={<ChevronRight size={18} strokeWidth={2} style={{ color: 'var(--ld-text-3)' }} />}>
           {tr("QR code or link")}
         </Row>
       </Group>
@@ -359,7 +359,7 @@ export function UsernameEditor({ onDone }: { onDone: () => void }) {
   return (
     <div className="flex flex-col gap-3" data-testid="username-editor">
       <div className="ld-card ld-card--pad">
-        <label htmlFor={inputId} className="ld-label block mb-2">{tr("Username")}</label>
+        <label htmlFor={inputId} className="ld-label block !mb-2">{tr("Username")}</label>
         <div
           className="flex items-center h-12 px-3 rounded-[10px] border bg-[var(--ld-surface)]"
           style={{ borderColor: status?.tone === 'danger' ? 'var(--ld-danger)' : status?.tone === 'ok' ? 'var(--ld-ok)' : 'var(--ld-control-line)' }}
@@ -572,7 +572,7 @@ export function ProfileSharePanel({ address, onEditUsername }: { address: string
         <p className="flex justify-center">
           <span className="ld-status ld-status--danger"><AlertCircle size={16} aria-hidden="true" />{tr("Your QR code could not load")}</span>
         </p>
-        <p className="ld-meta mt-2">{u.error}</p>
+        <p className="ld-meta !mt-2">{u.error}</p>
         <div className="mt-4 flex justify-center">
           <RetryButton onRetry={u.reload} />
         </div>
@@ -583,8 +583,8 @@ export function ProfileSharePanel({ address, onEditUsername }: { address: string
     return (
       <div className="ld-card ld-card--pad text-center w-full max-w-[320px] mx-auto">
         <span className="ld-row__icon mx-auto" aria-hidden="true"><QrCode size={20} strokeWidth={1.9} style={{ color: 'var(--ld-ink)' }} /></span>
-        <p className="ld-title mt-3">{tr("Choose a username first")}</p>
-        <p className="ld-meta mt-1">
+        <p className="ld-title !mt-3">{tr("Choose a username first")}</p>
+        <p className="ld-meta !mt-1">
           {tr("Your QR code and link open a chat with you without showing your wallet address. They need a username.")}
         </p>
         <button type="button" onClick={onEditUsername} className="ld-btn ld-btn--primary mt-4">
@@ -648,7 +648,7 @@ export function ProfileSharePanel({ address, onEditUsername }: { address: string
 
       <div className="mt-4 w-full max-w-[320px] mx-auto flex flex-col gap-3">
         <div>
-          <p className="ld-label px-1 mb-1.5">{tr("Your link")}</p>
+          <p className="ld-label px-1 !mb-1.5">{tr("Your link")}</p>
           <div className="ld-card flex items-center gap-2 pl-4 pr-1 min-h-[52px]">
             <span className="flex-1 min-w-0 truncate ld-meta font-mono" style={{ color: 'var(--ld-ink)' }} title={link}>{middleTruncate(link)}</span>
             <button type="button" onClick={() => void copy(link, 'Link')} aria-label={tr("Copy your link")} className="ld-icon-btn shrink-0">
