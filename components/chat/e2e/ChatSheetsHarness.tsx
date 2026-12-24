@@ -428,6 +428,7 @@ function StoryMuteHarness() {
       onReply={noop}
       muted={muted}
       onToggleMute={setMuted}
+      onReport={noop}
       defaultOptionsOpen
     />
   );

@@ -8,7 +8,8 @@ import { useStoryReplies } from './status/useStoryReplies';
 import { t, useT } from '@/lib/i18n/client';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
-import { StoryViewer } from './status/StoryViewer';
+import { StoryViewer, type ViewerStory } from './status/StoryViewer';
+import { StoryReport } from './status/StoryReport';
 import { addSeenStory, readSeenStories } from '@/lib/chat/story-strip';
 import { splitByStoryMute } from '@/lib/chat/story-mute';
 import { useStoryMutes } from './status/useStoryMutes';
@@ -123,6 +124,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
   // Designs 148 and 149: the composer, and who sees the story as a step of its own.
   const [step, setStep] = useState<'compose' | 'audience'>('compose');
   const [viewing, setViewing] = useState<string | null>(null);
+  const [reporting, setReporting] = useState<ViewerStory | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   // Design 154: with story_archive on, this device keeps a copy of your stories (lib/chat/story-archive.ts).
   const { settings: ledgerSettings, updateSetting } = useLedgerSettings(myAddress);
@@ -369,8 +371,10 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
           onSeen={markSeen}
           muted={mutedAuthors.has(viewing)}
           onToggleMute={(on) => setMuted(viewing, on)}
+          onReport={(story) => { setViewing(null); setReporting(story); }}
         />
       )}
+      <StoryReport story={reporting} authorName={reporting ? nameOf(reporting.authorAddress) : ''} onClose={() => setReporting(null)} />
       <StoryArchiveSheet
         open={archiveOpen}
         onClose={() => setArchiveOpen(false)}

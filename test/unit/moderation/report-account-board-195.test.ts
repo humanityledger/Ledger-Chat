@@ -68,7 +68,7 @@ describe('195 reasons and details (logic)', () => {
 
 describe('195 route: same rules, the details in the existing field', () => {
   it('keeps the details of an account report, never of a community report', () => {
-    expect(route).toMatch(/const evidence = kind === 'message' \|\| kind === 'account' \? cleanEvidence\(body\?\.evidence\) : null/);
+    expect(route).toMatch(/: kind === 'message' \|\| kind === 'account' \? cleanEvidence\(body\?\.evidence\) : null;/);
   });
   it('escalation, one report per person and the caller from the session do not change', () => {
     expect(route).toMatch(/const ESCALATE_AT = 3;/);
@@ -90,7 +90,7 @@ describe('195 route: same rules, the details in the existing field', () => {
 
 describe('195 sheet (structure)', () => {
   it('account mode: its title, its reasons, the details field and the note', () => {
-    expect(sheet).toContain('title={account ? t("Report an account") : t("Report")}');
+    expect(sheet).toContain('title={target === \'account\' ? t("Report an account") : target === \'member\' ? t("Report a member")');
     expect(sheet).toContain('(account ? ACCOUNT_REPORT_REASONS : REPORT_REASONS).map(r => ({ value: r.value, label: t(r.label) }))');
     expect(sheet).toMatch(/\{account && \(\s*<div>\s*<label htmlFor="report-account-details"/);
     expect(sheet).toContain('maxLength={REPORT_DETAILS_MAX}');
@@ -101,7 +101,7 @@ describe('195 sheet (structure)', () => {
   it('the details reset on open, go only from account mode, and never from a community report', () => {
     expect(sheet).toMatch(/setDetails\(''\); \} \}, \[open\]\)/);
     expect(sheet).toContain("const sendDetails = account ? details.trim() : '';");
-    expect(sheet).toContain("onReport(reason, false, false, '')");
+    expect(sheet).toMatch(/target === 'community'[^\n]*\n\s*\? <PrimaryButton onClick=\{\(\) => onReport\(reason, false, false, sendDetails\)\}/); // '' unless it is an account or a member
   });
   it('the message report is as it was: same reasons, the attached-text switch only for a message', () => {
     expect(sheet).toMatch(/\{ value: 'spam', label: 'Spam or scam' \}/);

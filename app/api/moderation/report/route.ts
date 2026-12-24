@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { cleanEvidence, isCommunityId, REPORT_REASON_VALUES } from '@/lib/moderation/policy';
+import { storyQuoteKind } from '@/lib/chat/story-reply';
 import { createTicket, notifyOperator } from '@/lib/support/store';
 import { readJson } from '@/lib/security/readJson';
 
@@ -27,6 +28,8 @@ import { readJson } from '@/lib/security/readJson';
  *   An account report may carry a few lines the reporter wrote (design 195, same field, optional).
  *   A child-safety report also opens an urgent support ticket in the reporter's name, so the person on
  *   duty can ask for more and the reporter can follow it in Support.
+ * - Stories (25 Dec 2026): story:<id>. Our server holds a story for 24 hours and can read it, so its author and the words of a
+ *   text story come from that record and not from the reporter, and stay with the report after the story is gone.
  */
 const ESCALATE_AT = 3;
 const HASH_RE = /^[A-Za-z0-9:_\-./+=]{8,200}$/;
@@ -69,11 +72,20 @@ export async function POST(req: NextRequest) {
     const safeReason = typeof reason === 'string' ? reason.slice(0, REASON_MAX) : 'Not specified';
     // A member reported from a community (MemberSheet: member:<community>:<address>) keeps its community.
     const memberMatch = /^member:([A-Za-z0-9_-]{1,64}):/.exec(messageHash);
-    const storedKind = memberMatch ? 'member' : kind;
+    const storyMatch = /^story:([A-Za-z0-9_-]{1,64})$/.exec(messageHash);
+    const story = storyMatch
+      ? await prisma.story.findUnique({ where: { id: storyMatch[1] }, select: { authorAddress: true, mediaType: true, contentUrl: true } }).catch(() => null)
+      : null;
+    if (story && story.authorAddress.toLowerCase() === reporterAddress.toLowerCase()) {
+      return NextResponse.json({ error: 'This story is yours' }, { status: 400 });
+    }
+    const storedKind = memberMatch ? 'member' : storyMatch ? 'story' : kind;
     const storedCommunity = communityId ?? memberMatch?.[1] ?? null;
     // A message: the text the reporter chose to attach. An account: the details they wrote (design 195).
-    const evidence = kind === 'message' || kind === 'account' ? cleanEvidence(body?.evidence) : null;
-    const safeReported = reportedValid ? String(reportedAddress).toLowerCase() : 'unknown';
+    const evidence = storyMatch ? (story && storyQuoteKind(story.mediaType) === 'text' ? cleanEvidence(story.contentUrl) : null)
+      : kind === 'message' || kind === 'account' ? cleanEvidence(body?.evidence) : null;
+    const reported = storyMatch ? story?.authorAddress.toLowerCase() ?? null : reportedValid ? String(reportedAddress).toLowerCase() : null;
+    const safeReported = reported ?? 'unknown';
     const childSafety = safeReason === 'child_safety';
 
     // One report per person per message.
@@ -86,7 +98,7 @@ export async function POST(req: NextRequest) {
       const detail = {
         kind: storedKind,
         reason: (REPORT_REASON_VALUES as readonly string[]).includes(safeReason) ? safeReason : safeReason.slice(0, 80),
-        reportedAddress: reportedValid ? safeReported : null,
+        reportedAddress: reported,
         communityId: storedCommunity,
         evidence,
       };
@@ -143,10 +155,10 @@ export async function POST(req: NextRequest) {
       try {
         const ticket = await createTicket(reporterAddress, {
           category: 'child_safety',
-          subject: kind === 'community' ? 'Child safety report about a community' : kind === 'account' ? 'Child safety report about an account' : 'Child safety report about a message',
-          body: `Report sent from the app. Target: ${messageHash}.${evidence ? (kind === 'account' ? ' The reporter added details.' : ' The reporter attached the text they see.') : ''} Reply here to ask the reporter for anything else.`,
+          subject: kind === 'community' ? 'Child safety report about a community' : kind === 'account' ? 'Child safety report about an account' : storedKind === 'member' ? 'Child safety report about a member of a community' : storedKind === 'story' ? 'Child safety report about a story' : 'Child safety report about a message',
+          body: `Report sent from the app. Target: ${messageHash}.${evidence ? (kind === 'account' || storedKind === 'member' ? ' The reporter added details.' : storedKind === 'story' ? ' The words of the story are kept with the report.' : ' The reporter attached the text they see.') : ''} Reply here to ask the reporter for anything else.`,
           communityId: storedCommunity,
-          reportedAddress: reportedValid ? safeReported : null,
+          reportedAddress: reported,
         }, { priority: 'urgent', reportKey: messageHash, author: 'system' });
         ticketRef = ticket.ref;
         await notifyOperator('CHILD_SAFETY_TICKET', ticket);

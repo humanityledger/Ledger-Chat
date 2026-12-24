@@ -17,6 +17,8 @@ import { saveLocalContact } from '@/lib/wallet/localAddressBook';
 import { GoldTick, GoldTickFor } from '@/components/personhood/GoldTick';
 import { useVerifiedName } from '@/lib/personhood/verified-names';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
+import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
+import { memberReportBody } from '@/lib/moderation/report-reasons';
 
 export interface MemberRow { walletAddress: string; role?: string; joinedAt?: string | number; name?: string | null; /** Ledger Chat's verified flag (User.isZkVerified), from the members API. */ isZkVerified?: boolean }
 export interface CommunityPeople { communityId: string; ownerAddress?: string | null; members: MemberRow[] }
@@ -72,13 +74,15 @@ export function MemberSheet({ people, address, me, nameFor, communityName, onClo
   const [busy, setBusy] = useState(false);
   // Removing someone asks first, in the app's own dialog (design 136; before, a native browser prompt).
   const [askRemove, setAskRemove] = useState(false);
+  // Reporting asks why (25 Dec 2026): before, every member report said the same, and a child at risk could not be marked.
+  const [reporting, setReporting] = useState(false);
   const joined = row?.joinedAt ? new Date(row.joinedAt) : null;
 
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !reporting) onClose(); };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [onClose]);
+  }, [onClose, reporting]);
 
   const call = async (method: 'PATCH' | 'DELETE', body: object, ok: string) => {
     setBusy(true);
@@ -90,9 +94,10 @@ export function MemberSheet({ people, address, me, nameFor, communityName, onClo
     } catch { toast.error(t('Could not reach the server. Try again.')); } finally { setBusy(false); }
   };
 
-  const report = async () => {
+  const report = async (reason: string, details: string) => {
+    setReporting(false);
     try {
-      const r = await fetch('/api/moderation/report', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messageHash: `member:${people.communityId}:${a}`, reason: 'Community member', reportedAddress: a }) });
+      const r = await fetch('/api/moderation/report', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(memberReportBody(people.communityId, a, reason, details, Date.now())) });
       if (r.ok || r.status === 409) toast.success(t('Report sent. Thank you.')); else toast.error(t('Could not send the report.'));
     } catch { toast.error(t('Could not reach the server. Try again.')); }
   };
@@ -164,10 +169,11 @@ export function MemberSheet({ people, address, me, nameFor, communityName, onClo
           </div>
         )}
         {!isMe && (
-          <button type="button" onClick={() => void report()} className="ld-btn ld-btn--text mx-5 mt-2 w-[calc(100%-40px)] gap-2"><Flag size={16} aria-hidden="true" />{t('Report')}</button>
+          <button type="button" onClick={() => setReporting(true)} className="ld-btn ld-btn--text mx-5 mt-2 w-[calc(100%-40px)] gap-2"><Flag size={16} aria-hidden="true" />{t('Report')}</button>
         )}
       </div>
     </div>
+    <ReportMessageSheet open={reporting} target="member" preview={communityName ? `${name} · ${communityName}` : name} onReport={(reason, _block, _text, details) => void report(reason, details)} onClose={() => setReporting(false)} />
     </BodyPortal>
   );
 }

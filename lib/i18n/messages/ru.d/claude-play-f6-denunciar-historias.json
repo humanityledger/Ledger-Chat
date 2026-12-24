@@ -1,0 +1,9 @@
+{
+  "Report a story": "Пожаловаться на историю",
+  "Report a member": "Пожаловаться на участника",
+  "Reported story": "История, на которую подана жалоба",
+  "Tell us what is wrong with this story": "Расскажите, что не так с этой историей",
+  "We send moderation this account's address, the community, the reason and the details you wrote. No posts are sent.": "Мы отправляем модераторам адрес этого аккаунта, сообщество, причину и написанные вами подробности. Публикации не отправляются.",
+  "We send moderation this account's address, the community and the reason. No posts are sent.": "Мы отправляем модераторам адрес этого аккаунта, сообщество и причину. Публикации не отправляются.",
+  "We send moderation which story it is and the reason. Stories are kept on our server for 24 hours; the words of a text story stay with the report.": "Мы отправляем модераторам, о какой истории речь, и причину. Истории хранятся на нашем сервере 24 часа; слова текстовой истории остаются вместе с жалобой."
+}

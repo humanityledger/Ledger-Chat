@@ -15,6 +15,9 @@
  * ones every report has) and an optional «Details» field, sent only when written. The note says so, and
  * that the account is not told who reported it. Left out of the board: the review time ([PLAZO DE
  * RESPUESTA] is the operator's) and a single «Send report» button (report and block stays).
+ *
+ * 25 Dec 2026: a member of a community (the reasons and details of an account; blocking stays in the private chat)
+ * and a story (components/chat/status/StoryReport.tsx) can be reported too, each with what is sent said in the note.
  */
 import React, { useEffect, useState } from 'react';
 import { Sheet, PrimaryButton, SecondaryButton } from './ui/kit';
@@ -34,7 +37,7 @@ export type ReportReason = (typeof REPORT_REASONS)[number]['value'] | AccountRep
 export function ReportMessageSheet({ open, preview, onReport, onClose, target = 'message' }: {
   open: boolean;
   /** What is reported: one message, the whole account (from Contact info) or a community. */
-  target?: 'message' | 'account' | 'community';
+  target?: 'message' | 'account' | 'community' | 'member' | 'story';
   /** The reported message as the person sees it. */
   preview: string;
   /** includeText: for a message, the person chose to attach the text they see. details: for an account, what they wrote ('' if nothing). */
@@ -46,16 +49,16 @@ export function ReportMessageSheet({ open, preview, onReport, onClose, target = 
   const [includeText, setIncludeText] = useState(false);
   const [details, setDetails] = useState('');
   useEffect(() => { if (open) { setReason('spam'); setIncludeText(false); setDetails(''); } }, [open]);
-  const account = target === 'account';
+  const account = target === 'account' || target === 'member';
   const sendDetails = account ? details.trim() : '';
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      title={account ? t("Report an account") : t("Report")}
-      subtitle={target === 'account' ? t("Tell us what is wrong with this account") : target === 'community' ? t("Tell us what is wrong with this community") : t("Tell us what is wrong with this message")}
-      footer={target === 'community'
-        ? <PrimaryButton onClick={() => onReport(reason, false, false, '')} className="w-full">{t("Report community")}</PrimaryButton>
+      title={target === 'account' ? t("Report an account") : target === 'member' ? t("Report a member") : target === 'story' ? t("Report a story") : t("Report")}
+      subtitle={account ? t("Tell us what is wrong with this account") : target === 'story' ? t("Tell us what is wrong with this story") : target === 'community' ? t("Tell us what is wrong with this community") : t("Tell us what is wrong with this message")}
+      footer={target === 'community' || target === 'member' || target === 'story'
+        ? <PrimaryButton onClick={() => onReport(reason, false, false, sendDetails)} className="w-full">{target === 'community' ? t("Report community") : target === 'member' ? t("Report a member") : t("Report a story")}</PrimaryButton>
         : (
         <div className="grid grid-cols-[1fr_auto] gap-2">
           <PrimaryButton onClick={() => onReport(reason, true, target === 'message' && includeText, sendDetails)} className="w-full">{t("Report and block")}</PrimaryButton>
@@ -65,7 +68,7 @@ export function ReportMessageSheet({ open, preview, onReport, onClose, target = 
     >
       <div className="px-5 pb-4 flex flex-col gap-3" data-testid="report-sheet">
         <div className="ld-card px-4 py-3">
-          <p className="ld-small">{target === 'account' ? t("Reported account") : target === 'community' ? t("Reported community") : t("Reported message")}</p>
+          <p className="ld-small">{account ? t("Reported account") : target === 'story' ? t("Reported story") : target === 'community' ? t("Reported community") : t("Reported message")}</p>
           <p className="ld-body !mt-0.5 line-clamp-3 break-words">{preview}</p>
         </div>
         <LdRadioGroup<ReportReason>
@@ -97,7 +100,13 @@ export function ReportMessageSheet({ open, preview, onReport, onClose, target = 
             onChange={setIncludeText}
           />
         )}
-        <LdNote>{account
+        <LdNote>{target === 'member'
+          ? <>{sendDetails
+              ? t("We send moderation this account's address, the community, the reason and the details you wrote. No posts are sent.")
+              : t("We send moderation this account's address, the community and the reason. No posts are sent.")}{' '}{t("The account is not told who reported it.")}</>
+          : target === 'story'
+          ? <>{t("We send moderation which story it is and the reason. Stories are kept on our server for 24 hours; the words of a text story stay with the report.")}{' '}{t("The account is not told who reported it.")}</>
+          : account
           ? <>{sendDetails
               ? t("We send moderation this account's address, the reason and the details you wrote. No messages are sent. The chat stays end to end encrypted.")
               : t("We send moderation this account's address and the reason. No messages are sent. The chat stays end to end encrypted.")}{' '}{t("The account is not told who reported it.")}</>

@@ -88,9 +88,11 @@ describe('device sync carries it, and only it (156)', () => {
 });
 
 describe('where it shows (156)', () => {
-  it('the viewer has Options only for someone else\'s stories with onToggleMute', () => {
+  it('the viewer has Options only for someone else\'s stories, with something to do in it', () => {
     expect(viewer).toContain("const canMute = !isMine && Boolean(onToggleMute);");
-    expect(viewer).toMatch(/\{canMute && \(\s*<button[\s\S]{0,400}data-testid="story-options"/);
+    expect(viewer).toContain("const canReport = !isMine && Boolean(onReport);"); // 25 Dec 2026: a story can be reported
+    expect(viewer).toContain('const hasOptions = canMute || canReport;');
+    expect(viewer).toMatch(/\{hasOptions && \(\s*<button[\s\S]{0,400}data-testid="story-options"/);
     expect(viewer).toContain("aria-label={t('Options for stories from {name}', { name: authorName })}");
   });
   it('the sheet is the board: title, one switch with its line, and the note', () => {
