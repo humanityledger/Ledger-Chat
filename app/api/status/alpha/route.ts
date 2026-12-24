@@ -65,6 +65,11 @@ export async function GET() {
   const spike = verificationSpike(await newVerificationCounts(15, new Date(now)));
   const newMax = dailyNewMax();
   if (spike.spike) alerts.push({ key: 'personhood_spike', detail: `${spike.today} new verifications today against a 14-day mean of ${spike.mean14}` });
+  // The jobs that run by themselves (lib/ops/schedule.ts): one that stopped is an alert, the watch too.
+  const { jobsNow } = await import('@/lib/ops/schedule');
+  const jobs = await jobsNow().catch(() => []);
+  const late = jobs.filter((j) => j.late).map((j) => j.name);
+  if (late.length) alerts.push({ key: 'job_late', detail: `${late.join(', ')}: no good run in two periods` });
   // Arrivals from our outreach links over 7 days, by source and kind of page (lib/stats/campaign.ts).
   const bn254Campaign = await campaignTotals('bn254', 7, new Date(now));
   return NextResponse.json(
@@ -90,6 +95,7 @@ export async function GET() {
       node: { blockNumber: block, secondsSinceNewBlock: stalled },
       personhood: { newToday: spike.today, mean14: spike.mean14, spikeRule: SPIKE, dailyNewMax: newMax, newPaused: newMax === 0 },
       campaigns: { bn254: bn254Campaign },
+      jobs,
       thresholds: ALERT_THRESHOLDS,
       alerts,
     },

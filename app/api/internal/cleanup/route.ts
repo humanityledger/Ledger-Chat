@@ -1,78 +1,32 @@
 /**
- * C-009 — Internal cleanup route
- * POST /api/internal/cleanup
- * Deletes expired notifications (>90 days), expired nonces, expired codes.
- * Requires INTERNAL_CRON_SECRET header for auth.
- * Call from Railway cron or GitHub Actions scheduled job.
+ * C-009: internal cleanup route
+ * POST /api/internal/cleanup, with the INTERNAL_CRON_SECRET header.
+ *
+ * 24 Dec 2026: nothing in the repository called it, and one of the three tables it cleaned did not exist, which it
+ * answered as "0 deleted". The same work is now a job that runs by itself (lib/ops/schedule.ts). The route stays for
+ * running it by hand: `?dry=1` only counts.
  */
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { prisma } from '@/lib/prisma';
+import { cleanExpired } from '@/lib/ops/clean';
+import { logger } from '@/lib/logger';
 
-function getInternalSecret(): string {
-  const secret = process.env.INTERNAL_CRON_SECRET;
-  if (!secret) throw new Error('INTERNAL_CRON_SECRET not set');
-  return secret;
-}
+export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
-  // Auth: constant-time comparison using pre-hashed SHA-256 digests
-  const providedSecret = req.headers.get('x-cron-secret') ?? '';
-  let authorized = false;
+  const expected = process.env.INTERNAL_CRON_SECRET ?? '';
+  if (expected.length < 16) return NextResponse.json({ error: 'Misconfigured' }, { status: 503 });
+  // Constant-time comparison of the SHA-256 of both, so neither the length nor a prefix is told by the time.
+  const sha = (v: string) => crypto.createHash('sha256').update(v).digest();
+  if (!crypto.timingSafeEqual(sha(req.headers.get('x-cron-secret') ?? ''), sha(expected))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const dry = new URL(req.url).searchParams.get('dry') === '1';
   try {
-    const expected = getInternalSecret();
-    if (!expected || expected.length < 16) {
-      return NextResponse.json({ error: 'Misconfigured: secret length insufficient' }, { status: 503 });
-    }
-    const hashProvided = crypto.createHash('sha256').update(providedSecret).digest();
-    const hashExpected = crypto.createHash('sha256').update(expected).digest();
-    authorized = crypto.timingSafeEqual(hashProvided, hashExpected);
-  } catch {
-    return NextResponse.json({ error: 'Misconfigured' }, { status: 503 });
+    const r = await cleanExpired({ apply: !dry, deadline: Date.now() + 40_000 });
+    return NextResponse.json({ status: 'ok', ts: new Date().toISOString(), dry, deleted: r.done, left: r.left, detail: r.detail });
+  } catch (error) {
+    logger.error('cleanup failed', { error });
+    return NextResponse.json({ error: 'The cleaning did not end' }, { status: 500 });
   }
-
-  if (!authorized) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
-  const now = new Date();
-  const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
-
-  const results: Record<string, number> = {};
-
-  // Delete old notifications
-  try {
-    const { count: notifCount } = await prisma.notification.deleteMany({
-      where: { createdAt: { lt: ninetyDaysAgo } },
-    });
-    results.notifications_deleted = notifCount;
-  } catch {
-    results.notifications_deleted = -1; // model may not exist
-  }
-
-  // Delete expired email verification codes
-  try {
-    const { count: codeCount } = await (prisma as any).emailVerificationCode?.deleteMany({
-      where: { expiresAt: { lt: now } },
-    }) ?? { count: 0 };
-    results.verification_codes_deleted = codeCount;
-  } catch {
-    results.verification_codes_deleted = -1;
-  }
-
-  // Delete expired sessions (if stored in DB)
-  try {
-    const { count: sessionCount } = await (prisma as any).session?.deleteMany({
-      where: { expiresAt: { lt: now } },
-    }) ?? { count: 0 };
-    results.sessions_deleted = sessionCount;
-  } catch {
-    results.sessions_deleted = -1;
-  }
-
-  return NextResponse.json({
-    status: 'ok',
-    ts: now.toISOString(),
-    deleted: results,
-  });
 }

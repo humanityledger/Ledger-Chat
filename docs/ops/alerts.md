@@ -1,30 +1,58 @@
-# Configuración de Alertas de Producción (Incident Alerting)
+# Avisos: quién se entera y cuándo
 
----
+Última comprobación: 24-12-2026, provocando los fallos en local. Lo que no está en esta página no existe.
 
-## Reglas de Disparo de Alertas
+## Dos capas
 
-| Regla de Alerta | Condición de Disparo | Nivel de Severidad | Canal de Notificación |
-| :--- | :--- | :--- | :--- |
-| **Error Rate Spiking** | Tasa de errores 5xx > 1% durante 3 minutos consecutivos | P1 (Crítica) | PagerDuty / Slack #incidents |
-| **Latency Degradation** | Latencia p95 > 1.000 ms durante 5 minutos en rutas core | P2 (Alta) | Slack #incidents |
-| **DB Connection Saturation** | Conexiones PostgreSQL activas > 80% de `max_connections` | P1 (Crítica) | PagerDuty / SMS On-Call |
-| **Redis Memory Pressure** | Uso de memoria de Redis > 85% de `maxmemory` | P2 (Alta) | Slack #alerts |
-| **SSE Reconnection Storm** | Conexiones `/api/events` superan 60.000 req/s | P2 (Alta) | Slack #alerts |
+| Capa | Qué ve | Qué no ve |
+|---|---|---|
+| **Dentro**: el servidor se mira a sí mismo cada 5 minutos (`lib/ops/watch.ts`) | Base de datos, Redis, migraciones, entrada, pagos y mensajes que fallan, nodo de Aztec, tareas que no corren | Que el servidor entero esté caído |
+| **Fuera**: un servicio que visita la app | Que la app no conteste, que algo esencial falle, que la vigilancia de dentro haya muerto | Los detalles |
 
-## Lo que funciona hoy (1 de diciembre de 2026)
+### Dentro
 
-La tabla de arriba es el objetivo. Esto es lo que funciona hoy:
+Funciona sola desde que se despliega. Para que llegue al teléfono hace falta una variable en Railway:
 
-- **`.github/workflows/alpha-alerts.yml`**, a los minutos 7 y 37 de cada hora. Lee `/api/status/alpha` y aplica `lib/ops/alerts.ts`:
-  - más del 10 % de pagos fallidos, con al menos 5 intentos;
-  - más del 5 % de envíos de mensajes fallidos, con al menos 20 informes;
-  - nodo de Aztec parado 10 minutos o sin respuesta.
-- **Contadores por hora** de entrega y de pagos en Redis (`lib/ops/counters.ts`). Los alimentan `/api/chat/delivery-report` y `/api/wallet/payment-report`. Desde el 2 de diciembre de 2026 también hay un grupo `sync` (`/api/chat/sync-report`, `lib/sync/telemetry-codes.ts`): cuánto tarda un dispositivo nuevo en ver todos sus chats, solo por tramos (<2 s, <8 s, <10 s, <30 s, <120 s, ≥120 s), sin ningún identificador. `/api/status/alpha` muestra el p50 y el p95 por tramo.
-- **Railway**: muestra la tasa de errores y la latencia por ruta (`http-error-rate`, `http-response-time`) y las métricas de Postgres. `pg_stat_statements` está instalado desde el 1 de diciembre.
-- **Sin integrar:** el repositorio no tiene PagerDuty, SMS ni Slack. Las reglas de 5xx, latencia, conexiones de Postgres y memoria de Redis de la tabla todavía no se disparan solas.
+- `OPS_ALERT_WALLETS`: tu cuenta de Ledger Chat (la dirección). Recibe una notificación si la tienes activada en Ajustes.
+- `OPS_ALERT_EMAIL`: un correo. Usa `RESEND_API_KEY`.
 
-Siguiente paso, sin coste: crear en Railway monitores de tasa de 5xx (más del 1 % durante 3 minutos) y de p95 (más de 1.000 ms durante 5 minutos) para `/api/chat/*`. Avisarían por correo al propietario del proyecto.
+Avisa la segunda vez seguida que ve el problema (entre 5 y 10 minutos), junta varios en un mensaje, lo repite cada 6 horas y dice cuándo termina. Sin ninguna de las dos variables solo queda escrito en el registro del servidor.
+
+### Fuera: pendiente del operador
+
+**Sin esto, si el servidor se cae de noche no se entera nadie.** El aviso programado de GitHub (`.github/workflows/alpha-alerts.yml`) dice «cada 30 minutos», pero GitHub no lo cumple: 95 ejecuciones de 1.639 entre el 19-11 y el 24-12, con casi 8 horas entre una y otra. Sirve de tercera red, no de alarma.
+
+Qué vigilar, en cualquier servicio:
+
+| Dirección | Debe contestar |
+|---|---|
+| `https://ledgerchat.org/api/health?strict=1` | 200. Da 503 si falla la base de datos, Redis o una migración, o si la vigilancia de dentro se ha parado |
+| `https://ledgerchat.org/connect` | 200 y el texto `Ledger Chat` |
+
+Opciones, con lo que publicaban en diciembre de 2026:
+
+| Servicio | Gratis | De pago |
+|---|---|---|
+| **UptimeRobot** (recomendado para empezar) | 50 direcciones, cada 5 minutos, uso comercial permitido, sin tarjeta | Cada minuto, desde unos 9 o 13 dólares al mes |
+| **Better Stack** | 10 direcciones, cada 3 minutos; lo ofrecen para proyectos personales | Llamadas de teléfono sin límite, desde 29 o 34 dólares al mes por persona |
+
+## Qué hace saltar un aviso
+
+| Aviso | Regla | Primer paso |
+|---|---|---|
+| La base de datos no responde | 2 comprobaciones seguidas | `docs/runbooks/database.md` |
+| Redis no responde | 2 seguidas | `docs/runbooks/redis.md` |
+| La base de datos no coincide con esta versión | 2 seguidas | `docs/runbooks/MIGRATIONS.md` |
+| No se puede entrar | 2 seguidas | Variables de la entrada en Railway |
+| Fallan pagos | Más del 10 % en 24 h, con 5 intentos o más | `/status` y el nodo de Aztec |
+| Fallan envíos de mensajes | Más del 5 % en 24 h, con 20 informes o más | `docs/runbooks/xmtp.md` |
+| El nodo de Aztec está parado o no responde | 10 minutos | Esperar: no depende de nosotros |
+| Muchas verificaciones nuevas | `lib/personhood/new-count.ts` | `PERSONHOOD_DAILY_NEW_MAX=0` las detiene |
+| Una tarea no ha corrido a su hora | 2 periodos y 10 minutos | `GET /api/status/alpha`, campo `jobs` |
+
+## Lo que todavía no avisa
+
+Errores 5xx, tiempo de respuesta, conexiones de Postgres y memoria de Redis. Railway los mide y permite crear avisos por correo; configurarlos es cambiar producción y lo hace el operador. Propuesta: 5xx por encima del 1 % durante 3 minutos y p95 por encima de 1.000 ms durante 5 minutos en `/api/chat/*`.
 
 ## Restauración de copias, una vez al mes
 
@@ -36,10 +64,3 @@ Siguiente paso, sin coste: crear en Railway monitores de tasa de 5xx (más del 1
 
 - **Si se usa Cloudflare Realtime TURN** (`CLOUDFLARE_TURN_KEY_ID` y `CLOUDFLARE_TURN_API_TOKEN`), una sola configuración ya da cobertura en varias regiones: el servicio es anycast. No hay nada que cambiar.
 - **Si se usa coturn propio**, `TURN_URLS` ya acepta una lista separada por comas (`app/api/calls/ice/route.ts`). Ejemplo: `turns:turn-eu.ledgerchat.org:5349,turns:turn-us.ledgerchat.org:5349,turns:turn-ap.ledgerchat.org:5349`. Todos los servidores comparten `TURN_SECRET`. ICE prueba todos y se queda con el que responde antes. Cada región es un servidor más, y por tanto un coste.
-
-## `npm audit`
-
-`main` tiene 1 vulnerabilidad crítica y 4 altas. Arreglarlas exige actualizar paquetes y regenerar `package-lock.json`, y eso necesita red. Se hará junto a PR-1 (SDK 8) en un chat con red, con estas condiciones:
-
-- `@aztec/*` queda fijado a la versión desplegada;
-- cada actualización se revisa y se prueba con `npm audit --audit-level=high`, `tsc` y los tests.

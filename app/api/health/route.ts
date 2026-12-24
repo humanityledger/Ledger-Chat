@@ -121,7 +121,12 @@ async function computeHealthPayload() {
   };
 }
 
-export async function GET() {
+/**
+ * 200 with `ok: false` when something is wrong, on purpose: the platform uses this address to decide whether to restart the
+ * server, and restarting does not bring a database back. Whoever only looks at the status code (a monitor from outside,
+ * docs/ops/alerts.md) asks for `?strict=1`: 503 when a part is down, or when the watch of lib/ops/schedule.ts has stopped.
+ */
+export async function GET(req?: Request) {
   const bypassCache = process.env.NODE_ENV === 'test';
   const now = Date.now();
   let body: any;
@@ -139,6 +144,15 @@ export async function GET() {
     }
     body = await inFlightHealth;
   }
+
+  const strict = !!req && new URL(req.url).searchParams.get('strict') === '1';
+  let watching = true;
+  if (strict && body.ok) {
+    const { jobsNow } = await import('@/lib/ops/schedule');
+    watching = !(await jobsNow().catch(() => [])).some((j) => j.name === 'watch' && j.late);
+    if (!watching) body = { ...body, ok: false, degraded: ['watch'], status: 'degraded' };
+  }
+  if (strict && !body.ok) return NextResponse.json(body, { status: 503, headers: { 'Cache-Control': 'no-store', 'X-System-Status': 'degraded' } });
 
   return NextResponse.json(
     body,

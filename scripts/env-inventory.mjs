@@ -17,7 +17,7 @@ import { join, relative } from 'node:path';
 
 const ROOT = process.cwd();
 const DIRS = ['app', 'lib', 'components', 'hooks', 'context', 'config'];
-const FILES = ['middleware.ts', 'next.config.js'];
+const FILES = ['middleware.ts', 'next.config.js', 'instrumentation.ts'];
 const SKIP = new Set(['node_modules', '.next', '.git', 'archive', 'legacy']);
 
 /** Purpose of the variables an operator must get right. */
@@ -64,6 +64,9 @@ const PURPOSE = {
   XMTP_BACKEND_CI_PUBLIC_JWK: 'Public ES256 JWK (kid hl-ci-…) of the key GitHub CI signs STAGING XMTP credentials with (scripts/xmtp/new-ci-key.mjs). Published only at /api/xmtp/jwks/staging, never at /api/xmtp/jwks. Not a secret.',
   NEXT_PUBLIC_ZK_MODE: 'disabled | testnet | mainnet | demo. "demo" runs local simulations and is refused in production and on Alpha.',
   NEXT_PUBLIC_AGENT_CHAT: 'Ledger Agent: Claude on the phone with each person\'s own Anthropic key (docs/design/AGENT_ON_PHONE.md). "1": everyone. "pilot": only AGENT_PILOT_ACCOUNTS see it in the app, though /agent/chat opens for anyone with its address. Anything else: off, and that page is a 404. Fixed at build time: redeploy after changing it.',
+  OPS_JOBS: 'Server only. The jobs that run by themselves (lib/ops/schedule.ts): the watch every 5 minutes and the cleaning every 6 hours. Empty: they run, and the cleaning only counts what it would delete. "on": it deletes what has ended (lib/ops/retention.ts); first restore a copy (docs/runbooks/backup.md). "off": no job runs.',
+  OPS_ALERT_WALLETS: 'Server only. Accounts of Ledger Chat, by address and separated by commas, that get a notification when something is wrong (lib/ops/watch.ts). They need notifications on in that account.',
+  OPS_ALERT_EMAIL: 'Server only. An email address that gets the same alerts. Needs RESEND_API_KEY.',
   AGENT_PILOT_ACCOUNTS: 'Server only. Ethereum addresses of the accounts that see Ledger Agent while NEXT_PUBLIC_AGENT_CHAT is "pilot", separated by commas, at most 10 (app/api/agents/pilot). Empty or malformed: nobody. Read at each request.',
   NEXT_PUBLIC_PQ_DM: '1 lets people turn on the post-quantum layer (X-Wing) in a private chat (lib/xmtp/pq-bridge.ts). Empty or anything else: off; layer messages are still hidden when read.',
   AZTEC_VALUE_MODE: '"exits-only" stops new value without a deploy (read at every value action). Empty or "open": normal.',

@@ -31,3 +31,17 @@ export async function readCounters(group: CounterGroup, codes: readonly string[]
   }
   return out;
 }
+
+/** How many times each code of lib/ops/errors.ts happened on a UTC day, kept 14 days. No more than 200 codes a day. */
+const errorsKey = (d: Date) => `ops:errors:${d.toISOString().slice(0, 10)}`;
+export async function bumpError(code: string, now = new Date()): Promise<void> {
+  const r = redisClient as any; const k = errorsKey(now);
+  await bounded((async () => {
+    if (!(await r.hexists?.(k, code)) && (Number(await r.hlen?.(k)) || 0) >= 200) return;
+    await r.hincrby(k, code, 1); await r.expire(k, 14 * 86_400);
+  })(), undefined);
+}
+export async function topErrors(now = new Date(), max = 10): Promise<{ code: string; count: number }[]> {
+  const all: Record<string, string> = await bounded((async () => (redisClient as any).hgetall(errorsKey(now)))(), {});
+  return Object.entries(all ?? {}).map(([code, n]) => ({ code, count: Number(n) || 0 })).sort((a, b) => b.count - a.count).slice(0, max);
+}
