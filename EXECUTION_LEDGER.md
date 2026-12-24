@@ -1069,6 +1069,12 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Evidence: 5,617 unit tests, scripts/ui/gifts-e2e.ts 22/22 on an in-memory chain. Open: external audit, Base Sepolia deployment, legal review, real phones.
 - 23 Dec: first edition of the gifts, on: free, three a day, kept in our database (lib/gifts/free.ts, tables FreeGift and FreeGiftHand), with the same screens. Given from the chat or from a profile; wrapped until opened; on the profile of its owner with number, finish, giver and date. Not on a chain. Evidence: docs/audit/VERIFICATION_2026-12-23_FREE_GIFTS.md. Open: a real pair of accounts in production, legal text (OD-8), what happens to these gifts when the contract opens.
 
+## 24 Dec 2026 — XMTP of our own, phase F0 (claude/xmtp-f0-linea-base)
+- Plan in docs/plan/PROMPT_XMTP_PROPIO_2026-12-24.md: phases F0 to F11, attacks, budgets, the day of the move.
+- Fixed in lib/xmtp/v8 before anyone uses it: same inbox id on both networks (INBOX_NONCE, also in the agent), database named after the server and not its address (the SDK refused the old name), client closed when another server answers (NEXT_PUBLIC_XMTP_BACKEND_ID), `conversations` read as the property it is.
+- scripts/xmtp/sdk-surface.mjs + sdk-map.json: the 53 members of SDK 5.2 in use, each with its replacement; a test keeps the list closed.
+- Evidence: docs/audit/VERIFICATION_2026-12-24_XMTP_F0.md. Not run against a backend. The switch is off.
+
 ## 24 Dec 2026 — Encrypted communities open from the device, never stuck on loading (claude/communities-never-stuck)
 - Cause: opening a channel waited for a sync (up to 25 s) and then for every author's address, one after another without a limit. One answer that never came hid posts already on the device. Details that did not load also left "Loading the posts…" for ever.
 - Fix: posts held on the device show first (getGroupMessages `held`); addresses are asked at once and shown when they arrive; after 30 s without posts the screen offers Try again, which also asks for the details and drops a read that hangs.

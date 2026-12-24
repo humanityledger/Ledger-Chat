@@ -13,7 +13,14 @@
 
 export type XmtpNetwork =
   | { kind: 'labs'; env: 'production' | 'dev' | 'local' }
-  | { kind: 'self-hosted'; url: string };
+  | { kind: 'self-hosted'; url: string; serverId: string };
+
+/**
+ * The name the backend gives itself ([server] identifier in config.toml). A database on a device is
+ * tied to it, not to the address, so the address can change (fly.dev to xmtp.ledgerchat.org) without
+ * giving everybody a new database and a new installation.
+ */
+export const PRODUCTION_SERVER_ID = 'org.ledgerchat.xmtp';
 
 export class XmtpBackendConfigError extends Error {}
 
@@ -38,16 +45,26 @@ export function parseBackendUrl(raw: string): string {
   return u.origin;
 }
 
+/** The name of the backend this build expects: production's, or the one a test build names. */
+export function parseServerId(raw: string | undefined): string {
+  const id = (raw ?? '').trim() || PRODUCTION_SERVER_ID;
+  if (!/^[a-z0-9]+(\.[a-z0-9]+){1,7}$/.test(id) || id.length > 80) {
+    throw new XmtpBackendConfigError('NEXT_PUBLIC_XMTP_BACKEND_ID must look like org.ledgerchat.xmtp.');
+  }
+  return id;
+}
+
 export function xmtpNetwork(env: Record<string, string | undefined> = {
   NEXT_PUBLIC_XMTP_SELF_HOSTED: process.env.NEXT_PUBLIC_XMTP_SELF_HOSTED,
   NEXT_PUBLIC_XMTP_BACKEND_URL: process.env.NEXT_PUBLIC_XMTP_BACKEND_URL,
+  NEXT_PUBLIC_XMTP_BACKEND_ID: process.env.NEXT_PUBLIC_XMTP_BACKEND_ID,
   NEXT_PUBLIC_XMTP_ENV: process.env.NEXT_PUBLIC_XMTP_ENV,
 }): XmtpNetwork {
   if (env.NEXT_PUBLIC_XMTP_SELF_HOSTED === 'true') {
     if (!env.NEXT_PUBLIC_XMTP_BACKEND_URL) {
       throw new XmtpBackendConfigError('NEXT_PUBLIC_XMTP_SELF_HOSTED is on but NEXT_PUBLIC_XMTP_BACKEND_URL is empty.');
     }
-    return { kind: 'self-hosted', url: parseBackendUrl(env.NEXT_PUBLIC_XMTP_BACKEND_URL) };
+    return { kind: 'self-hosted', url: parseBackendUrl(env.NEXT_PUBLIC_XMTP_BACKEND_URL), serverId: parseServerId(env.NEXT_PUBLIC_XMTP_BACKEND_ID) };
   }
   const e = env.NEXT_PUBLIC_XMTP_ENV;
   return { kind: 'labs', env: e === 'dev' || e === 'local' ? e : 'production' };

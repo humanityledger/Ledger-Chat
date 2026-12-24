@@ -39,7 +39,7 @@ function fakeClient(existing?: V8Dm) {
     getDmByIdentity: vi.fn(async () => existing),
     createDm: vi.fn(async () => created),
   };
-  return { client: { conversations: () => conversations, inboxId: () => 'me' }, conversations, created };
+  return { client: { conversations, inboxId: 'me' }, conversations, created };
 }
 
 afterEach(() => {

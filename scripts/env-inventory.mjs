@@ -54,6 +54,7 @@ const PURPOSE = {
   NEXT_PUBLIC_E2E_HARNESS: 'Test builds only: "1" serves /chat?e2e=settings for the WebKit Settings test. Never set in production.',
   NEXT_PUBLIC_XMTP_SELF_HOSTED: 'XMTP network of this build: "true" uses our own backend (docs/xmtp/SELF_HOSTED_MIGRATION.md); empty stays on the XMTP Labs network. The two networks do not interoperate.',
   NEXT_PUBLIC_XMTP_BACKEND_URL: 'Origin of our own XMTP backend (https). Read only with NEXT_PUBLIC_XMTP_SELF_HOSTED=true.',
+  NEXT_PUBLIC_XMTP_BACKEND_ID: 'The name our XMTP backend gives itself ([server] identifier). Empty: org.ledgerchat.xmtp, production. A build for the test backend sets org.ledgerchat.xmtp.staging.',
   XMTP_BACKEND_JWT_PRIVATE_JWK: 'Secret. ES256 private JWK with a kid, signing 10-minute credentials for our XMTP backend (lib/xmtp/backend-token.ts). Empty: /api/xmtp/token answers 503.',
   XMTP_BACKEND_SUB_PEPPER: 'Secret, 32+ bytes. Keeps the wallet out of XMTP backend credentials (the subject is an HMAC of it).',
   NEXT_PUBLIC_STATUS_NOTICE: 'Optional one-line notice under the landing navigation (an incident, a payments pause). Empty: no strip.',
