@@ -17,17 +17,27 @@ decline and hang-up signals; PeerJS carries the WebRTC offer, answer and candida
 
 PeerJS cannot renegotiate a running connection, and closes it when ICE fails. So:
 
-1. ICE `disconnected` for 2.5 s (or the connection closing) on a running call starts a recovery;
-   the call is not ended. Screen: "Reconnecting…".
+1. Three seconds in which nothing arrives on the path (1.2 s just after a change of network), ICE
+   `disconnected` for 2.5 s, or the connection closing, starts a recovery on a running call
+   (`lib/calls/network.ts`); the call is not ended. Screen: "Reconnecting…". A connection closed by the
+   other device while the path was up waits 1.2 s first: its hang-up is on the way
+   (`lib/calls/control.ts`).
 2. The caller (or the side whose peer id changed) dials a new connection to the same person,
-   `metadata.kind = 'resume'`. A new connection gathers fresh candidates on the new network.
+   `metadata.kind = 'resume'`. A new connection gathers fresh candidates on the new network. The person
+   called dials too if nothing came in 1.5 s; if both did, `glareKeepsMine` decides. A dial nobody
+   answers in 3 s replaces the signalling socket and is tried again.
 3. The other side answers it only during that call and only from the same account's peer id.
-4. When the new connection carries the other person, it replaces the old one, which is then closed.
+4. When the new connection has a path (ICE connected, not only an answer), it replaces the old one,
+   which is then closed.
    If the old path recovers first, it is kept and the attempt is dropped.
 5. After 25 s without success, the call ends on both sides ("The call lost its connection").
 
 Losing the PeerJS signalling socket during a call no longer destroys the peer (that used to end
-every call on a network change). The socket reconnects every 3 s with the same id.
+every call on a network change). The socket reconnects at once, then every second and later every 3 s,
+with the same id and the page's own token, so the server gives the id back to it.
+
+Hanging up, the microphone and the camera are told on the call's own data channel
+(`lib/calls/control.ts`): "bye" goes before the close, and "Muted" and "Camera off" show on the other side.
 
 ### Voice → video
 
@@ -97,10 +107,13 @@ variables: `NEXT_PUBLIC_PEERJS_HOST` (e.g. `peer.ledgerchat.org`), and if needed
 switch, people on a page loaded before the deploy cannot reach people on the new one until they
 reload.
 
+Two people can be tried on one machine: `scripts/ui/calls-two-person.mjs` (CI: "Calls between two people").
+
 ## What the screen shows, state by state
 
 | State | Screen |
 |---|---|
+| starting | From the tap: "Starting", while the microphone opens. Cancel sends nothing |
 | calling | "Calling", with your own camera (mirrored) for a video call; Cancel stops the other phone ringing |
 | ringing | Incoming call: Decline, Answer |
 | connecting | The call screen with "Connecting" (it used to show the chat for up to 30 s) |

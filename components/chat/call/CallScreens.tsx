@@ -351,6 +351,8 @@ export function OutgoingCallScreen({
   isVideo,
   preview,
   onCancel,
+  preparing = false,
+  onCancelPreparing,
 }: {
   peerName: string;
   peerAddress?: string | null;
@@ -359,13 +361,16 @@ export function OutgoingCallScreen({
   /** Our own camera while it rings (video calls), mirrored like a mirror. */
   preview?: MediaStream | null;
   onCancel: () => void;
+  /** Nothing has been dialled yet: the microphone is being opened. */
+  preparing?: boolean;
+  onCancelPreparing?: () => void;
 }) {
   const tr = useT();
   // A video call shows our own camera full screen while it rings, under a dark veil; a voice call
   // keeps the light screen.
   const camera = isVideo && !!preview && preview.getVideoTracks().some((t) => t.readyState === 'live');
   const [cancelled, setCancelled] = React.useState(false);
-  const cancel = () => { if (cancelled) return; setCancelled(true); onCancel(); };
+  const cancel = () => { if (cancelled) return; setCancelled(true); if (preparing) onCancelPreparing?.(); else onCancel(); };
   return (
     <div
       className={`${s.backdrop} ${camera ? s.backdropDark : ''}`}
@@ -396,8 +401,8 @@ export function OutgoingCallScreen({
           photo={photo}
           dark={camera}
           tone="wait"
-          status={tr("Calling")}
-          clock={<Elapsed />}
+          status={preparing ? tr("Starting") : tr("Calling")}
+          clock={preparing ? undefined : <Elapsed />}
         />
 
         <div className={s.bottom}>

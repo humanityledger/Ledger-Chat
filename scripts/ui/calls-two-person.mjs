@@ -32,14 +32,25 @@ fs.mkdirSync(out, { recursive: true });
 // through it dropped at 40 s, with or without Ledger Chat.)
 const ip = Object.values(os.networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address || '127.0.0.1';
 const TURN_PORT = 3489;
-const turn = spawn('turnserver', ['-n', `--listening-port=${TURN_PORT}`, `--listening-ip=${ip}`, `--relay-ip=${ip}`, '--user=u:p', '--realm=ledger', '--lt-cred-mech', '--no-tls', '--no-dtls', '--no-cli',
-  '--allow-loopback-peers', '--log-file=stdout', '--simple-log', `--pidfile=${path.join(os.tmpdir(), 'calls-turn.pid')}`, `--userdb=${path.join(os.tmpdir(), 'calls-turn.db')}`], { stdio: 'ignore' });
-turn.on('error', (e) => { console.error('The relay did not start. Install coturn.', String(e)); process.exit(1); });
+const startRelay = () => {
+  const p = spawn('turnserver', ['-n', `--listening-port=${TURN_PORT}`, `--listening-ip=${ip}`, `--relay-ip=${ip}`, '--user=u:p', '--realm=ledger', '--lt-cred-mech', '--no-tls', '--no-dtls', '--no-cli',
+    '--allow-loopback-peers', '--log-file=stdout', '--simple-log', `--pidfile=${path.join(os.tmpdir(), 'calls-turn.pid')}`, `--userdb=${path.join(os.tmpdir(), 'calls-turn.db')}`], { stdio: 'ignore' });
+  p.on('error', (e) => { console.error('The relay did not start. Install coturn.', String(e)); process.exit(1); });
+  return p;
+};
+let turn = startRelay();
 process.on('exit', () => turn.kill());
+/** Every path through the relay is gone for good, as when a phone changes network; a new one can be made. */
+const losePath = async () => { const gone = new Promise((r) => turn.once('exit', r)); turn.kill('SIGKILL'); await gone; turn = startRelay(); };
 
 // ── Two people ───────────────────────────────────────────────────────────────
+const sockets = {};
 const PEOPLE = { ana: '0x' + 'a1'.repeat(20), bruno: '0x' + 'b2'.repeat(20) };
 const other = (n) => (n === 'ana' ? 'bruno' : 'ana');
+/** How long the server takes to say whether the other person can be called (/api/calls/preflight). */
+let preflightMs = 0;
+/** The socket to the signalling server stays open and carries nothing, until the page opens another. */
+const deaf = new Set();
 const later = (f) => (DELAY ? setTimeout(f, DELAY) : f());
 
 /** Runs in the page before the app: signed in, PIN passed, and a messaging client that never delivers. */
@@ -104,14 +115,15 @@ async function open() {
     await ctx.addCookies([{ name: 'system_handshake', value: address, url: base }]);
     await ctx.addInitScript(person, address);
     await ctx.route((u) => u.protocol.startsWith('http') && !u.href.startsWith(base), (r) => r.abort());
-    await ctx.route('**/api/**', (r) => {
+    await ctx.route('**/api/**', async (r) => {
       const u = new URL(r.request().url()).pathname;
       const json = u.startsWith('/api/auth/session') ? { user: { address, walletAddress: address, isZkVerified: true }, authenticated: true, address, walletAddress: address }
         : u.startsWith('/api/auth/enclave-pin') ? { hasPin: true, configured: true }
         : u.startsWith('/api/calls/ice') ? { iceServers: [{ urls: [`turn:${ip}:${TURN_PORT}?transport=udp`], username: 'u', credential: 'p' }], ttl: 21600, source: 'coturn' }
         : u.startsWith('/api/calls/preflight') ? { ok: true }
         : u.startsWith('/api/personhood/status') ? { verified: true, since: '2026-12-01T00:00:00Z', name } : {};
-      return r.fulfill({ json });
+      if (preflightMs && u.startsWith('/api/calls/preflight')) await new Promise((ok) => setTimeout(ok, preflightMs));
+      return r.fulfill({ json }).catch(() => {});
     });
     await ctx.route('**/*LedgerChatV2_tsx.js*', async (r) => {
       const res = await r.fetch({ timeout: 180000 });
@@ -122,9 +134,10 @@ async function open() {
     });
     await ctx.routeWebSocket(/\/peerjs/, (ws) => {
       const q = Object.fromEntries(new URL(ws.url()).searchParams);
-      const socket = { send: (d) => later(() => { try { ws.send(d); } catch { /* left */ } }), close: (code, reason) => ws.close({ code, reason }) };
+      const socket = { send: (d) => later(() => { if (deaf.has(socket)) return; try { ws.send(d); } catch { /* left */ } }), close: (code, reason) => ws.close({ code, reason }) };
       if (!hub.connect(socket, q)) return;
-      ws.onMessage((m) => later(() => hub.message(q.id, String(m))));
+      sockets[name] = socket;
+      ws.onMessage((m) => later(() => { if (!deaf.has(socket)) hub.message(q.id, String(m)); }));
       ws.onClose(() => hub.disconnect(q.id, socket));
     });
     const page = (pages[name] = await ctx.newPage());
@@ -200,6 +213,22 @@ async function arrives(p, ms = 1500) {
   const a = await read(); await p.waitForTimeout(ms); const b = await read();
   return { packets: b.packets - a.packets, energy: b.energy - a.energy, frames: b.frames - a.frames };
 }
+/** From here on, the longest time in which the voice that is being played received nothing. */
+const listen = (p) => p.evaluate(() => {
+  const o = window.__heard = { gap: 0, now: 0, at: performance.now(), n: -1, track: null, on: true };
+  const look = async () => {
+    if (!o.on) return;
+    const track = [...document.querySelectorAll('audio')].map((a) => a.srcObject?.getAudioTracks?.()[0]).find(Boolean);
+    let n = 0;
+    for (const pc of window.__pcs) if (pc.connectionState !== 'closed') (await pc.getStats()).forEach((r) => { if (r.type === 'inbound-rtp' && r.kind === 'audio' && r.trackIdentifier === track?.id) n += r.packetsReceived; });
+    const t = performance.now();
+    if (n > 0 && (n !== o.n || track?.id !== o.track)) { o.at = t; o.n = n; o.track = track?.id; }
+    o.now = Math.round(t - o.at); o.gap = Math.max(o.gap, o.now);
+    setTimeout(look, 60);
+  };
+  void look();
+});
+const heard = (p) => p.evaluate(() => { window.__heard.on = false; return window.__heard; });
 const openTracks = (p, kind) => p.evaluate((k) => window.__tracks.filter((t) => t.kind === k && t.readyState === 'live').length, kind);
 /** Another app takes the device: the browser ends the track. */
 const breakDevice = (p, kind) => p.evaluate((k) => { const t = window.__tracks.filter((x) => x.kind === k && x.readyState === 'live').at(-1); t.stop(); t.dispatchEvent(new Event('ended')); }, kind);
@@ -242,7 +271,7 @@ const CASES = {
     await connected(ana, bruno, kind);
     await press(ana, 'Turn camera off'); await until(bruno, /Camera off/, 6000);
     await bruno.screenshot({ path: path.join(out, 'the-others-camera-is-off.png') });
-    await press(ana, 'Turn camera on'); const t = Date.now(); while (/Camera off|Waiting for video/.test(await last(bruno)) && Date.now() - t < 8000) await bruno.waitForTimeout(25);
+    await press(ana, 'Turn camera on', true); const t = Date.now(); while (/Camera off|Waiting for video/.test(await last(bruno)) && Date.now() - t < 8000) await bruno.waitForTimeout(25);
     const back = await bruno.evaluate(() => { const v = [...document.querySelectorAll('[data-hl-call-stage] video')][0]; return !!v && v.videoWidth > 0; });
     return { ok: back && !/Camera off/.test(await last(bruno)), why: `picture back: ${back}` };
   },
@@ -257,7 +286,8 @@ const CASES = {
     await choose(ana, /Noise suppression/); await check('noise off');
     await breakDevice(ana, 'audio'); await ana.waitForTimeout(1200); await check('microphone lost');
     if (kind === 'video') {
-      const lines = () => bruno.evaluate(() => { const v = document.querySelector('[data-hl-call-stage] video'); return Math.min(v?.videoWidth || 0, v?.videoHeight || 0); });
+      // The camera's own size: what arrives also shrinks by itself on a busy machine.
+      const lines = () => ana.evaluate(() => { const c = window.__tracks.filter((x) => x.kind === 'video' && x.readyState === 'live').at(-1)?.getSettings() ?? {}; return Math.min(c.width || 0, c.height || 0); });
       const saver = async () => { await choose(ana, /Call settings/, false); await ana.getByRole('switch', { name: 'Data saver' }).click({ timeout: 5000 }); await ana.waitForTimeout(400); await ana.keyboard.press('Escape'); await ana.waitForTimeout(3000); };
       await showControls(ana);
       const covered = await ana.evaluate(() => {
@@ -267,7 +297,7 @@ const CASES = {
       });
       if (covered) steps.start = 'the words of the top bar are on our own picture';
       const before = await lines(); await saver(); const less = await lines(); await check('data saver');
-      if (less > 400 || less >= before) steps['data saver'] = `the picture went from ${before} to ${less} lines`;
+      if (less > 400 || less >= before) steps['data saver'] = `the camera went from ${before} to ${less} lines`;
       await saver(); await check('data saver off');
       const t = Date.now(); await choose(ana, /Switch camera/); await check('camera around');
       if ((await since(ana, t)).some((x) => /Camera off/.test(x[1]))) steps['camera around'] = 'our own picture said «Camera off»';
@@ -275,6 +305,41 @@ const CASES = {
       await press(ana, 'Turn camera on', true); await until(ana, /^(?!.*Camera off)/, 10000); await ana.waitForTimeout(1500); await check('camera back');
     }
     return { ok: Object.values(steps).every((x) => x === 'ok'), why: Object.entries(steps).map((x) => x.join(': ')).join(', ') };
+  },
+  'the calling screen comes with the tap': async ({ ana, bruno }, kind) => {
+    preflightMs = 4000;
+    try {
+      const t = Date.now(); await dial(ana, kind); await until(ana, /<outgoing>/, 8000);
+      const shown = at(await since(ana, t), /<outgoing>/, t);
+      await ana.locator('[data-kind="outgoing"]').getByRole('button', { name: /Cancel/ }).click(); await ana.waitForTimeout(5000);
+      const quiet = !/<incoming>/.test((await since(bruno, t)).map((x) => x[1]).join()) && (await last(ana)) === '(no call)' && (await openTracks(ana, 'audio')) === 0;
+      return { ok: shown < 2000 && quiet, why: `${shown} ms with a server that takes 4000; cancelled before it dialled, the other never rang and the microphone is closed: ${quiet}` };
+    } finally { preflightMs = 0; }
+  },
+  'the path is lost': async ({ ana, bruno }, kind) => {
+    await connected(ana, bruno, kind); await ana.waitForTimeout(3000);
+    await listen(ana); await listen(bruno);
+    await losePath();
+    await ana.waitForTimeout(16000);
+    const a = await heard(ana); const b = await heard(bruno);
+    return { ok: [a, b].every((x) => x.gap < 9000 && x.now < 1500) && /TIME/.test(await last(ana)) && !/Reconnecting/.test(await last(ana)), why: `without voice for ${a.gap} and ${b.gap} ms` };
+  },
+  'the path is lost and the signalling is deaf': async ({ ana, bruno }, kind) => {
+    if (kind !== 'audio') return null;
+    await connected(ana, bruno, kind); await ana.waitForTimeout(3000);
+    await listen(ana); await listen(bruno);
+    deaf.add(sockets.ana); await losePath();
+    await ana.waitForTimeout(22000);
+    const a = await heard(ana); const b = await heard(bruno);
+    return { ok: [a, b].every((x) => x.gap < 16000 && x.now < 1500), why: `without voice for ${a.gap} and ${b.gap} ms` };
+  },
+  'voice becomes video without a cut': async ({ ana, bruno }, kind) => {
+    if (kind !== 'audio') return null;
+    await connected(ana, bruno, kind); await ana.waitForTimeout(2000);
+    await listen(ana); await listen(bruno);
+    await press(ana, 'Turn camera on', true); await ana.waitForTimeout(7000);
+    const a = await heard(ana); const b = await heard(bruno); const picture = (await arrives(bruno)).frames;
+    return { ok: a.gap < 900 && b.gap < 900 && picture > 3, why: `the longest silence, ${a.gap} and ${b.gap} ms; pictures arriving: ${picture}` };
   },
   'a tap shows the controls': async ({ ana, bruno }, kind) => {
     if (kind !== 'video') return null;
