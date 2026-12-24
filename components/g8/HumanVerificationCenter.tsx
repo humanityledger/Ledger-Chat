@@ -9,6 +9,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, Fingerprint, Link2, Lock, Shield, Ticket, UserCheck, UserX, Users } from 'lucide-react';
 import { toast } from 'sonner';
+import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 import { useT } from '@/lib/i18n/client';
 import { isPasskeySession } from '@/lib/g8/passkeyAccount';
 import { acceptRequest, dismissRequest, listQuarantined, QUARANTINE_EVENT } from '@/lib/g8/quarantine';
@@ -103,7 +104,7 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
               <p className="ld-meta !mt-2 max-w-[460px]" style={{ color: 'var(--ld-text-2)' }}>
                 {ph.verified
                   ? t('The mark appears next to your name.')
-                  : t('Every Ledger Chat account belongs to one verified person: the chip of a passport or ID card and a face match, checked on the phone with ZKPassport.')}
+                  : chatWithoutDocument() ? t('Optional for chatting. The chip of your passport or ID card and a face match, checked on your phone with ZKPassport, add the gold tick to your name and stop a second account.') : t('Every Ledger Chat account belongs to one verified person: the chip of a passport or ID card and a face match, checked on the phone with ZKPassport.')}
               </p>
             )}
           </div>

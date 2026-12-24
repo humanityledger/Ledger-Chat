@@ -70,6 +70,7 @@ import { CheckPersonSheet, MyNewDeviceSheet } from '@/components/chat/same-perso
 import { PassportLink } from '@/components/link/PassportLink';
 import { LdSheet } from '@/components/ledger-ds';
 import { PeerTypingBubble } from '@/components/chat/PresenceLine';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { useT } from '@/lib/i18n/client';
 import { ChatSheetsHarness, isHarnessSheet } from './ChatSheetsHarness';
 import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_SEARCH_CHATS, FIXTURE_SEARCH_ITEMS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, FIXTURE_SEEN_STORIES, FIXTURE_STORIES, FIXTURE_STORY_MESSAGES, HARNESS_INBOX_ME, HARNESS_ME, fixtureDeviceChange, fixtureVerifiedName, type FixtureChat } from './chatFixtures';
@@ -285,6 +286,7 @@ function fixturePerson(state: string | null): SamePersonStatus | null {
 }
 
 function Conversation() {
+  const money = useMoneyInApp();
   const [menuOpen, setMenuOpen] = useState(false);
   // &theme=<id>: a chat theme, as Settings › Appearance sets it; unknown ids fall back to Classic.
   const themeParam = param('theme');
@@ -321,7 +323,8 @@ function Conversation() {
         secret={false}
         tone={chromeTone(THEME)}
         verifiedE2E
-        pay={{ title: 'Private payment', onPay: () => undefined }}
+        // As LedgerChatV2: none in the Android app (lib/edition/play.ts).
+        pay={money ? { title: 'Private payment', onPay: () => undefined } : null}
         menuOpen={menuOpen}
         menu={null}
         onBack={() => undefined}
