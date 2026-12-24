@@ -21,7 +21,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KH
 async function speak(p, say) {
   await p.evaluate(([say, clock]) => {
     // The fixture of a payment is only there for the web.
-    for (const c of document.querySelectorAll('[data-testid="not-in-this-app"]')) { let n = c; while (n.parentElement && n.parentElement.children.length < 5) n = n.parentElement; n.remove(); }
+    for (const c of document.querySelectorAll('[data-testid="money-message"]')) { let n = c; while (n.parentElement && n.parentElement.children.length < 5) n = n.parentElement; n.remove(); }
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let minute = 2;
     for (let n = w.nextNode(); n; n = w.nextNode()) {
@@ -35,6 +35,7 @@ async function speak(p, say) {
   }, [Object.entries(say), p.url().includes('conversation')]);
 }
 
+const word = (lang, k) => (lang.startsWith('en') ? k : JSON.parse(readFileSync(`lib/i18n/messages/${lang.slice(0, 2)}.json`, 'utf8'))[k]);
 async function screen(lang, url, { w, h, scale, tablet = false, setup }) {
   const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: !tablet, hasTouch: true, reducedMotion: 'reduce', locale: lang, userAgent: ANDROID });
   await c.addCookies([{ name: 'hl_locale', value: lang.slice(0, 2), url: BASE }]);
@@ -46,8 +47,8 @@ async function screen(lang, url, { w, h, scale, tablet = false, setup }) {
   if (setup) await setup(p, lang);
   await speak(p, SAY[lang]); await p.waitForTimeout(400);
   const shown = await p.evaluate(() => document.body.innerText);
-  const money = /\b(wallet|pay|payments?|USDC|Aztec|crypto)\b/i.exec(shown);
-  if (money) throw new Error(`${lang} ${url}: "${money[0]}" is on the screen`);
+  const money = [...['Pay', 'Payments', 'Payment', 'Wallet', 'Private payment'].map((k) => word(lang, k)).filter(Boolean), 'USDC', 'Aztec', 'crypto', 'wallet'].find((x) => new RegExp(`(?<!\\p{L})${x}(?!\\p{L})`, 'iu').test(shown));
+  if (money) throw new Error(`${lang} ${url}: "${money}" is on the screen`);
   const buf = await p.screenshot(); await c.close();
   return `data:image/png;base64,${buf.toString('base64')}`;
 }
@@ -68,7 +69,6 @@ async function page(html, w, h, file) {
 
 const CIPHER = readFileSync('public/brand/ledger-chat/cipher-ink.svg').toString('base64'), MARK = readFileSync('public/brand/ledger-chat/logo/ledger-chat-mark.svg').toString('base64');
 const PHONE = { w: 410, h: 646, scale: 2.4 }, TABLET = { w: 1440, h: 810, scale: 4 / 3, tablet: true };
-const word = (lang, k) => (lang.startsWith('en') ? k : JSON.parse(readFileSync(`lib/i18n/messages/${lang.slice(0, 2)}.json`, 'utf8'))[k]);
 const openServer = async (p, lang) => { await p.locator('[data-settings-item="profile"]').click(); await p.waitForTimeout(800); await p.locator('[role="button"]', { hasText: word(lang, 'Who sees what') }).first().click(); await p.waitForTimeout(900); };
 const SCREENS = [['conversation'], ['chatlist'], ['brand&scene=incoming'], ['communities'], ['settings', openServer], ['conversation&theme=midnight']];
 const WIDE = ['conversation', 'communities&view=reader', 'settings', 'conversation&theme=midnight'];
