@@ -9,7 +9,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import * as recovery from '@/lib/errors/chunk-recovery';
 import { SafeErrorBoundary } from '@/components/ui/SafeErrorBoundary';
 
-let root: Root, host: HTMLElement, sent: string[];
+let root: Root, host: HTMLElement, sent: string[], clock = Date.now();
 const reload = vi.spyOn(recovery, 'reloadForFreshChunks');
 const h = React.createElement;
 beforeEach(() => {
@@ -17,7 +17,7 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   sent = []; vi.stubGlobal('fetch', async (_u: string, o: RequestInit) => { sent.push(String(o.body)); return new Response(null, { status: 204 }); });
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
-  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(Date.now() + 60_000 * Math.ceil(Math.random() * 1e5));
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(clock += 60_000); // reports are 10 s apart
 });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 const draw = (child: React.ReactNode, props = {}) => act(async () => { root.render(h(SafeErrorBoundary, { zone: 'page', page: true, ...props } as never, h(Suspense, { fallback: null }, child))); await new Promise((r) => setTimeout(r, 5)); });

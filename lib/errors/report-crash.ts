@@ -11,7 +11,7 @@ export function crashText(zone: string, error: unknown): string {
   return `${zone}: ${String(e?.name ?? 'Error')}: ${words}`.slice(0, 160);
 }
 export function reportCrash(zone: string, error: unknown, now = Date.now()): void {
-  if (typeof window === 'undefined' || typeof fetch !== 'function' || now - last < 10_000) return;
+  if (typeof window === 'undefined' || typeof fetch !== 'function' || (now >= last && now - last < 10_000)) return; // a clock set back does not silence it
   last = now;
   const ua = navigator.userAgent || '';
   const browser = /Edg\//.test(ua) ? 'edge' : /Firefox\//.test(ua) ? 'firefox' : /Chrome\//.test(ua) ? 'chrome' : /Safari\//.test(ua) ? 'safari' : 'other';
