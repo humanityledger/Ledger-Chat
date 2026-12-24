@@ -34,6 +34,7 @@ if (typeof window !== 'undefined' && !window.Buffer) {
 
 import { Client, type XmtpEnv } from '@xmtp/browser-sdk';
 import { isSyncWaitError, redactXmtpError } from './syncErrors';
+import { probeMessageDb, releaseMessageDb, takeMessageDb, XmtpDbBusyError } from './db-lock';
 import { isControlKindOrType } from './message-kind';
 import { reportSyncCode } from '@/lib/sync/telemetry-report';
 import { dmHealth, findReadableDuplicate, forgetDmHealth, clearDmHealth, singleFlight, isEphemeralSignal } from './dm-health';
@@ -129,6 +130,11 @@ export const openClientCount = (): number => liveClients.size;
 function closeClient(c: unknown): void {
   liveClients.delete(c);
   try { (c as any)?.close?.(); } catch { /* already closed */ }
+  letGoOfDb();
+}
+/** No client running and none starting: another window may take the database (db-lock.ts). */
+function letGoOfDb(): void {
+  if (!liveClients.size && !pendingCreates.size) releaseMessageDb();
 }
 
 /** The XMTP client this tab is running, if any (one account per tab). */
@@ -482,6 +488,19 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner):
 
   let client: Client;
   const createOnce = async (): Promise<Client> => {
+    if (!pendingCreates.has(address)) {
+      // The files belong to the whole window, not to one account: a client of another account goes first.
+      for (const [other, c] of [...clientRegistry]) if (other !== address) { clientRegistry.delete(other); closeClient(c); }
+      // Without this the engine starts empty, as a new device, and says nothing (db-lock.ts).
+      const generation = clientGeneration.get(address) ?? 0;
+      try {
+        await takeMessageDb();
+      } catch (e) {
+        reportDelivery('db_busy', e);
+        throw e;
+      }
+      if ((clientGeneration.get(address) ?? 0) !== generation) { letGoOfDb(); throw new Error('Signed out while starting.'); }
+    }
     // Watchdog: 20 s of Client.create work (WASM load, network), not counting time spent waiting
     // for a signature — a WASM or network hang must never freeze the UI, a person signing must
     // never be cut off.
@@ -529,7 +548,7 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner):
           if (!clientRegistry.has(address)) { clientRegistry.set(address, c); liveClients.add(c); }
           else if (clientRegistry.get(address) !== c) closeClient(c); // never a second open client
         },
-        () => { if (pendingCreates.get(address) === started) pendingCreates.delete(address); },
+        () => { if (pendingCreates.get(address) === started) pendingCreates.delete(address); letGoOfDb(); },
       );
     }
     return await Promise.race([creation, createTimeout]).finally(() => clearInterval(watchdog)) as Client;
@@ -540,6 +559,7 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner):
     } catch (first: any) {
       // The wallet answered with a smart contract signature (ERC-6492: a wallet not deployed yet,
       // so no code to find above) while registered as EOA: register again as a smart contract wallet.
+      if (first instanceof XmtpDbBusyError) throw first;
       if (kind!.type !== 'EOA' || !lastSignature || isPlainEcdsa(lastSignature)) throw first;
       const chainId = preferredChain && (SCW_CHAINS as readonly number[]).includes(Number(preferredChain)) ? Number(preferredChain) : COUNTERFACTUAL_DEFAULT_CHAIN;
       diag('signer_kind_retry', { chain: chainId });
@@ -570,6 +590,10 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner):
   clientRegistry.set(address, client);
   liveClients.add(client);
   diag('client_ready', { env: XMTP_ENV, inbox: short((client as any).inboxId), installation: short((client as any).installationId) });
+
+  // Our own engine holds the files now, so they must read as busy. Free means it runs in memory (a browser
+  // that refuses private files): nothing would be kept, and the log says how often that happens.
+  void probeMessageDb().then((s) => { if (s === 'free' && clientRegistry.get(address) === client) reportDelivery('db_in_memory', 'the engine did not open the database files'); });
 
   // Warm up the inboxId → address cache in the background
   warmInboxIdCache(client).catch(() => {});

@@ -143,3 +143,16 @@ Protocolo completo: `docs/sync/TWO_DEVICE_VALIDATION.md`.
 - Con el SDK 8 y el historial nativo activado, este relevo sigue siendo inofensivo: los mensajes repetidos se descartan por id.
 
 **Telemetría**: `devhist_requested`, `devhist_answered`, `devhist_restored`, `devhist_complete` (`lib/sync/telemetry-codes.ts`), sin nada personal.
+
+## 10. Una ventana, una base de mensajes (24 de diciembre de 2026)
+
+El motor de XMTP guarda los mensajes en ficheros privados del navegador que solo una ventana puede abrir. Si no puede abrirlos, **no da error**: sigue con una base vacía en memoria y se registra como un dispositivo nuevo. Con Ledger Chat abierto en una ventana, abrir otra (o recargar antes de que la anterior soltara los ficheros) hacía que el ordenador volviera a pedir permiso al móvil, que todos los chats salieran vacíos y que se gastara uno de los diez dispositivos de la cuenta.
+
+Ahora, antes de arrancar el motor (`lib/xmtp/db-lock.ts`):
+
+1. La ventana avisa a las demás (`watchTabLease`), que se apartan. Antes avisaba después de arrancar.
+2. Toma un cerrojo del navegador (Web Locks), que se suelta solo al cerrarse la ventana.
+3. Comprueba desde un worker (`db-probe.worker.ts`) que los ficheros se pueden abrir: una versión antigua o una página que aún se está cerrando los retiene sin conocer el cerrojo.
+4. Si en 20 s no están libres, lo dice (`XmtpDbBusyError`), no registra nada y vuelve a intentarlo sola.
+
+Prueba con el motor real: `scripts/xmtp/two-windows.mjs`. En el registro del servidor: `db_busy` (otra ventana la tenía) y `db_in_memory` (el navegador no deja guardar ficheros).

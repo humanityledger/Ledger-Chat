@@ -1,8 +1,8 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
-import { createRequire } from 'module';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { readJson } from '@/lib/security/readJson';
+import { loadWebPush } from '@/lib/push/web-push';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
 
   let webpush: any;
   try {
-    webpush = createRequire(import.meta.url)('web-push');
+    webpush = await loadWebPush();
   } catch {
     return NextResponse.json({ skipped: true, reason: 'web-push module not available' });
   }

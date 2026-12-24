@@ -8,13 +8,15 @@
  * Before, each error boundary kept a one-shot flag in sessionStorage that was never cleared after a good
  * load: the first chunk error of a tab reloaded, the second one (minutes later, after the next deploy)
  * showed the full error screen with a stack trace. Now a reload is allowed whenever the last one was more
- * than RELOAD_GAP_MS ago, which still stops a loop, and it waits until the page is visible.
+ * than a few seconds ago, which still stops a loop, and it waits until the page is visible.
  *
  * The key is shared with the inline recovery script in app/layout.tsx, so the two never reload in turn.
+ * 24 Dec 2026: and so are its format and its rule (lib/boot/chunk-recovery.ts). The script keeps a list and
+ * this file kept one number, so neither could read the other and together they had no limit at all.
  */
+import { decideChunkRecovery, MAX_AUTO_RELOADS, MIN_RELOAD_GAP_MS, RELOAD_WINDOW_MS } from '@/lib/boot/chunk-recovery';
 
 export const CHUNK_RELOAD_KEY = 'chunk_reload_ts';
-export const RELOAD_GAP_MS = 15_000;
 
 export function isChunkLoadError(error: unknown): boolean {
   const e = error as { name?: unknown; message?: unknown } | null | undefined;
@@ -28,12 +30,6 @@ export function isChunkLoadError(error: unknown): boolean {
     msg.includes('importing a module script failed') ||
     msg.includes('error loading dynamically imported module')
   );
-}
-
-/** True when no automatic reload happened in the last RELOAD_GAP_MS. */
-export function reloadAllowed(lastReloadAt: number | null, now: number): boolean {
-  if (lastReloadAt === null || !Number.isFinite(lastReloadAt)) return true;
-  return now - lastReloadAt > RELOAD_GAP_MS || now < lastReloadAt;
 }
 
 interface StorageLike {
@@ -52,10 +48,11 @@ export function reloadForFreshChunks(
 ): boolean {
   if (!storage || typeof window === 'undefined') return false;
   try {
-    const raw = storage.getItem(CHUNK_RELOAD_KEY);
-    const last = raw === null ? null : parseInt(raw, 10);
-    if (!reloadAllowed(last, now)) return false;
-    storage.setItem(CHUNK_RELOAD_KEY, String(now));
+    let before: unknown = null;
+    try { before = JSON.parse(storage.getItem(CHUNK_RELOAD_KEY) || '[]'); } catch { /* unreadable: none */ }
+    const d = decideChunkRecovery(typeof before === 'number' ? [before] : before, now, MAX_AUTO_RELOADS, RELOAD_WINDOW_MS, MIN_RELOAD_GAP_MS);
+    if (d.action !== 'reload') return false;
+    storage.setItem(CHUNK_RELOAD_KEY, JSON.stringify(d.history));
   } catch {
     return false;
   }

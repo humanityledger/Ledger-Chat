@@ -159,7 +159,7 @@ describe('Boot graph, compositor and SW', () => {
     const cl = read('components/layout/ClientLayout.tsx');
     expect(cl.indexOf('const isChat =') < cl.indexOf('[isDashboard, isBounded, isChat]')).toBe(true);
     expect(cl).toMatch(/removeEventListener\('chargingchange', onChange\)/);
-    expect(read('components/chat/surface/ChatKeepAlive.tsx')).toMatch(/dynamic\(\(\) => import\('\.\/ChatSurface'\)/);
+    expect(read('components/chat/surface/ChatKeepAlive.tsx')).toMatch(/dynamic\(\(\) => retryImport\(\(\) => import\('\.\/ChatSurface'\)\)/);
     expect(read('components/layout/MobileEnforcer.tsx')).not.toMatch(/MobileLanding/);
     const layout = read('app/layout.tsx');
     expect(layout).toMatch(/import \{ fontVariables \} from '\.\/fonts'/); // one instance of each face

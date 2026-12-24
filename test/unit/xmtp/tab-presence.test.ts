@@ -57,6 +57,8 @@ describe('Ledger Chat open in two tabs', () => {
     expect(chat).toMatch(/reportDelivery\('multi_tab'/);
     expect(chat).toMatch(/window\.location\.replace\(PAUSED_TAB_PATH\)/);
     expect(chat).toMatch(/if \(callLive\) \{/);
+    // Before the client starts: the start needs the database the other window holds (db-lock.ts).
+    expect(chat).toMatch(/if \(!wantsMessages\) return;\s*const lease/);
     const page = fs.readFileSync('components/chat/OpenElsewhere.tsx', 'utf8');
     expect(page).toMatch(/window\.location\.assign\('\/chat'\)/);
     expect(page).not.toMatch(/@xmtp|getXmtpClient|animate-/);

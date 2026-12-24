@@ -5,8 +5,9 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { INIT_ERROR, initErrorKind } from '@/lib/chat/init-errors';
+import { readDictionary, type FragmentLocale } from '@/lib/i18n/fragments';
 
-const dict = (l: string): Record<string, string> => JSON.parse(fs.readFileSync(`lib/i18n/messages/${l}.json`, 'utf8'));
+const dict = (l: string): Record<string, string> => readDictionary(l as FragmentLocale);
 
 describe('error kinds in every language (V37)', () => {
   for (const l of ['es', 'ru', 'de', 'zh']) {
@@ -19,6 +20,7 @@ describe('error kinds in every language (V37)', () => {
       expect(initErrorKind(tr(INIT_ERROR.walletLostEarly), tr)).toBe('wallet');
       expect(initErrorKind(tr(INIT_ERROR.notSynced), tr)).toBe('wallet');
       expect(initErrorKind(tr(INIT_ERROR.engineBlocked), tr)).toBe('other');
+      expect(initErrorKind(tr(INIT_ERROR.openElsewhere), tr)).toBe('busy');
     });
   }
 

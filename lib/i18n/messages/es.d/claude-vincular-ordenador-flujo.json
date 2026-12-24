@@ -8,5 +8,10 @@
   "Your other device sends the most recent ones, encrypted. A chat history backup brings the rest.": "Tu otro dispositivo envía los más recientes, cifrados. Una copia del historial trae el resto.",
   "Turn on chats on your computer": "Activa los chats en tu ordenador",
   "Your computer asks to register itself with the encrypted messaging network (XMTP) so your chats work there. Signing gives it no access to your funds.": "Tu ordenador pide registrarse en la red de mensajería cifrada (XMTP) para que tus chats funcionen allí. Firmar no le da acceso a tus fondos.",
-  "Your computer asks for the signature that opens your private wallet there. It will be able to see your private balance and make payments that you confirm on it. Approve only if this is your computer.": "Tu ordenador pide la firma que abre allí tu private wallet. Podrá ver tu saldo privado y hacer pagos que confirmes en él. Apruébalo solo si es tu ordenador."
+  "Your computer asks for the signature that opens your private wallet there. It will be able to see your private balance and make payments that you confirm on it. Approve only if this is your computer.": "Tu ordenador pide la firma que abre allí tu private wallet. Podrá ver tu saldo privado y hacer pagos que confirmes en él. Apruébalo solo si es tu ordenador.",
+  "Ledger Chat is open in another window of this browser, and your messages can be open in only one at a time. Close the other window: this one goes on by itself.": "Ledger Chat está abierto en otra ventana de este navegador, y tus mensajes solo pueden estar abiertos en una a la vez. Cierra la otra ventana: esta sigue sola.",
+  "That request ran out of time. Try again on your computer.": "Esa solicitud ha caducado. Vuelve a intentarlo en tu ordenador.",
+  "The answer could not be sent. Check your connection and tap Approve again.": "No se pudo enviar la respuesta. Comprueba tu conexión y vuelve a tocar Aprobar.",
+  "This phone could not unlock your account. Close Ledger Chat, open it again and tap Approve.": "Este móvil no pudo desbloquear tu cuenta. Cierra Ledger Chat, ábrelo de nuevo y toca Aprobar.",
+  "Waiting": "Esperando"
 }

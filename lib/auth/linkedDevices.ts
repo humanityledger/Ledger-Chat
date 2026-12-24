@@ -140,7 +140,11 @@ export async function createRequest(wallet: string, r: Omit<SignRequest, 'id' | 
   const live: string[] = [];
   for (const id of ids) {
     const q = await getJson<SignRequest>(requestKey(wallet, id));
-    if (q && !q.answer && now - q.createdAt < REQUEST_TTL_SEC * 1000) live.push(id);
+    if (!q || q.answer || now - q.createdAt >= REQUEST_TTL_SEC * 1000) continue;
+    // The same computer asks again (it was reloaded): nobody waits for its first question any more, and the
+    // phone would ask the person twice (24 Dec 2026).
+    if (q.deviceId === r.deviceId && q.kind === r.kind) { await del(requestKey(wallet, id)); continue; }
+    live.push(id);
   }
   if (live.length >= MAX_PENDING) return 'TOO_MANY';
   const req: SignRequest = { ...r, id: newRequestId(), createdAt: now };

@@ -132,6 +132,13 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
     if (payload.kind === 'xmtp') noteHistoryConsent(me, approvedIn(payload.message), sendHistory);
   }, [me, sendHistory]);
 
+  /** True when the computer has the answer. Answered already (sent twice) is an answer; a question that ran out is said calmly. */
+  const took = async (r: Response): Promise<boolean> => {
+    if (r.ok || r.status === 409) return true;
+    if (r.status === 410) { toast(tr("That request ran out of time. Try again on your computer.")); setCurrent(null); return false; }
+    throw new Error((await r.json().catch(() => ({})))?.error || tr("The answer could not be sent. Check your connection and tap Approve again."));
+  };
+
   /** Stop waiting for the wallet without declining: Approve can be tapped again. */
   const stopWaiting = useCallback(() => {
     attempt.current += 1;
@@ -156,15 +163,17 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
         const sealed = await seal(peer.key, `ans|${req.id}|${req.kind}`, { signature });
         keepHistoryChoice(payload);
         const r = await post({ action: 'answer', id: req.id, ...sealed });
-        if (!r.ok) throw new Error((await r.json().catch(() => ({})))?.error || 'The answer could not be sent.');
+        if (!(await took(r))) return;
         if (payload.kind === 'xmtp') noteApproved(me, payload.message); // the contacts are told that it is you (lib/same-person)
         toast.success(tr("Approved on {deviceLabel}.", { deviceLabel: req.deviceLabel }));
         tellApproval({ deviceId: req.deviceId, kind: payload.kind, ok: true, history: payload.kind === 'xmtp' && sendHistory });
         setCurrent(null);
       } catch (e: any) {
         const m = String(e?.message || '');
-        const cancelled = e?.name === 'NotAllowedError' || /not allowed|cancel|abort/i.test(m);
-        toast.error(cancelled ? tr("Face ID was cancelled. Tap Approve to try again.") : m || tr("Could not sign."));
+        const cancelled = e?.name === 'NotAllowedError' || e?.name === 'AbortError' || /not allowed|cancel|abort/i.test(m);
+        // Codes of our own (NO_PRF, DEVICE_RECORD…) are for the log, never for the person.
+        const say = !m || /^[A-Z_]+$/.test(m) ? tr("This phone could not unlock your account. Close Ledger Chat, open it again and tap Approve.") : m;
+        toast.error(cancelled ? tr("Face ID was cancelled. Tap Approve to try again.") : say);
       } finally {
         setBusy(false);
       }
@@ -198,7 +207,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
       const sealed = await seal(peer.key, `ans|${req.id}|${req.kind}`, { signature });
       keepHistoryChoice(payload);
       const r = await post({ action: 'answer', id: req.id, ...sealed });
-      if (!r.ok) throw new Error((await r.json().catch(() => ({})))?.error || 'The answer could not be sent.');
+      if (!(await took(r))) return;
       if (payload.kind === 'xmtp') noteApproved(me, payload.message);
       toast.success(tr("Approved on {deviceLabel}.", { deviceLabel: req.deviceLabel }));
       tellApproval({ deviceId: req.deviceId, kind: payload.kind, ok: true, history: payload.kind === 'xmtp' && sendHistory });

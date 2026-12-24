@@ -8,5 +8,10 @@
   "Your other device sends the most recent ones, encrypted. A chat history backup brings the rest.": "你的另一台设备会加密发送最近的消息。其余的可通过聊天记录备份恢复。",
   "Turn on chats on your computer": "在电脑上开启聊天",
   "Your computer asks to register itself with the encrypted messaging network (XMTP) so your chats work there. Signing gives it no access to your funds.": "你的电脑请求在加密消息网络（XMTP）中注册，以便在那里使用聊天。签名不会让它访问你的资金。",
-  "Your computer asks for the signature that opens your private wallet there. It will be able to see your private balance and make payments that you confirm on it. Approve only if this is your computer.": "你的电脑请求签名，以便在那里打开你的私密钱包。它将能看到你的私密余额，并进行你在电脑上确认的付款。只有这是你自己的电脑时才批准。"
+  "Your computer asks for the signature that opens your private wallet there. It will be able to see your private balance and make payments that you confirm on it. Approve only if this is your computer.": "你的电脑请求签名，以便在那里打开你的私密钱包。它将能看到你的私密余额，并进行你在电脑上确认的付款。只有这是你自己的电脑时才批准。",
+  "Ledger Chat is open in another window of this browser, and your messages can be open in only one at a time. Close the other window: this one goes on by itself.": "Ledger Chat 已在此浏览器的另一个窗口中打开，而你的消息一次只能在一个窗口中打开。关闭另一个窗口后，这里会自动继续。",
+  "That request ran out of time. Try again on your computer.": "该请求已过期。请在电脑上重试。",
+  "The answer could not be sent. Check your connection and tap Approve again.": "回复未能发送。请检查网络连接，然后再次点按“批准”。",
+  "This phone could not unlock your account. Close Ledger Chat, open it again and tap Approve.": "这部手机无法解锁你的账户。请关闭 Ledger Chat，重新打开后点按“批准”。",
+  "Waiting": "等待中"
 }

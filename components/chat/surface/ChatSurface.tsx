@@ -1,5 +1,6 @@
 "use client";
 import dynamic from 'next/dynamic';
+import { retryImport } from '@/lib/errors/retry-import';
 import { TuringShieldGate } from '@/components/auth/TuringShieldGate';
 import { useVisitBeacon } from '@/lib/stats/useVisitBeacon';
 import { ChatEngineProvider } from '@/context/ChatEngineProvider';
@@ -56,7 +57,7 @@ function ChatLoading() {
 }
 
 const LedgerChat = dynamic(
-  () => import('@/components/terminal/LedgerChatV2').then(m => ({ default: m.LedgerChat })),
+  () => retryImport(() => import('@/components/terminal/LedgerChatV2')).then(m => ({ default: m.LedgerChat })),
   {
     ssr: false,
     loading: () => <ChatLoading />,

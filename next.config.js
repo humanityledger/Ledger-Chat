@@ -311,7 +311,6 @@ const nextConfig = {
         config.resolve.fallback = {
             ...config.resolve.fallback,
             encoding: false,
-            'web-push': false,
         };
 
         if (!isServer) {
@@ -326,7 +325,6 @@ const nextConfig = {
                 // [METAMASK SDK FIX] @wagmi/connectors embeds @metamask/sdk which tries to
                 // load the 'encoding' node built-in. Stub it out for browser bundles.
                 encoding: false,
-                'web-push': false,
             };
         }
 
@@ -440,6 +438,7 @@ const nextConfig = {
     // them via native Node.js require() at runtime, bypassing the Webpack bundler entirely.
     // This prevents vendor-chunk missing errors (e.g. ./vendor-chunks/@reown.js).
     serverExternalPackages: [
+        'web-push', // notifications to the person's own devices (lib/push/web-push.ts)
         '@zkpassport/sdk', // ZKPassport proof verification (lib/personhood/verify.ts): WASM verifier, loaded by Node
         '@prisma/client',
         'prisma',

@@ -231,8 +231,18 @@ function stamp(owner: string): string {
   return said.filter((s) => s.k !== 'contact' || enough(s.id)).map((s) => `${s.k}:${s.id.slice(0, 16)}:${'by' in s ? s.by.slice(0, 16) : ''}`).sort().join('|');
 }
 
-/** Once per chat and per news. */
-export async function shareIn(client: any, owner: string, dm: any): Promise<boolean> {
+/** Once per chat and per news. Opening a chat, a yes and a message that arrives can all ask at once: the first one sends and
+ *  the others find it done. They used to send the same words up to five times (24 Dec 2026). */
+const sharing = new Map<string, Promise<boolean>>();
+export function shareIn(client: any, owner: string, dm: any): Promise<boolean> {
+  const key = `${low(owner)}|${idOf(client)}|${String(dm?.id ?? '')}`;
+  const run = (sharing.get(key) ?? Promise.resolve(false)).catch(() => false).then(() => shareNow(client, owner, dm));
+  sharing.set(key, run);
+  const done = () => { if (sharing.get(key) === run) sharing.delete(key); };
+  run.then(done, done);
+  return run;
+}
+async function shareNow(client: any, owner: string, dm: any): Promise<boolean> {
   const id = String(dm?.id ?? ''), mark = stamp(owner);
   if (!id || !mark || kept(owner).mine.sent[id] === mark) return false;
   const out = await outgoing(owner);

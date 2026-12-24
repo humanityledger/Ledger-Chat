@@ -186,7 +186,13 @@ self.addEventListener('fetch', (event) => {
         const hit = await cache.match(req);
         if (hit && hit.ok) return asWasm(url.pathname, hit);
         if (hit) cache.delete(req).catch(() => {});
-        let res = await fetch(req);
+        // A phone waking up loses the first request: asked once more, or a piece of the app is missing and the
+        // page cannot be drawn (24 Dec 2026, iPhone).
+        let res;
+        try { res = await fetch(req); } catch {
+          await new Promise((r) => setTimeout(r, 400));
+          res = await fetch(req.url, { cache: 'reload', credentials: 'same-origin' });
+        }
         // A hashed asset never changes: an error answer (an edge or a deploy in progress) is asked
         // once more past the HTTP cache before the page sees it (3 Dec 2026, account creation on iPhone).
         if (!res.ok) { try { res = await fetch(req.url, { cache: 'reload', credentials: 'same-origin' }); } catch { /* keep the first answer */ } }
