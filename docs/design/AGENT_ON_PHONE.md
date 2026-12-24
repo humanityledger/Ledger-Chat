@@ -55,7 +55,7 @@ Refused on purpose: the sign-in of a Claude subscription, which Anthropic does n
 - **A frame over the chat,** so the chat stays open and the agent keeps its own policy.
 - **Not in groups, no payments, no reading of other chats.**
 - **No calendar or mail account is connected.** A file and a link do the work on the person's device. Connecting accounts would need a server of ours that holds their permission, and Google's and Microsoft's approval.
-- **The page carries only its own texts** (`lib/assistant/strings.json`): 65 KB in Spanish instead of 816 KB.
+- **The page carries only its own texts** (`lib/i18n/page-strings.json`): 65 KB in Spanish instead of 816 KB.
 
 ## 5. Before turning it on
 

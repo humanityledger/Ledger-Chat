@@ -83,6 +83,7 @@ async function pushTexts() {
 function isImmutableStaticAsset(pathname) {
   return (
     pathname.startsWith('/_next/static/') ||
+    pathname.startsWith('/i18n/') ||
     pathname.startsWith('/fonts/') ||
     pathname.startsWith('/globe/') ||
     pathname.startsWith('/textures/') ||
@@ -189,6 +190,15 @@ self.addEventListener('fetch', (event) => {
         // A hashed asset never changes: an error answer (an edge or a deploy in progress) is asked
         // once more past the HTTP cache before the page sees it (3 Dec 2026, account creation on iPhone).
         if (!res.ok) { try { res = await fetch(req.url, { cache: 'reload', credentials: 'same-origin' }); } catch { /* keep the first answer */ } }
+        // The texts of a language (lib/i18n/dictionary-file.ts): one version is enough, and one that a server gave under
+        // another name (no-store) is not kept.
+        if (url.pathname.startsWith('/i18n/')) {
+          if (!res.ok || /no-store/.test(res.headers.get('cache-control') || '')) return res;
+          event.waitUntil(cache.put(req, res.clone()).then(() => cache.keys()).then((all) => Promise.all(all
+            .filter((k) => { const p = new URL(k.url).pathname; return p.startsWith('/i18n/') && p !== url.pathname; })
+            .map((k) => cache.delete(k)))).catch(() => {}));
+          return res;
+        }
         if (res.ok) cache.put(req, res.clone()).catch(() => {});
         return asWasm(url.pathname, res);
       }),

@@ -75,7 +75,7 @@ const GEO_EXEMPT_EXACT = new Set([
   '/sw.js', '/ledger-sw.js', '/llms.txt', '/favicon.ico', '/robots.txt', '/sitemap.xml', '/api/ping',
 ]);
 const GEO_EXEMPT_PREFIXES = [
-  '/_next/', '/legal/', '/docs/', '/blog/', '/company/', '/fonts/', '/images/', '/icons/', '/static/',
+  '/_next/', '/i18n/', '/legal/', '/docs/', '/blog/', '/company/', '/fonts/', '/images/', '/icons/', '/static/',
   '/opengraph', '/lottie/', '/sounds/', '/api/webhooks/', '/api/health', '/api/status', '/api/protocol/',
   '/api/stats/', '/api/metrics/', '/api/security/integrity', '/api/xmtp/jwks',
 ];

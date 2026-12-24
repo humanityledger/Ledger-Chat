@@ -2,7 +2,8 @@
 
 import { headers } from 'next/headers'
 import { LANDING_TREE_HEADER } from '@/lib/landing/device'
-import AGENT_STRINGS from '@/lib/assistant/strings.json'
+import PAGE_STRINGS from '@/lib/i18n/page-strings.json'
+import { dictionaryFile } from '@/lib/i18n/dictionary-file'
 
 import { fontVariables } from './fonts'
 
@@ -233,10 +234,13 @@ export default async function RootLayout({
   // which it does not use. Its links into the app are full page loads, so the app arrives with
   // this whole shell. Every other request gets the shell below, unchanged.
   // 'mobile' is the phone landing and 'bare' is /play and /lab: none of them draws the app's shell.
-  // 'agent' is /agent/chat: the same, and it carries only its own texts instead of the whole dictionary (over 700 KB in the page).
+  // 'agent' is /agent/chat, the same.
   const tree = headersList.get(LANDING_TREE_HEADER) ?? '';
   const withoutShell = ['mobile', 'bare', 'agent'].includes(tree);
-  const messages = tree === 'agent' ? pickMessages(dictionary, AGENT_STRINGS) : dictionary;
+  // A light page carries its own texts, which are few (scripts/page-strings.mjs). The app names the file with all of them
+  // (lib/i18n/dictionary-file.ts): the browser downloads it once, instead of 720 KB or more inside every page.
+  const few = withoutShell ? pickMessages(dictionary, PAGE_STRINGS[tree as keyof typeof PAGE_STRINGS] ?? []) : undefined;
+  const texts = withoutShell ? null : await dictionaryFile(locale);
 
 
 
@@ -309,6 +313,8 @@ export default async function RootLayout({
             Only the app shell shows it. */}
         {withoutShell ? null : <link rel="preload" href="/boot-mark.webp" as="image" type="image/webp" />}
         <meta charSet="utf-8" />
+        {/* The texts of the language: they download beside the page and delay nothing that is seen (lib/i18n/client.tsx waits for them). */}
+        {texts ? <script async src={texts.path} nonce={nonce} suppressHydrationWarning /> : null}
         {/* Proper viewport already handled by Next.js `viewport` export above */}
         {/* Wallet in-app browsers (MetaMask, Trust, Coinbase, Rainbow, OKX, Phantom…) draw pages larger
             than Safari or Chrome on the same phone, so Ledger Chat looked zoomed in. There the page
@@ -613,7 +619,7 @@ document.addEventListener('focusout',off,true);
 
         </a>
 
-        <I18nProvider locale={locale} messages={messages}>
+        <I18nProvider locale={locale} messages={few ?? (texts ? undefined : {})} file={texts?.path}>
         {/* The app's shell (components/layout/AppShell.tsx). The phone landing, /play and /lab neither draw nor download it. */}
         {withoutShell ? children : <AppShellLoader cookies={cookies}>{children}</AppShellLoader>}
         </I18nProvider>
