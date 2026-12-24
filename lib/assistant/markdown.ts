@@ -12,7 +12,11 @@ export type Block =
   | { t: 'p' | 'h'; c: Inline[] }
   | { t: 'list'; ordered: boolean; start: number; items: Inline[][] }
   | { t: 'code'; v: string }
-  | { t: 'reply'; v: string; open: boolean };
+  /** Something the page can turn into a button (actions.ts). `open`: it is still being written. */
+  | ActBlock;
+type ActBlock = { [K in Act]: { t: K; v: string; open: boolean } }[Act];
+export type Act = 'reply' | 'event' | 'email' | 'remember';
+const ACTS: readonly string[] = ['reply', 'event', 'email', 'remember'];
 
 const INLINE = /`([^`\n]+)`|\*\*([^*\n](?:[^\n]*?[^*\n])?)\*\*|(?<![\w*])\*([^*\s](?:[^*\n]*[^*\s])?)\*(?![\w*])|!?\[([^\]\n]*)\]\(([^)\s]+)\)|(https?:\/\/[^\s<>()\uE000]+[^\s<>().,;:!?'"\uE000])|\uE000(\d+)\uE001/g;
 
@@ -50,7 +54,8 @@ export function parse(src: string): Block[] {
       let open = true;
       for (i += 1; i < lines.length; i++) { if (new RegExp(`^\\s*\`{${fence[1].length},}\\s*$`).test(lines[i])) { open = false; break; } body.push(lines[i]); }
       const v = body.join('\n').replace(/\s+$/, '');
-      out.push(fence[2].toLowerCase() === 'reply' ? { t: 'reply', v, open } : { t: 'code', v });
+      const kind = fence[2].toLowerCase();
+      out.push(ACTS.includes(kind) ? ({ t: kind, v, open } as ActBlock) : { t: 'code', v });
       continue;
     }
     const head = line.match(/^#{1,6}\s+(.+?)\s*#*$/);
@@ -76,4 +81,4 @@ export function parse(src: string): Block[] {
 }
 
 /** The answer as plain words, for the clipboard. */
-export const plain = (src: string): string => src.replace(/\uE000\d+\uE001/g, '').replace(/^\s*`{3,}[\w-]*\s*$/gm, '').replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/^#{1,6}\s+/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+export const plain = (src: string): string => src.replace(/\uE000\d+\uE001/g, '').replace(/^\s*`{3,}remember\s*\n[\s\S]*?^\s*`{3,}\s*$/gm, '').replace(/^\s*`{3,}[\w-]*\s*$/gm, '').replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/^#{1,6}\s+/gm, '').replace(/\n{3,}/g, '\n\n').trim();

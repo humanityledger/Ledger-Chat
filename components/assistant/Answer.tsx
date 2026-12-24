@@ -1,10 +1,12 @@
 'use client';
 /** One answer, drawn with React elements only: nothing a model writes becomes HTML (lib/assistant/markdown.ts). */
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useMemo } from 'react';
 import { useT } from '@/lib/i18n/client';
-import { harmless, safeDraft } from '@/lib/assistant/handoff';
+import { safeDraft } from '@/lib/assistant/handoff';
 import { parse, type Inline } from '@/lib/assistant/markdown';
 import type { Source } from '@/lib/assistant/types';
+import { EmailBox, EventBox, RememberBox } from './Cards';
+import { CopyButton } from './CopyButton';
 import s from './agent.module.css';
 
 const host = (href: string): string => { try { return new URL(href).hostname.replace(/^www\./, ''); } catch { return ''; } };
@@ -24,14 +26,11 @@ function Words({ parts, sources }: { parts: Inline[]; sources: Source[] }) {
   })}</>;
 }
 
-export function CopyButton({ text, className }: { text: string; className?: string }) {
-  const t = useT();
-  const [done, setDone] = useState<'' | 'ok' | 'no'>('');
-  const copy = () => { navigator.clipboard?.writeText(harmless(text)).then(() => setDone('ok'), () => setDone('no')); setTimeout(() => setDone(''), 2_000); };
-  return <button type="button" className={className ?? s.plainButton} onClick={copy}>{done === 'ok' ? t('Copied') : done === 'no' ? t('Not copied') : t('Copy')}</button>;
-}
+/** What the cards of an answer can do. Without it they are only shown. */
+export interface AnswerActions { onDraft?: (text: string) => void; about: string; onAbout: (next: string) => void }
 
-export const Answer = memo(function Answer({ text, sources, onDraft }: { text: string; sources: Source[]; onDraft?: (text: string) => void }) {
+export const Answer = memo(function Answer({ text, sources, actions }: { text: string; sources: Source[]; actions?: AnswerActions }) {
+  const onDraft = actions?.onDraft;
   const t = useT();
   const blocks = useMemo(() => parse(text), [text]);
   return (
@@ -43,9 +42,15 @@ export const Answer = memo(function Answer({ text, sources, onDraft }: { text: s
           const items = b.items.map((c, j) => <li key={j}><Words parts={c} sources={sources} /></li>);
           return b.ordered ? <ol key={i} start={b.start}>{items}</ol> : <ul key={i}>{items}</ul>;
         }
+        // Half a card says nothing yet: while it is being written there is only a line.
+        if ((b.t === 'event' || b.t === 'email' || b.t === 'remember') && b.open) return <p key={i} className={s.small}>{t('Preparing…')}</p>;
+        if (b.t === 'event') return <EventBox key={i} v={b.v} />;
+        if (b.t === 'email') return <EmailBox key={i} v={b.v} />;
+        if (b.t === 'remember') return actions ? <RememberBox key={i} v={b.v} about={actions.about} onAbout={actions.onAbout} /> : null;
         // Shown, copied and sent to the chat as the same harmless words (lib/assistant/handoff.ts).
-        const draft = b.t === 'reply' ? safeDraft(b.v) : '';
-        if (b.t === 'reply') return (
+        if (b.t !== 'reply') return <p key={i}><Words parts={b.c} sources={sources} /></p>;
+        const draft = safeDraft(b.v);
+        return (
           <div key={i} className={s.draft} data-testid="agent-draft">
             <p className="brand-label">{t('Draft to send')}</p>
             <p className={s.draftText}>{draft}</p>
@@ -57,7 +62,6 @@ export const Answer = memo(function Answer({ text, sources, onDraft }: { text: s
             )}
           </div>
         );
-        return <p key={i}><Words parts={b.c} sources={sources} /></p>;
       })}
     </div>
   );

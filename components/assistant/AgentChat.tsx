@@ -4,24 +4,33 @@
  * It lives at /agent/chat, on its own or in a frame over a chat (AskSheet.tsx). In the second case the chat hands it one
  * message, and a draft can go back to the message box.
  */
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { preconnect } from 'react-dom';
 import { ArrowUp, ChevronLeft, FileText, Globe, Plus, Square, X } from 'lucide-react';
 import { useLocale, useT } from '@/lib/i18n/client';
 import { FileError, MAX_FILES, readyFile, type FileProblem, type Ready } from '@/lib/assistant/files';
+import { API_ORIGIN } from '@/lib/assistant/config';
 import { readToAgent, tellChat } from '@/lib/assistant/handoff';
 import { plain } from '@/lib/assistant/markdown';
 import { modelOf, money } from '@/lib/assistant/models';
 import { loadFile } from '@/lib/assistant/store';
 import type { AgentTurn, FileMeta, Quote, UserTurn } from '@/lib/assistant/types';
 import { detectSecret, loadWordlist } from '@/lib/safety/secret-guard';
-import { Answer, CopyButton } from './Answer';
-import { Panel } from './Panel';
-import { Setup } from './Setup';
+import { Answer, type AnswerActions } from './Answer';
+import { CopyButton } from './CopyButton';
 import { useAgent, type Agent } from './useAgent';
+import { useSpeech, type Speech } from './useSpeech';
 import { FILE_PROBLEM, troubleText } from './words';
 import s from './agent.module.css';
 
+// Seen once, or from time to time: they are not in the first download.
+const Setup = dynamic(() => import('./Setup').then((m) => m.Setup));
+const Panel = dynamic(() => import('./Panel').then((m) => m.Panel));
+
 type Added = Ready & { key: number; url?: string };
+/** A photo or PDF of the chat: on its way, here, or impossible to open. */
+type Incoming = 'wait' | File | 'failed' | null;
 
 const STARTERS = [
   { title: 'Explain a letter or a contract', ask: 'Explain this in simple words. What does it ask me to do, and by when? Is there anything I should be careful with?', file: true },
@@ -35,6 +44,13 @@ const ABOUT_QUOTE = [
   { title: 'Write a reply', ask: 'Write a reply to this message for me.' },
   { title: 'Is this a scam?', ask: 'Could this be a scam? Tell me what gives it away and what I should do.' },
 ] as const;
+
+const ABOUT_FILE = [
+  { title: 'Explain it', ask: 'Explain this in simple words. What does it ask me to do, and by when? Is there anything I should be careful with?' },
+  { title: 'Translate it', ask: 'Translate this into the language I am writing in.' },
+  { title: 'Is this a scam?', ask: 'Could this be a scam? Tell me what gives it away and what I should do.' },
+] as const;
+const FOLLOW = [{ title: 'Shorter', ask: 'Say it again, shorter.' }, { title: 'Simpler', ask: 'Say it again in simpler words.' }] as const;
 
 /** A photo of a past message, read from the store only when it is drawn. */
 function Photo({ file }: { file: FileMeta }) {
@@ -53,20 +69,21 @@ function Mine({ turn }: { turn: UserTurn }) {
   const t = useT();
   return (
     <div className={s.mine}>
-      {turn.quote && <blockquote className={s.quoted} dir="auto"><small>{turn.quote.mine ? t('Your message') : t('Message from your chat')}</small>{turn.quote.text}</blockquote>}
+      {turn.quote && <blockquote className={s.quoted} dir="auto"><small>{turn.quote.mine ? t('Your message') : t('Message from your chat')}{turn.quote.before?.length ? ` · ${t('with the {n} before it', { n: turn.quote.before.length })}` : ''}</small>{turn.quote.text}</blockquote>}
       {turn.files?.map((f) => (f.kind === 'image' ? <Photo key={f.id} file={f} /> : <p key={f.id} className={s.fileName}><FileText size={16} aria-hidden="true" /> {f.name}</p>))}
       {turn.text && <p className={s.bubble} dir="auto">{turn.text}</p>}
     </div>
   );
 }
 
-function Theirs({ turn, last, agent, onDraft }: { turn: AgentTurn; last: boolean; agent: Agent; onDraft?: (x: string) => void }) {
+function Theirs({ turn, last, agent, actions, speech }: { turn: AgentTurn; last: boolean; agent: Agent; actions: AnswerActions; speech: Speech }) {
   const t = useT();
   const locale = useLocale();
+  const id = String(turn.at);
   const ending = { done: '', stopped: t('You stopped it here.'), broken: t('It was cut off here.'), cut: t('It reached its maximum length.'), refused: t('Claude did not want to answer this. Try to say it in another way, or start a new conversation.') }[turn.ending];
   return (
     <div className={s.theirs}>
-      {turn.text && <Answer text={turn.text} sources={turn.sources} onDraft={onDraft} />}
+      {turn.text && <Answer text={turn.text} sources={turn.sources} actions={actions} />}
       {turn.sources.length > 0 && (
         <details className={s.sources}>
           <summary>{t('Sources: {n}', { n: turn.sources.length })}</summary>
@@ -76,6 +93,10 @@ function Theirs({ turn, last, agent, onDraft }: { turn: AgentTurn; last: boolean
       {ending && <p className={s.small}>{ending}</p>}
       <div className={s.after}>
         {turn.text && <CopyButton text={plain(turn.text)} />}
+        {turn.text && speech.can(turn.text) && (speech.reading === id
+          ? <button type="button" className={s.plainButton} onClick={speech.stop}>{t('Stop reading')}</button>
+          : <button type="button" className={s.plainButton} onClick={() => speech.read(id, plain(turn.text))} data-testid="agent-listen">{t('Listen')}</button>)}
+        {last && turn.ending === 'done' && turn.text.length > 200 && FOLLOW.map((x) => <button key={x.title} type="button" className={s.plainButton} onClick={() => void agent.send({ text: t(x.ask) })}>{t(x.title)}</button>)}
         {last && turn.ending === 'cut' && turn.text && <button type="button" className={s.plainButton} onClick={() => void agent.send({ text: t('Go on') })}>{t('Go on')}</button>}
         {last && (turn.ending === 'broken' || turn.ending === 'stopped') && !agent.halt && <button type="button" className={s.plainButton} onClick={() => void agent.again()}>{t('Try again')}</button>}
         <span className={s.price}>{t(modelOf(turn.model).label)} · {money(turn.micro, locale)}</span>
@@ -116,8 +137,10 @@ function Halted({ agent, onSettings }: { agent: Agent; onSettings: () => void })
   );
 }
 
-function Talk({ agent, quote, setQuote, canDraft, onSettings }: { agent: Agent; quote: Quote | null; setQuote: (q: Quote | null) => void; canDraft: boolean; onSettings: () => void }) {
+function Talk({ agent, quote, setQuote, incoming, setIncoming, canDraft, onSettings }: { agent: Agent; quote: Quote | null; setQuote: (q: Quote | null) => void; incoming: Incoming; setIncoming: (x: Incoming) => void; canDraft: boolean; onSettings: () => void }) {
   const t = useT();
+  const speech = useSpeech(useLocale());
+  const [withBefore, setWithBefore] = useState(false);
   const [text, setText] = useState('');
   const [files, setFiles] = useState<Added[]>([]);
   const [problem, setProblem] = useState<FileProblem | null>(null);
@@ -130,7 +153,8 @@ function Talk({ agent, quote, setQuote, canDraft, onSettings }: { agent: Agent; 
   const count = useRef(0);
   const { chat, live } = agent;
   const busy = live !== null;
-  const ready = !busy && !opening && (text.trim().length > 0 || files.length > 0);
+  const waiting = opening > 0 || incoming === 'wait';
+  const ready = !busy && !waiting && (text.trim().length > 0 || files.length > 0);
 
   useEffect(() => () => { for (const f of files) if (f.url) URL.revokeObjectURL(f.url); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- only when leaving
   useEffect(() => { setProblem(null); setSecret(false); }, [chat.id]);
@@ -154,26 +178,33 @@ function Talk({ agent, quote, setQuote, canDraft, onSettings }: { agent: Agent; 
     }
   }, []);
   useEffect(() => { count.current = files.length + opening; }, [files.length, opening]);
+  useEffect(() => {
+    if (incoming === null || incoming === 'wait') return;
+    setIncoming(null);
+    if (incoming === 'failed') setProblem('chat'); else void add([incoming]);
+  }, [incoming, setIncoming, add]);
 
   const submit = useCallback(async (words = text, sure = false) => {
-    if (busy || opening || (!words.trim() && !files.length)) return;
-    if (!sure && detectSecret(`${words}\n\n${quote?.text ?? ''}`, await loadWordlist())) { setSecret(true); return; }
-    setSecret(false); setProblem(null); setText(''); stuck.current = true;
+    if (busy || waiting || (!words.trim() && !files.length)) return;
+    const said = quote ? { text: quote.text, mine: quote.mine, ...(withBefore && quote.before?.length ? { before: quote.before } : {}) } : undefined;
+    if (!sure && detectSecret([words, said?.text ?? '', ...(said?.before ?? []).map((m) => m.text)].join('\n\n'), await loadWordlist())) { setSecret(true); return; }
+    setSecret(false); setProblem(null); setText(''); setWithBefore(false); stuck.current = true; speech.stop();
     const with_ = files.map(({ key: _k, url, ...f }) => { if (url) URL.revokeObjectURL(url); return f; });
     setFiles([]); setQuote(null);
-    void agent.send({ text: words, quote: quote ?? undefined, files: with_ });
-  }, [agent, busy, files, opening, quote, setQuote, text]);
+    void agent.send({ text: words, quote: said, files: with_ });
+  }, [agent, busy, files, quote, setQuote, speech, text, waiting, withBefore]);
 
   const begin = (x: (typeof STARTERS)[number]) => { setText(t(x.ask)); if (x.file) picker.current?.click(); else input.current?.focus(); };
   const lastTurn = chat.turns[chat.turns.length - 1];
-  const onDraft = canDraft ? (d: string) => tellChat({ type: 'ledger-agent:draft', text: d }) : undefined;
+  const { about } = agent.prefs; const { setPrefs } = agent;
+  const actions = useMemo<AnswerActions>(() => ({ about, onAbout: (next) => setPrefs({ about: next }), onDraft: canDraft ? (d) => tellChat({ type: 'ledger-agent:draft', text: d }) : undefined }), [about, setPrefs, canDraft]);
 
   return (
     <>
       <div className={s.log} ref={log} onScroll={(e) => { const el = e.currentTarget; stuck.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60; }}
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void add(e.dataTransfer.files); }} data-testid="agent-log">
         <div className={s.column}>
-          {chat.turns.length === 0 && !quote && (
+          {chat.turns.length === 0 && !quote && !files.length && !waiting && (
             <div className={s.empty}>
               <h1 className={`brand-display ${s.h1}`}>{t('What do you need?')}</h1>
               <div className={s.starters}>{STARTERS.map((x) => <button key={x.title} type="button" className={s.rowButton} onClick={() => begin(x)}>{t(x.title)}</button>)}</div>
@@ -181,7 +212,7 @@ function Talk({ agent, quote, setQuote, canDraft, onSettings }: { agent: Agent; 
           )}
           {agent.left > 0 && <p className={s.small}>{t('The conversation is long. The oldest messages are no longer sent.')}</p>}
           <div role="log" aria-live="off" className={s.turns}>
-            {chat.turns.map((x, i) => (x.role === 'user' ? <Mine key={i} turn={x} /> : <Theirs key={i} turn={x} last={i === chat.turns.length - 1 && !busy} agent={agent} onDraft={onDraft} />))}
+            {chat.turns.map((x, i) => (x.role === 'user' ? <Mine key={i} turn={x} /> : <Theirs key={i} turn={x} last={i === chat.turns.length - 1 && !busy} agent={agent} actions={actions} speech={speech} />))}
             {live && (
               <div className={s.theirs} data-testid="agent-live">
                 {live.text ? <Answer text={live.text} sources={live.sources} /> : null}
@@ -202,12 +233,14 @@ function Talk({ agent, quote, setQuote, canDraft, onSettings }: { agent: Agent; 
           {quote && (
             <div className={s.quoteCard} data-testid="agent-quote">
               <div className={s.quoteTop}><small>{quote.mine ? t('Your message') : t('Message from your chat')}</small><button type="button" className={s.icon} onClick={() => setQuote(null)} aria-label={t('Remove')}><X size={16} aria-hidden="true" /></button></div>
+              {withBefore && quote.before && <ol className={s.before} data-testid="agent-before">{quote.before.map((m, i) => <li key={i} dir="auto"><b>{m.who === 0 ? t('You') : t('Them')}</b> {m.text}</li>)}</ol>}
               <p dir="auto">{quote.text}</p>
+              {!!quote.before?.length && <button type="button" className={s.toggle} aria-pressed={withBefore} onClick={() => setWithBefore((x) => !x)} data-testid="agent-add-before"><span>{t('Add the messages before it: {n}', { n: quote.before.length })}</span></button>}
               {!text && !busy && <div className={s.chips}>{ABOUT_QUOTE.map((x) => <button key={x.title} type="button" className={s.chip} onClick={() => void submit(t(x.ask))}>{t(x.title)}</button>)}</div>}
-              <small>{quote.mine ? t('Only this message goes to Anthropic.') : t('Someone else wrote it. Only this message goes to Anthropic, without their name.')}</small>
+              <small>{withBefore ? t('What you see here goes to Anthropic, without names.') : quote.mine ? t('Only this message goes to Anthropic.') : t('Someone else wrote it. Only this message goes to Anthropic, without their name.')}</small>
             </div>
           )}
-          {(files.length > 0 || opening > 0) && (
+          {(files.length > 0 || waiting) && (
             <ul className={s.added}>
               {files.map((f) => (
                 <li key={f.key}>
@@ -216,9 +249,10 @@ function Talk({ agent, quote, setQuote, canDraft, onSettings }: { agent: Agent; 
                   <button type="button" className={s.icon} onClick={() => drop(f.key)} aria-label={`${t('Remove')}: ${f.name}`}><X size={16} aria-hidden="true" /></button>
                 </li>
               ))}
-              {opening > 0 && <li><span>{t('Opening…')}</span></li>}
+              {waiting && <li><span>{t('Opening…')}</span></li>}
             </ul>
           )}
+          {files.length > 0 && !quote && !text && !busy && <div className={s.chips} data-testid="agent-file-chips">{ABOUT_FILE.map((x) => <button key={x.title} type="button" className={s.chip} onClick={() => void submit(t(x.ask))}>{t(x.title)}</button>)}</div>}
           {files.some((f) => f.kind === 'pdf') && <p className={s.small}>{t('A PDF goes whole, with its hidden details, such as its author. Photos go without place or date.')}</p>}
           {problem && <p className={s.problem} role="alert">{t(FILE_PROBLEM[problem])}</p>}
           {secret && (
@@ -232,6 +266,8 @@ function Talk({ agent, quote, setQuote, canDraft, onSettings }: { agent: Agent; 
           )}
           <div className={s.box}>
             <textarea ref={input} rows={1} value={text} dir="auto" aria-label={t('Your message')} placeholder={t('Ask anything')} enterKeyHint="enter" data-testid="agent-input"
+              // The way to Anthropic is opened while the person writes, so the answer starts sooner. They have agreed by then.
+              onFocus={() => preconnect(API_ORIGIN, { crossOrigin: 'anonymous' })}
               onChange={(e) => { setText(e.target.value); setSecret(false); }}
               onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); void add(e.clipboardData.files); } }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia('(pointer: fine)').matches) { e.preventDefault(); void submit(); } }} />
@@ -269,6 +305,7 @@ export function AgentChat() {
   const [embedded, setEmbedded] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [canDraft, setCanDraft] = useState(false);
+  const [incoming, setIncoming] = useState<Incoming>(null);
   const [panel, setPanel] = useState(false);
   const page = useRef<HTMLDivElement>(null);
   const [fresh] = useState(() => typeof window !== 'undefined' && window.parent !== window);
@@ -278,7 +315,7 @@ export function AgentChat() {
   useEffect(() => {
     if (window.parent === window) return;
     setEmbedded(true);
-    const hear = (e: MessageEvent) => { const m = readToAgent(e); if (!m) return; setCanDraft(m.draft); if (m.quote) setQuote(m.quote); };
+    const hear = (e: MessageEvent) => { const m = readToAgent(e); if (!m) return; if (m.kind === 'file') { setIncoming(m.file ?? 'failed'); return; } setCanDraft(m.draft); if (m.quote) setQuote(m.quote); if (m.file) setIncoming('wait'); };
     window.addEventListener('message', hear);
     tellChat({ type: 'ledger-agent:ready' });
     return () => window.removeEventListener('message', hear);
@@ -298,7 +335,7 @@ export function AgentChat() {
       </header>
       {agent.phase === 'nostore' && <p className={s.halt} role="alert">{t('This browser is not letting the page keep anything, so the agent cannot work here. A private window does that.')}</p>}
       {agent.phase === 'setup' && <div className={s.log}><div className={s.column}><Setup agent={agent} /></div></div>}
-      {agent.phase === 'ready' && <main className={s.talk} inert={panel}><Talk agent={agent} quote={quote} setQuote={setQuote} canDraft={canDraft} onSettings={() => setPanel(true)} /></main>}
+      {agent.phase === 'ready' && <main className={s.talk} inert={panel}><Talk agent={agent} quote={quote} setQuote={setQuote} incoming={incoming} setIncoming={setIncoming} canDraft={canDraft} onSettings={() => setPanel(true)} /></main>}
       {panel && <Panel agent={agent} onClose={() => setPanel(false)} />}
     </div>
   );

@@ -34,7 +34,7 @@ describe('the sheet', () => {
     say({ type: 'ledger-agent:ready' }, { source: null });
     expect(post).not.toHaveBeenCalled();
     say({ type: 'ledger-agent:ready' });
-    expect(post).toHaveBeenCalledExactlyOnceWith({ type: 'ledger-agent:hello', quote: { text: 'See you at seven', mine: false }, draft: true }, window.location.origin);
+    expect(post).toHaveBeenCalledExactlyOnceWith({ type: 'ledger-agent:hello', quote: { text: 'See you at seven', mine: false }, draft: true, file: false }, window.location.origin);
   });
   it('a draft reaches the message box as words, closes the sheet, and is refused from anywhere else', () => {
     const { onDraft, onClose, say } = open();
@@ -67,9 +67,22 @@ describe('the sheet', () => {
     const post = vi.spyOn(w, 'postMessage').mockImplementation(() => undefined);
     const say = (data: unknown) => act(() => { window.dispatchEvent(new MessageEvent('message', { data, origin: window.location.origin, source: w })); });
     say({ type: 'ledger-agent:ready' });
-    expect(post).toHaveBeenCalledWith({ type: 'ledger-agent:hello', quote: null, draft: false }, window.location.origin);
+    expect(post).toHaveBeenCalledWith({ type: 'ledger-agent:hello', quote: null, draft: false, file: false }, window.location.origin);
     say({ type: 'ledger-agent:draft', text: 'x' });
     expect(onClose).not.toHaveBeenCalled();
+  });
+  it('the photo of a message is opened by the chat, which has its key, and arrives as a file; if it cannot be opened, that is said', async () => {
+    for (const [file, want] of [[async () => new File(['x'], 'a.jpg', { type: 'image/jpeg' }), 'a.jpg'], [async () => { throw new Error('gone'); }, null]] as const) {
+      show(React.createElement(AskSheet, { quote: null, file, onClose: () => undefined }));
+      const w = document.querySelector('iframe')!.contentWindow!;
+      const post = vi.spyOn(w, 'postMessage').mockImplementation(() => undefined);
+      await act(async () => { window.dispatchEvent(new MessageEvent('message', { data: { type: 'ledger-agent:ready' }, origin: window.location.origin, source: w })); await Promise.resolve(); });
+      const said = post.mock.calls.map((c) => c[0] as { type: string; file: File | boolean | null });
+      expect(said.map((m) => m.type)).toEqual(['ledger-agent:hello', 'ledger-agent:file']);
+      expect(said[0].file).toBe(true);
+      expect((said[1].file as File | null)?.name ?? null).toBe(want);
+      act(() => root!.unmount()); document.body.innerHTML = '';
+    }
   });
   it('closes with Escape', () => {
     const { onClose } = open();
@@ -95,8 +108,28 @@ describe('an answer on the page', () => {
     show(React.createElement(Answer, { text, sources: [] }));
     expect([...document.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Copy']);
     act(() => root!.unmount()); document.body.innerHTML = '';
-    show(React.createElement(Answer, { text, sources: [], onDraft }));
+    show(React.createElement(Answer, { text, sources: [], actions: { onDraft, about: '', onAbout: () => undefined } }));
     act(() => document.querySelector('button')!.click());
     expect(onDraft).toHaveBeenCalledExactlyOnceWith('Hi Ana');
+  });
+  it('nothing is remembered, opened or saved until a button is pressed, and each card says what it holds', () => {
+    const onAbout = vi.fn();
+    const text = '```event\ntitle: Pay\nstart: 2027-01-15\n```\n```email\nto: ana@example.org\nsubject: Hi\n\nHello\n```\n```remember\nLives in Timișoara\n```';
+    const draw = (about: string) => { act(() => root?.unmount()); document.body.innerHTML = ''; show(React.createElement(Answer, { text, sources: [], actions: { about, onAbout } })); };
+    const at = (id: string) => document.querySelector(`[data-testid="${id}"]`)!;
+    draw('Is called Ana');
+    expect(at('agent-event').textContent).toContain('January 15, 2027');
+    expect(at('agent-email').querySelector('a')!.getAttribute('href')).toBe('mailto:ana@example.org?subject=Hi&body=Hello');
+    expect(at('agent-email').textContent).toContain('ana@example.org');
+    expect(onAbout).not.toHaveBeenCalled();
+    act(() => at('agent-remember').querySelector('button')!.click());
+    expect(onAbout).toHaveBeenLastCalledWith('Is called Ana\nLives in Timișoara');
+    draw('Is called Ana\nLives in Timișoara');
+    act(() => at('agent-remember').querySelector('button')!.click());
+    expect(onAbout).toHaveBeenLastCalledWith('Is called Ana');
+  });
+  it('a block that does not read well is shown as it is, not lost', () => {
+    show(React.createElement(Answer, { text: '```event\ntitle: Pay\nstart: soon\n```', sources: [] }));
+    expect(document.querySelector('pre')!.textContent).toContain('start: soon');
   });
 });

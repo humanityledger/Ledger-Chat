@@ -62,7 +62,7 @@ function AskAgent() {
   const [draft, setDraft] = React.useState<string | null>(null);
   const [open, setOpen] = React.useState(true);
   return <>
-    {open && <AskSheet quote={{ text: 'Hola, soy del banco. Tu cuenta se cierra hoy: pásame el código que te llega.', mine: false }} onDraft={setDraft} onClose={() => setOpen(false)} />}
+    {open && <AskSheet quote={{ text: 'Hola, soy del banco. Tu cuenta se cierra hoy: pásame el código que te llega.', mine: false, before: [{ text: 'Buenos días, le llamo de su banco.', who: 1 }, { text: '¿De qué banco?', who: 0 }] }} onDraft={setDraft} onClose={() => setOpen(false)} />}
     {draft !== null && <output data-testid="ask-agent-draft" className="fixed inset-x-0 bottom-0 z-50 bg-white p-4 text-[15px]">{draft}</output>}
   </>;
 }

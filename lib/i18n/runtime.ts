@@ -16,6 +16,13 @@ import { DEFAULT_LOCALE, type Locale } from './locales';
 
 export type Messages = Record<string, string>;
 
+/** Only some texts of a dictionary, for a page that uses few. A text left out would show in English. */
+export function pickMessages(all: Messages, keys: readonly string[]): Messages {
+  const out: Messages = {};
+  for (const k of keys) if (Object.prototype.hasOwnProperty.call(all, k)) out[k] = all[k];
+  return out;
+}
+
 let activeLocale: Locale = DEFAULT_LOCALE;
 let activeMessages: Messages = {};
 

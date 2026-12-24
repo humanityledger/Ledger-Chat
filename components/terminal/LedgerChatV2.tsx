@@ -194,7 +194,9 @@ import { isTombstone, REVOKED_MARK, tombstoneOf } from '@/lib/chat/revoked-tombs
 import { ScamShieldBanner } from '@/components/chat/safety/ScamShieldBanner';
 import { detectSecret, loadWordlist, SECRET_TEXT, type SecretKind } from '@/lib/safety/secret-guard';
 import { useAgentEntry } from '@/lib/assistant/pilot';
-import { quotable } from '@/lib/assistant/handoff';
+import { askableFile, messagesBefore, quotable } from '@/lib/assistant/handoff';
+import type { Quote } from '@/lib/assistant/types';
+import { loadAttachment } from '@/components/chat/RemoteAttachmentBubble';
 import { AgentRow } from '@/components/assistant/AgentRow';
 import { mergeIntoDraft } from '@/lib/chat/share-target';
 import { RevokedDeviceBanner } from '@/components/chat/RevokedDeviceBanner';
@@ -1161,7 +1163,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Guardián de secretos (lib/safety/secret-guard.ts): asks once before a recovery phrase or a private key goes out.
   const [secretGuard, setSecretGuard] = useState<SecretKind | null>(null);
   // The agent over the chat, with the one message picked in the menu (lib/assistant/handoff.ts).
-  const [askAgent, setAskAgent] = useState<{ text: string; mine: boolean } | 'open' | null>(null);
+  const [askAgent, setAskAgent] = useState<{ quote: Quote | null; file?: () => Promise<File> } | 'open' | null>(null);
   const agentEntry = useAgentEntry(address || null);
   const secretOkRef = useRef(false);
   const wordlistRef = useRef<ReadonlySet<string> | null>(null);
@@ -11852,7 +11854,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
        
        {askAgent && (
-         <AskSheet quote={askAgent === 'open' ? null : askAgent} onClose={() => setAskAgent(null)}
+         <AskSheet quote={askAgent === 'open' ? null : askAgent.quote} file={askAgent === 'open' ? undefined : askAgent.file} onClose={() => setAskAgent(null)}
            // From the list on a phone no chat is on the screen, so there is no message box to fill.
            onDraft={activePeer && !(askAgent === 'open' && compactLayout) ? (text) => {
              setInputText((cur) => mergeIntoDraft(cur, text));
@@ -11957,8 +11959,23 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                  }} className={item}>
                    <Copy size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" />{" "}{tr("Copy")}
                  </button>
-                 {agentEntry && quotable(contextMenu.content, carriesSecret) && (
-                   <button role="menuitem" type="button" data-testid="ask-agent" onClick={() => { const text = quotable(contextMenu.content, carriesSecret); setContextMenu(null); if (text) setAskAgent({ text, mine }); }} className={item}>
+                 {agentEntry && !targetMsg?.burnAtNs && (quotable(contextMenu.content, carriesSecret) || askableFile(contextMenu.content)) && (
+                   <button role="menuitem" type="button" data-testid="ask-agent" onClick={() => {
+                     const text = quotable(contextMenu.content, carriesSecret); const att = askableFile(contextMenu.content);
+                     setContextMenu(null);
+                     if (att) {
+                       setAskAgent({ quote: null, file: async () => { const d = await loadAttachment(att); return new File([await (await fetch(d.url)).blob()], att.filename, { type: d.type }); } });
+                       return;
+                     }
+                     if (!text || !activePeer) return;
+                     // The ones before it are only offered: the agent sends them if the person adds them there. The same rules as the
+                     // thread: nothing deleted, cleared or made to disappear.
+                     const conv = `dm-${activePeer.toLowerCase()}`; const cleared = clearedAtMs(activePeer, [effectiveAddress, address]);
+                     const near = messages.filter(m => (m.conversationId || '').toLowerCase() === conv && !m.burnAtNs && !isHidden(activePeer, m.id) && !isControlMessage(m)
+                       && (cleared <= 0 || survivesClear(m.sentAtNs ?? m.sentAt ?? m.sent, cleared)))
+                       .map(m => ({ id: String(m.id), content: m.content, sentAt: Number(m.sentAtNs) || 0, from: m.isMe || (client?.inboxId && m.senderInboxId === client.inboxId) ? 'me' : String(m.senderInboxId || m.senderAddress || '?') }));
+                     setAskAgent({ quote: { text, mine, before: messagesBefore(near, String(contextMenu.id), 'me', carriesSecret) } });
+                   }} className={item}>
                      <MessageCircleQuestion size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" aria-hidden="true" />{" "}{tr("Ask Ledger Agent")}
                    </button>
                  )}

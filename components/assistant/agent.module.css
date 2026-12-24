@@ -82,10 +82,11 @@
 .host { color: var(--hl-ink-3); font-size: 0.88em; }
 .draft { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--ink); border-radius: var(--hl-radius-lg); white-space: normal; }
 .draftText { white-space: pre-wrap; }
+.fields { display: grid; gap: 4px; }
 .sources { font-size: 15px; }
 .sources summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 520; }
 .sources ol { padding-left: 1.5em; display: grid; gap: 8px; list-style: decimal; }
-.after { display: flex; align-items: center; gap: 4px; margin-left: -12px; }
+.after { display: flex; flex-wrap: wrap; align-items: center; margin-left: -12px; }
 .price { margin-left: auto; font-size: 13px; color: var(--hl-ink-3); font-variant-numeric: tabular-nums; }
 .halt { display: grid; gap: 12px; margin-top: 16px; padding: 16px; border: 1px solid var(--hl-ink-4); border-radius: var(--hl-radius-lg); font-size: 15px; }
 .page > .halt { margin: 20px; }
@@ -111,6 +112,11 @@
 .quoteCard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 6px 6px 12px 16px; border: 1px solid var(--hl-border-strong); border-radius: var(--hl-radius-xl); }
 .quoteCard > p { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 7.5em; overflow-y: auto; padding-right: 10px; }
 .quoteCard > small { color: var(--hl-ink-2); font-size: 13px; line-height: 1.4; padding-right: 10px; }
+.before { list-style: none; padding: 0 10px 0 0; display: grid; gap: 6px; max-height: 8em; overflow-y: auto; font-size: 15px; color: var(--hl-ink-2); }
+.before li { overflow-wrap: anywhere; white-space: pre-wrap; }
+.before b { font-weight: 560; color: var(--ink); }
+.quoteCard .toggle { justify-self: start; margin-left: -12px; }
+.quoteCard .toggle[aria-pressed='true'] { margin-left: 0; }
 .quoteTop { display: flex; align-items: center; justify-content: space-between; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; padding-right: 10px; }
 .chip { min-height: 44px; padding: 0 16px; border: 1px solid var(--hl-ink-4); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
