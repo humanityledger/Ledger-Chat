@@ -140,4 +140,4 @@ Aztec 6.0.0 "Tierra" (Alpha V6) · aztec-nr `v6.0.0` · `@aztec-labs/*` 6.0.0 ·
 
 ## Licence
 
-MIT OR Apache-2.0 ([`LICENSE`](LICENSE)). Names and marks: [`TRADEMARKS.md`](TRADEMARKS.md). Built on Aztec Network; ownership and copyright in [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). Contact: `help@ledgerchat.org`.
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. Names and marks: [`TRADEMARKS.md`](TRADEMARKS.md). Built on Aztec Network; ownership and copyright in [`NOTICE`](NOTICE). Contact: `help@ledgerchat.org`.

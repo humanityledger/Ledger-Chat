@@ -587,6 +587,6 @@ NLnet: proposal `2027-01-04e` (€40,000) was submitted on 14 November 2026 and 
 
 * **Security policy:** [`SECURITY.md`](../SECURITY.md). **Vulnerability disclosure:** [`docs/BUG_BOUNTY.md`](../docs/BUG_BOUNTY.md).
 * **Contributing:** [`CONTRIBUTING.md`](../CONTRIBUTING.md).
-* **Licence:** free and open source, `MIT OR Apache-2.0` at your option ([`LICENSE`](../LICENSE), [`LICENSE-MIT`](../LICENSE-MIT), [`LICENSE-APACHE`](../LICENSE-APACHE)). It covers the whole repository: application code, aztec-nr contracts, Noir circuits, Solidity contracts, scripts, tests, deployment records and documentation. Contributions are accepted under the same terms (inbound = outbound, Apache-2.0 section 5).
+* **Licence:** free and open source, `MIT OR Apache-2.0` at your option ([`NOTICE`](../NOTICE), [`LICENSE-MIT`](../LICENSE-MIT), [`LICENSE-APACHE`](../LICENSE-APACHE)). It covers the whole repository: application code, aztec-nr contracts, Noir circuits, Solidity contracts, scripts, tests, deployment records and documentation. Contributions are accepted under the same terms (inbound = outbound, Apache-2.0 section 5).
 * **Names, logos and third-party material:** the licence does not cover the names Ledger Chat or their logos; forks are welcome under another name. How the names may and may not be used, and the dated record of their first use, are in [`TRADEMARKS.md`](../TRADEMARKS.md). Dependencies keep their own licences, and the logos of other projects in `public/` belong to their owners ([`NOTICE`](../NOTICE)).
 * **Contact:** The operator, `help@ledgerchat.org`.

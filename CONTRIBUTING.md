@@ -181,5 +181,5 @@ Commits must follow structured prefixes indicating the modified package domain:
 ## 7. Contacts
 
 * **Protocol Communications and Security Inquiries:** `help@ledgerchat.org` (see [`SECURITY.md`](SECURITY.md))
-* **Licensing and Legal:** `help@ledgerchat.org` (see [`LICENSE`](LICENSE))
+* **Licensing and Legal:** `help@ledgerchat.org` (see [`NOTICE`](NOTICE))
 * **Repository:** [https://github.com/humanityledger/Ledger-Chat](https://github.com/humanityledger/Ledger-Chat)

@@ -1,20 +1,40 @@
 Ledger Chat
 Copyright (c) 2024-2026 Ledger Chat and its contributors
 
-Licensed under MIT OR Apache-2.0, at your option. See LICENSE, LICENSE-MIT
-and LICENSE-APACHE.
+SPDX-License-Identifier: MIT OR Apache-2.0
+
+This repository is licensed under either of the MIT License (LICENSE-MIT) or
+the Apache License, Version 2.0 (LICENSE-APACHE), at your option.
 
 Website:  https://ledgerchat.org
 Source:   https://github.com/humanityledger/Ledger-Chat
 Contact:  help@ledgerchat.org
 
 --------------------------------------------------------------------------------
+What the licences cover
+--------------------------------------------------------------------------------
+
+Scope. These terms cover everything in this repository unless a file or a
+directory states otherwise: the application source code, the aztec-nr
+contracts (contracts/aztec/), the standalone Noir circuits (circuits/), the
+Solidity contracts (contracts/), scripts, tests, deployment records, and the
+documentation (README.md, docs/). The exceptions are listed below:
+third-party dependencies keep their own licences, and third-party logos and
+images are not licensed by us.
+
+Contributions. Unless you explicitly state otherwise, any contribution
+intentionally submitted for inclusion in this work by you, as defined in the
+Apache License, Version 2.0, shall be dual-licensed as above, without any
+additional terms or conditions.
+
+--------------------------------------------------------------------------------
 Names and logos
 --------------------------------------------------------------------------------
 
 "Ledger Chat" and its logos (public/brand/ except public/brand/aztec/,
-the app icons and favicons) identify this project. The code
-licences do not cover them.
+the app icons and favicons) identify this project. Neither
+licence grants permission to use them, except as needed to describe the origin
+of the work (Apache License, Version 2.0, section 6).
 
 You may fork, modify, run and redistribute the code under MIT or Apache-2.0,
 including commercially. If you deploy a modified version for other people,

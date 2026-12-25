@@ -156,7 +156,8 @@ TESTING.md
 WHALE_KEEPALIVE.md
 ADMIN_SETUP.md
 system_capabilities.md
-LICENSE
+LICENSE-MIT
+LICENSE-APACHE
 NOTICE
 
 # Critical runtime files that MUST be included
