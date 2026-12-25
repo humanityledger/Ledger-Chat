@@ -1,0 +1,9 @@
+{
+  "Report a story": "举报动态",
+  "Report a member": "举报成员",
+  "Reported story": "被举报的动态",
+  "Tell us what is wrong with this story": "告诉我们这条动态有什么问题",
+  "We send moderation this account's address, the community, the reason and the details you wrote. No posts are sent.": "我们会向审核人员发送该账户的地址、所在社区、原因以及你填写的详情。不会发送任何帖子。",
+  "We send moderation this account's address, the community and the reason. No posts are sent.": "我们会向审核人员发送该账户的地址、所在社区和原因。不会发送任何帖子。",
+  "We send moderation which story it is and the reason. Stories are kept on our server for 24 hours; the words of a text story stay with the report.": "我们会向审核人员发送是哪条动态以及原因。动态在我们的服务器上保留 24 小时；文字动态的内容会随举报一起保留。"
+}

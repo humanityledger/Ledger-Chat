@@ -13,6 +13,8 @@
  * pauses while it is open. Muting hides the person from the stories row and moves them to "Muted"
  * in the Stories tab; it changes nothing in the chat and nothing the other person can see.
  *
+ * 25 Dec 2026: Options also has "Report a story". The parent closes the viewer and opens StoryReport.tsx.
+ *
  * Design 158 (23 Dec 2026): on your own story, "N replies" beside the views opens "Replies to your
  * story": who replied and what, newest first, worked out from the messages this device keeps
  * (lib/chat/story-replies.ts). Tapping one opens your private chat with that person.
@@ -97,7 +99,7 @@ function Media({ story, onDuration, paused }: { story: ViewerStory; onDuration: 
     : <img decoding="async" src={src} alt={t('Status photo')} className={s.media} />;
 }
 
-export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onClose, onReply, onSeen, onDelete, muted = false, onToggleMute, defaultOptionsOpen = false, replies, replyName, onOpenReply, defaultRepliesOpen = false }: {
+export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onClose, onReply, onSeen, onDelete, muted = false, onToggleMute, onReport, defaultOptionsOpen = false, replies, replyName, onOpenReply, defaultRepliesOpen = false }: {
   stories: ViewerStory[];
   authorName: string;
   isMine: boolean;
@@ -113,6 +115,8 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   muted?: boolean;
   /** Design 156: mute or unmute this person's stories. Without it there is no Options button. */
   onToggleMute?: (muted: boolean) => void;
+  /** Reports the story on screen. Without it, and without onToggleMute, there is no Options button. */
+  onReport?: (story: ViewerStory) => void;
   /** The e2e harness opens Options straight away (design 156). */
   defaultOptionsOpen?: boolean;
   /** Design 158, your own story: the replies on this device by story id; null while counting. Without it there is no Replies button. */
@@ -133,7 +137,9 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
   const [viewersOpen, setViewersOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const canMute = !isMine && Boolean(onToggleMute);
-  const [optionsOpen, setOptionsOpen] = useState(defaultOptionsOpen && canMute);
+  const canReport = !isMine && Boolean(onReport);
+  const hasOptions = canMute || canReport;
+  const [optionsOpen, setOptionsOpen] = useState(defaultOptionsOpen && hasOptions);
   const canListReplies = isMine && replies !== undefined;
   const [repliesOpen, setRepliesOpen] = useState(defaultRepliesOpen && canListReplies);
   const recorded = useRef<Set<string>>(new Set());
@@ -234,7 +240,7 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
           <div className={s.name}><span className={s.nameText}>{isMine ? t('My status') : authorName}</span><GoldTickFor address={story.authorAddress} size={14} /></div>
           <div className={s.time}>{since(story.createdAt, t)}</div>
         </div>
-        {canMute && (
+        {hasOptions && (
           <button
             type="button"
             className={s.iconBtn}
@@ -401,13 +407,14 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
       )}
 
       {/* Design 156: the board's sheet. White, like the viewers list, over the paused story. */}
-      {optionsOpen && canMute && (
+      {optionsOpen && hasOptions && (
         <div className={s.viewers} role="dialog" aria-modal="true" aria-labelledby="story-options-title" data-testid="story-options-sheet">
           <div className={s.viewersHead}>
             <h2 id="story-options-title" className={s.viewersTitle}>{t('Stories from {name}', { name: authorName })}</h2>
             <button type="button" className={s.closeDark} onClick={() => setOptionsOpen(false)} aria-label={t('Close')}><Cross size={18} /></button>
           </div>
           <div className={s.optionsBody}>
+            {canMute && <>
             <div className="ld-card" data-testid="story-mute-toggle">
               <LdToggleRow
                 title={t('Mute their stories')}
@@ -420,6 +427,8 @@ export function StoryViewer({ stories, authorName, isMine, sendViewReceipts, onC
               <span style={{ flex: 'none', marginTop: 1 }}><EyeGlyph /></span>
               <span>{t("{name} isn't told that you muted their stories. Your chat doesn't change.", { name: authorName })}</span>
             </p>
+            </>}
+            {canReport && <button type="button" className={`${s.btnSecondary} ${s.btnDanger}`} onClick={() => onReport?.(story)} data-testid="story-report">{t('Report a story')}</button>}
           </div>
         </div>
       )}

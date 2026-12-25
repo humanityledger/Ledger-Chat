@@ -31,7 +31,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Lock, Plus } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { PeerAvatar } from '@/components/chat/ui/kit';
-import { StoryViewer } from '@/components/chat/status/StoryViewer';
+import { StoryViewer, type ViewerStory } from '@/components/chat/status/StoryViewer';
+import { StoryReport } from '@/components/chat/status/StoryReport';
 import { prefetchVerifiedNames, useVerifiedNamesVersion } from '@/lib/personhood/verified-names';
 import { addSeenStory, buildStoryStrip, readSeenStories, showStoryStrip, type StripAuthor, type StripStory } from '@/lib/chat/story-strip';
 import { splitByStoryMute } from '@/lib/chat/story-mute';
@@ -142,6 +143,7 @@ export function StoriesRow({ me, myName, nameOf, sendViewReceipts, onReply, onOp
   const [stories, setStories] = useState<StripStory[] | null>(null);
   const [seen, setSeen] = useState<Set<string>>(() => (typeof window === 'undefined' || !me ? new Set() : readSeenStories(me)));
   const [viewing, setViewing] = useState<string | null>(null);
+  const [reporting, setReporting] = useState<ViewerStory | null>(null);
 
   useEffect(() => {
     if (!me) return;
@@ -192,8 +194,10 @@ export function StoriesRow({ me, myName, nameOf, sendViewReceipts, onReply, onOp
           onSeen={markSeen}
           muted={muted.has(open.address)}
           onToggleMute={(on) => setMuted(open.address, on)}
+          onReport={(story) => { setViewing(null); setReporting(story); }}
         />
       )}
+      <StoryReport story={reporting} authorName={reporting ? nameOf(reporting.authorAddress) : ''} onClose={() => setReporting(null)} />
     </>
   );
 }

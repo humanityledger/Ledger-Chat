@@ -8,7 +8,7 @@
  * Nothing else changes: the same escalation (three different people, or one child-safety report), one
  * report per person, and the reported account is never told who reported it.
  */
-import { REPORT_REASON_VALUES } from './policy';
+import { REPORT_REASON_VALUES, reportKey } from './policy';
 
 export const ACCOUNT_REPORT_REASONS = [
   { value: 'investment_scam', label: 'Scam or fake investment' },
@@ -40,4 +40,15 @@ export function isKnownReportReason(v: unknown): boolean {
 export function accountReportBody(address: string, reason: string, details: unknown, now: number) {
   const evidence = cleanReportDetails(details);
   return { kind: 'account' as const, reportedAddress: address, timestamp: now, reason, ...(evidence ? { evidence } : {}) };
+}
+
+/** A member of a community (MemberSheet): which community it was, the reason and, only when written, the details. */
+export function memberReportBody(communityId: string, address: string, reason: string, details: unknown, now: number) {
+  const evidence = cleanReportDetails(details);
+  return { messageHash: reportKey('member', { communityId, address }), reportedAddress: address, timestamp: now, reason, ...(evidence ? { evidence } : {}) };
+}
+
+/** A story: which one and why. Who published it and, for a text story, its words are read by the server from its own record. */
+export function storyReportBody(storyId: string, reason: string, now: number) {
+  return { messageHash: reportKey('story', { storyId }), timestamp: now, reason };
 }

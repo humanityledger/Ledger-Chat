@@ -1675,11 +1675,11 @@ model AirdropClaim {
 model ModerationReport {
   id              String   @id @default(uuid())
   reporterAddress String
-  messageHash     String // the target key: a message fingerprint, account:<addr>, member:<community>:<addr> or community:<id>
+  messageHash     String // the target key: a message fingerprint, account:<addr>, member:<community>:<addr>, community:<id> or story:<id>
   timestamp       DateTime @default(now())
   status          String   @default("PENDING") // PENDING, ESCALATED, RESOLVED
   /// Moderation and support (16 Dec 2026, docs/plan/PROMPT_MODERACION_Y_SOPORTE.md): what was reported and why.
-  kind            String   @default("message") // message, account, member, community
+  kind            String   @default("message") // message, account, member, community, story
   reason          String?
   reportedAddress String? // lowercase
   communityId     String?

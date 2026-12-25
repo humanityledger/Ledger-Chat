@@ -6,7 +6,7 @@
  * pins them.
  */
 
-export const REPORT_KINDS = ['message', 'account', 'member', 'community'] as const;
+export const REPORT_KINDS = ['message', 'account', 'member', 'community', 'story'] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 
 /** Report reasons the app offers (components/chat/ReportMessageSheet.tsx REPORT_REASONS; for an account, also
@@ -47,12 +47,13 @@ export function cleanReason(v: unknown, max = MODERATION_REASON_MAX): string {
 }
 
 /** The key a report is filed under: one report per person and key. */
-export function reportKey(kind: ReportKind, opts: { messageHash?: string; address?: string; communityId?: string }): string | null {
+export function reportKey(kind: ReportKind, opts: { messageHash?: string; address?: string; communityId?: string; storyId?: string }): string | null {
   const a = opts.address?.toLowerCase();
   switch (kind) {
     case 'account': return a && ADDR_RE.test(a) ? `account:${a}` : null;
     case 'member': return a && ADDR_RE.test(a) && isCommunityId(opts.communityId) ? `member:${opts.communityId}:${a}` : null;
     case 'community': return isCommunityId(opts.communityId) ? `community:${opts.communityId}` : null;
+    case 'story': return isCommunityId(opts.storyId) ? `story:${opts.storyId}` : null;
     default: return typeof opts.messageHash === 'string' && /^[A-Za-z0-9:_\-./+=]{8,200}$/.test(opts.messageHash) ? opts.messageHash : null;
   }
 }
