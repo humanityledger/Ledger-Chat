@@ -30,17 +30,21 @@ if (expected && expected !== release.root) problems.push(`the root is not the ex
 if (release.hidden.length) console.log(`note    values that the list does not show: ${release.hidden.join(', ')}`);
 
 const found = {};
+const closed = [];
 const queue = Object.keys(release.files);
-const total = queue.length;
 await Promise.all(Array.from({ length: 8 }, async () => {
   for (let at = queue.shift(); at; at = queue.shift()) {
     const r = await get(at);
     if (r.status === 200) found[at] = sha256(Buffer.from(await r.arrayBuffer()));
+    // A script of public/ may be only for people who are signed in. The build itself (/_next/) is open to everybody.
+    else if ([303, 401].includes(r.status) && !at.startsWith('/_next/')) closed.push(at);
   }
 }));
-problems.push(...compare(release.files, found));
+const open = Object.fromEntries(Object.entries(release.files).filter(([at]) => !closed.includes(at)));
+problems.push(...compare(open, found));
+if (closed.length) console.log(`note    only for people who are signed in, not looked at: ${closed.sort().join(', ')}`);
 
-for (const page of ['/', '/connect', '/docs/security']) {
+for (const page of ['/', '/connect', '/docs/bn254']) {
   const r = await get(page);
   const html = await r.text();
   if (r.status === 451 || r.status === 403) { console.log(`note    ${page} is closed in this country: its scripts were not looked at`); continue; }
@@ -58,4 +62,4 @@ if (problems.length) {
   console.error(`${new Set(problems).size} differences`);
   process.exit(1);
 }
-console.log(`ok      ${total} files are the ones of the list`);
+console.log(`ok      ${Object.keys(open).length} files are the ones of the list`);
