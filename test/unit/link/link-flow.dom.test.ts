@@ -15,7 +15,7 @@ vi.mock('wagmi', () => ({
   useSignMessage: () => ({ signMessageAsync: vi.fn() }),
   useSignTypedData: () => ({ signTypedDataAsync: vi.fn() }),
 }));
-vi.mock('@reown/appkit/react', () => ({ useAppKit: () => ({ open: vi.fn() }) }));
+vi.mock('@/lib/wallet/walletWindow', () => ({ useWalletWindow: () => ({ open: vi.fn() }) }));
 vi.mock('@/lib/g8/passkeyAccount', () => ({
   isPasskeySession: () => true,
   signWithPasskey: async () => '0xabc123',

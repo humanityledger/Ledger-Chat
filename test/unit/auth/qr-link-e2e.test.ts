@@ -125,7 +125,8 @@ async function computerShowsQr() {
       device = 'computer';
       const poll = await (await fetch(`/api/auth/qr-poll?uuid=${uuid}`)).json();
       expect(poll.encryptedPayload).toBeTruthy();
-      expect(JSON.stringify(poll)).not.toMatch(/eyJ/); // no session token in what the computer polls
+      // No session token in what the computer polls. The whole shape of one: "eyJ" alone turns up in about one of every hundred sealed answers.
+      expect(JSON.stringify(poll)).not.toMatch(/eyJ[\w-]+\.[\w-]+\.[\w-]+/);
       await expect(openFromPhone(pair, { uuid, pin: '0000' === pin ? '1111' : '0000' }, poll)).rejects.toThrow(); // the PIN on the screen counts
       const p = await openFromPhone<any>(pair, { uuid, pin }, poll);
       const hy = await fetch('/api/auth/qr-hydrate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uuid, claim: p.claim }) });

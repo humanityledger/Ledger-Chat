@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   try {
     const caller = await callerSession(req);
     if (!caller) {
-      return NextResponse.json({ error: 'Sign in on this phone with ZKPassport first, then scan the code again.' }, { status: 401 });
+      return NextResponse.json({ error: 'Sign in on this phone first, then scan the code again.' }, { status: 401 });
     }
     if (caller.deviceId) {
       return NextResponse.json({ error: 'Link new devices from your phone, not from a linked computer.' }, { status: 403 });

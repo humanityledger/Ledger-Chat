@@ -20,7 +20,7 @@ import { LdCard, LdNote, LdRow } from '@/components/ledger-ds';
 import { useT } from '@/lib/i18n/client';
 import { linkCodeSpent } from '@/lib/link/link-code';
 import { identityMethod, saveLocalIdentity } from '@/lib/personhood/identity-local';
-import type { DeviceKeyPair } from '@/lib/g8/deviceKey';
+import type { DeviceKeyPair, DeviceRecord } from '@/lib/g8/deviceKey';
 import s from './PersonhoodVerify.module.css';
 
 type Mods = {
@@ -36,12 +36,22 @@ type Phase =
   | { k: 'opening' }
   /** Design 029: the code from the other device no longer works (expired, used or unknown). */
   | { k: 'spent' }
-  | { k: 'error'; message: string; resend?: boolean };
+  /** resend: the other device did not answer. reopen: this device is already added, only the sign-in failed. */
+  | { k: 'error'; message: string; resend?: boolean; reopen?: boolean };
 
 const POLL_MS = 2_000;
 /** Same as DEVKEY_TTL_SEC on the server (lib/auth/deviceKeyRelay.ts). */
 const WAIT_MS = 900_000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** account: whose it was made for (its name in the phone's list says so), or '' when only the code knows it. */
+type Made = { rawId: ArrayBuffer; credentialId: string; prf: Uint8Array | null; account: string };
+/**
+ * A passkey made here that does not open the account yet. The next try uses it: until 25 Dec 2026 "Try again" after a lost connection,
+ * and a new code after an old one, made another passkey each time and left the first one in the phone's list, opening nothing.
+ * In memory, for this page only.
+ */
+let spare: Made | null = null;
 
 const codeStyle: React.CSSProperties = {
   fontFamily: 'var(--font-code)',
@@ -56,12 +66,21 @@ const codeStyle: React.CSSProperties = {
   margin: '6px 0 4px',
 };
 
+/** The wrapped root, as ciphertext, on the server: it survives Safari clearing this site's data. */
+async function backUp(rec: DeviceRecord): Promise<void> {
+  await fetch('/api/auth/device-key/record', {
+    method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ credentialId: rec.credentialId, iv: rec.iv, ct: rec.ct }),
+  });
+}
+
 export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, invite, onScanAgain }: {
   /** The account this person already has (from /api/personhood/verify), to name the new passkey. */
   expectedWallet?: string | null;
   busy?: boolean;
   /** Signs in with the account root; afterSession runs once the session exists (backs up the record). */
-  onRoot: (root: Uint8Array, afterSession: () => Promise<void>) => Promise<boolean>;
+  /** credentialId: the passkey made here, which opens this account on this device from now on. */
+  onRoot: (root: Uint8Array, afterSession: () => Promise<void>, credentialId: string) => Promise<boolean>;
   /** The passkey is kept in another app (a password manager): ask Safari again. */
   onRetry?: () => void;
   /** The code from the computer's screen (lib/g8/deviceKey.ts INVITE_RE), instead of a ZKPassport proof. */
@@ -74,7 +93,7 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
   const [help, setHelp] = useState(false);
   const mods = useRef<Mods | null>(null);
   const pair = useRef<DeviceKeyPair | null>(null);
-  const cred = useRef<{ rawId: ArrayBuffer; credentialId: string; prf: Uint8Array | null } | null>(null);
+  const cred = useRef<Made | null>(null);
   const alive = useRef(true);
   // Minutes left on the request, shown while waiting.
   const [now, setNow] = useState(() => Date.now());
@@ -104,6 +123,8 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
 
   const failWith = useCallback((e: unknown) => {
     const m = String((e as any)?.name || '') + ' ' + String((e as any)?.message || '');
+    // A passkey that gives no secret is of no use here: the next try makes another, somewhere else.
+    if (/NO_PRF/.test(m)) cred.current = spare = null;
     setPhase({
       k: 'error',
       message: /NotAllowed|Abort|CANCELLED/.test(m)
@@ -149,14 +170,10 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
         if (!c?.prf) throw new Error('NO_PRF');
         const rec = await m.dk.wrapRoot(c.prf, root, c.credentialId, wallet);
         m.dk.saveLocalDeviceRecord(rec);
-        const ok = await onRoot(root, async () => {
-          await fetch('/api/auth/device-key/record', {
-            method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ credentialId: rec.credentialId, iv: rec.iv, ct: rec.ct }),
-          });
-        });
+        spare = null;
+        const ok = await onRoot(root, () => backUp(rec), rec.credentialId);
         root.fill(0);
-        if (!ok && alive.current) setPhase({ k: 'error', message: t('This device was added, but signing in failed. Tap Try again and confirm with Face ID.') });
+        if (!ok && alive.current) setPhase({ k: 'error', reopen: true, message: t('This device was added, but signing in failed. Tap Try again and confirm with Face ID.') });
       } catch (e) {
         setPhase({ k: 'error', message: String((e as any)?.message) === 'WRONG_ACCOUNT'
           ? t('Your other device answered with a different account. Nothing was changed.')
@@ -204,9 +221,14 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
     const rpId = m.pk.passkeyRpId(window.location.hostname);
     const w = expectedWallet || '';
     const label = /^0x[0-9a-f]{40}$/.test(w) ? `Ledger Chat ${w.slice(0, 6)}…${w.slice(-4)}` : 'Ledger Chat';
+    // The one-time key first (ready long before the tap, as a rule): if its code does not download, no passkey has been made yet.
+    try { pair.current ??= await m.dk.newDeviceKeyPair(); } catch {
+      setPhase({ k: 'error', message: t('Ledger Chat could not be reached. Check your connection and try again.') });
+      return;
+    }
     try {
-      const c = await m.g8.createPasskeyCredential(api, rpId, label);
-      cred.current = c;
+      const c: Made = spare?.account === w ? spare : { ...await m.g8.createPasskeyCredential(api, rpId, label), account: w };
+      cred.current = spare = c;
       if (!c.prf) { setPhase({ k: 'touch' }); return; }
       await send(m);
     } catch (e) { failWith(e); }
@@ -219,7 +241,7 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
     if (!api || !c) { setPhase({ k: 'intro' }); return; }
     try {
       const r = await m.g8.unlockPasskeyPrf(api, m.pk.passkeyRpId(window.location.hostname), [c.rawId]);
-      cred.current = { ...c, prf: r.prf };
+      cred.current = spare = { ...c, prf: r.prf };
       await send(m);
     } catch (e) { failWith(e); }
   }, [failWith, load, send]);
@@ -228,16 +250,41 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
   const resend = useCallback(async () => {
     const m = mods.current ?? (await load());
     if (!cred.current?.prf) { setPhase({ k: 'intro' }); return; }
-    pair.current = await m.dk.newDeviceKeyPair();
-    await send(m);
-  }, [load, send]);
+    try {
+      pair.current = await m.dk.newDeviceKeyPair();
+      await send(m);
+    } catch (e) { failWith(e); }
+  }, [failWith, load, send]);
 
   const restart = useCallback(() => {
-    cred.current = null;
     pair.current = null;
     setPhase({ k: 'intro' });
     void load().then(async (m) => { pair.current = await m.dk.newDeviceKeyPair(); }).catch(() => {});
   }, [load]);
+
+  /** This device is added and only the sign-in failed: its passkey opens the account now. */
+  const reopen = useCallback(async () => {
+    const m = mods.current ?? (await load());
+    const api = m.pk.browserWebAuthn(), c = cred.current;
+    if (!api || !c) { restart(); return; }
+    setPhase({ k: 'opening' });
+    try {
+      const { root, credentialId } = await m.g8.unlockPasskeyAccountWithId(api, m.pk.passkeyRpId(window.location.hostname), [c.rawId]);
+      const rec = m.dk.localDeviceRecord(credentialId);
+      const ok = await onRoot(root, async () => { if (rec) await backUp(rec); }, credentialId);
+      root.fill(0);
+      if (ok || !alive.current) return;
+    } catch { /* said below */ }
+    setPhase({ k: 'error', reopen: true, message: t('This device was added, but signing in failed. Tap Try again and confirm with Face ID.') });
+  }, [load, onRoot, restart, t]);
+
+  /** "Try again": from where it stopped, with the passkey already made here if there is one. */
+  const retry = useCallback(() => {
+    if (phase.k === 'error' && phase.reopen) { void reopen(); return; }
+    if (cred.current?.prf) { void resend(); return; }
+    if (cred.current) { setPhase({ k: 'touch' }); return; }
+    restart();
+  }, [phase, reopen, resend, restart]);
 
   return (
     <div className={s.center}>
@@ -331,7 +378,7 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
               <button type="button" className={s.ghost} disabled={busy} onClick={restart}>{t('Start over')}</button>
             </>
           ) : (
-            <button type="button" className={s.primary} disabled={busy} onClick={restart}>
+            <button type="button" className={s.primary} disabled={busy} onClick={retry}>
               <RotateCcw size={16} strokeWidth={1.9} aria-hidden="true" />{t('Try again')}
             </button>
           )}

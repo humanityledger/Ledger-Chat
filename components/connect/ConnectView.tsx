@@ -562,7 +562,7 @@ function QrStage(p: ConnectViewProps) {
       </div>
 
       <ol className={s.qrSteps}>
-        <li><span>{t("Open Ledger Chat on your phone. First time? Go to ledgerchat.org on your phone and sign in with ZKPassport: that creates your account.")}</span></li>
+        <li><span>{chatWithoutDocument() ? t("Open Ledger Chat on your phone. First time? Go to ledgerchat.org on your phone and create your account there.") : t("Open Ledger Chat on your phone. First time? Go to ledgerchat.org on your phone and sign in with ZKPassport: that creates your account.")}</span></li>
         <li><span>{t("Tap {0}.", { 0: <strong>{t("Settings → Linked devices → Link a computer")}</strong> })}</span></li>
         <li><span>{t("Point your phone at this code and confirm on your phone.")}</span></li>
       </ol>
