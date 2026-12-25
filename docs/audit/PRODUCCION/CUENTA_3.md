@@ -17,7 +17,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | A1 · Servidores a los que habla | Medido al abrir nueve pantallas | `docs/play/SEGURIDAD_DE_LOS_DATOS.md` | Medir también al llamar, buscar un GIF y ver un mapa |
 | A1 · Borrar la cuenta | Hecho con una cuenta sencilla | Ídem | Una verificada y una dueña de comunidad |
 | A1 · Pasos de la ficha, como quien revisa | Sin empezar | | Hacerlos literalmente, en inglés, con un código de prueba |
-| A2 · Los primeros cinco minutos | 6 de 14 situaciones | Abajo | Situaciones 6, 11, 12 y 13 en el laboratorio |
+| A2 · Los primeros cinco minutos | 8 de 14 situaciones | Abajo | Situaciones 11 y 12 en el laboratorio |
 | A3 · Pantallas | Anchos 320 y 360 en la app, 360 en la web, ocho anchos en las páginas públicas. Letra al 130, 150 y 200 % y teléfono girado: 21 pantallas, 50 fallos antes, 0 ahora | `scripts/ui/text-fits.mjs`, #837; `scripts/ui/large-text.mjs`, #851 | Teclado abierto, y la letra grande en un teléfono real |
 | A4 · Accesibilidad | 14 pantallas con axe (WCAG 2.2 AA): cuatro fallos, ninguno con #851 | Abajo, C3-014 | Teclado solo y lector de pantalla |
 | A5, A6, A9 | Sin empezar | | |
@@ -71,14 +71,14 @@ Revisión interna. No sustituye a una auditoría externa.
 | 3 | Sin cuenta de Google o gestor de contraseñas | La misma explicación. Sin verificar en un teléfono |
 | 4 | Chrome viejo u otro navegador | Sin verificar |
 | 5 | Chrome desactivado, o Huawei sin Google | Sin verificar |
-| 6 | Hora del teléfono mal | Sin verificar por esta cuenta (#821) |
+| 6 | Hora del teléfono mal | Ok con llave de acceso: 3 minutos, 2 horas, 1 día y 3 años de error, y se entra (#821). Enviar mensajes así: sin verificar |
 | 7 | 300 kbps con 800 ms | Primeras palabras a los 4,4 s (#840). Hasta el chat, 130 s: falla la meta (C3-012) |
 | 8 | Sin red al abrir, primera y segunda vez | Primera: la pantalla del navegador. Segunda: sin verificar, la app no guarda páginas en `localhost` |
 | 9 | Cancela la huella y la vuelve a pedir | Ok: entra, con una sola llave |
 | 10 | No sigue la luz | La otra forma está debajo del tablero. Sin probar con personas |
 | 11 | Ya tenía cuenta en la web | Sin verificar |
 | 12 | Cambia de teléfono | Con el viejo: 25 de 25 (`device-keys.mjs`). Sin él: no hay recuperación, y la ayuda lo dice |
-| 13 | Tarda 20 minutos y vuelve | Sin verificar |
+| 13 | Tarda 20 minutos y vuelve | Ok: al pulsar pide otra vez la luz, lo dice (en su idioma con #852), y con un toque entra. Una sola llave. Probado con 3 horas |
 | 14 | 4 GB y procesador lento | Procesador ×6 y 1,6 Mbps: 31 s hasta el chat. Memoria: sin verificar |
 
 ### Accesibilidad (A4), con axe, en español, a 390 px
