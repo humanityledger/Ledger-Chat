@@ -33,6 +33,8 @@ No hay un interruptor que meta la cartera en una app ya revisada. Con una cuenta
 4. Poner la huella de Google Play en `ANDROID_APP_CERT_SHA256` y comprobar `assetlinks.json`. Sin ella sale la barra del navegador.
 5. Pasar la lista de §5 en un teléfono.
 6. Prueba cerrada con 12 personas o más. Los 14 días son seguidos y por persona.
+7. Solicitud de producción. Pregunta tres cosas: cómo fue la prueba (si costó encontrar personas, si usaron todo, qué dijeron), para quién es la app y cuántas instalaciones se esperan el primer año, y qué se cambió por la prueba. Se contesta con hechos de `docs/audit/PRODUCCION/`. Suele tardar siete días o menos.
+8. Primer lanzamiento **por países**: la publicación por porcentaje solo existe para las actualizaciones, no para la primera vez. Empezar por uno o dos países pequeños.
 
 ## 4. Formularios de la consola
 
@@ -60,7 +62,7 @@ Antes de enviarlo: crear la cuenta de prueba, dejarla atendida, grabar el vídeo
 - `HUMAN_GATE_REVIEW=2027-04-15:un-codigo-de-16-caracteres-o-mas`. El primer trozo es el último día en que vale, como mucho a 120 días. Vacía o mal escrita, no hay código y la app no lo ofrece.
 - Solo cambia la comprobación de la luz. No abre ninguna cuenta: quien lo usa crea la suya con una llave de acceso. El teléfono necesita bloqueo de pantalla y una cuenta de Google.
 - Cada uso queda en el registro del servidor: «somebody entered with the code of the reviewers».
-- Se cambia el código al terminar cada revisión, o si se publica por error.
+- Google pide que el acceso valga **siempre**, desde cualquier país y sin caducar, y puede volver a revisar la app en cualquier momento. Así que nunca puede faltar un código que valga: se cambia primero en la consola y después en Railway, y se pone uno nuevo antes del último día del anterior.
 
 ### Anuncios, noticias, salud, gobierno
 
@@ -90,6 +92,8 @@ Categoría: redes sociales o comunicación. Las personas se comunican entre ella
 `https://ledgerchat.org/account/delete`. Se crean cuentas dentro de la app: sí, con otro método (passkey).
 
 ### Seguridad de los datos
+
+**Antes de enviarlo:** cinco filas no coinciden con la política o con el código. Están, con su arreglo, en [`SEGURIDAD_DE_LOS_DATOS.md`](SEGURIDAD_DE_LOS_DATOS.md).
 
 Cifrado en tránsito: sí. Se puede pedir el borrado: sí. Se comparte con terceros: no (los proveedores que trabajan para nosotros no cuentan). Lo que va cifrado de extremo a extremo no se declara.
 
@@ -154,10 +158,18 @@ Nada de esto se ha probado en un teléfono todavía.
 
 ## 8. Fuentes
 
-- Cuenta de organización y carteras: https://support.google.com/googleplay/android-developer/answer/13634885
-- Prueba cerrada: https://support.google.com/googleplay/android-developer/answer/14151465
-- De cuenta personal a organización: https://support.google.com/googleplay/android-developer/answer/16260648
-- Nivel de API: https://support.google.com/googleplay/android-developer/answer/11926878
-- Imágenes: https://support.google.com/googleplay/android-developer/answer/9866151
-- Seguridad infantil: https://support.google.com/googleplay/android-developer/answer/14747720
+Abiertas otra vez el 25-12-2026:
+
+- Carteras y cuenta de organización: https://support.google.com/googleplay/android-developer/answer/10788890 (hasta ese día aquí se citaba otra página, que ya no nombra las carteras)
+- Prueba cerrada y solicitud de producción: https://support.google.com/googleplay/android-developer/answer/14151465
+- Seguridad de los datos: https://support.google.com/googleplay/android-developer/answer/10787469
+- Publicación por partes: https://support.google.com/googleplay/android-developer/answer/6346149
+- Acceso para quien revisa: https://support.google.com/googleplay/android-developer/answer/15748846
+
+Vistas ese día solo en el buscador, sin cambios que afecten:
+
+- Nivel de API: https://support.google.com/googleplay/android-developer/answer/11926878. Hoy se pide 36, el que lleva la app
+- Seguridad infantil: https://support.google.com/googleplay/android-developer/answer/14747720. Obliga a las categorías social y citas, y al chat anónimo o al azar. Se cumple igual
 - Contenido de la aplicación: https://support.google.com/googleplay/android-developer/answer/9859455
+
+Sin volver a abrir: [de cuenta personal a organización](https://support.google.com/googleplay/android-developer/answer/16260648) e [imágenes](https://support.google.com/googleplay/android-developer/answer/9866151).
