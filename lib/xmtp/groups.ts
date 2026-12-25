@@ -22,7 +22,7 @@
  * A new member cannot decrypt past messages. Forward secrecy is guaranteed.
  */
 
-import type { Client } from '@xmtp/browser-sdk';
+import type { ChatClient as Client } from '@/lib/xmtp/contract';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
 import { isSyncWaitError, redactXmtpError } from './syncErrors';
 import { isControlKindOrType } from './message-kind';

@@ -9,6 +9,30 @@
     "no-eval": "error",
     "no-implied-eval": "error",
     "no-new-func": "error",
-    "no-script-url": "error"
-  }
+    "no-script-url": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": [
+              "@xmtp/*"
+            ],
+            "message": "Only the adapters talk to a message SDK. Write against lib/xmtp/contract.ts."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "lib/xmtp/client.ts",
+        "lib/xmtp/v8/**"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
 }

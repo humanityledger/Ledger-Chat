@@ -33,7 +33,8 @@ if (typeof window !== 'undefined' && !window.Buffer) {
   (window as any).Buffer = Buffer;
 }
 
-import { Client, type XmtpEnv } from '@xmtp/browser-sdk';
+import { Client as LabsClient, type XmtpEnv } from '@xmtp/browser-sdk';
+import type { ChatClient as Client } from './contract';
 import { isSyncWaitError, redactXmtpError } from './syncErrors';
 import { probeMessageDb, releaseMessageDb, takeMessageDb, XmtpDbBusyError } from './db-lock';
 import { isControlKindOrType } from './message-kind';
@@ -529,7 +530,7 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner):
     } else {
       const gen = clientGeneration.get(address) ?? 0;
       const dbPath = dbPathFor(String(XMTP_ENV), address, dbGeneration(address));
-      const started: Promise<Client> = Client.create(signer as any, {
+      const started: Promise<Client> = LabsClient.create(signer as any, {
         env: XMTP_ENV,
         codecs: [],
         ...(dbPath ? { dbPath } : {}),
@@ -732,7 +733,7 @@ export async function peerRegistration(address: string): Promise<'yes' | 'no' | 
       identifierKind: 'Ethereum',
     };
 
-    const result = await Client.canMessage([identifier], XMTP_ENV);
+    const result = await LabsClient.canMessage([identifier], XMTP_ENV);
 
     if (result instanceof Map) {
       // Try all casing variants
@@ -874,7 +875,7 @@ export async function getRegisteredAddress(address: string): Promise<string> {
   if (cached) return cached;
   try {
     const identifier = { identifier: address, identifierKind: 'Ethereum' };
-    const result = await Client.canMessage([identifier as any], XMTP_ENV);
+    const result = await LabsClient.canMessage([identifier as any], XMTP_ENV);
     
     if (result instanceof Map) {
       const lower = address.toLowerCase();

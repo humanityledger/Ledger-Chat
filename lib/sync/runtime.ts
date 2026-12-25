@@ -15,7 +15,7 @@
  * shown as a chat bubble).
  */
 
-import type { Client } from '@xmtp/browser-sdk';
+import type { ChatClient as Client } from '@/lib/xmtp/contract';
 import { DeviceStateStore, getOrCreateDeviceId, type KV } from './deviceState';
 import { XmtpSyncChannel } from './xmtpSyncChannel';
 import { chunkOps, decodeMessage, encodeMessage, isSyncContent, nextTime, type SyncOp, type SyncValue } from './lww';
