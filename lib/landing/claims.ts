@@ -210,7 +210,7 @@ export const CLAIMS = [
     label: 'Live',
     may: 'Public repository under MIT or Apache-2.0, with CI anyone can inspect.',
     mustNot: 'Reproducible builds or signed releases, until they exist.',
-    evidence: ['LICENSE', '.github/workflows'],
+    evidence: ['LICENSE-MIT', 'LICENSE-APACHE', '.github/workflows'],
   },
 ] as const satisfies readonly Claim[];
 

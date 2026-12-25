@@ -1,6 +1,4 @@
-# .gitattributes  Export Control & Repository Integrity
-# © 20242026 humanityledger. All Rights Reserved.
-# Proprietary & Confidential.
+# How git treats each kind of file.
 #
 # Note: export-ignore directives have been disabled to allow Railway's Metal 
 # Build System to successfully download the codebase snapshot via GitHub ZIP API.
@@ -9,7 +7,8 @@
 * text=auto eol=lf
 
 # Legal documents  always export (must travel with any distribution)
-LICENSE         export-subst
+LICENSE-MIT     export-subst
+LICENSE-APACHE  export-subst
 NOTICE          export-subst
 
 #  BINARY ASSETS 

@@ -18,7 +18,7 @@ No phone number. No email. One passkey opens your account.
 [![Messages: MLS over XMTP](https://img.shields.io/badge/messages-MLS_over_XMTP-141900?style=flat-square&labelColor=626554)](#how-it-works)
 [![Payments: closed beta on Aztec Alpha](https://img.shields.io/badge/payments-closed_beta_on_Aztec_Alpha-141900?style=flat-square&labelColor=626554)](#where-we-are-today)
 [![External audit: none yet](https://img.shields.io/badge/external_audit-none_yet-8f5b00?style=flat-square&labelColor=626554)](#where-we-are-today)
-[![Licence: MIT or Apache 2.0](https://img.shields.io/badge/licence-MIT_or_Apache_2.0-c8fa00?style=flat-square&labelColor=141900)](LICENSE)
+[![Licence: MIT or Apache 2.0](https://img.shields.io/badge/licence-MIT_or_Apache_2.0-c8fa00?style=flat-square&labelColor=141900)](#licence)
 
 </div>
 
@@ -238,6 +238,6 @@ If you believe a private conversation should be able to hold a private payment, 
 
 ## Licence
 
-MIT or Apache 2.0, as you prefer ([`LICENSE`](LICENSE)). The names and logos are covered by [`TRADEMARKS.md`](TRADEMARKS.md), and third party material by [`NOTICE`](NOTICE).
+[MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), as you prefer. The names and logos are covered by [`TRADEMARKS.md`](TRADEMARKS.md), and third party material by [`NOTICE`](NOTICE).
 
 Ledger Chat is built on XMTP, Aztec Network and Ethereum. It is not affiliated with, endorsed by or audited by Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech.

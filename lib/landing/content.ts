@@ -250,7 +250,7 @@ export const FACT_SOURCES = {
   messages: blob('lib/xmtp/client.ts'),
   payments: blob('deployments/aztec-mainnet.json'),
   tests: `${REPO}/actions`,
-  license: blob('LICENSE'),
+  license: blob('NOTICE'),
   scale: blob('docs/MAINNET_READINESS.md'),
   classes: blob('deployments/aztec-testnet.json'),
   calls: blob('lib/calls/media.ts'),

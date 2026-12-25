@@ -2,7 +2,7 @@
 
 Ledger Chat. Owner: the provider named in the [legal notice](https://ledgerchat.org/docs/legal-notice). Contact: `help@ledgerchat.org`.
 
-This file was written on 25 November 2026 at the owner's request. It is a policy for using the project's names and a dated record of their use. It is not a licence: the code licences are in [`LICENSE`](LICENSE), and the third-party material is in [`NOTICE`](NOTICE). It has not been reviewed by counsel yet (operator decision OD-8: agents do not write binding legal texts).
+This file was written on 25 November 2026 at the owner's request. It is a policy for using the project's names and a dated record of their use. It is not a licence: the code licences are in [`LICENSE-MIT`](LICENSE-MIT) and [`LICENSE-APACHE`](LICENSE-APACHE), and the third-party material is in [`NOTICE`](NOTICE). It has not been reviewed by counsel yet (operator decision OD-8: agents do not write binding legal texts).
 
 ## 1. The names and logos
 
