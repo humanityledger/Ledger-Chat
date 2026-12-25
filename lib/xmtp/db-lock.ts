@@ -20,15 +20,20 @@ export const DB_LOCK_NAME = 'hl.xmtp.db';
 /** The other window leaves when it hears this one (watchTabLease), in well under a second. */
 export const DB_WAIT_MS = 20_000;
 const PROBE_EVERY_MS = 250;
-const PROBE_LIMIT_MS = 4_000;
-/** Undoing a half-written change (db-rollback.ts) takes milliseconds; a very large one on a slow phone, more. */
-const UNDO_LIMIT_MS = 60_000;
+/** After a try that could not be finished: the device has no space, for one. No hurry. */
+const MEND_EVERY_MS = 2_000;
+/** For the worker to arrive, on a slow connection. If it never does, the engine starts without it, as before. */
+export const LOAD_LIMIT_MS = 15_000;
+/** For its answer once it is here. Undoing a change (db-rollback.ts) takes milliseconds; a large one on a slow phone, more. */
+export const ANSWER_LIMIT_MS = 60_000;
 
-export type DbState = 'free' | 'busy' | 'unknown';
+/** 'unfinished': a change was cut in half and could not be undone yet. Starting the engine now could lose messages. */
+export type DbState = 'free' | 'busy' | 'unfinished' | 'unknown';
 
 export class XmtpDbBusyError extends Error {
-  constructor() {
-    super('XMTP_DB_BUSY: another window of this browser holds the message database.');
+  /** unfinished: nobody else has it; this device could not put it in order yet (db-rollback.ts). */
+  constructor(readonly unfinished = false) {
+    super(unfinished ? 'XMTP_DB_UNFINISHED: a half-written change could not be undone yet.' : 'XMTP_DB_BUSY: another window of this browser holds the message database.');
     this.name = 'XmtpDbBusyError';
   }
 }
@@ -44,14 +49,15 @@ export function probeMessageDb(): Promise<DbState> {
   return new Promise((resolve) => {
     let worker: Worker | null = null;
     const done = (s: DbState) => { clearTimeout(limit); try { worker?.terminate(); } catch { /* gone */ } resolve(s); };
-    let limit = setTimeout(() => done('unknown'), PROBE_LIMIT_MS);
+    let limit = setTimeout(() => done('unknown'), LOAD_LIMIT_MS);
     try {
       worker = new Worker(new URL('./db-probe.worker.ts', import.meta.url), { type: 'module' });
-      worker.onmessage = (e: MessageEvent<DbState | 'undoing' | string[]>) => {
-        // A change that the last closing cut in half, and what was done about it (db-rollback.ts).
-        if (e.data === 'undoing') { clearTimeout(limit); limit = setTimeout(() => done('unknown'), UNDO_LIMIT_MS); return; }
+      worker.onmessage = (e: MessageEvent<DbState | 'here' | 'undoing' | string[]>) => {
+        // From here on silence is not a yes: it may be undoing a change that the last closing cut in half (db-rollback.ts),
+        // and the engine would throw away what is left to undo. It is asked again instead, and starts over.
+        if (e.data === 'here' || e.data === 'undoing') { clearTimeout(limit); limit = setTimeout(() => done('unfinished'), ANSWER_LIMIT_MS); return; }
         if (Array.isArray(e.data)) { for (const what of e.data) diag('db_cut_change', { what }); return; }
-        done(e.data === 'free' || e.data === 'busy' ? e.data : 'unknown');
+        done(e.data === 'free' || e.data === 'busy' || e.data === 'unfinished' ? e.data : 'unknown');
       };
       worker.onerror = () => done('unknown');
     } catch { done('unknown'); }
@@ -85,8 +91,10 @@ export async function takeMessageDb(deps: DbLockDeps = {}): Promise<void> {
     clearTimeout(limit);
     if (!got) throw new XmtpDbBusyError();
   }
-  while ((await probe()) === 'busy') {
-    if (Date.now() >= until) { releaseMessageDb(); throw new XmtpDbBusyError(); }
-    await new Promise((r) => setTimeout(r, PROBE_EVERY_MS));
+  for (;;) {
+    const state = await probe();
+    if (state !== 'busy' && state !== 'unfinished') return;
+    if (Date.now() >= until) { releaseMessageDb(); throw new XmtpDbBusyError(state === 'unfinished'); }
+    await new Promise((r) => setTimeout(r, state === 'busy' ? PROBE_EVERY_MS : MEND_EVERY_MS));
   }
 }

@@ -6156,7 +6156,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
         // Another window holds the messages: said once, and tried again by itself (the effect below).
         if (err?.name === 'XmtpDbBusyError') {
-          setInitError(tr(INIT_ERROR.openElsewhere));
+          setInitError(tr(err.unfinished ? INIT_ERROR.notMended : INIT_ERROR.openElsewhere));
           setIsInitializing(false);
           initInFlight.current = false;
           return;
@@ -6237,7 +6237,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
   // The other window may close at any moment: this one takes over without a tap.
   useEffect(() => {
-    if (!initError || initErrorKind(initError, tr) !== 'busy') return;
+    if (!initError || !['busy', 'mending'].includes(initErrorKind(initError, tr))) return;
     const t = setTimeout(() => setInitError(''), 3_000);
     return () => clearTimeout(t);
   }, [initError, tr]);

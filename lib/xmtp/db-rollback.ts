@@ -4,14 +4,13 @@
  * What happened. The XMTP engine keeps the messages in SQLite. Before SQLite changes a page of the database it
  * copies the old one to a second file, the rollback journal, so that a change cut in half (the phone closes the
  * app, the battery ends) can be undone the next time. The layer that gives the engine its files in a browser
- * always answers that somebody else is writing (`xCheckReservedLock` in sqlite-wasm-vfs before 0.3.1; both
- * browser SDK 5.2.0 and 8.0.0 carry an older one), so SQLite leaves the journal alone and reads the database half
- * changed: "database disk image is malformed". The messages were all there, and the person could not open them on
- * that device ever again. Proved with the engine this app ships: scripts/xmtp/cut-writes.mjs.
+ * always answers that somebody else is writing (`xCheckReservedLock` in sahpool.rs: sqlite-wasm-rs 0.4.7 in browser
+ * SDK 5.2.0, sqlite-wasm-vfs 0.2.0 in 8.0.0, corrected in 0.3.1), so SQLite leaves the journal alone and reads the
+ * database half changed. Mostly it says "database disk image is malformed" and does not open again, with all the
+ * messages still there. Sometimes it opens, and then the next thing it writes throws away the old pages for good. Proved with the engine this app ships: scripts/xmtp/cut-writes.mjs.
  *
- * What this does, before the engine starts and while nobody else can open the files: exactly what SQLite would
- * have done (https://sqlite.org/fileformat2.html#the_rollback_journal), and nothing when it does not recognise
- * what it sees. The old pages go back first and reach the disk; only then does the journal go. Cut in half
+ * What this does, before the engine starts and while nobody else can open the files: what SQLite would have done
+ * (https://sqlite.org/fileformat2.html#the_rollback_journal), and nothing when it does not recognise what it sees. The old pages go back first and reach the disk; only then does the journal go. Cut in half
  * itself, it starts again the next time with the same result. test/unit/xmtp/db-rollback.test.ts compares it,
  * byte by byte, with SQLite's own recovery.
  */
@@ -29,8 +28,10 @@ export interface SyncHandle {
  * 'undone': a change was half written and the old pages are back.
  * 'unused': the change was cut before it reached the database; only the leftover journal goes.
  * 'left': something this does not recognise. Nothing was touched.
+ * 'failed': the device refused a write (no space, for one). The old pages are still in the journal, and only there:
+ * the engine must not start until a later try finishes, because it would throw them away.
  */
-export type Rollback = 'undone' | 'unused' | 'left';
+export type Rollback = 'undone' | 'unused' | 'left' | 'failed';
 
 const MAGIC = [0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7];
 const isMagic = (b: Uint8Array): boolean => MAGIC.every((v, i) => b[i] === v);
@@ -71,10 +72,13 @@ export function undoCutChange(db: SyncHandle, journal: SyncHandle, base = 0): Ro
   if (!start || !isMagic(start)) return 'left';
   const pages = u32(start, 16), sector = u32(start, 20), page = u32(start, 24);
   if (!isPowerOfTwo(sector) || sector < 32 || sector > 65536 || !isPowerOfTwo(page) || page < 512 || page > 65536) return 'left';
+  // SQLite undoes nothing with a journal shorter than its own header, nor in a database with nothing in it.
+  if (size < sector || d.size() === 0) return 'unused';
   // A change to several databases at once names a third file at the end. The engine never makes one.
   const end = size >= 16 ? j.read(size - 8, 8) : null;
   if (end && isMagic(end)) return 'left';
-  // The page size of a database does not change: another one means this journal is not of this file.
+  // Only a VACUUM asked to do so changes the size of the pages, and the engine never asks: another size means that
+  // this journal is not of this file.
   const head = d.read(0, 20);
   if (head && String.fromCharCode(...head.subarray(0, 15)) === 'SQLite format 3') {
     const own = (head[16] << 8) | head[17];
@@ -139,12 +143,15 @@ export function undoCutChanges(handles: readonly SyncHandle[]): Rollback[] {
     if (!name.endsWith('-journal')) continue;
     const db = byName.get(name.slice(0, -'-journal'.length));
     // Nothing is guessed about a journal whose database is not here.
-    const result = db ? undoCutChange(db, journal, POOL_CONTENT_AT) : 'left';
-    if (result !== 'left') {
-      journal.write(new Uint8Array(POOL_CONTENT_AT), { at: 0 });
-      journal.truncate(POOL_CONTENT_AT);
-      journal.flush();
-    }
+    let result: Rollback = 'left';
+    try {
+      if (db) result = undoCutChange(db, journal, POOL_CONTENT_AT);
+      if (result !== 'left') {
+        within(journal, 0).write(0, new Uint8Array(POOL_CONTENT_AT));
+        journal.truncate(POOL_CONTENT_AT);
+        journal.flush();
+      }
+    } catch { result = 'failed'; } // the others still get their turn
     out.push(result);
   }
   return out;

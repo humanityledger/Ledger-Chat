@@ -126,7 +126,7 @@ describe('a change that the last closing cut in half', () => {
   it('is undone before the engine starts, however long it takes, and is written down', async () => {
     vi.useFakeTimers();
     let post: (m: unknown) => void = () => {};
-    const w = await withWorker((p) => { post = p; p('undoing'); });
+    const w = await withWorker((p) => { post = p; p('here'); p('undoing'); });
     const state = w.probeMessageDb();
     await vi.advanceTimersByTimeAsync(30_000);
     expect(w.ended).not.toHaveBeenCalled(); // ending the worker here would cut it in half again
@@ -134,17 +134,43 @@ describe('a change that the last closing cut in half', () => {
     expect(await state).toBe('free');
     expect(w.diag.diagEvents().filter((e) => e.kind === 'db_cut_change').map((e) => e.detail?.what)).toEqual(['undone', 'unused']);
   });
-  it('a worker that says nothing is still given up on in seconds', async () => {
+  it('a worker that never arrives does not keep anybody out', async () => {
     vi.useFakeTimers();
     const w = await withWorker(() => {});
     const state = w.probeMessageDb();
-    await vi.advanceTimersByTimeAsync(4_100);
+    await vi.advanceTimersByTimeAsync(w.LOAD_LIMIT_MS + 100);
     expect(await state).toBe('unknown');
     expect(w.ended).toHaveBeenCalledOnce();
+  });
+  // Found by a second reader (25 Dec 2026): in these the engine started all the same, over a half-undone change.
+  for (const [name, said] of [['arrives and says nothing more', ['here']], ['is undoing and does not finish', ['here', 'undoing']]] as const) {
+    it(`a worker that ${name} is not a yes`, async () => {
+      vi.useFakeTimers();
+      const w = await withWorker((p) => said.forEach(p));
+      const state = w.probeMessageDb();
+      await vi.advanceTimersByTimeAsync(w.ANSWER_LIMIT_MS - 100);
+      expect(w.ended).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(await state).toBe('unfinished');
+    });
+  }
+  it('while it cannot be finished the engine does not start; when it can, it does', async () => {
+    const locks = browserLocks(), a = await win(), b = await win();
+    await expect(a.takeMessageDb({ locks, probe: async () => 'unfinished', waitMs: 10 })).rejects.toMatchObject({ name: 'XmtpDbBusyError', unfinished: true, message: expect.stringContaining('XMTP_DB_UNFINISHED') });
+    expect(a.holdsMessageDb()).toBe(false);
+    vi.useFakeTimers();
+    let left = 2, taken = false;
+    const go = b.takeMessageDb({ locks, probe: async () => (left-- > 0 ? 'unfinished' : 'free') }).then(() => { taken = true; });
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(taken).toBe(false);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await go;
+    expect(b.holdsMessageDb()).toBe(true);
   });
   it('the worker undoes it only with every file of the engine in its hands', () => {
     const code = fs.readFileSync('lib/xmtp/db-probe.worker.ts', 'utf8');
     expect(code.indexOf('createSyncAccessHandle())')).toBeLessThan(code.indexOf('undoCutChanges(open)'));
-    expect(code).toMatch(/hasCutChanges\(open\)[\s\S]*'undoing'[\s\S]*undoCutChanges\(open\)[\s\S]*return 'free'/);
+    expect(code).toMatch(/hasCutChanges\(open\)[\s\S]*'undoing'[\s\S]*undoCutChanges\(open\)[\s\S]*includes\('failed'\)\) return 'unfinished'[\s\S]*return 'free'/);
+    expect(code.indexOf("postMessage('here')")).toBeLessThan(code.indexOf('void probe()'));
   });
 });

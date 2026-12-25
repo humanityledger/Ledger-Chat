@@ -5,7 +5,7 @@
  * browser profile of their own, so each one has their own private files, as two phones do.
  */
 import { createServer } from 'node:http';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +50,16 @@ window.lab = {
     for (const [name, b] of found) parts.push(name + ':' + Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', b)), (n) => n.toString(16).padStart(2, '0')).join(''));
     return { files: found.length, bytes: found.reduce((n, f) => n + f[1].length, 0), digest: parts.join('\\n') };
   },
+  /** The old SDK's database as it is on disk, for another SQLite to look at. Close the SDK first. */
+  async database(name) {
+    const dir = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('.opfs-libxmtp-metadata')).getDirectoryHandle('.opaque');
+    for await (const h of dir.values()) {
+      const f = await h.getFile(), b = new Uint8Array(await f.slice(0, 512).arrayBuffer());
+      if (new TextDecoder().decode(b.subarray(0, Math.max(0, b.indexOf(0)))) !== name) continue;
+      return new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(f.slice(4096)); });
+    }
+    return null;
+  },
   /** The step this bench is about. Never throws: an error comes back with its name. */
   async convert(databasePath, outputPath = 'history') {
     const v8 = this.v8 ??= await import('/v8/entry.js');
@@ -79,7 +89,7 @@ window.lab = {
   repair() {
     return new Promise((ok) => {
       const w = new Worker('/db-probe.js', { type: 'module' }), said = [];
-      w.onmessage = (e) => { said.push(e.data); if (['free', 'busy', 'unknown'].includes(e.data)) { w.terminate(); setTimeout(() => ok(said.flat()), 100); } };
+      w.onmessage = (e) => { said.push(e.data); if (['free', 'busy', 'unfinished', 'unknown'].includes(e.data)) { w.terminate(); setTimeout(() => ok(said.flat().filter((s) => s !== 'here')), 100); } };
       w.onerror = (e) => { w.terminate(); ok(['error: ' + e.message]); };
     });
   },
@@ -206,6 +216,15 @@ export async function startLab() {
         files: () => ask('look at the files', () => lab.files()),
         convert: (db, outputPath) => ask('convert', ([d, o]) => lab.convert(d, o), [db, outputPath]),
         journals: () => ask('look for journals', () => lab.journals()),
+        /** Is the database whole, asked of Node's own SQLite. */
+        whole: async (name) => {
+          const { DatabaseSync } = await import('node:sqlite');
+          const file = join(out, 'whole.db3');
+          rmSync(file, { force: true });
+          writeFileSync(file, Buffer.from(await ask('take the database out', (n) => lab.database(n), name), 'base64'));
+          const db = new DatabaseSync(file);
+          try { return db.prepare('PRAGMA integrity_check(1)').get().integrity_check === 'ok'; } catch { return false; } finally { db.close(); }
+        },
         repair: () => ask('repair', () => lab.repair()),
         /** The same person on our own network. */
         openNew: () => ask('open the new SDK', ([a, n]) => fresh.open(a, n), [address, { kind: 'self-hosted', url: own.url, serverId: own.serverId }]),

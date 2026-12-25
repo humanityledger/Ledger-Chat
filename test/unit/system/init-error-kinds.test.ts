@@ -21,6 +21,7 @@ describe('error kinds in every language (V37)', () => {
       expect(initErrorKind(tr(INIT_ERROR.notSynced), tr)).toBe('wallet');
       expect(initErrorKind(tr(INIT_ERROR.engineBlocked), tr)).toBe('other');
       expect(initErrorKind(tr(INIT_ERROR.openElsewhere), tr)).toBe('busy');
+      expect(initErrorKind(tr(INIT_ERROR.notMended), tr)).toBe('mending');
     });
   }
 

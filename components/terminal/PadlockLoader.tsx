@@ -211,11 +211,11 @@ export function PadlockLoader({
     <div className={s.root}>
       <section className={s.panel} aria-labelledby="hl-session-title">
         <Lockup />
-        <Rule steps={steps} tone={state === 'error' && kind !== 'busy' ? 'error' : undefined} />
+        <Rule steps={steps} tone={state === 'error' && kind !== 'busy' && kind !== 'mending' ? 'error' : undefined} />
 
         {state === 'error' && (
           <div key="error" className={s.fade} role="alert">
-            <p className={s.kicker}>{kind === 'busy' ? tr("Waiting") : tr("Session not opened")}</p>
+            <p className={s.kicker}>{kind === 'busy' || kind === 'mending' ? tr("Waiting") : tr("Session not opened")}</p>
             <h1 id="hl-session-title" className={s.title}>{kind === 'busy' ? tr("Ledger Chat is open in another tab") : tr("We could not open your channel")}</h1>
             <p className={s.errorText}>{initError}</p>
             <div className={s.actions}>
