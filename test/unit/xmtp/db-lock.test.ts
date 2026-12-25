@@ -128,7 +128,7 @@ describe('a change that the last closing cut in half', () => {
     let post: (m: unknown) => void = () => {};
     const w = await withWorker((p) => { post = p; p('here'); p('undoing'); });
     const state = w.probeMessageDb();
-    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(25_000);
     expect(w.ended).not.toHaveBeenCalled(); // ending the worker here would cut it in half again
     post(['undone', 'unused']); post('free');
     expect(await state).toBe('free');
@@ -154,6 +154,34 @@ describe('a change that the last closing cut in half', () => {
       expect(await state).toBe('unfinished');
     });
   }
+  it('a worker that breaks once it is here is not a yes either; one that never came is', async () => {
+    for (const [said, answer] of [[['here'], 'unfinished'], [[], 'unknown']] as const) {
+      let fail = () => {};
+      vi.stubGlobal('Worker', class { onmessage: ((e: { data: unknown }) => void) | null = null; onerror: (() => void) | null = null; constructor() { fail = () => this.onerror?.(); queueMicrotask(() => { said.forEach((m) => this.onmessage?.({ data: m })); fail(); }); } terminate() {} });
+      vi.stubGlobal('navigator', { storage: { getDirectory: async () => ({}) } });
+      expect(await (await win()).probeMessageDb()).toBe(answer);
+    }
+  });
+  it('once this page knows of an unfinished one, not knowing is not enough: only "free" starts the engine', async () => {
+    const locks = browserLocks(), a = await win();
+    const answers = ['unfinished', 'unknown', 'unknown', 'free'] as const; let i = 0;
+    const probe = async () => answers[i++];
+    await expect(a.takeMessageDb({ locks, probe, waitMs: 0 })).rejects.toMatchObject({ unfinished: true });
+    await expect(a.takeMessageDb({ locks, probe, waitMs: 0 })).rejects.toMatchObject({ unfinished: true }); // also on the next try
+    await expect(a.takeMessageDb({ locks, probe, waitMs: 0 })).rejects.toMatchObject({ unfinished: true });
+    await a.takeMessageDb({ locks, probe });
+    expect(a.holdsMessageDb()).toBe(true);
+    a.releaseMessageDb();
+    await a.takeMessageDb({ locks, probe: async () => 'unknown' }); // paid: back to the rule for browsers that cannot say
+  });
+  it('it says so in seconds, before the screen would blame the connection', async () => {
+    vi.useFakeTimers();
+    const a = await win(), t = Date.now(); let failed = 0;
+    a.takeMessageDb({ locks: null, probe: async () => 'unfinished' }).catch(() => { failed = Date.now() - t; });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(failed).toBeGreaterThan(0); expect(failed).toBeLessThan(6_000);
+    expect(a.ANSWER_LIMIT_MS).toBeLessThan(45_000);
+  });
   it('while it cannot be finished the engine does not start; when it can, it does', async () => {
     const locks = browserLocks(), a = await win(), b = await win();
     await expect(a.takeMessageDb({ locks, probe: async () => 'unfinished', waitMs: 10 })).rejects.toMatchObject({ name: 'XmtpDbBusyError', unfinished: true, message: expect.stringContaining('XMTP_DB_UNFINISHED') });

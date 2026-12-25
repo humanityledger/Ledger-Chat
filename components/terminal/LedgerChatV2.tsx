@@ -677,6 +677,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const waitingSigRef = useRef(false);
   const setIsWaitingForSignature = useCallback((v: boolean) => { waitingSigRef.current = v; setIsWaitingForSignatureState(v); }, []);
   const [initError, setInitError] = useState('');
+  const [mendTries, setMendTries] = useState(0);
+  const [holdRetry, setHoldRetry] = useState(false);
   // The link that opens the wallet on the pending signature request (WalletConnect on a phone).
   // undefined: not a phone WalletConnect request; null: the request has not reached the relay yet.
   const [signLink, setSignLink] = useState<WalletOpenLink | null | undefined>(undefined);
@@ -6156,6 +6158,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
         // Another window holds the messages: said once, and tried again by itself (the effect below).
         if (err?.name === 'XmtpDbBusyError') {
+          // Not another window: this device could not put its own copy in order yet. After a few times, a way out.
+          if (err.unfinished) setMendTries((n) => n + 1);
           setInitError(tr(err.unfinished ? INIT_ERROR.notMended : INIT_ERROR.openElsewhere));
           setIsInitializing(false);
           initInFlight.current = false;
@@ -6238,9 +6242,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // The other window may close at any moment: this one takes over without a tap.
   useEffect(() => {
     if (!initError || !['busy', 'mending'].includes(initErrorKind(initError, tr))) return;
-    const t = setTimeout(() => setInitError(''), 3_000);
+    if (holdRetry) return;
+    const t = setTimeout(() => setInitError(''), initErrorKind(initError, tr) === 'mending' ? 12_000 : 3_000);
     return () => clearTimeout(t);
-  }, [initError, tr]);
+  }, [initError, tr, holdRetry]);
 
   // Wallet came back (AppKit reconnect, extension unlocked): clear a wallet error once so the auto-init effect retries.
   // Keyed on the connector, so a failing signer cannot loop.
@@ -9783,6 +9788,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               }
             } catch {}
           };
+          setHoldRetry(false); setMendTries(0);
           setInitError('');
           void wipeOpfs().finally(() => setTimeout(() => initClient(), 300));
         }}
@@ -9794,6 +9800,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         }}
         onSignOut={() => { void nuclearDisconnect(); }}
         onClearError={() => setInitError('')}
+        canStartAgain={mendTries >= 3}
+        onHoldRetry={setHoldRetry}
         connectorName={connector?.name}
       />
       {/* Adding a device needs this account's passkey, not its messages: it also works while they open, or if they cannot. */}

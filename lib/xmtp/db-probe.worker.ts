@@ -15,6 +15,7 @@ const ctx = self as unknown as { postMessage(m: unknown): void };
 
 async function probe(): Promise<'free' | 'busy' | 'unfinished' | 'unknown'> {
   const open: Handle[] = [];
+  let undoing = false;
   try {
     const root: any = await (navigator as any).storage.getDirectory();
     let dir: any;
@@ -25,6 +26,7 @@ async function probe(): Promise<'free' | 'busy' | 'unfinished' | 'unknown'> {
     }
     for await (const [, h] of dir.entries()) if (h.kind === 'file') open.push(await h.createSyncAccessHandle());
     if (hasCutChanges(open)) {
+      undoing = true;
       ctx.postMessage('undoing'); // it may take longer than a probe: do not cut it in half as well
       const done = undoCutChanges(open);
       ctx.postMessage(done);
@@ -32,6 +34,7 @@ async function probe(): Promise<'free' | 'busy' | 'unfinished' | 'unknown'> {
     }
     return 'free';
   } catch (e) {
+    if (undoing) return 'unfinished';
     // Chrome and Firefox say NoModificationAllowedError; Safari has said InvalidStateError.
     return /NoModificationAllowed|InvalidState/.test((e as Error)?.name ?? '') ? 'busy' : 'unknown';
   } finally {

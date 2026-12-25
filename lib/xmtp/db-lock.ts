@@ -21,11 +21,16 @@ export const DB_LOCK_NAME = 'hl.xmtp.db';
 export const DB_WAIT_MS = 20_000;
 const PROBE_EVERY_MS = 250;
 /** After a try that could not be finished: the device has no space, for one. No hurry. */
-const MEND_EVERY_MS = 2_000;
+const MEND_EVERY_MS = 1_000;
+/** Then it says so. The screen keeps the reason up and asks again in a while (LedgerChatV2). */
+const MEND_WAIT_MS = 3_000;
 /** For the worker to arrive, on a slow connection. If it never does, the engine starts without it, as before. */
 export const LOAD_LIMIT_MS = 15_000;
-/** For its answer once it is here. Undoing a change (db-rollback.ts) takes milliseconds; a large one on a slow phone, more. */
-export const ANSWER_LIMIT_MS = 60_000;
+/**
+ * For its answer once it is here. Undoing a change (db-rollback.ts) takes milliseconds; a large one on a slow phone, more.
+ * Below the 45 s after which the screen gives up on a start, so that the reason shown is the true one.
+ */
+export const ANSWER_LIMIT_MS = 30_000;
 
 /** 'unfinished': a change was cut in half and could not be undone yet. Starting the engine now could lose messages. */
 export type DbState = 'free' | 'busy' | 'unfinished' | 'unknown';
@@ -48,6 +53,7 @@ export function probeMessageDb(): Promise<DbState> {
   if (typeof Worker === 'undefined' || typeof navigator === 'undefined' || !(navigator as any).storage?.getDirectory) return Promise.resolve('unknown');
   return new Promise((resolve) => {
     let worker: Worker | null = null;
+    let arrived = false;
     const done = (s: DbState) => { clearTimeout(limit); try { worker?.terminate(); } catch { /* gone */ } resolve(s); };
     let limit = setTimeout(() => done('unknown'), LOAD_LIMIT_MS);
     try {
@@ -55,16 +61,18 @@ export function probeMessageDb(): Promise<DbState> {
       worker.onmessage = (e: MessageEvent<DbState | 'here' | 'undoing' | string[]>) => {
         // From here on silence is not a yes: it may be undoing a change that the last closing cut in half (db-rollback.ts),
         // and the engine would throw away what is left to undo. It is asked again instead, and starts over.
-        if (e.data === 'here' || e.data === 'undoing') { clearTimeout(limit); limit = setTimeout(() => done('unfinished'), ANSWER_LIMIT_MS); return; }
+        if (e.data === 'here' || e.data === 'undoing') { arrived = true; clearTimeout(limit); limit = setTimeout(() => done('unfinished'), ANSWER_LIMIT_MS); return; }
         if (Array.isArray(e.data)) { for (const what of e.data) diag('db_cut_change', { what }); return; }
         done(e.data === 'free' || e.data === 'busy' || e.data === 'unfinished' ? e.data : 'unknown');
       };
-      worker.onerror = () => done('unknown');
+      worker.onerror = () => done(arrived ? 'unfinished' : 'unknown');
     } catch { done('unknown'); }
   });
 }
 
 let release: (() => void) | null = null;
+/** This page has seen a change that is not undone yet. Until it hears that all is well, not knowing is not enough. */
+let owed = false;
 
 /** Lets go of the database: the client of this window was closed, or never started. */
 export function releaseMessageDb(): void {
@@ -91,10 +99,14 @@ export async function takeMessageDb(deps: DbLockDeps = {}): Promise<void> {
     clearTimeout(limit);
     if (!got) throw new XmtpDbBusyError();
   }
+  let since = 0;
   for (;;) {
-    const state = await probe();
+    let state = await probe();
+    if (state === 'unknown' && owed) state = 'unfinished';
+    if (state !== 'busy') owed = state === 'unfinished';
     if (state !== 'busy' && state !== 'unfinished') return;
-    if (Date.now() >= until) { releaseMessageDb(); throw new XmtpDbBusyError(state === 'unfinished'); }
+    since = state === 'unfinished' ? since || Date.now() : 0;
+    if (Date.now() >= until || (since && Date.now() - since >= MEND_WAIT_MS)) { releaseMessageDb(); throw new XmtpDbBusyError(state === 'unfinished'); }
     await new Promise((r) => setTimeout(r, state === 'busy' ? PROBE_EVERY_MS : MEND_EVERY_MS));
   }
 }
