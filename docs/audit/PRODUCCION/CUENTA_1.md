@@ -10,11 +10,22 @@ Revisión interna. No sustituye a una auditoría externa.
 | Tarea | Estado | Evidencia | Siguiente paso exacto |
 |---|---|---|---|
 | M0 · Verdad del día uno | Hecho, falta la respuesta del operador | Plan corregido (`docs/plan/PROMPT_XMTP_PROPIO_2026-12-24.md`: T3, T5, T6, T14, T15 y F6). XMTP no ha publicado nada después de 8.0.0 | Decisiones O1 a O8 |
-| M1 · La red propia, lista para gente | Se puede probar entera sin tocar la publicada | El servidor real arranca en el laboratorio con nuestra configuración (`scripts/xmtp/lab/new-network.mjs`) | Medir lo que ocupa un mensaje en la base y la carga con 100, 500 y 1.000 aparatos |
+| M1 · La red propia, lista para gente | Se puede probar entera sin tocar la publicada. Medido lo que ocupa (abajo) | El servidor real arranca en el laboratorio con nuestra configuración (`scripts/xmtp/lab/new-network.mjs`) | La carga con 100, 500 y 1.000 aparatos, y qué borra de verdad la retención |
 | M1 · «XMTP door» | Nunca se ha lanzado | 0 ejecuciones en GitHub | El operador: Actions → «XMTP door» → Run workflow |
 | M2 · Un solo sitio que habla con la red | Empezado: el contrato y su regla (#845) | C1-004 lo habría visto el compilador: hoy casi todo pasa como `any` | Quitar los `client: any`, zona a zona, empezando por `lib/xmtp/own-installations.ts` |
 | M6 · Historial, primer punto | **Hecho: se puede** | `docs/audit/XMTP_HISTORY_2026-12-25.md`, 27 de 27 | Tiempo por mensaje en un teléfono; más de 100 MB; sin espacio |
 | C1 · Matriz A | Sin empezar | Abajo | Texto, foto y nota de voz, situaciones 1 a 6 |
+
+### Lo que ocupa la red propia (medido el 25-dic, servidor real en el laboratorio)
+
+| | En la base del servidor |
+|---|---:|
+| Mensaje de texto normal (70 letras), privado | 1,1 KB |
+| El mismo en un grupo de 5: se guarda una vez | 1,0 KB |
+| Mensaje de 4.000 letras | 6,6 KB |
+| Alta de un aparato | 24 KB |
+
+Con números **supuestos** (300.000 personas, 20 mensajes al día), 6,6 GB al día y unos 590 GB en 90 días. «Leído», «entregado» y «escribiendo» también viajan como mensajes, así que la cifra real será mayor. Y la nota de `infra/xmtp-backend/config.toml` dice que hoy la caducidad no borra las filas: sin una limpieza, la base solo crece.
 
 ## Hallazgos
 
