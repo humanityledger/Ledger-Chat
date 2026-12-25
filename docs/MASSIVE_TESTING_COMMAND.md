@@ -1,4 +1,4 @@
-# Humanity Ledger — Protocol Verification Suite & Fuzzing Harness Execution Guide
+# Ledger Chat — Protocol Verification Suite & Fuzzing Harness Execution Guide
 
 **Document Reference:** HL-TEST-EXEC-2026.1  
 **Version:** 1.1  
@@ -10,7 +10,7 @@
 ## 1. Scope and Purpose
 
 This document specifies the execution procedure for the comprehensive protocol verification battery across
-the Humanity Ledger monorepo. The battery validates the mathematical, cryptographic, smart contract, and
+the Ledger Chat monorepo. The battery validates the mathematical, cryptographic, smart contract, and
 client sandbox invariants defined in `docs/PROTOCOL_SPEC.md` (§1.2, $\mathcal{P}_1$–$\mathcal{P}_6$) and
 acceptance criteria A1–A7.
 

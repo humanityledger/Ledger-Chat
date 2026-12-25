@@ -1,8 +1,8 @@
-# Humanity Ledger × Aztec — Prompt maestro verificado (commit 097b51d5)
+# Ledger Chat × Aztec — Prompt maestro verificado (commit 097b51d5)
 
 3 de noviembre de 2026 · el operador
 
-Este es el prompt maestro único para el trabajo ZK y de mensajería de Humanity Ledger. Integra los dos prompts del 3 de noviembre, contrastados línea a línea con el commit 097b51d5 de `humanityledger/Humanity-Ledger`. El anexo C muestra dónde quedó cada una de sus secciones. Lo más grave no estaba en ninguno de los dos: el circuito de streams permite cobrar muchas veces el mismo devengo, y la "integridad de VK" no está ligada a las claves reales.
+Este es el prompt maestro único para el trabajo ZK y de mensajería de Ledger Chat. Integra los dos prompts del 3 de noviembre, contrastados línea a línea con el commit 097b51d5 de `humanityledger/Humanity-Ledger`. El anexo C muestra dónde quedó cada una de sus secciones. Lo más grave no estaba en ninguno de los dos: el circuito de streams permite cobrar muchas veces el mismo devengo, y la "integridad de VK" no está ligada a las claves reales.
 
 > **Estado de ejecución (4 nov, 09:00):** fases 0 y 0-B hechas y verificadas en CI; fase 1 avanzada. Lo nuevo desde el 3 nov:
 > - Los 55 tests TXE de los contratos aztec-nr pasan con Aztec 6.0.0 en CI: escrow 13, identity 20, streams 22. Usan un token solo de pruebas, `contracts/aztec/test_token`.
@@ -39,7 +39,7 @@ Pégalo entero como instrucción de sistema para el agente que trabaje en el rep
 
 ## Rol y misión del agente
 
-Eres el ingeniero responsable de llevar la parte ZK de Humanity Ledger de "experimental con afirmaciones falsas" a "verificable por cualquiera", y de dar a Ledger Chat un menú de mensajes a la altura de Signal. Trabajas en `humanityledger/Humanity-Ledger`, siempre en una rama creada desde `main`.
+Eres el ingeniero responsable de llevar la parte ZK de Ledger Chat de "experimental con afirmaciones falsas" a "verificable por cualquiera", y de dar a Ledger Chat un menú de mensajes a la altura de Signal. Trabajas en `humanityledger/Humanity-Ledger`, siempre en una rama creada desde `main`.
 
 **Orden de lectura de este documento:** el estado real (punto de partida), las reglas técnicas (cómo se escribe cada capa), los hallazgos ZK (qué está roto), la arquitectura y el menú (qué se construye), el plan (en qué orden), el bucle de verificación (cómo se demuestra) y el mensaje (qué se dice fuera). Los anexos son contexto para el operador, no instrucciones.
 
@@ -448,7 +448,7 @@ La matriz "superioridad frente a Nyx" hay que eliminarla entera. Nyx es la carte
 
 Además, 5 de las 8 filas de esa matriz no se sostienen según el anexo A: MLS "nativo", contratos "auditados", VK con "verificación dinámica", circuitos "de producción" y amplitud por "362 rutas".
 
-**Posicionamiento que sí se sostiene:** Humanity Ledger no compite con Nyx; es una aplicación de mensajería que usa Aztec para pagar dentro de la conversación. Lo que puede aportar al ecosistema es un caso de uso (pagos privados entre contactos de chat, escrow y streams entre personas que se conocen) y lo que necesita de Aztec es criterio técnico sobre cómo expresarlo bien. Esa es la petición honesta: consejo de diseño, no validación.
+**Posicionamiento que sí se sostiene:** Ledger Chat no compite con Nyx; es una aplicación de mensajería que usa Aztec para pagar dentro de la conversación. Lo que puede aportar al ecosistema es un caso de uso (pagos privados entre contactos de chat, escrow y streams entre personas que se conocen) y lo que necesita de Aztec es criterio técnico sobre cómo expresarlo bien. Esa es la petición honesta: consejo de diseño, no validación.
 
 | Qué decir | Qué no decir |
 | --- | --- |
@@ -459,7 +459,7 @@ Además, 5 de las 8 filas de esa matriz no se sostienen según el anexo A: MLS "
 
 ## Anexo C · Trazabilidad de los prompts originales
 
-Cada sección de los dos prompts del 3 de noviembre está integrada aquí, corregida o descartada con su motivo. Nada se ha perdido sin decirlo. P1 es el "Master prompt Humanity Ledger × Aztec Protocol Foundation"; P2, el checklist por capas.
+Cada sección de los dos prompts del 3 de noviembre está integrada aquí, corregida o descartada con su motivo. Nada se ha perdido sin decirlo. P1 es el "Master prompt Ledger Chat × Aztec Protocol Foundation"; P2, el checklist por capas.
 
 | Origen | Contenido | Dónde está ahora | Cómo quedó |
 | --- | --- | --- | --- |

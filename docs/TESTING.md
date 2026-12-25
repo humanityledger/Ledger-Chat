@@ -1,4 +1,4 @@
-# Humanity Ledger — Protocol Testing Architecture & Invariant Verification Specification
+# Ledger Chat — Protocol Testing Architecture & Invariant Verification Specification
 
 **Document Reference:** HL-TEST-SPEC-2026.1  
 **Target Audience:** Core developers, external security auditors, protocol contributors  
@@ -10,7 +10,7 @@
 
 ## 1. Testing Philosophy & Verification Model
 
-Humanity Ledger enforces an **invariant-driven verification model** across its monorepo packages.
+Ledger Chat enforces an **invariant-driven verification model** across its monorepo packages.
 Every architectural claim, zero-knowledge circuit constraint, and smart contract permission boundary
 is mapped to automated test suites that run synchronously on every local commit and pull request.
 

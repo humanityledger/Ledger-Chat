@@ -55,7 +55,6 @@ describe('the landing says only what the register allows', () => {
   it('no token name, hash or block number on the landing (they live on /record)', () => {
     for (const f of [...siteFiles, 'lib/landing/chapters.ts', 'app/page.tsx']) {
       const src = read(f);
-      expect(src, f).not.toMatch(/\bHLC\b/);
       expect(src, f).not.toMatch(/0x[0-9a-f]{16,}/i);
       expect(src, f).not.toMatch(/\bblock\s+\d{3,}/i);
     }

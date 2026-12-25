@@ -46,7 +46,7 @@ describe('plain-language texts, translated (V08)', () => {
   });
   it('the chat uses them and the screen picks its buttons by kind', () => {
     const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
-    for (const old of ['Cryptographic Engine Failure', 'Maximum device limit reached', 'Identity authorization rejected', 'Humanity Ledger handshake failure', 'reload the terminal']) {
+    for (const old of ['Cryptographic Engine Failure', 'Maximum device limit reached', 'Identity authorization rejected', 'Ledger Chat handshake failure', 'reload the terminal']) {
       expect(chat).not.toContain(old);
     }
     expect(chat).toMatch(/setInitError\(tr\(INIT_ERROR\.engineBlocked\)\)/);

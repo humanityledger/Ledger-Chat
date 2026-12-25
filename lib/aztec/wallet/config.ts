@@ -19,7 +19,7 @@
  */
 import { AZTEC_NETWORKS } from '../sequencer/networks';
 import { WALLET_TYPED_DATA, WALLET_TYPED_DATA_ALPHA, type WalletTypedData } from './keys';
-import { isTestToken, withoutGatedTokens } from '../../payments/assets';
+import { isRetiredToken, withoutGatedTokens } from '../../payments/assets';
 import { cusdcPublicDecision, cusdcPublicEntry } from '../../payments/cusdc-public';
 import { recordedCusdc } from '../../beta/cusdc-beta';
 import deploymentRecord from '../../../deployments/aztec-mainnet.json';
@@ -28,8 +28,8 @@ import type { BetaVisibility } from '../../beta/cusdc-beta';
 export type WalletNetwork = 'testnet' | 'mainnet';
 
 /**
- * Wallet slots. USDC, DAI and ETH are the test network's tokens (on Alpha the USDC slot holds HLC,
- * the test token). CUSDC is the slot for Clean USDC, issued by a third party (package 9): it stays
+ * Wallet slots. USDC, DAI and ETH are the test network's tokens (on Alpha they are
+ * empty). CUSDC is the slot for Clean USDC, issued by a third party (package 9): it stays
  * empty until every gate in lib/payments/assets.ts CUSDC_GATES is met (withoutGatedTokens), and it
  * exists only on Alpha.
  */
@@ -110,7 +110,7 @@ const CONFIGURED_TOKENS = TOKEN_ORDER.flatMap((key) => {
 const CONFIGURED_CUSDC = CONFIGURED_TOKENS.find((t) => t.key === 'CUSDC');
 
 /**
- * cUSDC for everyone, replacing HLC (lib/payments/cusdc-public.ts): the operator's switch and every
+ * cUSDC for everyone (lib/payments/cusdc-public.ts): the operator's switch and every
  * technical check, on Alpha only. CUSDC_GATES are not changed by it.
  */
 export const CUSDC_PUBLIC: boolean =
@@ -122,9 +122,9 @@ export const CUSDC_PUBLIC: boolean =
     cap: CONFIGURED_CUSDC ? parseAgreementCaps(CAPS_RAW)[CONFIGURED_CUSDC.address.toLowerCase()] : null,
   }).ok;
 
-/** What everyone may use: with cUSDC for everyone, every configured token except test tokens (HLC); otherwise the configured tokens without the gated ones (CUSDC_GATES). */
-/** On Alpha no test token (HLC) is listed any more: private payments there are in cUSDC. */
-const LISTED_TOKENS: TokenConfig[] = NETWORK === 'mainnet' ? CONFIGURED_TOKENS.filter((t) => !isTestToken(t.symbol)) : CONFIGURED_TOKENS;
+/** What everyone may use: with cUSDC for everyone, every configured token except retired ones; otherwise the configured tokens without the gated ones (CUSDC_GATES). */
+/** On Alpha a retired token is never listed, even if a variable still names it: private payments there are in cUSDC. */
+const LISTED_TOKENS: TokenConfig[] = NETWORK === 'mainnet' ? CONFIGURED_TOKENS.filter((t) => !isRetiredToken(t.address)) : CONFIGURED_TOKENS;
 const PUBLIC_TOKENS: readonly TokenConfig[] = Object.freeze(CUSDC_PUBLIC ? LISTED_TOKENS : withoutGatedTokens(LISTED_TOKENS));
 
 /**

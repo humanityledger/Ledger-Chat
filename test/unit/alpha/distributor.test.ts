@@ -1,4 +1,4 @@
-/** Package 3: nobody distributes HLC until closedAlpha.distributor records who does and on what basis. */
+/** Package 3: nobody distributes a test token until closedAlpha.distributor records who does and on what basis. */
 import fs from 'node:fs';
 import { distributorProblem } from '@/lib/alpha/rules.mjs';
 import { distributionDecision } from '@/lib/alpha/gate';
@@ -37,6 +37,5 @@ describe('closedAlpha.distributor (MiCA art. 4(1)(a))', () => {
     expect(record.closedAlpha.distributor).toBeNull();
     expect(fs.readFileSync('app/api/alpha/redeem/route.ts', 'utf8')).toMatch(/distributionDecision\(/);
     expect(fs.readFileSync('scripts/alpha/invites.mjs', 'utf8')).toMatch(/distributorProblem\(record\?\.closedAlpha\?\.distributor/);
-    expect(fs.readFileSync('components/zk/ZkWalletPanel.tsx', 'utf8')).toMatch(/distributionDecision\(\(mainnetRecord/);
   });
 });

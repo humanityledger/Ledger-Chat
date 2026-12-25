@@ -19,11 +19,10 @@ export const EXTERNAL_LINKS = {
     security: "https://github.com/humanityledger/Ledger-Chat/security/policy",
     releases: "https://github.com/humanityledger/Ledger-Chat/releases",
   },
-  linkedin: "https://es.linkedin.com/company/humanity-ledger",
-  x: "https://x.com/humanityledger",
+  x: "https://x.com/ledgerchatapp",
   aztec: "https://aztec.network",
   xmtp: "https://xmtp.org",
-  email: "mailto:humanityledger@icloud.com",
+  email: "mailto:help@ledgerchat.org",
 } as const;
 
 /** Store listings. Null until a binary has actually been submitted and accepted. */

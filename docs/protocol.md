@@ -7,7 +7,7 @@
 
 ## Summary
 
-Humanity Ledger uses two distinct messaging architectures with different privacy properties.
+Ledger Chat uses two distinct messaging architectures with different privacy properties.
 
 ---
 

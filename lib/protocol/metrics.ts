@@ -116,11 +116,6 @@ export interface Snapshot {
     /** The closed cUSDC beta, as recorded. */
     beta?: { enabled: boolean; until?: string; maxTesters?: number };
   };
-  /** Public storage reads of the recorded token, at node.blockNumber. */
-  token?: {
-    totalSupply: bigint | { error: string };
-    admin: bigint | { error: string };
-  };
   pins: { l1ChainId: number; rollup: string; feeJuicePortal: string; nodeVersion: string; rollupVersion: number };
 }
 
@@ -165,7 +160,7 @@ export function buildMetrics(s: Snapshot, now: Date = new Date()): Metric[] {
     raw: String(s.pins.l1ChainId),
     detail: `Rollup ${s.pins.rollup}, Fee Juice portal ${s.pins.feeJuicePortal}. ${
       s.node.ok ? 'Chain ID and rollup address compared with what the node reports.' : 'Not compared: the node did not answer.'
-    } Humanity Ledger has no contract of its own on L1.`,
+    } Ledger Chat has no contract of its own on L1.`,
     source: `Client pins (lib/aztec/sequencer/networks.ts) and ${nodeSource}`,
   });
 
@@ -191,7 +186,7 @@ export function buildMetrics(s: Snapshot, now: Date = new Date()): Metric[] {
         ? `${names.join(', ')}. Each entry carries its deployment transaction and block.${
             s.record.contracts.length === 0 ? ' No escrow, stream or treasury contract is deployed.' : ''
           }`
-        : 'No contract of ours is recorded.',
+        : 'No contract of ours is in use there. The test token of November 2026 is retired.',
       source: RECORD,
     });
     out.push({
@@ -239,68 +234,6 @@ export function buildMetrics(s: Snapshot, now: Date = new Date()): Metric[] {
       'Phase 0 pending: no fee mechanism is deployed. The escrow and stream contracts take no fee, so there is no protocol revenue in ETH or USDC to report.',
     source: 'contracts/aztec/escrow, contracts/aztec/streams (source)',
   });
-
-  // ── HLC ──
-  const hlc = s.record?.tokens.find((t) => t.symbol === 'HLC');
-  if (!hlc) {
-    out.push({
-      id: 'hlc-supply',
-      group: 'token',
-      label: 'HLC total supply',
-      status: 'not-deployed',
-      detail: `No HLC token is recorded in ${RECORD}.`,
-      source: RECORD,
-    });
-  } else {
-    const at = s.node.ok ? ` at L2 block ${s.node.blockNumber.toLocaleString('en-US')}` : '';
-    const supply = s.token?.totalSupply;
-    if (typeof supply === 'bigint') {
-      out.push({
-        id: 'hlc-supply',
-        group: 'token',
-        label: 'HLC total supply',
-        status: 'live',
-        value: `${formatUnits(supply, hlc.decimals, hlc.decimals)} HLC`,
-        raw: supply.toString(),
-        detail: `Public total_supply of ${short(hlc.address)}${at}, ${hlc.decimals} decimals. Deployed in L2 block ${hlc.deployBlock.toLocaleString('en-US')}.`,
-        source: `${nodeSource}, public storage`,
-      });
-    } else {
-      out.push({
-        id: 'hlc-supply',
-        group: 'token',
-        label: 'HLC total supply',
-        status: 'unavailable',
-        detail: `Not read${supply ? `: ${supply.error}` : ''}. No figure is shown rather than one that may be wrong.`,
-        source: `${nodeSource}, public storage`,
-      });
-    }
-    const admin = s.token?.admin;
-    if (typeof admin === 'bigint') {
-      const renounced = admin === 0n;
-      out.push({
-        id: 'hlc-admin',
-        group: 'token',
-        label: 'HLC minting authority',
-        status: 'live',
-        value: renounced ? 'Zero address' : short(fieldHex(admin)),
-        raw: fieldHex(admin),
-        detail: renounced
-          ? 'The admin is the zero address: nobody can grant new minting rights. Minters already granted are not read here.'
-          : 'This admin can grant minting rights, so the supply is not fixed. It becomes fixed when every minter is revoked and the admin is set to an address nobody controls.',
-        source: `${nodeSource}, public storage`,
-      });
-    } else {
-      out.push({
-        id: 'hlc-admin',
-        group: 'token',
-        label: 'HLC minting authority',
-        status: 'unavailable',
-        detail: `Not read${admin ? `: ${admin.error}` : ''}.`,
-        source: `${nodeSource}, public storage`,
-      });
-    }
-  }
 
   // ── cUSDC, the payment token on Alpha ──
   const c = s.record?.cusdc;
@@ -385,6 +318,6 @@ export interface ProtocolReportBody {
 }
 
 export const HOW_TO_VERIFY =
-  'Every live figure names its source. Node figures can be re-read with node_getBlockNumber, node_getNodeInfo and ' +
-  'node_getPublicStorageAt at anchorBlock; deployment entries can be checked against their transaction hashes. ' +
+  'Every live figure names its source. Node figures can be re-read with node_getBlockNumber and ' +
+  'node_getNodeInfo; deployment entries can be checked against their transaction hashes. ' +
   'digest is the SHA-256 of the canonical JSON (keys sorted, no whitespace) of this object without the digest field.';

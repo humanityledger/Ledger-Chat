@@ -3,7 +3,7 @@
 ## Architecture Decision: Screen Lock (Not Key Derivation)
 
 ### Context
-Humanity Ledger provides a 6-digit PIN during onboarding. Historically this was referred to as "Enclave PIN" or "Secure Enclave".
+Ledger Chat provides a 6-digit PIN during onboarding. Historically this was referred to as "Enclave PIN" or "Secure Enclave".
 
 ### Decision
 1. **Scope**: The PIN functions strictly as an application-level **screen lock** and session gating mechanism.

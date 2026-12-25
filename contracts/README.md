@@ -1,6 +1,6 @@
-# Humanity Ledger — Smart Contracts Architecture
+# Ledger Chat — Smart Contracts Architecture
 
-This directory contains the authoritative L1 Solidity contracts for the Humanity Ledger protocol. Confidential L2 computation, anonymous transfers, and private transactions are executed via Aztec Network Noir circuits in `circuits/`.
+This directory contains the authoritative L1 Solidity contracts for the Ledger Chat protocol. Confidential L2 computation, anonymous transfers, and private transactions are executed via Aztec Network Noir circuits in `circuits/`.
 
 ## Active Core Contracts (In-Scope)
 

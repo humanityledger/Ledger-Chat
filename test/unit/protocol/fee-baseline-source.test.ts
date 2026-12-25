@@ -20,7 +20,7 @@ describe('fee baseline source', () => {
 
   it('runs the closed-alpha schedule (OD-2, OD-7) and keeps the designated treasury', () => {
     for (const source of [escrow, streams]) {
-      // No protocol fee in the alpha classes; at most 100 HLC per agreement, in bytecode.
+      // No protocol fee in the alpha classes; at most 100 tokens per agreement, in bytecode.
       expect(source).toContain('global FEE_BPS: u128 = 0;');
       expect(source).toContain('global MAX_AMOUNT: u128 = 100000000;');
       expect(BigInt(/global MAX_AMOUNT: u128 = (\d+);/.exec(source)![1])).toBe(ALPHA_MAX_AMOUNT);
@@ -58,10 +58,10 @@ describe('fee baseline source', () => {
     expect(agreements).toContain('assertCanOpen');
     expect(agreements).toContain('contractQuote');
     expect(agreements).toContain('TREASURY_ADDRESS_SET');
-    expect(agreements).toContain('alpha maximum of 100 HLC');
+    expect(agreements).toContain('alpha maximum of 100 tokens');
   });
 
-  it('the client quotes what the alpha contracts do: fee 0, refused above 100 HLC', () => {
+  it('the client quotes what the alpha contracts do: fee 0, refused above 100 tokens', () => {
     expect(contractQuote(1n, 'escrow')).toEqual({ ok: true, fee: 0n, net: 1n });
     expect(contractQuote(9_999n, 'escrow')).toEqual({ ok: true, fee: 0n, net: 9_999n });
     expect(contractQuote(100_000_000n, 'streams')).toEqual({ ok: true, fee: 0n, net: 100_000_000n });

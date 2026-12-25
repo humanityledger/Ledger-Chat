@@ -1,4 +1,4 @@
-# Arquitectura Global de Humanity Ledger
+# Arquitectura Global de Ledger Chat
 
 > **Versión:** 2.0 (Post-Auditoría de Seguridad y Remediación Completa)
 > **Fecha:** Octubre 2026
@@ -63,7 +63,7 @@ graph TD
 | Dominio | Tecnología | Almacenamiento de Datos | Privacidad / Garantía |
 | :--- | :--- | :--- | :--- |
 | **Identidad** | SIWE (EIP-4361) + Sesión HttpOnly `hl_session` | Redis (Nonces de 10 min) + DB | Identidad autenticada estrictamente en backend |
-| **Mensajería 1:1 y Grupos Privados** | XMTP v3 (MLS) | Dispositivo del usuario (IndexedDB) | Cero texto en servidores de Humanity Ledger |
+| **Mensajería 1:1 y Grupos Privados** | XMTP v3 (MLS) | Dispositivo del usuario (IndexedDB) | Cero texto en servidores de Ledger Chat |
 | **Comunidades Públicas** | API Next.js + PostgreSQL | PostgreSQL (`CommunityPost`) | Contenido público, sanitizado con DOMPurify |
 | **Pagos Privados** | Aztec L2 (UltraHonk / Noir) | Notas privadas en PXE del cliente | Balances y transferencias privadas; en DB solo `txHash` |
 | **Llamadas y Audio** | LiveKit SFU + E2EE Media | Ninguno (solo tráfico de relay) | Sin grabación; tokens JWT efímeros de 10 min |

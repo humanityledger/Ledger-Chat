@@ -86,7 +86,7 @@ export function EncryptionInfoSheet({
           <h3 className="text-[19px] font-semibold text-[#141900] flex items-center gap-2"><Lock size={18} />{" "}{tr("Verify encryption")}</h3>
           <button type="button" onClick={onClose} aria-label={tr("Close")} className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center hover:bg-black/[0.05]"><span className="icon-btn lg-tile w-8 h-8 rounded-full flex items-center justify-center"><X size={16} className="text-[#4b4f3b]" /></span></button>
         </div>
-        <p className="text-[14px] text-[#4b4f3b] leading-relaxed mb-4">{tr("Messages in this chat are end to end encrypted. Nobody outside it, including Humanity Ledger, can read them.")}</p>
+        <p className="text-[14px] text-[#4b4f3b] leading-relaxed mb-4">{tr("Messages in this chat are end to end encrypted. Nobody outside it, including Ledger Chat, can read them.")}</p>
         <div className="pb-3">
           <p className="text-[14px] font-semibold text-[#141900]">{tr("Safety number")}</p>
           <p className="text-[13px] text-[#4b4f3b] leading-relaxed mb-2">{tr("Derived from both inboxes and every device on them. Compare it with {peerName} in person or on a call. If it matches, nobody has added a device to either side. It changes whenever one of you adds or removes a device.", { peerName })}</p>

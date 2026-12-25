@@ -1,9 +1,9 @@
 {
-  "name": "humanity-ledger",
+  "name": "ledger-chat",
   "version": "1.0.0",
   "private": true,
   "license": "MIT OR Apache-2.0",
-  "author": "Humanity Ledger <humanityledger@icloud.com> (https://github.com/humanityledger)",
+  "author": "Ledger Chat <help@ledgerchat.org> (https://ledgerchat.org)",
   "scripts": {
     "dev": "next dev",
     "score": "python docs/antigravity/score.py docs/antigravity/backlog.csv",

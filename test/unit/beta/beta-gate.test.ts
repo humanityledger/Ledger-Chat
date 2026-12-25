@@ -251,7 +251,7 @@ describe('redeem → visibility → payment capability', () => {
     now,
   };
   const tok = (key: TokenConfig['key'], symbol: string): TokenConfig => ({ key, address: '0x' + 'ab'.repeat(32), symbol, decimals: 6 });
-  const lists = { public: [tok('USDC', 'HLC')], withBeta: [tok('USDC', 'HLC'), tok('CUSDC', 'cUSDC')] };
+  const lists = { public: [tok('USDC', 'TKN')], withBeta: [tok('USDC', 'TKN'), tok('CUSDC', 'cUSDC')] };
   const reply = (body: unknown) => (async () => new Response(JSON.stringify(body), { status: 200 })) as unknown as typeof fetch;
   beforeEach(() => __resetCusdcBetaClient());
 

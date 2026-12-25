@@ -316,12 +316,12 @@ jobs:
             fi
           fi
 
-          # License must credit Humanity Ledger
-          if ! grep -q "Humanity Ledger" LICENSE; then
-            echo "CRITICAL: LICENSE does not credit Humanity Ledger"
+          # License must credit Ledger Chat
+          if ! grep -q "Ledger Chat" LICENSE; then
+            echo "CRITICAL: LICENSE does not credit Ledger Chat"
             FAIL=1
           else
-            echo "[OK] LICENSE credits Humanity Ledger"
+            echo "[OK] LICENSE credits Ledger Chat"
           fi
 
           if [ "$FAIL" -eq 1 ]; then

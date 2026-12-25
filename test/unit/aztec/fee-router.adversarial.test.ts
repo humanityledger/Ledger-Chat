@@ -246,25 +246,25 @@ describe("HLFeeRouter — Tests Adversariales (Fee Contract Fase 0)", function (
 
   // ===========================================================================
   // FA-10 — Burn es atómico con el buyback
-  // SPEC § 10: "Tras trigger_buyback, los HLC comprados no pueden quedar en
+  // SPEC § 10: "Tras trigger_buyback, los tokens comprados no pueden quedar en
   //             ninguna dirección excepto burn"
   // ===========================================================================
 
-  it.skip("FA-10: burn_is_atomic_with_buyback — HLC comprados se queman atomicamente; no estado intermedio", async function () {
+  it.skip("FA-10: burn_is_atomic_with_buyback — los tokens comprados se queman atomicamente; no estado intermedio", async function () {
     // TODO (post D2 y D4 aprobados + contrato existente): implementar con TXE
     //
     // Nota: requiere D2 (buyback) y D4 (burn mechanism) aprobados.
     //
     // Verificaciones (si D2=on-chain, D4=call burn):
-    //   1. Tras trigger_buyback, HLC comprados tienen balance=0 en cualquier dirección excepto burn.
-    //   2. El evento HLCBurned(amount, blockNumber) se emite.
-    //   3. No existe estado intermedio donde HLC estén en HLFeeRouter o en un EOA.
+    //   1. Tras trigger_buyback, los tokens comprados tienen balance=0 en cualquier dirección excepto burn.
+    //   2. El evento TokensBurned(amount, blockNumber) se emite.
+    //   3. No existe estado intermedio donde los tokens estén en HLFeeRouter o en un EOA.
     //
     // Verificaciones (si D2=off-chain multisig):
     //   1. La firma multisig incluye compra Y burn en la misma sesión.
     //   2. Transacciones separadas no atadas son rechazadas por el verificador.
     //
-    // Ref: SPEC § 9.5 — "Cada HLC comprado se quema en la misma transacción o secuencia atómica"
+    // Ref: SPEC § 9.5 — "Cada token comprado se quema en la misma transacción o secuencia atómica"
     throw new Error("FA-10: test no implementado — D2/D4 pendientes + contrato no existe");
   });
 

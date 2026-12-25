@@ -1,4 +1,4 @@
-# Humanity Ledger 2.0: MASTER ARCHITECTURE (Historical Draft v1.0)
+# Ledger Chat 2.0: MASTER ARCHITECTURE (Historical Draft v1.0)
 
 > [!NOTE]
 > **HISTORICAL ARCHIVE ARTIFACT (14 August 2026)**: This document is preserved strictly for historical traceability.
@@ -9,7 +9,7 @@
 ---
 
 ## 1. MACRO-ARCHITECTURE OVERVIEW (Historical)
-Humanity Ledger is no longer just a portal; it is a **Hub & Spoke System Execution Environment**. It acts as a unified OS hosting sovereign Mini-Apps (LedgerChat, Portfolio, Markets, Studio Provenance). The central Hub provides Zero-Knowledge identity verification, while each Mini-App executes in its own isolated context.
+Ledger Chat is no longer just a portal; it is a **Hub & Spoke System Execution Environment**. It acts as a unified OS hosting sovereign Mini-Apps (LedgerChat, Portfolio, Markets, Studio Provenance). The central Hub provides Zero-Knowledge identity verification, while each Mini-App executes in its own isolated context.
 
 ### Topology Grid
 ```mermaid

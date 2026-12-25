@@ -4,7 +4,7 @@
  * The private wallet talks to two token contracts whose ABIs differ:
  *
  *   - 'noir-contracts': the reference Token of @aztec-labs/noir-contracts.js
- *     (testnet tokens, the HLC test token). Private send is
+ *     (testnet tokens). Private send is
  *     `transfer(to, amount)`; shield is `transfer_to_private(to, amount)`;
  *     unshield is `transfer_to_public(from, to, amount, nonce)`.
  *   - 'aztec-standards': the AIP-20 Token of aztec-standards 6.0.0, which

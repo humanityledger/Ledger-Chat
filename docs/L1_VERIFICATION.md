@@ -1,7 +1,7 @@
-# Humanity Ledger — L1 Smart Contract Bytecode & Invariant Verification
+# Ledger Chat — L1 Smart Contract Bytecode & Invariant Verification
 **Public Bytecode Verification Procedure & Administrative Invariant Specification**
 
-This document provides the canonical procedure for third parties to independently verify the L1 smart contracts of the Humanity Ledger protocol against compiled source code and on-chain bytecode, satisfying Acceptance Criterion **A4** and Task **T8** (`docs/PROTOCOL_SPEC.md`).
+This document provides the canonical procedure for third parties to independently verify the L1 smart contracts of the Ledger Chat protocol against compiled source code and on-chain bytecode, satisfying Acceptance Criterion **A4** and Task **T8** (`docs/PROTOCOL_SPEC.md`).
 
 ---
 

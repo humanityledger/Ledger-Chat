@@ -1,7 +1,7 @@
 /**
  * lib/security/key-hierarchy.ts
  *
- * Formally codifies the 4-level cryptographic key hierarchy of Humanity Ledger
+ * Formally codifies the 4-level cryptographic key hierarchy of Ledger Chat
  * and handles key rotation and revocation policies (Fortification Items 9, 10, 23, 40).
  *
  * Key Hierarchy:

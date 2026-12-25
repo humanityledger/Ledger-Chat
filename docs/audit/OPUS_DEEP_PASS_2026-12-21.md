@@ -81,7 +81,7 @@ All footer hrefs resolve; `/docs/bn254`, `/docs/post-quantum`, `/docs/zkpassport
 | Item | Status | Evidence |
 |---|---|---|
 | E-704 | closed | `c1947e311` (boundary tests, 11), `d33948a52` (banner + day count, 4 tests) |
-| E-304 | closed | `a6487a54a` (wake lock, 6 tests), `0d5c92f12` (send/shield/unshield/deploy/Oxide wrapped; stale-proving reconcile). `deployHlcTestToken` left out (admin test token) |
+| E-304 | closed | `a6487a54a` (wake lock, 6 tests), `0d5c92f12` (send/shield/unshield/deploy/Oxide wrapped; stale-proving reconcile). the deploy tool of the test token left out (admin test token) |
 | E-314 | closed | `0237077ea` (outbox, 14 tests; receiver de-duplication) |
 | E-1005 | closed | `ce058b660` (hardening + allowlist diagnostics), `d853b5a0d` (catalog fallback, characterisation corpus, Copy diagnostics) |
 

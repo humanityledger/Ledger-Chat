@@ -1,14 +1,14 @@
 /**
- * lib/protocol/fees.ts — Phase 0 protocol fee arithmetic (docs/TOKENOMICS.md, "Fee arithmetic").
+ * lib/protocol/fees.ts — Phase 0 protocol fee arithmetic (docs/protocol/FEE_CONTRACT_SPEC.md).
  *
  *   fee = max(minFee, ceil(amount × feeBps / 10,000))
  *
  * State: the same arithmetic is in PrivateEscrow and PaymentStream (settlement only).
  * For the closed alpha, wave 1 (operator decisions OD-2 and OD-7, 18 November 2026), the source
- * runs it with a zero schedule (ALPHA_* below): no protocol fee, and a maximum of 100 HLC per
+ * runs it with a zero schedule (ALPHA_* below): no protocol fee, and a maximum of 100 tokens per
  * escrow and per stream fixed in bytecode. The BASELINE_* values are the D-1..D-5 technical base
  * for after the alpha (option A); no class uses them now. There is no external audit.
- * Every function is pure and works in bigint base units of the token (HLC: 6 decimals).
+ * Every function is pure and works in bigint base units of the token (6 decimals).
  *
  * Two properties carried over to the contract:
  *  - Ceiling division: splitting a payment into parts never pays less in total.
@@ -133,7 +133,7 @@ export function baselineFee(amount: bigint, s: FeeSchedule): BaselineQuote {
  * Closed alpha, wave 1 (operator decisions OD-2 and OD-7, 18 November
  * 2026, docs/alpha/OPERATOR_DECISIONS.md): what the current PrivateEscrow and PaymentStream
  * source charges and accepts. FEE_BPS and the minimum fee are 0 in both, and MAX_AMOUNT is
- * 100_000_000 base units (100 HLC, 6 decimals). test/unit/protocol/fee-baseline-source.test.ts
+ * 100_000_000 base units (100 tokens, 6 decimals). test/unit/protocol/fee-baseline-source.test.ts
  * checks these values against contracts/aztec/{escrow,streams}/src/main.nr.
  */
 export const ALPHA_MAX_AMOUNT = 100_000_000n;

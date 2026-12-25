@@ -292,7 +292,7 @@ export function useSystemAccount() {
 
     //  Priority 1: Direct Web3 Connection (Wagmi / MetaMask Extension)
     // ABSOLUTE PRIORITY: a live external wallet connection always wins over any
-    // cached or in-memory Humanity Ledger local-wallet state.
+    // cached or in-memory Ledger Chat local-wallet state.
     const activeWeb3Address = wagmiAccount.address
         || (!isGuarded && typeof window !== 'undefined' && (window as any).ethereum?.selectedAddress ? ((window as any).ethereum.selectedAddress as `0x${string}`) : undefined);
 

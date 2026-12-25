@@ -1,7 +1,7 @@
 [package]
 name = "portal_token"
 type = "contract"
-authors = ["Humanity Ledger Protocol"]
+authors = ["Ledger Chat Protocol"]
 compiler_version = ">=1.0.0"
 
 # Same aztec-nr repository and tag as the other crates (see contracts/aztec/escrow/Nargo.toml).

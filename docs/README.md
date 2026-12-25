@@ -15,7 +15,6 @@ says which one is the source. The words to use and to avoid are in [GLOSSARY.md]
 
 - [ops/README.md](ops/README.md): **start here when something is wrong** (in Spanish): if this happens, open that.
 - [alpha/DEPLOY_RUNBOOK.md](alpha/DEPLOY_RUNBOOK.md): deploying the closed alpha.
-- [alpha/HLC_REDEPLOY_RUNBOOK.md](alpha/HLC_REDEPLOY_RUNBOOK.md): HLC Test Token with a neutral name (package 1).
 - [alpha/INCIDENT.md](alpha/INCIDENT.md) and [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md).
 - [alpha/TESTER_MISSIONS.md](alpha/TESTER_MISSIONS.md): what testers do and what is measured.
 - [alpha/FIRST_CODE_CHECKLIST.md](alpha/FIRST_CODE_CHECKLIST.md): ten conditions before the first invitation code.
@@ -39,7 +38,6 @@ says which one is the source. The words to use and to avoid are in [GLOSSARY.md]
 - [audit/INTERNAL_SECURITY_REVIEW_2026-11-19.md](audit/INTERNAL_SECURITY_REVIEW_2026-11-19.md): internal review 2 (R2-1 to R2-10). It is not an audit.
 - [audit/EXTERNAL_REVIEW_PACKAGE.md](audit/EXTERNAL_REVIEW_PACKAGE.md): preparation for an external review (NLnet D-4, D-5). No external review exists.
 - [payments/CUSDC_INTEGRATION.md](payments/CUSDC_INTEGRATION.md): cUSDC, planned and off.
-- [TOKENOMICS.md](TOKENOMICS.md): HLC is a test token; the token model is withdrawn.
 
 ## ADR
 

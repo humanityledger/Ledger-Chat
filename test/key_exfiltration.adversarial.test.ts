@@ -1,7 +1,7 @@
 /**
  * Key Exfiltration Adversarial Tests
  * Covers all known and novel attack vectors for extracting private key material,
- * nullifier secrets, IVKs, or MLS epoch keys from the Humanity Ledger runtime.
+ * nullifier secrets, IVKs, or MLS epoch keys from the Ledger Chat runtime.
  *
  * Each test verifies that the attack FAILS (the security property holds).
  * Tests are self-contained with inline simulations.

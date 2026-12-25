@@ -1,4 +1,4 @@
-# STRIDE Threat Model — Humanity Ledger
+# STRIDE Threat Model — Ledger Chat
 
 > **Last updated**: 2026-11-10 (T-MSG-07, T-PAY-07)  
 > **Status**: Draft — each threat links to a backlog task or an existing control
@@ -86,7 +86,7 @@ This document covers the five trust boundaries most likely to be attacked:
 
 | Threat (STRIDE) | Control | Residual |
 | --- | --- | --- |
-| Elevation: a non-member opens an agreement | `GET /api/alpha/gate` (server-side membership, enabled, until, class, deployment), asked before the deploy and before funding. It fails closed. | The contracts have no allowlist: a modified client is bounded by the 100 HLC `MAX_AMOUNT` and by HLC going only to members (R2-8). |
+| Elevation: a non-member opens an agreement | `GET /api/alpha/gate` (server-side membership, enabled, until, class, deployment), asked before the deploy and before funding. It fails closed. | The contracts have no allowlist: a modified client is bounded by the 100 test tokens `MAX_AMOUNT` and by the test token going only to members (R2-8). |
 | Tampering: the terms a tester accepts differ from the signed ones | The SHA-256 of the served bytes must equal `ALPHA_TERMS_SHA256`, checked again by `/api/alpha/redeem`. | None while the variables match the signed file. |
 | Denial: exits blocked during an incident | The exits never ask the value mode or the gate, and the contracts have no pause. | None in the app. Node availability is outside our control (alert `node_stalled`). |
 | Information disclosure: admission data kept too long | `retainUntil` is 6 months after `until`, with a daily purge cron. | If `until` is null, nothing is purged until it is set. |

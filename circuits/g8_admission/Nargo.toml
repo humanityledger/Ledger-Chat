@@ -1,7 +1,7 @@
 [package]
 name = "g8_admission"
 type = "bin"
-authors = ["Humanity Ledger Protocol"]
+authors = ["Ledger Chat Protocol"]
 compiler_version = ">=1.0.0"
 # G8 · ZKP-SP admission proof (docs/protocol/G8_ZKPSP_SPEC.md §5). Off-chain UltraHonk:
 # proven in the browser (lib/aztec/prover), verified by the recipient. Same poseidon2

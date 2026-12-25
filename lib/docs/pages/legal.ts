@@ -15,7 +15,7 @@ import { LEGAL_ENTITY, LEGAL_EMAIL_LINK, PROVIDER_LINE } from "@/lib/constants/l
  *     before public launch.
  */
 
-const REVIEWED = "2026-12-04";
+const REVIEWED = "2026-12-25";
 const CONTACT = LEGAL_EMAIL_LINK;
 
 /* -------------------------------------------------------------------------- */
@@ -36,13 +36,13 @@ export const legalNotice: DocPage = {
   slug: "legal-notice",
   href: "/docs/legal-notice",
   label: "Legal notice",
-  summary: "Who provides Humanity Ledger and Ledger Chat, and how to reach them.",
+  summary: "Who provides Ledger Chat, and how to reach them.",
   keywords: ["legal notice", "aviso legal", "imprint", "impressum", "provider", "owner", "lssi", "company", "nif", "who runs"],
   updated: REVIEWED,
   blocks: [
     {
       t: "p",
-      text: "This notice identifies the provider of the Humanity Ledger websites and of Ledger Chat, as required by Spanish Law 34/2002 on information society services and electronic commerce (LSSI-CE).",
+      text: "This notice identifies the provider of ledgerchat.org and of Ledger Chat, as required by Spanish Law 34/2002 on information society services and electronic commerce (LSSI-CE).",
     },
     { t: "h2", text: "Provider" },
     { t: "table", head: ["Item", "Details"], strongFirst: true, rows: identityRows },
@@ -50,12 +50,12 @@ export const legalNotice: DocPage = {
       t: "hint",
       tone: "info",
       title: "No company yet",
-      text: `Humanity Ledger is the trading name of a project run by ${LEGAL_ENTITY.name} as a private individual. It is not a company, a foundation or a financial institution. If a company is incorporated, this page will name it, with its registry details, before it takes over the service.`,
+      text: `Ledger Chat is the trading name of a project run by ${LEGAL_ENTITY.name} as a private individual. It is not a company, a foundation or a financial institution. If a company is incorporated, this page will name it, with its registry details, before it takes over the service.`,
     },
     { t: "h2", text: "Not affiliated" },
     {
       t: "p",
-      text: "Humanity Ledger is not affiliated with Humanity Protocol, with Ledger SAS or its hardware wallets, with Aztec Labs or with XMTP. Those names belong to their owners and appear on our websites only to describe software we use or to avoid confusion.",
+      text: "Ledger Chat is not affiliated with Humanity Protocol, with Ledger SAS or its hardware wallets, with Aztec Labs or with XMTP. Those names belong to their owners and appear on our websites only to describe software we use or to avoid confusion.",
     },
     { t: "h2", text: "Other legal pages" },
     {
@@ -79,13 +79,13 @@ export const terms: DocPage = {
   slug: "terms",
   href: "/docs/terms",
   label: "Terms of Service",
-  summary: `The agreement between you and ${LEGAL_ENTITY.name}, who provides Humanity Ledger and Ledger Chat.`,
+  summary: `The agreement between you and ${LEGAL_ENTITY.name}, who provides Ledger Chat.`,
   keywords: ["terms", "tos", "agreement", "legal", "conditions", "rules", "acceptable use", "liability", "age", "sanctions", "termination"],
   updated: REVIEWED,
   blocks: [
     {
       t: "p",
-      text: `These terms apply to the Humanity Ledger websites and to Ledger Chat, which together we call the service. The service is provided by **${PROVIDER_LINE}** ("we", "us"). The provider's details are in the [legal notice](/docs/legal-notice). By using the service you agree to these terms. If you do not agree, please do not use it.`,
+      text: `These terms apply to ledgerchat.org and to Ledger Chat, which together we call the service. The service is provided by **${PROVIDER_LINE}** ("we", "us"). The provider's details are in the [legal notice](/docs/legal-notice). By using the service you agree to these terms. If you do not agree, please do not use it.`,
     },
     { t: "h2", text: "1. What the service is" },
     {
@@ -156,7 +156,7 @@ export const terms: DocPage = {
     { t: "h2", text: "9. Our software and our name" },
     {
       t: "p",
-      text: "The source code of the service is published in our [GitHub repository](https://github.com/humanityledger/Humanity-Ledger) so that anyone can read what it does. It is **open source**, dual-licensed under the MIT License or the Apache License 2.0, at your option, as set out in the repository's `LICENSE` file. The licence does not cover the names Humanity Ledger and Ledger Chat or our logos, which may not be used for another product (see the repository's `NOTICE` file). Software by others that we use keeps its own licence.",
+      text: "The source code of the service is published in our [GitHub repository](https://github.com/humanityledger/Ledger-Chat) so that anyone can read what it does. It is **open source**, dual-licensed under the MIT License or the Apache License 2.0, at your option, as set out in the repository's `LICENSE` file. The licence does not cover the name Ledger Chat or our logos, which may not be used for another product (see the repository's `NOTICE` file). Software by others that we use keeps its own licence.",
     },
     { t: "h2", text: "10. Services we do not control" },
     {
@@ -206,7 +206,7 @@ export const privacy: DocPage = {
   blocks: [
     {
       t: "p",
-      text: `This policy explains how personal data is processed when you use the Humanity Ledger websites and Ledger Chat. The controller of that data is **${LEGAL_ENTITY.name}**, who provides the service as a private individual under the name Humanity Ledger. You can reach the controller at ${CONTACT}. Full details are in the [legal notice](/docs/legal-notice).`,
+      text: `This policy explains how personal data is processed when you use ledgerchat.org and Ledger Chat. The controller of that data is **${LEGAL_ENTITY.name}**, who provides the service as a private individual under the name Ledger Chat. You can reach the controller at ${CONTACT}. Full details are in the [legal notice](/docs/legal-notice).`,
     },
     {
       t: "hint",
@@ -432,11 +432,11 @@ export const contentPolicy: DocPage = {
     { t: "h2", text: "Our own software and names" },
     {
       t: "p",
-      text: `The Humanity Ledger source code is published on [GitHub](https://github.com/humanityledger/Humanity-Ledger) so that anyone can check what it does. It is **open source**. Copyright belongs to ${LEGAL_ENTITY.name} and the Humanity Ledger contributors, and the code is dual-licensed under the MIT License or the Apache License 2.0, at your option, as set out in the repository's \`LICENSE\` file. The licence does not cover the names Humanity Ledger and Ledger Chat or our logos, which may not be used for another product (see the repository's \`NOTICE\` file). Libraries written by others keep their own licences.`,
+      text: `The Ledger Chat source code is published on [GitHub](https://github.com/humanityledger/Ledger-Chat) so that anyone can check what it does. It is **open source**. Copyright belongs to ${LEGAL_ENTITY.name} and the Ledger Chat contributors, and the code is dual-licensed under the MIT License or the Apache License 2.0, at your option, as set out in the repository's \`LICENSE\` file. The licence does not cover the name Ledger Chat or our logos, which may not be used for another product (see the repository's \`NOTICE\` file). Libraries written by others keep their own licences.`,
     },
     {
       t: "p",
-      text: `If you find a copy of Humanity Ledger presented as ours, or one that asks people for their recovery phrase, a pairing code or to approve a passkey prompt, please tell us at ${CONTACT}. It is not us, and it may be trying to steal from the people who use it.`,
+      text: `If you find a copy of Ledger Chat presented as ours, or one that asks people for their recovery phrase, a pairing code or to approve a passkey prompt, please tell us at ${CONTACT}. It is not us, and it may be trying to steal from the people who use it.`,
     },
   ],
 };

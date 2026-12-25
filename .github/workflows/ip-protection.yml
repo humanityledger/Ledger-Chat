@@ -1,4 +1,4 @@
-# Humanity Ledger — Intellectual Property Protection Workflow
+# Ledger Chat — Intellectual Property Protection Workflow
 # Runs daily and on every push to main.
 # Actions:
 #   1. Cryptographic authorship watermark check (unique code identifiers verified present)
@@ -70,7 +70,7 @@ jobs:
             "https://api.github.com/search/code?q=HLSPEC+2026.1+humanity+ledger&per_page=20" \
             -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
             -H "Accept: application/vnd.github.v3+json" \
-            | jq -r '.items[]? | select(.repository.full_name != "humanityledger/Humanity-Ledger") | "FOREIGN REPO: \(.repository.full_name) | File: \(.path) | \(.html_url)"' \
+            | jq -r '.items[]? | select(.repository.full_name != "humanityledger/Ledger-Chat") | "FOREIGN REPO: \(.repository.full_name) | File: \(.path) | \(.html_url)"' \
             2>/dev/null || echo "(Search rate limited or no results)")
 
           # Search for our unique MAX_RATE circuit constant
@@ -78,7 +78,7 @@ jobs:
             "https://api.github.com/search/code?q=MAX_RATE+humanity+ledger+extension:nr&per_page=20" \
             -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
             -H "Accept: application/vnd.github.v3+json" \
-            | jq -r '.items[]? | select(.repository.full_name != "humanityledger/Humanity-Ledger") | "FOREIGN REPO: \(.repository.full_name) | File: \(.path) | \(.html_url)"' \
+            | jq -r '.items[]? | select(.repository.full_name != "humanityledger/Ledger-Chat") | "FOREIGN REPO: \(.repository.full_name) | File: \(.path) | \(.html_url)"' \
             2>/dev/null || echo "(Search rate limited or no results)")
 
           echo "=== HLSPEC Search Results ==="
@@ -108,7 +108,7 @@ jobs:
       - name: Report possible clones
         if: steps.search.outputs.HAS_CLONES == 'true'
         run: |
-          echo "::warning::Possible copies of Humanity Ledger identifiers found; review the job summary."
+          echo "::warning::Possible copies of Ledger Chat identifiers found; review the job summary."
           {
             echo "### Possible copies (review by hand; code search is fuzzy)"
             echo '```'
@@ -126,8 +126,8 @@ jobs:
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: `[IP ALERT] ${date} — Foreign repositories detected with Humanity Ledger identifiers`,
-              body: `## IP Protection Alert\n\n**Date:** ${date}\n\nForeign repositories were detected containing unique Humanity Ledger protocol identifiers.\n\n### Details\n\`\`\`\n${{ steps.search.outputs.CLONE_DETAILS }}\n\`\`\`\n\n### Actions\n1. Review each foreign repository\n2. If commercial use or redistribution: file DMCA at https://github.com/contact/dmca\n3. Contact: humanityledger@icloud.com\n4. Legal basis: LICENSE file (Proprietary Software License Version 2.0)`,
+              title: `[IP ALERT] ${date} — Foreign repositories detected with Ledger Chat identifiers`,
+              body: `## IP Protection Alert\n\n**Date:** ${date}\n\nForeign repositories were detected containing unique Ledger Chat protocol identifiers.\n\n### Details\n\`\`\`\n${{ steps.search.outputs.CLONE_DETAILS }}\n\`\`\`\n\n### Actions\n1. Review each foreign repository\n2. If commercial use or redistribution: file DMCA at https://github.com/contact/dmca\n3. Contact: help@ledgerchat.org\n4. Legal basis: LICENSE file (Proprietary Software License Version 2.0)`,
               labels: ['ip-protection', 'legal', 'urgent'],
             });
 

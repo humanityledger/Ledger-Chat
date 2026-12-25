@@ -66,7 +66,7 @@ Cada fila tiene su evidencia en el repositorio. Ninguna está resuelta todavía.
 
 | # | Hallazgo | Evidencia en el código | Norma | Qué hacer |
 |---|---|---|---|---|
-| 1 | **La app incluye una wallet cripto y el operador es una persona física.** | `lib/constants/legalEntity.ts`: `name: "El operador"`, `taxId: null`, `postalAddress: null`. Wallet privada en Aztec (`lib/aztec/wallet`), HLC de prueba y cUSDC previsto (`lib/payments/assets.ts`). | Apple 3.1.5(i): las wallets solo las ofrecen desarrolladores inscritos como organización. Google: la cuenta de organización es obligatoria para wallets de software y exchanges. | Decisión D1. Con wallet, solo como S.L. con D-U-N-S. |
+| 1 | **La app incluye una wallet cripto y el operador es una persona física.** | `lib/constants/legalEntity.ts`: `name: "El operador"`, `taxId: null`, `postalAddress: null`. Wallet privada en Aztec (`lib/aztec/wallet`), token de prueba y cUSDC previsto (`lib/payments/assets.ts`). | Apple 3.1.5(i): las wallets solo las ofrecen desarrolladores inscritos como organización. Google: la cuenta de organización es obligatoria para wallets de software y exchanges. | Decisión D1. Con wallet, solo como S.L. con D-U-N-S. |
 | 2 | **La entrada exige verificar el pasaporte (ZKPassport).** | `PERSONHOOD_REQUIRED`; `lib/docs/pages/legal.ts` (tabla de datos: nombres, fecha de nacimiento y nacionalidad en la prueba). | Apple 5.1.1(ix): las apps que piden información sensible del usuario las debe enviar una entidad legal, no un desarrollador individual. | Lo mismo que el 1: con persona física, Apple es un riesgo alto aunque se quite la wallet. |
 | 3 | **No se puede borrar la cuenta.** | «Delete all data» (`components/chat/LedgerSettingsFull.tsx`) solo borra este dispositivo. `/api/user/nuke` está retirado (`lib/security/retiredRoutes.ts`). Los términos dicen «pídenos que borremos tu cuenta». Pantalla 020 del catálogo, «Función nueva». | Apple 5.1.1(v): borrado de la cuenta dentro de la app, no solo desactivarla. Google: camino dentro de la app y enlace web, y borrar los datos asociados. | B1, P0. |
 | 4 | **No hay app nativa.** | `@capacitor/core` ^7, `@capacitor/ios` y `@capacitor/android` ^7.6.9, pero `@capacitor/cli` 8.7.1 (versiones mezcladas). Sin `capacitor.config.*`, sin `ios/` ni `android/`. | Apple 4.2: la app tiene que ser más que una web reempaquetada. Una vista web que solo carga una URL remota es un motivo de rechazo frecuente para apps hechas con Capacitor. | B2, P0. Alinear versiones y aportar funciones nativas reales. |
@@ -74,7 +74,7 @@ Cada fila tiene su evidencia en el repositorio. Ninguna está resuelta todavía.
 | 6 | **No se puede denunciar una cuenta.** | Existe denunciar un mensaje (`ReportMessageSheet`, `/api/moderation/report`). Denunciar una cuenta (pantalla 195) no existe. | Apple 1.2; Google, política de contenido generado por usuarios. | B3, P0. |
 | 7 | **Falta una página pública de seguridad infantil con un contacto designado.** | Los términos prohíben el contenido sexual con menores (`legal.ts` l. 136) y permiten denunciarlo de forma anónima (l. 419), pero no hay una página propia ni un punto de contacto designado. | Google, Child Safety Standards: normas publicadas que prohíban el CSAE, un punto de contacto, denuncia dentro de la app y actuación contra el CSAM. Obligatoria para apps sociales y de chat anónimo o aleatorio. | B4, P0, aunque la categoría elegida sea «Comunicación»: cuesta poco y protege. |
 | 8 | **La revisión no podrá entrar.** | La entrada exige ZKPassport. La entrada con Ethereum se cierra el 31-12-2026 (`lib/access/ethereum-wallet.ts`). | Apple 2.1: cuenta de demostración, o un modo demo con aprobación previa de Apple si la ley o la seguridad impiden la cuenta. | D2 y B6, P0. Sin debilitar la verificación en el servidor. |
-| 9 | **Ruta viva que cobra en ETH.** | `/api/golden-ticket/claim` no está retirada, nada del repositorio la llama, verifica un pago de 0,00111 ETH en Optimism a una tesorería y, si el RPC no contesta, deja pasar («graceMode»). Se mantuvo abierta a propósito hasta que decida el operador (D-7, `docs/audit/UNWIRED_ROUTES_2026-12-11.md`). | Apple 3.1.1: no se pueden desbloquear funciones con cripto. Además contradice la documentación («Humanity Ledger has no token»). | D3. Recomendación: retirarla antes de cualquier envío. |
+| 9 | **Ruta viva que cobra en ETH.** | `/api/golden-ticket/claim` no está retirada, nada del repositorio la llama, verifica un pago de 0,00111 ETH en Optimism a una tesorería y, si el RPC no contesta, deja pasar («graceMode»). Se mantuvo abierta a propósito hasta que decida el operador (D-7, `docs/audit/UNWIRED_ROUTES_2026-12-11.md`). | Apple 3.1.1: no se pueden desbloquear funciones con cripto. Además contradice la documentación («Ledger Chat has no token»). | D3. Recomendación: retirarla antes de cualquier envío. |
 | 10 | **La descripción de la app no coincide consigo misma.** | `public/manifest.json`: «Sovereign, End-to-End Encrypted Messaging & Zero-Knowledge Protocol». `app/manifest.ts`: «Enterprise Privacy Infrastructure & Decentralised Identity on the Aztec Network», categoría `finance`. | Apple 2.3: metadatos exactos. `CLAUDE.md` §1. | B7. Una sola descripción, comprobable en el código. |
 | 11 | **Superficie heredada todavía viva.** | 486 rutas de API; 336 retiradas. Quedan unas 150 vivas por revisar una a una. | Apple 2.3 (funciones ocultas o no documentadas); seguridad. | Fase A2. |
 | 12 | **Cifrado: hace falta declarar.** | Mensajes con XMTP (MLS) y cifrado propio de adjuntos y copias de claves. | Apple: declarar el uso de cifrado (`ITSAppUsesNonExemptEncryption`); con algoritmos estándar fuera del sistema operativo, sin documentación en App Store Connect salvo la declaración francesa si se distribuye en Francia. | D4 y B8. |
@@ -219,7 +219,7 @@ Cada hallazgo va a `docs/audit/VERIFICACION_TOTAL/hallazgos.md` con: archivo y l
   - En lo que sí guarda el servidor (historias, comunidades públicas, nombres y fotos de perfil), moderación en el servidor antes o después de publicar.
   - `contentFilter.ts` se reescribe o se renombra para que su comentario diga lo que hace.
 - **Cola de moderación** con plazos de respuesta (D6), y el aviso a la persona afectada con sus motivos, como ya prometen los términos (`legal.ts` l. 425).
-- **Contacto visible** dentro de la app y en la ficha (`humanityledger@icloud.com` hoy; cambiará con la S.L.).
+- **Contacto visible** dentro de la app y en la ficha (`help@ledgerchat.org` hoy; cambiará con la S.L.).
 
 **B4. Seguridad infantil.**
 - Página pública `/child-safety` que prohíba de forma explícita el abuso y la explotación sexual infantil, nombre a Ledger Chat y diga cómo denunciar.
@@ -236,7 +236,7 @@ Cada hallazgo va a `docs/audit/VERIFICACION_TOTAL/hallazgos.md` con: archivo y l
 
 **B6. Acceso para la revisión (D2).**
 - Cuenta de demostración que entra sin pasaporte del revisor y enseña todo: chats con una segunda cuenta de demo, comunidades, historias, llamadas, ajustes, denunciar, bloquear y borrar la cuenta.
-- **Wallet:** con HLC de prueba, sin valor, y sin ninguna transacción hecha por la sesión de Claude.
+- **Wallet:** con token de prueba, sin valor, y sin ninguna transacción hecha por la sesión de Claude.
 - El borrado de la cuenta de demo no debe dejar la revisión sin cuenta: una segunda cuenta de reserva, y notas de revisión que lo expliquen.
 
 **B7. Metadatos coherentes.**
@@ -294,7 +294,7 @@ Cada hallazgo va a `docs/audit/VERIFICACION_TOTAL/hallazgos.md` con: archivo y l
   - la cuenta de demostración y su reserva;
   - cómo probar denunciar, bloquear y borrar;
   - por qué se verifica a las personas y qué se guarda (nada del documento);
-  - que la wallet no custodia fondos y que HLC no tiene valor;
+  - que la wallet no custodia fondos y que el token de prueba no tiene valor;
   - que no se vende nada dentro de la app.
 - DSA, cifrado, edad y etiquetas de privacidad completos antes de enviar.
 

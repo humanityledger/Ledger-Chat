@@ -1,7 +1,7 @@
 # P2-C Migration Dependency Graph
 
 ## 1. Goal
-Determine the mathematically and architecturally optimal migration order for the remaining Mini-Apps in the Humanity Ledger ecosystem. The order must minimize regression risk by migrating primitives first, consumers second, and isolating distinct architectural surfaces.
+Determine the mathematically and architecturally optimal migration order for the remaining Mini-Apps in the Ledger Chat ecosystem. The order must minimize regression risk by migrating primitives first, consumers second, and isolating distinct architectural surfaces.
 
 ## 2. Dependency Evaluation
 

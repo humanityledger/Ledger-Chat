@@ -6,7 +6,7 @@ const htmlContent = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Humanity Ledger — Comprehensive Architecture & Security Overhaul Dossier</title>
+<title>Ledger Chat — Comprehensive Architecture & Security Overhaul Dossier</title>
 <style>
   @page {
     size: A4;
@@ -18,7 +18,7 @@ const htmlContent = `<!DOCTYPE html>
       color: #64748b;
     }
     @bottom-left {
-      content: "Humanity Ledger — Architecture & Security Dossier | Aztec Network Ecosystem";
+      content: "Ledger Chat — Architecture & Security Dossier | Aztec Network Ecosystem";
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 8pt;
       color: #64748b;
@@ -215,7 +215,7 @@ const htmlContent = `<!DOCTYPE html>
     <div style="font-size: 9pt; font-weight: 700; color: #0284c7; letter-spacing: 1.5px; text-transform: uppercase;">
       Official Technical Dossier • Production & Security Release
     </div>
-    <h1 style="margin-top: 8px; margin-bottom: 6px;">Humanity Ledger</h1>
+    <h1 style="margin-top: 8px; margin-bottom: 6px;">Ledger Chat</h1>
     <div style="font-size: 13pt; font-weight: 600; color: #475569; margin-bottom: 16px;">
       Comprehensive Engineering, Architecture & Cryptographic Security Overhaul
     </div>
@@ -230,7 +230,7 @@ const htmlContent = `<!DOCTYPE html>
   <!-- EXECUTIVE SUMMARY -->
   <h2>Executive Summary</h2>
   <p>
-    This dossier provides a comprehensive, transparent, and authoritative review of the systematic transformation executed across the <strong>Humanity Ledger</strong> codebase. Over recent engineering cycles, the project has transitioned from demonstrative prototypes to an institutional, non-custodial cryptographic platform built with zero simulation tolerance.
+    This dossier provides a comprehensive, transparent, and authoritative review of the systematic transformation executed across the <strong>Ledger Chat</strong> codebase. Over recent engineering cycles, the project has transitioned from demonstrative prototypes to an institutional, non-custodial cryptographic platform built with zero simulation tolerance.
   </p>
   <p>
     A total of <strong>17 distinct security vulnerabilities</strong> across authentication, session management, perimeter routing, enclave PIN protection, and internal cron schedulers were diagnosed and resolved. Concurrently, the platform has integrated <strong>Ledger Studio</strong> (autonomous agent code engineering), modernized its <strong>Aztec Network v5.0.1 integration</strong>, hardened decentralized <strong>XMTP MLS messaging</strong>, and decommissioned more than <strong>200 dead or insecure legacy API endpoints</strong>.
@@ -273,7 +273,7 @@ const htmlContent = `<!DOCTYPE html>
   <!-- SECTION 2 -->
   <h2>2. Aztec Network Integration & Client-Side ZK Architecture</h2>
   <p>
-    Humanity Ledger aligns with Aztec Network standards to provide programmable privacy and non-custodial asset management:
+    Ledger Chat aligns with Aztec Network standards to provide programmable privacy and non-custodial asset management:
   </p>
   <ul>
     <li>
@@ -489,7 +489,7 @@ const htmlContent = `<!DOCTYPE html>
   <!-- SECTION 7 -->
   <h2>7. Production Deployment & Operational Security Protocol</h2>
   <p>
-    For system administrators deploying Humanity Ledger into live environments, the following procedures are mandatory:
+    For system administrators deploying Ledger Chat into live environments, the following procedures are mandatory:
   </p>
   <ol>
     <li>
@@ -514,7 +514,7 @@ ENCLAVE_PIN_PEPPER=your_32_byte_secure_hex_string_here</code></pre>
   </ol>
 
   <div style="margin-top: 40px; padding-top: 15px; border-top: 1px solid #cbd5e1; font-size: 8.5pt; color: #64748b; text-align: center;">
-    <strong>Humanity Ledger Cryptographic Engineering & Audit Team</strong> • Verified for Aztec Network Ecosystem Deployment
+    <strong>Ledger Chat Cryptographic Engineering & Audit Team</strong> • Verified for Aztec Network Ecosystem Deployment
   </div>
 
 </body>

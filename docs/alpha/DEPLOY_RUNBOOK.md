@@ -11,7 +11,7 @@ These are the steps to put PrivateEscrow and PaymentStream (the closed-alpha cla
 - [ ] The lawyer's note and the testers' terms exist (OD-8) before the first invitation code is created.
 - [ ] In `deployments/aztec-testnet.json`, the current classes are PrivateEscrow `0x165090de…f143` and PaymentStream `0x0f2ba459…c1e3`. They are listed again in `deployments/aztec-mainnet.json` under `closedAlpha.classes`.
 - [ ] `ALPHA_INVITE_PEPPER` (32 characters or more, random) and `ALPHA_ADMINS` (the operator's wallet) are set in Railway.
-- [ ] `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS` for HLC is `100000000`, which is 100 HLC (OD-2). The client never allows more than 100 HLC anyway.
+- [ ] `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS` for the test token is `100000000`, which is 100 test tokens (OD-2). The client never allows more than 100 test tokens anyway.
 
 ## 1. Test network first
 

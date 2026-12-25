@@ -102,7 +102,7 @@ export function DocsHeader({ current }: { current: string }) {
               target="_blank"
               rel="noopener noreferrer"
               className={`${s.iconButton} ${s.hideTiny}`}
-              aria-label={t("Humanity Ledger on GitHub")}
+              aria-label={t("Ledger Chat on GitHub")}
             >
               <Github size={18} strokeWidth={1.75} aria-hidden="true" />
             </a>

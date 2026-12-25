@@ -37,10 +37,10 @@ Start at [`START_HERE.md`](START_HERE.md) for the current state, the scope by pr
 
   | Contract | SHA-256 of the committed artifact |
   |---|---|
-  | PrivateEscrow | `ff3da38868e80bb9b39c589c78f42986269ac74ff8536fca11b8d0e2bf16f8a0` |
-  | PaymentStream | `6f1fbb6b20e2bcfe50e7b90b3b80babb65fd83809ebd978d3811db40ba1add81` |
-  | IdentityCredential | `c7ee0a7adfd7e649fec4274f5cada83a273a2005b2e4f387f4e6f041ff256e04` |
-  | PortalToken | `dd79f27c6e51979a3b32b5be43bc9ec5fdc86a394752da142155791d8f5b48d8` |
+  | PrivateEscrow | `dd4f18892254b1dea4515ead5b51e4bd7f899b6ca9a9e228a02c3f68c0739185` |
+  | PaymentStream | `5a69a9751d7bcef28d9ad3b1835e8ce782e893fed99da89fbc46dd92a286eac6` |
+  | IdentityCredential | `325587156fa369ebdbfefe69a55132af234810736c30ecd3bb887569f83d973c` |
+  | PortalToken | `99fffe53eb513826ea7729cbee0b86ada9f246cc6086d4299419b9912f069af8` |
   | TestToken (test only) | `a381063443424981f5761fafaba9ea88d75a8fbe68c81c1ab51d49c97e32c8f5` |
   | TestIdentityApp (test only) | `b6ceb8c4838cb50ef17d464c6ad16da4173a1746349c6d57cdb976dece9e97e4` |
 

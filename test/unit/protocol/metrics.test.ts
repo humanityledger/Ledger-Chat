@@ -10,8 +10,8 @@ import {
   type Snapshot,
 } from '@/lib/protocol/metrics';
 
-const HLC = {
-  symbol: 'HLC',
+const TOKEN = {
+  symbol: 'TKN',
   decimals: 6,
   address: '0x2cd0f3775d129210ecf2165e338e1b6b708f2243ac1b30feb0ac49875366e55d',
   deployTx: '0x0dfc7146b9f807432d06bccf43d3cea88e849455f8f62372ea2b93d41be29136',
@@ -22,8 +22,7 @@ function snapshot(over: Partial<Snapshot> = {}): Snapshot {
   return {
     nodeHost: 'aztec-mainnet.drpc.org',
     node: { ok: true, blockNumber: 30000, nodeVersion: '6.0.0', l1ChainId: 1, rollupVersion: 2070860440, drift: [] },
-    record: { contracts: [], tokens: [HLC], audit: false },
-    token: { totalSupply: 1_000_000_000_000_000n, admin: 0x01c7e18f1751ea94e3d63aad2d0b7221642ad299454f769103f0d32364ce549bn },
+    record: { contracts: [], tokens: [TOKEN], audit: false },
     pins: { l1ChainId: 1, rollup: '0xE37A', feeJuicePortal: '0x5343', nodeVersion: '6.0.0', rollupVersion: 2070860440 },
     ...over,
   };
@@ -80,31 +79,27 @@ describe('buildMetrics', () => {
     expect(byId(ms, 'contracts')).toMatchObject({ status: 'live', value: '1' });
   });
 
-  it('formats the supply exactly from bigint base units', () => {
-    const ms = buildMetrics(snapshot({ token: { totalSupply: 1_234_567_890_123_456n, admin: 0n } }));
-    expect(byId(ms, 'hlc-supply')).toMatchObject({ status: 'live', value: '1,234,567,890.123456 HLC', raw: '1234567890123456' });
-    expect(byId(ms, 'hlc-admin')).toMatchObject({ status: 'live', value: 'Zero address' });
+  it('the retired test token has no row, in any state of the record (25 Dec 2026)', () => {
+    for (const s of [snapshot(), snapshot({ record: undefined }), snapshot({ record: { contracts: [], tokens: [], audit: false } })]) {
+      expect(JSON.stringify(buildMetrics(s))).not.toMatch(/supply|minting|Humanity/i);
+    }
   });
 
-  it('a live admin means the supply is not fixed', () => {
-    const m = byId(buildMetrics(snapshot()), 'hlc-admin');
-    expect(m.status).toBe('live');
-    expect(m.detail).toMatch(/not fixed/);
+  it('with nothing in use, it says so and does not hide that a test token existed', () => {
+    const m = byId(buildMetrics(snapshot({ record: { contracts: [], tokens: [], audit: false } })), 'contracts');
+    expect(m).toMatchObject({ status: 'live', value: '0' });
+    expect(m.detail).toMatch(/No contract of ours is in use there\. The test token of November 2026 is retired\./);
   });
 
   it('fails closed: a node that does not answer gives no figures, never zeros or old values', () => {
     const ms = buildMetrics(
       snapshot({
         node: { ok: false, error: 'node_getBlockNumber timed out' },
-        token: { totalSupply: { error: 'the node did not answer' }, admin: { error: 'the node did not answer' } },
       }),
     );
     expect(byId(ms, 'aztec-node')).toMatchObject({ status: 'unavailable', value: 'Node not responding' });
     expect(byId(ms, 'aztec-node').raw).toBeUndefined();
     expect(byId(ms, 'l1-pins').status).toBe('unavailable');
-    expect(byId(ms, 'hlc-supply')).toMatchObject({ status: 'unavailable' });
-    expect(byId(ms, 'hlc-supply').value).toBeUndefined();
-    expect(byId(ms, 'hlc-admin').value).toBeUndefined();
   });
 
   it('a node that differs from the pins is a mismatch', () => {
@@ -119,7 +114,6 @@ describe('buildMetrics', () => {
     const ms = buildMetrics(snapshot({ record: undefined }));
     expect(byId(ms, 'contracts')).toMatchObject({ status: 'unavailable' });
     expect(byId(ms, 'contracts').value).toBeUndefined();
-    expect(byId(ms, 'hlc-supply').status).toBe('not-deployed');
   });
 
   it('states that each account pays its own network fees, with no sponsorship metric', () => {
@@ -132,7 +126,7 @@ describe('buildMetrics', () => {
 describe('the payment token and the closed beta (the wallet Protocol tab)', () => {
   const CUSDC = { name: 'Clean USDC', address: '0x30112e52178143b74cf6037d047bbba924f4b0db8aab587a340aacfc6ecb4f38', decimals: 6, issuer: 'human.tech (Shield bridge)', verifiedOnChain: true, readOn: '2026-11-19' };
   const withBeta = (beta: { enabled: boolean; until?: string; maxTesters?: number }, cusdc: typeof CUSDC | undefined = CUSDC) =>
-    snapshot({ record: { contracts: [], tokens: [HLC], audit: false, cusdc, beta } });
+    snapshot({ record: { contracts: [], tokens: [TOKEN], audit: false, cusdc, beta } });
 
   it('cUSDC is the payment token, with its contract address and issuer', () => {
     const m = byId(buildMetrics(withBeta({ enabled: true, until: '2027-02-23T23:59:59Z' })), 'cusdc');
@@ -149,11 +143,11 @@ describe('the payment token and the closed beta (the wallet Protocol tab)', () =
     expect(byId(buildMetrics(withBeta({ enabled: true, until: '2027-02-23T23:59:59Z' }, { ...CUSDC, verifiedOnChain: false }), now), 'cusdc-beta').value).toBe('Closed');
   });
 
-  it('the wallet tab shows cUSDC, not HLC, which is no longer listed on Alpha', () => {
+  it('the wallet tab and /protocol show cUSDC and never a retired token', () => {
     const src = readFileSync('components/protocol/ProtocolSummary.tsx', 'utf8');
     expect(src).toContain("id: 'cusdc'");
     expect(src).toContain("id: 'cusdc-beta'");
-    expect(src).not.toMatch(/hlc-supply|HLC total supply/);
+    expect(readFileSync('components/protocol/ProtocolDashboard.tsx', 'utf8')).not.toMatch(/supply|minting|Humanity/i);
   });
 });
 

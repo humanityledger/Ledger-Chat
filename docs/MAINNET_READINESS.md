@@ -7,7 +7,7 @@
 **Delta 18 November 2026 (operator decisions, signed by the operator; `docs/alpha/OPERATOR_DECISIONS.md`).**
 
 - **Fees, option A.** D-1 to D-5 in `docs/protocol/FEE_CONTRACT_SPEC.md` are the technical base for after the alpha. They are not confirmed for charging. The spec now says the same as this file.
-- **Closed alpha.** It charges no protocol fee (OD-7). Its classes accept at most 100 HLC per escrow and per stream, fixed in bytecode (OD-2). Wave 1 is escrow and streams on Aztec Alpha with HLC, for at most 20 testers invited by the operator. The Ethereum portal is wave 2, after an external review.
+- **Closed alpha.** It charges no protocol fee (OD-7). Its classes accept at most 100 test tokens per escrow and per stream, fixed in bytecode (OD-2). Wave 1 is escrow and streams on Aztec Alpha with the test token, for at most 20 testers invited by the operator. The Ethereum portal is wave 2, after an external review.
 - **Status of those classes.** They are recompiled by CI and not deployed. Agreements on Alpha stay refused until the `closedAlpha` gate and a recorded deployment exist. `"audit"` stays `null`.
 - **Retired** (B-3): HumanityIdentityRegistry and StudioProvenance. LedgerDeadmanSwitch is out of the deploy script.
 - **Q8 and M3.** Private fee payment, if it comes, uses an FPC operated by Aztec or the community, never one of ours.
@@ -20,7 +20,7 @@
 - Mobile: external phone browsers get an explicit "Open in MetaMask" link (`https://link.metamask.io/dapp/ledgerchat.org`). WalletConnect on the same page remains. SIWE is the same request. See `docs/CONNECT.md`.
 - The dossier for Aztec Labs is `docs/AZTEC_FOUNDATION_DOSSIER.md` section 0 and Annex A. It is not sent until the operator reviews it.
 
-**Status (11 November):** one contract of ours is on Aztec Alpha, the operator's token HLC (below); no escrow or stream is. Production runs on Alpha since #41 (until then the Dockerfile declared no `ARG`, so every build used the test network defaults). The private wallet's storage bug (#43) and its dead ends are fixed in code. **14 November:** the first real end-to-end run is recorded (R1 below: first private payment from Ledger Chat, L2 block 29012). The wallet refuses a node that settles on Ethereum mainnet (`assertNetworkAllowed`) unless the build carries **both** `NEXT_PUBLIC_AZTEC_NETWORK=alpha` and `NEXT_PUBLIC_AZTEC_ALPHA_ENABLED=true`.
+**Status (11 November):** one contract of ours is on Aztec Alpha, the operator's test token (below); no escrow or stream is. Production runs on Alpha since #41 (until then the Dockerfile declared no `ARG`, so every build used the test network defaults). The private wallet's storage bug (#43) and its dead ends are fixed in code. **14 November:** the first real end-to-end run is recorded (R1 below: first private payment from Ledger Chat, L2 block 29012). The wallet refuses a node that settles on Ethereum mainnet (`assertNetworkAllowed`) unless the build carries **both** `NEXT_PUBLIC_AZTEC_NETWORK=alpha` and `NEXT_PUBLIC_AZTEC_ALPHA_ENABLED=true`.
 
 ## Note, 7 December 2026: BN254
 
@@ -41,7 +41,7 @@ Unchanged in this document's gates since 12 November, with two additions elsewhe
 
 ## State on 12 November 2026: what stands between Ledger Chat and an unqualified "live on mainnet"
 
-Production runs on Aztec Alpha (Ethereum mainnet, chain 1) and HLC is confirmed on the node (below). Since 11 November, in code: CSP for the prover WASM (#58), Fee Juice minimum from live node fees and top-up plan (#59), calls active only when ICE connects (#60), true presence and linked-computer wallet (#61), migrations that bypass PgBouncer and read retries (#63). What remains is listed with its owner. **Nothing below can be closed by code alone in this repository today.**
+Production runs on Aztec Alpha (Ethereum mainnet, chain 1) and the test token is confirmed on the node (below). Since 11 November, in code: CSP for the prover WASM (#58), Fee Juice minimum from live node fees and top-up plan (#59), calls active only when ICE connects (#60), true presence and linked-computer wallet (#61), migrations that bypass PgBouncer and read retries (#63). What remains is listed with its owner. **Nothing below can be closed by code alone in this repository today.**
 
 | # | Remaining | Why it matters | Owner | How it is closed |
 | --- | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ Production runs on Aztec Alpha (Ethereum mainnet, chain 1) and HLC is confirmed 
 | R2 | Public and legal texts | `lib/docs/pages/legal.ts` and `protocol.ts` say the wallet is test-network only and will not touch real value before an audit; production does | The operator with counsel | Decide the wording; agents do not edit legal text |
 | R3 | TURN relay | Calls between different networks cannot connect (`/api/calls/ice` answers `source: none`) | The operator | `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_API_TOKEN` in Railway (`docs/CALLS.md`) |
 | R4 | Zero-balance onboarding | **Closed by product decision (15 Nov 2026): Ledger Chat sponsors no fee.** Every account pays its own network fees: Fee Juice it bridges, or Fee Juice a contact bridges for it through a fee link. Since 14 Nov transfers and account creation set gas limits from a simulation (`gasLimitsFromSimulation`), so the Fee Juice an account must hold follows the transaction, not the protocol maximum (about 15 AZTEC asked and 1.8 charged for an account creation). See "Network fees: no sponsorship" below | — | Done: estimated transfers confirmed on Alpha (blocks 29895, 29923) |
-| R5 | A dollar-denominated token | HLC is issued by the operator, uncapped and unbacked; nobody holds it as money | Decision, then build | Proposal P2 below |
+| R5 | A dollar-denominated token | The test token is issued by the operator, uncapped and unbacked; nobody holds it as money | Decision, then build | Proposal P2 below |
 | R6 | Agreements (escrow, streams) on Alpha | Off. The fee source is compiled with Aztec 6.0.0 and TXE-tested (escrow 19, streams 29); the classes are recorded as current with `address: null`, `status: not-deployed`. Not deployed on Alpha: TREASURY is the zero placeholder and there is no external audit | The operator (treasury address, external audit), then deploy | `deployments/aztec-testnet.json`; `docs/AZTEC_FOUNDATION_DOSSIER.md` section 0; G5 |
 | R7 | External audit | Replaced by the internal release gate (ADR 007, 17 Dec 2026). `audit` stays null; no claim of audited contracts may be made | The operator | Add each `internalRelease` scope after its evidence is green |
 | R8 | Two-browser G7 run | Peer address proof verified only in tests. Since 17 November proofs name the network (scheme v2) and Alpha refuses v1-scheme proofs: the run must use two clients on this build | The operator + one tester | `docs/chat/G6_SESSION_CHECKLIST.md` |
@@ -57,15 +57,15 @@ Production runs on Aztec Alpha (Ethereum mainnet, chain 1) and HLC is confirmed 
 
 ### R1 record: first private payment on Aztec Alpha (14 November 2026)
 
-The HLC recorded on 11 November (`0x2cd0f3775d…e55d`, admin `0x01c7e18f…549b`) can never be issued: nobody holds the key of its admin account. It is kept under `retiredTokens` with status do-not-use. A new HLC was deployed from the Ledger Chat private wallet of `0x1Ba9c5cC429Ac7B8742F58c0215D6D58c009f675` (operator tool `#r1`, PR #91), with that account as admin.
+The test token recorded on 11 November (`0x2cd0f3775d…e55d`, admin `0x01c7e18f…549b`) can never be issued: nobody holds the key of its admin account. It is kept under `retiredTokens` with status do-not-use. A new test token was deployed from the Ledger Chat private wallet of `0x1Ba9c5cC429Ac7B8742F58c0215D6D58c009f675` (operator tool `#r1`, PR #91), with that account as admin.
 
 | Step | Transaction | L2 block | Status |
 |---|---|---|---|
-| Deploy HLC `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5` (class `0x067df4dd…91e0`, universal deployment) | `0x1b1031703d15a1cd77507a241c8d3715fb6b80baf484fc9676ad968f3ae47d1c` | 28992 | checkpointed |
-| Issue 1 HLC to the sender's private balance (`mint_to_private`) | `0x1d90c138f482e08f2fe4d5cc28e5131a4811ab561e17e6994eab50113fd68940` | 29001 | checkpointed |
-| Private transfer of 0.10 HLC | `0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5` | 29012 | checkpointed |
+| Deploy the test token `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5` (class `0x067df4dd…91e0`, universal deployment) | `0x1b1031703d15a1cd77507a241c8d3715fb6b80baf484fc9676ad968f3ae47d1c` | 28992 | checkpointed |
+| Issue 1 test token to the sender's private balance (`mint_to_private`) | `0x1d90c138f482e08f2fe4d5cc28e5131a4811ab561e17e6994eab50113fd68940` | 29001 | checkpointed |
+| Private transfer of 0.10 test tokens | `0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5` | 29012 | checkpointed |
 
-Sender `0x1cf28fb5c786f5d7587c3a97790cef3d5e4dc453d485efd0b463cb1a8e81fe42` (admin of the new HLC), recipient `0x2ce757e8fc073f67b9e9307ed255fa37ac69b05f6712af31517d6c1e79abb11a`, both accounts of the operator. Fees paid in Fee Juice by the sender. Proved in Chrome on Windows with MetaMask. Confirmed by the read only preflight, run 43583640304. On chain the transfer shows note hashes, nullifiers and the public fee payment; sender, recipient and amount are not visible. Still open: the recipient opening its wallet and reading 0.10 HLC (needs `NEXT_PUBLIC_AZTEC_TOKENS` switched to the new address).
+Sender `0x1cf28fb5c786f5d7587c3a97790cef3d5e4dc453d485efd0b463cb1a8e81fe42` (admin of the new test token), recipient `0x2ce757e8fc073f67b9e9307ed255fa37ac69b05f6712af31517d6c1e79abb11a`, both accounts of the operator. Fees paid in Fee Juice by the sender. Proved in Chrome on Windows with MetaMask. Confirmed by the read only preflight, run 43583640304. On chain the transfer shows note hashes, nullifiers and the public fee payment; sender, recipient and amount are not visible. Still open: the recipient opening its wallet and reading 0.10 test tokens (needs `NEXT_PUBLIC_AZTEC_TOKENS` switched to the new address).
 
 ### Second private payment, from the regular wallet screen (14 November 2026)
 
@@ -73,7 +73,7 @@ The first payment sent with **Send privately** in the wallet panel rather than t
 
 | Step | Transaction | L2 block | Status |
 |---|---|---|---|
-| Private transfer of 0.9 HLC | `0x0a333fc0b698454e51f28d8ee18dcf3174a21605479a40a67568d4295c6fcc94` | 29771 | mined (Aztecscan) |
+| Private transfer of 0.9 test tokens | `0x0a333fc0b698454e51f28d8ee18dcf3174a21605479a40a67568d4295c6fcc94` | 29771 | mined (Aztecscan) |
 
 Fee 2.858 AZTEC, paid by the sender in Fee Juice; the same transaction claimed a 47 AZTEC Fee Juice deposit bridged from L1. Before that deposit, sends failed with "insufficient fee payer balance": the node accepts a transaction only if the fee payer can cover its maximum fee, which the wallet sets from the protocol gas limit (`lib/aztec/fee-juice.ts`, `maxFeeFor`), far above what is charged. The R1 transfer in block 29012 was charged 1.256 AZTEC. Record: `deployments/aztec-mainnet.json` (`secondPrivatePayment`).
 
@@ -86,11 +86,11 @@ The path a person with no AZTEC takes, run between two accounts of the operator:
 | A contact pays 20 AZTEC of Fee Juice through the fee link (`/fees`) | L1 `0x8bb89e6c377f28e055e5d7ff8f5809ddaa60585e63783ab416796d598d022cbd`, block 26415154, pinned FeeJuicePortal | 108,854 L1 gas |
 | "Check for fees" finds the deposit (after #110) | Wallet screen | — |
 | The account is created, claiming the deposit | L2 block 29921 | 1.7989 AZTEC |
-| Its first private payment, 0.01 HLC | `0x14a71087ff658c6d85d37e11a79b487f46aff73b0eea1b4252ece00ebf8bef49`, L2 block 29923 | 1.307 AZTEC |
+| Its first private payment, 0.01 test tokens | `0x14a71087ff658c6d85d37e11a79b487f46aff73b0eea1b4252ece00ebf8bef49`, L2 block 29923 | 1.307 AZTEC |
 
 Account creation measured about 0.56M L2 gas at the day's fees, inside the 3M budget of `budgetFeeFor`. Record: `deployments/aztec-mainnet.json` (`newUserFlow`). Still between two accounts of the operator: R8 (two different people) stays open.
 
-### Protocol fee (launch condition 1 of docs/TOKENOMICS.md)
+### Protocol fee (launch condition 1 of the withdrawn token model)
 
 Not a blocker for any R item: no contract charges a fee, and none may until launch condition 1 is met.
 
@@ -99,7 +99,7 @@ Not a blocker for any R item: no contract charges a fee, and none may until laun
 | Phase 0 arithmetic, u128-safe, with the T-5 refusal | Real only in tests: `lib/protocol/fees.ts`, `test/unit/protocol/fees.test.ts` | Done |
 | Contract specification with test vectors and acceptance criteria | `docs/protocol/FEE_CONTRACT_SPEC.md` | Done |
 | Decisions D-1 to D-4 (where the fee is taken, the schedule, streams, the treasury's Aztec account) | Decided 18 Nov 2026: option A. They stay the base for after the alpha, and the alpha charges no fee (OD-7). D-4 (treasury = the 4-of-7 multisig's Aztec account) is decided again before any fee is charged | Operator |
-| Implementation in `PrivateEscrow` and `PaymentStream`, TXE tests, testnet e2e | Formula in the source since 16–17 Nov. Alpha classes run it with a zero schedule and `MAX_AMOUNT` 100 HLC (18 Nov); TXE in CI. Testnet e2e with the new classes pending | Engineer |
+| Implementation in `PrivateEscrow` and `PaymentStream`, TXE tests, testnet e2e | Formula in the source since 16–17 Nov. Alpha classes run it with a zero schedule and `MAX_AMOUNT` 100 test tokens (18 Nov); TXE in CI. Testnet e2e with the new classes pending | Engineer |
 | External audit, then Alpha | Not started | Operator |
 
 ### Runbook for R1 (one browser, smallest amounts)
@@ -107,8 +107,8 @@ Not a blocker for any R item: no contract charges a fee, and none may until laun
 1. Production on the merged main; sign in with the wallet that will hold the account.
 2. Private wallet, Add funds: the screen shows the minimum Fee Juice computed from the node; bridge exactly that amount of AZTEC once (earlier small deposits are added automatically).
 3. Wait for the deposit to be ready (the panel shows "ready"); open the wallet: the account deploys by claiming in the same transaction. Copy the transaction hash from the activity list.
-4. From the admin account, send 1 HLC to the new account's Aztec address; confirm it appears as private balance.
-5. In a DM with a second account whose address is verified (G7), send 0.10 HLC; confirm on the second device.
+4. From the admin account, send 1 test token to the new account's Aztec address; confirm it appears as private balance.
+5. In a DM with a second account whose address is verified (G7), send 0.10 test tokens; confirm on the second device.
 6. Record in this file: date, the three transaction hashes, L2 blocks, browser and device. Only then may public material say that private payments run on mainnet.
 
 ### What zk.money (Aztec Labs) does that Ledger Chat does not, from its public review
@@ -146,16 +146,16 @@ An L1 portal for one dollar token (DAI or USDC) and a matching L2 token minted o
 
 | Item | State | Evidence |
 | --- | --- | --- |
-| Alpha variables in Railway | Set: `NEXT_PUBLIC_AZTEC_NETWORK=alpha`, `NEXT_PUBLIC_AZTEC_ALPHA_ENABLED=true`, node `https://aztec-mainnet.drpc.org`, L1 chain 1, `NEXT_PUBLIC_AZTEC_TOKENS` (HLC), `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS` (HLC, 1000 HLC) | Railway service `humanity-ledger`, production |
-| Alpha in the client build | **Effective since 11 November 2026** (#41, Railway deployment `7bdfe72f`, commit `8d679ee`). Before, the Dockerfile declared no `ARG`, so `NEXT_PUBLIC_AZTEC_*` never reached `next build`. Checked on ledgerchat.org: the served client contains the HLC address and the explorer, and the landing reads "Aztec Alpha, with real funds and a cap per payment" | `Dockerfile`; [Railway: using variables at build time](https://docs.railway.com/builds/dockerfiles#using-variables-at-build-time) |
+| Alpha variables in Railway | Set: `NEXT_PUBLIC_AZTEC_NETWORK=alpha`, `NEXT_PUBLIC_AZTEC_ALPHA_ENABLED=true`, node `https://aztec-mainnet.drpc.org`, L1 chain 1, `NEXT_PUBLIC_AZTEC_TOKENS` (the test token), `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS` (the test token, 1000 test tokens) | Railway service `humanity-ledger`, production |
+| Alpha in the client build | **Effective since 11 November 2026** (#41, Railway deployment `7bdfe72f`, commit `8d679ee`). Before, the Dockerfile declared no `ARG`, so `NEXT_PUBLIC_AZTEC_*` never reached `next build`. Checked on ledgerchat.org: the served client contains the test token address and the explorer, and the landing reads "Aztec Alpha, with real funds and a cap per payment" | `Dockerfile`; [Railway: using variables at build time](https://docs.railway.com/builds/dockerfiles#using-variables-at-build-time) |
 | Wallet storage | **Fixed (#43).** Both encrypted stores were opened in the shared OPFS pool `.aztec-kv`; kv-store 6.0.0 locks a pool per open store, so the second open always failed (`pool ".aztec-kv" is already in use`) and the wallet could not open. Each store now has its own pool (`.aztec-kv-<store>`), which also makes the sign-out wipe find them again. A wallet open in another tab is reported as such | `test/unit/aztec/store-pools.test.ts` |
-| Test-network texts in the user flow | **Removed (#41, #42).** Wallet panel, send/shield/unshield forms (symbol HLC, never the internal slot), agreement cards and composer, chat menus, payment message. Remaining: public and legal pages, pending the decision above | PR #41, #42 |
+| Test-network texts in the user flow | **Removed (#41, #42).** Wallet panel, send/shield/unshield forms (never the internal slot), agreement cards and composer, chat menus, payment message. Remaining: public and legal pages, pending the decision above | PR #41, #42 |
 | Dead ends with real funds | **Fixed (wallet no-dead-ends PR).** An account waiting for Fee Juice is offered the bridge in the wallet panel (it was only in Settings); the Fee Juice balance and an Add button are always shown on Alpha; a failed balance read never turns an open wallet into an error or a confirmed payment into a failed one; a transaction not confirmed in time stays pending with "check before sending again" | `test/unit/aztec/wallet-no-dead-ends.test.ts` |
-| First real run on Alpha | **Pending.** Open the wallet with a fresh account, bridge a small amount of AZTEC, let the account deploy, receive and send a small HLC amount, in one browser tab. Record the transaction hashes here | — |
+| First real run on Alpha | **Pending.** Open the wallet with a fresh account, bridge a small amount of AZTEC, let the account deploy, receive and send a small test token amount, in one browser tab. Record the transaction hashes here | — |
 | Wallet without tokens on Alpha | Opens with Fee Juice only; Shield, Unshield and Send hidden until a token is configured (PR #40) | `isWalletConfigured`, `hasPrivateTokens` in `lib/aztec/wallet/config.ts` |
-| Token HLC | Deployed by the operator: `0x2cd0f3775d129210ecf2165e338e1b6b708f2243ac1b30feb0ac49875366e55d`, admin `0x01c7e18f1751ea94e3d63aad2d0b7221642ad299454f769103f0d32364ce549b`, deploy tx `0x0dfc7146b9f807432d06bccf43d3cea88e849455f8f62372ea2b93d41be29136`. Name "Humanity Ledger Corp.", symbol HLC, 6 decimals. Issued by Humanity Ledger; not backed by and unrelated to USDC (the wallet slot `USDC` is internal and never shown). Supply is not capped by the contract: the admin can mint | `deployments/aztec-mainnet.json` (`tokens`) |
-| HLC confirmed on the node | **Confirmed** by the mainnet preflight (run 42990431384): deploy transaction checkpointed in L2 block 24544; instance class `0x067df4ddda0b0872ef604f47f3681d5e8c0de98280ac6b79963851c055ba91e0`, deployer = admin; `checkTokenInstance` ok against the Token of noir-contracts.js 6.0.0. Block and class recorded from that run | `test/live/aztec-mainnet-preflight.live.test.ts` |
-| Build check | `scripts/aztec/check-alpha-config.mjs` runs before `next build`: tokens and caps must match the record. Mode `strict` in the Dockerfile since HLC was confirmed: a mismatch fails the build and the previous deployment keeps running (`AZTEC_ALPHA_CONFIG_CHECK=warn` only to diagnose) | `test/unit/aztec/check-alpha-config.test.ts` |
+| Test token | Deployed by the operator: `0x2cd0f3775d129210ecf2165e338e1b6b708f2243ac1b30feb0ac49875366e55d`, admin `0x01c7e18f1751ea94e3d63aad2d0b7221642ad299454f769103f0d32364ce549b`, deploy tx `0x0dfc7146b9f807432d06bccf43d3cea88e849455f8f62372ea2b93d41be29136`. Six decimals. Issued by the operator; not backed by and unrelated to USDC (the wallet slot `USDC` is internal and never shown). Supply is not capped by the contract: the admin can mint | `deployments/aztec-mainnet.json` (`tokens`) |
+| The test token confirmed on the node | **Confirmed** by the mainnet preflight (run 42990431384): deploy transaction checkpointed in L2 block 24544; instance class `0x067df4ddda0b0872ef604f47f3681d5e8c0de98280ac6b79963851c055ba91e0`, deployer = admin; `checkTokenInstance` ok against the Token of noir-contracts.js 6.0.0. Block and class recorded from that run | `test/live/aztec-mainnet-preflight.live.test.ts` |
+| Build check | `scripts/aztec/check-alpha-config.mjs` runs before `next build`: tokens and caps must match the record. Mode `strict` in the Dockerfile since the test token was confirmed: a mismatch fails the build and the previous deployment keeps running (`AZTEC_ALPHA_CONFIG_CHECK=warn` only to diagnose) | `test/unit/aztec/check-alpha-config.test.ts` |
 | Agreements on Alpha | **Off.** `contracts` in the record is empty, so `agreement-policy.ts` refuses every escrow and stream whatever the caps. The escrow and stream artifacts also predate the deposit and creation nullifiers (`deployments/aztec-pending-recompile.json`): they are recompiled and run on testnet before anything is published on Alpha | `test/unit/aztec/agreement-policy.test.ts` |
 | Exits-only mode | In the code (`lib/aztec/value-mode.ts`), not set in Railway, so the mode is `open`. To stop new value without a deploy: set `AZTEC_VALUE_MODE=exits-only` on the service (read at every new value action through `/api/aztec/value-mode`; unreachable or unknown means exits-only) | `lib/aztec/value-mode.ts` |
 | Public texts | The legal and documentation pages (`lib/docs/pages/legal.ts`, `protocol.ts`) and the site metadata still say the wallet runs only on the test network, and the legal page says it will not be connected to a network with real value before an audit. Switching production to Alpha contradicts that text; the decision is open and not part of the 11 November PR | `lib/docs/pages/legal.ts` |
@@ -225,7 +225,7 @@ An external review cannot be done in code. `docs/AUDIT_SCOPE.md` lists what a re
 
 - **Reachable by December if G2, G3, G5 and G6 are done:** a limited Alpha release of agreements: deployed and recorded classes, small per-token caps, an explicit "unaudited" acknowledgement, Fee Juice for fees. Every instance recorded with its transaction hash and block, checked weekly by the preflight.
 - **Not reachable by December:** an external audit (G8), and therefore any claim that the contracts are audited or that agreements are safe for significant amounts.
-- **Who deploys:** the deployment on Alpha spends real Fee Juice and is signed by Humanity Ledger's own account. It is run by the operator, after the same script has run on testnet, never by an automated agent.
+- **Who deploys:** the deployment on Alpha spends real Fee Juice and is signed by Ledger Chat's own account. It is run by the operator, after the same script has run on testnet, never by an automated agent.
 
 ## Order of work
 

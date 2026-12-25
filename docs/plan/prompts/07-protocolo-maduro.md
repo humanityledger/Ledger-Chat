@@ -38,12 +38,11 @@ deployments/aztec-mainnet.json, aztec-testnet.json
 Contratos propios en Alpha
 Ninguno (contracts: []), audit: null
 manifiesto
-HLC
-Token de prueba sin valor (PA-1). Instancia 0x1f49571a… con el nombre «Humanity Ledger Corp.», renamePending: true. El preflight lee del nodo ese nombre, HLC y 6 decimales
+El token de prueba
+Token de prueba sin valor (PA-1). Instancia 0x1f49571a… con el nombre «[sociedad inexistente]», renamePending: true. El preflight lee del nodo ese nombre, el token de prueba y 6 decimales
 preflight (run 44528238648)
 Ensayo del redespliegue en testnet
 El workflow existe (#191) pero nunca ha corrido: quedó en cola
-hlc-redeploy-rehearsal.yml
 Alpha cerrada
 enabled: false; distributor: null; sin términos firmados (ALPHA_TERMS_* vacías); sin presupuesto de Fee Juice
 closedAlpha, Railway
@@ -113,12 +112,10 @@ Antes de cada paquete, mira en main qué existe ya. Lo que ya esté hecho no se 
 • Comprueba en /api/health que están aplicadas 20261119140000_alpha_admission y 20261119150000_fee_juice_grants.
 • Añade a /api/health el commit desplegado y la última migración aplicada, sin datos sensibles.
 • Aceptación: healthcheck en verde en dos despliegues seguidos y un test que fija la forma de /api/health.
-2. Ensayo y redespliegue de HLC Test Token
-• Lanza hlc-redeploy-rehearsal.yml (#191). Si falla, corrígelo hasta que pase.
+2. Ensayo y redespliegue de token de prueba
 • Registra el hash y el bloque en deployments/aztec-testnet.json (e2eRuns).
-• Después, el operador sigue docs/alpha/HLC_REDEPLOY_RUNBOOK.md.
 • El agente lanza el preflight y abre el PR que retira 0x1f49571a… y registra la instancia nueva.
-• Aceptación: el preflight lee «HLC Test Token» y 6 decimales y la clase es la del Token estándar; nada lleva ya renamePending.
+• Aceptación: el preflight lee el nombre neutro y 6 decimales y la clase es la del Token estándar; nada lleva ya renamePending.
 3. Alpha cerrada lista para el primer código
 • Ya existe: distribuidor obligatorio, términos con hash, sanciones y edad, la pantalla /alpha y el registro de Fee Juice.
 • Falta:
@@ -130,7 +127,7 @@ Antes de cada paquete, mira en main qué existe ya. Lo que ya esté hecho no se 
 4. Contratos de la ola 1: PrivateEscrow y PaymentStream
 • Recompila con v6.0.0 e imprime los ids de clase. Deben coincidir con closedAlpha.classes. Si no coinciden, se actualiza el registro, nunca se inventa.
 • aztec test en cada carpeta, con pruebas TXE de:
-    ◦ el límite de 100 HLC (MAX_AMOUNT, OD-2);
+    ◦ el límite de 100 tokens de prueba (MAX_AMOUNT, OD-2);
     ◦ la comisión a cero (OD-7);
     ◦ que las salidas nunca se bloqueen;
     ◦ los ataques conocidos de la revisión interna.
@@ -177,7 +174,7 @@ Muros que no se cruzan.
     ◦ audit: null. Se habla de «revisión interna de seguridad».
     ◦ Nunca se dice «partner», «oficial», «respaldado por», «anónimo» ni «imposible de rastrear».
     ◦ No se inventan ids de clase, hashes, bloques, cifras, auditorías ni citas.
-• HLC. Es un token de prueba sin valor. No se vende, no se ofrece y no se lanza. Nada de airdrop, preventa, recompra, staking ni listado.
+• Token de prueba. No tiene valor. No se vende, no se ofrece y no se lanza. Nada de airdrop, preventa, recompra, staking ni listado.
 • Comunidades. communityMls sigue en false. Las publicaciones se guardan legibles en el servidor, y ningún texto dice que estén cifradas de extremo a extremo.
 • Archivos protegidos. No se editan lib/docs/pages/legal.ts ni protocol.ts. /api/aztec/sponsor sigue en 410 y /api/studio/ en STUDIO_LOCKED.
 • Interruptores que solo el operador cambia, en un PR que él fusiona: closedAlpha.enabled, closedAlpha.distributor, CUSDC_GATES, communityMls y verifiedOnChain.
@@ -186,7 +183,7 @@ Muros que no se cruzan.
 Decisión
 Quién
 Por defecto mientras no decida
-Quién reparte HLC (MiCA, art. 4.1.a)
+Quién reparte el token de prueba (MiCA, art. 4.1.a)
 Abogado y el operador
 distributor: null: nadie reparte
 Firma de los anexos I a IV y nota sobre CASP
@@ -212,7 +209,7 @@ Definición de terminado.
 [ ] Paquetes 1 a 10 en PRs con todos los checks obligatorios en verde y aztec test en verde en cada carpeta de contrato.
 [ ] Cada despliegue en testnet o en Alpha tiene en el registro su hash, su bloque y el run del preflight que lo confirma.
 [ ] El código impide:
-    ◦ repartir HLC sin distribuidor;
+    ◦ repartir el token de prueba sin distribuidor;
     ◦ admitir a un tester sin términos firmados ni comprobaciones;
     ◦ registrar Fee Juice sin presupuesto;
     ◦ listar cUSDC sin sus puertas;

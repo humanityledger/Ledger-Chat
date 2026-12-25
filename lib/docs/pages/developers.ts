@@ -5,13 +5,13 @@ export const developers: DocPage = {
   href: "/docs/developers",
   label: "Developers",
   title: "Developers",
-  summary: "Everything you need to read, run and contribute to the Humanity Ledger code.",
+  summary: "Everything you need to read, run and contribute to the Ledger Chat code.",
   keywords: ["developer", "developers", "api", "sdk", "code", "github", "repository", "run locally", "contribute", "setup", "install", "stack", "env"],
   updated: "2026-11-25",
   blocks: [
     {
       t: "p",
-      text: "The Humanity Ledger source code is public. If you want to know what the product does, the [repository](https://github.com/humanityledger/Ledger-Chat) is a better answer than any page we write, including this one. It is open source under MIT OR Apache-2.0, at your option, so you may also modify and redistribute it. Security reports are welcome under [Report a vulnerability](/docs/bug-bounty).",
+      text: "The Ledger Chat source code is public. If you want to know what the product does, the [repository](https://github.com/humanityledger/Ledger-Chat) is a better answer than any page we write, including this one. It is open source under MIT OR Apache-2.0, at your option, so you may also modify and redistribute it. Security reports are welcome under [Report a vulnerability](/docs/bug-bounty).",
     },
     {
       t: "cards",

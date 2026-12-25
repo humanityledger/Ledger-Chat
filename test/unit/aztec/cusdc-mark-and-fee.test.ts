@@ -16,7 +16,7 @@ const AZ = 10n ** 18n;
 describe('the cUSDC mark', () => {
   it('belongs to USDC and cUSDC only, with a lock for the confidential form', () => {
     expect(['cUSDC', 'USDC', 'usdc', 'USDC.e'].every(hasUsdcMark)).toBe(true);
-    expect(['HLC', 'ETH', 'USDT', 'cUSDT', '', undefined].some((s) => hasUsdcMark(s as any))).toBe(false);
+    expect(['TKN', 'ETH', 'USDT', 'cUSDT', '', undefined].some((s) => hasUsdcMark(s as any))).toBe(false);
     expect(isConfidentialUsdc('cUSDC')).toBe(true);
     expect(isConfidentialUsdc('USDC')).toBe(false);
   });

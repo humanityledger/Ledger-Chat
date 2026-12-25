@@ -1,5 +1,5 @@
 // contracts/aztec/identity/src/main.nr
-// Humanity Ledger Protocol — IdentityCredential (Aztec v6.0.0 Native Contract)
+// Ledger Chat — IdentityCredential (Aztec v6.0.0 Native Contract)
 //
 // ══════════════════════════════════════════════════════════════════════════════
 // SECURITY PROPERTIES

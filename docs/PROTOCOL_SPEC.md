@@ -1,10 +1,10 @@
-# Humanity Ledger Protocol
+# Ledger Chat Protocol
 ## Complete Normative Protocol and Implementation Specification
 **Version 1.0 — Normative Specification (HL-SPEC-2026.1)**
 
-> **Normative Authority Notice**: This document is the authoritative specification for the Humanity Ledger protocol. Protocol implementations are conformant only when every acceptance criterion (A1–A7) is met and demonstrated by automated verification suites. All documentation, status trackers, and public materials are subordinate to this specification.
+> **Normative Authority Notice**: This document is the authoritative specification for the Ledger Chat protocol. Protocol implementations are conformant only when every acceptance criterion (A1–A7) is met and demonstrated by automated verification suites. All documentation, status trackers, and public materials are subordinate to this specification.
 
-> **Deployment status (14 November 2026).** The private payment path of this specification runs on Aztec Alpha (Ethereum L1 chain 1): the first private payment from Ledger Chat on Aztec Alpha, 14 November 2026: transfer `0x1eb2bb76…40a5` in L2 block 29012 (HLC `0x1f49571a…24e5` deployed in block 28992), confirmed by the mainnet preflight run 43583640304. Acceptance criteria that name the Aztec testnet remain the reproducible path for outside reviewers; the record above is in `deployments/aztec-mainnet.json`.
+> **Deployment status (14 November 2026).** The private payment path of this specification runs on Aztec Alpha (Ethereum L1 chain 1): the first private payment from Ledger Chat on Aztec Alpha, 14 November 2026: transfer `0x1eb2bb76…40a5` in L2 block 29012 (the test token `0x1f49571a…24e5` deployed in block 28992), confirmed by the mainnet preflight run 43583640304. Acceptance criteria that name the Aztec testnet remain the reproducible path for outside reviewers; the record above is in `deployments/aztec-mainnet.json`.
 
 ---
 
@@ -131,13 +131,13 @@ Implementations must strictly adhere to the following prohibitions:
 
 ## 7. Conformity and Maturity
 
-The Humanity Ledger protocol reaches the target maturity defined by this specification only when tasks T1–T15 are complete and acceptance criteria A1–A7 are demonstrated. Until that moment, the protocol remains below the target, regardless of internal scores or declarations. This document is normative. Implementation that deviates from it is non conformant.
+The Ledger Chat protocol reaches the target maturity defined by this specification only when tasks T1–T15 are complete and acceptance criteria A1–A7 are demonstrated. Until that moment, the protocol remains below the target, regardless of internal scores or declarations. This document is normative. Implementation that deviates from it is non conformant.
 
 ---
 
 ## 8. Circuit Migration and Versioning Policy (Normative)
 
-All Zero Knowledge circuits in Humanity Ledger (`circuits/escrow`, `circuits/streams`, `circuits/identity`) and their corresponding UltraHonk verification keys (VK) are governed by this migration and lifecycle policy:
+All Zero Knowledge circuits in Ledger Chat (`circuits/escrow`, `circuits/streams`, `circuits/identity`) and their corresponding UltraHonk verification keys (VK) are governed by this migration and lifecycle policy:
 
 ### 8.1 Verification Key Immutability and Versioning
 - Each circuit build generates a deterministic verification key hash: $\mathrm{VK}_{v} = \mathrm{Poseidon2}(\mathrm{vkBytes}_{v})$.
@@ -170,7 +170,7 @@ When $\mathrm{VK}_{v+1}$ becomes `ACTIVE`:
 
 ## 9. Fortification Against Sophisticated Adversaries (300-Item Checklist)
 
-To defend against advanced persistent threats (APTs) and nation state cyber operations (such as the Lazarus Group / APT38), the Humanity Ledger protocol incorporates a canonical, defense in depth fortification checklist comprising 300 concrete, measurable items:
+To defend against advanced persistent threats (APTs) and nation state cyber operations (such as the Lazarus Group / APT38), the Ledger Chat protocol incorporates a canonical, defense in depth fortification checklist comprising 300 concrete, measurable items:
 
 - **Normative Document**: [`docs/FORTIFICATION_CHECKLIST.md`](FORTIFICATION_CHECKLIST.md)
 - **Automated Verification Suite**: [`test/fortification.test.ts`](../test/fortification.test.ts)
@@ -190,4 +190,4 @@ Every pull request modifying circuits, cryptography, contracts, or private state
 ---
 
 ### Historical Archive Note
-*The prior high level Spanish overview document (Humanity Ledger - Protocol Specification v0.1) has been superseded by this normative specification and is retained in `docs/archive/PROTOCOL_SPEC_HISTORICAL_ES.md` for historical traceability.*
+*The prior high level Spanish overview document (Ledger Chat - Protocol Specification v0.1) has been superseded by this normative specification and is retained in `docs/archive/PROTOCOL_SPEC_HISTORICAL_ES.md` for historical traceability.*
