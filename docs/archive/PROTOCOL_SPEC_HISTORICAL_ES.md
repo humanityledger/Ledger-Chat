@@ -1,4 +1,4 @@
-# HUMANITY LEDGER - PROTOCOL SPECIFICATION (HISTORICAL ARCHIVE)
+# LEDGER CHAT - PROTOCOL SPECIFICATION (HISTORICAL ARCHIVE)
 *Archived on October 31, 2026. This document is historical and non-normative. The single normative source of truth is `docs/PROTOCOL_SPEC.md`.*
 
 ---
@@ -6,7 +6,7 @@
 ## I. VISIÓN Y ARQUITECTURA FUNDACIONAL
 
 **Objetivo Rector:**
-Humanity Ledger es una infraestructura modular, composable, multi-cliente y privacy-first. Ledger Chat es el **primer cliente/producto** del ecosistema, no el propio protocolo. Toda decisión estructural debe permitir la creación de múltiples aplicaciones en el futuro (identidad, pagos, provenance, miniapps) sin necesidad de reescribir el core backend.
+Ledger Chat es una infraestructura modular, composable, multi-cliente y privacy-first. Ledger Chat es el **primer cliente/producto** del ecosistema, no el propio protocolo. Toda decisión estructural debe permitir la creación de múltiples aplicaciones en el futuro (identidad, pagos, provenance, miniapps) sin necesidad de reescribir el core backend.
 
 **Principio Maestro:**
 > No construir ninguna nueva funcionalidad que obligue a rehacer Identity, Messaging, Privacy, Payments, Data o Settlement. Ledger Chat no es la aplicación alrededor de la cual se construye el protocolo, sino su primer consumidor de referencia.

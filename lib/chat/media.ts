@@ -1,5 +1,5 @@
 /**
- * Humanity Ledger - Encrypted Media Engine
+ * Ledger Chat - Encrypted Media Engine
  * Encrypts files locally before uploading to IPFS. The decryption key is sent
  * securely via the XMTP channel. The IPFS host never sees the raw file.
  */

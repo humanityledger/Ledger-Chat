@@ -1,5 +1,5 @@
 /**
- * lib/payments/cusdc-public.ts: cUSDC for everyone in the private wallet, replacing HLC.
+ * lib/payments/cusdc-public.ts: cUSDC for everyone in the private wallet.
  *
  * The operator's switch is `cusdcPublic.enabled` in deployments/aztec-mainnet.json, off by default
  * and changed only in a pull request. Turning it on does not mark any of CUSDC_GATES as met: they

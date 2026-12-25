@@ -1,4 +1,4 @@
-# HUMANITY LEDGER — MASTER UPGRADE PROMPT FOR CLAUDE OPUS 5.5
+# LEDGER CHAT — MASTER UPGRADE PROMPT FOR CLAUDE OPUS 5.5
 **Target Model:** Claude 3.5 Sonnet / Claude 3.7 Sonnet / Claude Opus 5.5 (Maximum Reasoning & Cryptographic Rigor)  
 **Protocol Alignment:** Aztec Labs Standards & True zk.money Parity  
 **Target Environment:** Mobile Safari (iOS), Android Chrome, Desktop, Railway Production  
@@ -8,7 +8,7 @@
 
 ## 1. PROTOCOL STATUS & HONEST CODE AUDIT
 
-Before writing code or architecting changes, you must understand the exact current state of Humanity Ledger (`ledgerchat.org`). We have completed an exhaustive audit of the codebase:
+Before writing code or architecting changes, you must understand the exact current state of Ledger Chat (`ledgerchat.org`). We have completed an exhaustive audit of the codebase:
 
 ### Current Reality: What is Live vs What is Simulated
 1. **Authentication & Identity (REAL):** 
@@ -32,11 +32,11 @@ Before writing code or architecting changes, you must understand the exact curre
 
 ## 2. CRITICAL MISSION OBJECTIVES
 
-We must graduate Humanity Ledger from simulated testnet features to a sovereign, institutional protocol that Aztec Labs will officially validate and celebrate:
+We must graduate Ledger Chat from simulated testnet features to a sovereign, institutional protocol that Aztec Labs will officially validate and celebrate:
 
 ```mermaid
 flowchart TD
-    A["Humanity Ledger Protocol"] --> B["1. Mobile Signing (Safari/Chrome Native)"]
+    A["Ledger Chat Protocol"] --> B["1. Mobile Signing (Safari/Chrome Native)"]
     A --> C["2. Aztec Brand System & Docs (/docs/brand)"]
     A --> D["3. Chat Feature Hardening (+ Menu & Audio)"]
     A --> E["4. Communities Resilience & Sober UI"]

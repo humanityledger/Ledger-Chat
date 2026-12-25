@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Create an issue report to help improve Humanity Ledger
+about: Create an issue report to help improve Ledger Chat
 title: '[BUG] '
 labels: bug
 assignees: ''

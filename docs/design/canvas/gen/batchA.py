@@ -6,7 +6,7 @@ screen('Ajustes.dc.html', 'Ajustes', header('Ajustes'), f'''
     {me}
     {card(row('user', 'Cuenta', 'Nombre, foto, nombre de usuario', href='AjustesCuenta.dc.html') + row('lock', 'Seguridad', 'Passkeys, bloqueo de la app', href='AjustesSeguridad.dc.html') + row('shield', 'Privacidad', 'Quién te escribe y qué se ve', href='Privacidad.dc.html') + row('device', 'Dispositivos', '3 enlazados', href='Dispositivos.dc.html') + row('help', 'Ayuda y estado del servicio', href='Ayuda.dc.html'))}
     {card(row('chat', 'Chats', 'Mensajes temporales, copias', href='AjustesChats.dc.html') + row('bell', 'Notificaciones', 'Solo el nombre', href='Notificaciones.dc.html') + row('palette', 'Apariencia', 'Claro', href='Apariencia.dc.html') + row('db', 'Almacenamiento y datos', '1,9 GB en este dispositivo', href='AjustesAlmacenamiento.dc.html') + row('globe', 'Idioma', 'Español', href='AjustesIdioma.dc.html'))}
-    <p class="help" style="margin: 0">Ledger Chat [VERSIÓN] · Humanity Ledger</p>''')
+    <p class="help" style="margin: 0">Ledger Chat [VERSIÓN] · ledgerchat.org</p>''')
 
 # 17 Cuenta y perfil
 screen('AjustesCuenta.dc.html', 'Cuenta y perfil', header('Cuenta'), f'''

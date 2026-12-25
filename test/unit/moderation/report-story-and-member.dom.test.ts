@@ -97,7 +97,8 @@ describe('the screens', () => {
 
   it('the sheets send the chosen reason, a child at risk included', async () => {
     const sent: any[] = [];
-    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => { if (init?.method === 'POST') sent.push([url, JSON.parse(String(init.body))]); return new Response('{}'); });
+    // Reports only: the sheets also ask for the names on the screen (/api/user/profiles), some moments later.
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => { if (url === '/api/moderation/report') sent.push([url, JSON.parse(String(init.body))]); return new Response('{}'); });
     const { StoryReport } = await import('@/components/chat/status/StoryReport');
     let close = await mount(React.createElement(StoryReport, { story, authorName: 'Ana', onClose: () => {} }));
     await pick('A child is at risk');

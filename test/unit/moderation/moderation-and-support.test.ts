@@ -260,7 +260,7 @@ describe('coin marks', () => {
   it('the four public tip coins show a real mark', () => {
     for (const t of PUBLIC_TIP_TOKENS) expect(hasTokenMark(t.symbol), t.symbol).toBe(true);
     expect(hasUsdcMark('cUSDC')).toBe(true);
-    expect(hasTokenMark('HLC')).toBe(false);
+    expect(hasTokenMark('TKN')).toBe(false);
   });
   it('the files exist, are plain SVG and are attributed', () => {
     for (const f of ['eth', 'usdt', 'dai']) {

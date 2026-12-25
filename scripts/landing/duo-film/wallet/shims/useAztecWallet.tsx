@@ -28,8 +28,7 @@ const wallet = {
   unshield: async () => {},
   addSender: async () => {},
   // A tester's account issues nothing (only the token's admin does): as client.ts answers for them.
-  issuableTokens: () => [] as string[],
-  issue: async () => {}, faucet: async () => {}, deployHlcTestToken: async () => {}, firstPaymentWithNewToken: async () => {},
+  faucet: async () => {},
   subscribe: (l: (s: Snap) => void) => { listeners.add(l); return () => { listeners.delete(l); }; },
 };
 

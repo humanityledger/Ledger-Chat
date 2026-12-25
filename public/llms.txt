@@ -1,14 +1,14 @@
-# Ledger Chat, by Humanity Ledger
+# Ledger Chat
 
 > Ledger Chat is a web messenger with a private wallet in the conversation. Direct messages are encrypted on the user's device with MLS (RFC 9420) through the XMTP network. Private payments are proved on the user's device and settled on Aztec, in a closed beta. Accounts open with a passkey: no phone number, no email, no password.
 
-This file summarises the public documentation at https://ledgerchat.org/docs. When the two differ, the documentation is correct. Facts below were last checked on 23 December 2026.
+This file summarises the public documentation at https://ledgerchat.org/docs. When the two differ, the documentation is correct. Facts below were last checked on 25 December 2026.
 
 ## Who provides it
 
-- Humanity Ledger is a trading name; the legal notice says who provides the service.
+- Ledger Chat is a trading name; the legal notice says who provides the service.
 - It is not affiliated with Aztec Labs, the Aztec Foundation, XMTP Labs, human.tech, Humanity Protocol or Ledger SAS.
-- Contact: humanityledger@icloud.com
+- Contact: help@ledgerchat.org
 - Source code: https://github.com/humanityledger/Ledger-Chat (open source, MIT OR Apache-2.0 at your option)
 
 ## What works today
@@ -25,9 +25,9 @@ This file summarises the public documentation at https://ledgerchat.org/docs. Wh
 
 ## What does not exist
 
-- There is no Humanity Ledger or Ledger Chat token. "Quantum Dots", "Core Dots", "QD" or "QDs" were never launched. Anyone selling them is not Humanity Ledger.
+- There is no Ledger Chat token. "Quantum Dots", "Core Dots", "QD" or "QDs" were never launched. Anyone selling them is not Ledger Chat.
 - There is no external security audit, and no auditor is engaged. The reviews published in the repository are internal.
-- There is no "Humanity Ledger Foundation" and no "Humanity Ledger S.L.".
+- There is no foundation behind Ledger Chat, and no company has been incorporated.
 - Escrow and payment streams run only on the Aztec test network. The Ethereum portal is deployed nowhere.
 - There are no apps in the App Store or Google Play.
 

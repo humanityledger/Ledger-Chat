@@ -1,4 +1,4 @@
-﻿# Humanity Ledger — Load Test Plan
+﻿# Ledger Chat — Load Test Plan
 **Version 1.0 — 2026-10-31**  
 **Authority**: Directive Section 4.2
 
@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-This document defines the load testing strategy for Humanity Ledger server-side infrastructure. ZK proof generation and private state remain client-side (Aztec PXE) and are not load-tested here — only the Next.js application server, API endpoints, and supporting services are in scope.
+This document defines the load testing strategy for Ledger Chat server-side infrastructure. ZK proof generation and private state remain client-side (Aztec PXE) and are not load-tested here — only the Next.js application server, API endpoints, and supporting services are in scope.
 
 **Primary Milestone**: 10,000 concurrent user connections with < 500ms p95 API response time.
 

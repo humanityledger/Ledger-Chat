@@ -1,7 +1,7 @@
-# Humanity Ledger — Product Scope Definition (I-028)
+# Ledger Chat — Product Scope Definition (I-028)
 
 ## 1. Core Architecture (Production)
-The production core of Humanity Ledger is strictly focused on sovereign privacy:
+The production core of Ledger Chat is strictly focused on sovereign privacy:
 - **Direct Messaging**: 1:1 end-to-end encrypted messaging powered by the XMTP protocol. Server stores zero plaintext message content.
 - **Communities**:
   - *Private Communities*: XMTP MLS end-to-end encrypted groups.

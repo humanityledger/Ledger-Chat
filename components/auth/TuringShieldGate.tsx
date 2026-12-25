@@ -986,7 +986,7 @@ export function TuringShieldGate({
               {locked ? (
                 <Lock size={26} strokeWidth={1.8} className="text-[#c0362c]" aria-hidden="true" />
               ) : (
-                <img src="/worldmap.png" alt={tr("Humanity Ledger")} className="w-full h-full object-contain" />
+                <img src="/brand/ledger-chat/logo/ledger-chat-icon.svg" alt={tr("Ledger Chat")} className="w-full h-full object-contain" />
               )}
             </div>
             <h1 className="text-[26px] text-[#141900] font-display font-normal leading-[1.06] tracking-[-0.045em]">
@@ -1283,7 +1283,7 @@ export function TuringShieldGate({
 
           {/* Footer */}
           <p className="text-center text-[12.5px] text-black/25 mt-5 font-medium">
-            {tr("Humanity Ledger")}
+            {tr("Ledger Chat")}
           </p>
         </motion.div>
       </AnimatePresence>

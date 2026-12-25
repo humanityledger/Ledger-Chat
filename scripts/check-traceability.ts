@@ -16,7 +16,7 @@ import path from 'node:path';
 
 function main() {
   console.log('===============================================================');
-  console.log('Humanity Ledger — Traceability & Status Consistency CI Verifier');
+  console.log('Ledger Chat — Traceability & Status Consistency CI Verifier');
   console.log('===============================================================\n');
 
   const root = process.cwd();

@@ -1,8 +1,8 @@
-# Humanity Ledger — Traceability Matrix
+# Ledger Chat — Traceability Matrix
 ## Mapping Public Security and Privacy Claims to Normative Properties (P1–P6) and Test Procedures
 **Version 1.0 — Normative Traceability Baseline**
 
-This document satisfies Task **T2** of the Humanity Ledger Protocol Complete Normative Maturity and Implementation Specification (`docs/PROTOCOL_SPEC.md`). Every claim made in public-facing materials (`README.md`, `docs/STATUS.md`, and application UI) and every Acceptance Criterion (**A1–A7**) is mapped to a normative security property, an automated verification procedure, and the commit hash at which it was verified. Any claim without an automated test is explicitly designated as **ASPIRATIONAL**.
+This document satisfies Task **T2** of the Ledger Chat Protocol Complete Normative Maturity and Implementation Specification (`docs/PROTOCOL_SPEC.md`). Every claim made in public-facing materials (`README.md`, `docs/STATUS.md`, and application UI) and every Acceptance Criterion (**A1–A7**) is mapped to a normative security property, an automated verification procedure, and the commit hash at which it was verified. Any claim without an automated test is explicitly designated as **ASPIRATIONAL**.
 
 ---
 

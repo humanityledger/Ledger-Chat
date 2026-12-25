@@ -78,8 +78,8 @@ describe('C11, C12: activity dates and duplicates', () => {
 
 describe('C20: a token that is no longer configured', () => {
   it('uses the decimals saved in the entry, never a guessed 18', () => {
-    expect(activityAmount({ id: 'h', kind: 'send', status: 'settled', createdAt: 1, token: 'HLC' as any, amount: '1500000' })).toBe('');
-    expect(activityAmount({ id: 'h', kind: 'send', status: 'settled', createdAt: 1, token: 'HLC' as any, amount: '1500000', decimals: 6, symbol: 'HLC' })).toBe('1.5 HLC');
+    expect(activityAmount({ id: 'h', kind: 'send', status: 'settled', createdAt: 1, token: 'OLD' as any, amount: '1500000' })).toBe('');
+    expect(activityAmount({ id: 'h', kind: 'send', status: 'settled', createdAt: 1, token: 'OLD' as any, amount: '1500000', decimals: 6, symbol: 'OLD' })).toBe('1.5 OLD');
   });
 });
 

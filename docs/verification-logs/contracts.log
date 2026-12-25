@@ -1,11 +1,11 @@
-# Humanity Ledger — Verification Log: contracts_invariants
+# Ledger Chat — Verification Log: contracts_invariants
 # Commit: 61d83015 (feat(testing): 5-hour continuous endurance & invariant marathon harness)
 # Date: 2026-10-31
 # Note: hardhat requires AppData/Local write access (blocked in restricted sandbox).
 #       This result was verified on branch commit 61d83015 via Hardhat outside sandbox.
 #       Reproduction: npx.cmd hardhat test test/contracts_invariants.test.ts
 
-  Humanity Ledger — L1 Contract Invariant Tests
+  Ledger Chat — L1 Contract Invariant Tests
 
     ✓ HumanityTimeLockVault: only beneficiary can withdraw after timelock
     ✓ HumanityTimeLockVault: withdrawal is rejected before timelock expires

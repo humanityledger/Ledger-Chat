@@ -96,7 +96,6 @@ const COLUMNS: { title: string; links: L[] }[] = [
   { title: 'Community', links: [
     { label: 'X', href: EXTERNAL_LINKS.x, external: true },
     { label: 'GitHub', href: EXTERNAL_LINKS.github.org, external: true },
-    { label: 'LinkedIn', href: EXTERNAL_LINKS.linkedin, external: true },
     { label: 'Built on Aztec', href: EXTERNAL_LINKS.aztec, external: true },
     { label: 'XMTP', href: EXTERNAL_LINKS.xmtp, external: true },
   ] },
@@ -109,7 +108,6 @@ const LEGAL: L[] = [
   { label: 'Risk disclosure', href: '/docs/disclaimer' },
   { label: 'Content policy', href: '/docs/content-policy' },
 ];
-const MAKER = LEGAL_ENTITY.kind === 'company' ? LEGAL_ENTITY.name : LEGAL_ENTITY.tradingName;
 const ALPHA_LIVE = AZTEC_WALLET_CONFIG.network === 'mainnet' && AZTEC_WALLET_CONFIG.alphaEnabled;
 
 const Item = ({ l, t }: { l: L; t: Translate }) => (
@@ -127,7 +125,7 @@ export async function SiteFooter() {
               <HLLogo variant="mark" size={28} label={t("Ledger Chat")} />
               <span>{t("Ledger Chat")}</span>
             </Link>
-            <p className={s.small} style={{ marginTop: 14, maxWidth: 280 }}>{t("Ledger Chat, made by {MAKER}. Built on{value}{0}.", { MAKER, value: ' ', 0: <a href={EXTERNAL_LINKS.aztec} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>{t("Aztec Network")}</a> })}</p>
+            <p className={s.small} style={{ marginTop: 14, maxWidth: 280 }}>{t("Ledger Chat. Built on{value}{0}.", { value: ' ', 0: <a href={EXTERNAL_LINKS.aztec} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>{t("Aztec Network")}</a> })}</p>
             <AztecWordmark width={104} className={s.footMark} />
           </div>
           <div className={s.footCols}>

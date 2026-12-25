@@ -1,6 +1,6 @@
 # Names and logos: use policy and record of first use
 
-Ledger Chat, by Humanity Ledger. Owner: the provider named in the [legal notice](https://ledgerchat.org/docs/legal-notice). Contact: `humanityledger@icloud.com`.
+Ledger Chat. Owner: the provider named in the [legal notice](https://ledgerchat.org/docs/legal-notice). Contact: `help@ledgerchat.org`.
 
 This file was written on 25 November 2026 at the owner's request. It is a policy for using the project's names and a dated record of their use. It is not a licence: the code licences are in [`LICENSE`](LICENSE), and the third-party material is in [`NOTICE`](NOTICE). It has not been reviewed by counsel yet (operator decision OD-8: agents do not write binding legal texts).
 
@@ -9,12 +9,11 @@ This file was written on 25 November 2026 at the owner's request. It is a policy
 | Mark | What it identifies |
 |---|---|
 | **Ledger Chat™** | The encrypted messenger with private payments at `ledgerchat.org`, its web app, its documentation and this repository. |
-| **Humanity Ledger™** | The project and its operator. |
-| The logos | `public/logo-*.png`, `public/brand/` (except `public/brand/aztec/`), the app icons and favicons. |
+| The logos | `public/brand/` (except `public/brand/aztec/`), the app icons and favicons. |
 
-The marks are used by Humanity Ledger as unregistered marks (™). This file does not claim a registration. If one is granted, its number and office will be added here.
+The marks are used as unregistered marks (™). This file does not claim a registration. If one is granted, its number and office will be added here.
 
-The word "Ledger" on its own is not claimed. Humanity Ledger is not affiliated with Ledger SAS, Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech.
+The word "Ledger" on its own is not claimed. Ledger Chat is not affiliated with Ledger SAS, Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech.
 
 ## 2. What the code licences allow, and what they do not
 
@@ -35,8 +34,8 @@ The licences do not grant the names or the logos (Apache-2.0, section 6).
 - Offering a product, service, app, website or token under "Ledger Chat", or under a name likely to be confused with it in software, messaging, payments or finance. This includes the name joined to other words, spaced differently or with a suffix: "LedgerChat", "Ledger-Chat", "Ledger Chat AI", "LedgerChat Pro".
 - Using these names in a domain, an app store listing, a social account or a package name for such a product.
 - Using the logos, or logos and designs likely to be confused with them.
-- Running a modified version for other people while presenting it as Ledger Chat or as operated by Humanity Ledger.
-- Suggesting that Humanity Ledger endorses, audits or is affiliated with your product.
+- Running a modified version for other people while presenting it as Ledger Chat or as operated by us.
+- Suggesting that Ledger Chat endorses, audits or is affiliated with your product.
 
 A fork deployed for other people must carry another name and logo, and keep the attribution required by the licence.
 
@@ -58,7 +57,7 @@ The full history of this repository is the primary record. Commits are timestamp
 
 ## 6. Reporting a misuse
 
-Write to `humanityledger@icloud.com` with:
+Write to `help@ledgerchat.org` with:
 - the address of the product or page;
 - what in it uses the names or logos;
 - the date you saw it.

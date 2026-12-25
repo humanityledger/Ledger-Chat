@@ -5,7 +5,7 @@ Not a source file. Do not compile. Numbers are the authorized D5 baseline. No ot
 ```text
 // Escrow settlement only.
 // FEE_BPS = 50
-// MIN_FEE = 1000          // base units; 0.001 HLC at 6 decimals
+// MIN_FEE = 1000          // base units; 0.001 test tokens at 6 decimals
 // MAX_FEE_SHARE_BPS = 1000
 // TX_CAP = 5000000        // base units; refuse when fee is above this; do not clamp
 // DAILY_CAP             // rejected; do not declare this constant

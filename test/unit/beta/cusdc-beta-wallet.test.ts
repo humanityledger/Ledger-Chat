@@ -10,7 +10,7 @@ const reply = (body: unknown, status = 200) => (async () => new Response(JSON.st
 const broken = (async () => { throw new Error('offline'); }) as unknown as typeof fetch;
 
 describe('token list', () => {
-  const pub = [tok('USDC', 'HLC')];
+  const pub = [tok('USDC', 'TKN')];
   const withBeta = [...pub, tok('CUSDC', 'cUSDC')];
   it('lists cUSDC only for send or exits', () => {
     expect(tokensFor('hidden', { public: pub, withBeta })).toBe(pub);

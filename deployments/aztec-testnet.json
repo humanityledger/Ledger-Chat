@@ -1,5 +1,5 @@
 {
-  "$comment": "Machine-readable record of what Humanity Ledger has deployed on Aztec testnet. Checked against the live node by .github/workflows/aztec-deployments.yml (test/live/aztec-deployments.live.test.ts). docs/AZTEC_TESTNET_DEPLOYMENTS.md is the human-readable version of this file. Entries with tracksCurrentArtifact=true must match the artifact committed today; older entries keep the class they were deployed with, which the live check still confirms on the node.",
+  "$comment": "Machine-readable record of what Ledger Chat has deployed on Aztec testnet. Checked against the live node by .github/workflows/aztec-deployments.yml (test/live/aztec-deployments.live.test.ts). docs/AZTEC_TESTNET_DEPLOYMENTS.md is the human-readable version of this file. Entries with tracksCurrentArtifact=true must match the artifact committed today; older entries keep the class they were deployed with, which the live check still confirms on the node.",
   "network": {
     "name": "Aztec testnet (Alpha V6, Tierra)",
     "nodeUrl": "https://aztec-testnet.drpc.org",
@@ -139,7 +139,7 @@
       "keyed": false,
       "status": "not-deployed",
       "tracksCurrentArtifact": true,
-      "artifactSha256": "c7ee0a7adfd7e649fec4274f5cada83a273a2005b2e4f387f4e6f041ff256e04",
+      "artifactSha256": "325587156fa369ebdbfefe69a55132af234810736c30ecd3bb887569f83d973c",
       "note": "verify_and_claim takes the member with an authwit (H-1), the scope is H(msg_sender, app_scope) (SEC-I10), two grace slots for replaced roots (SEC-I11), an empty sanction root refused (L-1), constructor checks (R-2). Computed by getContractClassFromArtifact in CI Vitest from the artifacts the \"Aztec contracts\" workflow recompiled with Aztec 6.0.0 on 6 December 2026 (commit 53ff80f; TXE in run 47644077716): run 47645255663 printed it in the registry assertion, which failed only because this file still held the previous class. artifactSha256 matches lib/aztec/artifact-pins.ts. Not deployed: a testnet end-to-end run records its address."
     },
     {
@@ -199,11 +199,11 @@
       "keyed": false,
       "status": "not-deployed",
       "tracksCurrentArtifact": false,
-      "note": "Superseded on 18 November 2026 by the closed-alpha class (operator decisions OD-2 and OD-7: no protocol fee, at most 100 HLC). Never deployed, no address. Kept as history; it is not a current class.",
+      "note": "Superseded on 18 November 2026 by the closed-alpha class (operator decisions OD-2 and OD-7: no protocol fee, at most 100 tokens). Never deployed, no address. Kept as history; it is not a current class.",
       "supersededBy": "0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f"
     },
     {
-      "name": "PrivateEscrow, closed alpha wave 1: no protocol fee, at most 100 HLC (not deployed)",
+      "name": "PrivateEscrow, closed alpha wave 1: no protocol fee, at most 100 tokens (not deployed)",
       "address": null,
       "classId": "0x165090de7e22e636ed3c392069f26895eca9600c5355d5766265b84d59c6f143",
       "artifact": "contracts/aztec/escrow/target/private_escrow-PrivateEscrow.json",
@@ -216,7 +216,7 @@
       "supersededBy": "0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f"
     },
     {
-      "name": "PrivateEscrow, closed alpha wave 1 after the 6 December 2026 review: no protocol fee, at most 100 HLC (not deployed)",
+      "name": "PrivateEscrow, closed alpha wave 1 after the 6 December 2026 review: no protocol fee, at most 100 tokens (not deployed)",
       "address": null,
       "classId": "0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f",
       "artifact": "contracts/aztec/escrow/target/private_escrow-PrivateEscrow.json",
@@ -224,7 +224,7 @@
       "keyed": false,
       "status": "not-deployed",
       "tracksCurrentArtifact": true,
-      "artifactSha256": "ff3da38868e80bb9b39c589c78f42986269ac74ff8536fca11b8d0e2bf16f8a0",
+      "artifactSha256": "dd4f18892254b1dea4515ead5b51e4bd7f899b6ca9a9e228a02c3f68c0739185",
       "note": "Same alpha limits as the class it supersedes (FEE_BPS 0, MAX_AMOUNT 100_000_000, OD-2, OD-7), plus: claim and escrow_view select the note by depositor too (M-3); the depositor's own refund copy is delivered unconstrained. Computed by getContractClassFromArtifact in CI Vitest from the artifacts the \"Aztec contracts\" workflow recompiled with Aztec 6.0.0 on 6 December 2026 (commit 53ff80f; TXE in run 47644077716): run 47645255663 printed it in the registry assertion, which failed only because this file still held the previous class. artifactSha256 matches lib/aztec/artifact-pins.ts. Not deployed; closedAlpha.classes in aztec-mainnet.json names it."
     },
     {
@@ -260,11 +260,11 @@
       "keyed": false,
       "status": "not-deployed",
       "tracksCurrentArtifact": false,
-      "note": "Superseded on 18 November 2026 by the closed-alpha class (operator decisions OD-2 and OD-7: no protocol fee, at most 100 HLC). Never deployed, no address. Kept as history; it is not a current class.",
+      "note": "Superseded on 18 November 2026 by the closed-alpha class (operator decisions OD-2 and OD-7: no protocol fee, at most 100 tokens). Never deployed, no address. Kept as history; it is not a current class.",
       "supersededBy": "0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20"
     },
     {
-      "name": "PaymentStream, closed alpha wave 1: no protocol fee, at most 100 HLC (not deployed)",
+      "name": "PaymentStream, closed alpha wave 1: no protocol fee, at most 100 tokens (not deployed)",
       "address": null,
       "classId": "0x0f2ba459de8636b73e86365de0d9a8d775b3b82bc47f39333dd17deeef6fc1e3",
       "artifact": "contracts/aztec/streams/target/payment_stream-PaymentStream.json",
@@ -277,7 +277,7 @@
       "supersededBy": "0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20"
     },
     {
-      "name": "PaymentStream, closed alpha wave 1 after the 6 December 2026 review: no protocol fee, at most 100 HLC (not deployed)",
+      "name": "PaymentStream, closed alpha wave 1 after the 6 December 2026 review: no protocol fee, at most 100 tokens (not deployed)",
       "address": null,
       "classId": "0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20",
       "artifact": "contracts/aztec/streams/target/payment_stream-PaymentStream.json",
@@ -285,7 +285,7 @@
       "keyed": false,
       "status": "not-deployed",
       "tracksCurrentArtifact": true,
-      "artifactSha256": "6f1fbb6b20e2bcfe50e7b90b3b80babb65fd83809ebd978d3811db40ba1add81",
+      "artifactSha256": "5a69a9751d7bcef28d9ad3b1835e8ce782e893fed99da89fbc46dd92a286eac6",
       "note": "Same alpha limits as the class it supersedes (FEE_BPS 0, MAX_AMOUNT 100_000_000, OD-2, OD-7), plus: withdraw and stream_view select the note by sender too (M-3); notes the prover delivers to itself are unconstrained. Computed by getContractClassFromArtifact in CI Vitest from the artifacts the \"Aztec contracts\" workflow recompiled with Aztec 6.0.0 on 6 December 2026 (commit 53ff80f; TXE in run 47644077716): run 47645255663 printed it in the registry assertion, which failed only because this file still held the previous class. artifactSha256 matches lib/aztec/artifact-pins.ts. Not deployed; closedAlpha.classes in aztec-mainnet.json names it."
     }
   ],

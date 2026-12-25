@@ -1,6 +1,6 @@
 # LinkedIn
 
-Attach `social-preview.png` (or the 9:16 video when it exists) to the long version. Put the repository link in the first comment, not in the post. Tag no company page: Humanity Ledger is not affiliated with Aztec Labs, the Aztec Foundation or XMTP Labs.
+Attach `social-preview.png` (or the 9:16 video when it exists) to the long version. Put the repository link in the first comment, not in the post. Tag no company page: Ledger Chat is not affiliated with Aztec Labs, the Aztec Foundation or XMTP Labs.
 
 ## Long (English)
 
@@ -21,7 +21,7 @@ Where it stands, plainly:
 • private payments run in a closed technical beta on Aztec Alpha, in cUSDC, for at most 100 invited people, with a cap per payment
 • there is no external audit yet; when there is a report, it will be published in full
 • every payment recorded so far was between accounts I run
-• Humanity Ledger is not affiliated with Aztec Labs or XMTP Labs
+• Ledger Chat is not affiliated with Aztec Labs or XMTP Labs
 
 I wrote the repository so that an engineer can check every claim against the code in about fifteen minutes. There is even a check that fails the build if the documentation claims something the code does not do.
 
@@ -72,7 +72,7 @@ Dónde está, sin adornos:
 • los pagos privados funcionan en una beta técnica cerrada en Aztec Alpha, en cUSDC, para un máximo de 100 personas invitadas y con tope por pago
 • todavía no hay auditoría externa; cuando haya un informe, se publicará completo
 • todos los pagos registrados hasta hoy fueron entre cuentas que gestiono yo
-• Humanity Ledger no está afiliado a Aztec Labs ni a XMTP Labs
+• Ledger Chat no está afiliado a Aztec Labs ni a XMTP Labs
 
 Si quieres que los pagos privados dentro de la mensajería existan, lo más útil es leer el código, abrir un issue o dar una estrella al repositorio para que otros ingenieros lo encuentren. Enlace en el primer comentario.
 ```

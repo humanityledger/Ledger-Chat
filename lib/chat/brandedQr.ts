@@ -1,6 +1,6 @@
 /**
  * lib/chat/brandedQr.ts — the Ledger Chat QR code: round dots, rounded finder eyes and the
- * Humanity Ledger mark in a white disc at the centre, in the style of World App.
+ * world map in a white disc at the centre, in the style of World App.
  *
  * Built for scanning first:
  *   - error correction H (30 % of the code can be lost and it still reads);

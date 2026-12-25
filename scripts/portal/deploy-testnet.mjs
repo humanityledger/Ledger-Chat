@@ -1,6 +1,6 @@
 // scripts/portal/deploy-testnet.mjs
 //
-// Deploys the Humanity Ledger portal on the TEST networks only: HLPortal and the receiver factory
+// Deploys the Ledger Chat portal on the TEST networks only: HLPortal and the receiver factory
 // on Sepolia, PortalToken (zkETH, wrapped by the portal) on the Aztec test network. This is
 // docs/PORTAL.md §7.2: the run that has to pass before any mainnet decision. Mainnet is refused.
 //

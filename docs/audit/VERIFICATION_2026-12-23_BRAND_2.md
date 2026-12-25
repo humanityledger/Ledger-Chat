@@ -14,7 +14,7 @@ La primera vuelta leía el código. Esta abre las páginas y lee lo que pinta el
 | Isla de actividades | «Answer», «Undo» y «Call back» en tinta sobre tinta: no se leían. Ahora son lima. Ya estaba en producción |
 | Teléfono plegable de la portada (181 imágenes) y su película | Enseñaban la app de noviembre. Llevan las pantallas de hoy (`scripts/landing/duo_redress.py`); la película nueva dura 30 s |
 | Fotos de las manos de la portada | Pared azul grisácea; ahora lima |
-| Galería de `/docs/brand` y `/docs/guide` | Dibujos de noviembre, con azul, otra letra y un token que no existe («HLC»). Son capturas de la app con datos de ejemplo (`scripts/ui/press-shots.mjs`) |
+| Galería de `/docs/brand` y `/docs/guide` | Dibujos de noviembre, con azul, otra letra y un token que no existe. Son capturas de la app con datos de ejemplo (`scripts/ui/press-shots.mjs`) |
 | Portada del repositorio (`assets/launch`) | La tarjeta de pago, el diagrama y la tarjeta social, redibujados |
 | Llamadas, avisos, correos, ventana de conectar wallet, página de país bloqueado, sin conexión y errores | Colores, letras o textos de antes |
 | Animaciones Lottie que se usan (5) | Grises, azul marino y otra lima (`scripts/brand/lottie.mjs`) |

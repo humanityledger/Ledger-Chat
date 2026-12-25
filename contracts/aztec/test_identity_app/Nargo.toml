@@ -1,7 +1,7 @@
 [package]
 name = "test_identity_app"
 type = "contract"
-authors = ["Humanity Ledger Protocol"]
+authors = ["Ledger Chat Protocol"]
 compiler_version = ">=1.0.0"
 
 # TEST ONLY. Same aztec-nr repository and tag as every other crate here (see ../identity/Nargo.toml).

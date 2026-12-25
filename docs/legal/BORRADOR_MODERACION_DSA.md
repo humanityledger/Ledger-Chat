@@ -45,7 +45,7 @@ Las micro y pequeñas empresas quedan exentas de algunas obligaciones (por ejemp
 
 ## 4. Decisiones abiertas
 
-1. **Dirección de contacto:** la del art. 11/12 y quién la atiende. Hoy es `humanityledger@icloud.com`.
+1. **Dirección de contacto:** la del art. 11/12 y quién la atiende. Hoy es `help@ledgerchat.org`.
 2. **Plazo de conservación** de evidencias, tickets y decisiones.
 3. **Recurso sin cuenta:** cómo recurre quien no puede abrir cuenta nueva (correo o formulario público).
 4. **Autoridades:** procedimiento para el art. 18 y para el material de abuso sexual infantil (a quién se avisa y en qué plazo).

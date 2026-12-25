@@ -3,7 +3,7 @@ export type Locale = 'en';
 //  Base dictionary shape (English is the source of truth) 
 const en = {
   metadata: {
-    title: 'Humanity Ledger',
+    title: 'Ledger Chat',
     description: 'The leading system identity and ledger analytics platform.',
   },
   nav: {
@@ -103,10 +103,10 @@ const en = {
             benefits: ["Historical volume rankings", "Transaction frequency data", "Wallet label identification", "Direct profile deep-links"]
           },
           {
-            title: "Humanity Ledger",
+            title: "Ledger Chat",
             category: "Protocol",
             description: "Elite identity for the next billion.",
-            detailedInfo: "Humanity Ledger is built on the principle of market transparency. We provide verified data directly from the blockchain for professional verifiers.",
+            detailedInfo: "Ledger Chat is built on the principle of market transparency. We provide verified data directly from the blockchain for professional verifiers.",
             benefits: ["Verified data streams", "Encrypted data persistence", "Elite grade architecture", "On-chain verification"]
           }
         ]
@@ -234,7 +234,7 @@ const en = {
           security: 'Security',
           attestation: 'Compliance'
       },
-      rights: '© 2026 Humanity Ledger. All rights reserved.'
+      rights: '© 2026 Ledger Chat. All rights reserved.'
   },
   countdown: {
       badge: 'Beyond the Horizon',
@@ -246,7 +246,7 @@ const en = {
       seconds: 'SECONDS'
   },
   ecosystem: {
-    title: 'Humanity Ledger',
+    title: 'Ledger Chat',
     subtitle: "Engineering trust. We don't sell hype, we sell verifiable architecture.",
     cat_core: 'Core Ecosystem',
     cat_attesting: 'Attesting & Security',

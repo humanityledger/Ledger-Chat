@@ -190,7 +190,7 @@ screen('WalletSeguridad.dc.html', 'Centro de seguridad de la wallet', header('Se
 screen('WalletLimites.dc.html', 'Límites de la beta', header('Límites de la beta'), f'''
     <div class="card pad"><p class="t1s">Por qué hay límites</p><p class="t2" style="margin-top: 4px">La red de Aztec está en fase alfa y Ledger Chat no tiene todavía auditoría externa. Los límites acotan lo que podría perderse por un fallo.</p></div>
     {card(row(None, 'Por pago', right='<span class="t2" style="flex: none">[LÍMITE POR PAGO] cUSDC</span>', href=None) + row(None, 'Al mes', right='<span class="t2" style="flex: none">[LÍMITE MENSUAL] cUSDC</span>', href=None) + row(None, 'Personas en la beta de pagos', right='<span class="t2" style="flex: none">Hasta [MÁXIMO DE MIEMBROS]</span>', href=None) + row(None, 'Fin de la beta', right='<span class="t2" style="flex: none">[FECHA DE FIN DE LA BETA]</span>', href=None))}
-    {note('lock', 'HLC es un token de prueba sin valor. Los pagos con valor son en cUSDC.')}''')
+    {note('lock', 'Es un token de prueba sin valor. Los pagos con valor son en cUSDC.')}''')
 
 # Pagos nuevos en pausa
 screen('PagosPausa.dc.html', 'Pagos nuevos en pausa', header('Wallet'), f'''

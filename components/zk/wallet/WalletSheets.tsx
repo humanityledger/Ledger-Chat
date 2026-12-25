@@ -40,7 +40,6 @@ import { usePaymentProofActivity } from '@/lib/activities/hooks';
 import {
   AddressAvatar, AddressBox, AmountInput, BAD, Card, FOCUS, INK, INK_2, INK_3, KV, Notice, OK, PrimaryButton, SecondaryButton, StepDots, TextButton, TokenChips, TokenMark, groupHex, shortHex,
 } from './WalletUI';
-import { isTestToken, TEST_TOKEN_NOTE } from '@/lib/payments/assets';
 import { buildPayerShareLink } from '@/lib/payments/payer-link';
 import { DisclosurePanel } from '@/components/privacy/DisclosurePanel';
 import { disclosureFor, feeModeFor } from '@/lib/privacy/disclosure';
@@ -289,7 +288,6 @@ export function SendFlow({
           />
           <KV k="From" v="Your private balance" />
           <KV k="Network" v={networkLabel()} />
-          {isTestToken(symbol) && <KV k="Asset" v={`${symbol}, ${TEST_TOKEN_NOTE.toLowerCase()}`} />}
           <KV k="Network fee" v={ALPHA ? 'Fee Juice' : 'Sponsored'} hint={ALPHA ? tr("Paid by your account, in public.") : tr("Paid by the network’s sponsored fee contract.")} />
         </Card>
         <p className="font-mono text-[12.5px] leading-[1.6] break-all rounded-[20px] bg-[#f9f3ea] px-4 py-3" style={{ color: INK_2 }} aria-label={tr("Full recipient address")}>

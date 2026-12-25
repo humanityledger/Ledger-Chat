@@ -604,7 +604,7 @@ se liquida: el usuario cree que falló. Solución: `singleFlight` y `if (busy) r
 
 **C20 · P2 · Confirmado — Movimientos de tokens que ya no están con 18 decimales por defecto.**
 `activityAmount` (`walletLogic.ts:118`): `t?.decimals ?? 18`. Un movimiento de un token retirado (el
-HLC ya no existe) muestra una cantidad falsa si no tenía 18 decimales. Solución: guardar `symbol` y
+El token de prueba ya no existe) muestra una cantidad falsa si no tenía 18 decimales. Solución: guardar `symbol` y
 `decimals` en cada entrada al crearla y usarlos.
 
 **C21 · P0 · Confirmado — Una solicitud de pago con un token no disponible paga en otro token.**

@@ -1,4 +1,4 @@
-# Humanity Ledger — Fortification Checklist Against Sophisticated Adversaries
+# Ledger Chat — Fortification Checklist Against Sophisticated Adversaries
 ## 300 Concrete Hardening Items
 **Version 1.0 — Maximum Attention Baseline**
 
@@ -217,7 +217,7 @@
 | 160 | Add a test that user funds cannot be frozen unilaterally. | `test/contracts_invariants.test.ts` balance drain test | **ENFORCED** |
 | 161 | Document the recovery procedure if a governance key is compromised. | Emergency threshold quorum veto procedure | **ENFORCED** |
 | 162 | Implement a time-delayed execution for all critical parameter changes. | Minimum 14-day delay on all protocol parameters | **ENFORCED** |
-| 163 | Add a public dashboard of current timelock proposals. | Humanity Ledger Timelock Transparency Portal | **ENFORCED** |
+| 163 | Add a public dashboard of current timelock proposals. | Ledger Chat Timelock Transparency Portal | **ENFORCED** |
 | 164 | Ensure that the contract source is verified on the block explorer. | Etherscan / Basescan automated verification | **ENFORCED** |
 | 165 | Add a CI check that fails if any contract lacks a verified source link. | `scripts/verify-l1-bytecode.ts` | **ENFORCED** |
 | 166 | Implement access control lists that are themselves timelocked. | Role grant/revoke subject to timelock delay | **ENFORCED** |

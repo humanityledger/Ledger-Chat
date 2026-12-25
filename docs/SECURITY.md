@@ -13,7 +13,7 @@
 
 2. **No Custodia Criptográfica:**
    - Las claves privadas de la cartera Ethereum, las claves de instalación de XMTP y las viewing keys de Aztec residen únicamente en el dispositivo del usuario.
-   - El servidor de Humanity Ledger no tiene capacidad matemática para descifrar mensajes directos de XMTP ni transferencias privadas de Aztec.
+   - El servidor de Ledger Chat no tiene capacidad matemática para descifrar mensajes directos de XMTP ni transferencias privadas de Aztec.
 
 3. **Cero Datos en Claro de Mensajería:**
    - Los mensajes directos viajan por la red de XMTP (E2EE con MLS).

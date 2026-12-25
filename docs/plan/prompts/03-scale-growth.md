@@ -7,7 +7,7 @@ Un producto se vuelve viral cuando la primera experiencia funciona a la primera.
 Reglas que siguen en vigor
 • Cero mock: ninguna cifra de usuarios inventada, ningún "trusted by".
 • Los mensajes directos van E2E con MLS a través de XMTP, y el servidor nunca ve su contenido. Las comunidades las lee el servidor y se dice.
-• Aztec Alpha: los pagos siguen en alpha cerrada, con invitación, como mucho 20 testers y 100 HLC por pago. El crecimiento abierto es para la mensajería, no para los pagos, hasta que el operador firme la ola siguiente.
+• Aztec Alpha: los pagos siguen en alpha cerrada, con invitación, como mucho 20 testers y 100 tokens de prueba por pago. El crecimiento abierto es para la mensajería, no para los pagos, hasta que el operador firme la ola siguiente.
 • Nada de analítica de terceros, píxeles de anuncios ni identificadores entre sitios. Las métricas son agregadas y propias.
 • Ramas claude/, sin fusionar, sin desplegar, sin cambiar la infraestructura de Railway (eso lo hace el operador con lo que tú prepares), y las cuatro comprobaciones obligatorias en verde.
 Objetivos medibles (los SLO)

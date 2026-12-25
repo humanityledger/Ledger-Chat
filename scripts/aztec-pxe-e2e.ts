@@ -122,7 +122,7 @@ const RPC_OPTIONS = { maxBatchSize: 3 };
 
 async function runPXEPipeline(): Promise<void> {
   console.log('=======================================================================');
-  console.log('Humanity Ledger — Normative PXE End-to-End State Transition (A1)');
+  console.log('Ledger Chat — Normative PXE End-to-End State Transition (A1)');
   console.log('=======================================================================\n');
 
   const config = loadConfiguration();

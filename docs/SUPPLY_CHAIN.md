@@ -1,4 +1,4 @@
-# Humanity Ledger — Supply-Chain Integrity & Toolchain Verification
+# Ledger Chat — Supply-Chain Integrity & Toolchain Verification
 **Version 1.1 — Updated 2026-10-31 (SBOM generation added)**  
 **Authority**: `docs/PROTOCOL_SPEC.md` Task T11; Directive Section 3.2
 

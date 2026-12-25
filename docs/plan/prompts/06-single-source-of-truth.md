@@ -12,7 +12,7 @@ Objetivo. Deja el repositorio como única fuente de verdad de Ledger Chat. Cada 
 • PROMPT_MAESTRO.md: sus partes 1 a 5 rigen, incluidos los muros y las decisiones D-1 a D-6;
 • main.
 Fase 0. Inventario (un solo PR, solo lectura y un mapa)
-• Busca con git grep -n (no abras archivos enteros) estos términos: «Humanity Ledger Corp», «Corporation», «ledgeralert», «Real ETH», «audited», «partner», «official», «backed by», «anonymous», «untraceable», «DPO», «consultoría externa», «airdrop», «presale», «buyback», «burn», «staking» y «vesting».
+• Busca con git grep -n (no abras archivos enteros) estos términos: «[sociedad inexistente]», «Corporation», «ledgeralert», «Real ETH», «audited», «partner», «official», «backed by», «anonymous», «untraceable», «DPO», «consultoría externa», «airdrop», «presale», «buyback», «burn», «staking» y «vesting».
 • Lista los documentos de docs/ que tratan el mismo tema.
 • Escribe docs/INTEGRATION_MAP.md: una tabla con tema, fuente de verdad, archivos que la repiten y acción (enlazar, leer de la fuente, borrar o mantener como registro histórico).
 Fase 1. Documentos (un PR)
@@ -20,7 +20,7 @@ Fase 1. Documentos (un PR)
 • Guarda los Anexos I a IV en docs/legal/drafts/, cada uno con esta cabecera: «BORRADOR. No vigente hasta la firma del abogado (OD-8)».
 • Guarda el prompt maestro en docs/plan/prompts/05-gates-protocol.md.
 • Crea docs/GLOSSARY.md con dos listas:
-    ◦ términos canónicos: Aztec Network, Alpha, HLC Test Token, cUSDC (Clean USDC, de human.tech), Fee Juice, revisión interna de seguridad, no custodial, alpha cerrada, tester;
+    ◦ términos canónicos: Aztec Network, Alpha, token de prueba, cUSDC (Clean USDC, de human.tech), Fee Juice, revisión interna de seguridad, no custodial, alpha cerrada, tester;
     ◦ términos prohibidos: la lista de la fase 0, con una excepción permitida por término si la hay. Por ejemplo, «burn» dentro de código Noir.
 • Crea docs/README.md como índice único de documentación, agrupado en decisiones, runbooks, legal, preparación de mainnet, ADR y prompts.
 • Cada documento lleva una cabecera de 4 líneas: estado, fecha, dueño y fuente de verdad.

@@ -3,7 +3,7 @@
  * Ledger Chat × Aztec Network Private Payments
  *
  * Implements private peer-to-peer and business-to-peer freelance invoicing:
- * - Direct mapping from Humanity Ledger identity to invoice recipient
+ * - Direct mapping from Ledger Chat identity to invoice recipient
  * - Itemized billing with automatic tax and discount calculations
  * - Instant one-click settlement via Aztec shielded note transfers
  * - Cryptographic nullifier-backed payment receipts without public transaction exposure

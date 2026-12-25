@@ -1,4 +1,4 @@
-# Humanity Ledger — Five-Hour Protocol Endurance Test: Specification and Target Criteria
+# Ledger Chat — Five-Hour Protocol Endurance Test: Specification and Target Criteria
 
 **Document Reference:** HL-ENDURANCE-SPEC-2026.1  
 **Status:** SPECIFICATION TARGET — NOT YET EXECUTED ON PRODUCTION INFRASTRUCTURE  
@@ -17,7 +17,7 @@
 ## 1. Purpose and Scope
 
 This specification defines the continuous five-hour protocol endurance test harness designed to subject the
-cryptographic, mathematical, smart contract, and sandbox layers of the Humanity Ledger protocol to
+cryptographic, mathematical, smart contract, and sandbox layers of the Ledger Chat protocol to
 uninterrupted adversarial pressure. The harness validates that no invariant regression, memory leak, or
 nullifier collision occurs under sustained high-throughput load.
 
@@ -50,7 +50,7 @@ based on per-cycle benchmarks from the Testnet Stage 1 unit test suite.
 
 ```text
 ==============================================================================
- HUMANITY LEDGER — CONTINUOUS PROTOCOL ENDURANCE RUNNER [42.15% COMPLETED]
+ LEDGER CHAT — CONTINUOUS PROTOCOL ENDURANCE RUNNER [42.15% COMPLETED]
 ==============================================================================
  Elapsed Time:      2h 06m 27s / 5h 00m 00s
  Remaining Time:    2h 53m 33s

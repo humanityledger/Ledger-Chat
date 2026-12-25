@@ -155,7 +155,7 @@ The last section of this file records a recommended posture for each question, d
 
 > *Is there a plan to bring Sponsored FPC to Aztec Alpha, or will it remain fee-juice-only for the foreseeable future?*
 
-**Context:** `lib/aztec/fees.ts` hardcodes the sponsored FPC address only for testnet. Alpha has no sponsored FPC. `docs/MAINNET_READINESS.md` documents R4 (zero-balance onboarding) as open. Proposal P1 (a Humanity Ledger–funded fee-paying contract) is designed but not approved.
+**Context:** `lib/aztec/fees.ts` hardcodes the sponsored FPC address only for testnet. Alpha has no sponsored FPC. `docs/MAINNET_READINESS.md` documents R4 (zero-balance onboarding) as open. Proposal P1 (a Ledger Chat–funded fee-paying contract) is designed but not approved.
 
 **Decision / interim position:** Alpha is fee-juice-only. The user must bridge AZTEC before their first transaction. The UI shows the bridge flow upfront. The wallet panel has an "Add funds" button for Fee Juice.
 

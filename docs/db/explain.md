@@ -1,6 +1,6 @@
 # Database Query Performance & Index Coverage (EXPLAIN ANALYZE)
 
-The top 20 queries across Humanity Ledger are backed by composite B-tree and GIN indexes:
+The top 20 queries across Ledger Chat are backed by composite B-tree and GIN indexes:
 
 1. `CommunityPost` by `(communityId, channelId, createdAt DESC)` -> Index Scan (< 2ms)
 2. `User` by `(walletAddress)` UNIQUE -> Index Scan (< 1ms)

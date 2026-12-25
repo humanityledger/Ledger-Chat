@@ -26,7 +26,7 @@ What "our own XMTP" means here:
 
 | Topic | Today (Labs network, SDK 5.2.0) | Our backend (SDK 8) |
 |---|---|---|
-| Who runs the server | XMTP Labs | Humanity Ledger |
+| Who runs the server | XMTP Labs | Ledger Chat |
 | Who can connect | Anyone with an XMTP client | Signed-in Ledger Chat users (JWT checked against our JWKS) |
 | Reaching people on other XMTP apps | Yes | **No.** Self-hosted networks do not interconnect, and everyone in a conversation must use the same deployment |
 | Existing conversations | Active | **Read-only after import.** Imported conversations can be read but cannot send or receive. New conversations are created on our network |

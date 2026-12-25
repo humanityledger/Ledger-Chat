@@ -59,7 +59,6 @@ export default function CommunitiesPage() {
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <HLLogo size={24} theme="dark" />
-            <span className="hidden sm:inline font-semibold text-[15px] tracking-tight whitespace-nowrap">{t("Ledger Chat")}</span>
             <span className="hidden sm:inline text-[15px] text-[#626554]">/</span>
             <span className="hidden sm:inline text-[15px] text-[#4b4f3b]">{t("Communities")}</span>
           </Link>

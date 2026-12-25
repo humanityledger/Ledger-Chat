@@ -1,4 +1,4 @@
-# CLAUDE.md — Humanity Ledger / Ledger Chat Execution Rules
+# CLAUDE.md — Ledger Chat Execution Rules
 
 ## §1 Truth & Brand Invariants (Cited by app/layout.tsx)
 - Every public/UI/SEO claim MUST match live runtime code (README.md, deployments/aztec-mainnet.json, lib/payments/assets.ts).

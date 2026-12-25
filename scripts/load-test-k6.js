@@ -1,7 +1,7 @@
 ﻿/**
  * scripts/load-test-k6.js
  *
- * k6 Load Test Scenario for Humanity Ledger Server-Side Infrastructure.
+ * k6 Load Test Scenario for Ledger Chat Server-Side Infrastructure.
  * Milestone 1 Target: 10,000 concurrent user connections.
  *
  * Scenarios:

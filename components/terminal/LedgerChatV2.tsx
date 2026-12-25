@@ -7755,8 +7755,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             if (typeof content === 'string' && content.startsWith('__SIGNAL_')) {
               // "This device is mine too", or what a contact says of mine (lib/same-person).
               if (content.startsWith(SAME_PERSON_SIGNAL)) void hearSamePerson(client, address || '', msg.senderInboxId, content).catch(() => {});
-              // What a contact's device saw of the log of names (lib/transparency/gossip.ts).
-              else hearNames(String(msg.senderInboxId ?? ''), content);
+              else hearNames(String(msg.senderInboxId ?? ''), content); // lib/transparency/gossip.ts
               continue;
             }
 
@@ -10045,7 +10044,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }}>
       {/* ── Rail: the app's sections on wide screens (phones keep the tab bar) ── */}
       <GlassTabs as="nav" axis="y" tone="ink" items="[data-rail-tab]" aria-label={tr("Ledger Chat")} data-hl-rail className="lg-bar hidden md:flex w-[76px] shrink-0 flex-col items-center gap-1.5 py-5">
-        <Link href="/" aria-label={tr("Humanity Ledger home")} className="mb-4 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900]">
+        <Link href="/" aria-label={tr("Ledger Chat home")} className="mb-4 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141900]">
           <HLLogo variant="mark" size={40} brand="ledger-chat" label="Ledger Chat" />
         </Link>
         {([

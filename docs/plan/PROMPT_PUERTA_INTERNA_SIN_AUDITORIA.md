@@ -103,7 +103,7 @@ Ninguna autorización los mueve. El agente no los presenta como resueltos.
 | B2 | **Escrow/streams con cUSDC** | cUSDC es AIP-20 y solo mueve fondos privados con `transfer_private_to_private`; los contratos usan `transfer_in_private` | Reescribir escrow y streams contra la interfaz AIP-20 (con autorización por *authwit*), recompilar, TXE y testnet |
 | B3 | **Portal L1 en Ethereum mainnet** | Guard BN254: hace falta `portalProofGuard` con `second-check` (patrón Oxide) o pruebas que no usen BN254 | Oxide fuera del piloto (R3) o esperar los hitos PQ de Aztec |
 | B4 | **XMTP propio en producción** | Faltan las claves M2 / `XMTP_JWKS_URL` (las genera el operador); el backend 8.0.0 sigue en RC | El operador genera claves; las pruebas se hacen desde la CI de GitHub, porque el sandbox no llega a `xmtp.ledgerchat.org` |
-| B5 | **Alpha cerrada con HLC** | `distributor: null` hasta decisión legal (MiCA art. 4(1)(a)) | El operador, con abogado (OD-8) |
+| B5 | **Alpha cerrada con el token de prueba** | `distributor: null` hasta decisión legal (MiCA art. 4(1)(a)) | El operador, con abogado (OD-8) |
 | B6 | **Despliegue de contratos en Alpha** | `contracts: []`; desplegar cuesta Fee Juice | Transacción aprobada por el operador (cantidad y destino) |
 | B7 | **Pago entre personas independientes (nivel 2)** | Requiere dos personas reales y dinero real | El operador, según `PROTOCOLO_MAESTRO` §12 |
 

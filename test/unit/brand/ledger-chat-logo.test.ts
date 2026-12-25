@@ -1,7 +1,7 @@
 /**
  * 3 Dec 2026: "Dialogue" is the official Ledger Chat logo. Every icon a browser or a phone asks for
  * is the new drawing at its real size, the manifests list them (with maskable icons for Android), the
- * app and the docs draw it, and the Humanity Ledger map stays the company's own mark.
+ * app and the docs draw it. Since 25 Dec 2026 it is the only logo: HLLogo draws no other.
  */
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
@@ -44,8 +44,9 @@ describe('official Ledger Chat logo', () => {
     }
     expect(json.icons.filter((i: any) => i.purpose === 'maskable')).toHaveLength(2);
   });
-  it('the app, sign in, loading screen and docs draw the new logo; the company keeps the map', () => {
-    expect(read('components/shared/HLLogo.tsx')).toMatch(/label === 'Ledger Chat' \? 'ledger-chat'/);
+  it('the app, sign in, loading screen and docs draw the new logo, and there is no other', () => {
+    expect(read('components/shared/HLLogo.tsx')).toMatch(/return <LedgerChatLogo /);
+    expect(read('components/shared/HLLogo.tsx')).not.toMatch(/worldmap/);
     expect(read('components/terminal/LedgerChatV2.tsx')).toContain('<HLLogo variant="mark" size={40} brand="ledger-chat" label="Ledger Chat" />');
     expect(read('components/docs/v2/DocsHeader.tsx')).toContain('<HLMark size={26} label="Ledger Chat" />');
     expect(read('components/connect/ConnectView.tsx')).toContain('<HLLogo size={30} label="Ledger Chat" />');

@@ -1,9 +1,9 @@
-# Humanity Ledger — Aztec Network Sequencer Integration Reference
+# Ledger Chat — Aztec Network Sequencer Integration Reference
 
 **Document Reference:** HL-SEQ-2026.1  
-**Scope:** This document describes how Humanity Ledger **monitors and integrates with** an externally
+**Scope:** This document describes how Ledger Chat **monitors and integrates with** an externally
 operated Aztec Network sequencer node. The sequencer itself is part of the Aztec Network protocol;
-Humanity Ledger does not design, implement, or operate the sequencer consensus mechanism.  
+Ledger Chat does not design, implement, or operate the sequencer consensus mechanism.  
 **Verified Against:** Aztec Network v6.0.0 live networks, 27 October 2026 (one day after v6 became
 the canonical rollup on 26 October 2026, 08:00 UTC).
 
@@ -90,7 +90,7 @@ curl -s -X POST -H 'content-type: application/json' \
 cast call $ROLLUP "getAttesterView(address)" $ATTESTER --rpc-url $ETH_RPC   # status 1 = VALIDATING
 ```
 
-## 4. The Humanity Ledger side
+## 4. The Ledger Chat side
 
 The app reads, it never signs:
 
