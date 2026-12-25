@@ -18,6 +18,7 @@ import {
 } from '@/lib/g8/humanGateMath';
 import { fetchChallenge, solvePow, submitAttempt, type Challenge } from '@/lib/g8/humanGateClient';
 import { checkIsOld, movementToSend } from '@/lib/g8/humanGateTrack';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import s from './HumanGateCard.module.css';
 
 const BOARD = 220;
@@ -38,6 +39,8 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
   const [progress, setProgress] = useState(0);
   const [hits, setHits] = useState(0);
   const [lit, setLit] = useState(false);
+  const inApp = !useMoneyInApp(); // a store reviews the Android app, not the website
+  const [takesCode, setTakesCode] = useState(false), [codeOpen, setCodeOpen] = useState(false), [wrongCode, setWrongCode] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const run = useRef<{
     ch: Challenge; params: PathParams; cells: boolean[];
@@ -68,9 +71,10 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
     run.current?.abort.abort();
     if (run.current) cancelAnimationFrame(run.current.raf);
     run.current = null;
-    setPhase('loading'); setProgress(0); setHits(0); setLit(false);
+    setPhase('loading'); setProgress(0); setHits(0); setLit(false); setWrongCode(false);
     try {
       const ch = await fetchChallenge(m);
+      setTakesCode(ch.code === true);
       const abort = new AbortController();
       const pow = solvePow(ch.seedHex, ch.difficulty, abort.signal);
       pow.catch(() => {});
@@ -82,6 +86,24 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
       setPhase(m === 'orbit' ? 'tracking' : 'ready');
     } catch { setPhase('unavailable'); }
   }, []);
+
+  /** The code of whoever reviews the app in a store (lib/g8/humanGate.ts), in the place of the movement. Asked with a check of its own. */
+  const enterCode = async (code: string) => {
+    if (run.current) run.current.done = true;
+    setPhase('checking');
+    try {
+      const ch = await fetchChallenge('orbit'), at = performance.now();
+      const powNonce = await solvePow(ch.seedHex, ch.difficulty);
+      await new Promise((ok) => setTimeout(ok, Math.max(0, 1200 - (performance.now() - at)))); // the server takes no answer in its first second
+      if (await submitAttempt({ challenge: ch, powNonce, trustedRatio: 1, code })) {
+        if (run.current) run.current.success = performance.now();
+        setPhase('passed');
+        setTimeout(onPassed, prefersReducedMotion() ? 250 : 900);
+        return;
+      }
+    } catch { /* said below */ }
+    setWrongCode(true); setPhase('failed');
+  };
 
   useEffect(() => { void start(mode); return () => { run.current?.abort.abort(); if (run.current) cancelAnimationFrame(run.current.raf); }; }, [mode, start]);
 
@@ -242,7 +264,7 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
     phase === 'unavailable' ? t('The check could not start. Check your connection and try again.') :
     phase === 'checking' ? t('Checking…') :
     phase === 'passed' ? t('Human presence verified') :
-    phase === 'failed' ? t('We could not confirm it. Try a new pulse.') :
+    phase === 'failed' ? (wrongCode ? t('Invalid code') : t('We could not confirm it. Try a new pulse.')) :
     mode === 'orbit' ? t('Keep your pointer or finger on the lit square') :
     phase === 'ready' ? (touch
       ? t('Tap the button to begin. Then tap it each time the board lights up and you hear a tone.')
@@ -296,6 +318,15 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
             : <><MousePointer2 size={15} strokeWidth={1.9} aria-hidden="true" /> {t('Use the moving square instead')}</>}
         </button>
       )}
+
+      {inApp && takesCode && phase !== 'passed' && phase !== 'checking' && (codeOpen ? (
+        <form className={s.code} onSubmit={(e) => { e.preventDefault(); const v = String(new FormData(e.currentTarget).get('code') ?? '').trim(); if (v) void enterCode(v); }}>
+          <input name="code" className={s.codeInput} aria-label={t('Code')} placeholder={t('Code')} maxLength={100} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus />
+          <button type="submit" className={s.primary}>{t('Continue')}</button>
+        </form>
+      ) : (
+        <button type="button" className={s.switch} onClick={() => setCodeOpen(true)}>{t('I review this app and have a code')}</button>
+      ))}
     </div>
   );
 }

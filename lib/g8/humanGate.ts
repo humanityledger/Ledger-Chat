@@ -97,11 +97,31 @@ async function defaultRedis(): Promise<RedisLike> {
   try { const { getRedisClient } = await import('@/lib/redis'); return (await getRedisClient()) as unknown as RedisLike; } catch { return null; }
 }
 
+/**
+ * The way past the board for whoever reviews the app in a store. They use phones at a distance, whose delay the board takes for a
+ * machine's: on 25 Dec 2026 a device of a store's test lab tried for twenty minutes and never saw the chat.
+ *
+ * HUMAN_GATE_REVIEW = "2027-02-28:the-code", the last day it works and 16 characters or more. Empty, malformed, past, or more than
+ * 120 days ahead: there is no code. It takes the place of the movement and of nothing else: the challenge, its work, its single use
+ * and the limits are the same, and it opens nobody's account: whoever has it still makes their own, with a passkey.
+ */
+const REVIEW_MAX_AHEAD_MS = 120 * 86_400_000;
+const plain = (code: string) => code.toLowerCase().replace(/[^a-z0-9]/g, '');
+export function reviewCode(now = Date.now(), raw: string | undefined = process.env.HUMAN_GATE_REVIEW): string | null {
+  const m = /^(\d{4}-\d{2}-\d{2}):([A-Za-z0-9-]{16,64})$/.exec((raw ?? '').trim());
+  const end = m ? Date.parse(`${m[1]}T23:59:59Z`) : NaN;
+  return m && plain(m[2]).length >= 16 && now <= end && end - now <= REVIEW_MAX_AHEAD_MS ? plain(m[2]) : null;
+}
+function isReviewCode(given: string, now: number): boolean {
+  const code = reviewCode(now), hash = (v: string) => createHash('sha256').update(v).digest();
+  return code !== null && given.length <= 100 && timingSafeEqual(hash(plain(given)), hash(code));
+}
+
 export interface Submission {
   challengeToken: unknown; powNonce: unknown; mode: unknown;
-  samples?: unknown; presses?: unknown; trustedRatio?: unknown; coalescedCount?: unknown;
+  samples?: unknown; presses?: unknown; trustedRatio?: unknown; coalescedCount?: unknown; code?: unknown;
 }
-export type GateResult = { ok: true; receipt: string; lagMs: number } | { ok: false; reason: string };
+export type GateResult = { ok: true; receipt: string; lagMs: number; byCode?: true } | { ok: false; reason: string };
 
 /** Fail-closed verification of one attempt. */
 export async function verifyHumanGateSubmission(sub: Submission, opts: { now?: number; redis?: RedisLike } = {}): Promise<GateResult> {
@@ -119,7 +139,10 @@ export async function verifyHumanGateSubmission(sub: Submission, opts: { now?: n
   if (elapsed < 1000) return { ok: false, reason: 'server-clock' };
 
   let v;
-  if (c.mode === 'orbit') {
+  const byCode = typeof sub.code === 'string';
+  if (byCode) {
+    v = isReviewCode(sub.code as string, now) ? { ok: true as const, lagMs: 0, onTarget: 1 } : { ok: false as const, reason: 'code' };
+  } else if (c.mode === 'orbit') {
     v = analyzeOrbit(pathParams(c.seedHex), sub.samples);
     const s = sub.samples as { tMs: number }[];
     if (v.ok && (s[s.length - 1].tMs > elapsed + CLOCK_SLACK_MS || elapsed < HG_MIN_DURATION_MS)) v = { ok: false as const, reason: 'server-clock' };
@@ -129,7 +152,7 @@ export async function verifyHumanGateSubmission(sub: Submission, opts: { now?: n
     if (v.ok && Number(p[p.length - 1]) > elapsed + CLOCK_SLACK_MS) v = { ok: false as const, reason: 'server-clock' };
   }
   if (!v.ok) return v;
-  return { ok: true, lagMs: v.lagMs, receipt: seal(RCPT, { id: randomBytes(16).toString('hex'), iat: now, mode: c.mode } satisfies ReceiptPayload) };
+  return { ok: true, lagMs: v.lagMs, ...(byCode ? { byCode } : {}), receipt: seal(RCPT, { id: randomBytes(16).toString('hex'), iat: now, mode: c.mode } satisfies ReceiptPayload) };
 }
 
 export function openReceipt(token: unknown, now = Date.now()): ReceiptPayload | null {

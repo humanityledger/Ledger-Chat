@@ -44,7 +44,7 @@ Contestados con el código delante. Si el código cambia, cambian.
 
 > No credentials are needed: anyone can create an account in the app, in about a minute.
 > 1. Use a device with Chrome up to date, a Google account and a screen lock (the account is a passkey).
-> 2. Open the app. A short "human presence" check appears first; "Accessible check without moving" is an alternative.
+> 2. Open the app. A short "human presence" check appears first. To skip it, tap "I review this app and have a code" and type [CODE].
 > 3. Tap "Create my account" and confirm with the screen lock when Android asks. If it asks a second time, confirm again. The chat opens.
 > 4. To try a conversation and a call, search for the username @[REVIEW USERNAME] and write to it. It is our test account and it answers.
 > 5. To see communities, open the Communities tab, then Public.
@@ -53,7 +53,14 @@ Contestados con el código delante. Si el código cambia, cambian.
 > Report a message: press and hold it, Report. Report or block an account: open the contact. Delete the account: Settings, Profile and devices, Delete account.
 > A video of these steps: [LINK]
 
-Antes de enviarlo: crear la cuenta de prueba, dejarla atendida y grabar el vídeo.
+Antes de enviarlo: crear la cuenta de prueba, dejarla atendida, grabar el vídeo y poner el código.
+
+**El código.** Google prueba con teléfonos a distancia, y su retraso no pasa la comprobación de la luz: el 25-12-2026 un dispositivo de su laboratorio de pruebas (`108.177.24.191`, de la lista que publica Google) abrió la app a las 11:31 UTC, lo intentó hasta las 11:50 y no llegó a ver el chat. En Railway, servicio `humanity-ledger`:
+
+- `HUMAN_GATE_REVIEW=2027-04-15:un-codigo-de-16-caracteres-o-mas`. El primer trozo es el último día en que vale, como mucho a 120 días. Vacía o mal escrita, no hay código y la app no lo ofrece.
+- Solo cambia la comprobación de la luz. No abre ninguna cuenta: quien lo usa crea la suya con una llave de acceso. El teléfono necesita bloqueo de pantalla y una cuenta de Google.
+- Cada uso queda en el registro del servidor: «somebody entered with the code of the reviewers».
+- Se cambia el código al terminar cada revisión, o si se publica por error.
 
 ### Anuncios, noticias, salud, gobierno
 

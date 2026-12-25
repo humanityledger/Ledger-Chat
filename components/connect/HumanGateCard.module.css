@@ -129,6 +129,17 @@
   font: 500 13.5px/1.2 var(--hl-font);
   cursor: pointer;
 }
+.code { display: flex; flex-direction: column; align-items: stretch; width: 240px; margin-top: 6px; }
+.card.card .codeInput {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(20, 25, 0, 0.28);
+  border-radius: 14px;
+  background: #fff9f2;
+  color: #141900;
+  font: 500 16px/1.2 var(--hl-font);
+}
+.codeInput:focus-visible { outline: 3px solid #141900; outline-offset: 2px; }
 .switch:hover { background: #f2ede4; color: #141900; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
-import { HUMAN_GATE_TTL_SEC, isMode, issueChallenge } from '@/lib/g8/humanGate';
+import { HUMAN_GATE_TTL_SEC, isMode, issueChallenge, reviewCode } from '@/lib/g8/humanGate';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
     // Bursts from one network get more work per attempt.
     const { token, payload } = issueChallenge(m, rl.remaining < 10);
     return NextResponse.json(
-      { challengeToken: token, seedHex: payload.seedHex, mode: payload.mode, difficulty: payload.difficulty, ttlSec: HUMAN_GATE_TTL_SEC },
+      { challengeToken: token, seedHex: payload.seedHex, mode: payload.mode, difficulty: payload.difficulty, ttlSec: HUMAN_GATE_TTL_SEC, ...(reviewCode() ? { code: true } : {}) },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch {
