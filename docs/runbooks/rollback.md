@@ -26,6 +26,16 @@ git grep -l '^-- contract:' -- prisma/migrations
 - Quien tenga la versión nueva abierta puede ver un aviso para recargar.
 - Un ajuste que solo existe en la versión nueva se ignora hasta que vuelva.
 
+## La web no sigue a `main` (The site does not follow main)
+
+Fusionas y no pasa nada. Cada dos horas, `.github/workflows/site-follows-main.yml` compara la versión que sirve la web con `main`, y te llega un aviso si algo lleva más de dos horas sin publicarse.
+
+1. Railway → el servicio de la app → **Deployments**. Si el último ha fallado, su registro dice por qué.
+2. Si no hay ninguno nuevo, Railway ya no ve el repositorio: **Settings → Source** → vuelve a conectar `ledgerchatapp/Ledger-Chat`, rama `main`. Si no sale en la lista, da acceso a la app de Railway en GitHub → la organización → Settings → GitHub Apps. Haz lo mismo con `ledger-relay`.
+3. **Deploy**. Comprueba: `node scripts/ops/behind.mjs https://ledgerchat.org`.
+
+Pasó el 25-12-2026: la organización de GitHub cambió de nombre y Railway dejó de publicar sin decirlo. Si vuelves a cambiar un nombre en GitHub, mira esto el mismo día.
+
 ## Medido
 
 En local, 24-12-2026: 60 clientes pidiendo sin parar mientras el servidor se apaga. 2.413 peticiones, ninguna perdida durante el margen de 15 segundos; el proceso termina a los 25, antes de los 30 que da Railway (`drainingSeconds`). **El tiempo de una vuelta atrás en Railway está sin medir.**
