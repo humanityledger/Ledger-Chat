@@ -1,82 +1,100 @@
-# System Security CI Pipeline  Axiomas 461465
-# Runs on every push and PR: npm audit, SBOM generation, SLSA provenance
-
-name: Security & Compliance
+# What a change can bring in without anyone meaning to: a vulnerable package, a secret, a name, a dangerous pattern.
+# It also runs every night, because a package can become vulnerable with no change here.
+name: Security
 
 on:
   push:
-    # X-80: not 'claude/**' too. Those branches are tested by their pull request; with both, every commit ran twice.
-    branches: [main, develop]
+    branches: [main]
   pull_request:
     branches: [main]
   schedule:
-    # Daily at 03:00 UTC  catch new CVEs on unchanged code
     - cron: '0 3 * * *'
+  workflow_dispatch:
 
-# X-80 (23 Dec 2026, docs/plan/PROMPT_MEJORAS_Y_ESCALA_2026-12-23.md): a new push to a pull request
-# cancels that pull request's older run of this workflow. main, schedules and manual runs each get
-# their own group and are never cancelled.
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}', github.ref, github.sha) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-permissions:
-  contents: read
-  security-events: write
-  id-token: write   # Required for SLSA provenance
-
 jobs:
-  #  Job 1: Dependency Audit (Axioma 461) 
-  dependency-audit:
-    name: CVE Dependency Audit
+  dependencies:
+    name: Dependencies
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
-          cache: 'npm'
-
-      - name: Install dependencies (CI  no scripts)
-        run: npm ci --legacy-peer-deps --ignore-scripts
-
-      - name: npm audit  block on HIGH/CRITICAL
+      - name: npm audit (blocks on any vulnerability)
         run: |
-          npm audit --audit-level=high --json > npm-audit-report.json || true
+          npm audit --json > npm-audit-report.json || true
           node -e "
             const report = require('./npm-audit-report.json');
-            const vulns = report.metadata?.vulnerabilities ?? {};
-            const blocking = (vulns.high ?? 0) + (vulns.critical ?? 0);
+            // No answer from the registry is not a clean answer.
+            if (!report.metadata) { console.error('BLOCKED: npm audit gave no result', JSON.stringify(report).slice(0, 400)); process.exit(1); }
+            const vulns = report.metadata.vulnerabilities;
             console.log('Vulnerability summary:', JSON.stringify(vulns));
             // Say what is vulnerable and how it gets installed: a bare count cannot be acted on.
             for (const [name, v] of Object.entries(report.vulnerabilities ?? {})) {
               console.log('- ' + name + ' [' + v.severity + '] range ' + v.range + (v.isDirect ? ' (direct dependency)' : ' (transitive)'));
               for (const via of v.via ?? []) console.log('    via ' + (typeof via === 'string' ? via : via.title + ' ' + via.url + ' affects ' + via.range));
               console.log('    installed at ' + (v.nodes ?? []).join(', '));
-              console.log('    fix ' + (v.fixAvailable === true ? 'available (npm audit fix)' : v.fixAvailable ? 'needs ' + v.fixAvailable.name + '@' + v.fixAvailable.version : 'none published'));
+              console.log('    fix ' + (v.fixAvailable === true ? 'available (npm audit fix)' : v.fixAvailable ? 'needs ' + v.fixAvailable.name + '@' + v.fixAvailable.version : 'none yet'));
             }
-            if (blocking > 0) {
-              console.error('BLOCKED: ' + blocking + ' HIGH/CRITICAL vulnerabilities found.');
-              process.exit(1);
-            }
-            console.log('Audit passed  no HIGH/CRITICAL vulnerabilities.');
+            if (vulns.total > 0) { console.error('BLOCKED: ' + vulns.total + ' vulnerabilities found.'); process.exit(1); }
+            console.log('No known vulnerabilities.');
           "
-
-      - name: Upload audit report
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: npm-audit-report
           path: npm-audit-report.json
           retention-days: 90
+      - name: Verify no packages from suspicious registries
+        run: |
+          echo "=== Registry Source Verification ==="
+          # Verify .npmrc does not point to unexpected registries
+          if [ -f ".npmrc" ]; then
+            if grep -E "registry\s*=" .npmrc | grep -v "registry.npmjs.org"; then
+              echo "WARNING: Custom registry configured — verify it is trusted"
+            else
+              echo "[OK] npm registry is the official registry"
+            fi
+          else
+            echo "[OK] No .npmrc — using default npm registry"
+          fi
 
-  #  Job 2: SBOM Generation  CycloneDX (Axioma 462) 
+      # The same reviewed list as test/pxe_boundary_security.test.ts (MLS.1), and exact: a range or another package blocks.
+      # The 8.0.0 alias is the client for our own backend, off by default (docs/xmtp/SELF_HOSTED_MIGRATION.md).
+      - name: Verify every XMTP package is pinned to its reviewed version
+        run: |
+          node -e "
+            const pkg = require('./package.json');
+            const all = { ...pkg.dependencies, ...pkg.devDependencies };
+            const reviewed = { '@xmtp/browser-sdk': '5.2.0', '@xmtp/browser-sdk-v8': 'npm:@xmtp/browser-sdk@8.0.0' };
+            const xmtp = Object.entries(all).filter(([k]) => k.startsWith('@xmtp/'));
+            if (xmtp.length === 0) {
+              console.log('[INFO] XMTP not a direct dependency');
+              process.exit(0);
+            }
+            for (const [name, version] of xmtp) {
+              if (version !== reviewed[name]) {
+                console.error('BLOCKED: XMTP package', name, 'must be exactly', reviewed[name] || '(not reviewed)', 'and is', version);
+                process.exit(1);
+              }
+              console.log('[OK]', name, '=', version);
+            }
+          "
+
   sbom:
     name: Generate SBOM (CycloneDX)
     runs-on: ubuntu-24.04
-    needs: dependency-audit
+    needs: dependencies
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -125,106 +143,224 @@ jobs:
             sbom.json.sha256
           retention-days: 365
 
-  #  Job 3: Type Check & Lint 
-  quality:
-    name: TypeScript & Lint
+  secrets:
+    name: Secrets and personal names
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read # gitleaks-action reads the commits of the pull request
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci --legacy-peer-deps --ignore-scripts
-
-      - name: Generate Prisma client
-        run: npx prisma generate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+      - name: Scan recent commits for accidentally leaked secrets
+        run: |
+          echo "Scanning last 10 commits for secret patterns..."
+          FAIL=0
 
-      - name: TypeScript type-check
-        run: npx tsc --noEmit
+          # Patterns that indicate leaked secrets (private keys, API tokens, mnemonics)
+          PATTERNS=(
+            "PRIVATE_KEY.*=.*0x[0-9a-fA-F]{64}"
+            "mnemonic.*=.*[a-z]+ [a-z]+ [a-z]+ [a-z]+"
+            "sk_live_[A-Za-z0-9]{20}"
+            "AIzaSy[A-Za-z0-9_-]{33}"
+            "-----BEGIN.*PRIVATE KEY-----"
+            "NEXTAUTH_SECRET=[A-Za-z0-9+/]{32}"
+          )
 
-      - name: ESLint
-        run: npm run lint
+          for pattern in "${PATTERNS[@]}"; do
+            # Only lines a commit adds: removing a leaked value must not fail the scan.
+            MATCHES=$(git log -10 -p --format= -- . ':!.github/**' ':!test/**' ':!tests/**' ':!scripts/check-staged-secrets.mjs' | grep -E '^\+' | grep -E -e "$pattern" | grep -v -E "CANARY_|secret-scan: allow" || true)
+            if [ -n "$MATCHES" ]; then
+              echo "POTENTIAL SECRET LEAK DETECTED: pattern '$pattern'"
+              echo "$MATCHES" | head -5
+              FAIL=1
+            fi
+          done
 
-  #  Job 4: Unit Tests 
-  test:
-    name: Unit Tests (Vitest)
+          # Database URLs with a literal password. ${VAR}, $VAR, <placeholder>
+          # and [REDACTED] passwords are documentation, not credentials.
+          # Matches are printed with the password removed.
+          DB_MATCHES=$(git log -10 -p --format= -- . ':!.github/**' ':!test/**' ':!tests/**' \
+            | grep -E '^\+' \
+            | grep -E 'DATABASE_URL=postgres(ql)?://[^:@/[:space:]]+:[^@[:space:]]+@' \
+            | grep -v -E 'postgres(ql)?://[^:@/[:space:]]+:(\$|<|\[)' \
+            | grep -v -E 'CANARY_|secret-scan: allow' || true)
+          if [ -n "$DB_MATCHES" ]; then
+            echo "POTENTIAL SECRET LEAK DETECTED: DATABASE_URL with a literal password"
+            # Password replaced by its first character and length.
+            echo "$DB_MATCHES" | perl -pe 's#(://[^:@/]+:)([^@]+)@#$1 . "<" . substr($2,0,1) . "..." . length($2) . " chars>@"#e' | head -5
+            FAIL=1
+          fi
+
+          # Also scan working tree for any .env files accidentally staged
+          if git ls-files | grep -q "\.env$"; then
+            echo "CRITICAL: .env file is tracked by git — remove immediately"
+            FAIL=1
+          fi
+
+          if [ "$FAIL" -eq 1 ]; then
+            echo "SECRET SCAN FAILED — review findings above"
+            exit 1
+          fi
+          echo "[PASS] No secret leaks detected in recent commits."
+
+      - name: Verify no personal names in tracked files
+        run: |
+          echo "=== Personal Name Redaction Check ==="
+          # The operator asked for the name to leave the documents (23 Dec 2026): it stays only where the law or a
+          # checksum needs it. The patterns are kept in base64 so that this file does not hold the name either.
+          PATTERNS=(
+            "$(printf 'U3RlZmFuIEFudG9uaW8=' | base64 -d)"
+            "$(printf 'Q2lyaXNhbnU=' | base64 -d)"
+          )
+          FAIL=0
+          for pattern in "${PATTERNS[@]}"; do
+            # Allowed: lib/constants/legalEntity.ts, the one place the legal notice reads the provider from
+            #   (LSSI art. 10, GDPR art. 13); lib/i18n/docs/**: the translated summary of the terms, keyed by that text;
+            #   prisma/migrations/**: applied migrations, whose checksum Prisma verifies;
+            #   contracts/aztec/**: comments inside compiled sources (changing them means a recompile).
+            HITS=$(git grep -l "$pattern" -- ':!lib/constants/legalEntity.ts' ':!lib/i18n/docs/**' ':!prisma/migrations/**' ':!contracts/aztec/**' 2>/dev/null || true)
+            if [ -n "$HITS" ]; then
+              echo "WARNING: Personal name pattern '$pattern' found in: $HITS"
+              FAIL=1
+            fi
+          done
+
+          if [ "$FAIL" -eq 1 ]; then
+            echo "PRIVACY VIOLATION: Personal name found in tracked files"
+            exit 1
+          fi
+          echo "[PASS] No personal names in tracked source files"
+
+  static:
+    name: Dangerous patterns
     runs-on: ubuntu-24.04
-    # 24 Dec 2026: it waited for the type check, so the check that a merge needs ended at minute 9 having run for 3. They run
-    # side by side; both are required on main.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '22'
-          cache: 'npm'
+          persist-credentials: false
+      - name: Scan for hardcoded secrets and credentials
+        run: |
+          echo "=== Hardcoded Credential Scan ==="
+          FAIL=0
 
-      - name: Install dependencies
-        run: npm ci --legacy-peer-deps --ignore-scripts
+          # Private key patterns
+          if grep -rn --include="*.ts" --include="*.js" \
+            -E "(PRIVATE_KEY|privateKey|private_key)\s*=\s*['\"]0x[0-9a-fA-F]{64}['\"]" \
+            --exclude-dir=node_modules --exclude-dir=test . 2>/dev/null | grep -v "test-only\|mock\|example\|REDACTED"; then
+            echo "CRITICAL: Hardcoded private key detected"
+            FAIL=1
+          fi
 
-      # --ignore-scripts skips @prisma/client's postinstall, so the client the
-      # API tests import (.prisma/client/default) has to be generated here.
-      - name: Generate Prisma Client
-        run: npx prisma generate
+          # Mnemonic patterns
+          if grep -rn --include="*.ts" --include="*.js" \
+            -E "mnemonic\s*=\s*['\"][a-z]+ [a-z]+ [a-z]+ [a-z]+" \
+            --exclude-dir=node_modules --exclude-dir=test . 2>/dev/null; then
+            echo "CRITICAL: Hardcoded mnemonic detected"
+            FAIL=1
+          fi
 
-      - name: Run unit tests
-        run: npm run test:run
-        env:
-          NODE_ENV: test
+          # Database connection strings
+          if grep -rn --include="*.ts" --include="*.js" \
+            -E "postgresql://[a-zA-Z0-9]+:[^$@]" \
+            --exclude-dir=node_modules . 2>/dev/null | grep -v "example\|placeholder"; then
+            echo "CRITICAL: Hardcoded database URL detected"
+            FAIL=1
+          fi
 
-      - name: Upload coverage
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: coverage-report
-          path: coverage/
-          retention-days: 30
+          if [ "$FAIL" -eq 1 ]; then
+            echo "STATIC ANALYSIS FAILED"
+            exit 1
+          fi
+          echo "[PASS] No hardcoded credentials found"
 
-  #  Job 5: Build Validation 
-  build:
-    name: Next.js Production Build
-    runs-on: ubuntu-24.04
-    env:
-      NODE_ENV: production
-      NODE_OPTIONS: '--max-old-space-size=4096'
-      NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      NEXTAUTH_URL: ${{ secrets.NEXTAUTH_URL }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Detect eval and Function constructor usage in production code
+        run: |
+          echo "=== Eval/Function Constructor Scan ==="
+          FAIL=0
 
-      - name: Setup Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '22'
-          cache: 'npm'
+          # Check for eval() in production code (not tests)
+          if grep -rn --include="*.ts" --include="*.js" \
+            -E "\beval\s*\(" \
+            --exclude-dir=node_modules --exclude-dir=test . 2>/dev/null | \
+            grep -v "//.*eval\|\*.*eval\|evaluat\|interval\|relevant\|\.eval(" | grep -q .; then
+            echo "WARNING: eval() usage detected in production code"
+            FAIL=1
+          fi
 
-      # NODE_ENV=production is set for the job, which makes npm omit
-      # devDependencies; the build needs them (typescript for tsconfig paths,
-      # tailwind/postcss), so they are included explicitly.
-      - name: Install dependencies
-        run: npm ci --legacy-peer-deps --ignore-scripts --include=dev
+          # Check for new Function() in production code
+          if grep -rn --include="*.ts" --include="*.js" \
+            -E "new\s+Function\s*\(" \
+            --exclude-dir=node_modules --exclude-dir=test . 2>/dev/null; then
+            echo "WARNING: new Function() detected in production code"
+            FAIL=1
+          fi
 
-      - name: Generate Prisma client
-        run: npx prisma generate
+          if [ "$FAIL" -eq 1 ]; then
+            echo "STATIC ANALYSIS FAILED: dangerous execution patterns found"
+            exit 1
+          fi
+          echo "[PASS] No dangerous execution patterns found"
 
-      - name: Build Next.js
-        run: npm run build
+      - name: Check for missing security headers in middleware
+        run: |
+          echo "=== Security Headers Check ==="
+          FAIL=0
 
-      # M-015: what a page downloads before it can be used (perf/budgets.json), so that weight never comes back unseen.
-      - name: Weight of each page
-        run: node scripts/perf/bundle-budget.mjs --check
+          # Verify CSP is configured somewhere
+          if ! grep -rn --include="*.ts" "Content-Security-Policy\|contentSecurityPolicy" \
+            --exclude-dir=node_modules --exclude-dir=test . 2>/dev/null | head -1 | grep -q .; then
+            echo "WARNING: No CSP configuration detected"
+            FAIL=1
+          fi
 
-      - name: Upload build artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: nextjs-build
-          path: .next/
-          retention-days: 7
+          # Verify X-Frame-Options or frame-ancestors is set
+          if ! grep -rn --include="*.ts" "X-Frame-Options\|frame-ancestors" \
+            --exclude-dir=node_modules --exclude-dir=test . 2>/dev/null | head -1 | grep -q .; then
+            echo "WARNING: No X-Frame-Options/frame-ancestors detected"
+            FAIL=1
+          fi
+
+          if [ "$FAIL" -eq 1 ]; then
+            echo "STATIC ANALYSIS: Security header configuration missing"
+            echo "NOTE: This is a warning - failing CI to enforce hardening"
+            exit 1
+          fi
+          echo "[PASS] Security header configuration verified"
+
+      - name: Scan for prohibited simulation strings in production code
+        run: |
+          echo "Scanning for prohibited strings in production code paths..."
+          FORBIDDEN_FOUND=0
+
+          # One line of Oxide's official client, vendored unchanged (vendor/oxide/VENDORED.json): the random seed
+          # of the notes it creates. Real randomness, not a simulated value. Any other line still blocks.
+          OXIDE_SEED='./vendor/oxide/oxide-client/capsules.ts:29:  return new Capsule(contractAddress, SEED_CAPSULE_SLOT, [Fr.random()]);'
+
+          # Exclude: test files, docs, node_modules, .git, scripts/endurance (expected mock data)
+          for pattern in "Fr\.random()" "simulatedNullifier" "simulatedCommitment" "mockWorkerProof" "UltraHonk-v1-proof-verified"; do
+            MATCHES=$(grep -rn "$pattern" \
+              --include="*.ts" --include="*.tsx" --include="*.js" --include="*.mjs" \
+              --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=test \
+              --exclude-dir=docs --exclude-dir=scripts \
+              . 2>/dev/null | grep -vF "$OXIDE_SEED" || true)
+            if [ -n "$MATCHES" ]; then
+              echo "FORBIDDEN PATTERN '$pattern' found in production code:"
+              echo "$MATCHES"
+              FORBIDDEN_FOUND=1
+            fi
+          done
+
+          if [ "$FORBIDDEN_FOUND" -eq 1 ]; then
+            echo "BLOCKED: Simulation strings present in production code paths."
+            exit 1
+          fi
+          echo "[PASS] Zero simulation strings in production code."
