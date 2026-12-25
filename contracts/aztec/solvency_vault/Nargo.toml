@@ -1,0 +1,9 @@
+[package]
+name = "solvency_vault"
+type = "contract"
+authors = ["Humanity Ledger Protocol"]
+compiler_version = ">=1.0.0"
+
+# aztec-labs-eng/aztec-nr, never AztecProtocol/aztec-nr (no v6 tags there; mixing them duplicates the `aztec` crate).
+[dependencies]
+aztec = { git = "https://github.com/aztec-labs-eng/aztec-nr", tag = "v6.0.0", directory = "aztec" }
