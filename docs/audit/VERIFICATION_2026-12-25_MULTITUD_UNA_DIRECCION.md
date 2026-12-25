@@ -29,15 +29,14 @@ Chrome en Android manda el mismo texto de navegador desde todos los teléfonos, 
 ## Evidencia
 | Medida | `a3a206d` | Esta rama |
 |---|---|---|
-| 5.000 teléfonos, una dirección, 530 s, registro completo, 3 servidores | 30 por minuto | 4.993 dentro, ningún 429, p95 18 ms |
+| 5.000 teléfonos, una dirección, 520 s, registro completo, 3 servidores | 30 por minuto | 4.995 dentro, ningún 429, p95 19 ms |
 | Una dirección insistiendo 137 s, 42 por minuto | entran 30 de 96; el último, en el segundo 42 | sigue entrando gente (`refused-requests`) |
-| 1.500 peticiones de un programa, límite 900 | | 900 dentro |
-| Lo mismo con Redis lleno, y con Redis apagado | | 900 dentro |
-| Redis no contesta | más de 20 s por petición | 1 s la primera, 6 ms las demás |
+| 6.000 peticiones de un programa con Redis lleno, límite 4.500 | | 4.500 dentro |
+| Redis no contesta | más de 20 s por petición | 0,5 s la primera, 10 ms las demás |
 | Redis apagado 70 s y de vuelta | no vuelve a conectar | conecta solo |
 
-- Los 7 que no entraron: el simulador pulsó con un ritmo demasiado regular y la prueba lo rechazó, como debe.
-- Varios aparatos con una cuenta (`scripts/ui/device-keys.mjs`): 25 de 25.
+- Los 5 que no entraron: el simulador pulsó con un ritmo demasiado regular y la prueba lo rechazó, como debe.
+- Varios aparatos con una cuenta (`scripts/ui/device-keys.mjs`), con un repartidor que cambia de servidor en cada petición: 25 de 25.
 
 ## Lo que paga un programa y lo que paga un teléfono
 El trabajo por cuenta sube en todos los ritmos que antes eran posibles (`crowd-behind-one-address`). Las medidas completas se han dado al operador en privado.

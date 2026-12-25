@@ -1,12 +1,12 @@
 # Cuenta 2 · camino a producción
 
-Último commit de main revisado: `a3a206d` · Fecha: 25-dic-2026, 17:50 UTC
+Último commit de main revisado: `a3a206d` en su zona, y `d29c542` con las pruebas de los archivos tocados · Fecha: 25-dic-2026, 18:45 UTC
 Revisión interna. No sustituye a una auditoría externa.
 
 ## Por dónde voy
 | Tarea | Estado | Evidencia | Siguiente paso exacto |
 |---|---|---|---|
-| 5.5 | Arreglado en tres borradores, sin fusionar. Revisión ajena hecha una vez sobre #846 y #848; lo que encontró está arreglado, la segunda vuelta falta | #846, #848, #849 | Cuando se fusionen: comprobar en los registros de Railway que `http{http_status=429}` por `path` no sube con más gente |
+| 5.5 | Fusionado y publicado (25-dic, 18:39 UTC). En producción arranca sin errores; que cuente a cada persona está sin verificar allí. Revisión ajena hecha una vez sobre #846 y #848; lo que encontró está arreglado, la segunda vuelta falta | #846, #848, #849 | Comprobar en los registros de Railway que `http{http_status=429}` por `path` no sube con más gente. Después, la segunda vuelta de la revisión |
 | S0 | Hecho lo que se puede leer | «Pido al operador», abajo | Comparar `node scripts/audit/surface.mjs` con `SUPERFICIE.md`: faltan ocho rutas nuevas en la tabla |
 | S1 | A medias | Tabla de límites en `VERIFICATION_2026-12-25_MULTITUD_UNA_DIRECCION.md` (#848) | `Retry-After` en los 429 que aún no lo llevan (`git grep -n "status: 429" -- app/api`), y los límites de la lista «quedan por mirar» |
 | S3 | A medias | Matriz, abajo | PgBouncer en medio, en el modo de producción. Después, los cuatro casos de `ESTADO_EN_PROCESO.md` |
@@ -19,16 +19,16 @@ Revisión interna. No sustituye a una auditoría externa.
 ## Hallazgos
 | Id | Gravedad | Qué ve la persona | Estado | Propuesta | Test |
 |---|---|---|---|---|---|
-| C2-001 | Bloqueante | No puede empezar la prueba humana si muchos entran por su misma operadora | Arreglado, sin fusionar | #848 | `crowd-behind-one-address` |
-| C2-002 | Bloqueante | Y no se le vuelve a abrir mientras siga llegando gente | Arreglado, sin fusionar | #848 | `refused-requests` |
-| C2-003 | Alto | En privado | Arreglado, sin fusionar | #846 | `client-address` |
-| C2-004 | Bajo (era Medio) | Nada en producción: el sustituto en memoria solo entra sin `REDIS_URL`, no cuando Redis se cae | Arreglado, sin fusionar | #849 | `redis-long-life` |
-| C2-005 | Bloqueante | Lo mismo que C2-001, al firmar y en cualquier petición antes de entrar | Arreglado, sin fusionar | #848 | `crowd-behind-one-address` |
-| C2-006 | Bloqueante | Un límite se reparte entre personas que no tienen nada que ver | Arreglado, sin fusionar | #846 | `client-address`, `relay` |
-| C2-007 | Alto | La entrada espera más de 20 segundos si Redis no contesta | Arreglado, sin fusionar | #848 | `refused-requests` |
-| C2-008 | Alto | En privado | Arreglado, sin fusionar | #848 | `refused-requests` |
-| C2-009 | Alto | Tras un minuto sin Redis, la app no vuelve a conectar hasta el siguiente despliegue | Arreglado, sin fusionar | #848 | `refused-requests` |
-| C2-010 | Medio | Solo tres personas por hora podían borrar su cuenta desde una misma dirección | Arreglado, sin fusionar | #848 | |
+| C2-001 | Bloqueante | No puede empezar la prueba humana si muchos entran por su misma operadora | Publicado, sin verificar en producción | #848 | `crowd-behind-one-address` |
+| C2-002 | Bloqueante | Y no se le vuelve a abrir mientras siga llegando gente | Publicado, sin verificar en producción | #848 | `refused-requests` |
+| C2-003 | Alto | En privado | Publicado, sin verificar en producción | #846 | `client-address` |
+| C2-004 | Bajo (era Medio) | Nada en producción: el sustituto en memoria solo entra sin `REDIS_URL`, no cuando Redis se cae | Publicado, sin verificar en producción | #849 | `redis-long-life` |
+| C2-005 | Bloqueante | Lo mismo que C2-001, al firmar y en cualquier petición antes de entrar | Publicado, sin verificar en producción | #848 | `crowd-behind-one-address` |
+| C2-006 | Bloqueante | Un límite se reparte entre personas que no tienen nada que ver | Publicado, sin verificar en producción | #846 | `client-address`, `relay` |
+| C2-007 | Alto | La entrada espera más de 20 segundos si Redis no contesta | Publicado, sin verificar en producción | #848 | `refused-requests` |
+| C2-008 | Alto | En privado | Publicado, sin verificar en producción | #848 | `refused-requests` |
+| C2-009 | Alto | Tras un minuto sin Redis, la app no vuelve a conectar hasta el siguiente despliegue | Publicado, sin verificar en producción | #848 | `refused-requests` |
+| C2-010 | Medio | Solo tres personas por hora podían borrar su cuenta desde una misma dirección | Publicado, sin verificar en producción | #848 | |
 | C2-011 | Medio | En privado | Abierto | | |
 | C2-012 | Medio | `ledger-relay` no se publica: la carpeta que busca no está en el repositorio que tiene puesto | Lo cambia el operador | | |
 | C2-013 | Medio | `main` se publica en Railway sin esperar a que GitHub termine sus comprobaciones | Lo decide el operador | | |
@@ -43,8 +43,8 @@ Revisión interna. No sustituye a una auditoría externa.
 | Registro completo de 5.000 personas repartido entre tres | ok, 4.995 dentro, ningún 429 |
 | Matar una instancia en plena carga · desplegar en plena carga · PgBouncer en medio | sin verificar |
 
-### Redis (S5), con #848
-| Caso | Antes | Con #848 |
+### Redis (S5)
+| Caso | Antes de #848 | Ahora |
 |---|---|---|
 | Lento o sin contestar | falla (C2-007) | ok |
 | Lleno | en privado (C2-008) | ok |
@@ -64,8 +64,9 @@ Revisión interna. No sustituye a una auditoría externa.
 ## Puertas mías
 | Puerta | Estado | Prueba |
 |---|---|---|
-| P4 | En rojo hasta que se fusionen #846 y #848. En el laboratorio, cumplida: 4.995 de 5.000 en 520 s | `VERIFICATION_2026-12-25_MULTITUD_UNA_DIRECCION.md` |
-| P5, P7, P14, P15 | Sin empezar | |
+| P4 | En el laboratorio, cumplida; en producción, sin verificar: 4.995 de 5.000 en 520 s | `VERIFICATION_2026-12-25_MULTITUD_UNA_DIRECCION.md` |
+| P5, P7, P15 | Sin empezar | |
+| P14 | En rojo. El registro dice por qué: ningún aparato de las cuentas de `OPS_ALERT_WALLETS` recibe el aviso; hay que encender las notificaciones en uno | `logs{"ops alert"}` en Railway |
 | P6 | A medias | Matriz de S3 |
 | P8 | A medias | Matriz de S7 |
 
