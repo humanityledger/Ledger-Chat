@@ -20,7 +20,7 @@ export type Checked =
   | {
       ok: true;
       address: string | null;
-      head: Pick<Head, 'size' | 'root'>;
+      head: Head;
       known: Known | null;
       /** This device knew this name as somebody else's. */
       moved: boolean;
@@ -47,7 +47,7 @@ export async function checkName(input: unknown, ask: { username: string; publicK
   if (value === undefined) return no('proof');
 
   const c = p.current;
-  if (value === null) return c === null && !ask.known ? { ok: true, address: null, head: { size, root }, known: null, moved: false, strangers: 0 } : no('name');
+  if (value === null) return c === null && !ask.known ? { ok: true, address: null, head: p.head, known: null, moved: false, strangers: 0 } : no('name');
   if (!c || !Number.isSafeInteger(c.version) || c.version < 1 || !HEX64.test(c.previous)) return no('name');
   let holder: string;
   try { holder = holderCommitment(c.address, c.opening); } catch { return no('name'); }
@@ -72,5 +72,5 @@ export async function checkName(input: unknown, ask: { username: string; publicK
     }
     if (v !== value) return no('name');
   }
-  return { ok: true, address: c.address, head: { size, root }, known: { version: c.version, value, address: c.address }, moved: !!known?.address && known.address !== c.address, strangers };
+  return { ok: true, address: c.address, head: p.head, known: { version: c.version, value, address: c.address }, moved: !!known?.address && known.address !== c.address, strangers };
 }

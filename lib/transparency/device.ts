@@ -5,20 +5,21 @@
  * NEXT_PUBLIC_NAMES_LOG_KEY (the public half) is part of the app's own code. Empty: nothing is checked, as
  * before. With it, an answer without a valid proof opens nothing: fail closed.
  */
-import { checkName, type Checked, type Known, type Seen } from './check';
+import { checkName, type Checked, type Known } from './check';
+import { validHead, type Head } from './format';
 
-const KEY = () => (process.env.NEXT_PUBLIC_NAMES_LOG_KEY || '').trim();
+export const KEY = () => (process.env.NEXT_PUBLIC_NAMES_LOG_KEY || '').trim();
 export const namesAreChecked = (): boolean => KEY() !== '';
 /** Names remembered: the ones used last. Forgetting one only means starting again from what the log says today. */
 const MAX_NAMES = 500;
 
-interface Memory { seen: Seen | null; names: Record<string, Known> }
+interface Memory { seen: Head | null; names: Record<string, Known> }
 /** Under the key of the log: another key is another log, with nothing seen yet. */
 const place = () => `hl.names.v1.${KEY().slice(0, 16)}`;
 function read(): Memory {
   try {
     const m = JSON.parse(localStorage.getItem(place()) || 'null');
-    if (m && typeof m === 'object' && m.names && typeof m.names === 'object') return { seen: m.seen ?? null, names: m.names };
+    if (m && typeof m === 'object' && m.names && typeof m.names === 'object') return { seen: validHead(m.seen, KEY()) ? m.seen : null, names: m.names };
   } catch { /* no storage, or not ours: nothing seen */ }
   return { seen: null, names: {} };
 }
@@ -30,6 +31,15 @@ function write(username: string, r: Extract<Checked, { ok: true }>): void {
   const known = before && r.known && before.version > r.known.version ? before : r.known;
   if (known) names.push([username, known]);
   try { localStorage.setItem(place(), JSON.stringify({ seen: m.seen && m.seen.size > r.head.size ? m.seen : r.head, names: Object.fromEntries(names) })); } catch { /* full: nothing remembered this time */ }
+}
+
+/** The newest state of the log that this device has seen, as the server signed it. */
+export const headSeen = (): Head | null => read().seen;
+/** A longer log, shown to continue the one seen here (gossip.ts). From now on the server has to continue it too. */
+export function rememberHead(h: Head): void {
+  const m = read();
+  if (m.seen && m.seen.size >= h.size) return;
+  try { localStorage.setItem(place(), JSON.stringify({ ...m, seen: h })); } catch { /* full */ }
 }
 
 export interface Ask { from: number | null; since: number | null; confirm(answer: { address: string | null; proof?: unknown }, me?: string | null): Promise<Extract<Checked, { ok: true }>> }

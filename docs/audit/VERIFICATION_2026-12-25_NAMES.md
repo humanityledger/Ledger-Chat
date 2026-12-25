@@ -15,6 +15,17 @@ Branch `claude/transparencia-nombres`. Page: `docs/security/NAME_TRANSPARENCY.md
 | ESLint, `check:patterns`, `check:copy`, `check:brand`, `.env.example` | No errors |
 | Types of the new files | No errors. The whole project is checked in CI |
 
+## Two contacts compare (branch `claude/nombres-dos-historiales`)
+
+| Check | Result |
+|---|---|
+| Two phones and an honest server, one of them away | Nothing is said, and the one that had seen less learns the rest |
+| Two histories of the same length | Found without asking the server, with two signed states as evidence |
+| Two histories of different length; a server that answers with a wrong proof, none, or something else | Said after three days and five tries. The other history never replaces the one seen here |
+| A server that is down for a day | Accuses nobody |
+| A contact who sends states that the server did not sign, or forty of them | Ignored; one place in the list for each person |
+| How much it sends | One message a week to each person, four people a day, never to somebody the person has not written to |
+
 ## Not verified
 
 - With Prisma's own client against a database: it cannot be generated here.

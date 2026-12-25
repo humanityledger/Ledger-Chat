@@ -10,12 +10,14 @@ Messages are end to end encrypted, but somebody has to say which account `@ana` 
 
 1. **The answer is written down before it is given.** Each change of who has a name is one entry of a log that can only grow. If the table of usernames and the log differ, the entry is added first. A change made by hand in the database is logged too, the first time it is used.
 2. **The device checks before it opens a chat.** The answer comes with a proof: the signature of the log, that everything this device saw before is still in it, that the map is the one of its last entry, and that the map gives this account for this name. If one link fails, nothing opens.
-3. **People are told.** Whoever looked the name up before is told that it points to another account. The owner's device asks once a day whether the name pointed to somebody else since the last time. The changes of a name are a chain of hashes, so the server cannot leave one out.
+3. **Two people compare.** Now and then a chat carries, hidden and encrypted like any message, the last signed state of the log its device saw. The other device holds it against its own: the shorter log has to be the start of the longer one. Two states of the same length that differ are proof that the server kept two histories, with its own signature on both, and anybody can check them. If the server does not show within three days that two states belong together, that is said too. A device that has seen nothing yet starts from what a contact saw (`lib/transparency/gossip.ts`).
+4. **People are told.** Whoever looked the name up before is told that it points to another account. The owner's device asks once a day whether the name pointed to somebody else since the last time. The changes of a name are a chain of hashes, so the server cannot leave one out.
 
 ## What it does not do
 
 - **It does not stop the lie; it makes it visible.** The first person who searches for a name has nothing to compare with. The owner finds out later, on a device that had looked before.
-- **Two histories.** A server could keep one log for one person and another for everybody else, if it never mixes them. That is caught when two people compare what they saw, for example inside their own encrypted chat. **Not built yet**: it is the next step.
+- **Two histories for people who never write to each other.** They have nobody in common to compare with. Publishing the state of the log in a place we do not control, such as GitHub or Ethereum, would close it. **Not built yet.**
+- **What a contact learns.** The size of the log and the minute in which your device last asked for a name. Not which name. It goes only to people you have written to, once a week to each and to four a day.
 - **Profile links and QR codes.** The link carries a random token. The device checks the account of the name the server gives for that token, but not that the token was of that name. Putting a check of the name inside new links closes it. **Not built yet.**
 - **Lies about absence.** «Nobody has this name» is not checked: it opens no chat with anybody.
 - **Privacy of the list of names.** Indexes are scrypt of the name (N = 2^14). A proof can contain the index of another name, and whoever guesses that name can recognise it. Guessing is slow, not impossible. Exact search gives the same answer today.
