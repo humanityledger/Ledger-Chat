@@ -22,8 +22,8 @@
   <text x="84" y="228" font-size="14" fill="#626554">Signs. Private keys never leave the device.</text>
 
   <rect x="64" y="262" width="372" height="74" rx="12" fill="#fff9f2" stroke="#d3d4ce"/>
-  <text x="84" y="292" font-size="17" font-weight="600" fill="#141900">Encrypted message store</text>
-  <text x="84" y="316" font-size="14" fill="#626554">Local SQLite, key held by the device.</text>
+  <text x="84" y="292" font-size="17" font-weight="600" fill="#141900">Message store</text>
+  <text x="84" y="316" font-size="14" fill="#626554">Local SQLite. Not encrypted by the SDK.</text>
 
   <rect x="64" y="350" width="372" height="74" rx="12" fill="#fff9f2" stroke="#d3d4ce"/>
   <text x="84" y="380" font-size="17" font-weight="600" fill="#141900">G7 peer check</text>
