@@ -34,6 +34,11 @@ import { setDeviceSetup } from '@/lib/sync/device-setup';
 import { userEvents } from '@/lib/events/client';
 
 export const FIRST_MS = 2_000;
+/**
+ * A device the others already know has no hurry, and a new version of the app makes everybody start at once: each one
+ * waits up to this much more. A new device, and any device that hears of a new one, goes at once (25 Dec 2026).
+ */
+export const SPREAD_MS = 45_000;
 export const BUSY_EVERY_MS = 20_000;
 export const IDLE_EVERY_MS = 120_000;
 /** After a `devices` event: check now, then again after these gaps (the new key package may lag). */
@@ -63,6 +68,8 @@ export function useOwnDevicesCoverage(client: unknown): void {
     let burst: number[] = [];
     const kv = (() => { try { return window.localStorage; } catch { return null; } })();
 
+    const newHere = !kv?.getItem(ANNOUNCED(normInstallation((client as { installationId?: unknown }).installationId)));
+
     const visible = () => typeof document === 'undefined' || document.visibilityState === 'visible';
     const schedule = (ms: number) => {
       if (stopped) return;
@@ -79,7 +86,7 @@ export function useOwnDevicesCoverage(client: unknown): void {
         const peers: string[] = Array.isArray(d?.peers) ? d.peers.map((p: unknown) => String(p)) : [];
         if (!peers.length) return;
         // A new installation: the chat list says what is happening (lib/sync/device-setup.ts).
-        const fresh = !isBootstrapDone(client);
+        const fresh = newHere && !isBootstrapDone(client);
         // history: the person's other devices send the earlier messages, whatever the SDK (lib/sync/history-relay.ts).
         if (fresh) setDeviceSetup({ phase: 'opening', total: peers.length, opened: 0, history: true });
         try {
@@ -108,7 +115,7 @@ export function useOwnDevicesCoverage(client: unknown): void {
       if (next !== undefined) { schedule(next); return; }
       schedule(busy && visible() ? BUSY_EVERY_MS : IDLE_EVERY_MS);
     };
-    schedule(FIRST_MS);
+    schedule(newHere ? FIRST_MS : FIRST_MS + Math.random() * SPREAD_MS);
     const onWake = () => { if (visible()) schedule(0); };
     // Another device of this account connected: check now, also in a background tab (one lookup).
     const onDevice = () => { reportSyncCode('devices_heard'); burst = [...BURST_MS.slice(1)]; schedule(BURST_MS[0]); };

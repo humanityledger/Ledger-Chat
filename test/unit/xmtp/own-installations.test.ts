@@ -108,6 +108,16 @@ describe('a person’s devices in every conversation', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it('a blocked person is sent nothing, not even the hidden signal (25 Dec 2026)', async () => {
+    const dm = (id: string) => ({ id, peerInboxId: async () => `peer-${id}`, members: async () => [{ inboxId: 'me', installationIds: ['aa'] }], send: vi.fn(async () => {}), sync: async () => {} });
+    const blocked = dm('1'), friend = dm('2');
+    const client = { inboxId: 'me', installationId: 'aa', preferences: { ...twoDevices, inboxState: async () => ({ installations: [{ id: 'aa' }, { id: 'bb' }] }), getConsentState: async (type: number, inbox: string) => (type === 1 && inbox === 'peer-1' ? 2 : 1) }, conversations: { list: async () => [blocked, friend] } };
+    const r = await coverOwnInstallations(client, mem());
+    expect(blocked.send).not.toHaveBeenCalled();
+    expect(friend.send).toHaveBeenCalledWith(OWN_DEVICE_SIGNAL);
+    expect(r).toMatchObject({ checked: 2, signals: 1 });
+  });
+
   it('a new device makes one sync and goes on: it opens no chat and asks about nobody (25 Dec 2026)', async () => {
     const asked = vi.fn();
     // Whatever is not a sync is refused: this step used to create a DM with every contact.

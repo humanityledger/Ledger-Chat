@@ -91,7 +91,15 @@ try {
   await noticed();
   await say(leo, A, 'an answer');
   for (const [name, p] of [['phone', phone], ['computer', computer], ['third device', other]]) check(`an answer reaches the ${name}, in one conversation`, one(await texts(p, L), 'an answer'));
-  check('the blocked person heard nothing of all this', JSON.stringify(await texts(sam, A)) === '[["from the phone"]]' && (await sam.run(async () => { let n = 0; for (const d of await lab.c.conversations.listDms({ includeDuplicateDms: true })) n += (await d.messages()).filter((m) => m.kind === 'application').length; return n; })) === 1);
+  // Sam does not know: he writes to the account, and his SDK adds the new devices. Nobody answers him, not even a machine.
+  await say(sam, A, 'why do you not answer?');
+  await noticed();
+  await chats(computer);
+  await computer.run((id) => lab.c.preferences.setConsentStates([{ entity: id, entityType: 1, state: 2 }]), S.inbox); // the app carries the block to each device
+  const last = await lab.person(phone.address); await last.open();
+  await noticed();
+  await computer.run(() => own.coverOwnInstallations(lab.c, localStorage));
+  check('the blocked person heard nothing of all this', JSON.stringify(await texts(sam, A)) === '[["from the phone","why do you not answer?"]]' && (await sam.run(async () => { let n = 0; for (const d of await lab.c.conversations.listDms({ includeDuplicateDms: true })) n += (await d.messages()).filter((m) => m.kind === 'application').length; return n; })) === 2);
 } finally { await lab.stop(); }
 const failed = Object.entries(holds).filter(([, ok]) => !ok).map(([n]) => n);
 console.log(`\n${Object.keys(holds).length - failed.length} of ${Object.keys(holds).length} hold.`);

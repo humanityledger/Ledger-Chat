@@ -204,6 +204,7 @@ export function coverOwnInstallations(client: any, kv: KV | null = store(), now:
         if (!community && (await missingNow()).length && typeof conv.send === 'function' && (sent[id] ?? 0) < MAX_SIGNALS) {
           // A DM, or a group the add did not update: sending makes the SDK add the missing
           // installations first (see the header). Hidden everywhere: isSystemSignal, the stream skips it.
+          if (await peerIsBlocked(client, conv)) { out.covered++; lastTry.delete(id); return; }
           await runGroupSerial(id, () => Promise.resolve(conv.send(OWN_DEVICE_SIGNAL)));
           sent[id] = (sent[id] ?? 0) + 1;
           out.signals++;
@@ -253,6 +254,12 @@ async function syncBeforeBootstrap(conv: any): Promise<boolean> {
     try { await within(Promise.resolve(conv.sync()), BOOTSTRAP_SYNC_MS); return true; } catch { return false; }
   }
   return false;
+}
+
+/** Somebody this person blocked: nothing is sent to them, not even a hidden signal, on any device. */
+async function peerIsBlocked(client: any, conv: any): Promise<boolean> {
+  if (typeof conv?.peerInboxId !== 'function' || typeof client?.preferences?.getConsentState !== 'function') return false;
+  try { return Number(await client.preferences.getConsentState(1 /* an inbox */, await conv.peerInboxId())) === 2 /* denied */; } catch { return false; }
 }
 
 let booting: Promise<number> | null = null;

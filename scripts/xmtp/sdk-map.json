@@ -15,6 +15,7 @@
     "debugInfo": "conversation.debugInfo()",
     "deliveryStatus": "message.deliveryStatus: 'unpublished' | 'published' | 'failed' (numbers today)",
     "findInboxIdByIdentifier": "client.inboxIdFor(identity)",
+    "getConsentState": "client.preferences.consentState({ kind, conversationId | inboxId }): 'unknown' | 'allowed' | 'denied'",
     "getConversationById": "conversations.getById(id) -> undefined when it is not there",
     "getDmByIdentifier": "conversations.getDmByIdentity(identity)",
     "getDmByInboxId": "conversations.getDmByInboxId(inboxId)",
