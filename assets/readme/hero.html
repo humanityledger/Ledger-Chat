@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Source of hero-light.webp and hero-dark.webp. Change the words here, then run scripts/ui/readme-images.mjs. -->
+<html lang="en"><head><meta charset="utf-8"><title>Ledger Chat</title><style>
+@font-face{font-family:Martel;src:url('../../app/fonts/martel-latin.woff2')}
+@font-face{font-family:Geist;font-weight:100 900;src:url('../../app/fonts/geist-latin.woff2')}
+*{margin:0;box-sizing:border-box}
+html,body{background:transparent}
+body{width:1280px;height:680px;font-family:Geist,sans-serif}
+:root{--bg:#fff9f2;--fg:#141900;--mut:#4b4f3b;--c:url('../../public/brand/ledger-chat/cipher-paper.svg')}
+.dark{--bg:#141900;--fg:#fff9f2;--mut:#b6b8b0;--c:url('../../public/brand/ledger-chat/cipher-ink.svg')}
+.card{position:relative;width:1280px;height:680px;border-radius:32px;overflow:hidden;background:var(--bg) var(--c);color:var(--fg)}
+.veil{position:absolute;inset:0;background:radial-gradient(70% 100% at 22% 50%,var(--bg) 66%,transparent 100%)}
+.lime{position:absolute;right:0;top:0;bottom:0;width:448px;background:#c8fa00 url('../../public/brand/ledger-chat/cipher-lime.svg')}
+.phone{position:absolute;left:576px;top:28px;width:702px;filter:drop-shadow(0 34px 30px rgba(20,25,0,.30))}
+.copy{position:absolute;left:64px;top:0;height:680px;width:560px;display:flex;flex-direction:column;justify-content:center}
+.logo{width:84px;height:84px;margin:0 0 26px -4px}
+h1{font-family:Martel,serif;font-weight:400;font-size:94px;line-height:1.06;letter-spacing:-.05em;white-space:nowrap;margin-left:-5px}
+.tag{font-family:Martel,serif;font-size:45px;line-height:1.24;letter-spacing:-.035em;margin-top:18px}
+.sub{font-size:25px;line-height:1.42;letter-spacing:-.011em;color:var(--mut);margin-top:22px;width:440px}
+</style></head><body><div class="card"><div class="veil"></div><div class="lime"></div>
+<img class="phone" src="../../public/landing/duo/still-l.webp">
+<div class="copy"><img class="logo" src="../../public/brand/ledger-chat/logo/ledger-chat-mark.svg">
+<h1>Ledger Chat</h1><div class="tag">Speak freely.<br>Pay privately.</div>
+<div class="sub">Messages, calls and private payments in one conversation.</div></div></div></body></html>
