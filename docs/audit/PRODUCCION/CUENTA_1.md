@@ -20,9 +20,9 @@ Revisión interna. No sustituye a una auditoría externa.
 
 | Id | Gravedad | Qué ve la persona | Estado | Propuesta | Test |
 |---|---|---|---|---|---|
-| C1-001 | Crítica | El móvil cierra la app mientras guarda un mensaje y los chats no vuelven a abrirse en ese dispositivo, aunque siguen ahí | Arreglado, pendiente de fusionar | #835 | `test/unit/xmtp/db-rollback.test.ts`, `scripts/xmtp/cut-writes.mjs`, `scripts/xmtp/rollback-browser.mjs` |
-| C1-002 | Alta | Al cargar un historial largo en la red nueva, el chat no contesta hasta que termina: unos 20 s por cada 1.000 mensajes en un ordenador | Abierto, de XMTP. La app tiene que avisar y dejar hacerlo después | F6 del plan | `scripts/xmtp/history-migration.mjs` |
-| C1-003 | Media | Un mensaje que estaba sin enviar el día del cambio no saldría nunca | Abierto. Se resuelve en M6 | | |
+| C1-001 | Bloqueante | El móvil cierra la app mientras guarda un mensaje y los chats no vuelven a abrirse en ese dispositivo, aunque siguen ahí | Arreglado, pendiente de fusionar | #835 | `test/unit/xmtp/db-rollback.test.ts`, `scripts/xmtp/cut-writes.mjs`, `scripts/xmtp/rollback-browser.mjs` |
+| C1-002 | Alto | Al cargar un historial largo en la red nueva, el chat no contesta hasta que termina: unos 20 s por cada 1.000 mensajes en un ordenador | Abierto, de XMTP. La app tiene que avisar y dejar hacerlo después | F6 del plan | `scripts/xmtp/history-migration.mjs` |
+| C1-003 | Medio | Un mensaje que estaba sin enviar el día del cambio no saldría nunca | Abierto. Se resuelve en M6 | | |
 
 ## Matriz A
 
