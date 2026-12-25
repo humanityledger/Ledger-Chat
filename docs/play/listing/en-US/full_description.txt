@@ -1,37 +1,62 @@
-Ledger Chat is a messenger for talking, calling and building communities without giving a phone number or an email address.
+Talk, call and build communities without giving your phone number or your email address.
 
-Your account is a passkey
-Your fingerprint, your face or your screen lock opens your account. There is no password to remember, and the app does not ask for your address book. Choose a username so people can find you, or show them your QR code.
+Ledger Chat is a private messenger. Your fingerprint, your face or your screen lock opens your account, and your direct messages are end-to-end encrypted.
 
-Messages for the people in the conversation
-Direct messages are end-to-end encrypted with MLS, the open standard published as RFC 9420, and travel through the XMTP network. Photos, videos, files and voice notes are encrypted on your device before they are uploaded. If a message ever has to take another route, the chat marks it.
+WHY LEDGER CHAT
+• No phone number and no email
+• No password to remember
+• No ads and no advertising trackers
+• The app does not ask for your address book
+• The code is public, and anyone can read it
 
-Everything you expect from a chat
+CHATS
 • Replies, reactions, polls, GIFs and stickers
 • Voice notes, photos, videos and files
 • Messages that disappear, and messages you schedule
-• Folders, search on your device and private notes
+• Folders, private notes and search on your device
 • Articles: long texts with headings, tables and formulas
 • Themes, wallpapers and bubble styles
 
-Calls
-Voice and video calls between two people. They go from one device to the other, encrypted in transit, with a relay when the network blocks the direct path. You can hide your IP address in calls.
+CALLS
+• Voice and video calls between two people
+• They go from one device to the other, encrypted in transit
+• A relay helps when the network blocks the direct path
+• You can hide your IP address
 
-Communities
-Channels, roles, polls and invite links you can revoke. In a private community, only the devices of its members can read the posts. A public community is open to everyone on Ledger Chat and our server stores its posts: the app says so before you write.
+COMMUNITIES
+• Channels, roles, polls and invite links you can revoke
+• Private: only the devices of its members can read the posts
+• Public: open to everyone on Ledger Chat, and our server stores its posts. The app says so before you write
 
-A gold tick that means something
-If you want, verify that you are a real person with ZKPassport. Your phone reads the chip of your passport or ID card and makes a proof. We check the proof and keep your first name, the initial of your surname and two keyed codes that stop a second account. We never receive the number or the photo of your document. It is optional, and chatting does not need it.
+HOW YOUR MESSAGES ARE PROTECTED
+• Direct messages use MLS, the open standard published as RFC 9420, over the XMTP network
+• Photos, videos, files and voice notes are encrypted on your device before they are uploaded
+• If a message ever has to take another route, the chat marks it
 
-On your computer too
-Scan the code on the screen and your account opens there. You can unlink it whenever you want.
+WHAT OUR SERVER CAN SEE
+We would rather tell you than let you guess.
+• It knows your contacts, your communities, your stories and when you are online
+• It cannot read your encrypted messages
+• The whole list: ledgerchat.org/docs/data-inventory
 
-What we can see
-We would rather tell you than let you guess. Our server knows your contacts, your communities, your stories and when you are online. It cannot read your encrypted messages. The whole list is at ledgerchat.org/docs/data-inventory. There are no ads and no advertising trackers.
+FIND PEOPLE, AND BE FOUND
+• Choose a username, or show your QR code
+• Open your account on your computer by scanning a code, and unlink it whenever you want
 
-Safety
-Report a message, an account or a community from the app, block anyone, and delete your account in Settings. Ledger Chat does not allow child sexual abuse and exploitation: ledgerchat.org/child-safety
+A GOLD TICK THAT MEANS SOMETHING
+It is optional, and chatting does not need it.
+• Verify that you are a real person with ZKPassport. Your phone reads the chip of your passport or ID card and makes a proof
+• We keep your first name, the initial of your surname and two keyed codes that stop a second account
+• We never receive the number or the photo of your document
 
-In English, Spanish, German, Russian and Chinese. The code is public, and anyone can read it.
+SAFETY
+• Report a message, an account or a community
+• Block anyone
+• Delete your account in Settings
+• Ledger Chat does not allow child sexual abuse and exploitation: ledgerchat.org/child-safety
 
-Ledger Chat is in early access: if something fails, write to us from Settings, Support and reports. It works with the browser of your phone, so keep Chrome up to date.
+LANGUAGES
+English, Spanish, German, Russian and Chinese
+
+EARLY ACCESS
+Ledger Chat works with the browser of your phone, so keep Chrome up to date. If something fails, write to us from Settings, Support and reports.
