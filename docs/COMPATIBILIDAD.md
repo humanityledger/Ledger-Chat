@@ -29,7 +29,7 @@ Fuentes: [Corbado, septiembre de 2026](https://www.corbado.com/blog/passkeys-prf
 |---|---|---|
 | Chromium | Todo el recorrido: entrar, chat, ajustes, cartera | GitHub, en cada PR |
 | WebKit (el de Safari) | Portada y Ajustes, en ordenador, iPhone 15 y iPad | GitHub: `landing-webkit.yml`, `settings-webkit.yml` |
-| Chromium y WebKit, con el servidor de verdad | Una cuenta en varios aparatos: añadir un teléfono, leer el QR con la cámara y vincular ordenadores, también desde el motor de Safari | GitHub: `device-keys.yml`. En WebKit no hay llaves de acceso de prueba: esa parte solo se prueba en Chromium |
+| Chromium y WebKit, con el servidor de verdad | Una cuenta en varios aparatos: añadir un teléfono, leer el QR con la cámara y vincular ordenadores, también desde el motor de Safari | GitHub: `device-keys.yml`. En WebKit no hay llaves de acceso de prueba: esa parte solo se prueba en Chromium. 25 de 25 el 25-dic-2026 |
 | WebKit 2.52 en Linux | Portada, entrada, cartera, laboratorio, estado, comisiones, protocolo y documentos, en tres anchos | En local, a mano, el 24-12-2026: abren todas y nada se sale de la pantalla. El chat por dentro, no: pide llave de acceso |
 | Firefox | **Nada** | No se puede instalar en este entorno |
 
