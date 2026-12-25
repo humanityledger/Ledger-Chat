@@ -27,13 +27,15 @@ concurrency:
 jobs:
   cut:
     name: Closed while writing (${{ matrix.browser }})
-    # Playwright 1.49's WebKit system packages install on 22.04 (settings-webkit.yml).
-    runs-on: ubuntu-22.04
+    # WebKit on Linux has no private files for a page (navigator.storage is missing); on a Mac it has them, as Safari.
+    runs-on: ${{ matrix.image }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        include:
+          - { browser: chromium, image: ubuntu-22.04 }
+          - { browser: webkit, image: macos-15 }
     env:
       BROWSER: ${{ matrix.browser }}
       PLAYWRIGHT_CORE: ${{ github.workspace }}/node_modules/playwright/index.js
@@ -46,7 +48,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --legacy-peer-deps
-      - run: npm install --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm install --no-save --no-audit --no-fund playwright@1.57.0 && npx playwright install --with-deps ${{ matrix.browser }}
       - name: The repair, compared with SQLite's own
         run: node scripts/xmtp/rollback-browser.mjs
       - name: Closed while writing, without the repair and with it

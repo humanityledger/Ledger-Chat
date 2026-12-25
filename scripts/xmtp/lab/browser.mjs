@@ -121,8 +121,8 @@ export async function startLab() {
     if (!path || !existsSync(path)) { res.writeHead(404).end(); return; }
     res.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream' }).end(readFileSync(path));
   });
-  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-  const origin = `http://127.0.0.1:${server.address().port}`;
+  await new Promise((ok) => server.listen(0, 'localhost', ok));
+  const origin = `http://localhost:${server.address().port}`;
   const playwright = await import(process.env.PLAYWRIGHT_CORE ?? 'playwright-core').then((m) => m.default ?? m);
   // BROWSER=webkit: the engine of Safari. It gives private files only to a profile kept on disk, not to a passing one.
   const kind = process.env.BROWSER === 'webkit' ? 'webkit' : 'chromium';

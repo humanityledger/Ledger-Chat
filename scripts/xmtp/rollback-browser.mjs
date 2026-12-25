@@ -70,7 +70,7 @@ const server = createServer((req, res) => {
   if (f) { res.writeHead(200).end(cases[f[1]][f[2] ? 'journal' : 'db']); return; }
   res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><title>repair</title>');
 });
-await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+await new Promise((ok) => server.listen(0, 'localhost', ok));
 
 const playwright = await import(process.env.PLAYWRIGHT_CORE ?? 'playwright-core').then((m) => m.default ?? m);
 const kind = process.env.BROWSER === 'webkit' ? 'webkit' : 'chromium';
@@ -78,7 +78,7 @@ const browser = await playwright[kind].launchPersistentContext(join(dir, 'profil
 let code = 1;
 try {
   const page = await browser.newPage();
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  await page.goto(`http://localhost:${server.address().port}/`);
   const files = (data) => page.evaluate((d) => new Promise((ok) => { const w = new Worker('/files.js'); w.onmessage = (e) => { w.terminate(); ok(e.data); }; w.onerror = (e) => ok({ error: e.message }); setTimeout(() => ok({ error: 'no answer in 30 s' }), 30_000); w.postMessage(d); }), data);
   const probe = () => page.evaluate(() => new Promise((ok) => { const said = []; const w = new Worker('/probe.js', { type: 'module' }); w.onmessage = (e) => { said.push(e.data); if (['free', 'busy', 'unknown'].includes(e.data)) { w.terminate(); ok(said); } }; w.onerror = (e) => ok(['error', e.message]); setTimeout(() => ok([...said, 'no answer in 30 s']), 30_000); }));
   const put = await files({ put: Object.keys(cases).flatMap((n) => [n, `${n}-journal`]) });
@@ -93,6 +93,6 @@ try {
   };
   console.log(JSON.stringify({ browser: `${kind} ${browser.browser()?.version() ?? ''}`.trim(), ...holds }, null, 2));
   code = Object.values(holds).every(Boolean) ? 0 : 1;
-  if (code) console.log({ put, said, after, again });
+  if (code) console.log({ put, said, after, again, page: await page.evaluate(() => ({ secure: isSecureContext, storage: typeof navigator.storage, locks: typeof navigator.locks })) });
 } finally { await browser.close(); server.close(); rmSync(dir, { recursive: true, force: true }); }
 process.exit(code);
