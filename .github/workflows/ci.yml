@@ -23,8 +23,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      # Prisma only wants the variable to exist. Nothing connects.
+      # Prisma only wants the two variables to exist. Nothing connects.
       DATABASE_URL: postgresql://test:test@localhost:5432/test
+      DATABASE_URL_UNPOOLED: postgresql://test:test@localhost:5432/test
       SKIP_ENV_VALIDATION: 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
