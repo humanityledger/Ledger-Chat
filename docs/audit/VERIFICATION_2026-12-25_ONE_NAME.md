@@ -14,7 +14,7 @@ Branch `claude/marca-ledger-chat`, over `61173eb6`. Asked for by the operator.
 - `deployments/aztec-mainnet.json`: both instances are in `retiredTokens`, with their address, transaction and block, and without name or symbol. The transactions of the first payments stay: they are the evidence behind `/record`.
 - The wallet leaves a token out by its **address** (`isRetiredToken`) and no longer by its symbol, so a variable that still names it under any label cannot list it. `scripts/aztec/check-alpha-config.mjs` reports such a variable and does not stop the build.
 - Six dated reports say at the top that they were edited, and that nothing but the name changed.
-- Contract sources: comments only. The artifacts are recompiled by the "Aztec contracts" workflow.
+- Contract sources: comments only. The "Aztec contracts" workflow recompiled five artifacts with Aztec 6.0.0 (run 51698295531, commit `9022ffc5b`). Against the previous ones, the bytecode of all 53 functions is the same and so is every class ID; only the embedded source and the debug information differ. Their SHA-256 is renewed in `lib/aztec/artifact-pins.ts`, `deployments/aztec-testnet.json` and the three documents that quote it.
 
 ## Protected surfaces
 `test/unit/design/protected-surfaces.json` is rewritten for five wallet files, on the operator's request to remove the token. What a person sees in the wallet does not change: the tools were for the operator, and the "test token" note only showed next to that token. The ID card, its QR code and the logo files are not touched.
