@@ -1,0 +1,46 @@
+# Secret scan of the repository (.github/workflows/security.yml, job "Secrets and personal names").
+#
+# Every rule of gitleaks runs on every file. Only "generic-api-key" has exceptions: it takes any long value next to
+# the word "key" or "token" for a secret, and this code is full of public ones. A new false alarm is silenced on its
+# own line, with a comment that says gitleaks:allow, and never by adding a folder here without saying why.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Invented keys of the tests, code of others, compiled contracts and the public record of deployments"
+paths = [
+  '''^test/''',
+  '''^vendor/oxide/''',
+  '''^contracts/aztec/[^/]+/target/''',
+  '''^deployments/aztec-(mainnet|testnet)\.json$''',
+]
+
+[[rules.allowlists]]
+description = "Names of our own derivations and of the entries of the local storage: they are labels, not values"
+regexTarget = "secret"
+regexes = [
+  '''^hl[./][a-z0-9./_-]+$''',
+  '''^ledger_[a-z0-9_:-]+$''',
+  '''^aztecPoseidon2?$''',
+]
+
+[[rules.allowlists]]
+description = "Public addresses, class ids and hashes, each in the file that publishes it"
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^(0x)?[0-9a-fA-F]{40,64}$''']
+paths = [
+  '''^config/tokens\.ts$''',
+  '''^docs/AZTEC_E2E\.md$''',
+  '''^lib/aztec/standards-token\.ts$''',
+  '''^lib/landing/content\.ts$''',
+  '''^scripts/(deploy\.js|genesis-deploy\.ts|ui/moderation-screens\.mjs)$''',
+]
+
+[[rules.allowlists]]
+description = "The placeholder of the email service"
+regexTarget = "secret"
+regexes = ['''^re_123456789$''']
