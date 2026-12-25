@@ -236,7 +236,7 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
               <span className="truncate">{tr(PRIVATE_NOTES_NAME)}</span>
               <VerifiedBlueCheckBadge size={16} title={tr('Verified')} />
             </h1>
-            <p className="text-[12.5px] text-[#626554] truncate">{tr('Encrypted on this device · Only you can see it')}</p>
+            <p className="text-[12.5px] text-[#626554] truncate">{tr('Only on your devices · Not even we can read it')}</p>
           </div>
           <button type="button" onClick={() => { setSearching((s) => !s); setQuery(''); }} aria-label={tr('Search notes')} aria-pressed={searching}
             className="w-11 h-11 rounded-full flex items-center justify-center text-[#141900] hover:bg-black/[0.05]">
@@ -279,11 +279,13 @@ export function PrivateNotesView({ wallet, onClose, locked = false, variant = 's
 
       {/* Notes */}
       <div ref={listRef} data-hl-scroll className={`flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-6 py-4 ${veiled ? 'blur-xl select-none pointer-events-none' : ''}`}>
-        {/* Design 075: notes are encrypted here and synced only to your own devices over the end-to-end
-            encrypted device-sync channel; large files go as ciphertext whose key travels in that channel. */}
+        {/* Design 075: notes are kept encrypted in their own store and synced only to your own devices over the end-to-end
+            encrypted device-sync channel; large files go as ciphertext whose key travels in that channel. That channel is an
+            XMTP group, so a copy of each synced note is also in XMTP's database here, which is not encrypted
+            (docs/security/XMTP_DB_KEY.md): do not write "encrypted on this device" (25 Dec 2026). */}
         <div className="ld-note mx-auto mb-4 max-w-[760px]" data-notes-privacy="">
           <Lock size={16} strokeWidth={2} aria-hidden="true" className="mt-[2px] shrink-0" />
-          <span>{tr('Encrypted on this device and sent only to your other devices. No one else can read it, not even us.')}</span>
+          <span>{tr('Sent end-to-end encrypted, and only to your other devices. Not even we can read it. On this device, your screen lock protects it, as it protects your messages.')}</span>
         </div>
         {!loaded && (
           <div className="flex flex-col gap-2 max-w-[760px] mx-auto" role="status" aria-label={tr('Loading notes')}>
@@ -429,7 +431,7 @@ export function PrivateNotesRow({ active, onOpen, preview }: { active: boolean; 
           <span className="text-[15.5px] font-semibold text-[#141900] truncate">{tr(PRIVATE_NOTES_NAME)}</span>
           <VerifiedBlueCheckBadge size={15} title={tr('Verified')} />
         </span>
-        <span className="block text-[13.5px] text-[#626554] truncate">{preview || tr('Encrypted on this device · Only you')}</span>
+        <span className="block text-[13.5px] text-[#626554] truncate">{preview || tr('Only on your devices')}</span>
       </span>
       <Pin size={14} className="text-[#93958a] shrink-0" aria-label={tr('Pinned')} />
     </button>

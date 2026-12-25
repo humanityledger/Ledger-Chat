@@ -57,7 +57,7 @@ Every section heading carries its source in grey: **this device** (kept only in 
 | Fee Juice balance, what one transaction needs, how the next one pays, deposits, private fee balance | Aztec node and Ethereum (`PrivateWallet.refreshFeeJuice()`) | Public chain state | public chain |
 | Latest block, proven block, blocks not yet proven, node version, settlement chain, rollup version | `PrivateWallet.networkStatus()` | Public chain state | public chain |
 | Transaction hash and block of each record | The wallet record | Public chain state | public chain |
-| Messaging: inbox, this installation, devices on the inbox, direct chats, groups, accepted, requests, blocked | The XMTP database on the device, only when you press **Read my messaging database** (`lib/dashboard/messaging.ts`) | Encrypted messaging database (OPFS) | this device |
+| Messaging: inbox, this installation, devices on the inbox, direct chats, groups, accepted, requests, blocked | The XMTP database on the device, only when you press **Read my messaging database** (`lib/dashboard/messaging.ts`) | Messaging database (OPFS), [not encrypted](security/XMTP_DB_KEY.md) | this device |
 | Local metrics: how long the model took and where (worker or page) | `DashModel.computedInMs`, `useDashboardModel` | Memory | — |
 
 Export: **Export CSV** writes the activity to a file on your device (`activityCsv`). Nothing is uploaded.

@@ -20,6 +20,10 @@ The script exits with an error the day the answer changes.
 
 Messages are end to end encrypted between devices with MLS. XMTP's servers and ours cannot read them. This page is only about the copy on the person's own device.
 
+## What else is in it
+
+What a person's own devices tell each other travels as messages of a private XMTP group (`lib/sync/xmtpSyncChannel.ts`), so a copy stays in the same database: private notes, the names given to contacts, settings. Private notes also have a store of their own that is encrypted (`lib/chat/private-notes.ts`); the synced copy is not. Until 25 December 2026 their screen said "Encrypted on this device".
+
 ## Who can read that copy
 
 - Someone who can open this browser profile, or copy its files, on an unlocked device.

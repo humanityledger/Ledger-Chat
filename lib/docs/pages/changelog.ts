@@ -27,6 +27,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-25",
+    title: "25 December 2026",
+    date: "2026-12-25",
+    changes: [
+      { kind: "security", text: "Opening the chat with a passkey no longer tells other companies' servers that you are here. Until today it asked a public Polygon server for the balance of your account, it asked the maker of our wallet library whether your address is a contract, and it started that library, which also contacts its maker. No message was ever in those requests." },
+      { kind: "fixed", text: "An account without a wallet no longer sees \"Active wallet connection lost\" while its messages are still opening." },
+      { kind: "fixed", text: "Linking a computer works when your phone's own camera reads the code: it signed the phone out on the way and lost the code. If you were signed out, you sign in and go on with the same code. A lost connection no longer signs you out, and no longer calls a computer that was linked a failure." },
+      { kind: "fixed", text: "Private Notes no longer says \"Encrypted on this device\". Your notes travel end-to-end encrypted and only to your own devices, but the copy that keeps them in step sits next to your messages in this browser, and that copy is not encrypted. Your screen lock protects it." },
+      { kind: "improved", text: "When you add a phone and the connection fails, trying again uses the passkey you just made instead of making another, and that phone remembers it next time." },
+    ],
+  },
+  {
     id: "2026-12-24",
     title: "24 December 2026",
     date: "2026-12-24",
