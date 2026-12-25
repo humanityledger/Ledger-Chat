@@ -144,7 +144,7 @@ export function DeviceKeyApprover({ wallet }: { wallet?: string | null }) {
       });
       const card = await loadLocalIdentity(me).catch(() => null);
       const extra = card ? new TextEncoder().encode(JSON.stringify({
-        firstname: card.firstname, lastname: card.lastname, birthdate: card.birthdate, nationality: card.nationality, verifiedAt: card.verifiedAt,
+        firstname: card.firstname, lastname: card.lastname, birthdate: card.birthdate, nationality: card.nationality, verifiedAt: card.verifiedAt, method: card.method,
       })) : undefined;
       const sealed = await dk.sealRoot(root, dk.fromB64u(req.pub), { id: req.id, wallet: me }, extra);
       root.fill(0);

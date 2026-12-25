@@ -296,10 +296,11 @@ let cachedEdgePubJwkRaw: string | null = null;
 let cachedEdgePubKey: any = null;
 
 // ── G8 Level 2: one person, one account (lib/personhood/config.ts, docs/PERSONHOOD.md) ──────────
-// A signed-in wallet reaches the app only with a valid ZKPassport pass for that same wallet.
+// A signed-in wallet reaches the app only with a valid ZKPassport pass for that same wallet. A document checked
+// without a face (lib/personhood/chip.ts, off by default) opens the chat, never the paths where new money starts.
 async function personhoodPassOk(req: NextRequest, wallet: string): Promise<boolean> {
   try {
-    return await verifyPersonhoodPass(req.cookies.get(PERSONHOOD_PASS_COOKIE)?.value, wallet, getEdgeSecret());
+    return await verifyPersonhoodPass(req.cookies.get(PERSONHOOD_PASS_COOKIE)?.value, wallet, getEdgeSecret(), documentNeededFor(req.nextUrl.pathname, true));
   } catch {
     return false;
   }

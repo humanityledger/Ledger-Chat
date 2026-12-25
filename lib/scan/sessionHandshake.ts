@@ -4,10 +4,11 @@
  *
  * The phone never links anything on its own: callers first show the person what is asking
  * (previewLink: "Chrome on macOS, 12:31") and call completeSessionHandshake only after an
- * explicit "Link this computer". The handshake sends the computer, encrypted to its key,
+ * explicit "Link this computer". The handshake sends the computer, encrypted to its key (lib/link/pairing.ts),
  * a one-time claim code plus the channel key the two devices use for signing requests.
  */
 import { addPeer, newChannelKey, newDeviceId } from '@/lib/link/channel';
+import { LINK_COMMIT_RE } from '@/lib/link/pairing';
 
 export interface LinkPreview { ok: true; label: string; expiresAt: number | null }
 
@@ -26,7 +27,7 @@ export function sessionQrUuid(decodedText: string): string | null {
 export async function previewLink(decodedText: string): Promise<LinkPreview | { ok: false; message: string; needsWallet?: boolean }> {
   const uuid = sessionQrUuid(decodedText);
   if (!uuid) return { ok: false, message: 'This is not a Ledger Chat sign-in code. On your computer open ledgerchat.org and scan the code shown there.' };
-  const r = await fetch(`/api/auth/link?uuid=${encodeURIComponent(uuid)}`, { credentials: 'include', cache: 'no-store' }).catch(() => null);
+  const r = await fetch(`/api/auth/link?uuid=${encodeURIComponent(uuid)}&v=2`, { credentials: 'include', cache: 'no-store' }).catch(() => null);
   if (!r) return { ok: false, message: 'No connection. Check your internet and try again.' };
   if (r.status === 401) return { ok: false, message: 'Sign in on this phone with ZKPassport first, then scan the code again.', needsWallet: true };
   const j = await r.json().catch(() => ({}));
@@ -68,54 +69,16 @@ export async function completeSessionHandshake(
   connector?: any,
   visualPin?: string
 ): Promise<SessionHandshakeResult> {
-  let uuid: string | null = null;
-  let ephemeralPub: string | null = null;
-  let isECDH = false;
-
-  try {
-    const url = new URL(decodedText.trim());
-    // NEW STATELESS FORMAT: ?s=UUID&p=Base64PubKey
-    const shortUuid = url.searchParams.get('s');
-    if (shortUuid) {
-      uuid = shortUuid;
-      // We read the public key directly from the URL to avoid server dependency issues on Edge/Railway
-      const pParam = url.searchParams.get('p');
-      if (!pParam) {
-        return { ok: false, message: 'Invalid QR format. Missing public key.' };
-      }
-      ephemeralPub = pParam;
-      isECDH = url.searchParams.get('ecdh') === '1';
-    } else {
-      // LEGACY FORMAT: pub embedded in URL params
-      uuid = url.searchParams.get('uuid') || url.searchParams.get('session');
-      // IMPORTANT: searchParams.get() already URL-decodes the value.
-      // Do NOT wrap with decodeURIComponent() — that causes double-decoding
-      // which corrupts the base64url-encoded public key.
-      const rawPub = url.searchParams.get('pub') || url.searchParams.get('ekey');
-      ephemeralPub = rawPub ?? null;
-      isECDH = url.searchParams.get('ecdh') === '1';
-      const exp = url.searchParams.get('exp');
-      if (exp && Date.now() > parseInt(exp, 10)) {
-        return { ok: false, message: 'QR code has expired. Please refresh it on the desktop terminal.' };
-      }
-    }
-  } catch {
-    try {
-      const parsed = JSON.parse(decodedText);
-      uuid = parsed.uuid ?? null;
-      ephemeralPub = parsed.ephemeralPub ?? parsed.pub ?? null;
-      isECDH = parsed.isECDH ?? false;
-    } catch {
-      return {
-        ok: false,
-        message:
-          'Invalid QR code. Please scan the QR code displayed on the Humanity Ledger desktop site.',
-      };
-    }
+  // One format: /connect?s=<uuid>&p=<SHA-256 of the computer's public key>&pin=…  (lib/link/pairing.ts).
+  // Codes that carry a bare P-256 key are refused: answering them would send the channel key under it alone.
+  const uuid = sessionQrUuid(decodedText);
+  if (!uuid) {
+    return { ok: false, message: 'Invalid QR code. Please scan the QR code displayed on the Humanity Ledger desktop site.' };
   }
-
-  if (!uuid || !ephemeralPub) {
-    return { ok: false, message: 'Invalid session data. Please refresh the desktop QR code.' };
+  const qr = new URL(decodedText.trim()).searchParams;
+  const commit = qr.get('p') || '';
+  if (!LINK_COMMIT_RE.test(commit)) {
+    return { ok: false, message: 'This QR code has expired. Refresh it on the computer.' };
   }
 
   // ────────────────────────────────────────────────────────────────
@@ -252,16 +215,13 @@ export async function completeSessionHandshake(
   }
 
   // ────────────────────────────────────────────────────────────────
-  // STEP 2: Generate ECDH keypair, encrypt payload, POST to server
+  // STEP 2: the computer's key, checked against the QR, then the sealed answer
   // ────────────────────────────────────────────────────────────────
-  const { generateX25519KeyPair, deriveSharedSecret, encryptAESGCM } = await import('@/lib/web-crypto');
-  const mobilePair = await generateX25519KeyPair();
-  // [VISUAL PIN HKDF] Pass the PIN to derive a unique session key
-  // If PIN is wrong/missing the desktop will fail to decrypt the AES-GCM payload
-  if (!visualPin) {
-    try { visualPin = new URL(decodedText.trim()).searchParams.get('pin') || undefined; } catch { /* JSON format */ }
-  }
-  const shared = await deriveSharedSecret(mobilePair.privateKey, ephemeralPub, isECDH, visualPin);
+  const { sealForComputer } = await import('@/lib/link/pairing');
+  const asked = await fetch(`/api/auth/link?uuid=${encodeURIComponent(uuid)}&v=2`, { credentials: 'include', cache: 'no-store' }).catch(() => null);
+  const asking = asked?.ok ? await asked.json().catch(() => null) : null;
+  if (typeof asking?.pub !== 'string') return { ok: false, message: 'This QR code has expired. Refresh it on the computer.' };
+  if (!visualPin) visualPin = qr.get('pin') || undefined;
 
   // A one-time claim code, readable only by the computer that shows this QR
   // code and its PIN. The server keeps the new session until the computer
@@ -276,17 +236,19 @@ export async function completeSessionHandshake(
   // (lib/link/channel.ts). No seed or vault leaves this device (purgeLegacyHandshakeSecrets).
   const deviceId = newDeviceId();
   const channelKey = newChannelKey();
-  const payloadStr = JSON.stringify({ claim, deviceId, channelKey, wallet: resolvedAddress });
   purgeLegacyHandshakeSecrets();
-
-  const encrypted = await encryptAESGCM(shared, payloadStr);
+  let sealed: Awaited<ReturnType<typeof sealForComputer>>;
+  try {
+    sealed = await sealForComputer(asking.pub, commit, { uuid, pin: visualPin }, { claim, deviceId, channelKey, wallet: resolvedAddress });
+  } catch (e) {
+    // KEY_MISMATCH: the server's key is not the one the camera saw. Nothing was sent.
+    console.warn('[QR:Handshake] the answer was not sealed:', (e as Error)?.message);
+    return { ok: false, message: 'This QR code has expired. Refresh it on the computer.' };
+  }
   const postBody: Record<string, unknown> = {
+    ...sealed,
     uuid,
-    desktopPub: ephemeralPub,
-    encryptedPayload: encrypted.encryptedPayload,
-    iv: encrypted.iv,
-    tag: encrypted.tag,
-    mobilePub: mobilePair.publicKey,
+    commit,
     claimHash,
     deviceId,
   };

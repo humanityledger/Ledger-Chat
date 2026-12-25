@@ -2,6 +2,8 @@ import { generateNonce } from 'siwe';
 import { NextRequest, NextResponse } from 'next/server';
 import { signInLimited } from '@/lib/security/signInLimit';
 import { sealNonce, NONCE_TTL_SEC } from '@/lib/security/siweNonce';
+import { signInMode } from '@/lib/auth/signInKeyServer';
+import { SIGNIN_HEADER } from '@/lib/g8/signInKey';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +23,9 @@ export async function GET(req: NextRequest) {
 
   const res = new NextResponse(nonce, {
     status: 200,
-    headers: { 'Content-Type': 'text/plain' },
+    // The app then signs with both keys (lib/g8/signInKey.ts). Taking this header away gains nothing: an account with a second
+    // key is refused without it.
+    headers: { 'Content-Type': 'text/plain', ...(signInMode() === 'off' ? {} : { [SIGNIN_HEADER]: '1' }) },
   });
 
   // SameSite=None is required so the cookie survives the iOS Safari ↔ wallet

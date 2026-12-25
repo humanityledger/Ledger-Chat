@@ -1200,6 +1200,14 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Notifications reached only the last device that turned them on: every device now (table PushDevice, additive). The wallet library started on every page and contacted its maker: only where a wallet is connected.
 - Evidence: docs/audit/VERIFICATION_2026-12-24_OPERACIONES.md, twelve sentences: three yes, six halfway, three no. Not verified: Railway, a real copy, real phones, Firefox. Waiting for the operator: docs/ops/REGISTRO_OPERACIONES.md.
 
+## 24 Dec 2026 — The document checked by us, and keys that rest on no curve alone (claude/doc-pq-f0-q5)
+- On when merged: adding a device and linking a computer seal the key with X-Wing and P-256 together (no fallback to the old format), and the inventory names what every 256-bit curve carries.
+- Off: a verifier of passports and identity cards that checks the country's signature (lib/document, PERSONHOOD_CHIP), a second ML-DSA-65 signature to sign in (PQ_SIGNIN), the root v2 of the private wallet and the server's post-quantum keys (neither connected).
+- A chip without a face check opens the chat only: no gold tick, payments or credential.
+- Authorised by the operator on 25 Dec 2026: the line in internalRelease for lib/crypto/hybrid-seal.ts, in its own commit, and merging #773 with the identity card (#774). Still waiting for the operator: ADR 008 and 009, D1 to D10.
+- Checked on 25 Dec 2026: Aztec's network status page names Tierra v6.0.0 as the current release, the one this repository targets. This work changes no contract, no circuit and no derivation of an existing account.
+- Evidence: docs/audit/VERIFICATION_2026-12-24_DOCUMENTO_Y_CLAVES.md. Not verified: a real document, a phone, Safari, production.
+
 ## 24 Dec 2026 — Google Play, 3 of 3: the edition without a wallet (claude/play-f3-edicion-sin-dinero)
 - The Android app 1.0 opens the web with ?source=twa and gets messages, calls and communities: no wallet, no payments and no words about them (lib/edition/play.ts). The web does not change.
 - Money can only arrive with a newer app version, declared and reviewed: today any twa… value gets this same edition.

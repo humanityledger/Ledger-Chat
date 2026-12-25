@@ -8,7 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { Lock, Settings, Users } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
-import { loadLocalIdentity, markWelcomed, wasWelcomed, type LocalIdentity } from '@/lib/personhood/identity-local';
+import { identityMethod, loadLocalIdentity, markWelcomed, wasWelcomed, type IdentityMethod, type LocalIdentity } from '@/lib/personhood/identity-local';
 import { IdentityCard } from './IdentityCard';
 import s from './IdentityWelcome.module.css';
 
@@ -17,6 +17,7 @@ export function IdentityWelcome({ wallet }: { wallet: string | null | undefined 
   const [open, setOpen] = useState(false);
   const [identity, setIdentity] = useState<LocalIdentity | null>(null);
   const [since, setSince] = useState<string | null>(null);
+  const [method, setMethod] = useState<IdentityMethod>('zkpassport');
 
   useEffect(() => {
     const w = String(wallet || '').toLowerCase();
@@ -24,9 +25,10 @@ export function IdentityWelcome({ wallet }: { wallet: string | null | undefined 
     let off = false;
     (async () => {
       const res = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).catch(() => null);
-      const st = (await res?.json().catch(() => null)) as { verified?: boolean; since?: string | null } | null;
+      const st = (await res?.json().catch(() => null)) as { verified?: boolean; since?: string | null; method?: string | null } | null;
       if (off || !st?.verified) return;
       setSince(st.since ?? null);
+      setMethod(identityMethod(st.method));
       setIdentity(await loadLocalIdentity(w));
       if (!off) setOpen(true);
     })();
@@ -43,8 +45,8 @@ export function IdentityWelcome({ wallet }: { wallet: string | null | undefined 
       <div className={s.sheet} role="dialog" aria-modal="true" aria-labelledby="hl-welcome-title">
         <p className={s.eyebrow}>{t('Welcome to Ledger Chat')}</p>
         <h2 id="hl-welcome-title" className={s.title}>{first ? t('Hello, {name}', { name: first }) : t('You are in')}</h2>
-        <p className={s.lead}>{t('ZKPassport confirmed that you are a real person with a single account. This is your verified identity in Ledger Chat.')}</p>
-        <div className={s.cardWrap}><IdentityCard entrance identity={identity} wallet={wallet} verifiedSince={since} /></div>
+        <p className={s.lead}>{method === 'chip' ? t('Your document is verified, and it opens this account only. This is your card in Ledger Chat.') : t('ZKPassport confirmed that you are a real person with a single account. This is your verified identity in Ledger Chat.')}</p>
+        <div className={s.cardWrap}><IdentityCard entrance identity={identity} wallet={wallet} verifiedSince={since} method={method} /></div>
         <ul className={s.points}>
           <li><Lock size={16} strokeWidth={1.9} aria-hidden="true" /><span>{t('Your messages are end-to-end encrypted. Ledger Chat cannot read them.')}</span></li>
           <li><Users size={16} strokeWidth={1.9} aria-hidden="true" /><span>{t('Each person can hold one Ledger Chat account.')}</span></li>

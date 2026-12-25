@@ -10,7 +10,7 @@ import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { personhoodDomain, PERSONHOOD_CHALLENGE_TTL_MS, PERSONHOOD_VERIFIED_TTL_MS, PERSONHOOD_NONCE_COOKIE, PERSONHOOD_REQUEST, PERSONHOOD_SCOPE } from '@/lib/personhood/config';
 import { personhoodSecret } from '@/lib/personhood/keys';
 import { applyPersonhoodPass } from '@/lib/personhood/pass';
-import { bindingForWallet, createChallenge } from '@/lib/personhood/store';
+import { bindingForWallet, createChallenge, faceChecked } from '@/lib/personhood/store';
 import { personhoodDevMode } from '@/lib/personhood/verify';
 import { signInLimited } from '@/lib/security/signInLimit';
 
@@ -26,10 +26,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Verification is not configured.', code: 'NOT_CONFIGURED' }, { status: 503, headers: NO_STORE });
   }
   // { refresh: true }: an account verified before the name was kept scans once more to get its gold-tick
-  // name (29 Nov 2026). Any other verified account is done.
+  // name (29 Nov 2026). Any other verified account is done. One verified by its chip alone can add the face check.
   const body = (await req.json().catch(() => null)) as { refresh?: boolean } | null;
   const existing = wallet ? await bindingForWallet(wallet) : null;
-  if (wallet && existing && (existing.displayName || body?.refresh !== true)) {
+  if (wallet && faceChecked(existing) && (existing?.displayName || body?.refresh !== true)) {
     const res = NextResponse.json({ verified: true, wallet }, { headers: NO_STORE });
     await applyPersonhoodPass(res, wallet, true);
     return res;

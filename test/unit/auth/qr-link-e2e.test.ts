@@ -45,6 +45,8 @@ import * as qrPoll from '@/app/api/auth/qr-poll/route';
 import * as qrHydrate from '@/app/api/auth/qr-hydrate/route';
 import * as link from '@/app/api/auth/link/route';
 import { completeSessionHandshake, previewLink } from '@/lib/scan/sessionHandshake';
+import { linkCommitment, newLinkKeyPair, openFromPhone } from '@/lib/link/pairing';
+import { b64u } from '@/lib/g8/deviceKey';
 import { getPeers, getSelfLink, open as openSealed, remoteSign, seal, setSelfLink } from '@/lib/link/channel';
 
 const W = '0xabcdefabcdefabcdefabcdefabcdefabcdefabcd';
@@ -108,14 +110,15 @@ async function signedInPhone() {
 /** The computer: what ConnectPage does. Returns the QR URL and how to finish. */
 async function computerShowsQr() {
   device = 'computer';
-  const { generateX25519KeyPair, generateVisualPin } = await import('@/lib/web-crypto');
-  const pair = await generateX25519KeyPair();
+  const { generateVisualPin } = await import('@/lib/web-crypto');
+  const pair = await newLinkKeyPair();
+  const pub = b64u(pair.pub);
   const pin = generateVisualPin();
   const uuid = crypto.randomUUID();
-  const r = await fetch('/api/auth/qr-init', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uuid, pub: pair.publicKey, ecdh: pair.isECDH, exp: Date.now() + 240_000 }) });
+  const r = await fetch('/api/auth/qr-init', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uuid, pub, exp: Date.now() + 240_000 }) });
   expect(r.status).toBe(200);
   const qr = new URL('/connect', 'https://ledgerchat.org');
-  qr.searchParams.set('s', uuid); qr.searchParams.set('p', pair.publicKey); qr.searchParams.set('ecdh', '1'); qr.searchParams.set('pin', pin);
+  qr.searchParams.set('s', uuid); qr.searchParams.set('p', await linkCommitment(pub)); qr.searchParams.set('pin', pin);
   return {
     url: qr.toString(),
     async finish() {
@@ -123,9 +126,8 @@ async function computerShowsQr() {
       const poll = await (await fetch(`/api/auth/qr-poll?uuid=${uuid}`)).json();
       expect(poll.encryptedPayload).toBeTruthy();
       expect(JSON.stringify(poll)).not.toMatch(/eyJ/); // no session token in what the computer polls
-      const { deriveSharedSecret, decryptAESGCM } = await import('@/lib/web-crypto');
-      const shared = await deriveSharedSecret(pair.privateKey, poll.mobilePub, pair.isECDH, pin);
-      const p = JSON.parse(await decryptAESGCM(shared, poll.encryptedPayload, poll.iv));
+      await expect(openFromPhone(pair, { uuid, pin: '0000' === pin ? '1111' : '0000' }, poll)).rejects.toThrow(); // the PIN on the screen counts
+      const p = await openFromPhone<any>(pair, { uuid, pin }, poll);
       const hy = await fetch('/api/auth/qr-hydrate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uuid, claim: p.claim }) });
       expect(hy.status).toBe(200);
       const hd = await hy.json();
@@ -229,6 +231,37 @@ describe('linking a computer by QR', () => {
     const uuid = new URL(second.url).searchParams.get('s')!;
     expect((await fetch(`/api/auth/link?uuid=${uuid}`)).status).toBe(403);
     expect((await fetch('/api/auth/link?pending=1')).status).toBe(403);
+  });
+
+  it('a server that swaps the computer key gets nothing: the QR names the only key the phone accepts (A27)', async () => {
+    await signedInPhone();
+    const qr = await computerShowsQr();
+    const uuid = new URL(qr.url).searchParams.get('s')!;
+    const rec = JSON.parse(mem.get(`qr-ephkey:${uuid}`)!);
+    mem.set(`qr-ephkey:${uuid}`, JSON.stringify({ ...rec, pub: b64u((await newLinkKeyPair()).pub) }));
+    device = 'phone';
+    expect((await completeSessionHandshake(qr.url, () => W)).ok).toBe(false);
+    expect(mem.has(`qr-session:${uuid}`)).toBe(false);
+    expect(mem.has(`qr-claim:${uuid}`)).toBe(false);
+    expect(Object.keys(getPeers())).toHaveLength(0);
+  });
+
+  it('the old format is refused at every step, never answered in the weaker one (A28)', async () => {
+    await signedInPhone();
+    const post = (path: string, body: unknown) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const p256 = 'f'.repeat(43) + ',' + 'A'.repeat(43);
+    device = 'computer';
+    expect((await post('/api/auth/qr-init', { uuid: crypto.randomUUID(), pub: p256, ecdh: true })).status).toBe(400);
+    const qr = await computerShowsQr();
+    const uuid = new URL(qr.url).searchParams.get('s')!;
+    device = 'phone';
+    expect((await fetch(`/api/auth/link?uuid=${uuid}`)).status).toBe(400); // a phone that does not know v2
+    const old = { uuid, desktopPub: p256, encryptedPayload: 'A'.repeat(40), iv: 'A'.repeat(16), tag: 'A'.repeat(24), mobilePub: p256, claimHash: 'a'.repeat(64), deviceId: 'dev_' + 'a'.repeat(24) };
+    expect((await post('/api/auth/qr-mobile-link', old)).status).toBe(400);
+    const url = new URL(qr.url);
+    url.searchParams.set('p', p256); url.searchParams.set('ecdh', '1');
+    expect((await completeSessionHandshake(url.toString(), () => W)).ok).toBe(false);
+    expect(mem.has(`qr-session:${uuid}`)).toBe(false);
   });
 
   it('an expired or unknown code is refused with a clear message', async () => {

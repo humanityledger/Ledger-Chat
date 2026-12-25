@@ -7,24 +7,31 @@
  * request was closed". This module moves the root from a device that has it to a new passkey on this
  * one, and the server never sees it:
  *
- *   new device  creates its own passkey (Face ID) and an ephemeral P-256 key; sends only the public key.
- *   old device  shows the pairing code (SHA-256 of that public key, 50 bits); the person checks it is the
- *               code on the new device, confirms with the old passkey, and the root is sealed to the
- *               public key (ECDH → HKDF-SHA-256 → AES-256-GCM).
+ *   new device  creates its own passkey (Face ID) and a one-time key (P-256 and X-Wing,
+ *               lib/crypto/hybrid-seal.ts); sends only the public part.
+ *   old device  shows the pairing code (50 bits of a slow hash of that public key); the person checks it
+ *               is the code on the new device, confirms with the old passkey, and the root is sealed to
+ *               the public key (both agreements → HKDF-SHA-256 → AES-256-GCM).
  *   new device  opens the root and wraps it under its own passkey's PRF (HKDF → AES-256-GCM). The wrapped
  *               record stays on the device and, as ciphertext, on the server (/api/auth/device-key/record),
  *               so it survives Safari clearing site data.
  *
- * The pairing code stops a relay that swaps the public key: finding another key with the same 50-bit
- * code inside the fifteen minutes a request lives is not feasible. The additional data binds each
+ * The pairing code stops a relay that swaps the public key. Until 24 Dec 2026 it was one SHA-256, so a
+ * relay with rented GPUs could have looked for another key with the same 50 bits inside the fifteen
+ * minutes a request lives. Each guess now costs 200,000 HMACs. The additional data binds each
  * ciphertext to its request, account and credential, so a record moved elsewhere does not open.
  *
- * Pure WebCrypto, no imports: the same code runs in the browser and in the unit tests.
+ * v2 (24 Dec 2026): the root travelled under ECDH on P-256 alone, and a recording of it would open on
+ * the day P-256 falls. v1 is not accepted any more: a request lives fifteen minutes, so there is nothing
+ * to migrate, and a fallback would be the way to force the weaker one.
  */
 
-export const DEVICE_ADD_SCHEME = 'hl/g8/device-add/v1';
+import {
+  HYBRID_ENC_RE, HYBRID_PUB_RE, hybridReceive, hybridSend, newHybridKeyPair, openSealed, sealBytes, type HybridKeyPair,
+} from '@/lib/crypto/hybrid-seal';
+
+export const DEVICE_ADD_SCHEME = 'hl/g8/device-add/v2';
 export const DEVICE_WRAP_SCHEME = 'hl/g8/device-wrap/v1';
-const P256 = { name: 'ECDH', namedCurve: 'P-256' } as const;
 const enc = (s: string) => new TextEncoder().encode(s);
 const ab = (u: Uint8Array): ArrayBuffer => u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength) as ArrayBuffer;
 
@@ -44,26 +51,22 @@ export function fromB64u(s: string): Uint8Array {
   return out;
 }
 
-/** An uncompressed P-256 public key, base64url: 65 bytes → 87 characters. */
-export const DEVICE_PUB_RE = /^[A-Za-z0-9_-]{87}$/;
+/** The one-time public key of the new device, base64url (lib/crypto/hybrid-seal.ts). */
+export const DEVICE_PUB_RE = HYBRID_PUB_RE;
 
-export interface DeviceKeyPair { privateKey: CryptoKey; pub: Uint8Array }
+export type DeviceKeyPair = HybridKeyPair;
 
-/** The new device's ephemeral key. The private half cannot be exported and lives in memory only. */
-export async function newDeviceKeyPair(): Promise<DeviceKeyPair> {
-  const kp = (await crypto.subtle.generateKey(P256, false, ['deriveBits'])) as CryptoKeyPair;
-  return { privateKey: kp.privateKey, pub: new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey)) };
-}
+/** The new device's one-time key. It lives in memory only. */
+export const newDeviceKeyPair = (): Promise<DeviceKeyPair> => newHybridKeyPair();
 
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
-/** The code both screens show: 10 characters (50 bits) of SHA-256 over the new device's public key. */
+const CODE_ROUNDS = 200_000;
+
+/** The code both screens show: 10 characters (50 bits) of PBKDF2 over the new device's whole public key. */
 export async function pairingCode(pub: Uint8Array): Promise<string> {
-  const tag = enc(DEVICE_ADD_SCHEME + '/code|');
-  const msg = new Uint8Array(tag.length + pub.length);
-  msg.set(tag);
-  msg.set(pub, tag.length);
-  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', ab(msg)));
+  const key = await crypto.subtle.importKey('raw', ab(pub), 'PBKDF2', false, ['deriveBits']);
+  const h = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: ab(enc(DEVICE_ADD_SCHEME + '/code')), iterations: CODE_ROUNDS }, key, 56));
   let bits = 0n;
   for (let i = 0; i < 7; i++) bits = (bits << 8n) | BigInt(h[i]);
   bits >>= 6n; // 56 → 50 bits
@@ -72,21 +75,11 @@ export async function pairingCode(pub: Uint8Array): Promise<string> {
   return out.slice(0, 5) + '-' + out.slice(5);
 }
 
-async function channelKey(priv: CryptoKey, peerPub: Uint8Array, devicePub: Uint8Array, ephPub: Uint8Array): Promise<CryptoKey> {
-  const peer = await crypto.subtle.importKey('raw', ab(peerPub), P256, false, []);
-  const shared = await crypto.subtle.deriveBits({ name: 'ECDH', public: peer }, priv, 256);
-  const ikm = await crypto.subtle.importKey('raw', shared, 'HKDF', false, ['deriveKey']);
-  return crypto.subtle.deriveKey(
-    { name: 'HKDF', hash: 'SHA-256', salt: ab(enc(DEVICE_ADD_SCHEME)), info: ab(enc(`${DEVICE_ADD_SCHEME}|${b64u(devicePub)}|${b64u(ephPub)}`)) },
-    ikm, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'],
-  );
-}
-
 export interface RequestContext { id: string; wallet: string }
-/** xiv / xct: an optional second message on the same channel (the identity card, as JSON). */
-export interface SealedRoot { ephPub: string; iv: string; ct: string; xiv?: string; xct?: string }
-const addAad = (c: RequestContext) => enc(`${DEVICE_ADD_SCHEME}|${c.id}|${c.wallet.toLowerCase()}`);
-const extraAad = (c: RequestContext) => enc(`${DEVICE_ADD_SCHEME}|${c.id}|${c.wallet.toLowerCase()}|extra`);
+/** enc: the sender's half of the agreement. xiv / xct: an optional second message on the same channel (the identity card, as JSON). */
+export interface SealedRoot { v: 2; enc: string; iv: string; ct: string; xiv?: string; xct?: string }
+const addAad = (c: RequestContext) => `${DEVICE_ADD_SCHEME}|${c.id}|${c.wallet.toLowerCase()}`;
+const extraAad = (c: RequestContext) => `${addAad(c)}|extra`;
 const MAX_EXTRA = 2048;
 
 function checkRoot(root: Uint8Array) {
@@ -100,29 +93,28 @@ function checkRoot(root: Uint8Array) {
  */
 export async function sealRoot(root: Uint8Array, devicePub: Uint8Array, ctx: RequestContext, extra?: Uint8Array): Promise<SealedRoot> {
   checkRoot(root);
-  if (devicePub.length !== 65 || devicePub[0] !== 4) throw new Error('BAD_DEVICE_KEY');
-  const eph = (await crypto.subtle.generateKey(P256, false, ['deriveBits'])) as CryptoKeyPair;
-  const ephPub = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey));
-  const key = await channelKey(eph.privateKey, devicePub, devicePub, ephPub);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: ab(iv), additionalData: ab(addAad(ctx)) }, key, ab(root)));
-  const out: SealedRoot = { ephPub: b64u(ephPub), iv: b64u(iv), ct: b64u(ct) };
+  const ch = await hybridSend(DEVICE_ADD_SCHEME, devicePub, addAad(ctx));
+  const box = await sealBytes(ch.key, addAad(ctx), root);
+  const out: SealedRoot = { v: 2, enc: b64u(ch.enc), iv: b64u(box.iv), ct: b64u(box.ct) };
   if (extra && extra.length > 0 && extra.length <= MAX_EXTRA) {
-    const xiv = crypto.getRandomValues(new Uint8Array(12));
-    const xct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: ab(xiv), additionalData: ab(extraAad(ctx)) }, key, ab(extra)));
-    out.xiv = b64u(xiv);
-    out.xct = b64u(xct);
+    const x = await sealBytes(ch.key, extraAad(ctx), extra);
+    out.xiv = b64u(x.iv);
+    out.xct = b64u(x.ct);
   }
   return out;
+}
+
+/** The channel of one answer. Only v2: an answer in any other format is refused, never retried in an older one. */
+async function answerKey(kp: DeviceKeyPair, sealed: SealedRoot, ctx: RequestContext): Promise<CryptoKey> {
+  if (sealed?.v !== 2 || typeof sealed.enc !== 'string' || !HYBRID_ENC_RE.test(sealed.enc)) throw new Error('BAD_ANSWER');
+  return hybridReceive(DEVICE_ADD_SCHEME, kp, fromB64u(sealed.enc), addAad(ctx));
 }
 
 /** New device: the second message, if the old device sent one; null when absent or not genuine. */
 export async function openExtra(kp: DeviceKeyPair, sealed: SealedRoot, ctx: RequestContext): Promise<Uint8Array | null> {
   if (!sealed.xiv || !sealed.xct) return null;
   try {
-    const ephPub = fromB64u(sealed.ephPub);
-    const key = await channelKey(kp.privateKey, ephPub, kp.pub, ephPub);
-    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ab(fromB64u(sealed.xiv)), additionalData: ab(extraAad(ctx)) }, key, ab(fromB64u(sealed.xct))));
+    return await openSealed(await answerKey(kp, sealed, ctx), extraAad(ctx), fromB64u(sealed.xiv), fromB64u(sealed.xct));
   } catch { return null; }
 }
 
@@ -153,9 +145,7 @@ export function inviteFrom(text: string, origin: string = typeof location !== 'u
 
 /** New device: opens what the old device sealed. Fails on any other key, request or account. */
 export async function openRoot(kp: DeviceKeyPair, sealed: SealedRoot, ctx: RequestContext): Promise<Uint8Array> {
-  const ephPub = fromB64u(sealed.ephPub);
-  const key = await channelKey(kp.privateKey, ephPub, kp.pub, ephPub);
-  const root = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ab(fromB64u(sealed.iv)), additionalData: ab(addAad(ctx)) }, key, ab(fromB64u(sealed.ct))));
+  const root = await openSealed(await answerKey(kp, sealed, ctx), addAad(ctx), fromB64u(sealed.iv), fromB64u(sealed.ct));
   checkRoot(root);
   return root;
 }

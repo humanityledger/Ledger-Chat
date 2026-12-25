@@ -26,7 +26,19 @@ export const BN254_WARNING = {
 } as const;
 
 /** Date of the last change to this assessment; shown on /docs/bn254 and /status. */
-export const BN254_ASSESSED_ON = '2026-12-07';
+export const BN254_ASSESSED_ON = '2026-12-24';
+
+/**
+ * The NSA's advice of 2 December 2026 on moving to post-quantum cryptography, read together with the
+ * BN254 warning because both ask the same question of us: which curves do we lean on? It names no
+ * curve as broken. That 256-bit curves are much weaker than thought is Filippo Valsorda's reading of
+ * it, not a published result, and every text says whose reading it is.
+ */
+export const CURVES_NOTICE = {
+  date: '2026-12-02',
+  reading: 'Filippo Valsorda, What to Make of the NSA Advisory',
+  url: 'https://words.filippo.io/nsa-advisory/',
+} as const;
 
 /**
  *  - exposed: the layer relies on proofs over BN254.
@@ -64,13 +76,21 @@ export const BN254_BY_LAYER: Record<string, Bn254Assessment> = {
     exposure: 'exposed',
     meaning: 'Every Aztec transaction is accepted because of a proof over BN254. Someone able to forge such proofs could create transactions that should not be valid. Ledger Chat cannot change Aztec\'s proofs; Oxide adds a second, independent check for funds bridged through it.',
   },
+  'device-keys': {
+    exposure: 'not-exposed',
+    meaning: 'When you add a device or link a computer, the key is agreed with X-Wing and P-256 together. No BN254 is involved.',
+  },
+  'account-key': {
+    exposure: 'not-exposed',
+    meaning: 'Your account key comes from a secret your passkey gives and signs with secp256k1. No BN254 is involved.',
+  },
   ethereum: {
     exposure: 'not-at-risk',
     meaning: 'The Ethereum Foundation states that Ethereum L1 is not at risk and that ETH and tokens in ordinary wallets need no action.',
   },
   identity: {
     exposure: 'exposed',
-    meaning: 'ZKPassport proofs, which give each person one verified account, are made over BN254. A forged proof could open a second verified account. Passkeys use P-256 and are not concerned.',
+    meaning: 'ZKPassport proofs, which give each person one verified account, are made over BN254. A forged proof could open a second verified account. It would not open an existing one: that takes the secret only your passkey gives.',
   },
   server: {
     exposure: 'not-exposed',

@@ -15,7 +15,9 @@ describe('post-quantum re-verify', () => {
     expect(wasmHasXwing(Buffer.from('\0asm..MLKEM..'))).toBe(false);
   });
   it('checks exactly the layers the inventory calls hybrid, weekly, on Node 24', () => {
-    expect(PQ_LAYERS.filter((l) => l.status === 'hybrid').map((l) => l.id).sort()).toEqual(['transport', 'xmtp-welcome']);
+    expect(PQ_LAYERS.filter((l) => l.status === 'hybrid').map((l) => l.id).sort()).toEqual(['device-keys', 'transport', 'xmtp-welcome']);
+    const script = fs.readFileSync('scripts/security/pq-reverify.mjs', 'utf8');
+    for (const l of PQ_LAYERS.filter((x) => x.status === 'hybrid')) expect(script).toContain(`${l.id}:`);
     const wf = fs.readFileSync('.github/workflows/pq-reverify.yml', 'utf8');
     expect(wf).toMatch(/schedule:/);
     expect(wf).toMatch(/node-version: '24'/);

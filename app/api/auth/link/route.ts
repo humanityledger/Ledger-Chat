@@ -17,7 +17,8 @@ export const dynamic = 'force-dynamic';
 /**
  * /api/auth/link — linked devices (WhatsApp Web / Signal Desktop model). See lib/auth/linkedDevices.ts.
  *
- * GET  ?uuid=<qr uuid>     phone: what is asking to be linked (label, when, expiry), for its approval screen
+ * GET  ?uuid=<qr uuid>&v=2 phone: what is asking to be linked (label, when, expiry), for its approval screen,
+ *                          and the computer's public key, which the phone checks against the QR (lib/link/pairing.ts)
  * GET  ?devices=1          phone or computer: linked computers of this wallet ("current" marks the caller)
  * GET  ?pending=1          phone: signing requests from linked computers (ciphertext only)
  * GET  ?request=<id>       computer: the answer to one of its own requests
@@ -46,11 +47,13 @@ export async function GET(req: NextRequest) {
     if (!chatWithoutDocument() && personhoodRequired() && !(await bindingForWallet(me.wallet))) {
       return json(403, { error: 'Verify with ZKPassport on this phone first, then scan the code again.', code: 'VERIFY_FIRST' });
     }
+    // A phone that does not say v=2 would answer in the old, weaker format: it is told to reload instead.
+    if (q.get('v') !== '2') return json(400, { error: 'This version of Ledger Chat on your phone is out of date. Reload it and scan again.' });
     const raw = await readKey(qrEphKey(uuid));
     if (!raw) return json(410, { error: 'This code has expired. Refresh it on the computer.' });
     try {
       const r = JSON.parse(raw);
-      return json(200, { label: String(r.label || 'A computer'), createdAt: Number(r.createdAt) || null, expiresAt: Number(r.exp) || null });
+      return json(200, { label: String(r.label || 'A computer'), createdAt: Number(r.createdAt) || null, expiresAt: Number(r.exp) || null, pub: String(r.pub || '') });
     } catch {
       return json(410, { error: 'This code has expired. Refresh it on the computer.' });
     }

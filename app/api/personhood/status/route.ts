@@ -8,7 +8,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { personhoodRequired, type PersonhoodStatus } from '@/lib/personhood/config';
 import { applyPersonhoodPass } from '@/lib/personhood/pass';
-import { readBinding } from '@/lib/personhood/store';
+import { chipCheckOf, faceChecked, readBinding } from '@/lib/personhood/store';
+import { chipMode } from '@/lib/document/config';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,12 +25,15 @@ export async function GET(req: NextRequest) {
     // The database did not answer: nothing is known, so the pass the browser holds is neither renewed nor taken away.
     return NextResponse.json({ error: 'The verification status is not available right now. Try again in a minute.', code: 'STORE_UNAVAILABLE' }, { status: 503, headers: { ...NO_STORE, 'Retry-After': '15' } });
   }
+  const chip = row && chipMode() !== 'off' ? await chipCheckOf(wallet) : null;
   const body: PersonhoodStatus = {
     required: personhoodRequired(), verified: !!row, since: row ? new Date(row.createdAt).toISOString() : null, wallet,
+    method: row ? (faceChecked(row) ? 'zkpassport' : 'chip') : null,
+    chipAt: chip ? new Date(chip.checkedAt).toISOString() : null,
     // The gold-tick name (given name + surname initial); missing on accounts verified before it was kept.
-    name: row?.displayName ?? null, needsName: !!row && !row.displayName,
+    name: row?.displayName ?? null, needsName: faceChecked(row) && !row?.displayName,
   };
   const res = NextResponse.json(body, { headers: NO_STORE });
-  await applyPersonhoodPass(res, wallet, !!row);
+  await applyPersonhoodPass(res, wallet, !!row, faceChecked(row));
   return res;
 }

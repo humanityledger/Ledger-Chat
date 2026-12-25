@@ -15,8 +15,14 @@ const read = (p: string) => readFileSync(path.join(root, p), 'utf8');
 const pageText = JSON.stringify(postQuantum.blocks);
 
 describe('post-quantum inventory', () => {
-  it('calls exactly two layers hybrid: the connection and XMTP Welcome messages', () => {
-    expect(PQ_LAYERS.filter((l) => l.status === 'hybrid').map((l) => l.id).sort()).toEqual(['transport', 'xmtp-welcome']);
+  it('calls exactly three layers hybrid: the connection, XMTP Welcome messages and the transfer of keys between devices', () => {
+    expect(PQ_LAYERS.filter((l) => l.status === 'hybrid').map((l) => l.id).sort()).toEqual(['device-keys', 'transport', 'xmtp-welcome']);
+  });
+  it('says plainly what the account key and the private wallet rest on, and that old recordings are not covered', () => {
+    const key = PQ_LAYERS.find((l) => l.id === 'account-key')!;
+    expect(key.status).toBe('classical-forgery');
+    expect(key.today).toMatch(/private wallet are derived from one of those signatures/);
+    expect(PQ_LAYERS.find((l) => l.id === 'device-keys')!.today).toMatch(/recording made while it was in use is not protected/);
   });
   it('the XMTP version we ship is the one whose module carries X-Wing', () => {
     const lock = JSON.parse(read('package-lock.json'));
@@ -25,7 +31,7 @@ describe('post-quantum inventory', () => {
     expect(maj * 1e6 + min * 1e3 + pat).toBeGreaterThanOrEqual(1 * 1e6 + 6 * 1e3 + 6);
   });
   it('payments, proofs and signatures stay classical until Aztec and Ethereum move', () => {
-    for (const id of ['aztec-notes', 'aztec-proofs', 'ethereum', 'identity', 'onion']) {
+    for (const id of ['account-key', 'aztec-notes', 'aztec-proofs', 'ethereum', 'identity', 'onion']) {
       expect(PQ_LAYERS.find((l) => l.id === id)!.status.startsWith('classical')).toBe(true);
     }
   });

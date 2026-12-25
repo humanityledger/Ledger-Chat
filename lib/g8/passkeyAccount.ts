@@ -19,6 +19,7 @@ import { privateKeyToAccount, type PrivateKeyAccount } from 'viem/accounts';
 import { FR_MODULUS } from '@/lib/g8/constants';
 import type { WebAuthnApi } from '@/lib/aztec/wallet/passkey';
 import { b64u, fromB64u, isDeviceRecord, localDeviceRecord, saveLocalDeviceRecord, unwrapRoot, type DeviceRecord } from '@/lib/g8/deviceKey';
+import { keyResource, SIGNIN_HEADER, signInKeyFromRoot, signInProof } from '@/lib/g8/signInKey';
 import { forgetPasskeyCredentials, passkeyCredentialsFor, rememberPasskeyCredential } from '@/lib/g8/passkeySession';
 
 export const PASSKEY_ACCOUNT_SCHEME = 'hl/g8/passkey-account/v1';
@@ -212,10 +213,12 @@ export interface SiweDeps {
   domain: string;
   origin: string;
   /** Builds the EIP-4361 text; the page passes the siwe package (same as the wallet path). */
-  buildMessage: (f: { domain: string; address: string; uri: string; nonce: string; issuedAt: string }) => string;
+  buildMessage: (f: { domain: string; address: string; uri: string; nonce: string; issuedAt: string; resources?: string[] }) => string;
   now?: () => Date;
   /** Extra fields for /api/siwe/verify (e.g. humanGateRequired). */
   extraBody?: Record<string, unknown>;
+  /** The account root, for the second signature when the server offers it (lib/g8/signInKey.ts). */
+  root?: Uint8Array;
 }
 
 /** Signs in with a passkey-derived account through the unchanged /api/siwe/* routes. */
@@ -223,9 +226,21 @@ export async function siweWithAccount(account: PrivateKeyAccount, d: SiweDeps): 
   const nr = await d.fetch('/api/siwe/nonce', { cache: 'no-store', credentials: 'include' });
   if (!nr.ok) return { ok: false, status: nr.status };
   const nonce = (await nr.text()).trim();
-  const message = d.buildMessage({ domain: d.domain, address: account.address, uri: d.origin, nonce, issuedAt: (d.now?.() ?? new Date()).toISOString() });
+  const base = { domain: d.domain, address: account.address, uri: d.origin, nonce, issuedAt: (d.now?.() ?? new Date()).toISOString() };
+  // The second signature, only when the server offers it (PQ_SIGNIN, off). If its library does not load the account signs as
+  // always, and the server decides: it is no reason to leave somebody outside while keys are only being remembered.
+  let message = d.buildMessage(base), pq: unknown = null;
+  if (d.root && nr.headers?.get(SIGNIN_HEADER) === '1') {
+    try {
+      const key = await signInKeyFromRoot(d.root);
+      const named = d.buildMessage({ ...base, resources: [await keyResource(key.publicKey)] });
+      pq = await signInProof(key, named);
+      key.secretKey.fill(0);
+      message = named;
+    } catch { pq = null; }
+  }
   const signature = await account.signMessage({ message });
-  const vr = await d.fetch('/api/siwe/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ message, signature, ...(d.extraBody ?? {}) }) });
+  const vr = await d.fetch('/api/siwe/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ message, signature, ...(pq ? { pq } : {}), ...(d.extraBody ?? {}) }) });
   if (!vr.ok) { const j = await vr.json().catch(() => null); return { ok: false, status: vr.status, error: j?.error, detail: j?.detail }; }
   return { ok: true, address: account.address.toLowerCase() };
 }

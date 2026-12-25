@@ -15,7 +15,7 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
-import { displayName, type LocalIdentity } from '@/lib/personhood/identity-local';
+import { displayName, identityMethod, type IdentityMethod, type LocalIdentity } from '@/lib/personhood/identity-local';
 import s from './IdentityCard.module.css';
 
 function fmtDate(v: string | null | undefined, hideDay = false): string {
@@ -108,10 +108,12 @@ function Glint({ className }: { className?: string }) {
 
 /* ── Card ──────────────────────────────────────────────────────────────── */
 
-export function IdentityCard({ identity, wallet, verifiedSince, compact = false, large = false, entrance = false }: {
+export function IdentityCard({ identity, wallet, verifiedSince, method, compact = false, large = false, entrance = false }: {
   identity: LocalIdentity | null;
   wallet: string;
   verifiedSince?: string | null;
+  /** What the server says; without it, what the card kept. A chip checked without a face is a document, not a person. */
+  method?: IdentityMethod;
   compact?: boolean;
   /** Settings > Verified identity: the full-size card. */
   large?: boolean;
@@ -121,6 +123,8 @@ export function IdentityCard({ identity, wallet, verifiedSince, compact = false,
   const t = useT();
   const [reveal, setReveal] = useState(false);
   const name = identity ? displayName(identity) : '';
+  const chip = (method ?? identityMethod(identity?.method)) === 'chip';
+  const title = chip ? t('Verified document') : t('Verified person');
   const since = identity?.verifiedAt || verifiedSince || null;
 
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -234,14 +238,14 @@ export function IdentityCard({ identity, wallet, verifiedSince, compact = false,
             <Glint className={s.glint} />
           </span>
           <span className={s.headText}>
-            <b>{t('Verified person')}</b>
-            <span>{t('One person, one account')}</span>
+            <b>{title}</b>
+            <span>{chip ? t('One document, one account') : t('One person, one account')}</span>
           </span>
-          <span className={s.source}>ZKPassport</span>
+          <span className={s.source}>{chip ? t('Chip') : 'ZKPassport'}</span>
         </header>
 
         <div className={`${s.nameRow} ${s.layerFront}`}>
-          <p className={s.name}>{name || t('Verified person')}</p>
+          <p className={s.name}>{name || title}</p>
           <span className={s.unique}>
             <GoldSeal size={14} />
             {t('Unique')}
@@ -255,7 +259,7 @@ export function IdentityCard({ identity, wallet, verifiedSince, compact = false,
             <div><dt>{t('Date of birth')}</dt><dd>{fmtDate(identity.birthdate, !reveal)}</dd></div>
             <div><dt>{t('Nationality')}</dt><dd>{identity.nationality || '—'}</dd></div>
             <div><dt>{t('Verified')}</dt><dd>{fmtDate(since)}</dd></div>
-            <div><dt>{t('Method')}</dt><dd>ZKPassport</dd></div>
+            <div><dt>{t('Method')}</dt><dd>{chip ? t('Chip of the document') : 'ZKPassport'}</dd></div>
           </dl>
         ) : (
           <dl className={`${s.fields} ${s.layerMid}`}>

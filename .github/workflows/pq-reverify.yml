@@ -1,5 +1,5 @@
-# Weekly re-check of the two layers lib/security/post-quantum.ts calls hybrid (4 Dec 2026).
-# Fails when either can no longer be seen, so the public claim is corrected instead of drifting.
+# Weekly re-check of the three layers lib/security/post-quantum.ts calls hybrid (4 Dec 2026).
+# Fails when any can no longer be seen, so the public claim is corrected instead of drifting.
 name: Post-quantum re-verify
 on:
   schedule:
@@ -10,6 +10,7 @@ on:
       - scripts/security/pq-reverify.mjs
       - .github/workflows/pq-reverify.yml
       - lib/security/post-quantum.ts
+      - lib/crypto/**
 permissions:
   contents: read
 jobs:

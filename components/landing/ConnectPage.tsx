@@ -261,7 +261,7 @@ export default function ConnectPage() {
   const [qrData, setQrData] = useState("");
   const [qrPin, setQrPin] = useState<string | null>(null);
   const [qrExpired, setQrExpired] = useState(false);
-  const [ephemeral, setEphemeral] = useState<{ publicKey: string; privateKey: string; isECDH?: boolean } | null>(null);
+  const [ephemeral, setEphemeral] = useState<import("@/lib/link/pairing").LinkKeyPair | null>(null);
   const [syncStatus, setSyncStatus] = useState<"IDLE" | "AWAITING" | "SYNCED" | "ERROR">("IDLE");
   const qrTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -379,8 +379,9 @@ export default function ConnectPage() {
     setQrExpired(false);
     setQrData("");
     try {
-      const { generateX25519KeyPair, generateVisualPin } = await import("@/lib/web-crypto");
-      const pair = await generateX25519KeyPair();
+      const [{ generateVisualPin }, { newLinkKeyPair, linkCommitment }, { b64u }] = await Promise.all([import("@/lib/web-crypto"), import("@/lib/link/pairing"), import("@/lib/g8/deviceKey")]);
+      const pair = await newLinkKeyPair();
+      const pub = b64u(pair.pub);
       setEphemeral(pair);
       const generatedPin = generateVisualPin();
       setQrPin(generatedPin);
@@ -391,14 +392,14 @@ export default function ConnectPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ uuid: sessId, pub: pair.publicKey, ecdh: !!pair.isECDH, exp: Date.now() + QR_LIFETIME_MS }),
+        body: JSON.stringify({ uuid: sessId, pub, exp: Date.now() + QR_LIFETIME_MS }),
       });
       if (!init.ok) throw new Error("qr-init failed");
       setQrSession(sessId);
       const url = new URL("/connect", window.location.origin);
       url.searchParams.set("s", sessId);
-      url.searchParams.set("p", pair.publicKey);
-      if (pair.isECDH) url.searchParams.set("ecdh", "1");
+      // The key's hash, not the key: the phone fetches the key and refuses any other (lib/link/pairing.ts).
+      url.searchParams.set("p", await linkCommitment(pub));
       if (generatedPin) url.searchParams.set("pin", generatedPin);
       setQrData(url.toString());
       setSyncStatus("AWAITING");
@@ -457,7 +458,7 @@ export default function ConnectPage() {
         const res = await fetch(`/api/auth/qr-poll?uuid=${qrSession}&t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
-        if (!data.encryptedPayload || !data.iv || !data.mobilePub) return;
+        if (!data.encryptedPayload || !data.iv || !data.enc) return;
         clearInterval(poll);
 
         // The phone encrypted a one-time claim code (and its chat keys) to this
@@ -466,9 +467,8 @@ export default function ConnectPage() {
         let claim: string | null = null;
         let linkFromPhone: { deviceId: string; key: string; wallet: string } | null = null;
         try {
-          const { deriveSharedSecret, decryptAESGCM } = await import("@/lib/web-crypto");
-          const shared = await deriveSharedSecret(ephemeral.privateKey, data.mobilePub, ephemeral.isECDH, qrPin ?? undefined);
-          const p = JSON.parse(await decryptAESGCM(shared, data.encryptedPayload, data.iv));
+          const { openFromPhone } = await import("@/lib/link/pairing");
+          const p = await openFromPhone<Record<string, unknown>>(ephemeral, { uuid: qrSession, pin: qrPin }, data);
           // The claim, and the channel key for signing requests to the phone (lib/link/channel.ts).
           // Older phones may still send `seed`/`vault`: ignored, never stored.
           if (typeof p.claim === "string") claim = p.claim;
@@ -1040,6 +1040,7 @@ export default function ConnectPage() {
     const { g8 } = await loadPasskeyMods();
     const account = await g8.accountFromPrf(prf);
     const res = await g8.siweWithAccount(account, {
+      root: prf,
       fetch: window.fetch.bind(window),
       domain: window.location.hostname,
       origin: window.location.origin,

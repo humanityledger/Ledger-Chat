@@ -87,7 +87,7 @@ export default function BetaGateView() {
     let off = false;
     fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (!off && d) setHuman({ verified: d.verified === true, name: typeof d.name === 'string' ? d.name : null }); })
+      .then((d) => { if (!off && d) setHuman({ verified: d.verified === true && d.method !== 'chip', name: typeof d.name === 'string' ? d.name : null }); })
       .catch(() => {});
     return () => { off = true; };
   }, [status?.wallet]);

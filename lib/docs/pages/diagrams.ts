@@ -164,7 +164,7 @@ export const diagramsSystem: DocPage = {
   participant C as Computer
   participant S as Our server
   participant P as Your phone, signed in
-  C->>C: New P-256 key pair
+  C->>C: New one-time key pair
   C->>S: Ask for a link code
   S-->>C: QR code with the computer's public key, five minutes
   P->>C: Scan the QR code
@@ -209,7 +209,7 @@ export const diagramsSystem: DocPage = {
   participant C as Computer
   participant S as Our server
   participant P as Your phone
-  C->>C: New P-256 key pair
+  C->>C: New one-time key pair
   C-->>P: QR code with the public key, valid five minutes
   P->>P: Names the computer that asks and waits for you
   P->>S: Claim code, device id and channel key, encrypted to the computer
@@ -652,7 +652,7 @@ export const diagramsSecurity: DocPage = {
       "What your account key signs"),
     d(`flowchart LR
   Ch[Channel key, 256 bits] -->|AES-256-GCM| Req[Sealed requests between<br/>computer and phone]
-  ECDH[ECDH P-256 and HKDF-SHA256] --> Ch
+  KEX[X-Wing and P-256,<br/>then HKDF-SHA256] --> Ch
   File[File key per file<br/>HKDF-SHA256] -->|AES-256-GCM| Pieces[Encrypted pieces]
   MLS[MLS epoch keys] --> Msgs[Messages]
   DTLS[DTLS-SRTP keys] --> Media[Call media]`,

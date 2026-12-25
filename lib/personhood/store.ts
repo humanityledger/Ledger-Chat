@@ -14,7 +14,19 @@ import { findSuspensionForPerson } from '@/lib/moderation/store';
 
 const db = prisma as any;
 
-export type BindingRow = { wallet: string; docKey: string; personKey: string | null; displayName?: string | null; createdAt: Date };
+export type BindingRow = { wallet: string; docKey: string; personKey: string | null; displayName?: string | null; method?: string; facematch?: boolean; createdAt: Date };
+
+/**
+ * How a person was checked. facematch false: a chip we read ourselves, and nobody compared a face with its photo.
+ * Such an account is one document, not one proven person, so it gets no gold tick, no payments and no credential.
+ */
+export type Evidence = { method: 'zkpassport' | 'chip'; facematch: boolean; /** Other fingerprints of the same document. */ alsoDocKeys?: string[] };
+const BY_ZKPASSPORT: Evidence = { method: 'zkpassport', facematch: true };
+
+/** A live face was matched with the photo of the document. What payments and the credential ask for. */
+export function faceChecked(row: Pick<BindingRow, 'method' | 'facematch'> | null | undefined): boolean {
+  return !!row && row.facematch !== false && row.method !== 'chip';
+}
 
 export async function bindingForWallet(wallet: string): Promise<BindingRow | null> {
   try {
@@ -35,20 +47,24 @@ export async function readBinding(wallet: string): Promise<BindingRow | null> {
 
 export type ChallengeRow = { nonce: string; wallet: string | null };
 
+/** hlp1: a request for ZKPassport. hld1: for a document we read ourselves. Neither can be spent as the other. */
+type RequestKind = 'hlp1' | 'hld1';
+
 /** A single-use request. Signed in: for that wallet. Signed out: wallet null, claimed later by the same browser. */
-export async function createChallenge(wallet: string | null): Promise<{ nonce: string; expiresAt: Date }> {
-  const nonce = 'hlp1-' + randomBytes(16).toString('hex');
+export async function createChallenge(wallet: string | null, kind: RequestKind = 'hlp1'): Promise<{ nonce: string; expiresAt: Date }> {
+  const nonce = `${kind}-` + randomBytes(16).toString('hex');
   const expiresAt = new Date(Date.now() + PERSONHOOD_CHALLENGE_TTL_MS);
   await db.personhoodChallenge.deleteMany({ where: { expiresAt: { lt: new Date(Date.now() - PERSONHOOD_VERIFIED_TTL_MS) } } }).catch(() => {});
   // Older open requests of this wallet stop counting: only the newest QR can complete.
-  if (wallet) await db.personhoodChallenge.deleteMany({ where: { wallet: wallet.toLowerCase(), usedAt: null } }).catch(() => {});
+  const others = kind === 'hlp1' ? {} : { nonce: { startsWith: `${kind}-` } };
+  if (wallet) await db.personhoodChallenge.deleteMany({ where: { wallet: wallet.toLowerCase(), usedAt: null, ...others } }).catch(() => {});
   await db.personhoodChallenge.create({ data: { nonce, wallet: wallet ? wallet.toLowerCase() : null, expiresAt } });
   return { nonce, expiresAt };
 }
 
 /** Burns the nonce: exactly one verification attempt per request, even under concurrency. */
-export async function consumeChallenge(nonce: string): Promise<ChallengeRow | null> {
-  if (!/^hlp1-[0-9a-f]{32}$/.test(nonce)) return null;
+export async function consumeChallenge(nonce: string, kind: RequestKind = 'hlp1'): Promise<ChallengeRow | null> {
+  if (!/^[0-9a-z]{4}-[0-9a-f]{32}$/.test(nonce) || !nonce.startsWith(`${kind}-`)) return null;
   const res = await db.personhoodChallenge.updateMany({
     where: { nonce, usedAt: null, expiresAt: { gt: new Date() } },
     data: { usedAt: new Date() },
@@ -121,30 +137,38 @@ export type BindOutcome =
   | { ok: true; already: boolean }
   | { ok: false; code: 'DOCUMENT_TAKEN' | 'PERSON_TAKEN' | 'WALLET_TAKEN' | 'SUSPENDED' | 'CHECK_UNAVAILABLE'; otherWallet?: string };
 
-export async function bindPerson(wallet: string, docKey: string, personKey: string | null, displayName: string | null = null): Promise<BindOutcome> {
+export async function bindPerson(wallet: string, docKey: string, personKey: string | null, displayName: string | null = null, by: Evidence = BY_ZKPASSPORT): Promise<BindOutcome> {
   const w = wallet.toLowerCase();
-  const or: any[] = [{ wallet: w }, { docKey }];
+  const docKeys = [...new Set([docKey, ...(by.alsoDocKeys ?? [])])];
+  const or: any[] = [{ wallet: w }, ...docKeys.map((k) => ({ docKey: k }))];
   if (personKey) or.push({ personKey });
   const rows: BindingRow[] = await db.personhoodBinding.findMany({ where: { OR: or } });
-  const linked = await linkedWalletFor(docKey);
+  const linked = new Map<string, string>();
+  for (const k of docKeys) { const to = await linkedWalletFor(k); if (to) linked.set(k, to); }
+  const holds = (r: BindingRow) => docKeys.includes(r.docKey);
   const mine = rows.find((r) => r.wallet === w);
   if (mine) {
     // This wallet already belongs to a person: the same person again is fine, anyone else is not.
     // The same person may come with another document (passport, ID card): it is linked to this
     // account, unless that document already belongs to another account.
-    const elsewhere = rows.find((r) => r.docKey === docKey && r.wallet !== w)?.wallet ?? (linked && linked !== w ? linked : null);
+    const elsewhere = rows.find((r) => holds(r) && r.wallet !== w)?.wallet ?? [...linked.values()].find((to) => to !== w);
     if (elsewhere) return { ok: false, code: 'DOCUMENT_TAKEN', otherWallet: maskWallet(elsewhere) };
-    const same = mine.docKey === docKey || linked === w || (personKey !== null && mine.personKey === personKey);
-    if (same && mine.docKey !== docKey && linked !== w) await linkDocument(w, docKey);
+    const same = holds(mine) || linked.size > 0 || (personKey !== null && mine.personKey === personKey);
+    if (same) for (const k of docKeys) if (mine.docKey !== k && !linked.has(k)) await linkDocument(w, k);
+    // An account that began with a chip and no face passes the face check now. Never the other way round.
+    if (same && by.facematch && !faceChecked(mine)) {
+      await db.personhoodBinding.update({ where: { wallet: w }, data: { method: by.method, facematch: true } });
+      await markUserVerified(w);
+    }
     // Accounts verified before the name was kept get it the next time they scan; it never changes after.
     if (same && displayName && !mine.displayName) {
       await db.personhoodBinding.update({ where: { wallet: w }, data: { displayName } }).catch(() => {});
     }
     return same ? { ok: true, already: true } : { ok: false, code: 'WALLET_TAKEN' };
   }
-  const byDoc = rows.find((r) => r.docKey === docKey);
+  const byDoc = rows.find(holds);
   if (byDoc) return { ok: false, code: 'DOCUMENT_TAKEN', otherWallet: maskWallet(byDoc.wallet) };
-  if (linked) return { ok: false, code: 'DOCUMENT_TAKEN', otherWallet: maskWallet(linked) };
+  if (linked.size) return { ok: false, code: 'DOCUMENT_TAKEN', otherWallet: maskWallet([...linked.values()][0]) };
   const byPerson = personKey ? rows.find((r) => r.personKey === personKey) : undefined;
   // No address on a name + birth date match: two different people can share both, and the second must
   // not learn anything about the first one's account (29 Nov 2026 review).
@@ -155,29 +179,56 @@ export async function bindPerson(wallet: string, docKey: string, personKey: stri
   let suspendedPerson;
   try {
     suspendedPerson = await findSuspensionForPerson(docKey, personKey);
+    for (const k of docKeys.slice(1)) suspendedPerson ??= await findSuspensionForPerson(k, personKey);
   } catch {
     return { ok: false, code: 'CHECK_UNAVAILABLE' };
   }
   if (suspendedPerson) return { ok: false, code: 'SUSPENDED' };
   try {
-    await db.personhoodBinding.create({ data: { wallet: w, docKey, personKey, displayName, method: 'zkpassport', facematch: true } });
+    const account = db.personhoodBinding.create({ data: { wallet: w, docKey, personKey, displayName, method: by.method, facematch: by.facematch } });
+    // Every fingerprint of the document or none: a half-written one would leave room for a second account.
+    if (docKeys.length === 1) await account;
+    else await db.$transaction([account, ...docKeys.slice(1).map((k) => db.personhoodDocument.create({ data: { docKey: k, wallet: w } }))]);
   } catch (e: any) {
     // P2002: a parallel request registered the same document, person or wallet first.
     if (e?.code === 'P2002') return { ok: false, code: 'DOCUMENT_TAKEN' };
     throw e;
   }
-  await db.user?.updateMany?.({ where: { walletAddress: { in: addressSpellings(w) } }, data: { isZkVerified: true } }).catch(() => {});
+  if (by.facematch) await markUserVerified(w);
   return { ok: true, already: false };
 }
 
+async function markUserVerified(w: string): Promise<void> {
+  await db.user?.updateMany?.({ where: { walletAddress: { in: addressSpellings(w) } }, data: { isZkVerified: true } }).catch(() => {});
+}
 
-/** Verified names for a set of accounts (the gold tick). Only accounts that passed ZKPassport appear. */
+export type ChipCheck = { level: 'strong' | 'legacy'; algorithms: string; root: string; checkedAt: Date };
+
+/**
+ * The last time this account's document was checked by us, and with which algorithms (T16): when one of them falls,
+ * the operator knows which accounts to ask again. In its own table, so nothing that reads a binding depends on it.
+ */
+export async function recordChipCheck(wallet: string, c: ChipCheck): Promise<boolean> {
+  const w = wallet.toLowerCase();
+  try {
+    await db.personhoodChipCheck.upsert({ where: { wallet: w }, create: { wallet: w, ...c }, update: { ...c } });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function chipCheckOf(wallet: string): Promise<ChipCheck | null> {
+  return (await db.personhoodChipCheck?.findUnique?.({ where: { wallet: wallet.toLowerCase() } }).catch(() => null)) ?? null;
+}
+
+/** Verified names for a set of accounts (the gold tick). Only accounts that passed the face check appear. */
 export async function verifiedNames(wallets: string[]): Promise<Record<string, string | null>> {
   const list = Array.from(new Set(wallets.map((w) => w.toLowerCase()).filter((w) => /^0x[0-9a-f]{40}$/.test(w)))).slice(0, 200);
   if (list.length === 0) return {};
-  const rows: Array<{ wallet: string; displayName: string | null }> =
-    (await db.personhoodBinding.findMany({ where: { wallet: { in: list } }, select: { wallet: true, displayName: true } }).catch(() => [])) ?? [];
+  const rows: Array<Pick<BindingRow, 'wallet' | 'displayName' | 'method' | 'facematch'>> =
+    (await db.personhoodBinding.findMany({ where: { wallet: { in: list } }, select: { wallet: true, displayName: true, method: true, facematch: true } }).catch(() => [])) ?? [];
   const out: Record<string, string | null> = {};
-  for (const r of rows) out[r.wallet] = r.displayName ?? null;
+  for (const r of rows) if (faceChecked(r)) out[r.wallet] = r.displayName ?? null;
   return out;
 }

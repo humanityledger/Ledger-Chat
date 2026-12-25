@@ -8,6 +8,13 @@
  * The person key closes that gap (and most double nationalities, when the names match). The name
  * and birth date are disclosed to this server for the duration of the request only; they are never
  * logged or stored, and without PERSONHOOD_ID_SECRET the stored keys cannot be tested against guesses.
+ *
+ * A document whose chip we read ourselves (lib/document, off by default) gives a third one:
+ *
+ *   documentKeyV2 = HMAC(secret, issuing state | kind | document number)
+ *
+ * ZKPassport's identifier is made with the country's signature, and a signature on a curve has a valid twin.
+ * No signature enters documentKeyV2, so it is the one that keeps one document to one account there.
  */
 import { createHmac } from 'node:crypto';
 import { PERSONHOOD_SCOPE } from './config';
@@ -53,6 +60,12 @@ export function docKey(secret: Buffer, uniqueIdentifier: string): string {
 export function personKey(secret: Buffer, names: string, birthdate: string): string | null {
   if (!names || names.split(' ').length < 2 || !/^\d{4}-\d{2}-\d{2}$/.test(birthdate)) return null;
   return hmac(secret, `hl/personhood/person/v1|${names}|${birthdate}`);
+}
+
+/** The document itself, whatever its signature looks like. The country signed all three values. */
+export function documentKeyV2(secret: Buffer, d: { issuer: string; kind: string; number: string }): string {
+  if (!/^[A-Z]{1,3}$/.test(d.issuer) || !/^[A-Z]$/.test(d.kind) || !/^[A-Z0-9<]{1,30}$/.test(d.number)) throw new Error('BAD_DOCUMENT_FIELDS');
+  return hmac(secret, `hl/personhood/doc/v2|${d.issuer}|${d.kind}|${d.number}`);
 }
 
 /** 0x12ab…89cd, so a person recognises their other account without the full address being shown. */

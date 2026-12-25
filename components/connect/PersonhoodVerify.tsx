@@ -13,8 +13,9 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, Check, Download, Fingerprint, LogOut, Maximize2, QrCode, RotateCcw, ScanFace, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { ZkPassportQr } from './ZkPassportQr';
+import { documentNeededFor } from '@/lib/access/chat-without-document';
 import { applyPersonhoodQuery, disclosed, type PersonhoodStatus } from '@/lib/personhood/config';
-import { loadLocalIdentity, saveLocalIdentity, setPendingIdentity, type LocalIdentity } from '@/lib/personhood/identity-local';
+import { identityMethod, loadLocalIdentity, saveLocalIdentity, setPendingIdentity, type IdentityMethod, type LocalIdentity } from '@/lib/personhood/identity-local';
 import { IdentityCard } from '@/components/personhood/IdentityCard';
 import s from './PersonhoodVerify.module.css';
 
@@ -25,7 +26,13 @@ import s from './PersonhoodVerify.module.css';
 function wantsName(): boolean {
   try { return new URLSearchParams(window.location.search).get('name') === '1'; } catch { return false; }
 }
-const doneFor = (st: { verified?: boolean; needsName?: boolean } | null | undefined) => !!st?.verified && !(wantsName() && st?.needsName);
+/**
+ * An account whose document we checked without a face (lib/personhood/chip.ts, off) is done here unless it came for the
+ * face check, or from a page where new money starts: the middleware keeps those closed to it, so sending it back would
+ * go round for ever.
+ */
+const wantsFace = () => { try { return new URLSearchParams(window.location.search).get('face') === '1' || documentNeededFor(returnPath().split(/[?#]/)[0], true); } catch { return false; } };
+export const doneFor = (st: { verified?: boolean; needsName?: boolean; method?: string | null } | null | undefined) => !!st?.verified && !(wantsName() && st?.needsName) && !(st?.method === 'chip' && wantsFace());
 
 const ZKPASSPORT_SITE = 'https://zkpassport.id';
 
@@ -107,6 +114,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
   const [wallet, setWallet] = useState('');
   const [identity, setIdentity] = useState<LocalIdentity | null>(null);
   const [since, setSince] = useState<string | null>(null);
+  const [method, setMethod] = useState<IdentityMethod>('zkpassport');
   const [signedOut, setSignedOut] = useState(false);
   const [returning, setReturning] = useState(false);
   const [account, setAccount] = useState<string | null>(null);
@@ -148,6 +156,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       if (res?.status === 401) { setSignedOut(true); if (!(await resumeOrFlag())) setPhase('ready'); return; }
       const st = (await res?.json().catch(() => null)) as (PersonhoodStatus & { wallet?: string }) | null;
       setSince(st?.since ?? null);
+      setMethod(identityMethod(st?.method));
       // Verified long ago and sent here by the middleware because the pass had ended: the answer above renewed it, so back to the page they opened.
       if (doneFor(st) && !comingBack && onlyThePassEnded()) { goOn(); return; }
       if (doneFor(st)) { void enter(st?.wallet); return; }
@@ -202,13 +211,14 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
       }
       await saveLocalIdentity({ wallet: ch.wallet, ...card }).catch(() => {});
       setSince(new Date().toISOString());
+      setMethod('zkpassport');
       void enter(ch.wallet);
       return;
     }
     if (body?.code === 'REQUEST_EXPIRED') {
       // The same request may have been finished in the page the ZKPassport app opened.
       const st = await fetch('/api/personhood/status', { credentials: 'include', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      if (st?.verified) { void enter(st.wallet); return; }
+      if (doneFor(st)) { void enter(st.wallet); return; }
     }
     setError({ code: body?.code || 'NETWORK', otherWallet: body?.otherWallet, detail: body?.detail });
     setPhase('error');
@@ -505,7 +515,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
           ) : phase === 'done' ? (
             <div className={s.center}>
               <h2 className={s.cardTitle}>{t('You are verified')}</h2>
-              {wallet ? <IdentityCard identity={identity} wallet={wallet} verifiedSince={since} /> : <span className={`${s.badge} ${s.badgeOk}`} aria-hidden="true"><Check size={30} strokeWidth={2.2} /></span>}
+              {wallet ? <IdentityCard identity={identity} wallet={wallet} verifiedSince={since} method={method} /> : <span className={`${s.badge} ${s.badgeOk}`} aria-hidden="true"><Check size={30} strokeWidth={2.2} /></span>}
               {!identity ? <p className={s.muted}>{t('The details of your card appear on the device where you scanned your document with ZKPassport.')}</p> : null}
               <button type="button" className={s.primary} onClick={goOn}>{t('Enter Ledger Chat')}</button>
               <p className={s.muted}>{t('Opening Ledger Chat in {n} s.', { n: countdown })}</p>

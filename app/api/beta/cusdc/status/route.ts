@@ -19,7 +19,7 @@ import { prismaBetaStore } from '@/lib/beta/cusdc-beta-prisma';
 import { applyBetaPass } from '@/lib/beta/pass';
 import { chatWithoutDocument, visibilityWithoutDocument } from '@/lib/access/chat-without-document';
 import { personhoodRequired } from '@/lib/personhood/config';
-import { bindingForWallet } from '@/lib/personhood/store';
+import { bindingForWallet, faceChecked, readBinding } from '@/lib/personhood/store';
 import { requestState, type RequestState } from '@/lib/beta/cusdc-beta-request';
 import { hasReservedInvite, prismaRequestStore } from '@/lib/beta/cusdc-beta-request-prisma';
 import record from '../../../../../deployments/aztec-mainnet.json';
@@ -54,6 +54,9 @@ export async function GET(req: NextRequest) {
   let members: number | null = null;
   let request: RequestState = 'none';
   let reserved = false;
+  // 24 Dec 2026: an account that began with a chip and no face check (lib/personhood/chip.ts, off) is a document, not a
+  // proven person: it cannot send either, whichever way the chat is open.
+  let noFace = false;
   // When the invitation was redeemed: Settings shows it (components/beta/BetaMembership.tsx).
   let since: string | null = null;
   try {
@@ -66,6 +69,10 @@ export async function GET(req: NextRequest) {
       // Only the capacity pill needs this; without it the page shows no count.
       prismaBetaStore.countMembers().catch(() => null),
     ]);
+    if (personhoodRequired()) {
+      const row = await readBinding(w);
+      noFace = !!row && !faceChecked(row);
+    }
     // A request sent from /beta, and an invitation the operator reserved for this wallet. Neither is
     // needed for access, so a failure here never closes the page.
     if (!member) {
@@ -82,7 +89,7 @@ export async function GET(req: NextRequest) {
   // here before every payment, so this is the check that counts. No database answer: not verified.
   // 18 Dec 2026 (the operator): from today, not only after the temporary Ethereum access ends. The required switch,
   // not the enforced one: that access still lets those accounts in, and their money can still leave (exits).
-  const needsDocument = chatWithoutDocument() && personhoodRequired() && !(await bindingForWallet(w).catch(() => null));
+  const needsDocument = noFace || (chatWithoutDocument() && personhoodRequired() && !(await bindingForWallet(w).catch(() => null)));
   const decision = cusdcBetaDecision({ ...input, member });
   const access = needsDocument && decision.ok ? { ok: false as const, reasons: ['Verify with ZKPassport to send cUSDC.'] } : decision;
   const visibility = cusdcBetaVisibility({ ...input, member });

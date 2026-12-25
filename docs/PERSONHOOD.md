@@ -123,6 +123,33 @@ chat header and Settings. Usernames (`/api/chat/username` PUT) require a verifie
 | `PERSONHOOD_DOMAIN` | Default `ledgerchat.org`. The one domain every proof is scoped to |
 | `PERSONHOOD_DEV_MODE` | `on` accepts mock proofs outside production only |
 | `PERSONHOOD_DAILY_NEW_MAX` | Most new people who may verify per UTC day. Empty: no limit. `0` pauses new verifications during an incident; people already verified always pass (`lib/personhood/new-count.ts`, 7 Dec 2026) |
+| `PERSONHOOD_ZKPASSPORT_NEW` | Empty: open. `off` closes ZKPassport to people who are not verified yet, for good (24 Dec 2026) |
+| `PERSONHOOD_CHIP` | Empty: off. `shadow`, `recheck`, `on`: see the next section |
+| `PERSONHOOD_CHIP_LEGACY` | `on` also takes RSA-2048 and 256-bit curves |
+| `DOCUMENT_SEAL_KEY` | Opens the readings the app seals. Without it no document is read |
+
+## The document, checked by us (24 December 2026, off)
+
+`docs/ADR/008-documento-propio.md` proposes to check the signature of the country ourselves, with no proof system and no
+curve of ours. The code is in `lib/document`, `lib/personhood/chip.ts` and `app/api/personhood/document`. As delivered it does
+nothing: the switch is off, no country is on the list and there is no app that reads a chip.
+
+| Mode | What happens |
+| --- | --- |
+| off | Both routes answer 404 |
+| `shadow` | A signed-in person's document is checked. The answer is counted by month in the Redis hash `doc:shadow:<yyyymm>` (`ok:strong:document`, `LEVEL_LOW`…) and nothing is granted. `ok:…:document` is the proof that today's accounts are recognised |
+| `recheck` | An account that is already verified gets the date and strength of our check (`PersonhoodChipCheck`). It loses nothing |
+| `on` | A new account can be opened with a document. No face is compared, so it chats and has no gold tick, payments or credential until the face check |
+
+**What is kept.** A keyed fingerprint of the issuing state, kind and number of the document, next to the one of today; the date;
+the key sizes of the chain and of the chip itself (much of the world still uses RSA-1024 for that one); and a tag of the country's root that differs between accounts, to find whom to ask again if a root
+is withdrawn. Nothing else, and nothing in a log.
+
+**What is refused in every mode.** A document whose chip does not prove that it is here. Documents whose only proof is chip
+authentication (DG14) are refused too: that check is not written.
+
+**People born between 1927 and 1936.** ZKPassport reads the two digits of their birth year as 2027 to 2036, so they cannot verify
+with it today. Our reading takes the century that has already happened.
 
 ## BN254 (7 December 2026)
 
@@ -134,7 +161,7 @@ and what it could not:
 - **Could:** open a second verified account (a new `docKey` and `personKey`), or claim a document that
   has never been used on Ledger Chat, so that its real holder is later refused with `DOCUMENT_TAKEN`.
 - **Could not:** open an existing account, read its messages or move its funds. Those need the
-  account's passkey (P-256), which the warning does not concern. A document already bound to an
+  secret the account's passkey gives (WebAuthn PRF, an HMAC). A document already bound to an
   account stays bound to it: `bindPerson` refuses it for any other wallet.
 
 What runs today (`lib/personhood/new-count.ts`, `app/api/personhood/verify/route.ts`):
@@ -150,19 +177,19 @@ What runs today (`lib/personhood/new-count.ts`, `app/api/personhood/verify/route
   paused verification leaves nothing behind. People already verified always pass. The app says
   "New verifications are paused for a while as a safety measure" (`NEW_PAUSED`, HTTP 429).
 
-### Re-verification, designed but not built
+### Re-verification: built in part, off
 
 When ZKPassport offers proofs that do not rely on BN254 (or an independent check an app can verify
 next to the proof), every verified account scans again and keeps its account:
 
-1. A new field on `PersonhoodBinding`, `proofSystem` (`ultrahonk-bn254` for every existing row), and
-   on each new binding the system of the proof that created it.
+1. What created each binding is in `method` (`zkpassport`: UltraHonk over BN254). The date and strength of our own check
+   are in `PersonhoodChipCheck` (24 Dec 2026), a table of its own, so that nothing that reads a binding depends on it.
 2. A signed-in account with a `ultrahonk-bn254` binding is offered "Verify again": the same
    `/api/personhood/challenge` and `/verify` flow with the new proof system. The result must give the
    **same** `docKey` (same document) or the same `personKey` (another document of the same person,
    §"Any device"), and the request is bound to the signed-in wallet, so a forged old proof can never
    move a binding: re-verification needs the account's passkey session.
-3. On success the binding's `proofSystem` is updated; nothing else changes (name, tick, account).
+3. On success the check is recorded; nothing else changes (name, tick, account).
 4. A binding whose real holder never re-verifies within a period the operator sets loses the gold
    tick, not the account. A document claimed by a forged proof is released only through that
    re-verification by its real holder or a manual review, never automatically.

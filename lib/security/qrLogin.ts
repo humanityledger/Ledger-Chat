@@ -2,7 +2,7 @@
  * lib/security/qrLogin.ts — shared pieces of "sign in on a computer with your phone".
  *
  *   computer  POST /api/auth/qr-init        { uuid, pub }            → qr_init_session cookie
- *   phone     POST /api/auth/qr-mobile-link { uuid, desktopPub, ciphertext, claimHash }
+ *   phone     POST /api/auth/qr-mobile-link { uuid, commit, enc, ciphertext, claimHash }
  *   computer  GET  /api/auth/qr-poll        (cookie)                 → ciphertext only
  *   computer  POST /api/auth/qr-hydrate     { uuid, claim } (cookie) → HttpOnly session cookies
  *

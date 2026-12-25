@@ -1,6 +1,6 @@
 /**
  * GET /api/auth/device-key/poll: the new device waits for its answer (HttpOnly cookie from /request).
- *   200 { status: 'waiting' } | { status: 'ready', ephPub, iv, ct } | { status: 'denied' } | { status: 'expired' }
+ *   200 { status: 'waiting' } | { status: 'ready', v: 2, enc, iv, ct } | { status: 'denied' } | { status: 'expired' }
  * The answer is handed over once and then deleted.
  */
 import { NextRequest, NextResponse } from 'next/server';
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   }
   const res = a.denied
     ? NextResponse.json({ status: 'denied' }, { headers: NO_STORE })
-    : NextResponse.json({ status: 'ready', ephPub: a.ephPub, iv: a.iv, ct: a.ct, ...(a.xiv && a.xct ? { xiv: a.xiv, xct: a.xct } : {}) }, { headers: NO_STORE });
+    : NextResponse.json({ status: 'ready', v: a.v, enc: a.enc, iv: a.iv, ct: a.ct, ...(a.xiv && a.xct ? { xiv: a.xiv, xct: a.xct } : {}) }, { headers: NO_STORE });
   res.cookies.set(DEVKEY_COOKIE, '', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/api/auth/device-key', maxAge: 0 });
   return res;
 }

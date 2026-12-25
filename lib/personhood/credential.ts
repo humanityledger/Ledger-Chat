@@ -30,7 +30,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import { prisma } from '@/lib/prisma';
-import { bindingForWallet } from './store';
+import { bindingForWallet, faceChecked } from './store';
 import { JURISDICTION_SCREENED, screeningOf, screenedWallets } from './screening';
 
 const db = prisma as any;
@@ -96,7 +96,7 @@ export async function issueCredential(wallet: string, commitmentHex: unknown, no
   const w = wallet.toLowerCase();
   const nowS = Math.floor(now / 1000);
   try {
-    if (!(await bindingForWallet(w))) return { ok: false, code: 'NOT_VERIFIED' };
+    if (!faceChecked(await bindingForWallet(w))) return { ok: false, code: 'NOT_VERIFIED' };
     const screening = await screeningOf(w);
     if (!screening.current) return { ok: false, code: 'NOT_SCREENED' };
     const c = parseField(commitmentHex);

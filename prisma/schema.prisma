@@ -445,6 +445,26 @@ model PersonhoodDocument {
   @@index([wallet])
 }
 
+/// The ML-DSA-65 public key an account signs in with next to its secp256k1 key (24 Dec 2026, lib/auth/signInKeyServer.ts,
+/// PQ_SIGNIN, off). Written once and never changed.
+model AccountSignInKey {
+  wallet    String   @id // lowercase
+  publicKey String // base64url, 1952 bytes
+  createdAt DateTime @default(now())
+}
+
+/// The last time we checked the chip of this account's document ourselves (24 Dec 2026, lib/document): when,
+/// and the size of the keys in its chain and of the chip ("ec384,rsa4096,chip-rsa1024"), to know whom to ask again when one of them falls.
+/// root = HMAC(PERSONHOOD_ID_SECRET, fingerprint of the country's root | wallet): it finds the accounts of a
+/// withdrawn root and, without that secret, says nothing about anyone's country.
+model PersonhoodChipCheck {
+  wallet     String   @id // lowercase
+  level      String // strong, legacy (lib/document/policy.ts)
+  algorithms String
+  root       String // 64 hex
+  checkedAt  DateTime
+}
+
 /// Sanctions screening of a verified document for the Aztec human credential (6 Dec 2026,
 /// lib/personhood/screening.ts): present only when the document's nationality was outside the
 /// sanctioned floor at verification. The nationality itself is never stored.

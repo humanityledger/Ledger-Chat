@@ -28,7 +28,8 @@
         "lib/crypto/pq-envelope/runtime.ts",
         "lib/chat/pq-store.ts",
         "lib/xmtp/pq-bridge.ts",
-        "components/chat/usePostQuantum.ts"
+        "components/chat/usePostQuantum.ts",
+        "lib/crypto/hybrid-seal.ts"
       ]
     }
   },

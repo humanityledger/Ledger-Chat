@@ -19,7 +19,7 @@ import { Clock, Fingerprint, HelpCircle, KeyRound, Laptop, RotateCcw, ScanLine, 
 import { LdCard, LdNote, LdRow } from '@/components/ledger-ds';
 import { useT } from '@/lib/i18n/client';
 import { linkCodeSpent } from '@/lib/link/link-code';
-import { saveLocalIdentity } from '@/lib/personhood/identity-local';
+import { identityMethod, saveLocalIdentity } from '@/lib/personhood/identity-local';
 import type { DeviceKeyPair } from '@/lib/g8/deviceKey';
 import s from './PersonhoodVerify.module.css';
 
@@ -127,7 +127,7 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
       if (r?.status !== 'ready') break;
       setPhase({ k: 'opening' });
       try {
-        const sealed = { ephPub: r.ephPub, iv: r.iv, ct: r.ct, xiv: r.xiv, xct: r.xct };
+        const sealed = { v: r.v, enc: r.enc, iv: r.iv, ct: r.ct, xiv: r.xiv, xct: r.xct };
         const root = await m.dk.openRoot(kp, sealed, { id, wallet });
         if ((await m.g8.accountFromPrf(root)).address.toLowerCase() !== wallet) throw new Error('WRONG_ACCOUNT');
         // The identity card, if the other device sent it: kept encrypted on this device only.
@@ -140,7 +140,7 @@ export function AddThisDevice({ expectedWallet, busy = false, onRoot, onRetry, i
                 wallet, firstname: c.firstname, lastname: String(c.lastname || ''),
                 birthdate: typeof c.birthdate === 'string' ? c.birthdate : null,
                 nationality: typeof c.nationality === 'string' ? c.nationality : null,
-                verifiedAt: c.verifiedAt, method: 'zkpassport',
+                verifiedAt: c.verifiedAt, method: identityMethod(c.method),
               });
             }
           } catch { /* the account still opens; the card stays on the other device */ }

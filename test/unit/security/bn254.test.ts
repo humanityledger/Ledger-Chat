@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import registry from '../../../deployments/aztec-mainnet.json';
 import { PQ_LAYERS } from '@/lib/security/post-quantum';
-import { BN254_BY_LAYER, BN254_WARNING, OXIDE_STAGE_TEXT, oxideIsLive, oxideRecord, publicOxideStage } from '@/lib/security/bn254';
+import { BN254_BY_LAYER, BN254_WARNING, CURVES_NOTICE, OXIDE_STAGE_TEXT, oxideIsLive, oxideRecord, publicOxideStage } from '@/lib/security/bn254';
 import { bn254 } from '@/lib/docs/pages/bn254';
 import { postQuantum } from '@/lib/docs/pages/post-quantum';
 import { NAV, DOCS_SLUGS } from '@/lib/docs/registry';
@@ -46,6 +46,14 @@ describe('BN254 assessment by layer', () => {
       expect(l.today, l.id).toMatch(/6 December 2026/);
     }
     expect(PQ_LAYERS.filter((l) => l.status === 'classical-weakened').map((l) => l.id).sort()).toEqual(['aztec-proofs', 'identity']);
+  });
+  it('tells apart what the NSA published and what others deduce from it (24 Dec 2026)', () => {
+    expect(page).toMatch(/It does not say that any of them is broken/);
+    expect(page).toMatch(/Filippo Valsorda \[reads it\]/);
+    expect(page).toContain(CURVES_NOTICE.url);
+    // The page once said that passkeys "are not concerned" and left it there: the question is the account key.
+    expect(page).not.toMatch(/not concerned/);
+    expect(page).toMatch(/rest on the same curve/);
   });
   it('cites the Ethereum Foundation post itself', () => {
     expect(BN254_WARNING.url).toBe('https://blog.ethereum.org/2026/12/06/bn254-security-warning');

@@ -7,8 +7,8 @@
  * STATUS (17 Dec 2026): passes the three official known-answer vectors of draft-06, Appendix C
  * (test/unit/crypto/pq-envelope.test.ts), with lib/crypto/ml-kem as the ML-KEM-768 underneath.
  * The operator decided the same day that no external review is required before wiring
- * (docs/ADR/007-sin-auditoria-externa.md). It still protects no data until it is wired on purpose:
- * nothing outside its tests imports it.
+ * (docs/ADR/007-sin-auditoria-externa.md). Wired on 24 Dec 2026 to adding a device and linking a
+ * computer (lib/crypto/hybrid-seal.ts), always together with ECDH on P-256; it has had no external review.
  *
  * Construction (draft-06 §5):
  *   keygen:  expanded = SHAKE256(seed32, 96); (pkM, skM) = ML-KEM.KeyGen(expanded[0:32], expanded[32:64]);

@@ -7,7 +7,7 @@
  *
  *   new device  POST /api/auth/device-key/request  { pub, label }   fresh ZKPassport proof of a returning person
  *   old device  GET  /api/auth/device-key/pending                   signed in as that account
- *   old device  POST /api/auth/device-key/approve  { id, ephPub, iv, ct } | { id, deny: true }
+ *   old device  POST /api/auth/device-key/approve  { id, v: 2, enc, iv, ct } | { id, deny: true }
  *   new device  GET  /api/auth/device-key/poll     (HttpOnly cookie) → the sealed root, once
  *   new device  POST /api/auth/device-key/record   { credentialId, iv, ct }  signed in: backup of the wrapped root
  *   any device  GET  /api/auth/device-key/record?cred=…               the wrapped root (opens only with that passkey)
@@ -24,7 +24,8 @@ import { publishUserEvent } from '@/lib/events/publish';
 export const DEVKEY_TTL_SEC = 900;
 export const DEVKEY_COOKIE = 'hl_devkey';
 export const DEVKEY_ID_RE = /^dk1-[0-9a-f]{32}$/;
-export const DEVKEY_PUB_RE = /^[A-Za-z0-9_-]{87}$/;
+/** The new device's one-time key and the old device's half of the agreement: one exact size each. */
+export { HYBRID_PUB_RE as DEVKEY_PUB_RE, HYBRID_ENC_RE as DEVKEY_ENC_RE } from '@/lib/crypto/hybrid-seal';
 export const B64U_RE = /^[A-Za-z0-9_-]{8,400}$/;
 export const CRED_RE = /^[A-Za-z0-9_-]{16,512}$/;
 /** The optional second message (identity card): at most 2 KB of plaintext. */
@@ -35,7 +36,7 @@ export const INVITE_RE = /^dki-[0-9a-f]{32}\.[A-Za-z0-9_-]{43}$/;
 export const LABELS = ['iPhone', 'iPad', 'Android phone', 'Mac', 'Windows computer', 'Linux computer', 'New device'] as const;
 
 export interface DevKeyRequest { id: string; wallet: string; pub: string; label: string; at: number; via?: 'zkpassport' | 'invite' }
-export interface DevKeyAnswer { denied?: true; ephPub?: string; iv?: string; ct?: string; xiv?: string; xct?: string }
+export interface DevKeyAnswer { denied?: true; v?: 2; enc?: string; iv?: string; ct?: string; xiv?: string; xct?: string }
 
 const reqKey = (id: string) => `devkey:req:${id}`;
 const pendingKey = (wallet: string) => `devkey:pending:${wallet.toLowerCase()}`;
