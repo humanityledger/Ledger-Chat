@@ -182,7 +182,7 @@ async function TimerScreen() {
         <b className={s.sheetTitle}>{tr("Disappearing messages")}</b>
         <ul className={s.options}>
           {['Off', '30 seconds', '5 minutes', '1 hour', '1 day'].map((o) => (
-            <li key={o} data-on={o === '1 hour'}>{o}<i /></li>
+            <li key={o} data-on={o === '1 hour'}>{tr(o)}<i /></li>
           ))}
         </ul>
       </div>
@@ -204,10 +204,11 @@ const SCREENS: Record<Screen, { el: () => React.ReactElement | Promise<React.Rea
   timer: { el: TimerScreen, photo: 'hand-front-l', label: 'A hand holding a phone choosing when messages disappear' },
 };
 
-export function PhoneScreen({ screen }: { screen: Screen }) {
+export async function PhoneScreen({ screen }: { screen: Screen }) {
+  const tr = await getT();
   const { el: El, label, dark, photo } = SCREENS[screen];
   return (
-    <PhotoMockup id={photo} label={label}>
+    <PhotoMockup id={photo} label={tr(label)}>
       <DeviceScreen dark={dark}>
         <El />
       </DeviceScreen>

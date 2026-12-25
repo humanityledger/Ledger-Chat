@@ -7,7 +7,7 @@
  * dictionary (lib/i18n/docs/<locale>.json), or when a translation loses inline code, a link
  * target, bold markers or a placeholder.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import { NAV, headingId } from '@/lib/docs/registry';
 import { BLOG_POSTS } from '@/lib/docs/pages/company';
@@ -107,5 +107,17 @@ describe('diagram text in other scripts', () => {
     const lines = wrap('你的设备在本地加密消息并生成私密支付的证明然后发送', 120, 14);
     expect(lines.length).toBeGreaterThan(1);
     for (const line of lines) expect(textWidth(line, 14)).toBeLessThanOrEqual(120 + 14);
+  });
+});
+
+/** The site runs with the chat open to accounts without a document (25 December 2026): those texts need their entries too. */
+describe('with the switch that production has', () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
+  it('every documentation text has an entry in each language', async () => {
+    vi.resetModules(); vi.stubEnv('NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT', 'on'); vi.stubEnv('NEXT_PUBLIC_HUMAN_GATE', '1');
+    const [{ NAV: nav }, { BLOG_POSTS: posts }, i18n] = await Promise.all([import('@/lib/docs/registry'), import('@/lib/docs/pages/company'), import('@/lib/docs/i18n')]);
+    const texts = new Set([...nav.flatMap((g) => g.pages.flatMap((p) => i18n.docTexts(p, g.title))), ...posts.flatMap((p) => i18n.docTexts(p.page, 'Blog'))].map((s) => s?.trim()).filter((s) => s && /\p{L}/u.test(s)));
+    expect([...texts].some((s) => s.startsWith('Chatting needs only a passkey.'))).toBe(true);
+    for (const l of LANGS) { const dict = JSON.parse(fs.readFileSync(`lib/i18n/docs/${l}.json`, 'utf8')); const missing = [...texts].filter((k) => !(k in dict)); expect(missing, `${l}: ${missing.slice(0, 5).join('\n')}`).toEqual([]); }
   });
 });
