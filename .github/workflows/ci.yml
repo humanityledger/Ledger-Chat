@@ -1,142 +1,128 @@
-name: CI — Typecheck, Lint & Secret Scan
+# What every change has to pass: types, lint, the project's own checks, the whole test suite and the build.
+# "TypeScript & Lint" and "Unit Tests (Vitest)" are required by the rule of `main` under these exact names. Renaming
+# one of them blocks every merge until the rule changes too. The other two required checks are in contracts.yml
+# and security-review.yml.
+name: CI
 
 on:
   push:
-    # X-80: not 'claude/**' too. Those branches are tested by their pull request; with both, every commit ran twice.
-    branches: [main, 'feature/**']
+    branches: [main]
   pull_request:
     branches: [main]
 
 permissions:
   contents: read
-  pull-requests: read # gitleaks-action lists the commits of the pull request
 
-# X-80 (23 Dec 2026, docs/plan/PROMPT_MEJORAS_Y_ESCALA_2026-12-23.md): a new push to a pull request
-# cancels that pull request's older run of this workflow. main, schedules and manual runs each get
-# their own group and are never cancelled.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}', github.ref, github.sha) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  typecheck:
-    name: TypeScript + ESLint + Forbidden Patterns
+  quality:
+    name: TypeScript & Lint
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      # Prisma only wants the variable to exist. Nothing connects.
+      DATABASE_URL: postgresql://test:test@localhost:5432/test
+      SKIP_ENV_VALIDATION: 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
           cache: npm
-      # 4 Dec 2026: no package runs code at install. The one script we need (our cross-fetch patch)
-      # runs by name; Prisma's client is generated in the next step.
       - name: Install dependencies (no install scripts)
         run: npm ci --legacy-peer-deps --ignore-scripts
       - name: Our own postinstall, by name
         run: node scripts/cross-fetch-patch.js
-      - name: Generate Prisma Client
-        run: npx prisma generate
-        env:
-          DATABASE_URL: postgresql://test:test@localhost:5432/test
-          SKIP_ENV_VALIDATION: 'true'
-      - name: Type check
+      - name: Prisma schema and client
+        run: |
+          npx prisma validate
+          npx prisma generate
+      - name: Types
         run: npx tsc --noEmit
-        env:
-          SKIP_ENV_VALIDATION: 'true'
       - name: Lint
-        run: npx next lint
-      - name: Forbidden patterns check
+        run: npm run lint
+      - name: Forbidden patterns
         run: node scripts/forbidden-patterns.mjs
-      - name: Brand check (docs/design/BRAND.md)
+      - name: Brand (docs/design/BRAND.md)
         run: node scripts/brand/check.mjs
       - name: One Aztec SDK (@aztec-labs, pinned), aliases resolve
         run: node scripts/aztec/check-sdk-single-version.mjs
+      - name: Every contract artifact matches its pin (lib/aztec/artifact-pins.ts)
+        run: node scripts/aztec/pin-artifacts.mjs --check
       - name: Contract artifacts were compiled from the sources in this tree
         run: node scripts/aztec/check-artifact-sources.mjs
       - name: SDK still encrypts the wallet stores (kv-store, wallets, pxe)
         run: node scripts/aztec/inspect-store-encryption.mjs
-      - name: Unit Tests (Aztec client gates, payments, chat handoff)
-        run: >
-          npx vitest run
-          test/unit/aztec/agreement-invite.test.ts
-          test/unit/aztec/agreement-confirm.test.ts
-          test/unit/aztec/agreement-message.test.ts
-          test/unit/aztec/agreement-policy.test.ts
-          test/unit/aztec/agreement-order.test.ts
-          test/unit/aztec/token-check.test.ts
-          test/unit/aztec/direct-payment.test.ts
-          test/unit/aztec/peer-binding.test.ts
-          test/unit/aztec/fee-juice.test.ts
-          test/unit/aztec/fees.test.ts
-          test/unit/aztec/single-flight.test.ts
-          test/unit/aztec/stream-terms.test.ts
-          test/unit/aztec/wallet-wipe.test.ts
-          test/unit/aztec/deployments-registry.test.ts
-          test/unit/aztec/value-mode.test.ts
-          test/unit/security/audit-2026-11-11.test.ts
-          test/unit/auth/pin-lock.test.ts
-          test/unit/aztec/store-encryption.test.ts
-          test/unit/aztec/address-fingerprint.test.ts
-          test/unit/aztec/node-route.test.ts
-          test/unit/aztec/tab-handoff.test.ts
-          test/unit/aztec/wallet-open-tokens.test.ts
-          test/unit/aztec/store-pools.test.ts
-          test/unit/payments
-          test/unit/auth/wallet-links.test.ts
-          test/unit/auth/wc-sign-request.test.ts
-          test/unit/auth/wallet-sign.test.ts
-          test/auth/sign-error.test.ts
-          test/unit/auth/linked-devices.test.ts
-          test/unit/auth/connect-wallet-only.test.ts
-          test/unit/auth/metamask-scope.test.ts
-          test/unit/auth/qr-link-e2e.test.ts
-          test/unit/chat/value-handoff.test.ts
-          test/unit/chat/stickers.test.ts
-          test/unit/chat/appearance.test.ts
-          test/unit/chat/theme-contrast.test.ts
-          test/unit/chat/calls.test.ts
-          test/unit/studio
-          test/unit/studio-store-sanitize.test.ts
-          test/unit/privacy
-          test/unit/backup
-          test/unit/chat/safety-digits.test.ts
-          test/unit/chat/message-authority.test.ts
-          test/unit/chat/status-views.test.ts
-          test/unit/chat/human-id-card.test.ts
-          test/unit/chat/contact-requests.test.ts
-          test/unit/chat/draft-and-community-chats.test.ts
-          test/unit/xmtp/self-hosted.test.ts
-          test/unit/xmtp/own-installations.test.ts
-          test/unit/xmtp/tab-presence.test.ts
-          test/unit/xmtp/publish-state.test.ts
-          test/unit/beta/beta-pass.test.ts
-          test/unit/beta/connect-landing.test.ts
-          test/unit/auth/mobile-redirect-loop.test.ts
-          test/unit/chat/verified-contacts.test.ts
-          test/unit/chat/community-mls.test.ts
-          test/unit/aztec/node-choice.test.ts
-          test/unit/aztec/wallet-ui-logic.test.ts
-          test/unit/landing/fee-privacy.test.ts
-          test/unit/communities
-          test/communities/r17-acceptance.test.ts
-          test/unit/sync/three-devices.test.ts
-      - name: Unit Tests (security)
-        run: npx vitest run test/unit/security
-        env:
-          JWT_SECRET: test-jwt-secret-minimum-32-chars-ok
-          ENCLAVE_PIN_PEPPER: test-pepper-minimum-32-chars-ok-12
-          ENCLAVE_PIN_SECRET: test-secret-minimum-32-chars-ok-12
+      - name: L1 bytecode (A4)
+        run: npx tsx scripts/verify-l1-bytecode.ts
+      - name: Traceability matrix (A6)
+        run: npx tsx scripts/check-traceability.ts
 
-  secret-scan:
-    name: Secret Scanning (Gitleaks)
+  test:
+    name: Unit Tests (Vitest)
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies (no install scripts)
+        run: npm ci --legacy-peer-deps --ignore-scripts
+      - run: npx prisma generate
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
-        continue-on-error: true
+          DATABASE_URL: postgresql://test:test@localhost:5432/test
+      # The whole suite. It includes the adversarial, fortification, property, key custody, MLS, PXE and artifact tests.
+      - name: Run the tests
+        run: npm run test:run
+        env:
+          NODE_ENV: test
+
+  build:
+    name: Next.js Production Build
+    runs-on: ubuntu-24.04
+    env:
+      NODE_ENV: production
+      NODE_OPTIONS: '--max-old-space-size=4096'
+      NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      NEXTAUTH_URL: ${{ secrets.NEXTAUTH_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      # NODE_ENV=production is set for the job, which makes npm omit
+      # devDependencies; the build needs them (typescript for tsconfig paths,
+      # tailwind/postcss), so they are included explicitly.
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps --ignore-scripts --include=dev
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Build Next.js
+        run: npm run build
+
+      # M-015: what a page downloads before it can be used (perf/budgets.json), so that weight never comes back unseen.
+      - name: Weight of each page
+        run: node scripts/perf/bundle-budget.mjs --check
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: nextjs-build
+          path: .next/
+          retention-days: 7
