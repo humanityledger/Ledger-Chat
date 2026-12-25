@@ -104,6 +104,8 @@ export interface ConnectViewProps {
   accountHere?: boolean;
   /** The person asked for their account and no passkey answered. */
   signinMiss?: boolean;
+  /** The last try to create an account ended without one. */
+  createMiss?: boolean;
   /** Opens "Other ways in" by itself: a ZKPassport check is under way, or this device has to be added. */
   waysOpen?: boolean;
   /** This page is on the second domain (lib/auth/site-domains.ts): the backup passkey opens the account, no document. */
@@ -352,6 +354,12 @@ function ChatFirst(p: ConnectViewProps) {
           <div role="alert" className={s.miss} data-testid="signin-miss">
             <p>{t("No account was opened. If yours is open on another phone or computer, add this device with its code. If it is your first time, create your account.")}</p>
             {p.onAddDevice ? <button type="button" className={s.zkSecondary} onClick={p.onAddDevice} disabled={p.passkeyBusy}>{t("Add this device with a code")}</button> : null}
+          </div>
+        ) : null}
+        {p.createMiss && !p.secondTouch ? (
+          <div role="alert" className={s.miss} data-testid="create-miss">
+            <p>{t("Your account was not created. If you closed the window, tap the button again.")}</p>
+            <p>{t("If it fails every time, this device needs a screen lock (a PIN, a pattern, a fingerprint or your face) and, on Android, a Google account. Add them in the settings of the device and come back.")}</p>
           </div>
         ) : null}
         {p.backupSite ? (
