@@ -124,6 +124,10 @@ export const PLAN: readonly Step[] = [
   // Profile, settings, devices
   del('UserSettings', byWallet('walletAddress'), 'Your settings.'),
   del('ChatUsername', byWallet('walletAddress'), 'Your username.'),
+  {
+    model: 'NameLogEntry', kind: 'anonymise', why: 'The log of names keeps every row, so nobody can rewrite it. Your address and what opens your rows are erased: what stays are hashes that no longer lead to you.',
+    run: async (db, ids) => count(await db.nameLogEntry.updateMany({ where: { walletAddress: ids.wallet }, data: { walletAddress: null, opening: null } })),
+  },
   del('PushSubscription', byWallet('walletAddress'), 'Your push notification subscription.'),
   del('PushDevice', byWallet('walletAddress'), 'The devices where you get notifications.'),
   del('AztecPasskeyRecord', byWallet('walletAddress'), 'Wrapped account key backups (ciphertext that only your passkey opens).'),

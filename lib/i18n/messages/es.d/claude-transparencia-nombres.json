@@ -1,0 +1,5 @@
+{
+ "This username could not be checked, so nothing was opened. Try again in a while.": "No se pudo comprobar este nombre de usuario, así que no se abrió nada. Inténtalo de nuevo dentro de un rato.",
+ "@{username} is not the account it was the last time you looked. Make sure it is the same person before you write.": "@{username} ya no es la cuenta que era la última vez que lo buscaste. Asegúrate de que es la misma persona antes de escribir.",
+ "Your username @{username} pointed to another account since this device last looked. If you did not give it up, tell your contacts to compare the safety number with you, and write to us from Settings.": "Tu nombre de usuario @{username} apuntó a otra cuenta desde la última vez que este dispositivo lo miró. Si no lo dejaste tú, pide a tus contactos que comparen contigo el número de seguridad y escríbenos desde Ajustes."
+}

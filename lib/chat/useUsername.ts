@@ -6,6 +6,7 @@
  * profile, the QR sheet) sees the same value right after a change.
  */
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { askAbout } from '@/lib/transparency/device';
 import { canonicalUsername, LINK_TOKEN_RE, profileLink } from './usernames';
 
 export interface UsernameState {
@@ -117,20 +118,58 @@ export async function usernameAvailable(name: string, mine: string | null): Prom
   }
 }
 
-/** The account behind an exact username, or null. */
-export async function lookupUsername(name: string): Promise<{ address: string; username: string; name: string | null } | null> {
-  const res = await fetch(`/api/chat/username/lookup?u=${encodeURIComponent(canonicalUsername(name))}`, { cache: 'no-store' });
+/** `moved`: this device knew the name as another person's (lib/transparency; false while the log of names is off). */
+export interface FoundByName { address: string; username: string; moved: boolean }
+
+/**
+ * The account behind an exact username, or null. With the log of names on, an answer without a valid proof
+ * throws and opens nothing. That nobody has a name is not checked: that lie opens no chat with anybody.
+ */
+export async function lookupUsername(name: string): Promise<(FoundByName & { name: string | null }) | null> {
+  const username = canonicalUsername(name);
+  const ask = askAbout(username);
+  const res = await fetch(`/api/chat/username/lookup?u=${encodeURIComponent(username)}${ask?.from ? `&from=${ask.from}` : ''}${ask?.since ? `&since=${ask.since}` : ''}`, { cache: 'no-store' });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(res.status === 429 ? 'Too many searches. Wait a minute.' : 'Search is unavailable right now.');
   const d = await res.json();
-  return d?.found ? { address: String(d.address).toLowerCase(), username: d.username, name: d.name ?? null } : null;
+  if (!d?.found) return null;
+  const address = String(d.address).toLowerCase();
+  const moved = ask ? (await ask.confirm({ address, proof: d.proof })).moved : false;
+  return { address, username, name: d.name ?? null, moved };
 }
 
 /** The account behind a profile link token, or null when the link was reset or never existed. */
-export async function openProfileLink(token: string): Promise<{ address: string; username: string } | null> {
-  const res = await fetch('/api/chat/username/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }), cache: 'no-store' });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(res.status === 429 ? 'Too many requests. Wait a minute.' : 'This link could not be opened right now.');
-  const d = await res.json();
-  return d?.found ? { address: String(d.address).toLowerCase(), username: d.username } : null;
+export async function openProfileLink(token: string): Promise<FoundByName | null> {
+  const open = async (from: number | null) => {
+    const res = await fetch('/api/chat/username/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, ...(from && { from }) }), cache: 'no-store' });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(res.status === 429 ? 'Too many requests. Wait a minute.' : 'This link could not be opened right now.');
+    const d = await res.json();
+    return d?.found ? { address: String(d.address).toLowerCase(), username: canonicalUsername(String(d.username)), proof: d.proof as unknown } : null;
+  };
+  // What this device saw of the log is the same for every name, and the link does not say its name yet.
+  const hit = await open(askAbout('')?.from ?? null);
+  if (!hit) return null;
+  const ask = askAbout(hit.username);
+  const moved = ask ? (await ask.confirm(hit)).moved : false;
+  return { address: hit.address, username: hit.username, moved };
+}
+
+/**
+ * Did my own username point to somebody else since this device last looked? The number of times, 0 when it did
+ * not, or null when there is nothing to say (no username, names not checked, no connection).
+ */
+export async function strangersOnMyName(me: string): Promise<{ username: string; times: number } | null> {
+  try {
+    const { username } = await call('GET');
+    const ask = username ? askAbout(username) : null;
+    if (!username || !ask) return null;
+    const res = await fetch(`/api/chat/username/lookup?u=${encodeURIComponent(username)}${ask.from ? `&from=${ask.from}` : ''}${ask.since ? `&since=${ask.since}` : ''}`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const d = await res.json();
+    return { username, times: (await ask.confirm({ address: d?.address ?? null, proof: d?.proof }, me)).strangers };
+  } catch {
+    // A proof that fails stops every search by name already (lookupUsername); here it is not a stranger.
+    return null;
+  }
 }

@@ -1,0 +1,5 @@
+{
+ "This username could not be checked, so nothing was opened. Try again in a while.": "Не удалось проверить это имя пользователя, поэтому ничего не открыто. Попробуйте ещё раз немного позже.",
+ "@{username} is not the account it was the last time you looked. Make sure it is the same person before you write.": "@{username} — уже не та учётная запись, что была при вашем последнем поиске. Прежде чем писать, убедитесь, что это тот же человек.",
+ "Your username @{username} pointed to another account since this device last looked. If you did not give it up, tell your contacts to compare the safety number with you, and write to us from Settings.": "С прошлой проверки на этом устройстве ваше имя пользователя @{username} указывало на другую учётную запись. Если вы не отказывались от него, попросите контакты сверить с вами код безопасности и напишите нам через Настройки."
+}

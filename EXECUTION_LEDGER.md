@@ -1205,3 +1205,9 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Money can only arrive with a newer app version, declared and reviewed: today any twa… value gets this same edition.
 - A test walks every file the app's pages load; a new text about money fails until somebody decides what the app says instead.
 - Evidence: docs/audit/VERIFICATION_2026-12-24_PLAY_EDITION.md. Not verified on a real phone.
+
+## 25 Dec 2026 — Names: the server cannot change who @ana is without leaving a mark (claude/transparencia-nombres)
+- Until now a search by username believed whatever our server answered. lib/transparency: an append-only Merkle log (RFC 9162) with a map of names; the answer is in the log before anybody gets it, and the device checks it before it opens a chat.
+- Whoever knew the name is told when it moves, and the owner is told if it pointed to somebody else for a while.
+- Off until NAMES_LOG_KEY and NEXT_PUBLIC_NAMES_LOG_KEY exist (scripts/transparency/new-key.mjs). With them empty nothing changes. New table NameLogEntry, additive.
+- Evidence: docs/audit/VERIFICATION_2026-12-25_NAMES.md. Not verified: Prisma's own client (CI), a phone, production, an outside review.

@@ -2048,6 +2048,23 @@ model ChatUsername {
   updatedAt     DateTime @updatedAt
 }
 
+/// The log of names (lib/transparency, docs/security/NAME_TRANSPARENCY.md): one row per change of who has a
+/// username, only ever added. seq has no gaps. holder is a commitment that opens with walletAddress and opening;
+/// both are erased with the account, and the row that stays says nothing about anybody.
+model NameLogEntry {
+  seq           Int      @id
+  nameIndex     String
+  version       Int
+  holder        String
+  mapRoot       String
+  at            DateTime
+  walletAddress String?
+  opening       String?
+
+  @@unique([nameIndex, version])
+  @@index([walletAddress])
+}
+
 /// Closed alpha, wave 1 (master prompt Phase 2; OD-4). Only the HMAC of a code is stored
 /// (ALPHA_INVITE_PEPPER). No IP, user agent or other tracking data.
 model AlphaInvite {
