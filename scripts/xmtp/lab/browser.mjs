@@ -25,9 +25,9 @@ const signer = (address) => ({ type: 'EOA', getIdentifier: () => ({ identifier: 
   signMessage: async (m) => { const hex = await (await fetch('/sign?a=' + address, { method: 'POST', body: m })).text(); return Uint8Array.from(hex.slice(2).match(/../g), (h) => parseInt(h, 16)); } });
 window.lab = {
   x,
-  /** The app's own options (lib/xmtp/client.ts), pointed at the lab. */
+  /** The app's own options (lib/xmtp/client.ts), pointed at the lab. Without the third address the SDK would call XMTP's own history server. */
   async open(address, dbPath) {
-    this.c = await x.Client.create(signer(address), { env: 'production', apiUrl: location.origin, codecs: [], loggingLevel: 'off', ...(dbPath ? { dbPath } : {}) });
+    this.c = await x.Client.create(signer(address), { env: 'production', apiUrl: location.origin, historySyncUrl: location.origin, codecs: [], loggingLevel: 'off', ...(dbPath ? { dbPath } : {}) });
     return { inbox: this.c.inboxId, installation: this.c.installationId };
   },
   async close() { this.c?.close(); this.c = undefined; await new Promise((r) => setTimeout(r, 400)); },
@@ -137,6 +137,8 @@ export async function startLab() {
       const address = account.address.toLowerCase();
       accounts.set(address, account);
       const profile = await newProfile();
+      // Nothing leaves this computer: a page that asks for anything else is refused, and the run says so.
+      await profile.route((url) => !['localhost', '127.0.0.1'].includes(url.hostname) && /^https?:$/.test(url.protocol), (route) => { console.error(`  refused: ${route.request().url()}`); return route.abort(); });
       // A page that stops answering is an answer too: it says at which step, instead of waiting for ever.
       const ask = (step, fn, arg) => Promise.race([p.page.evaluate(fn, arg), new Promise((_, no) => { setTimeout(() => no(new Error(`${kind}: no answer in 90 s to "${step}"`)), 90_000).unref(); })]);
       const p = {
