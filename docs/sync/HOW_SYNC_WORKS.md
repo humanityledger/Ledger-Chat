@@ -167,8 +167,8 @@ Con el motor real, un navegador real y cortes al azar mientras se escribe sin pa
 |---|---:|---:|---:|
 | Chromium, el motor solo | 40 | 18 | **18** |
 | Chromium, con la reparación | 40 | 24 | **0** |
-| El motor de Safari (WebKit 26, en un Mac), el motor solo | 10 | 5 | **2** |
-| El motor de Safari, con la reparación | 10 | 3 | **0** |
+| El motor de Safari (WebKit 26, en un Mac), el motor solo | 10 | 5 | **4** |
+| El motor de Safari, con la reparación | 10 | 4 | **0** |
 
 Escribir sin parar hace el corte mucho más probable que en un uso normal; cuántas veces le ha pasado a alguien no se sabe.
 
