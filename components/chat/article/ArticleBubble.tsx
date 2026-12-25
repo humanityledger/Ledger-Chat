@@ -30,7 +30,7 @@ export function ArticleBubble({ content, isMe }: { content: string; isMe: boolea
         </div>
         <div className="flex items-center justify-between px-4 h-11 border-t border-black/[0.05] text-[13px]">
           <span className="text-[#626554]">{t('{n} min read', { n: readingMinutes(article) })}</span>
-          <span className="inline-flex items-center gap-0.5 font-semibold text-[#141900]">{t('Read')}<ChevronRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></span>
+          <span className="inline-flex items-center gap-0.5 font-semibold text-[#141900]">{t('Read it')}<ChevronRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></span>
         </div>
       </button>
       {open ? (
