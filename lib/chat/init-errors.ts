@@ -21,10 +21,12 @@ export const INIT_ERROR = {
   walletLostEarly: "Active wallet connection lost or not detected. Reconnect the wallet you signed in with, or sign out and connect again.",
   engineBlocked: "This browser blocked the encryption engine Ledger Chat needs (WebAssembly). Turn off strict security or Lockdown Mode for this site, or use another browser.",
   openElsewhere: "Ledger Chat is open in another window of this browser, and your messages can be open in only one at a time. Close the other window: this one goes on by itself.",
+  notMended: "Your messages are here, but the last one was left half saved and this device could not finish putting it in order. If it is short of space, free some: Ledger Chat tries again by itself.",
   generic: "Ledger Chat could not open your messages ({value}). Try again.",
 } as const;
 
-export type InitErrorKind = 'limit' | 'wallet' | 'busy' | 'other';
+/** 'busy' and 'mending' are tried again by themselves. */
+export type InitErrorKind = 'limit' | 'wallet' | 'busy' | 'mending' | 'other';
 
 const LIMIT = [INIT_ERROR.limitRevokeFailed, INIT_ERROR.limitFull];
 const WALLET = [INIT_ERROR.notSynced, INIT_ERROR.walletLost, INIT_ERROR.walletLostEarly];
@@ -40,6 +42,7 @@ export function initErrorKind(shown: string, translate: (s: string) => string = 
   if (is(LIMIT)) return 'limit';
   if (is(WALLET)) return 'wallet';
   if (is([INIT_ERROR.openElsewhere])) return 'busy';
+  if (is([INIT_ERROR.notMended])) return 'mending';
   const lower = shown.toLowerCase();
   if (lower.includes('10/10') || lower.includes('clear this device') || lower.includes('xmtp_limit_reached')) return 'limit';
   if (

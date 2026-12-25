@@ -66,6 +66,10 @@ interface PadlockLoaderProps {
   onClearError: () => void;
   /** Ends the app session and the wallet connector, then lands on /connect. */
   onSignOut: () => void;
+  /** The copy of the messages could not be put in order several times: offer to start again without it. */
+  canStartAgain?: boolean;
+  /** While the person reads what that means, nothing is tried again under their finger. */
+  onHoldRetry?: (hold: boolean) => void;
   connectorName?: string;
   /** Phone over WalletConnect: the link to this request once the relay has it (null: not yet). */
   signLink?: WalletOpenLink | null;
@@ -161,6 +165,8 @@ export function PadlockLoader({
   onRefreshSession,
   onClearError,
   onSignOut,
+  canStartAgain = false,
+  onHoldRetry,
   connectorName,
   signLink,
   signText,
@@ -190,6 +196,11 @@ export function PadlockLoader({
 
   const state: 'idle' | 'working' | 'error' = initError ? 'error' : isInitializing ? 'working' : 'idle';
 
+  const [asking, setAsking] = React.useState(false);
+  const mending = state === 'error' && kind === 'mending';
+  React.useEffect(() => { if (!mending) setAsking(false); }, [mending]);
+  React.useEffect(() => { onHoldRetry?.(mending && asking); }, [mending, asking, onHoldRetry]);
+
   // One signature request per tap: a double tap must not open two wallet prompts (a second prompt
   // races the first and is the classic way this flow gets stuck). Re-armed whenever we return to idle.
   const armed = React.useRef(true);
@@ -211,11 +222,11 @@ export function PadlockLoader({
     <div className={s.root}>
       <section className={s.panel} aria-labelledby="hl-session-title">
         <Lockup />
-        <Rule steps={steps} tone={state === 'error' && kind !== 'busy' ? 'error' : undefined} />
+        <Rule steps={steps} tone={state === 'error' && kind !== 'busy' && kind !== 'mending' ? 'error' : undefined} />
 
         {state === 'error' && (
           <div key="error" className={s.fade} role="alert">
-            <p className={s.kicker}>{kind === 'busy' ? tr("Waiting") : tr("Session not opened")}</p>
+            <p className={s.kicker}>{kind === 'busy' || kind === 'mending' ? tr("Waiting") : tr("Session not opened")}</p>
             <h1 id="hl-session-title" className={s.title}>{kind === 'busy' ? tr("Ledger Chat is open in another tab") : tr("We could not open your channel")}</h1>
             <p className={s.errorText}>{initError}</p>
             <div className={s.actions}>
@@ -262,7 +273,21 @@ export function PadlockLoader({
                   {tr("Try again")}
                 </button>
               )}
+              {mending && canStartAgain && !asking ? (
+                <button type="button" className={s.quiet} onClick={() => setAsking(true)}>
+                  {tr("Start again without these messages")}
+                </button>
+              ) : null}
             </div>
+            {mending && canStartAgain && asking ? (
+              <>
+                <p className={s.errorText}>{tr("This deletes the message database of this browser, for every account used in it, and cannot be undone. The people you wrote to and your other devices keep their messages.")}</p>
+                <div className={s.actions}>
+                  <button type="button" className={s.secondary} onClick={onClearAndRetry}>{tr("Clear this device and retry")}</button>
+                  <button type="button" className={s.quiet} onClick={() => setAsking(false)}>{tr("Cancel")}</button>
+                </div>
+              </>
+            ) : null}
           </div>
         )}
 

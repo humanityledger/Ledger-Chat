@@ -1,0 +1,5 @@
+{
+ "Your messages are here, but the last one was left half saved and this device could not finish putting it in order. If it is short of space, free some: Ledger Chat tries again by itself.": "Deine Nachrichten sind da, aber die letzte wurde nur halb gespeichert, und dieses Gerät konnte sie nicht fertig in Ordnung bringen. Wenn der Speicher knapp ist, gib etwas Platz frei: Ledger Chat versucht es von selbst noch einmal.",
+ "Start again without these messages": "Ohne diese Nachrichten neu beginnen",
+ "This deletes the message database of this browser, for every account used in it, and cannot be undone. The people you wrote to and your other devices keep their messages.": "Das löscht die Nachrichtendatenbank dieses Browsers für alle hier verwendeten Konten und lässt sich nicht rückgängig machen. Die Personen, denen du geschrieben hast, und deine anderen Geräte behalten ihre Nachrichten."
+}

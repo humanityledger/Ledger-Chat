@@ -1,0 +1,5 @@
+{
+ "Your messages are here, but the last one was left half saved and this device could not finish putting it in order. If it is short of space, free some: Ledger Chat tries again by itself.": "你的消息都在，但最后一条只保存了一半，这台设备还没能把它整理好。如果存储空间不足，请腾出一些：Ledger Chat 会自动重试。",
+ "Start again without these messages": "不保留这些消息，重新开始",
+ "This deletes the message database of this browser, for every account used in it, and cannot be undone. The people you wrote to and your other devices keep their messages.": "这会删除此浏览器的消息数据库，包括在此使用过的所有账户，且无法撤销。你的聊天对象和你的其他设备仍保留各自的消息。"
+}

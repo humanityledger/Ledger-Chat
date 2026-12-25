@@ -11,7 +11,8 @@
  *   CHROMIUM=/path/to/chrome node scripts/xmtp/cut-writes.mjs [cuts, 40 by default]
  *   BROWSER=webkit: Safari's engine (needs `playwright`; .github/workflows/message-db.yml)
  *
- * Exit code 0 when no database is lost with the app's repair, and every message that was there is still there.
+ * A database that opens can still be damaged inside, and nobody would notice: after each cut another SQLite checks it.
+ * Exit code 0 when, with the app's repair, every database opens, whole, with every message that was there.
  */
 import { startLab, versions } from './lab/browser.mjs';
 
@@ -31,7 +32,7 @@ try {
     return Object.assign(p, { me, messages: 1 });
   };
   const round = async (repair) => {
-    const seen = { cuts: 0, halfWritten: 0, unused: 0, clean: 0, wouldNotOpen: 0, otherDevice: 0, lostMessages: 0 };
+    const seen = { cuts: 0, halfWritten: 0, unused: 0, clean: 0, wouldNotOpen: 0, damagedInside: 0, otherDevice: 0, lostMessages: 0 };
     let p = await fresh();
     while (seen.cuts < cuts) {
       seen.cuts++;
@@ -56,6 +57,7 @@ try {
       if (now < p.messages) seen.lostMessages++;
       p.messages = now;
       await p.close();
+      if (!await p.whole(`xmtp-production-${p.me.inbox}.db3`)) { seen.damagedInside++; await p.leave(); p = await fresh(); continue; }
       // Long enough: a new person, so that the database does not grow without end.
       if (now > 120) { await p.leave(); p = await fresh(); }
     }
@@ -64,9 +66,9 @@ try {
   };
   const alone = await round(false), repaired = await round(true);
   console.log(JSON.stringify({ sdk: versions.old, engine: versions.oldEngine, browser: lab.name, 'the engine alone': alone, 'with our repair before it': repaired }, null, 2));
-  const holds = repaired.wouldNotOpen === 0 && repaired.otherDevice === 0 && repaired.lostMessages === 0;
+  const holds = repaired.wouldNotOpen === 0 && repaired.damagedInside === 0 && repaired.otherDevice === 0 && repaired.lostMessages === 0;
   if (!repaired.halfWritten) console.log('\nNo cut fell in the middle of a write: run it again with more cuts.');
-  else console.log(holds ? '\nWith the repair every database opened, on the same device, with all its messages.' : '\nTHE REPAIR DID NOT HOLD.');
+  else console.log(holds ? '\nWith the repair every database opened, whole, on the same device, with all its messages.' : '\nTHE REPAIR DID NOT HOLD.');
   code = holds && repaired.halfWritten ? 0 : 1;
 } finally { await lab.stop(); }
 process.exit(code);

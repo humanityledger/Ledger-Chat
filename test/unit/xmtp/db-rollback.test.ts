@@ -34,9 +34,11 @@ class Mem implements SyncHandle {
 const random = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 /** A database with committed rows, copied while a large change is being written: what a closed app leaves. */
-function cut(seed: number, pageSize: number, name = `s${seed}-${pageSize}`) {
-  const r = random(seed), file = path.join(dir, `${name}.db3`);
-  const db = new DatabaseSync(file);
+let made = 0;
+function cut(seed: number, pageSize: number) {
+  const r = random(seed), file = path.join(dir, `${made++}.db3`);
+  // psow=0: the journal goes in steps of 4096 bytes, as the engine writes it in a browser. Without it, of 512.
+  const db = new DatabaseSync(seed % 3 ? `file:${file}?psow=0` : file);
   db.exec(`PRAGMA page_size=${pageSize}; PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA cache_size=${4 + Math.floor(r() * 12)}; CREATE TABLE m(id INTEGER PRIMARY KEY, k TEXT, body BLOB); CREATE INDEX mk ON m(k);`);
   const put = db.prepare('INSERT INTO m(k, body) VALUES (?, ?)');
   const row = () => put.run(String(r()), Buffer.alloc(Math.floor(r() * pageSize * 3), Math.floor(r() * 256)));
@@ -57,7 +59,8 @@ function cut(seed: number, pageSize: number, name = `s${seed}-${pageSize}`) {
 function bySqlite(files: { db: Uint8Array; journal: Uint8Array }) {
   const file = path.join(dir, 'judge.db3');
   fs.writeFileSync(file, files.db); fs.writeFileSync(`${file}-journal`, files.journal);
-  const db = new DatabaseSync(file);
+  const step = files.journal.length > 24 ? new DataView(files.journal.buffer, files.journal.byteOffset).getUint32(20) : 0;
+  const db = new DatabaseSync(step === 4096 ? `file:${file}?psow=0` : file); // read as it was written
   let rows: unknown = null, ok = '';
   try { rows = db.prepare('SELECT count(*) n, total(length(body)) t FROM m').get(); ok = String(db.prepare('PRAGMA integrity_check').get().integrity_check); } catch (e) { ok = (e as Error).message; }
   db.close();
@@ -70,8 +73,10 @@ const same = (a: Uint8Array, b: Uint8Array) => Buffer.compare(Buffer.from(a), Bu
 describe('a change cut in half', () => {
   it('is undone as SQLite undoes it, byte by byte, whatever was being written', () => {
     let half = 0;
+    const steps = new Set<number>();
     for (let seed = 1; seed <= 60; seed++) {
-      const files = cut(seed, [512, 1024, 4096, 8192][seed % 4]);
+      const files = cut(seed, [512, 1024, 4096, 8192, 65536][seed % 5]);
+      if (files.journal[0] === 0xd9) steps.add(files.journal.readUInt32BE(20));
       const judge = bySqlite(files);
       expect(judge.ok).toBe('ok');
       expect(judge.rows).toEqual(files.committed);
@@ -80,6 +85,7 @@ describe('a change cut in half', () => {
       expect(same(mine.b, judge.db), `seed ${seed}: ${result}`).toBe(true);
     }
     expect(half).toBeGreaterThan(40); // the interesting case, not the empty one
+    expect([...steps].sort()).toEqual([4096, 512]);
   }, 60_000);
 
   it('a journal whose end was not written whole gives the same as SQLite', () => {
@@ -184,6 +190,13 @@ describe('what it does not recognise is left alone', () => {
   it('a change to several databases at once', () => {
     expect(untouched(Buffer.concat([files.journal, Buffer.alloc(8), files.journal.subarray(0, 8)]))).toBe('left');
   });
+  it('a journal shorter than its own header, or a database with nothing in it: SQLite undoes nothing', () => {
+    const step = files.journal.readUInt32BE(20);
+    for (const [db, journal] of [[files.db, files.journal.subarray(0, step - 1)], [Buffer.alloc(0), files.journal]]) {
+      expect(untouched(journal, db)).toBe('unused');
+      expect(same(bySqlite({ db, journal }).db, db)).toBe(true);
+    }
+  });
   it('files that answer later, as in browsers of before 2023', () => {
     const later = (b: Uint8Array) => { const m = new Mem(b); m.getSize = (() => Promise.resolve(b.length)) as any; return m; };
     for (const [d, j] of [[later(files.db), new Mem(files.journal)], [new Mem(files.db), later(files.journal)]]) { expect(undoCutChange(d, j)).toBe('left'); expect(d.log).toEqual([]); }
@@ -216,6 +229,33 @@ describe("the engine's pool of files", () => {
     const write = journal.write.bind(journal);
     journal.write = (from, at) => { expect(db.log.at(-1)).toBe('flush'); return write(from, at); };
     expect(undoCutChanges([journal, db])).toEqual(['undone']);
+  });
+  it('a device that refuses a write: the old pages are kept, the others get their turn, and the next start finishes', () => {
+    const a = cut(25, 4096), b = cut(26, 4096);
+    const files = () => [pooled('a.db3-journal', a.journal), pooled('a.db3', a.db), pooled('b.db3-journal', b.journal), pooled('b.db3', b.db)];
+    const whole = files(); undoCutChanges(whole);
+    for (const [i, name] of [[1, 'the database'], [0, 'the journal']] as const) {
+      for (let k = 0; k < whole[i].writes; k++) {
+        const pool = files(); pool[i].cutAfter = k;
+        expect(undoCutChanges(pool), `${name}, write ${k}`).toEqual(['failed', 'undone']);
+        if (i === 1) expect(same(pool[0].b.subarray(POOL_CONTENT_AT), a.journal)).toBe(true);
+        pool[i].cutAfter = Infinity;
+        expect(undoCutChanges(pool)).toEqual(['undone']);
+        expect(same(pool[1].b.subarray(POOL_CONTENT_AT), bySqlite(a).db)).toBe(true);
+      }
+    }
+  });
+  it('a write that goes in only in part is a failure too', () => {
+    const a = cut(27, 4096), pool = [pooled('a.db3-journal', a.journal), pooled('a.db3', a.db)];
+    const write = pool[1].write.bind(pool[1]);
+    pool[1].write = (from, at) => write(from.subarray(0, 100), at);
+    expect(undoCutChanges(pool)).toEqual(['failed']);
+    expect(hasCutChanges(pool)).toBe(true);
+  });
+  it('the empty journal reaches the disk as well', () => {
+    const a = cut(28, 4096), pool = [pooled('a.db3-journal', a.journal), pooled('a.db3', a.db)];
+    undoCutChanges(pool);
+    expect(pool[0].log.at(-1)).toBe('flush');
   });
   it('a journal without its database, or one it does not recognise, stays', () => {
     const a = cut(24, 4096), alone = pooled('gone.db3-journal', a.journal), odd = pooled('a.db3-journal', Buffer.from('something else entirely, longer than a header')), db = pooled('a.db3', a.db);
