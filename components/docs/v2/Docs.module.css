@@ -562,6 +562,16 @@
   letter-spacing: -0.05em;
   color: var(--hl-ink);
   text-wrap: balance;
+  /* "Datenschutzerklärung" is one word and wider than a phone: without this it was cut (25 Dec 2026). */
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 560px) {
+  .title:lang(de),
+  .title:lang(ru) {
+    font-size: clamp(23px, 7.6vw, 38px);
+    hyphens: auto;
+  }
 }
 
 .summary {
