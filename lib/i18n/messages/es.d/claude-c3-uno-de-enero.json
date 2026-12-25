@@ -1,0 +1,5 @@
+{
+ "Your account is not verified. The chat and your private wallet open all the same, without the verified seal. Sending cUSDC needs ZKPassport.": "Tu cuenta no está verificada. El chat y tu billetera privada se abren igual, sin el sello de verificada. Para enviar cUSDC hace falta ZKPassport.",
+ "Opens your chat and your private wallet. Your account shows no verified seal until you verify with ZKPassport.": "Abre tu chat y tu billetera privada. Tu cuenta no muestra el sello de verificada hasta que te verifiques con ZKPassport.",
+ "For accounts opened with a wallet: your chat and your private wallet": "Para cuentas abiertas con una wallet: tu chat y tu billetera privada"
+}

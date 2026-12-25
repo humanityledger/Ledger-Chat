@@ -1,3 +1,4 @@
+'use client';
 /**
  * Discreet indicators for a row of the Chats list, drawn in-house (no icon library).
  *
@@ -10,11 +11,14 @@
  */
 import React from 'react';
 import { sendStatusLabel } from '@/lib/chat/optimistic-send';
+import { useT } from '@/lib/i18n/client';
+import { statusWords } from '@/lib/i18n/preview';
 
 export function RowLock() {
+  const t = useT();
   return (
-    <svg width={11} height={11} viewBox="0 0 12 12" fill="none" role="img" aria-label="End-to-end encrypted" className="shrink-0 text-[#93958a]">
-      <title>End-to-end encrypted (MLS)</title>
+    <svg width={11} height={11} viewBox="0 0 12 12" fill="none" role="img" aria-label={t('End-to-end encrypted')} className="shrink-0 text-[#93958a]">
+      <title>{t('End-to-end encrypted')}</title>
       <rect x="2.25" y="5.25" width="7.5" height="5.5" rx="1.25" stroke="currentColor" strokeWidth="1.3" />
       <path d="M4 5.25V3.9a2 2 0 0 1 4 0v1.35" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
     </svg>
@@ -33,9 +37,10 @@ export function rowTickGlyph(status: string | undefined, readReceipts: boolean):
 }
 
 export function RowTicks({ status, readReceipts }: { status?: string; readReceipts: boolean }) {
+  const t = useT();
   const g = rowTickGlyph(status, readReceipts);
   if (!g) return null;
-  const label = sendStatusLabel(status, { readReceipts });
+  const label = statusWords(sendStatusLabel(status, { readReceipts }), t);
   const color = g === 'read' ? 'text-[#6F9400]' : 'text-[#626554]';
   return (
     <svg width={16} height={11} viewBox="0 0 16 11" fill="none" role="img" aria-label={label} className={`shrink-0 ${color}`}>

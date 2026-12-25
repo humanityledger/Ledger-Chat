@@ -104,6 +104,8 @@ export interface ConnectViewProps {
   accountHere?: boolean;
   /** The person asked for their account and no passkey answered. */
   signinMiss?: boolean;
+  /** The last try to create an account ended without one. */
+  createMiss?: boolean;
   /** Opens "Other ways in" by itself: a ZKPassport check is under way, or this device has to be added. */
   waysOpen?: boolean;
   /** This page is on the second domain (lib/auth/site-domains.ts): the backup passkey opens the account, no document. */
@@ -298,8 +300,10 @@ function EthereumEntry(p: ConnectViewProps) {
         <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
         {t("Sign in with ZKPassport")}
       </a>
-      <h1 className={s.title}>{exits ? t("Take out your money with your Ethereum wallet") : t("Enter with your Ethereum wallet")}</h1>
-      <p className={s.subtitle}>{exits
+      <h1 className={s.title}>{exits && !chatWithoutDocument() ? t("Take out your money with your Ethereum wallet") : t("Enter with your Ethereum wallet")}</h1>
+      <p className={s.subtitle}>{chatWithoutDocument()
+        ? t("Opens your chat and your private wallet. Your account shows no verified seal until you verify with ZKPassport.")
+        : exits
         ? t("Entering without verifying ended on 31 December. Your private wallet still opens, only so you can take out what is yours. The chat needs ZKPassport.")
         : t("Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.")}</p>
       <p className={s.zkHint}>{t("Use the same wallet account as before: your private wallet is made from its signature.")}</p>
@@ -354,6 +358,12 @@ function ChatFirst(p: ConnectViewProps) {
             {p.onAddDevice ? <button type="button" className={s.zkSecondary} onClick={p.onAddDevice} disabled={p.passkeyBusy}>{t("Add this device with a code")}</button> : null}
           </div>
         ) : null}
+        {p.createMiss && !p.secondTouch ? (
+          <div role="alert" className={s.miss} data-testid="create-miss">
+            <p>{t("Your account was not created. If you closed the window, tap the button again.")}</p>
+            <p>{t("If it fails every time, this device needs a screen lock (a PIN, a pattern, a fingerprint or your face) and, on Android, a Google account. Add them in the settings of the device and come back.")}</p>
+          </div>
+        ) : null}
         {p.backupSite ? (
           <div className={s.options}>
             <Option icon={KeyRound} name={t("Open my account with its backup passkey")} hint={t("The one you created in Settings → Linked devices on ledgerchat.org. Same account, same balances.")} onClick={() => p.onPasskey?.("signin")} disabled={p.passkeyBusy} />
@@ -375,10 +385,9 @@ function ChatFirst(p: ConnectViewProps) {
             {p.onAddDevice ? (
               <Option icon={KeyRound} name={t("Create a passkey on this device")} hint={t("Your account is already open on another phone or computer? Show its code in Settings → Linked devices, scan it here and confirm there. Same account, same balances.")} onClick={p.onAddDevice} disabled={p.passkeyBusy} />
             ) : null}
-            {p.ethereumAccess ? (
-              <Option icon={Wallet} name={t("Enter with an Ethereum wallet")} hint={t("Temporary, until 31 December: all of Ledger Chat, without the verified seal")} onClick={() => window.location.assign("/connect?wallet=1")} />
-            ) : p.ethereumExits ? (
-              <Option icon={Wallet} name={t("Take out your money with your Ethereum wallet")} hint={t("Your private wallet only, without the chat")} onClick={() => window.location.assign("/connect?wallet=1&redirect=%2Fwallet")} />
+            {/* The chat needs no document here, so the date of lib/access/ethereum-wallet.ts closes nothing: same words before and after it. */}
+            {p.ethereumAccess || p.ethereumExits ? (
+              <Option icon={Wallet} name={t("Enter with an Ethereum wallet")} hint={t("For accounts opened with a wallet: your chat and your private wallet")} onClick={() => window.location.assign("/connect?wallet=1")} />
             ) : null}
           </div>
           {p.showLegacyWallets ? (

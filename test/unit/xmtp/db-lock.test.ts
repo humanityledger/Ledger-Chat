@@ -112,3 +112,39 @@ describe('signals between devices are never messages', () => {
     for (const p of ['__SIGNAL_', '__KEY_', '__CLEAR__', '__READ__', '__DELIVERED__']) expect(list).toContain(`'${p}'`);
   });
 });
+
+describe('a change that the last closing cut in half', () => {
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  /** The worker's messages, by hand. */
+  const withWorker = async (say: (post: (m: unknown) => void) => void) => {
+    const ended = vi.fn();
+    vi.stubGlobal('Worker', class { onmessage: ((e: { data: unknown }) => void) | null = null; constructor() { queueMicrotask(() => say((m) => this.onmessage?.({ data: m }))); } terminate() { ended(); } });
+    vi.stubGlobal('navigator', { storage: { getDirectory: async () => ({}) } });
+    return { ...(await win()), diag: await import('@/lib/xmtp/diag'), ended };
+  };
+
+  it('is undone before the engine starts, however long it takes, and is written down', async () => {
+    vi.useFakeTimers();
+    let post: (m: unknown) => void = () => {};
+    const w = await withWorker((p) => { post = p; p('undoing'); });
+    const state = w.probeMessageDb();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(w.ended).not.toHaveBeenCalled(); // ending the worker here would cut it in half again
+    post(['undone', 'unused']); post('free');
+    expect(await state).toBe('free');
+    expect(w.diag.diagEvents().filter((e) => e.kind === 'db_cut_change').map((e) => e.detail?.what)).toEqual(['undone', 'unused']);
+  });
+  it('a worker that says nothing is still given up on in seconds', async () => {
+    vi.useFakeTimers();
+    const w = await withWorker(() => {});
+    const state = w.probeMessageDb();
+    await vi.advanceTimersByTimeAsync(4_100);
+    expect(await state).toBe('unknown');
+    expect(w.ended).toHaveBeenCalledOnce();
+  });
+  it('the worker undoes it only with every file of the engine in its hands', () => {
+    const code = fs.readFileSync('lib/xmtp/db-probe.worker.ts', 'utf8');
+    expect(code.indexOf('createSyncAccessHandle())')).toBeLessThan(code.indexOf('undoCutChanges(open)'));
+    expect(code).toMatch(/hasCutChanges\(open\)[\s\S]*'undoing'[\s\S]*undoCutChanges\(open\)[\s\S]*return 'free'/);
+  });
+});
