@@ -1312,11 +1312,14 @@ export default function ConnectPage() {
         />
       )}
 
-      {/* AppKit's web component, used by the mobile wallet hand-off. */}
-      <div aria-hidden="true" style={{ position: "absolute", opacity: 0, width: 1, height: 1, pointerEvents: "none", overflow: "hidden" }}>
-        {/* @ts-ignore AppKit registers this custom element at runtime */}
-        <appkit-button />
-      </div>
+      {/* AppKit's web component, used by the mobile wallet hand-off. Nobody sees it, so the keyboard does not stop on it (inert), and the
+          Android app, which has no wallet, does not have a «Connect Wallet» button at all. */}
+      {money && (
+        <div aria-hidden="true" inert style={{ position: "absolute", opacity: 0, width: 1, height: 1, pointerEvents: "none", overflow: "hidden" }}>
+          {/* @ts-ignore AppKit registers this custom element at runtime */}
+          <appkit-button />
+        </div>
+      )}
     </>
   );
 }
