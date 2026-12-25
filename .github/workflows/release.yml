@@ -1,0 +1,97 @@
+# A tag such as v0.126.0 becomes a draft release: the source, the Aztec artifacts, the SBOM and the lockfile, with
+# their SHA-256 and signed SLSA level 3 provenance. The operator reads the draft and publishes it by hand.
+# Started by hand, it does everything except the draft. How to cut and check a release: docs/RELEASES.md
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: What a release is made of
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      digests: ${{ steps.hash.outputs.digests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+      - name: One version, the same in the tag, package.json, the changelog and the notes
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          grep -qF "## [$version]" CHANGELOG.md
+          test -s "docs/releases/v$version.md"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+      - name: Release subjects
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          git archive --format=tar.gz --prefix=ledger-chat/ -o dist/ledger-chat-source.tar.gz HEAD
+          cp package-lock.json dist/package-lock.json
+          for f in contracts/aztec/*/target/*.json; do cp "$f" "dist/aztec-$(basename "$f")"; done
+          node scripts/aztec/pin-artifacts.mjs --check
+          npx --yes @cyclonedx/cyclonedx-npm@4 --package-lock-only --ignore-npm-errors --output-format JSON --output-file dist/sbom.cdx.json
+      - name: Their SHA-256, for the provenance
+        id: hash
+        run: |
+          set -euo pipefail
+          cd dist
+          echo "digests=$(sha256sum * | base64 -w0)" >> "${GITHUB_OUTPUT}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-subjects
+          path: dist/
+
+  provenance:
+    needs: [build]
+    permissions:
+      actions: read   # To read the workflow path.
+      id-token: write # To sign the provenance.
+      contents: write # The generator asks for it, although the draft below is what carries the files.
+    # The generator checks its own identity by its tag, so it is the one action not pinned by commit.
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
+    with:
+      base64-subjects: "${{ needs.build.outputs.digests }}"
+      provenance-name: ledger-chat.intoto.jsonl
+
+  draft:
+    name: Draft release
+    needs: [build, provenance]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-subjects
+          path: assets
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ${{ needs.provenance.outputs.provenance-name }}
+          path: assets
+      - name: Open the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGESTS: ${{ needs.build.outputs.digests }}
+        run: |
+          set -euo pipefail
+          cd assets
+          echo "$DIGESTS" | base64 -d | sha256sum --check --strict
+          sha256sum -- * > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" ./* --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "Ledger Chat ${GITHUB_REF_NAME#v}" --notes-file "../docs/releases/$GITHUB_REF_NAME.md"

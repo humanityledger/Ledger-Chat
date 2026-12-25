@@ -54,7 +54,7 @@ describe('what runs can be matched with a commit and a signed release', () => {
     expect(getIntegrityManifest({ RAILWAY_GIT_COMMIT_SHA: 'main; rm -rf' }).build?.commit).toBeNull();
   });
   it('the SLSA release signs real subjects, not the template placeholders', () => {
-    const wf = fs.readFileSync(path.join(WF, 'generator-generic-ossf-slsa3-publish.yml'), 'utf8');
+    const wf = fs.readFileSync(path.join(WF, 'release.yml'), 'utf8');
     expect(wf).not.toMatch(/artifact1|artifact2/);
     expect(wf).toContain('git archive');
     expect(wf).toContain('pin-artifacts.mjs --check');
