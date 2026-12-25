@@ -139,6 +139,10 @@
 .h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(50px, 6.1vw, 88px); line-height: 1.06; letter-spacing: -0.05em; text-wrap: balance; }
 .h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(38px, 5vw, 66px); line-height: 1.06; letter-spacing: -0.05em; text-wrap: balance; }
 .h3 { margin: 0; font-weight: 650; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+/* A word wider than a phone breaks instead of leaving the screen, and pushing the whole column with it (25 Dec 2026: in Russian the
+   first screen was cut at 360 px). Russian's longest word here, "конфиденциально.", is nine times as wide as its letters are tall. */
+.h1, .h2, .h3 { overflow-wrap: break-word; }
+@media (max-width: 560px) { .h1:lang(ru) { font-size: clamp(28px, 9.4vw, 50px); } .h2:lang(ru), .h2:lang(de) { font-size: clamp(26px, 8.4vw, 38px); } }
 .lede { margin: 26px 0 0; max-width: 34em; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
 .body { margin: 20px 0 0; max-width: 40em; font-size: clamp(17px, 1.4vw, 19px); line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
 .center .body,
@@ -157,7 +161,7 @@
   .hero { padding-top: min(clamp(56px, 8vw, 104px), max(40px, calc(100vh - 836px))); padding-top: min(clamp(56px, 8vw, 104px), max(40px, calc(100svh - 836px))); }
 }
 .heroGrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
-@media (max-width: 980px) { .heroGrid { grid-template-columns: 1fr; } }
+@media (max-width: 980px) { .heroGrid { grid-template-columns: minmax(0, 1fr); } }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 40px; }
 .points { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 36px 0 0; padding: 0; list-style: none; }
 .points li { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--ink-2); }
@@ -300,7 +304,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .rowNote svg { flex: none; margin-top: 2px; }
 .rowLabel { margin-top: 18px; }
 @media (max-width: 880px) {
-  .row { grid-template-columns: 1fr; }
+  .row { grid-template-columns: minmax(0, 1fr); }
   .row:nth-child(even) .rowText { order: 0; }
 }
 
@@ -312,7 +316,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .whyCard h3 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
 .whyCard p { margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
 @media (max-width: 900px) { .why { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 580px) { .why { grid-template-columns: 1fr; } }
+@media (max-width: 580px) { .why { grid-template-columns: minmax(0, 1fr); } }
 
 /* ── How it protects you ──────────────────────────────────────────── */
 
@@ -321,7 +325,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .pillar svg { color: var(--violet); }
 .pillar h3 { margin: 22px 0 0; font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
 .pillar p { margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
-@media (max-width: 860px) { .pillars { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .pillars { grid-template-columns: minmax(0, 1fr); } }
 .subHead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: 32px; }
 .subHead p { margin: 8px 0 0; font-size: 17px; color: var(--ink-2); }
 
@@ -362,7 +366,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .payFields div { padding-top: 7px; border-top: 1px solid var(--line); }
 .payFields dt { font-size: 10.5px; color: var(--ink-3); }
 .payFields dd { margin: 2px 0 0; font-size: 12px; font-weight: 600; }
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 10px 14px 14px; padding: 4px; border-radius: 999px; background: #f2ede4; }
+.seg { display: grid; grid-template-columns: minmax(0, 1fr) 1fr; gap: 4px; margin: 10px 14px 14px; padding: 4px; border-radius: 999px; background: #f2ede4; }
 .segBtn { height: 34px; border-radius: 999px; border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink-3); cursor: pointer; }
 .segBtn[aria-pressed='true'] { color: var(--ink); background: #fff9f2; box-shadow: 0 1px 3px rgba(20, 25, 0, 0.12); }
 .segHint { grid-column: 1 / -1; margin: 2px 0 2px; font-size: 11px; color: var(--ink-3); text-align: center; }
@@ -403,7 +407,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 /* ── Zero-knowledge ───────────────────────────────────────────────── */
 
 .zkGrid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
-@media (max-width: 900px) { .zkGrid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .zkGrid { grid-template-columns: minmax(0, 1fr); } }
 .timeline { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin: clamp(56px, 7vw, 88px) 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
 .tlItem { position: relative; padding: 20px 16px 0 0; }
 .tlItem::before { content: ''; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
@@ -412,16 +416,16 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .tlText { display: block; margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 @media (max-width: 1040px) { .timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 32px; } }
 @media (max-width: 560px) {
-  .timeline { grid-template-columns: 1fr; border-top: 0; border-left: 2px solid var(--ink); row-gap: 22px; padding-left: 22px; }
+  .timeline { grid-template-columns: minmax(0, 1fr); border-top: 0; border-left: 2px solid var(--ink); row-gap: 22px; padding-left: 22px; }
   .tlItem { padding: 0; }
   .tlItem::before { top: 5px; left: -28px; }
 }
 .bridge { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; margin-top: clamp(48px, 6vw, 72px); padding: 28px 32px; border-radius: 24px; background: var(--violet-soft); }
 .bridge p { margin: 0; max-width: 46em; font-size: clamp(18px, 1.7vw, 22px); line-height: 1.45; font-weight: 500; letter-spacing: -0.01em; }
-@media (max-width: 760px) { .bridge { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .bridge { grid-template-columns: minmax(0, 1fr); } }
 
 .analogy { border: 1px solid var(--line); border-radius: 24px; background: #fff9f2; overflow: hidden; }
-.anaStage { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--wash); border-bottom: 1px solid var(--line); }
+.anaStage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 1fr; background: var(--wash); border-bottom: 1px solid var(--line); }
 .anaView { padding: 20px 20px 22px; }
 .anaView + .anaView { border-left: 1px solid var(--line); }
 .anaCaption { font-size: 13px; font-weight: 600; color: var(--ink-3); }
@@ -439,7 +443,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .anaStep b { font-size: 15px; font-weight: 650; }
 .anaStep span { font-size: 14px; line-height: 1.5; }
 @media (max-width: 640px) {
-  .anaSteps { grid-template-columns: 1fr; }
+  .anaSteps { grid-template-columns: minmax(0, 1fr); }
   .anaStep + .anaStep { border-left: 0; }
   .anaStep { border-top: 1px solid var(--line); }
   .anaStep[aria-pressed='true'] { box-shadow: inset 3px 0 0 var(--violet); }
@@ -454,7 +458,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .proofTitle { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.015em; }
 .proofText { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
 @media (max-width: 960px) { .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .proof { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .proof { grid-template-columns: minmax(0, 1fr); } }
 /* The final state is the default, so the row reads fully without JavaScript. ".armed" (set on
    mount) holds the start state until ".played" runs the sequence; resetting is instant. */
 .pv { opacity: 1; transition: opacity 0.5s var(--ease); }
@@ -483,7 +487,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .specRow:last-child { border-bottom: 0; }
 .specRow dt { font-size: 15.5px; font-weight: 600; }
 .specRow dd { margin: 0; font-size: 15.5px; color: var(--ink-2); }
-@media (max-width: 560px) { .specRow { grid-template-columns: 1fr; gap: 4px; } }
+@media (max-width: 560px) { .specRow { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 .limit { display: flex; gap: 10px; margin: 18px 0 0; font-size: 14.5px; color: var(--ink-3); }
 .sectionInk .specRow { border-bottom-color: rgba(255, 249, 242, 0.12); }
 .sectionInk .specRow dd { color: rgba(255, 249, 242, 0.74); }
@@ -504,7 +508,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .archNarrow { display: none; max-width: 420px; margin: 0 auto; }
 @media (max-width: 639.98px) { .archWide { display: none; } .archNarrow { display: block; } }
 .archFoot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
-@media (max-width: 760px) { .archFoot { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .archFoot { grid-template-columns: minmax(0, 1fr); } }
 .legend { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px; align-content: start; }
 .legendBtn { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff9f2; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--ink-2); cursor: pointer; }
 .legendBtn[aria-pressed='true'] { border-color: var(--violet); color: var(--violet); background: var(--violet-soft); }
@@ -536,7 +540,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 /* ── Organisations (ink band) ─────────────────────────────────────── */
 
 .relayGrid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
-@media (max-width: 900px) { .relayGrid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .relayGrid { grid-template-columns: minmax(0, 1fr); } }
 .relayHead { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .relayHead .eyebrow { margin: 0; }
 .relayPanel { padding: 8px 28px 24px; border-radius: 24px; background: #fff9f2; border: 1px solid var(--line); }
@@ -553,7 +557,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .card p { margin: 10px 0 24px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); flex: 1; }
 .card span { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 650; color: var(--violet); }
 @media (max-width: 1000px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .cards { grid-template-columns: minmax(0, 1fr); } }
 .reviewNote { margin: 28px 0 0; text-align: center; font-size: 15px; color: var(--ink-3); }
 
 /* ── What's next ──────────────────────────────────────────────────── */
@@ -564,7 +568,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .nextItem p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
 .nextItem .label { justify-self: start; }
 @media (max-width: 1100px) { .next { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .next { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .next { grid-template-columns: minmax(0, 1fr); } }
 
 /* ── Questions ────────────────────────────────────────────────────── */
 
@@ -589,13 +593,13 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .device { padding: 18px 20px; border-radius: 18px; background: rgba(255, 249, 242, 0.1); }
 .device b { display: block; font-weight: 650; }
 .device span { display: block; margin-top: 6px; font-size: 14.5px; color: rgba(255, 249, 242, 0.8); }
-@media (max-width: 760px) { .devices { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .devices { grid-template-columns: minmax(0, 1fr); } }
 
 /* ── Footer ───────────────────────────────────────────────────────── */
 
 .footer { padding: 72px 0 48px; background: #fff9f2; border-top: 1px solid var(--line); }
 .footTop { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 40px; }
-@media (max-width: 900px) { .footTop { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .footTop { grid-template-columns: minmax(0, 1fr); } }
 .footCols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
 @media (max-width: 900px) { .footCols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .footTitle { margin: 0 0 14px; font-size: 14px; font-weight: 650; color: var(--ink); }
@@ -620,16 +624,17 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .facts > div { padding: 20px 22px; border-radius: 20px; background: #fff9f2; border: 1px solid var(--line); }
 .facts dt { font-size: 11px; font-weight: 560; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
 .facts dd { margin: 8px 0 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
-@media (max-width: 860px) { .facts { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 560px) { .facts { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .facts { grid-template-columns: minmax(0, 1fr) 1fr; } }
+@media (max-width: 560px) { .facts { grid-template-columns: minmax(0, 1fr); } }
 .note { margin: 20px 0 0; max-width: 80ch; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
 .extLink { color: var(--violet) !important; font-size: 14px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 640px) { .extLink { white-space: normal; } }
 .links { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .linkRow { display: grid; grid-template-columns: minmax(160px, 2fr) minmax(0, 5fr) auto; gap: 20px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--line); transition: background-color 0.15s ease; }
 .linkRow:hover { background: var(--wash); }
 .linkRow b { font-weight: 650; }
 .linkRow span { color: var(--ink-2); }
-@media (max-width: 560px) { .linkRow { grid-template-columns: 1fr auto; } .linkRow span { grid-column: 1; } }
+@media (max-width: 560px) { .linkRow { grid-template-columns: minmax(0, 1fr) auto; } .linkRow span { grid-column: 1; } }
 .prose { max-width: 760px; }
 .prose ul { margin: 16px 0 0; padding-left: 20px; display: grid; gap: 10px; font-size: 16.5px; line-height: 1.6; color: var(--ink-2); }
 .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
@@ -696,7 +701,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .ecoText span { margin-top: 4px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
 .ecoFoot { margin: 28px auto 0; max-width: 760px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; text-align: center; font-size: 14px; color: var(--ink-3); }
 @media (max-width: 980px) { .ecoGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 620px) { .ecoGrid { grid-template-columns: 1fr; } .ecoCard { padding: 16px 14px; } }
+@media (max-width: 620px) { .ecoGrid { grid-template-columns: minmax(0, 1fr); } .ecoCard { padding: 16px 14px; } }
 @media (prefers-reduced-motion: reduce) { .ecoCard, .ecoCard:hover { transition: none; transform: none; } }
 
 /* Sign up with ZKPassport (28 Nov 2026): four numbered steps, white cards, ink only. */
@@ -709,7 +714,7 @@ a.railItem { text-decoration-thickness: 1px; text-underline-offset: 4px; transit
 .idNum { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--ink); color: #fff9f2; font-weight: 700; font-size: 15px; }
 .idActions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 24px; }
 @media (max-width: 980px) { .idSteps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 620px) { .idSteps { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .idSteps { grid-template-columns: minmax(0, 1fr); } }
 
 /* The ZKPassport box of the architecture diagram: the identity card's gold (29 Nov 2026). */
 .nodeGold .nodeBox { fill: #fffaf0; stroke: #d9b45e; stroke-width: 1.4; }
