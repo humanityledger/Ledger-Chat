@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### The front page of the repository (25 December 2026)
+
+- README rewritten: a cover for light and dark, the screens of the app, how it grows and what is not measured yet, what
+  is private and what is not, and what comes next. It no longer says that a transfer hides who paid: the account that
+  pays the fee is public, and today it is the payer's own.
+- Its pictures are drawn from sources in `assets/readme` by `scripts/ui/readme-images.mjs`.
+- The independence notice says "open source" without a hyphen on the site, `SECURITY.md` and the four translations.
+- `NOTICE` no longer names an image that was deleted.
+
 ### Keys that travel between your devices (24 December 2026)
 
 - Adding a device and linking a computer agree their key with X-Wing (ML-KEM-768 and X25519) and P-256 together. Both
