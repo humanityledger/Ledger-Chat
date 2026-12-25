@@ -298,8 +298,10 @@ function EthereumEntry(p: ConnectViewProps) {
         <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
         {t("Sign in with ZKPassport")}
       </a>
-      <h1 className={s.title}>{exits ? t("Take out your money with your Ethereum wallet") : t("Enter with your Ethereum wallet")}</h1>
-      <p className={s.subtitle}>{exits
+      <h1 className={s.title}>{exits && !chatWithoutDocument() ? t("Take out your money with your Ethereum wallet") : t("Enter with your Ethereum wallet")}</h1>
+      <p className={s.subtitle}>{chatWithoutDocument()
+        ? t("Opens your chat and your private wallet. Your account shows no verified seal until you verify with ZKPassport.")
+        : exits
         ? t("Entering without verifying ended on 31 December. Your private wallet still opens, only so you can take out what is yours. The chat needs ZKPassport.")
         : t("Opens all of Ledger Chat until 31 December, without verifying. Your account shows no verified seal. This way in is temporary.")}</p>
       <p className={s.zkHint}>{t("Use the same wallet account as before: your private wallet is made from its signature.")}</p>
@@ -375,10 +377,9 @@ function ChatFirst(p: ConnectViewProps) {
             {p.onAddDevice ? (
               <Option icon={KeyRound} name={t("Create a passkey on this device")} hint={t("Your account is already open on another phone or computer? Show its code in Settings → Linked devices, scan it here and confirm there. Same account, same balances.")} onClick={p.onAddDevice} disabled={p.passkeyBusy} />
             ) : null}
-            {p.ethereumAccess ? (
-              <Option icon={Wallet} name={t("Enter with an Ethereum wallet")} hint={t("Temporary, until 31 December: all of Ledger Chat, without the verified seal")} onClick={() => window.location.assign("/connect?wallet=1")} />
-            ) : p.ethereumExits ? (
-              <Option icon={Wallet} name={t("Take out your money with your Ethereum wallet")} hint={t("Your private wallet only, without the chat")} onClick={() => window.location.assign("/connect?wallet=1&redirect=%2Fwallet")} />
+            {/* The chat needs no document here, so the date of lib/access/ethereum-wallet.ts closes nothing: same words before and after it. */}
+            {p.ethereumAccess || p.ethereumExits ? (
+              <Option icon={Wallet} name={t("Enter with an Ethereum wallet")} hint={t("For accounts opened with a wallet: your chat and your private wallet")} onClick={() => window.location.assign("/connect?wallet=1")} />
             ) : null}
           </div>
           {p.showLegacyWallets ? (

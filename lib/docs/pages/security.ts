@@ -1,4 +1,7 @@
 import type { DocPage } from "../types";
+import { chatWithoutDocument } from "../../access/chat-without-document";
+
+const OPEN = chatWithoutDocument();
 
 export const securityModel: DocPage = {
   slug: "security-model",
@@ -6,7 +9,7 @@ export const securityModel: DocPage = {
   label: "Security model",
   summary: "What Ledger Chat protects you from, what it does not, and what you can do yourself.",
   keywords: ["security", "threat model", "safety", "protect", "hack", "breach", "attack", "risk", "trust"],
-  updated: "2026-12-07",
+  updated: "2026-12-25",
   blocks: [
     {
       t: "p",
@@ -27,7 +30,9 @@ export const securityModel: DocPage = {
         ["Someone reading your direct messages on the way", "Messages are encrypted on your device and only decrypted on the recipient's."],
         ["Our own servers being breached", "Direct messages delivered through XMTP are not on our servers in readable form. The private wallet's keys never reach our servers; a passkey backup is ciphertext we cannot open."],
         ["Someone pretending to be you", "Signing in needs a signature by your account key, which only your passkey, or for older accounts your wallet, can produce. Our servers ignore any identity the browser claims that is not backed by a valid session."],
-        ["One person behind many accounts", "Every account passes ZKPassport, except that until 31 December 2026 an account that signs in with an Ethereum wallet may use the app without it and shows no verified seal. The server refuses a second verified account for the same document, or for another document with the same names and date of birth."],
+        ["One person behind many accounts", OPEN
+          ? "Chatting needs a passkey and a short check that a person is present, which slows down automated accounts and does not stop a patient person. ZKPassport adds the verified seal and is needed to join a payments beta and to send cUSDC. The server refuses a second verified account for the same document, or for another document with the same names and date of birth."
+          : "Every account passes ZKPassport, except that until 31 December 2026 an account that signs in with an Ethereum wallet may use the app without it and shows no verified seal. The server refuses a second verified account for the same document, or for another document with the same names and date of birth."],
         ["Password leaks and SIM swaps", "There is no password to leak and no phone number to steal."],
         ["A private payment going to the wrong person", "Before you pay, Ledger Chat checks a proof that the Aztec address belongs to the person in the conversation. The proof names the network, so an address announced on the test network cannot receive a payment of real value."],
         ["Losing a device", "Your passkey, if your passkey manager syncs it, or another device that holds your account opens the same account. Before any key is used, the app checks that what a passkey unlocked is your own account."],

@@ -1,0 +1,5 @@
+{
+ "Your account is not verified. The chat and your private wallet open all the same, without the verified seal. Sending cUSDC needs ZKPassport.": "你的账户未经验证。聊天和你的私密钱包照常打开，只是不显示已验证标记。发送 cUSDC 需要 ZKPassport。",
+ "Opens your chat and your private wallet. Your account shows no verified seal until you verify with ZKPassport.": "打开你的聊天和私密钱包。在你用 ZKPassport 验证之前，你的账户不显示已验证标记。",
+ "For accounts opened with a wallet: your chat and your private wallet": "适用于用钱包开设的账户：你的聊天和你的私密钱包"
+}

@@ -8,6 +8,7 @@
  * of the person (lib/personhood/keys.ts), never the document data. See docs/PERSONHOOD.md.
  */
 
+import { documentNeededFor } from '../access/chat-without-document';
 import { ethereumAccessOpen, isEthereumAccessPath } from '../access/ethereum-wallet';
 
 /** The ZKPassport scope. Changing it changes every unique identifier: never edit it in place. */
@@ -70,6 +71,15 @@ const APP_PAGES = ['/chat', '/communities', '/settings', '/join', '/beta', '/alp
 
 export function isPersonhoodAppPage(pathname: string): boolean {
   return APP_PAGES.some((p) => pathname === p || pathname.startsWith(p + '/'));
+}
+
+/**
+ * Whether the sheet "entering without verifying has ended" (components/personhood/AccessEnded.tsx) belongs over this page:
+ * only where the page itself needs the document. While people chat without it, a chat also asks routes that do need it (the
+ * private wallet asks /api/oxide/pilot when it opens): that refusal is an answer about money, not the end of the chat.
+ */
+export function accessEndedCovers(pathname: string, chatOpen?: boolean): boolean {
+  return isPersonhoodAppPage(pathname) && documentNeededFor(pathname, chatOpen);
 }
 
 /** What stays reachable for a signed-in person who has not verified yet: verifying, signing in or out. */
