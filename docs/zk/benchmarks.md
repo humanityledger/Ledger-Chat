@@ -1,5 +1,3 @@
-# Client-Side ZK Proving Benchmarks
+# Proving times
 
-- Desktop (M3 Max / Ryzen 9): 1.4s proof generation time
-- Mid-range Laptop (Intel i7 13th gen): 2.8s
-- Mobile (iPhone 15 Pro / Galaxy S24): 4.6s (via WebAssembly SIMD + multithreading)
+There are none measured yet. The page is [`docs/PROOF_BENCHMARKS.md`](../PROOF_BENCHMARKS.md), with how to add one. The size of each circuit is measured: [`docs/circuits/GATES.md`](../circuits/GATES.md).

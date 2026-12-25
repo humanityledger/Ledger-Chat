@@ -205,14 +205,14 @@ npm run test:contracts
 | 1.1 | Verification logs committed | ✅ DONE | `docs/verification-logs/` |
 | 2.1 | Client-side VK hash assertion | RETIRED (25 Nov) with the standalone circuits; the aztec-nr artifacts are pinned instead | `archive/standalone-circuits/lib/aztec/verifier.ts`, `lib/aztec/artifact-pins.ts` |
 | 2.1 | 60-second VK detectability | ❌ WITHDRAWN (3 Nov): there is no alert path; VK changes are caught by CI pins | `docs/VK_MONITORING.md` §1 |
-| 2.2 | Proof generation benchmarks | ✅ DONE | `docs/PROOF_BENCHMARKS.md` |
+| 2.2 | Proof generation benchmarks | ❌ WITHDRAWN (25 Dec): they were estimates for retired circuits. Sizes are measured, times are not | `docs/PROOF_BENCHMARKS.md`, `docs/circuits/GATES.md` |
 | 2.3 | DEPRECATED/RETIRED VK client behavior | RETIRED (25 Nov) with the standalone circuits; the registry was never deployed | `archive/standalone-circuits/` |
 | 2.4 | Sequencer censorship fallback | ✅ DONE | `docs/SEQUENCER_RESILIENCE.md` |
 | 3.1 | `docs/AUDIT_SCOPE.md` | ✅ DONE | `docs/AUDIT_SCOPE.md` |
 | 3.2 | SBOM generation command | ✅ DONE | `docs/SUPPLY_CHAIN.md` §3 |
 | 3.3 | CSP report-only mode | ✅ DONE | `next.config.js` + `app/api/security/csp-report/route.ts` |
 | 3.4 | `docs/INCIDENT_RESPONSE.md` | ✅ DONE | `docs/INCIDENT_RESPONSE.md` |
-| 4.1 | Proof performance benchmarks (p50/p95) | ✅ DONE | `docs/PROOF_BENCHMARKS.md` |
+| 4.1 | Proof performance benchmarks (p50/p95) | ❌ NOT MEASURED (25 Dec): needs a phone; how to do it is written down | `docs/PROOF_BENCHMARKS.md` |
 | 4.2 | Load test plan committed | ✅ DONE | `docs/LOAD_TEST_PLAN.md` |
 | 4.3 | Observability metrics dashboard/list | ✅ DONE | `docs/OBSERVABILITY.md` |
 | 4.4 | Multi-region/degradation topology | ✅ DONE | `docs/DEPLOYMENT_TOPOLOGY.md` |
