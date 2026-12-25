@@ -17,4 +17,7 @@ describe('both manifests are the same (V07)', () => {
     expect(m.orientation).toBeUndefined();
     expect(m.start_url).toBe('/chat?source=pwa');
   });
+  it('a messenger, not a finance app: what the Android app declares to Google Play (docs/play/README.md)', () => {
+    expect(manifest().categories).toEqual(['social', 'productivity', 'utilities']);
+  });
 });
