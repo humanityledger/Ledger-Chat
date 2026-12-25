@@ -1213,3 +1213,9 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Money can only arrive with a newer app version, declared and reviewed: today any twa… value gets this same edition.
 - A test walks every file the app's pages load; a new text about money fails until somebody decides what the app says instead.
 - Evidence: docs/audit/VERIFICATION_2026-12-24_PLAY_EDITION.md. Not verified on a real phone.
+
+## 25 Dec 2026 — Google Play, what was left in code (claude/play-f5 to claude/play-f8, one PR each)
+- #777: the legal pages of the Android app without the site's footer. #778: a story can be reported, and a member with a reason.
+- #779: after each deploy, the pages Google requires are asked for from a closed country. #780: who sees what, complete; the binding policy only as a proposal.
+- Open for the operator: the policy says online status lasts minutes and the server keeps it 30 days (docs/legal/PROPOSAL_2026-12-25_PRIVACIDAD_Y_GOOGLE_PLAY.md §4.1); whether the United States opens with the chat only (GEOBLOCK_CHAT_ONLY_COUNTRIES, docs/play/README.md §2).
+- Not verified: a real phone.
