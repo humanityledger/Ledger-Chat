@@ -6,8 +6,8 @@
  * translated here, at the moment of showing them. Until 25 Dec 2026 only calls were: in the list, in the notices of the phone
  * and in a quoted reply, somebody reading in Spanish saw «Voice message».
  *
- * Only a line that is exactly one of these is translated. Somebody whose whole message is the word «Photo» sees it translated
- * in the list too, and as they wrote it inside the chat: the stored line does not say which of the two it was.
+ * Only a line that is exactly one of these is translated. In the list of chats, somebody whose whole message is the word «Photo»
+ * sees it translated: the stored line does not say which of the two it was. Everywhere else it stays as written.
  */
 import type { Translate } from './runtime';
 import { CALL_ENTRY_LABELS } from '@/lib/chat/callLog';
@@ -31,7 +31,9 @@ export const PREVIEW_PATTERNS: ReadonlyArray<readonly [prefix: string, key: stri
   ['Voice call scheduled: ', 'Voice call scheduled: {text}'],
 ];
 
-export function previewWords(line: string, t: Translate): string {
+/** `raw`: the message itself, where it is at hand. Then a person who wrote «Photo» reads «Photo». */
+export function previewWords(line: string, t: Translate, raw?: string): string {
+  if (raw !== undefined && raw.trim() === line) return line;
   if (KNOWN.has(line)) return t(line);
   for (const [prefix, key] of PREVIEW_PATTERNS) if (line.startsWith(prefix)) return t(key, { text: previewWords(line.slice(prefix.length), t) });
   return line;

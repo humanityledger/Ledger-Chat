@@ -1,0 +1,6 @@
+{
+ "My account opens with a passkey": "Mi cuenta se abre con una llave de acceso",
+ "Optional for chatting. One ZKPassport proof adds the gold tick to your name: one person, one verified account.": "Opcional para chatear. Una prueba de ZKPassport añade la marca dorada a tu nombre: una persona, una cuenta verificada.",
+ "A signed link that works once, for 7 days. The person opens an account to join, then reaches you even with the shield on.": "Un enlace firmado que funciona una vez, durante 7 días. La persona abre una cuenta para entrar y puede escribirte aunque tengas el escudo activado.",
+ "To send cUSDC, verify with ZKPassport first. What you hold stays visible, and you can take it out without verifying.": "Para enviar cUSDC, verifícate antes con ZKPassport. Lo que tienes sigue a la vista y puedes sacarlo sin verificarte."
+}

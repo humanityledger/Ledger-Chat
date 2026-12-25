@@ -171,6 +171,10 @@ export default function EthereumWalletPage() {
           {otherWallet && (
             <Notice tone="warn">{t('Your wallet is on another account. Choose {account} in it.', { account: shortHex(account.address) })}</Notice>
           )}
+          {step === 'document' && (
+            <Notice tone="warn">{t('To send cUSDC, verify with ZKPassport first. What you hold stays visible, and you can take it out without verifying.')}{' '}
+              <a href={personhoodVerifyUrl('/wallet')} className="underline">{t('Verify with ZKPassport')}</a></Notice>
+          )}
           {step === 'confirm' && beta && (
             <section className="space-y-2" aria-label={t('cUSDC beta notice')}>
               <p className="text-[14px] font-medium">{t('To send your cUSDC, confirm this notice once.')}</p>

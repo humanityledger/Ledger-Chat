@@ -290,15 +290,25 @@ function PersonhoodGuide() {
   );
 }
 
+/** The same sign-in without ?wallet=1, going to the same page after it. */
+function passkeyWayIn(): string {
+  if (typeof window === "undefined") return "/connect";
+  const q = new URLSearchParams(window.location.search);
+  q.delete("wallet");
+  return "/connect" + (String(q) ? "?" + q : "");
+}
+
 /** /connect?wallet=1: while the Ethereum access is open, and after it only for the private wallet (lib/access/ethereum-wallet.ts). */
 function EthereumEntry(p: ConnectViewProps) {
   const t = useT();
   const exits = !p.ethereumAccess && !!p.ethereumExits;
+  // /wallet sends here whoever is signed out, and most accounts open with a passkey: signing with a wallet would open another, empty one.
+  const chat = chatWithoutDocument();
   return (
     <>
-      <a href="/connect" className={s.back}>
+      <a href={chat ? passkeyWayIn() : "/connect"} className={s.back} data-testid="passkey-way-in">
         <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-        {t("Sign in with ZKPassport")}
+        {chat ? t("My account opens with a passkey") : t("Sign in with ZKPassport")}
       </a>
       <h1 className={s.title}>{exits && !chatWithoutDocument() ? t("Take out your money with your Ethereum wallet") : t("Enter with your Ethereum wallet")}</h1>
       <p className={s.subtitle}>{chatWithoutDocument()

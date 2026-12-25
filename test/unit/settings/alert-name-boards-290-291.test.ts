@@ -77,7 +77,7 @@ describe('Settings › Notifications offers «Only the name» (290)', () => {
 describe('the alert of a chat open in a hidden tab (290)', () => {
   const chat = read('components/terminal/LedgerChatV2.tsx');
   it('follows the same three choices, with the name, and no English words of its own', () => {
-    expect(chat).toContain("const note = messageNotification(ledgerSettings as any, getDisplayName(String(msgConvPeer || '')) || shortAddr(msgConvPeer), previewWords(formatMessagePreview(content), tr));");
+    expect(chat).toContain("const note = messageNotification(ledgerSettings as any, getDisplayName(String(msgConvPeer || '')) || shortAddr(msgConvPeer), previewWords(formatMessagePreview(content), tr, content));");
     expect(chat).toContain('notificationEngine.notifyLocal(note.title, note.body, msgConvPeer, false);');
     expect(chat).not.toContain('`Ledger Chat: ${shortAddr(msgConvPeer)}`');
   });

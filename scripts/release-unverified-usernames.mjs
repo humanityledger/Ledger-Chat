@@ -10,15 +10,17 @@
  *
  * Touches only: ChatUsername rows (username + profile link of that account) and User.chatName, for
  * wallets with no PersonhoodBinding. Nothing else of any account changes: no messages, balances or keys.
- * Refuses to run while people chat without the document (NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on, in production since 18 Dec
- * 2026): almost every account is unverified then, and it would take their names from people who use them.
+ * --apply asks for NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=off in the same command. People chat without the document in production
+ * since 18 Dec 2026: almost every account is unverified then, and it would take their names from people who use them.
  * Needs DATABASE_URL (run it where the app runs, e.g. `railway run node scripts/...`).
  */
 import { PrismaClient } from '@prisma/client';
 
 const apply = process.argv.includes('--apply');
-if (process.env.NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT === 'on') {
-  console.error('People chat without a document here (NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on): unverified accounts keep their usernames. Nothing changed.');
+// Not «is it on here»: a shell that has only DATABASE_URL knows nothing of the switch, and would free the names of everybody.
+if (apply && process.env.NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT !== 'off') {
+  console.error('Unverified accounts keep their usernames while people chat without a document. Nothing changed.');
+  console.error('Only if production no longer lets them chat, say so with NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=off and run it again.');
   process.exit(1);
 }
 const prisma = new PrismaClient();

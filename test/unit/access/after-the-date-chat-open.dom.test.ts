@@ -8,10 +8,12 @@
  */
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { accessEndedCovers } from '@/lib/personhood/config';
 import { r6WalletWarning } from '@/lib/access/r6-wallet-warning';
+import { betaStep } from '@/components/wallet-access/betaStep';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const AFTER = new Date('2027-01-01T00:00:05Z');
@@ -67,10 +69,27 @@ describe('what an account made with an Ethereum wallet reads', () => {
   });
 });
 
+describe('what a review of the first version found (25 Dec 2026)', () => {
+  it('somebody signed out who opens /wallet, and whose account opens with a passkey, has a way to it that is not a wallet', async () => {
+    window.history.replaceState(null, '', '/connect?redirect=%2Fwallet&wallet=1');
+    const { ConnectView } = await import('@/components/connect/ConnectView');
+    const none = () => {};
+    await act(async () => { root.render(React.createElement(ConnectView as unknown as React.FC<Record<string, unknown>>, { stage: 'choose', isMobile: false, wallets: [], chatFirst: true, showLegacyWallets: true, ethereumExits: true, onPasskey: none, onPhone: none, onWallet: none, onOtherWallets: none })); });
+    const way = document.querySelector('[data-testid="passkey-way-in"]');
+    expect([way?.textContent, way?.getAttribute('href')]).toEqual(['My account opens with a passkey', '/connect?redirect=%2Fwallet']);
+  });
+  it('/wallet asks an unverified member of the beta for the document, not for a notice that changes nothing', () => {
+    const b = { member: true, active: true, open: true, access: false, visibility: 'exits' as const, notice: { version: '1', text: [] } };
+    expect(betaStep({ ...b, accessReasons: ['Verify with ZKPassport to send cUSDC.'] })).toBe('document');
+    expect(betaStep({ ...b, accessReasons: ['Confirm the notice.'] })).toBe('confirm');
+    expect(readFileSync('app/api/beta/cusdc/status/route.ts', 'utf8')).toContain("reasons: ['Verify with ZKPassport to send cUSDC.']");
+  });
+});
+
 describe('usernames', () => {
-  it('the script that frees those of unverified accounts refuses to run while people chat without a document', () => {
-    const s = readFileSync('scripts/release-unverified-usernames.mjs', 'utf8');
-    expect(s).toMatch(/NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT/);
-    expect(s.indexOf('NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT')).toBeLessThan(s.indexOf('$transaction'));
+  it.each([['only the database', {}], ['the switch on', { NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT: 'on' }]])('the script that frees those of unverified accounts refuses with %s', (_, env) => {
+    const run = spawnSync(process.execPath, ['scripts/release-unverified-usernames.mjs', '--apply'], { env: { PATH: process.env.PATH, DATABASE_URL: 'postgresql://nobody@127.0.0.1:1/none', ...env } as never, encoding: 'utf8' });
+    expect([run.status, run.stderr]).toEqual([1, expect.stringContaining('Nothing changed.')]);
+    expect(run.stderr).not.toMatch(/ECONNREFUSED|reach database/);
   });
 });

@@ -1,0 +1,6 @@
+{
+ "My account opens with a passkey": "我的账户用通行密钥打开",
+ "Optional for chatting. One ZKPassport proof adds the gold tick to your name: one person, one verified account.": "聊天时可选。一次 ZKPassport 证明会在你的名字旁添加金色标记：一个人，一个已验证账户。",
+ "A signed link that works once, for 7 days. The person opens an account to join, then reaches you even with the shield on.": "一个已签名的链接，7 天内有效，仅可使用一次。对方开设账户后即可联系你，即使你开启了防护盾。",
+ "To send cUSDC, verify with ZKPassport first. What you hold stays visible, and you can take it out without verifying.": "要发送 cUSDC，请先用 ZKPassport 验证。你持有的资产仍然可见，无需验证即可转出。"
+}

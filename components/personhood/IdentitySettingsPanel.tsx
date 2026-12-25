@@ -8,6 +8,7 @@ import { IdentityCard } from './IdentityCard';
 import { moneyOnly } from '@/components/edition/useMoneyInApp';
 import { AztecCredentialCard as AztecCredentialCardWeb } from './AztecCredentialCard';
 import { usePersonhoodIdentity } from './useIdentity';
+import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 
 const AztecCredentialCard = moneyOnly(AztecCredentialCardWeb);
 
@@ -72,7 +73,9 @@ export function IdentitySettingsPanel({ wallet }: { wallet: string }) {
       ) : (
         <div className="lg-group rounded-[20px] p-5 space-y-3">
           <p className="text-[15px] font-semibold text-[#141900]">{t('Not verified yet')}</p>
-          <p className="text-[14px] leading-relaxed text-[#626554]">{t('Ledger Chat asks every account for one ZKPassport proof: one person, one account.')}</p>
+          <p className="text-[14px] leading-relaxed text-[#626554]">{chatWithoutDocument()
+            ? t('Optional for chatting. One ZKPassport proof adds the gold tick to your name: one person, one verified account.')
+            : t('Ledger Chat asks every account for one ZKPassport proof: one person, one account.')}</p>
           <Link href="/connect?verify=1" className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-[#141900] text-white text-[15px] font-semibold">{t('Verify with ZKPassport')}</Link>
         </div>
       )}

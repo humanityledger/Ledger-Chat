@@ -31,7 +31,7 @@ describe('the documentation while people chat without a document', () => {
   it('no page says that every account is verified, or that the chat waits for a document', () => {
     // The changelog and dated notes tell what was true on their day; the legal pages are changed only with counsel.
     const now = Object.entries(texts).filter(([slug]) => !['changelog', 'privacy', 'terms', 'legal-notice'].includes(slug));
-    const wrong = now.flatMap(([slug, t]) => t.filter((s) => /every account (passes|belongs)|each account belongs to one|sent to verification before any page|Only an account verified with ZKPassport can link|and still verify with ZKPassport/i.test(s)).map((s) => `${slug}: ${s.slice(0, 90)}`));
+    const wrong = now.flatMap(([slug, t]) => t.filter((s) => /every account (passes|belongs)|each account belongs to one|sent to verification before any page|Only an account verified with ZKPassport can link|and still verify with ZKPassport|account belongs to one verified person|held by one verified person|together with ZKPassport is what admits/i.test(s)).map((s) => `${slug}: ${s.slice(0, 90)}`));
     expect(wrong).toEqual([]);
   });
 });

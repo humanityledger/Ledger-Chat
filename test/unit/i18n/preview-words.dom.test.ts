@@ -26,6 +26,9 @@ describe('what stands in the place of a message', () => {
     expect(['Voice message', 'Photo', 'Article: Photo', 'Disappearing: Voice message'].map((s) => previewWords(s, t))).toEqual(['Mensaje de voz', 'Foto', 'Artículo: Foto', 'Temporal: Mensaje de voz']);
     expect(['Photo of the house', 'Voice message?', 'hola', ''].map((s) => previewWords(s, t))).toEqual(['Photo of the house', 'Voice message?', 'hola', '']);
   });
+  it('where the message itself is at hand, a person who wrote one of those words reads it as written', () => {
+    expect([previewWords('Photo', t, 'Photo'), previewWords('Photo', t, '__ATTACHMENT__::…')]).toEqual(['Photo', 'Foto']);
+  });
   it('the words formatMessagePreview can write are all on the list', () => {
     const src = readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
     const fn = src.slice(src.indexOf('export const formatMessagePreview'), src.indexOf('export const parseMessageText'));
