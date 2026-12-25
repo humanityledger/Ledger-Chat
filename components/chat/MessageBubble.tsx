@@ -38,6 +38,7 @@ import { RecordCard } from './RecordCard';
 // Design 177: the summary of a finished call, loaded when someone opens one.
 const CallSummarySheet = dynamic(() => import('./call/CallSummarySheet').then(m => m.CallSummarySheet), { ssr: false });
 import { useT } from '@/lib/i18n/client';
+import { previewWords, statusWords } from '@/lib/i18n/preview';
 import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { isMoneyMessage } from '@/lib/edition/money-messages';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
@@ -629,8 +630,8 @@ const MessageTicks = React.memo(({ status, readReceipts, inBubble = false }: { s
       // Inside a sent bubble the ticks take the bubble's text colour (any theme); read stays green.
       className={`msg-tick relative inline-block w-[18px] h-[14px] shrink-0 align-middle transition-colors duration-[120ms] ease-out ${read ? (inBubble ? 'msg-read text-[#c8fa00]' : 'msg-read text-[#6f9400]') : inBubble ? 'text-current' : 'text-[#626554]'}`}
       role="img"
-      aria-label={tr(sendStatusLabel(status, { readReceipts }))}
-      title={tr(sendStatusLabel(status, { readReceipts }))}
+      aria-label={statusWords(sendStatusLabel(status, { readReceipts }), tr)}
+      title={statusWords(sendStatusLabel(status, { readReceipts }), tr)}
     >
       <span className={`${layer} ${pending ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true"><Clock size={12} strokeWidth={2} className={status === 'sending' ? 'opacity-70' : undefined} /></span>
       <span className={`${layer} ${!pending && !two ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true"><Check size={14} strokeWidth={2} /></span>
@@ -1136,7 +1137,7 @@ const MessageBubbleBody = React.memo(({
                     <span className={`w-[3px] rounded-full shrink-0 ${isMe ? 'bg-white/60' : 'bg-[#141900]'}`} aria-hidden="true" />
                     <span className="flex flex-col min-w-0">
                       <span className={`text-[12.5px] font-semibold truncate ${isMe ? 'text-white/85' : 'text-[#141900]'}`}>{quoted ? (quoted.isMe ? tr("You") : quoted.name) : tr("Reply")}</span>
-                      <span className={`text-[13px] truncate ${isMe ? 'text-white/70' : 'text-[#626554]'}`}>{formatMessagePreview(replyMsg.content)}</span>
+                      <span className={`text-[13px] truncate ${isMe ? 'text-white/70' : 'text-[#626554]'}`}>{previewWords(formatMessagePreview(replyMsg.content), tr)}</span>
                     </span>
                   </button>
                 )}
