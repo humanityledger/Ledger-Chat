@@ -106,6 +106,7 @@ import { useLedgerChatPresence } from '@/hooks/useLedgerChatPresence';
 import { useBackLayer } from '@/hooks/useMobileBackStack';
 import { useCommunityWelcomer } from '@/hooks/useCommunityWelcomer';
 import { useOwnDevicesCoverage } from '@/hooks/useOwnDevicesCoverage';
+import { useOwnNameWatch } from '@/hooks/useOwnNameWatch';
 import { countRender } from '@/lib/perf/render-count';
 import { useUserEvents } from '@/hooks/useUserEvents';
 import { pacedWhileLive, userEvents } from '@/lib/events/client';
@@ -1906,6 +1907,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   });
   // A new phone or computer of this person joins every conversation this device holds (1 Dec 2026).
   useOwnDevicesCoverage(client);
+  useOwnNameWatch(address);
   // Phase 3 (NEXT_PUBLIC_EVENTS_SSE): one server event stream per tab replaces the background polls.
   useUserEvents(address, {
     settings: () => { if (address) pxeEngine.refresh(address, { force: true }).catch(() => {}); },
@@ -8916,6 +8918,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               setIsStartingConversation(false);
               return;
             }
+            if (hit.moved) toast.warning(tr("@{username} is not the account it was the last time you looked. Make sure it is the same person before you write.", { username: hit.username }), { duration: 15_000 });
             peer = hit.address;
             addedByHandle = true;
           } catch (e) {
@@ -8936,6 +8939,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               setIsStartingConversation(false);
               return;
             }
+            if (hit.moved) toast.warning(tr("@{username} is not the account it was the last time you looked. Make sure it is the same person before you write.", { username: hit.username }), { duration: 15_000 });
             peer = hit.address;
             addedByHandle = true;
           } catch (e) {

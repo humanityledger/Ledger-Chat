@@ -32,6 +32,7 @@ Legend for status: **In place**, **Partial**, **Not yet**.
 | Content read in transit or on nodes | Information disclosure | MLS (RFC 9420) end-to-end encryption | In place |
 | Content read on a stolen device | Information disclosure | The device's own lock and disk encryption; app PIN in front of the screen. The local copy of the messages is **not encrypted** by the SDK (`docs/security/XMTP_DB_KEY.md`) | Not addressed in the app |
 | Someone else on a new device of the account | Spoofing | The new device has to be vouched for by one the contact knew, by two people both know, or by the same document; paying from the chat waits (`docs/design/SAME_PERSON.md`). Not the first time, and not in groups | Partial |
+| The server says that a username is another person's account | Spoofing, Tampering | A log of names that can only grow, checked on the device before a chat opens; the owner is told if the name pointed elsewhere (`docs/security/NAME_TRANSPARENCY.md`). Off until the operator sets its key. Two histories for two people, and a link that names another person, are not caught yet | Not yet (code ready) |
 | Who talks to whom, when | Linkability, Detectability | XMTP sees inbox pairs and timing. A laboratory that hides the pair, not the timing, runs at `/lab` and is not connected to the chats (`docs/research/BLIND_MAILBOXES.md`) | Not addressed |
 | Modified client served by our server | Tampering | Reproducible builds with published hashes, servable from any domain | Not yet |
 
