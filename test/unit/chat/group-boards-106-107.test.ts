@@ -93,7 +93,8 @@ describe('group screens on the board structure (106, 107)', () => {
   it('107: a group header says who is in it, opens the group info and offers no Verify', () => {
     const g = header(true);
     expect(g).toContain('Ana G. and you');
-    expect(g).toContain('Group info for Cena de los jueves');
+    // The button is called what it shows, and then what it opens (WCAG 2.5.3, test/unit/chat/names-heard.test.ts).
+    expect(g).toContain('<span class="sr-only">Group info</span>');
     expect(g).not.toContain('data-testid="verify-button"');
     expect(header(false)).toContain('data-testid="verify-button"');
   });

@@ -49,7 +49,7 @@ export function StoryQuote({ kind, snippet, mine, authorName, onDark }: {
   return (
     <div
       data-testid="story-quote"
-      className={`flex items-center gap-2.5 mb-1.5 -mx-1 p-2 rounded-[10px] text-left max-w-[260px] ${onDark ? 'bg-white/10' : 'lg-recessed'}`}
+      className={`flex items-center gap-2.5 mb-1.5 -mx-1 p-2 rounded-[10px] text-left max-w-[min(260px,100%)] ${onDark ? 'bg-white/10' : 'lg-recessed'}`}
     >
       <span
         className={`w-9 h-[54px] rounded-md shrink-0 flex items-center justify-center ${onDark ? 'bg-white/15 text-white/85' : 'bg-[#e8e8e6] text-[#4b4f3b]'}`}

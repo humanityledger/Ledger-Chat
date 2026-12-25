@@ -121,7 +121,7 @@ export function RemoteAttachmentBubble({
 
   if (state === 'error') {
     return (
-      <div className={`${CARD} ${corner} flex items-center gap-2.5 px-3.5 py-3 min-w-[220px] max-w-[300px]`} role="status">
+      <div className={`${CARD} ${corner} flex items-center gap-2.5 px-3.5 py-3 min-w-[min(220px,70vw)] max-w-[300px]`} role="status">
         <AlertTriangle size={16} strokeWidth={1.9} className="text-[#8f5b00] shrink-0" aria-hidden="true" />
         <span className="flex flex-col min-w-0">
           <span className="text-[14px] font-medium text-[#141900] truncate">{att.kind === 'audio' ? t("Voice message") : att.filename}</span>
@@ -136,7 +136,7 @@ export function RemoteAttachmentBubble({
     if (att.kind === 'file' || state === 'idle') {
       return (
         <button type="button" onClick={() => void (att.kind === 'file' ? download() : start())}
-          className={`${CARD} ${corner} flex items-center gap-3 px-3.5 py-3 min-h-[44px] min-w-[220px] max-w-[300px] text-left hover:border-[#d3d4ce] transition-colors`}>
+          className={`${CARD} ${corner} flex items-center gap-3 px-3.5 py-3 min-h-[44px] min-w-[min(220px,70vw)] max-w-[300px] text-left hover:border-[#d3d4ce] transition-colors`}>
           <span className="w-10 h-10 rounded-xl lg-recessed text-[#141900] flex items-center justify-center shrink-0" aria-hidden="true">
             <FileText size={18} strokeWidth={1.8} />
           </span>
@@ -182,7 +182,7 @@ export function RemoteAttachmentBubble({
   // A file, or bytes that are not what the message claimed: download only.
   return (
     <button type="button" onClick={() => void download()}
-      className={`${CARD} ${corner} flex items-center gap-3 px-3.5 py-3 min-h-[44px] min-w-[220px] max-w-[300px] text-left hover:border-[#d3d4ce] transition-colors`}>
+      className={`${CARD} ${corner} flex items-center gap-3 px-3.5 py-3 min-h-[44px] min-w-[min(220px,70vw)] max-w-[300px] text-left hover:border-[#d3d4ce] transition-colors`}>
       <span className="w-10 h-10 rounded-xl lg-recessed text-[#141900] flex items-center justify-center shrink-0" aria-hidden="true">
         <FileText size={18} strokeWidth={1.8} />
       </span>

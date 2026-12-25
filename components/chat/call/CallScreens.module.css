@@ -219,6 +219,9 @@
 .base {
   position: relative;
   display: grid;
+  /* The track is the base, so a picture scaled down from a bigger box stays in its middle (on a phone held sideways it hung out
+     of the lower right corner). */
+  grid-template: 100% / 100%;
   place-items: center;
   width: 172px;
   height: 172px;
@@ -508,6 +511,14 @@
 @media (max-width: 360px) {
   .actions { gap: 24px; }
   .key { width: 66px; height: 66px; }
+}
+/* Text at twice its size: half of Decline and half of Answer were outside. */
+@media (max-width: 259px) {
+  .screen { padding-left: 8px; padding-right: 8px; }
+  .actions { gap: 6px; }
+  .action { width: 56px; font-size: 11px; overflow-wrap: anywhere; }
+  .key { width: 54px; height: 54px; }
+  .capsule { max-width: 100%; }
 }
 
 /* A phone held sideways (about 320-430 px of height): stacked, the screen was ~490 px tall and the

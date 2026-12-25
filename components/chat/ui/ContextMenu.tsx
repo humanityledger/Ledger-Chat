@@ -86,7 +86,7 @@ export function ContextMenu({ at, items, label, onClose }: { at: MenuAt; items: 
         ref={ref}
         role="menu"
         aria-label={label}
-        className="absolute min-w-[220px] max-w-[300px] rounded-[20px] lg-sheet p-1.5 flex flex-col"
+        className="absolute min-w-[min(220px,calc(100vw-16px))] max-w-[300px] rounded-[20px] lg-sheet p-1.5 flex flex-col"
         style={{ top: pos.top, left: pos.left }}
         onClick={(e) => e.stopPropagation()}
       >

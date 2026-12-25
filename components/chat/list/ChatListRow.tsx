@@ -83,7 +83,7 @@ export function ChatListRow({
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-1 mb-0.5">
+          <div className="flex max-[259px]:flex-wrap items-center justify-between gap-1 mb-0.5">
             <div className="flex items-center gap-1.5 min-w-0">
               <p className={`text-[15px] font-semibold truncate ${isMuted ? 'text-[#626554]' : 'text-[#141900]'}`}>{displayLabel}</p>
               {verified ? <GoldTick size={15} /> : null}

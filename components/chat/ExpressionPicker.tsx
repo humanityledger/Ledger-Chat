@@ -38,8 +38,9 @@ const EMOJI_CATEGORIES = [
 import { STICKER_PACKS, stickerFile, stickerMessage } from '@/lib/chat/stickers';
 import { expressionNote } from '@/lib/chat/expression-notes';
 import { stickerEffectsEnabled } from './StickerSceneHost';
+import { loadEmojiNames, type EmojiData } from '@/lib/chat/emoji-names';
 import { supportedEmojiVersion } from '@/lib/chat/emojiSupport';
-import { useT } from '@/lib/i18n/client';
+import { useLocale, useT } from '@/lib/i18n/client';
 import { ScrollRow } from '@/components/shared/ScrollRow';
 
 const EmojiPicker = dynamic(() => import('emoji-picker-react'), { ssr: false, loading: () => <Spinner /> });
@@ -309,9 +310,19 @@ function EmojiTab({ onEmoji }: { onEmoji: (e: string) => void }) {
   const tr = useT();
   // Only emojis this device can draw: newer ones showed as empty boxes (lib/chat/emojiSupport).
   const emojiVersion = useMemo(() => supportedEmojiVersion(), []);
+  // Names to search by and to hear, in the reader's language. If they do not arrive, the picker opens with its English ones.
+  const locale = useLocale();
+  const [names, setNames] = useState<{ data: EmojiData | null } | null>(locale === 'en' ? { data: null } : null);
+  useEffect(() => {
+    let here = true;
+    loadEmojiNames(locale).catch(() => null).then((data) => { if (here) setNames({ data }); });
+    return () => { here = false; };
+  }, [locale]);
+  if (!names) return <Spinner />;
   return (
     <div className="ledger-emoji flex-1 min-h-0 px-2.5 pb-2.5">
       <EmojiPicker
+        emojiData={names.data ?? undefined}
         onEmojiClick={(d: EmojiClickData) => onEmoji(d.emoji)}
         emojiStyle={'native' as unknown as EmojiStyle}
         theme={'light' as unknown as Theme}
@@ -322,6 +333,7 @@ function EmojiTab({ onEmoji }: { onEmoji: (e: string) => void }) {
         // No keyboard popping up over the panel on a phone the moment it opens.
         autoFocusSearch={false}
         searchPlaceholder={tr("Search emojis")}
+        searchClearButtonLabel={tr("Clear search")}
         // The picker's own section names are English; these are the reader's language.
         categories={EMOJI_CATEGORIES.map(([category, name]) => ({ category, name: tr(name) })) as unknown as EmojiCategories}
         previewConfig={{ showPreview: false }}

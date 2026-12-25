@@ -405,11 +405,11 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
         title={step === 'audience' ? t("Who sees your story") : t("New story")}
         subtitle={step === 'audience' ? undefined : t("Visible for 24 hours")}
         footer={step === 'audience' ? (
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <PrimaryButton onClick={() => setStep('compose')} disabled={picked !== null && picked.size === 0}>{t("Done")}</PrimaryButton>
           </div>
         ) : (
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <SecondaryButton onClick={resetComposer}>{t("Cancel")}</SecondaryButton>
             <PrimaryButton onClick={post} disabled={!canPost || posting}>{posting ? t("Posting") : t("Post for 24 hours")}</PrimaryButton>
           </div>

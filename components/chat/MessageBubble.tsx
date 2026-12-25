@@ -231,7 +231,7 @@ const PaymentBubble = React.memo(({ content, isMe }: { content: string; isMe: bo
     amount = raw;
   }
   return (
-    <div className={`${CARD} min-w-[220px] max-w-[300px] p-4`}>
+    <div className={`${CARD} min-w-[min(220px,70vw)] max-w-[300px] p-4`}>
       <CardLabel icon={<Wallet size={13} strokeWidth={2} />}>{isMe ? tr("You sent a payment") : tr("Payment received")}</CardLabel>
       <p className="text-[24px] font-semibold tracking-[-0.02em] tabular-nums text-[#141900] mt-2.5">
         {amount || '0'} {token && <span className="text-[15px] font-medium text-[#626554]">{token}</span>}
@@ -257,7 +257,7 @@ const TipBubble = React.memo(({ content, isMe }: { content: string; isMe: boolea
     amount = raw;
   }
   return (
-    <div className={`${CARD} min-w-[220px] max-w-[300px] p-4`}>
+    <div className={`${CARD} min-w-[min(220px,70vw)] max-w-[300px] p-4`}>
       <CardLabel icon={<Heart size={13} strokeWidth={2} />}>{isMe ? tr("You sent a tip") : tr("Tip received")}</CardLabel>
       <p className="text-[24px] font-semibold tracking-[-0.02em] tabular-nums text-[#141900] mt-2.5">
         {amount || '0'} {token && <span className="text-[15px] font-medium text-[#626554]">{token}</span>}
@@ -958,7 +958,8 @@ const MessageBubbleBody = React.memo(({
             </span>
           ))}
 
-          <div className="relative">
+          {/* Never wider than the bubble's share of the chat: with large text a quoted line pushed the message off the screen. */}
+          <div className="relative max-w-full">
             <AnimatePresence>
               {showTapback && (
                 <TapbackPicker isMe={isMe} onReact={(e) => onReact(msg.id, e)} onClose={() => setShowTapback(false)} />
@@ -1085,7 +1086,7 @@ const MessageBubbleBody = React.memo(({
                     href={attachment.url}
                     download={attachment.name}
                     onClick={e => e.stopPropagation()}
-                    className={`${CARD} flex items-center gap-3 px-3.5 py-3 min-w-[220px] max-w-[300px] hover:border-[#d3d4ce] transition-colors`}
+                    className={`${CARD} flex items-center gap-3 px-3.5 py-3 min-w-[min(220px,70vw)] max-w-[300px] hover:border-[#d3d4ce] transition-colors`}
                   >
                     <span className="w-10 h-10 rounded-xl lg-recessed text-[#141900] flex items-center justify-center shrink-0" aria-hidden="true">
                       <FileText size={18} strokeWidth={1.8} />
@@ -1130,7 +1131,7 @@ const MessageBubbleBody = React.memo(({
                   <button
                     type="button"
                     onClick={jumpToReply}
-                    className={`flex items-stretch gap-2 mb-1.5 -mx-1 px-2 py-1.5 rounded-xl text-left max-w-[260px] transition-colors ${
+                    className={`flex items-stretch gap-2 mb-1.5 -mx-1 px-2 py-1.5 rounded-xl text-left max-w-[min(260px,100%)] transition-colors ${
                       isMe ? 'bg-white/10 hover:bg-white/15' : 'lg-recessed hover:bg-[#e8e8e6]'
                     }`}
                   >
