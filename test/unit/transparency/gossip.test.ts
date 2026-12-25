@@ -26,7 +26,7 @@ const hold = (name: string) => { phones[current] = { ...localStorage }; localSto
 let current = 'ana';
 /** One conversation seen by both. */
 let chat: { senderInboxId: string; content: string }[];
-const client = (inboxId: string, broken = false) => ({ inboxId, conversations: { getDmByInboxId: async (to: string) => (to === 'nobody' ? null : { id: 'dm', messages: async () => [...chat], send: async (content: string) => { if (broken) throw new Error('offline'); chat.push({ senderInboxId: inboxId, content }); } }) } });
+const client = (inboxId: string, broken = false) => ({ inboxId, conversations: { getDmByInboxId: async (to: string) => (to === 'nobody' ? null : { id: 'dm', messages: async (o: { limit: bigint; direction?: number }) => (o.direction === 1 ? [...chat].reverse() : [...chat]).slice(0, Number(o.limit)), send: async (content: string) => { if (broken) throw new Error('offline'); chat.push({ senderInboxId: inboxId, content }); } }) } });
 
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_NAMES_LOG_KEY', publicKeyOf(KEY));
@@ -47,6 +47,16 @@ describe('two people compare what they saw', () => {
     expect(await review(NOW, from(honest))).toEqual([]);
     expect(headSeen()!.size).toBe(30);
     expect(await review(NOW, async () => { throw new Error('nothing is waiting'); })).toEqual([]);
+  });
+
+  it('in a long chat too: it is the last messages that are read, not the first ones', async () => {
+    chat = [...Array.from({ length: 90 }, (_, i) => ({ senderInboxId: i % 2 ? 'ana' : 'bob', content: `message ${i}` }))];
+    rememberHead(head(honest, 30));
+    expect(await chatOpened(client('ana'), 'bob', NOW)).toBe(true);
+    hold('bob');
+    await chatOpened(client('bob'), 'ana', NOW);
+    await review(NOW, from(honest));
+    expect(headSeen()!.size).toBe(30);
   });
 
   it('two histories of the same length: found without asking anybody, with evidence that anybody can check', async () => {

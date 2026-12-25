@@ -1,7 +1,7 @@
 # R8 Level 2 Record — Independent Two-Person Payments on Aztec Alpha
 
 > **Status: AWAITING ARCHIVED EVIDENCE FROM THE OPERATOR (23 December 2026).**
-> Per `CLAUDE.md` §5 and `docs/plan/PROTOCOLO_MAESTRO.md` §12, **no hash, block, device, or consent may be invented**. The operator reports that transfers between two non-operator people work (`docs/ALPHA_COMPLETE_HANDOFF.md` §126, `docs/UPGRADE_LOG.md` §738, and direct operator statement on 21 Dec 2026). Public docs (`README.md`, `EVALUATION_DOSSIER.md`, `START_HERE.md`, `TRUST.md`, `SECURITY.md`) upgrade from "operator accounts only" to "Level 2 verified" **only after every field below is filled with real, verifiable evidence**.
+> Per `CLAUDE.md` §5 and `docs/plan/PROTOCOLO_MAESTRO.md` §12, **no hash, block, device, or consent may be invented**. The operator reports that transfers between two non-operator people work (`docs/ALPHA_COMPLETE_HANDOFF.md` §126, `docs/UPGRADE_LOG.md` §738, and direct operator statements on 21 and 25 Dec 2026). Public docs (`README.md`, `EVALUATION_DOSSIER.md`, `START_HERE.md`, `TRUST.md`, `SECURITY.md`) upgrade from "operator accounts only" to "Level 2 verified" **only after every field below is filled with real, verifiable evidence**.
 
 ## Required Fields (`PROTOCOLO_MAESTRO.md` §12)
 
@@ -16,6 +16,8 @@
 | 6b | Payment **B → A** (`txHash`, L2 block, token, date UTC; **no amount required**; note Fee Juice sponsor if any) | `PENDING` | `tx: 0x… · block: … · token: cUSDC|OXDAI · UTC: …` |
 | 7 | Each receiver saw the payment in Activity (F1) and could spend it again | `PENDING` | `[yes/no + screenshot/note]` |
 | 8 | Written consent from both people to publish this record (without amounts or identities) | `PENDING` | `[yes/no + date]` |
+
+A payment made with the site as it is today proves G7 **v2**: v3 is not switched on in any published build (`docs/aztec/G7_V3_IVSK_POSSESSION.md`).
 
 ## Verification Checklist (Once Filled)
 
