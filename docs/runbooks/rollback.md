@@ -34,7 +34,7 @@ Fusionas y no pasa nada. Cada dos horas, `.github/workflows/site-follows-main.ym
 2. Si no hay ninguno nuevo, Railway ya no ve el repositorio: **Settings → Source** → vuelve a conectar `ledgerchatapp/Ledger-Chat`, rama `main`. Si no sale en la lista, da acceso a la app de Railway en GitHub → la organización → Settings → GitHub Apps. Haz lo mismo con `ledger-relay`.
 3. **Deploy**. Comprueba: `node scripts/ops/behind.mjs https://ledgerchat.org`.
 
-Pasó el 25-12-2026: la organización de GitHub cambió de nombre y Railway dejó de publicar sin decirlo, desde las 07:28 hasta pasadas las 09:31 UTC. Si vuelves a cambiar un nombre en GitHub, mira esto el mismo día.
+Pasó el 25-12-2026: la organización de GitHub cambió de nombre y Railway dejó de publicar sin decirlo, desde las 07:28 UTC. Volvió a publicar #815, #817 y #819, pero a las 10:47 UTC seguían sin salir #818 y #820, y los dos servicios seguían apuntando a `humanityledger/Ledger-Chat`: no está arreglado hasta que el paso 2 se hace en los dos. Si vuelves a cambiar un nombre en GitHub, mira esto el mismo día.
 
 ## Medido
 

@@ -15,6 +15,10 @@ Eight pull requests, one per subject, each from `main` 2de0c40. All eight togeth
 | The notices of the server for the operator reach nobody and the log does not say so | Production, 24-12 12:00 to 25-12 10:29 UTC: 233 tries, one every five minutes, the pace of a notice that no channel takes | #827 |
 | The Terms say that verifying is compulsory; the app and the privacy policy say that it is optional | `lib/docs/pages/legal.ts` (OD-8: a proposal until the operator merges it) | #828 |
 
+## Found, and only the operator can change it
+
+**What is merged is not published by itself.** At 10:47 UTC `/api/health` of ledgerchat.org answers `69b7fda` (#819), and `main` is `2de0c40`: #818 and #820, merged at 09:57 and 10:00, have no deployment in Railway. The source of the services `humanity-ledger` and `ledger-relay` is still `humanityledger/Ledger-Chat`, the name of the organization before today. What to do: `docs/runbooks/rollback.md`, «La web no sigue a `main`». None of the eight pull requests reaches the site before that.
+
 ## Evidence of the eight together
 
 | Check | Result |
