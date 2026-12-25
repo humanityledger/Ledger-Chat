@@ -21,13 +21,14 @@ Branch `claude/chat-sin-terceros`. Found by running the real app, with a databas
 | Check | Result |
 |---|---|
 | `scripts/ui/device-keys.mjs`: computer, phone, laptop by camera, Safari's engine | 25 of 25 here, with Chromium playing Safari's part: WebKit cannot be installed in this environment |
-| The same with the real WebKit | `.github/workflows/device-keys.yml`, on every pull request that touches it |
+| The same with the real WebKit, on GitHub | 25 of 25 (pull request #813, job 160016658037): Safari's engine opens what Chrome sealed, and Chrome what Safari sealed. `.github/workflows/device-keys.yml` repeats it on every pull request that touches it |
 | Unit tests | See the pull request |
 
 ## Not verified
 
 - On a real iPhone, iPad or Android phone.
 - Safari with its own passkeys: WebKit has no virtual authenticator, so its passkeys are not in the test.
+- The lost answer in WebKit. The first run (#812) played it there and the computer did not get in; played in Chromium it does. Whether that is WebKit or how the test plays it is not known. Without it, Safari links. If it happens to somebody, the screen says that it failed and a new code works.
 - XMTP itself: the test refuses every outside server, so messages do not open in it.
 
 ## Still true
