@@ -1,0 +1,94 @@
+# Cuenta 1 · camino a producción
+
+Mensajes: que no se pierda ni uno, y pasar a la red propia antes del 1 de febrero de 2027.
+
+Último commit de `main` revisado: `9f1876d` · 25 de diciembre de 2026.
+Revisión interna. No sustituye a una auditoría externa.
+
+## Por dónde voy
+
+| Tarea | Estado | Evidencia | Siguiente paso exacto |
+|---|---|---|---|
+| M0 · Verdad del día uno | Hecho, falta la respuesta del operador | Plan corregido (`docs/plan/PROMPT_XMTP_PROPIO_2026-12-24.md`: T3, T5, T6, T14, T15 y F6). XMTP no ha publicado nada después de 8.0.0 | Decisiones O1 a O8 |
+| M1 · La red propia, lista para gente | Se puede probar entera sin tocar la publicada | El servidor real arranca en el laboratorio con nuestra configuración (`scripts/xmtp/lab/new-network.mjs`) | Medir lo que ocupa un mensaje en la base y la carga con 100, 500 y 1.000 aparatos |
+| M1 · «XMTP door» | Nunca se ha lanzado | 0 ejecuciones en GitHub | El operador: Actions → «XMTP door» → Run workflow |
+| M2 · Un solo sitio que habla con la red | Sin empezar | | `lib/xmtp/contract.ts` a partir de `scripts/xmtp/sdk-map.json`, sin cambiar nada de lo que hace |
+| M6 · Historial, primer punto | **Hecho: se puede** | `docs/audit/XMTP_HISTORY_2026-12-25.md`, 27 de 27 | Tiempo por mensaje en un teléfono; más de 100 MB; sin espacio |
+| C1 · Matriz A | Sin empezar | Abajo | Texto, foto y nota de voz, situaciones 1 a 6 |
+
+## Hallazgos
+
+| Id | Gravedad | Qué ve la persona | Estado | Propuesta | Test |
+|---|---|---|---|---|---|
+| C1-001 | Bloqueante | El móvil cierra la app mientras guarda un mensaje y los chats no vuelven a abrirse en ese dispositivo, aunque siguen ahí | Arreglado, pendiente de fusionar | #835 | `test/unit/xmtp/db-rollback.test.ts`, `scripts/xmtp/cut-writes.mjs`, `scripts/xmtp/rollback-browser.mjs` |
+| C1-002 | Alto | Al cargar un historial largo en la red nueva, el chat no contesta hasta que termina: unos 20 s por cada 1.000 mensajes en un ordenador | Abierto, de XMTP. La app tiene que avisar y dejar hacerlo después | F6 del plan | `scripts/xmtp/history-migration.mjs` |
+| C1-003 | Medio | Un mensaje que estaba sin enviar el día del cambio no saldría nunca | Abierto. Se resuelve en M6 | | |
+
+## Matriz A
+
+Cada casilla: **ok** · **falla (id)** · **n/a** (con su motivo) · **·** sin verificar. Contra la red de hoy; se repite entera contra la propia en M5.
+
+| Tipo | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| texto corto | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| texto de 100 KB | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| solo emoji | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| respuesta | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| editado | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| borrado para mí | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| borrado para todos | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| reacción | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| reenviado | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| foto | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| vídeo | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| nota de voz | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| archivo | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| GIF o sticker | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| encuesta | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| contacto | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| programado | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| que desaparece | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| artículo | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| regalo | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| tarjeta de pago recibida | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+
+Situaciones: **1** Los dos con la app abierta · **2** Quien recibe la tiene cerrada una hora · **3** Quien envía pierde la red antes de publicar · **4** La pierde durante la publicación · **5** La pierde después, antes de la confirmación · **6** Cierra la app en mitad del envío · **7** Quien envía tiene dos pestañas · **8** Quien envía tiene teléfono y ordenador · **9** Aparato añadido después del mensaje · **10** Reloj adelantado o atrasado · **11** Quien recibe ha bloqueado a quien envía · **12** Primera vez que se escriben · **13** Quien recibe no tiene aparato registrado · **14** Teléfono sin espacio · **15** La sesión caduca con mensajes pendientes · **16** Versión nueva publicada con la app abierta.
+
+## Puertas mías
+
+| Puerta | Estado | Prueba |
+|---|---|---|
+| P1 ● El chat funciona en la red propia | Rojo. Un privado y un grupo ya van y vienen en el laboratorio con el cliente nuevo; ninguna pantalla lo usa todavía | `scripts/xmtp/history-migration.mjs` |
+| P2 ● 1.000 mensajes con cortes de red: cero perdidos, cero repetidos, mismo orden | Sin verificar | |
+| P3 ● Dos teléfonos reales | Sin verificar. Lo hace el operador con la lista | |
+
+## Pido a la cuenta 2
+
+- En `app/api/chat/delivery-report/route.ts`, añade `db_cut_change` a los tipos que se aceptan. Hoy solo queda en el dispositivo, y así se sabría a cuánta gente le pasaba C1-001.
+
+## Pido a la cuenta 3
+
+- Una pantalla para el cambio de red con cuatro estados: preparando, cargando tu historial (puede tardar), más tarde, y no se ha podido. El texto y los datos los pongo yo en M7.
+
+## Pido al operador
+
+- Las decisiones O1 a O8.
+- Lanzar «XMTP door» en GitHub.
+- Un iPhone y un Android para medir el tiempo de carga del historial.
+
+## Intentado y no cae
+
+- Convertir el historial con el SDK antiguo abierto, con otro nombre, con otra clave, dos veces, sin red y cortando a mitad: los ficheros antiguos no cambian nunca.
+- Cortar la propia reparación de C1-001 en cada una de sus escrituras: la siguiente vez termina igual.
+
+## Cómo repetirlo
+
+```bash
+npm install --no-save playwright-core
+CHROMIUM=/ruta/a/chrome node scripts/xmtp/cut-writes.mjs 40
+CHROMIUM=/ruta/a/chrome node scripts/xmtp/rollback-browser.mjs
+# Con la red propia: PostgreSQL 17 y el servidor (imagen oficial, o compilado de github.com/xmtp/libxmtp)
+LAB_XMTP_DATABASE=postgresql://… LAB_XMTP_IMAGE=ghcr.io/xmtp/backend:8.0.0-rc5 node scripts/xmtp/history-migration.mjs 2000
+```
+
+Sin acceso a `ghcr.io`, el servidor se compila: `git clone --branch release/8.0.0-final.9d8d12a1cd https://github.com/xmtp/libxmtp`, `cargo build --locked -p xmtp_backend --bin xmtp-backend` (necesita `protoc` y Rust 1.94 o posterior; unos 30 minutos con dos núcleos) y `LAB_XMTP_BIN=…/target/debug/xmtp-backend`.
