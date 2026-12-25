@@ -12,6 +12,10 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 25-Dic (Claude): auditoría de la web y de la app de Android antes de la prueba cerrada de Google Play | #821 a #828, una rama por tema
+  - Verificado: las ocho ramas juntas, `npx vitest run`: 7.286 pasan; falla 1 y no cargan 8 ficheros, los mismos que en `main` sin cliente de Prisma. `tsc`: sin líneas nuevas. Se fusionan sin conflicto en cualquier orden. Detalle: `docs/audit/VERIFICATION_2026-12-25_GOOGLE_PLAY.md`.
+  - #828 cambia texto legal (OD-8): es una propuesta hasta que el operador la fusione.
+  - Falta: reconectar Railway a `ledgerchatapp/Ledger-Chat` (sin eso, lo fusionado no se publica), un Android real, la huella con la que firma Google Play, y que al operador le lleguen los avisos del servidor.
 - [~] SESSION 25-Dic (Claude): una cuenta en varios dispositivos, probada con la app de verdad; el chat deja de avisar a servidores ajenos; textos que aún decían «cifrado» | claude/chat-sin-terceros
   - Verificado: `scripts/ui/device-keys.mjs` 25 de 25 con Postgres, Redis y llaves de acceso virtuales, en GitHub con el WebKit de verdad (#813). Fusionado por el operador en #812. `npx vitest run`: cifras en la propuesta. Detalle: `docs/audit/VERIFICATION_2026-12-25_SEVERAL_DEVICES.md`.
   - No se toca ninguna derivación de claves, ni la cartera (`test/unit/design/protected-surfaces.test.ts` en verde sin cambiar su lista), ni la puerta de Oxide.
