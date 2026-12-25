@@ -11,9 +11,9 @@
  * the names of their products (scripts/check-forbidden-copy.mjs).
  */
 export const INDEPENDENCE_NOTICE =
-  'Ledger Chat is an independent open-source project. It is not affiliated with, endorsed by or connected to Ledger SAS or Ledger hardware wallets. We will never ask for your recovery phrase.';
+  'Ledger Chat is an independent open source project. It is not affiliated with, endorsed by or connected to Ledger SAS or Ledger hardware wallets. We will never ask for your recovery phrase.';
 
 export const INDEPENDENCE_QUESTION = {
   q: 'Is Ledger Chat made by the company behind Ledger hardware wallets?',
-  a: 'No. Ledger Chat is an independent open-source project, with no connection to Ledger SAS or its products. We will never ask for your recovery phrase. If someone does in our name, do not answer, and tell us.',
+  a: 'No. Ledger Chat is an independent open source project, with no connection to Ledger SAS or its products. We will never ask for your recovery phrase. If someone does in our name, do not answer, and tell us.',
 } as const;

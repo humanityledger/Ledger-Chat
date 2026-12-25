@@ -38,8 +38,7 @@ projects so that the product can refer to them. They belong to their owners
 and are not licensed under MIT or Apache-2.0 by us:
 
   * public/brand/aztec/, public/aztec-logo-black.png,
-    public/aztec-execution-flow.jpg, public/aztec-kernel-circuit.jpg,
-    public/aztec_x_ledger_partnership.svg (Aztec)
+    public/aztec-execution-flow.jpg, public/aztec-kernel-circuit.jpg (Aztec)
   * public/wallets/ (MetaMask, Coinbase Wallet, Rainbow, Trust Wallet)
 
 Animations. The origin of the Lottie files in public/lottie/ is not recorded

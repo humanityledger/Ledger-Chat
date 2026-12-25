@@ -1229,6 +1229,12 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - Evidence: docs/audit/VERIFICATION_2026-12-25_NAMES.md, _SAME_BUILD.md, _SOLVENCY_VAULT.md. No outside review of any of it.
 - #789 left own-installations.test.ts red in main: only nearby suites had been run. Fixed in #792.
 
+## 25 Dec 2026 — The front page of the repository (claude/readme-portada)
+- README rewritten with a cover, screens and diagram drawn from assets/readme (scripts/ui/readme-images.mjs). No user count, throughput or record is claimed; the load test is still not run.
+- Corrected: the README said that a transfer does not show who paid. The account that pays the fee is public.
+- The independence notice loses its hyphen in every place at once. NOTICE no longer names a deleted image.
+- Evidence: docs/audit/VERIFICATION_2026-12-25_README.md.
+
 ## 25 Dec 2026 — One name, and no retired token (claude/marca-ledger-chat)
 - The former name of the project and its logo are gone from the site, the app, the emails, the workflows and the five languages; X is @ledgerchatapp; the credit reads "Ledger Chat. Built on Aztec Network."
 - The retired test token is gone by name from code, wallet tools, docs, tests and contracts. The wallet leaves it out by address (isRetiredToken), and the build check reports a variable that still names it.

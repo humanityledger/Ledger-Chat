@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" font-family="Geist, 'Helvetica Neue', Arial, sans-serif">
+  <title>Ledger Chat architecture: messages over XMTP, private payments proved on the device and settled on Aztec</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#141900"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#93958a"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="680" rx="28" fill="#fff9f2"/>
+
+  <text x="40" y="56" font-size="34" font-weight="400" font-family="Martel, Georgia, serif" letter-spacing="-1.5" fill="#141900">Ledger Chat</text>
+  <text x="40" y="82" font-size="16" fill="#626554">Messages over XMTP. Private payments proved on your device and settled on Aztec.</text>
+
+  <!-- Device -->
+  <rect x="40" y="118" width="420" height="440" rx="18" fill="#f9f3ea" stroke="#141900" stroke-width="2"/>
+  <text x="64" y="154" font-size="13" font-weight="700" letter-spacing="1.5" fill="#141900">YOUR DEVICE · THE BROWSER</text>
+
+  <rect x="64" y="174" width="372" height="74" rx="12" fill="#fff9f2" stroke="#d3d4ce"/>
+  <text x="84" y="204" font-size="17" font-weight="600" fill="#141900">Wallet</text>
+  <text x="84" y="228" font-size="14" fill="#626554">Signs. Private keys never leave the device.</text>
+
+  <rect x="64" y="262" width="372" height="74" rx="12" fill="#fff9f2" stroke="#d3d4ce"/>
+  <text x="84" y="292" font-size="17" font-weight="600" fill="#141900">Message store</text>
+  <text x="84" y="316" font-size="14" fill="#626554">Local SQLite. Not encrypted by the SDK.</text>
+
+  <rect x="64" y="350" width="372" height="74" rx="12" fill="#fff9f2" stroke="#d3d4ce"/>
+  <text x="84" y="380" font-size="17" font-weight="600" fill="#141900">G7 peer check</text>
+  <text x="84" y="404" font-size="14" fill="#626554">The payee is the Aztec address bound to this chat.</text>
+
+  <rect x="64" y="438" width="372" height="98" rx="12" fill="#c8fa00" stroke="#141900" stroke-width="2"/>
+  <text x="84" y="468" font-size="17" font-weight="600" fill="#141900">Aztec PXE (WebAssembly)</text>
+  <text x="84" y="492" font-size="14" fill="#292e17">Builds the zero knowledge proof locally.</text>
+  <text x="84" y="514" font-size="14" fill="#292e17">Amount and recipient stay private.</text>
+
+  <!-- XMTP -->
+  <rect x="600" y="118" width="300" height="134" rx="18" fill="#fff9f2" stroke="#141900" stroke-width="2"/>
+  <text x="624" y="154" font-size="13" font-weight="700" letter-spacing="1.5" fill="#141900">XMTP NETWORK</text>
+  <text x="624" y="184" font-size="15" fill="#4b4f3b">Relays MLS ciphertext</text>
+  <text x="624" y="206" font-size="15" fill="#4b4f3b">(RFC 9420). Sees who talks</text>
+  <text x="624" y="228" font-size="15" fill="#4b4f3b">to whom, not what.</text>
+
+  <!-- Aztec -->
+  <rect x="600" y="386" width="300" height="172" rx="18" fill="#c8fa00" stroke="#141900" stroke-width="2"/>
+  <text x="624" y="424" font-size="13" font-weight="700" letter-spacing="1.5" fill="#141900">AZTEC NETWORK · ALPHA</text>
+  <text x="624" y="456" font-size="15" fill="#292e17">Verifies the proof, stores</text>
+  <text x="624" y="478" font-size="15" fill="#292e17">private notes and nullifiers.</text>
+  <text x="624" y="510" font-size="15" fill="#292e17">Public: a transaction</text>
+  <text x="624" y="532" font-size="15" fill="#292e17">happened, and its fee.</text>
+
+  <!-- Ethereum -->
+  <rect x="980" y="424" width="180" height="112" rx="18" fill="#fff9f2" stroke="#141900" stroke-width="2"/>
+  <text x="1002" y="460" font-size="13" font-weight="700" letter-spacing="1.5" fill="#141900">ETHEREUM</text>
+  <text x="1002" y="490" font-size="15" fill="#292e17">Settles the</text>
+  <text x="1002" y="512" font-size="15" fill="#292e17">rollup.</text>
+
+  <!-- Server -->
+  <rect x="980" y="118" width="180" height="200" rx="18" fill="#fff9f2" stroke="#93958a" stroke-dasharray="6 5" stroke-width="2"/>
+  <text x="1002" y="154" font-size="13" font-weight="700" letter-spacing="1.5" fill="#626554">LEDGER CHAT</text>
+  <text x="1002" y="172" font-size="13" font-weight="700" letter-spacing="1.5" fill="#626554">SERVER</text>
+  <text x="1002" y="200" font-size="14" fill="#626554">Sign in, presence,</text>
+  <text x="1002" y="220" font-size="14" fill="#626554">encrypted files,</text>
+  <text x="1002" y="240" font-size="14" fill="#626554">public posts.</text>
+  <text x="1002" y="270" font-size="14" fill="#626554">No keys. No direct</text>
+  <text x="1002" y="290" font-size="14" fill="#626554">message content.</text>
+
+  <!-- Arrows -->
+  <path d="M460 300 C 530 300, 540 177, 596 177" fill="none" stroke="#141900" stroke-width="2" marker-end="url(#a)"/>
+  <text x="472" y="328" font-size="13" fill="#141900">messages</text>
+  <text x="472" y="344" font-size="13" fill="#626554">ciphertext only</text>
+
+  <path d="M436 487 L 596 487" fill="none" stroke="#141900" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="470" y="474" font-size="13" fill="#141900">payment</text>
+  <text x="470" y="508" font-size="13" fill="#626554">proof + encrypted</text>
+  <text x="470" y="524" font-size="13" fill="#626554">notes + public fee</text>
+
+  <path d="M900 480 L 976 480" fill="none" stroke="#141900" stroke-width="2" marker-end="url(#a)"/>
+
+  <path d="M460 140 L 540 140 L 540 104 L 1070 104 L 1070 114" fill="none" stroke="#93958a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#g)"/>
+  <text x="760" y="96" font-size="13" fill="#626554">sign in, presence, encrypted files</text>
+
+  <!-- Footer -->
+  <line x1="40" y1="590" x2="1160" y2="590" stroke="#e8e8e6"/>
+  <text x="40" y="620" font-size="14" fill="#141900"><tspan font-weight="700">Never leaves the device:</tspan> private keys, direct message plaintext, payment amount and recipient.</text>
+  <text x="40" y="646" font-size="14" fill="#626554">Closed cUSDC beta on Aztec Alpha, capped per payment. No external audit yet. Not affiliated with Aztec Labs or XMTP Labs.</text>
+</svg>
