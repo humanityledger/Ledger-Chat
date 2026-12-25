@@ -40,8 +40,10 @@ const STARTED_AT = new Date();
 
 const MIGRATIONS_DIR = path.join(__dirname, '..', 'prisma', 'migrations');
 const SUPERSEDED = path.join(__dirname, '..', 'prisma', 'superseded-migrations.json');
+// Read at each call: pickMigrationConnection() changes the address after this file is loaded. As a constant (until 25 Dec 2026) the
+// CLI kept the address of PgBouncer while the log said «directly», and each migrate left its lock behind for the next deploy.
 // npx prints an "update available" banner on stderr: noise in the deploy logs, never a problem.
-const CLI_ENV = { ...process.env, NPM_CONFIG_UPDATE_NOTIFIER: 'false', NO_UPDATE_NOTIFIER: '1' };
+const cliEnv = () => ({ ...process.env, NPM_CONFIG_UPDATE_NOTIFIER: 'false', NO_UPDATE_NOTIFIER: '1' });
 
 function sslFor(databaseUrl) {
   const isLocalhost = databaseUrl.includes('localhost') || databaseUrl.includes('127.0.0.1');
@@ -96,7 +98,7 @@ function cli(args) {
   const left = budgetLeft(STARTED_AT, process.env.PREDEPLOY_BUDGET_S);
   if (left < 5000) throw new Error('pre-deploy budget exhausted');
   // Output is shown as before and also kept, so a P1002 can be told apart from other failures.
-  const r = spawnSync('npx', ['prisma', ...args.split(' ')], { encoding: 'utf8', timeout: Math.min(120000, left), env: CLI_ENV });
+  const r = spawnSync('npx', ['prisma', ...args.split(' ')], { encoding: 'utf8', timeout: Math.min(120000, left), env: cliEnv() });
   if (r.stdout) process.stdout.write(r.stdout);
   if (r.stderr) process.stderr.write(r.stderr);
   if (r.status !== 0) {
