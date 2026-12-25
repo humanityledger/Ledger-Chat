@@ -234,6 +234,18 @@ unconstrained fn one_id_is_one_vault() {
     lock_as(s, s.ana, VAULT, 1, until, 12);
 }
 
+#[test(should_fail_with = "zero vault id")]
+unconstrained fn a_vault_needs_an_id() {
+    let s = setup();
+    lock_as(s, s.ana, 0, 1, s.env.last_block_timestamp() + LOCK, 11);
+}
+
+#[test(should_fail_with = "the day is in the past")]
+unconstrained fn a_vault_that_opens_yesterday_is_refused() {
+    let s = setup();
+    lock_as(s, s.ana, VAULT, 1, s.env.last_block_timestamp() - 1, 11);
+}
+
 #[test(should_fail_with = "zero amount")]
 unconstrained fn an_empty_vault_is_refused() {
     let s = setup();

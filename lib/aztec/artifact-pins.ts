@@ -36,6 +36,13 @@ export const AZTEC_ARTIFACT_PINS: readonly ArtifactPin[] = Object.freeze([
     noirVersion: "1.0.0-rc.3",
   },
   {
+    contract: "SolvencyVault",
+    crate: "solvency_vault",
+    artifact: "contracts/aztec/solvency_vault/target/solvency_vault-SolvencyVault.json",
+    sha256: "f15f7c1ec1173d466a2719e283cda7569dda0394ba5cb8020a650bb05fdc9a20",
+    noirVersion: "1.0.0-rc.3",
+  },
+  {
     contract: "PaymentStream",
     crate: "streams",
     artifact: "contracts/aztec/streams/target/payment_stream-PaymentStream.json",

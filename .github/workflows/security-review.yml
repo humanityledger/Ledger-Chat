@@ -225,7 +225,7 @@ jobs:
         if: github.event_name == 'schedule' || inputs.deep
         run: |
           set -uo pipefail
-          for c in escrow streams portal_token identity; do
+          for c in escrow streams portal_token identity solvency_vault; do
             node scripts/security/noir-mutate.mjs --crate "contracts/aztec/$c" --max 25 --seed 18112026 | tee "noir-mutation-$c.log"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

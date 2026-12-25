@@ -11,6 +11,9 @@
     "PrivateEscrow.claim": 14122,
     "PrivateEscrow.deposit": 42120,
     "PrivateEscrow.refund": 13252,
+    "SolvencyVault.attest": 39391,
+    "SolvencyVault.lock": 8732,
+    "SolvencyVault.release": 12248,
     "TestIdentityApp.claim_for": 6621,
     "TestToken.mint_to_private": 25877,
     "TestToken.transfer_in_private": 102757

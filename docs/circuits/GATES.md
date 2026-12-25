@@ -19,11 +19,14 @@ circuits come on top of these numbers and are the same for every app.
 | `PortalToken.claim_private` | 8,792 | 51,972 |
 | `PaymentStream.create_stream` | 7,515 | 46,102 |
 | `PrivateEscrow.deposit` | 7,542 | 42,120 |
+| `SolvencyVault.attest` | 8,470 | 39,391 |
 | `TestToken.mint_to_private` | 5,379 | 25,877 |
 | `PaymentStream.cancel` | 4,128 | 14,927 |
 | `PrivateEscrow.claim` | 4,275 | 14,122 |
 | `PrivateEscrow.refund` | 3,645 | 13,252 |
+| `SolvencyVault.release` | 3,265 | 12,248 |
 | `IdentityCredential.verify_and_claim` | 1,817 | 10,149 |
+| `SolvencyVault.lock` | 1,530 | 8,732 |
 | `TestIdentityApp.claim_for` | 1,052 | 6,621 |
 
 `deployments/aztec-gate-budget.json` records these numbers. The "Aztec contracts" workflow measures every

@@ -1,8 +1,8 @@
 # ADR 006: Cómo demostrar «tengo al menos X» desde la private wallet sin revelar el saldo
 
-Estado: **propuesta, espera al operador y a respuestas de Aztec Labs (Q11 a Q15 en `docs/AZTEC_DECISIONS.md`)** · Fecha: 17/12/2026 · Dueño: el operador · Clase PROTOCOLO: (d) propuesta nuestra · Prompt: `docs/plan/PROMPT_PAGOS_SOLVENCIA_Y_POSTCUANTICO.md` C.0
+Estado: **opción 4 en código desde el 25/12/2026 (`contracts/aztec/solvency_vault`), sin desplegar en ninguna red; las demás esperan a Aztec Labs (Q11 a Q15 en `docs/AZTEC_DECISIONS.md`)** · Fecha: 17/12/2026 · Dueño: el operador · Clase PROTOCOLO: (d) propuesta nuestra · Prompt: `docs/plan/PROMPT_PAGOS_SOLVENCIA_Y_POSTCUANTICO.md` C.0
 
-No hay código de producto en esta fase. Este documento existe para que nadie construya el circuito antes de saber si una de las opciones es posible sin tocar claves.
+No hay código de producto: el chat no usa ninguna de estas opciones. Este documento existe para que nadie construya el circuito antes de saber si una de las opciones es posible sin tocar claves.
 
 ## Contexto
 
@@ -65,3 +65,30 @@ No produce nada verificable por un tercero. Si alguna vez se muestra, la interfa
 2. Autorizar `SolvencyVault` en testnet.
 3. Número máximo de peticiones de prueba por contacto y día.
 4. Enviar Q11 a Q15 a Aztec Labs, y por qué canal.
+
+## Opción 4, construida (25/12/2026)
+
+El operador pidió seguir con lo que hace única a la app. De las cuatro opciones es la que no depende de nadie, y al construirla cambió para mejor en dos puntos:
+
+- **La respuesta es una nota, no un fichero.** `attest` crea una nota que solo puede leer quien preguntó. Si la nota está en su dispositivo es porque la red aceptó la transacción, y la red solo la acepta si la bóveda existe, no se ha gastado y cubre lo que se afirma. Quien pregunta no necesita un verificador propio ni la raíz de estado de dos fuentes: **Q12 deja de bloquear esta opción**, y también el formato de la prueba (Q14), que es el de Aztec en cada momento.
+- **Dice hasta cuándo es verdad.** El dinero no puede salir antes de su día, así que la respuesta sigue siendo cierta aunque se lea tarde.
+
+| Función | Puertas | Qué hace |
+|---|---:|---|
+| `lock` | 8.732 | Guarda mis tokens hasta un día (31 días como mucho). Aparte va la transferencia del token |
+| `attest` | 39.391 | Le dice a una persona «al menos X, hasta tal día» |
+| `release` | 12.248 | Me lo devuelve todo pasado el día. Aparte va la transferencia del token |
+
+Medidas con Barretenberg sobre el artefacto compilado (`deployments/aztec-gate-budget.json`). Una transferencia privada del token son 102.757: responder cuesta menos que pagar. Falta medir el tiempo en un móvil.
+
+**Lo que ve cada uno.** Quien pregunta: el umbral, el día y quién responde. Nunca la cantidad. La red: que hubo una transacción de esta bóveda, su comisión y quién la pagó.
+
+**Lo que no dice.** Que el dinero esté reservado para quien pregunta (una bóveda puede responder a muchos), ni que no sea prestado.
+
+**Antes de usarla en el chat:**
+
+1. Desplegarla en testnet, una bóveda por persona, con sus claves (como `PrivateEscrow`, `lib/aztec/keyed-deploy.ts`).
+2. Que el dispositivo de quien pregunta compruebe por sí mismo la clase y el token de la bóveda a partir de su dirección, y que `holder` sea la dirección de su contacto (G7). Sin eso, una bóveda falsa podría decir cualquier cosa.
+3. Atar `ctx_hash` a `contextDigest` de `lib/attest/messages.ts` y añadir el sistema a `PROOF_SYSTEMS`.
+4. En Alpha no se despliega: ADR 005 y 007. Las pruebas de Aztec siguen siendo sobre BN254 (`/docs/bn254`): quien pudiera falsificarlas podría inventar una respuesta.
+
