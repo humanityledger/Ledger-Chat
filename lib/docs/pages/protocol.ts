@@ -47,7 +47,7 @@ export const architecture: DocPage = {
       items: [
         "Requests that change data must come from our own origin, which blocks cross site request forgery.",
         "A content security policy with a fresh nonce on every request limits which scripts the page can run.",
-        "An account that has not passed ZKPassport is sent to verification before any page of the app or protected route answers it.",
+        OPEN ? "An account that has not passed ZKPassport is refused by the pages and routes where new money starts, such as the payments beta." : "An account that has not passed ZKPassport is sent to verification before any page of the app or protected route answers it.",
         "Sign in, device linking and PIN checks are rate limited. The sign in, verification and add a device routes count per device rather than per network address, so people behind one mobile network do not share a limit.",
       ],
     },
@@ -57,7 +57,7 @@ export const architecture: DocPage = {
       head: ["Service", "Used for", "What it receives"],
       strongFirst: true,
       rows: [
-        ["ZKPassport", "Showing that each account belongs to one person", "Its app on your phone reads your document and makes the proof. Our server checks the proof itself; when its own verifier cannot decide, it asks ZKPassport's verifier service, which then receives that proof."],
+        ["ZKPassport", OPEN ? "Showing that a verified account belongs to one person" : "Showing that each account belongs to one person", "Its app on your phone reads your document and makes the proof. Our server checks the proof itself; when its own verifier cannot decide, it asks ZKPassport's verifier service, which then receives that proof."],
         ["XMTP", "Delivering direct messages", "Encrypted messages and the time they were sent."],
         ["Reown WalletConnect", "Connecting wallets, for older accounts and public payments", "Your wallet address and connection requests."],
         ["Resend", "Sending the emails you ask for: the closed beta application, email alerts and the newsletter", "The email address you give and the message."],
@@ -275,7 +275,7 @@ export const whitepaper: DocPage = {
     { t: "h2", text: "Abstract", id: "abstract" },
     {
       t: "p",
-      text: "Ledger Chat is a communication platform in which each account belongs to one verified person. The account is opened with a passkey held on the person's own devices, and its uniqueness is shown once with a zero knowledge proof that ZKPassport makes from the chip of a passport or identity card. It offers direct messages encrypted with MLS through the XMTP network, communities, WebRTC calls, public payments signed by a wallet the user connects, and private payments on Aztec. This paper describes each subsystem, states what each party can observe, and lists the properties the system does not yet provide.",
+      text: OPEN ? "Ledger Chat is a communication platform in which an account is opened with a passkey held on the person's own devices. A zero knowledge proof that ZKPassport makes from the chip of a passport or identity card can show, once, that the account belongs to one real person: it adds the verified seal and is required to send cUSDC, not to chat. It offers direct messages encrypted with MLS through the XMTP network, communities, WebRTC calls, public payments signed by a wallet the user connects, and private payments on Aztec. This paper describes each subsystem, states what each party can observe, and lists the properties the system does not yet provide." : "Ledger Chat is a communication platform in which each account belongs to one verified person. The account is opened with a passkey held on the person's own devices, and its uniqueness is shown once with a zero knowledge proof that ZKPassport makes from the chip of a passport or identity card. It offers direct messages encrypted with MLS through the XMTP network, communities, WebRTC calls, public payments signed by a wallet the user connects, and private payments on Aztec. This paper describes each subsystem, states what each party can observe, and lists the properties the system does not yet provide.",
     },
     { t: "h2", text: "1. Design goals", id: "goals" },
     {
@@ -312,7 +312,7 @@ export const whitepaper: DocPage = {
     },
     {
       t: "p",
-      text: "Only an account verified with ZKPassport can link a computer. When the computer needs a signature by the account key, to register its own XMTP installation or to open the private wallet, it sends the request through our server sealed with AES-256-GCM under the channel key, with the request identifier and its kind bound as associated data, so an answer cannot be replayed onto another request. The phone states what the signature is for and signs only on approval, which in a passkey account means a new biometric check. A computer cannot link further devices or answer requests. The phone lists linked computers and unlinks any of them at once by revoking its session token; at most five are linked, and a link lasts seven days.",
+      text: OPEN ? "A phone that holds the account can link a computer, verified or not. When the computer needs a signature by the account key, to register its own XMTP installation or to open the private wallet, it sends the request through our server sealed with AES-256-GCM under the channel key, with the request identifier and its kind bound as associated data, so an answer cannot be replayed onto another request. The phone states what the signature is for and signs only on approval, which in a passkey account means a new biometric check. A computer cannot link further devices or answer requests. The phone lists linked computers and unlinks any of them at once by revoking its session token; at most five are linked, and a link lasts seven days." : "Only an account verified with ZKPassport can link a computer. When the computer needs a signature by the account key, to register its own XMTP installation or to open the private wallet, it sends the request through our server sealed with AES-256-GCM under the channel key, with the request identifier and its kind bound as associated data, so an answer cannot be replayed onto another request. The phone states what the signature is for and signs only on approval, which in a passkey account means a new biometric check. A computer cannot link further devices or answer requests. The phone lists linked computers and unlinks any of them at once by revoking its session token; at most five are linked, and a link lasts seven days.",
     },
     { t: "figure", kind: "device-link", caption: "Figure 1. Linking a computer from the phone. The server relays ciphertext and holds no key that opens it." },
     { t: "h3", text: "2.2 One person, one account", id: "personhood" },

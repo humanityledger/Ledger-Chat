@@ -18,6 +18,7 @@ import { Notice, PrimaryButton, TextButton, shortHex } from '@/components/zk/wal
 import { useSystemSignOut } from '@/hooks/useSystemSignOut';
 import { invalidateCusdcBeta } from '@/lib/beta/cusdc-beta-client';
 import { personhoodVerifyUrl } from '@/lib/personhood/config';
+import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 import { ethereumAccessDaysLeft, ethereumAccessOpen } from '@/lib/access/ethereum-wallet';
 import { r6WalletWarning } from '@/lib/access/r6-wallet-warning';
 import { isPasskeySession } from '@/lib/g8/passkeySession';
@@ -135,7 +136,10 @@ export default function EthereumWalletPage() {
           </div>
           {!account.verified && (
             <p className="text-[14px] leading-snug text-[#4b4f3b]">
-              {ethereumAccessOpen()
+              {chatWithoutDocument()
+                ? <>{t('Your account is not verified. The chat and your private wallet open all the same, without the verified seal. Sending cUSDC needs ZKPassport.')}{' '}
+                    <a href="/chat" className="underline">{t('Open the chat')}</a></>
+              : ethereumAccessOpen()
                 ? <>{t('You entered with an Ethereum wallet, without verifying. Until 31 December you can use all of Ledger Chat, without the verified seal.')}{' '}
                     <a href="/chat" className="underline">{t('Open the chat')}</a></>
                 : <>{t('You entered with an Ethereum wallet, without verifying. Only your private wallet opens here.')}{' '}

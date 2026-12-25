@@ -19,7 +19,7 @@ export const overview: DocPage = {
   title: "Ledger Chat documentation",
   summary: "What Ledger Chat is, what it does today, and where to read more.",
   keywords: ["intro", "introduction", "start", "what is", "about", "ledger chat", "begin", "zkpassport"],
-  updated: "2026-11-29",
+  updated: "2026-12-25",
   blocks: [
     {
       t: "p",
@@ -29,7 +29,7 @@ export const overview: DocPage = {
     },
     {
       t: "p",
-      text: "Three ideas shape the product. Your account is a **passkey** held by your own device. Your personhood is proved once with **ZKPassport**, from the chip of a passport or ID card and a face match made on your phone. Your conversations are **encrypted end to end** with the XMTP protocol, and your private payments run on **Aztec**, a privacy network on Ethereum.",
+      text: OPEN ? "Three ideas shape the product. Your account is a **passkey** held by your own device. Proving once with **ZKPassport** that you are one real person, from the chip of a passport or ID card and a face match made on your phone, is optional for chatting: it adds the verified seal and lets you send private payments. Your conversations are **encrypted end to end** with the XMTP protocol, and your private payments run on **Aztec**, a privacy network on Ethereum." : "Three ideas shape the product. Your account is a **passkey** held by your own device. Your personhood is proved once with **ZKPassport**, from the chip of a passport or ID card and a face match made on your phone. Your conversations are **encrypted end to end** with the XMTP protocol, and your private payments run on **Aztec**, a privacy network on Ethereum.",
     },
     {
       t: "p",
@@ -39,7 +39,7 @@ export const overview: DocPage = {
     {
       t: "cards",
       items: [
-        { title: "Quick start", text: "Verify with ZKPassport, open your account with a passkey and start your first conversation.", href: "/docs/quickstart", icon: "rocket" },
+        { title: "Quick start", text: OPEN ? "Open your account with a passkey and start your first conversation." : "Verify with ZKPassport, open your account with a passkey and start your first conversation.", href: "/docs/quickstart", icon: "rocket" },
         { title: "Accounts and sign in", text: "How the passkey, ZKPassport and your devices fit together.", href: "/docs/identity", icon: "key" },
         { title: "Messaging", text: "What is encrypted, what is not, and how to tell the difference.", href: "/docs/ledger-chat", icon: "message" },
         { title: "Architecture", text: "The parts of the system and what each one can see.", href: "/docs/architecture", icon: "server" },
@@ -57,7 +57,7 @@ export const overview: DocPage = {
           ? "Chatting needs only a passkey. ZKPassport, a proof from the chip of a passport or ID card with a face match made on your phone, adds the verified seal and is needed to join a payments beta and send cUSDC. The server refuses a second verified account for the same document or person." 
           : "Every account passes ZKPassport: a proof from the chip of a passport or ID card with a face match, made on your phone. The server refuses a second account for the same document or person. Until 31 December 2026, an account that signs in with an Ethereum wallet may use the app without it and shows no verified seal." },
         { label: "Verified name and gold tick", state: "available", text: "Everyone sees your given name and the initial of your surname, taken from the document, with a gold tick. It cannot be edited." },
-        { label: "Sign in with a passkey", state: "available", text: "After the ZKPassport scan, one touch of Face ID, a fingerprint or Windows Hello opens or creates your account. No wallet and no password." },
+        { label: "Sign in with a passkey", state: "available", text: OPEN ? "One touch of Face ID, a fingerprint or Windows Hello opens or creates your account. No wallet, no document and no password." : "After the ZKPassport scan, one touch of Face ID, a fingerprint or Windows Hello opens or creates your account. No wallet and no password." },
         { label: "Older wallet accounts", state: "partial", text: "Accounts created with an Ethereum wallet before ZKPassport keep signing in with that wallet, from a separate link. They cannot yet be opened with a passkey." },
         { label: "Several devices", state: "available", text: "Add a phone or a computer to your account. Your other device confirms with a pairing code, and the account key travels sealed between your two devices." },
         { label: "Direct messages", state: "available", text: "Encrypted on your device and delivered through the XMTP network." },
@@ -100,7 +100,7 @@ export const quickstart: DocPage = {
   label: "Quick start",
   summary: "Go from nothing to your first private conversation in a few minutes.",
   keywords: ["getting started", "setup", "first steps", "how to", "begin", "tutorial", "install", "download", "zkpassport", "passkey"],
-  updated: "2026-11-29",
+  updated: "2026-12-25",
   blocks: [
     {
       t: "p",
@@ -111,35 +111,43 @@ export const quickstart: DocPage = {
       t: "ul",
       items: [
         "A recent version of Safari, Chrome, Edge, Firefox or Brave.",
-        "The **ZKPassport** app on your phone, from the App Store or Google Play, with your passport, national ID card or residence permit added. The document needs an NFC chip; the app reads it when you hold the phone against the document.",
+        ...(OPEN ? [] : ["The **ZKPassport** app on your phone, from the App Store or Google Play, with your passport, national ID card or residence permit added. The document needs an NFC chip; the app reads it when you hold the phone against the document."]),
         "A device that can make a passkey: Face ID or Touch ID, a fingerprint on Android, Windows Hello, or a security key.",
-        "About five minutes.",
+        OPEN ? "No identity document. Verifying with ZKPassport is optional and can wait." : "About five minutes.",
       ],
     },
     { t: "h2", text: "Create your account" },
     {
       t: "steps",
       items: [
-        {
-          title: "Open Ledger Chat",
-          text: "Go to [ledgerchat.org](/connect). The sign in page shows a code for ZKPassport, and on a phone a button that opens the app.",
-        },
-        {
-          title: "Verify with ZKPassport",
-          text: "Scan the code with the ZKPassport app, or tap the button on your phone. Review what Ledger Chat asks for, then confirm with your face: the app compares it with the photo stored in the chip. The proof is made on your phone.",
-        },
-        {
-          title: "Open your account with a passkey",
-          text: "Back on the page, confirm once with Face ID, a fingerprint or Windows Hello. This creates your passkey and your account the first time, and opens the same account every time after. Safari may ask for a second touch to finish setting up the passkey.",
-        },
-        {
-          title: "See your verified name",
-          text: "Your profile shows your given name and the initial of your surname with a gold tick. Everyone you talk to sees the same name. It comes from the document and cannot be edited.",
-        },
+        ...(OPEN
+          ? [
+            { title: "Open Ledger Chat", text: "Go to [ledgerchat.org](/connect). A short check asks you to follow a light with your finger or the mouse, which slows down automated accounts. If you cannot follow it, there is another way below the board." },
+            { title: "Create your account", text: "Choose **Create my account** and confirm with Face ID, a fingerprint, Windows Hello or your screen lock. This makes a passkey on your device, and that passkey is your account: it opens the same one every time after. Some browsers ask for a second touch to finish." },
+          ]
+          : [
+            {
+              title: "Open Ledger Chat",
+              text: "Go to [ledgerchat.org](/connect). The sign in page shows a code for ZKPassport, and on a phone a button that opens the app.",
+            },
+            {
+              title: "Verify with ZKPassport",
+              text: "Scan the code with the ZKPassport app, or tap the button on your phone. Review what Ledger Chat asks for, then confirm with your face: the app compares it with the photo stored in the chip. The proof is made on your phone.",
+            },
+            {
+              title: "Open your account with a passkey",
+              text: "Back on the page, confirm once with Face ID, a fingerprint or Windows Hello. This creates your passkey and your account the first time, and opens the same account every time after. Safari may ask for a second touch to finish setting up the passkey.",
+            },
+            {
+              title: "See your verified name",
+              text: "Your profile shows your given name and the initial of your surname with a gold tick. Everyone you talk to sees the same name. It comes from the document and cannot be edited.",
+            },
+          ]),
         {
           title: "Start a conversation",
           text: "Search for someone by name or address, or scan their code. Your first message sets up an end to end encrypted conversation between your devices and theirs.",
         },
+        ...(OPEN ? [{ title: "Verify, if you want the gold tick", text: "Install the **ZKPassport** app and add a passport, national ID card or residence permit with an NFC chip. In Ledger Chat open **Settings**, then **Verified identity**. People then see your given name and the initial of your surname with a gold tick, taken from the document. You need it to join a payments beta and to send cUSDC, not to chat." }] : []),
       ],
     },
     {
@@ -154,7 +162,7 @@ export const quickstart: DocPage = {
       items: [
         "**A computer, from your phone:** on the computer choose **Use your phone**, and scan the code with the phone where you are signed in.",
         "**A phone, from your computer:** on the computer open **Settings**, then **Linked devices**, and scan the code with the phone's camera.",
-        "**A device of its own:** verify with ZKPassport on it, then confirm the request on a device where you are already signed in. Both screens show the same pairing code.",
+        OPEN ? "**A device of its own:** on the device where you are signed in open **Settings**, then **Linked devices**, and scan its code with the new one, which makes its own passkey. Both screens show the same pairing code." : "**A device of its own:** verify with ZKPassport on it, then confirm the request on a device where you are already signed in. Both screens show the same pairing code.",
       ],
     },
     { t: "h2", text: "Next steps" },
@@ -182,11 +190,11 @@ export const identity: DocPage = {
   label: "Accounts and sign in",
   summary: "How ZKPassport, your passkey and your devices make one account for one person, and what happens if you lose access.",
   keywords: ["passkey", "zkpassport", "login", "log in", "sign in", "account", "recovery", "lost", "face id", "windows hello", "wallet", "siwe", "session", "identity", "gold tick", "verified"],
-  updated: "2026-11-29",
+  updated: "2026-12-25",
   blocks: [
     {
       t: "p",
-      text: "A Ledger Chat account has two parts that are deliberately kept apart. **Who you are** is proved with ZKPassport, once, and turned into two keyed fingerprints that let the server refuse a second account for the same person. **What opens your account** is a passkey on your device. The server never holds your document, and it never holds a key that could open your account or read your messages.",
+      text: OPEN ? "A Ledger Chat account has two parts that are deliberately kept apart. **What opens your account** is a passkey on your device. **Who you are** is something you may prove once with ZKPassport, for the verified seal and to send private payments; it is turned into two keyed fingerprints that let the server refuse a second verified account for the same person. The server never holds your document, and it never holds a key that could open your account or read your messages." : "A Ledger Chat account has two parts that are deliberately kept apart. **Who you are** is proved with ZKPassport, once, and turned into two keyed fingerprints that let the server refuse a second account for the same person. **What opens your account** is a passkey on your device. The server never holds your document, and it never holds a key that could open your account or read your messages.",
     },
     { t: "h2", text: "One person, one account: ZKPassport" },
     {
@@ -199,7 +207,7 @@ export const identity: DocPage = {
       strongFirst: true,
       rows: [
         ["That the document is genuine and the face matched", "Checked once, with the proof. A failed face match is refused."],
-        ["A unique identifier of the document, scoped to ledgerchat.org", "Turned into a keyed fingerprint (HMAC with a server secret) and kept, so the same document cannot open a second account."],
+        ["A unique identifier of the document, scoped to ledgerchat.org", OPEN ? "Turned into a keyed fingerprint (HMAC with a server secret) and kept, so the same document cannot verify a second account." : "Turned into a keyed fingerprint (HMAC with a server secret) and kept, so the same document cannot open a second account."],
         ["Your given name, surname and date of birth", "Used only while the proof is checked, to make a second keyed fingerprint of the person, so a second document of the same person is refused too. Only the given name and the initial of the surname are kept, for the gold tick."],
         ["Your nationality", "Shown on your own identity card in Settings, kept encrypted on your device only. The server does not store it."],
       ],
@@ -216,9 +224,10 @@ export const identity: DocPage = {
     {
       t: "steps",
       items: [
-        { title: "You verify with ZKPassport", text: "The server checks the proof and keeps the two fingerprints on your request for up to thirty minutes." },
+        ...(OPEN ? [] : [{ title: "You verify with ZKPassport", text: "The server checks the proof and keeps the two fingerprints on your request for up to thirty minutes." }]),
         { title: "You touch your passkey", text: "Your device derives your account key and signs a sign in message in the [EIP-4361](https://eips.ethereum.org/EIPS/eip-4361) format, with a single use value from the server. Nothing leaves the device except the signature." },
-        { title: "The server opens a session", text: "It checks the signature, the domain and the single use value, then binds your verified person to your account. The session lives in a cookie that scripts on the page cannot read, for seven days or until you sign out." },
+        { title: "The server opens a session", text: OPEN ? "It checks the signature, the domain and the single use value. The session lives in a cookie that scripts on the page cannot read, for seven days or until you sign out." : "It checks the signature, the domain and the single use value, then binds your verified person to your account. The session lives in a cookie that scripts on the page cannot read, for seven days or until you sign out." },
+        ...(OPEN ? [{ title: "If you verify, your person is bound to the account", text: "The server checks the ZKPassport proof, keeps the two fingerprints with the account you are signed in to and adds the gold tick to your name." }] : []),
       ],
     },
     {
@@ -248,7 +257,9 @@ export const identity: DocPage = {
     { t: "h2", text: "Accounts created with a wallet" },
     {
       t: "p",
-      text: "Before 29 November 2026 an account could be an Ethereum wallet. Those accounts keep working: the sign in page has a separate link for them, and they sign the same EIP-4361 message with the wallet. Until 31 December 2026 they may use the app without ZKPassport and show no verified seal; after that date the chat asks for ZKPassport, and their private wallet still opens so the money can be moved out. Their balances stay where they are. A wallet account cannot yet be opened with a passkey, because its key is held by the wallet and not by Ledger Chat.",
+      text: OPEN
+        ? "Before 29 November 2026 an account could be an Ethereum wallet. Those accounts keep working: the sign in page has a separate link for them, and they sign the same EIP-4361 message with the wallet. They open the chat and the private wallet, and show no verified seal until the person verifies with ZKPassport. Their balances stay where they are. A wallet account cannot yet be opened with a passkey, because its key is held by the wallet and not by Ledger Chat."
+        : "Before 29 November 2026 an account could be an Ethereum wallet. Those accounts keep working: the sign in page has a separate link for them, and they sign the same EIP-4361 message with the wallet. Until 31 December 2026 they may use the app without ZKPassport and show no verified seal; after that date the chat asks for ZKPassport, and their private wallet still opens so the money can be moved out. Their balances stay where they are. A wallet account cannot yet be opened with a passkey, because its key is held by the wallet and not by Ledger Chat.",
     },
     { t: "h2", text: "If you lose access" },
     {
@@ -256,7 +267,7 @@ export const identity: DocPage = {
       items: [
         "**You lose one device.** Open your account on another device that holds it, and add a new device from there.",
         "**You lose every device but your passkey is synced.** A passkey kept in iCloud Keychain, Google Password Manager or another passkey manager comes back on a new device signed in to the same manager, and opens the same account.",
-        "**You lose every device and the passkey.** Nobody can open the account again, including us: the key that opens it was never on our servers. Because each person can hold one account, ZKPassport will also refuse a new account for the same document. Contact us if this happens; a recovery path for this case is not yet available.",
+        OPEN ? "**You lose every device and the passkey.** Nobody can open the account again, including us: the key that opens it was never on our servers. You can open a new account and chat, but if the lost one was verified, the same document cannot verify the new one. Contact us if this happens; a recovery path for this case is not yet available." : "**You lose every device and the passkey.** Nobody can open the account again, including us: the key that opens it was never on our servers. Because each person can hold one account, ZKPassport will also refuse a new account for the same document. Contact us if this happens; a recovery path for this case is not yet available.",
       ],
     },
     {

@@ -11,6 +11,7 @@ import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { credentials, newNetwork } from './new-network.mjs';
 import { oldNetwork } from './old-network.mjs';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -31,10 +32,10 @@ window.lab = {
     return { inbox: this.c.inboxId, installation: this.c.installationId };
   },
   async close() { this.c?.close(); this.c = undefined; await new Promise((r) => setTimeout(r, 400)); },
-  /** Every message a person wrote, by conversation, as the old SDK reads it. */
+  /** Every message a person wrote, by conversation, as the old SDK reads it. Its states are numbers: unknown, allowed, denied. */
   async read() {
     const out = [];
-    for (const v of await this.c.conversations.list({ consentStates: ['allowed', 'unknown', 'denied'] })) {
+    for (const v of await this.c.conversations.list({ consentStates: [0, 1, 2] })) {
       for (const m of await v.messages()) if (m.kind === 'application') out.push({ id: m.id, in: v.id, from: m.senderInboxId, at: String(m.sentAtNs), text: typeof m.content === 'string' ? m.content : null });
     }
     return out.sort((a, b) => (a.id < b.id ? -1 : 1));
@@ -86,11 +87,61 @@ window.lab = {
 };
 window.ready = true;`;
 
+/** The new network in the page: the app's own client, signer and credentials for SDK 8 (lib/xmtp/v8), as they are. */
+const NEW = (root) => `
+import { createV8Client } from ${JSON.stringify(join(root, 'lib/xmtp/v8/client.ts'))};
+import { buildV8Signer } from ${JSON.stringify(join(root, 'lib/xmtp/v8/signer.ts'))};
+const wallet = (address) => ({ getAddress: async () => address, signMessage: async (m) => (await fetch('/sign?a=' + address, { method: 'POST', body: m })).text() });
+window.fresh = {
+  async open(address, network) {
+    const sdk = this.sdk ??= await import('/v8/' + 'entry.js');
+    const { client } = await createV8Client({ sdk, signer: buildV8Signer(wallet(address), { type: 'EOA' }), address, network });
+    this.c = client;
+    return { inbox: client.inboxId, installation: client.installationId };
+  },
+  async close() { await this.c?.end(); this.c = undefined; },
+  /** Loads what lab.convert() left ready. Never throws: an error comes back with its name. */
+  async load(key) {
+    const from = performance.now();
+    try { await this.c.archives.importFromBytes(lab.archive, key ?? lab.archiveKey); return { ms: Math.round(performance.now() - from) }; }
+    catch (e) { return { error: e?.name ?? 'Error', message: String(e?.message ?? e).slice(0, 300) }; }
+  },
+  /** Every conversation, whatever its state, a page at a time: the lists stop at 100 without saying so. */
+  async conversations(more = {}) {
+    const out = [];
+    for (;;) {
+      const page = await this.c.conversations.list({ consentStates: ['allowed', 'unknown', 'denied'], limit: 1000, ...more, ...(out.length ? { beforeId: out.at(-1).id } : {}) });
+      out.push(...page);
+      if (page.length < 1000) return out;
+    }
+  },
+  /**
+   * The same shape as lab.read(), so that the two can be compared. These pages leave out, without saying so, what was
+   * never sent: only messages() with deliveryStatus 'unpublished' gives it.
+   */
+  async read(id) {
+    const out = [];
+    for (const v of await this.conversations()) {
+      if (id && v.id !== id) continue;
+      let before;
+      for (;;) {
+        const page = await v.messageHistoryPage({ limit: 1000 }, before);
+        for (const m of page.messages) if (m.kind === 'application') out.push({ id: m.id, in: v.id, from: m.senderInboxId, at: String(m.sentAt.ns), text: m.content?.kind === 'text' ? m.content.value : null });
+        if (!page.hasMore) break;
+        before = page.firstPosition;
+      }
+    }
+    return out.sort((a, b) => (a.id < b.id ? -1 : 1));
+  },
+};`;
+
 export async function startLab() {
   const out = mkdtempSync(join(tmpdir(), 'xmtp-lab-'));
   const sdk = join(modules, 'browser-sdk', 'dist');
   await build({ entryPoints: { index: join(sdk, 'index.js'), 'workers/client': join(sdk, 'workers', 'client.js'), 'workers/utils': join(sdk, 'workers', 'utils.js') }, bundle: true, format: 'esm', outdir: out, logLevel: 'error' });
   const probe = (await build({ entryPoints: [join(root, 'lib', 'xmtp', 'db-probe.worker.ts')], bundle: true, write: false, format: 'esm' })).outputFiles[0].text;
+  const fresh = (await build({ stdin: { contents: NEW(root), resolveDir: root, loader: 'ts' }, bundle: true, write: false, format: 'esm', external: ['/v8/*'], define: { 'process.env.NODE_ENV': '"test"' }, alias: { '@': root }, logLevel: 'error' })).outputFiles[0].text;
+  const tokens = await credentials(root);
   const net = oldNetwork();
   const accounts = new Map();
   const types = { '.js': 'text/javascript', '.wasm': 'application/wasm' };
@@ -108,14 +159,18 @@ export async function startLab() {
       req.on('data', (c) => parts.push(c)).on('end', async () => {
         const body = Buffer.concat(parts);
         if (url.pathname === '/sign') { res.end(await accounts.get(url.searchParams.get('a')).signMessage({ message: body.toString('utf8') })); return; }
+        // What app/api/xmtp/token does for a signed-in person.
+        if (url.pathname === '/api/xmtp/token') { const who = (req.headers.cookie ?? '').match(/lab=(0x[0-9a-f]{40})/)?.[1]; res.writeHead(who ? 200 : 401, { 'content-type': 'application/json' }).end(JSON.stringify(who ? await tokens.issue(who) : { error: 'NOT_SIGNED_IN' })); return; }
         const answer = net.handle(url.pathname, body);
         if (!answer) { res.writeHead(503).end(); return; }
         res.writeHead(200, { 'content-type': 'application/grpc-web+proto' }).end(answer);
       });
       return;
     }
-    if (url.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><title>lab</title><link rel="icon" href="data:,"><script type="module" src="/page.js"></script>'); return; }
+    if (url.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><title>lab</title><link rel="icon" href="data:,"><script type="module" src="/new.js"></script><script type="module" src="/page.js"></script>'); return; }
     if (url.pathname === '/page.js') { res.writeHead(200, { 'content-type': 'text/javascript' }).end(PAGE); return; }
+    if (url.pathname === '/jwks') { res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(tokens.jwks())); return; }
+    if (url.pathname === '/new.js') { res.writeHead(200, { 'content-type': 'text/javascript' }).end(fresh); return; }
     if (url.pathname === '/db-probe.js') { res.writeHead(200, { 'content-type': 'text/javascript' }).end(probe); return; }
     const path = file(normalize(url.pathname));
     if (!path || !existsSync(path)) { res.writeHead(404).end(); return; }
@@ -123,6 +178,7 @@ export async function startLab() {
   });
   await new Promise((ok) => server.listen(0, 'localhost', ok));
   const origin = `http://localhost:${server.address().port}`;
+  const own = await newNetwork({ root, jwksUrl: `${origin}/jwks` });
   const playwright = await import(process.env.PLAYWRIGHT_CORE ?? 'playwright-core').then((m) => m.default ?? m);
   // BROWSER=webkit: the engine of Safari. It gives private files only to a profile kept on disk, not to a passing one.
   const kind = process.env.BROWSER === 'webkit' ? 'webkit' : 'chromium';
@@ -130,7 +186,7 @@ export async function startLab() {
   const newProfile = () => (kind === 'webkit' ? playwright.webkit.launchPersistentContext(mkdtempSync(join(out, 'profile-'))) : browser.newContext());
 
   return {
-    net, origin, browser, name: `${kind} ${browser.version()}`,
+    net, own, origin, browser, name: `${kind} ${browser.version()}`,
     /** A new invented person: an account and an empty browser profile. With the address of another: a second device of theirs. */
     async person(same) {
       const account = accounts.get(same) ?? privateKeyToAccount(generatePrivateKey());
@@ -139,6 +195,7 @@ export async function startLab() {
       const profile = await newProfile();
       // Nothing leaves this computer: a page that asks for anything else is refused, and the run says so.
       await profile.route((url) => !['localhost', '127.0.0.1'].includes(url.hostname) && /^https?:$/.test(url.protocol), (route) => { console.error(`  refused: ${route.request().url()}`); return route.abort(); });
+      await profile.addCookies([{ name: 'lab', value: address, url: origin }]);
       // A page that stops answering is an answer too: it says at which step, instead of waiting for ever.
       const ask = (step, fn, arg) => Promise.race([p.page.evaluate(fn, arg), new Promise((_, no) => { setTimeout(() => no(new Error(`${kind}: no answer in 90 s to "${step}"`)), 90_000).unref(); })]);
       const p = {
@@ -152,11 +209,16 @@ export async function startLab() {
         convert: (db, outputPath) => ask('convert', ([d, o]) => lab.convert(d, o), [db, outputPath]),
         journals: () => ask('look for journals', () => lab.journals()),
         repair: () => ask('repair', () => lab.repair()),
+        /** The same person on our own network. */
+        openNew: () => ask('open the new SDK', ([a, n]) => fresh.open(a, n), [address, { kind: 'self-hosted', url: own.url, serverId: own.serverId }]),
+        closeNew: () => ask('close the new one', () => fresh.close()),
+        load: (key) => ask('load the history', (k) => fresh.load(k && new Uint8Array(k)), key),
+        readNew: () => ask('read the new network', () => fresh.read()),
         run: (fn, arg) => ask('a step of the test', fn, arg),
         leave: () => profile.close(),
       };
       return p.reload();
     },
-    async stop() { await browser.close(); server.close(); rmSync(out, { recursive: true, force: true }); },
+    async stop() { await browser.close(); own?.stop(); server.close(); rmSync(out, { recursive: true, force: true }); },
   };
 }
