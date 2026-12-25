@@ -31,7 +31,7 @@ If the server does not answer, or answers anything but "send", the payment does 
 |---|---|
 | Message content | That two XMTP inboxes exchange messages, and when |
 | Payment amount, sender, recipient | That an Aztec transaction happened, its note hashes and nullifiers, and its fee |
-| Private keys, viewing keys, the message database key: they stay on your device | The account that pays the fee. On Alpha each account pays its own, so one account's transactions can be linked to each other |
+| Private keys and viewing keys: they stay on your device. The copy of the messages stays there too, but the SDK does not encrypt it ([`security/XMTP_DB_KEY.md`](security/XMTP_DB_KEY.md)) | The account that pays the fee. On Alpha each account pays its own, so one account's transactions can be linked to each other |
 | Posts in private communities | Posts in public communities: our server stores them and the app says so |
 | The note of a gift | Which account gave a gift, who has it and since when |
 | Files you attach (encrypted in the browser; the key travels inside the XMTP message) | Your IP address to the other side of a call, unless "Hide my IP address" is on |

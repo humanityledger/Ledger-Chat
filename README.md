@@ -39,7 +39,7 @@ Ledger Chat is a web messenger. Direct messages are end-to-end encrypted by XMTP
 
 ## How it works
 
-<img src="assets/launch/architecture.png" width="900" alt="Architecture. Your browser holds the wallet, an encrypted message store, the G7 peer check and the Aztec PXE. Messages go to the XMTP network as MLS ciphertext. Payments go to Aztec Network Alpha as a proof, encrypted notes and a public fee; Aztec settles on Ethereum. The Ledger Chat server handles sign-in, presence and encrypted files, with no keys and no direct message content.">
+<img src="assets/launch/architecture.png" width="900" alt="Architecture. Your browser holds the wallet, the message store, the G7 peer check and the Aztec PXE. Messages go to the XMTP network as MLS ciphertext. Payments go to Aztec Network Alpha as a proof, encrypted notes and a public fee; Aztec settles on Ethereum. The Ledger Chat server handles sign-in, presence and encrypted files, with no keys and no direct message content.">
 
 1. **Talk.** Messages are encrypted on your device with MLS and relayed by the XMTP network. XMTP sees which inboxes exchange traffic, not what they say.
 2. **Verify.** Before the first payment, your client checks a G7 proof that the other person's Aztec address belongs to the same XMTP inbox, and pins it. ([spec](docs/aztec/G7_BINDING_SPEC.md))
@@ -51,7 +51,7 @@ Ledger Chat is a web messenger. Direct messages are end-to-end encrypted by XMTP
 |---|---|---|
 | Message content (MLS) | That two XMTP inboxes exchange traffic | Payments: closed beta, invited members only |
 | Payment amount, sender and recipient | That an Aztec transaction happened, and its fee | Cap per payment; at most 100 cUSDC on Alpha |
-| Private keys, viewing keys, message database key | The account that pays the fee, so its transactions are linkable | Exits-only switch stops new payments at once, without a deploy |
+| Private keys and viewing keys | The account that pays the fee, so its transactions are linkable | Exits-only switch stops new payments at once, without a deploy |
 | Posts in private communities (MLS) | Posts in public communities: our server stores them, and the app says so | Public communities are not end-to-end encrypted |
 | Attachment keys (files are encrypted in the browser) | Your IP to call peers, unless "Hide my IP address" is on | No external audit report yet; BN254 weakened ([`/docs/bn254`](https://ledgerchat.org/docs/bn254)) |
 
