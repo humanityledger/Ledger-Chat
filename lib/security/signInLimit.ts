@@ -1,47 +1,63 @@
 /**
- * lib/security/signInLimit.ts (server only): rate limits for the sign-in path that hold up when many
- * people share one public address.
+ * lib/security/signInLimit.ts (server only): limits for what people do before the server knows who they are, that hold up when
+ * many of them share one public address.
  *
- * 29 Nov 2026: the sign-in routes were limited per IP alone (SIWE 30 a minute, adding a device 8 in ten
- * minutes, polling 240 in ten minutes). A mobile carrier puts hundreds or thousands of phones behind one
- * address (carrier-grade NAT), and so do offices and universities, so at launch a handful of people would
- * have locked everyone else on their network out. A phone waiting fifteen minutes for its other device
- * (polling every two seconds) also ran past its own 240.
- *
- * Now each route has two buckets, like the middleware (middleware.ts, buildCgnatClientKey):
- *   - one per device on that address (IP + a hash of user agent and language), or per a stronger key the
- *     route already has (a request cookie), tight enough to stop one client hammering the route;
- *   - one per address, wide enough for a whole carrier, to stop a flood that rotates user agents.
+ * A mobile carrier puts hundreds or thousands of phones behind one address (carrier-grade NAT), and so do offices,
+ * universities and congresses. The size to hold: 5,000 phones that enter through one address in ten minutes, 500 a minute,
+ * each with one or two tries at every step. So:
+ *   - one limit per address, wide enough for that crowd (1,200 a minute on each step of the way in);
+ *   - one per person, tight, when the route has something that names the person: the id of their request, or the receipt of
+ *     the human check. That one only the server can make, so whoever has it is not held up by what others do on the address;
+ *   - without the receipt, one for everybody on the address with the same browser and language, a share of the address's. It is a crowd
+ *     and not a person: Chrome on Android sends one same text from every phone (chromium.org/updates/ua-reduction), and so
+ *     does Safari on every iPhone. Until 25 Dec 2026 it was taken for one device. It keeps one program from using up
+ *     what the others need;
+ *   - for IPv6, one for the networks of a contract together (lib/security/clientAddress.ts).
  */
 import type { NextRequest } from 'next/server';
-import { buildCgnatClientKey } from '@/lib/security/edgeRateLimit';
+import { GROUP_SHARE, buildCgnatClientKey } from '@/lib/security/edgeRateLimit';
 import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
 import { SITE_SHARE, siteOf } from '@/lib/security/clientAddress';
 
 export interface SignInLimit {
   prefix: string;
   windowSec: number;
-  /** Per device on one address, or per `key` when given. */
+  /** For one person: used when `key` says who. */
   perClient: number;
   /** Per public address, everyone behind it together. */
   perAddress: number;
-  /** A stronger per-client key the route already has (an opaque request id), instead of the device hash. */
+  /** What names this person before they sign in: an opaque id the server gave them. Never what they can make up. */
   key?: string | null;
+  /** Only the server can make that key, and it cost something to get (peekHumanGateCookie): the address does not count then. */
+  sealed?: boolean;
+}
+
+export interface SignInLoad {
+  /** Seconds to wait, or 0 when the request may go on. */
+  wait: number;
+  /** How many the address had already asked in this window. */
+  before: number;
+}
+
+export async function signInLoad(req: NextRequest | Request, l: SignInLimit): Promise<SignInLoad> {
+  const ip = getClientIP(req), site = siteOf(ip);
+  const steps: [string, string, number][] = [];
+  if (l.key) steps.push([`k:${l.key}`, 'c', l.perClient]);
+  if (!l.key || !l.sealed) {
+    const group = buildCgnatClientKey(ip, req.headers.get('user-agent'), req.headers.get('accept-language'));
+    steps.push([group, 'g', Math.max(l.perClient, Math.floor(l.perAddress * GROUP_SHARE))]);
+    if (site) steps.push([site, 's', l.perAddress * SITE_SHARE]);
+    steps.push([ip, 'a', l.perAddress]);
+  }
+  let before = 0;
+  for (const [key, step, max] of steps) {
+    const r = await checkRateLimit(key, { max, windowSec: l.windowSec, prefix: `${l.prefix}:${step}` });
+    if (!r.allowed) return { wait: Math.max(1, r.resetAt - Math.floor(Date.now() / 1000)), before: max };
+    // The busiest of the two: an IPv6 contract that changes network on every request is as busy as one that does not.
+    if (step !== 'c' && step !== 'g') before = Math.max(before, max - r.remaining - 1);
+  }
+  return { wait: 0, before };
 }
 
 /** Seconds to wait, or 0 when the request may go on. */
-export async function signInLimited(req: NextRequest | Request, l: SignInLimit): Promise<number> {
-  const ip = getClientIP(req);
-  const client = l.key ? `k:${l.key}` : buildCgnatClientKey(ip, req.headers.get('user-agent'), req.headers.get('accept-language'));
-  const one = await checkRateLimit(client, { max: l.perClient, windowSec: l.windowSec, prefix: `${l.prefix}:c` });
-  if (!one.allowed) return Math.max(1, one.resetAt - Math.floor(Date.now() / 1000));
-  const all = await checkRateLimit(ip, { max: l.perAddress, windowSec: l.windowSec, prefix: `${l.prefix}:a` });
-  if (!all.allowed) return Math.max(1, all.resetAt - Math.floor(Date.now() / 1000));
-  // The networks of one IPv6 contract have a limit together too.
-  const site = siteOf(ip);
-  if (site) {
-    const around = await checkRateLimit(site, { max: l.perAddress * SITE_SHARE, windowSec: l.windowSec, prefix: `${l.prefix}:s` });
-    if (!around.allowed) return Math.max(1, around.resetAt - Math.floor(Date.now() / 1000));
-  }
-  return 0;
-}
+export const signInLimited = async (req: NextRequest | Request, l: SignInLimit): Promise<number> => (await signInLoad(req, l)).wait;

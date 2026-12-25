@@ -20,7 +20,7 @@ const h = vi.hoisted(() => ({ caller: null as string | null, store: null as any,
 vi.mock('@/lib/security/requireWallet', () => ({
   requireWallet: async () => (h.caller ? { walletAddress: h.caller } : { errorResponse: new Response('{"error":"UNAUTHORIZED"}', { status: 401 }) }),
 }));
-vi.mock('@/lib/security/rateLimiter', () => ({ checkRateLimit: async (_k: string, o: { prefix: string }) => ({ allowed: h.limited !== o.prefix }), getClientIP: () => '203.0.113.7' }));
+vi.mock('@/lib/security/rateLimiter', () => ({ checkRateLimit: async (_k: string, o: { prefix: string }) => ({ allowed: !h.limited || !o.prefix.startsWith(h.limited), remaining: 1, resetAt: Date.now() / 1000 + 60 }), getClientIP: () => '203.0.113.7' }));
 vi.mock('@/lib/agents/store', async (o) => ({ ...(await o<object>()), prismaAgentStore: async () => h.store }));
 vi.mock('@/lib/security/qrLogin', async (o) => ({
   ...(await o<object>()),

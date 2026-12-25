@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { getRedisClient } from '@/lib/redis';
+import { redisWithin } from '@/lib/redis/client';
 import { logger } from '@/lib/logger';
 import { clientAddress, networkOf } from '@/lib/security/clientAddress';
 
 /**
- * Redis sliding-window rate limiter.
+ * Sliding-window limits: one sorted set of times per key, in Redis, shared by every instance.
  *
- * Uses a sorted set (ZSET) per key where members are random IDs and scores are timestamps.
- * On each request: prune old entries, count remaining, add new entry.
+ * One script does it all at once, so a crowd that arrives together cannot pass between the counting and the writing, and
+ * a Redis that is full, gone or silent is an error and never "nobody has asked yet": then each process counts on its own.
  */
 
 interface RateLimitOptions {
@@ -18,13 +19,32 @@ interface RateLimitOptions {
   windowSec: number;
   /** Key prefix for namespacing (e.g., 'auth', 'msg', 'pin') */
   prefix?: string;
+  /**
+   * A refused request counts too, so whoever insists stays out until they stop. Only where somebody could be guessing a
+   * secret (a PIN, a code) and the key is their own account. Never for an address: there, insisting would shut out the
+   * neighbours. test/unit/security/refused-requests.test.ts has the list.
+   */
+  countRefused?: boolean;
 }
 
 interface RateLimitResult {
   allowed: boolean;
   remaining: number;
-  resetAt: number; // epoch seconds
+  resetAt: number; // epoch seconds: when the next one fits
 }
+
+const REDIS_WAIT_MS = 500;
+// KEYS: the set. ARGV: now, window (ms), max, a name for this request, '1' to count refused ones. Answers how many there were
+// and the time of the one that has to leave for the next to fit. A refused one that counts takes the place of the oldest, so
+// the set never grows past max; it can only be larger just after a deploy that lowers a limit.
+const WINDOW_LUA = `
+redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', ARGV[1] - ARGV[2])
+local n = redis.call('ZCARD', KEYS[1])
+if n < tonumber(ARGV[3]) then redis.call('ZADD', KEYS[1], ARGV[1], ARGV[4])
+elseif ARGV[5] == '1' then redis.call('ZPOPMIN', KEYS[1]) redis.call('ZADD', KEYS[1], ARGV[1], ARGV[4]) end
+redis.call('PEXPIRE', KEYS[1], ARGV[2])
+local i = math.max(0, n - tonumber(ARGV[3]))
+return { n, redis.call('ZRANGE', KEYS[1], i, i, 'WITHSCORES')[2] or ARGV[1] }`;
 
 /**
  * Check rate limit for a key (IP, userId, etc.)
@@ -33,51 +53,26 @@ export async function checkRateLimit(
   key: string,
   opts: RateLimitOptions
 ): Promise<RateLimitResult> {
-  const prefix = opts.prefix ?? 'rl';
-  const redisKey = `${prefix}:${key}`;
+  const redisKey = `${opts.prefix ?? 'rl'}:${key}`;
   const now = Date.now();
   const windowMs = opts.windowSec * 1000;
-  const clearBefore = now - windowMs;
-
   try {
-    // getRedisClient() used to be called above this try. The catch below is
-    // documented as failing open when Redis is unavailable, but it could never
-    // see a connection failure: the throw happened before the try was entered,
-    // so the error propagated into the caller instead. Routes that call this
-    // without a try of their own — /api/siwe/nonce among them — answered 500
-    // with no Redis configured, which made sign-in impossible to complete on a
-    // fresh local setup. Acquiring the client inside the try makes the
-    // fail-open behaviour do what its comment always claimed.
     const redis = await getRedisClient();
-    const pipeline = redis.pipeline();
-    // Remove entries older than the window
-    pipeline.zremrangebyscore(redisKey, '-inf', clearBefore);
-    // Count entries in window
-    pipeline.zcard(redisKey);
-    // Add current request with cryptographic UUID
-    pipeline.zadd(redisKey, now, `${now}-${randomUUID()}`);
-    // Set expiry so keys auto-clean
-    pipeline.expire(redisKey, opts.windowSec * 2);
-
-    const results = await pipeline.exec();
-    const count = (results?.[1]?.[1] as number) ?? 0;
-
-    const allowed = count < opts.max;
-    const remaining = Math.max(0, opts.max - count - 1);
-    const resetAt = Math.floor((now + windowMs) / 1000);
-
-    return { allowed, remaining, resetAt };
+    const [count, oldest] = await redisWithin<[number, string]>(
+      () => redis.eval(WINDOW_LUA, 1, redisKey, now, windowMs, opts.max, `${now}-${randomUUID()}`, opts.countRefused ? '1' : '0'), REDIS_WAIT_MS);
+    return { allowed: count < opts.max, remaining: Math.max(0, opts.max - count - 1), resetAt: Math.ceil((Number(oldest) + windowMs) / 1000) };
   } catch (err) {
-    // Redis is unavailable. This used to fail open, which meant every limit
-    // in the app (sign-in codes, PIN attempts, message sending) disappeared
-    // whenever Redis did. Fall back to a per-process window instead: weaker
-    // than a shared one across replicas, but a limit nonetheless.
     if (!warnedNoRedis) {
       warnedNoRedis = true;
       logger.warn({ err }, 'Rate limiter: Redis unavailable, using per-process limits');
     }
-    return localLimit(redisKey, opts.max, windowMs, now);
+    return localLimit(redisKey, opts.max, windowMs, now, opts.countRefused === true);
   }
+}
+
+/** The header of a 429: how many seconds until the next one fits. */
+export function retryAfter(r: { resetAt: number }): { 'Retry-After': string } {
+  return { 'Retry-After': String(Math.max(1, r.resetAt - Math.floor(Date.now() / 1000))) };
 }
 
 let warnedNoRedis = false;
@@ -92,11 +87,12 @@ export function _clearLocalRateLimitWindowsForTests(): void {
   localWindows.clear();
 }
 
-function localLimit(key: string, max: number, windowMs: number, now: number): RateLimitResult {
+function localLimit(key: string, max: number, windowMs: number, now: number, countRefused: boolean): RateLimitResult {
   const existing = localWindows.get(key);
   const hits = (existing ?? []).filter((t) => now - t < windowMs);
   const allowed = hits.length < max;
-  if (allowed) hits.push(now);
+  if (!allowed && countRefused) hits.shift();
+  if (allowed || countRefused) hits.push(now);
 
   // Move accessed/updated key to MRU position and enforce strict bounded LRU capacity.
   if (existing !== undefined) {
@@ -115,7 +111,7 @@ function localLimit(key: string, max: number, windowMs: number, now: number): Ra
     }
   }
   localWindows.set(key, hits);
-  return { allowed, remaining: Math.max(0, max - hits.length), resetAt: Math.floor((now + windowMs) / 1000) };
+  return { allowed, remaining: Math.max(0, max - hits.length), resetAt: Math.ceil(((hits[0] ?? now) + windowMs) / 1000) };
 }
 
 /**
@@ -155,10 +151,7 @@ export function withRateLimit(
         { error: 'Too many requests', retryAfter: result.resetAt },
         {
           status: 429,
-          headers: {
-            'Retry-After': String(result.resetAt - Math.floor(Date.now() / 1000)),
-            'X-RateLimit-Remaining': '0',
-          },
+          headers: { ...retryAfter(result), 'X-RateLimit-Remaining': '0' },
         }
       );
     }

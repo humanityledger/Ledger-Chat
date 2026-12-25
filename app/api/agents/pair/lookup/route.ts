@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   if (!agentPepper()) return agentsOff();
   const auth = await requireWallet(req);
   if (auth.errorResponse) return auth.errorResponse;
-  const mine = await checkRateLimit(auth.walletAddress.toLowerCase(), { max: 30, windowSec: 3600, prefix: 'rl:agent-pair-lookup' });
+  const mine = await checkRateLimit(auth.walletAddress.toLowerCase(), { max: 30, windowSec: 3600, prefix: 'rl:agent-pair-lookup', countRefused: true });
   const here = await checkRateLimit(getClientIP(req), { max: 120, windowSec: 3600, prefix: 'rl:agent-pair-lookup-ip' });
   if (!mine.allowed || !here.allowed) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
   try {

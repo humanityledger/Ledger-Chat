@@ -42,7 +42,7 @@ describe('the movement that is sent', () => {
   }, 60_000);
 
   it('the server accepts exactly what is sent', async () => {
-    const t0 = Date.now(), { token, payload } = issueChallenge('orbit', false, t0), p = pathParams(payload.seedHex);
+    const t0 = Date.now(), { token, payload } = issueChallenge('orbit', undefined, t0), p = pathParams(payload.seedHex);
     const { sent, atMs } = attempt(payload.seedHex, (s, from) => movementToSend(p, s, from));
     let powNonce = 0; while (leadingZeroBits(createHash('sha256').update(`${payload.seedHex}:${powNonce}`).digest()) < payload.difficulty) powNonce++;
     const v = await verifyHumanGateSubmission({ challengeToken: token, mode: 'orbit', powNonce: String(powNonce), samples: JSON.parse(JSON.stringify(sent)), trustedRatio: 1 }, { now: t0 + atMs + 200, redis: null });

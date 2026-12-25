@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { qrEphKey, setOnce, QR_UUID_RE } from '@/lib/security/qrLogin';
 import { describeUserAgent } from '@/lib/auth/linkedDevices';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { signInLimited } from '@/lib/security/signInLimit';
 import { readJson } from '@/lib/security/readJson';
 import { LINK_PUB_RE } from '@/lib/link/pairing';
 
@@ -20,8 +20,8 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: NextRequest) {
   try {
-    const rl = await checkRateLimit(getClientIP(req), { max: 30, windowSec: 600, prefix: 'rl:qr-init' });
-    if (!rl.allowed) return NextResponse.json({ error: 'Too many codes from this network. Wait a few minutes.' }, { status: 429 });
+    const wait = await signInLimited(req, { prefix: 'rl:qr-init', windowSec: 600, perClient: 30, perAddress: 600 });
+    if (wait) return NextResponse.json({ error: 'Too many codes from this network. Wait a few minutes.' }, { status: 429, headers: { 'Retry-After': String(wait) } });
 
     const read = await readJson<any>(req, { allowEmpty: true });
     if (read.refused) return read.refused;

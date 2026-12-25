@@ -4,7 +4,7 @@
  * key. It creates nothing but a 10-minute request. lib/agents/pairing.ts.
  */
 import { NextRequest, NextResponse } from 'next/server';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { signInLimited } from '@/lib/security/signInLimit';
 import { agentPepper } from '@/lib/agents/keys';
 import { redisPairKv, startPairing } from '@/lib/agents/pairing';
 import { NO_STORE, agentsOff, pairErrorResponse, readSmallJson } from '../../http';
@@ -13,8 +13,8 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   if (!agentPepper()) return agentsOff();
-  const rl = await checkRateLimit(getClientIP(req), { max: 20, windowSec: 600, prefix: 'rl:agent-pair-start' });
-  if (!rl.allowed) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
+  const wait = await signInLimited(req, { prefix: 'rl:agent-pair-start', windowSec: 600, perClient: 20, perAddress: 200 });
+  if (wait) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, 'Retry-After': String(wait) } });
   try {
     return NextResponse.json(await startPairing(redisPairKv, await readSmallJson(req)), { status: 201, headers: NO_STORE });
   } catch (e) {

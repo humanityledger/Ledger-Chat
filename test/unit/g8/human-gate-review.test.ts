@@ -10,7 +10,7 @@ const NOW = Date.parse('2026-12-25T12:00:00Z'), CODE = 'play-7k2m-q9xd-4hvt-w3sn
 afterEach(() => vi.unstubAllEnvs());
 
 function attempt(more: Record<string, unknown>, at = 2000) {
-  const { token, payload } = issueChallenge('orbit', false, NOW);
+  const { token, payload } = issueChallenge('orbit', undefined, NOW);
   let n = 0; while (leadingZeroBits(createHash('sha256').update(`${payload.seedHex}:${n}`).digest()) < payload.difficulty) n++;
   const sub = { challengeToken: token, mode: 'orbit', powNonce: String(n), trustedRatio: 1, ...more };
   return { sub, send: () => verifyHumanGateSubmission(sub, { now: NOW + at, redis: null }) };
