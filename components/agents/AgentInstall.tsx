@@ -1,7 +1,7 @@
 'use client';
 /**
- * Ledger Agent on the computer, installed with one line and nothing before it: no npm, no Node.js (docs/design/AGENT_BRIDGE.md
- * §6). In Settings > Ledger Agent and on /agent/computer. On a phone it gives the address to open on the computer.
+ * Ledger Chat Agent on the computer, installed with one line and nothing before it: no npm, no Node.js (docs/design/AGENT_BRIDGE.md
+ * §6). In Settings > Ledger Chat Agent and on /agent/computer. On a phone it gives the address to open on the computer.
  */
 import React, { useEffect, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
@@ -57,7 +57,7 @@ export function AgentInstall() {
             <li><span className="mb-2 block">{t('Paste this line and press Enter:')}</span><Line text={installLine(os)} /></li>
             <li>{t('Scan the QR it shows with your phone and approve. Then choose the folder it may look at.')}</li>
           </ol>
-          <p className="text-[13px] leading-relaxed text-[#4b4f3b]">{t('Next time, open it with the Ledger Agent icon.')}</p>
+          <p className="text-[13px] leading-relaxed text-[#4b4f3b]">{t('Next time, open it with the Ledger Chat Agent icon.')}</p>
         </>
       )}
       <p className="text-[13px] leading-relaxed text-[#4b4f3b]">{t('It downloads about 250 MB and needs no administrator. If Claude Code is missing, it offers to install it: that takes a paid Claude plan or an Anthropic Console account.')}</p>

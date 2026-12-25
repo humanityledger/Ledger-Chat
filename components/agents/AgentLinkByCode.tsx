@@ -2,7 +2,7 @@
 /**
  * Link an agent by its short code (docs/design/AGENT_BRIDGE.md §5): the computer shows a QR and a
  * code, this screen says who is asking and what it could do, and one tap approves. Nothing is copied:
- * the key goes sealed to that computer. Used in Settings > Ledger Agent and on /agent, where the QR leads.
+ * the key goes sealed to that computer. Used in Settings > Ledger Chat Agent and on /agent, where the QR leads.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Monitor, X } from 'lucide-react';
@@ -10,7 +10,7 @@ import { useT } from '@/lib/i18n/client';
 import { refreshLinkedAgents } from '@/lib/agents/linked-agents';
 
 const ERRORS: Record<string, string> = {
-  CODE_NOT_FOUND: 'That code does not exist, was already used or has expired. Open Ledger Agent on the computer again to get a new one.',
+  CODE_NOT_FOUND: 'That code does not exist, was already used or has expired. Open Ledger Chat Agent on the computer again to get a new one.',
   TOO_MANY_AGENTS: 'You can link up to 5 agents. Revoke one first.',
   SELF_LINK: 'That is your own address. Paste the address of the agent.',
   RATE_LIMITED: 'Too many attempts. Try again in an hour.',
@@ -94,7 +94,7 @@ export function AgentLinkByCode({ initialCode = '' }: { initialCode?: string }) 
             <li className="flex gap-2"><X size={15} className="mt-0.5 shrink-0 text-[#c0362c]" aria-hidden="true" />{t('It cannot read your other chats, send money or act as you.')}</li>
           </ul>
           <p className="text-[13px] leading-snug text-[#4b4f3b]">{t('What you write to it is read by the AI service that runs it, such as Anthropic for Claude Code.')}</p>
-          <p className="text-[13px] font-semibold leading-snug text-[#141900]">{t('Approve only if you opened Ledger Agent yourself, on your own computer, just now.')}</p>
+          <p className="text-[13px] font-semibold leading-snug text-[#141900]">{t('Approve only if you opened Ledger Chat Agent yourself, on your own computer, just now.')}</p>
           {asking.relink && <p className="text-[13px] leading-snug text-[#4b4f3b]">{t('This agent was linked before. Its old key stops working.')}</p>}
           <div className="grid grid-cols-2 gap-2">
             <button type="button" disabled={busy} onClick={() => void answer(false)} className="min-h-[44px] rounded-full border border-[#e8e8e6] text-[14px] font-semibold text-[#141900] disabled:opacity-50">{t('Refuse')}</button>
@@ -103,7 +103,7 @@ export function AgentLinkByCode({ initialCode = '' }: { initialCode?: string }) 
         </div>
       ) : (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (complete && !busy) void lookup(code); }}>
-          <p className="text-[13.5px] leading-snug text-[#4b4f3b]">{t('Ledger Agent on your computer shows a QR and a code. Scan the QR with your phone, or type the code here.')}</p>
+          <p className="text-[13.5px] leading-snug text-[#4b4f3b]">{t('Ledger Chat Agent on your computer shows a QR and a code. Scan the QR with your phone, or type the code here.')}</p>
           <label className="block text-[13px] text-[#4b4f3b]">
             {t('Code shown on the computer')}
             <input value={code} onChange={(e) => setCode(formatCode(e.target.value))} placeholder="XXXX-XXXX" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} inputMode="text"

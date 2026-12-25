@@ -1,4 +1,4 @@
-// `ledgerchat-agent start`: what the Ledger Agent icon on the computer opens. The first time it asks for the
+// `ledgerchat-agent start`: what the Ledger Chat Agent icon on the computer opens. The first time it asks for the
 // three things it cannot guess (your approval on the phone, a folder, Claude Code) and saves them; after that
 // it asks nothing and starts listening. bin/ledgerchat-agent.js runs `run` right after it.
 import { spawnSync } from 'node:child_process';
@@ -22,32 +22,32 @@ export class StartError extends Error {}
 
 const T = {
   en: {
-    hello: 'Ledger Agent on this computer', folderName: 'Ledger Agent',
+    hello: 'Ledger Chat Agent on this computer', folderName: 'Ledger Chat Agent',
     folder: (d) => `\nWhich folder may it work in? Type or drop one here.\nEnter for a new, empty one (${d}): `,
     missing: (c) => `\nThe tasks are done by Claude Code, by Anthropic, and it is not on this computer.\nIt needs a paid Claude plan or a Console account.\nInstall it now with Anthropic's own installer?\n  ${c}\n[y/N]: `,
-    noClaude: 'Claude Code is needed. Install it from https://code.claude.com/docs and open Ledger Agent again.',
+    noClaude: 'Claude Code is needed. Install it from https://code.claude.com/docs and open Ledger Chat Agent again.',
     login: '\nSign in to Claude Code: your browser opens. Ledger Chat does not see that account.',
-    noLogin: 'Claude Code is not signed in. Open Ledger Agent again to try once more.',
+    noLogin: 'Claude Code is not signed in. Open Ledger Chat Agent again to try once more.',
     ready: '\nReady. Write to it from Ledger Chat. Leave this window open: closing it stops the agent.\n',
     newer: (v, c) => `\nThere is a newer version (${v}). To update, close this window and run:\n  ${c}\n`,
   },
   es: {
-    hello: 'Ledger Agent en este ordenador', folderName: 'Ledger Agent',
+    hello: 'Ledger Chat Agent en este ordenador', folderName: 'Ledger Chat Agent',
     folder: (d) => `\n¿En qué carpeta puede trabajar? Escríbela o arrástrala aquí.\nEnter para una nueva y vacía (${d}): `,
     missing: (c) => `\nLas tareas las hace Claude Code, de Anthropic, y no está en este ordenador.\nNecesita un plan de pago de Claude o una cuenta de la Consola.\n¿Lo instalo ahora con el instalador de Anthropic?\n  ${c}\n[s/N]: `,
-    noClaude: 'Hace falta Claude Code. Instálalo desde https://code.claude.com/docs y vuelve a abrir Ledger Agent.',
+    noClaude: 'Hace falta Claude Code. Instálalo desde https://code.claude.com/docs y vuelve a abrir Ledger Chat Agent.',
     login: '\nEntra en Claude Code: se abre el navegador. Ledger Chat no ve esa cuenta.',
-    noLogin: 'No has entrado en Claude Code. Vuelve a abrir Ledger Agent para intentarlo otra vez.',
+    noLogin: 'No has entrado en Claude Code. Vuelve a abrir Ledger Chat Agent para intentarlo otra vez.',
     ready: '\nListo. Escríbele desde Ledger Chat. Deja esta ventana abierta: si la cierras, el agente se para.\n',
     newer: (v, c) => `\nHay una versión más nueva (${v}). Para actualizar, cierra esta ventana y ejecuta:\n  ${c}\n`,
   },
   ro: {
-    hello: 'Ledger Agent pe acest calculator', folderName: 'Ledger Agent',
+    hello: 'Ledger Chat Agent pe acest calculator', folderName: 'Ledger Chat Agent',
     folder: (d) => `\nÎn ce dosar poate lucra? Scrie-l sau trage-l aici.\nEnter pentru unul nou și gol (${d}): `,
     missing: (c) => `\nSarcinile sunt făcute de Claude Code, de la Anthropic, și nu este pe acest calculator.\nAre nevoie de un plan Claude plătit sau de un cont Console.\nÎl instalez acum cu programul de instalare al Anthropic?\n  ${c}\n[d/N]: `,
-    noClaude: 'Este nevoie de Claude Code. Instalează-l de la https://code.claude.com/docs și deschide din nou Ledger Agent.',
+    noClaude: 'Este nevoie de Claude Code. Instalează-l de la https://code.claude.com/docs și deschide din nou Ledger Chat Agent.',
     login: '\nIntră în Claude Code: se deschide browserul. Ledger Chat nu vede acel cont.',
-    noLogin: 'Nu ai intrat în Claude Code. Deschide din nou Ledger Agent ca să mai încerci.',
+    noLogin: 'Nu ai intrat în Claude Code. Deschide din nou Ledger Chat Agent ca să mai încerci.',
     ready: '\nGata. Scrie-i din Ledger Chat. Lasă fereastra deschisă: dacă o închizi, agentul se oprește.\n',
     newer: (v, c) => `\nExistă o versiune mai nouă (${v}). Pentru actualizare, închide fereastra și rulează:\n  ${c}\n`,
   },

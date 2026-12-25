@@ -46,14 +46,14 @@ export function AskSheet({ quote, file, onDraft, onClose }: { quote: Quote | nul
   }, []);
   return createPortal(
     <div className={s.scrim} onClick={onClose} data-testid="agent-sheet">
-      <div className={s.sheet} ref={box} role="dialog" aria-modal="true" aria-label="Ledger Agent" onClick={(e) => e.stopPropagation()}>
+      <div className={s.sheet} ref={box} role="dialog" aria-modal="true" aria-label="Ledger Chat Agent" onClick={(e) => e.stopPropagation()}>
         {state !== 'open' && (
           <div className={s.waiting}>
-            <header className={s.bar}><button type="button" className={s.plainButton} onClick={onClose} autoFocus>{t('Close')}</button><p className={s.title}>Ledger Agent</p><span /></header>
+            <header className={s.bar}><button type="button" className={s.plainButton} onClick={onClose} autoFocus>{t('Close')}</button><p className={s.title}>Ledger Chat Agent</p><span /></header>
             <p role="status">{state === 'slow' ? t('It is taking longer than usual. Check your connection, or close and try again.') : t('Opening…')}</p>
           </div>
         )}
-        <iframe ref={frame} className={s.frame} src={AGENT_CHAT_PATH} title={t('Ask Ledger Agent')} allow="clipboard-write" referrerPolicy="no-referrer" />
+        <iframe ref={frame} className={s.frame} src={AGENT_CHAT_PATH} title={t('Ask Ledger Chat Agent')} allow="clipboard-write" referrerPolicy="no-referrer" />
       </div>
     </div>,
     document.body,

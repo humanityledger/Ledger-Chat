@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Reporting an answer of Ledger Agent: the words go to Support in this tab, the person sees them, and only then can send them. */
+/** Reporting an answer of Ledger Chat Agent: the words go to Support in this tab, the person sees them, and only then can send them. */
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { readFileSync } from 'node:fs';
@@ -35,15 +35,15 @@ describe('report an answer', () => {
   it('opens the form with the answer in it, and sends nothing by itself', async () => {
     keepForReport('Something horrible');
     const { root, subject, body } = await open();
-    expect(subject()).toBe('An answer from Ledger Agent');
-    expect(body()).toContain('What Ledger Agent answered:\nSomething horrible');
+    expect(subject()).toBe('An answer from Ledger Chat Agent');
+    expect(body()).toContain('What Ledger Chat Agent answered:\nSomething horrible');
     expect(sent.filter((x) => x.init?.method === 'POST')).toEqual([]);
     await act(async () => root.unmount());
   });
   it('a link somebody else sends cannot write in the form', async () => {
     search = 'category=abuse&from=agent&body=evil&subject=evil';
     const { root, subject, body } = await open();
-    expect([subject(), body()]).toEqual(['An answer from Ledger Agent', '']);
+    expect([subject(), body()]).toEqual(['An answer from Ledger Chat Agent', '']);
     await act(async () => root.unmount());
   });
   it('every answer has the button, and the page of the agent still talks to nobody but Anthropic', () => {

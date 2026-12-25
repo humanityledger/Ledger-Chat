@@ -1,5 +1,5 @@
 /**
- * lib/assistant/report.ts: reporting an answer of Ledger Agent.
+ * lib/assistant/report.ts: reporting an answer of Ledger Chat Agent.
  *
  * The agent's page can talk to Anthropic and to nobody else (config.ts), so it cannot send a report itself. It leaves the
  * words in this tab and opens Support, where the person reads them, changes them and sends them, or does not. Read once.

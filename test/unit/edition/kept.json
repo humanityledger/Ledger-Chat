@@ -176,7 +176,7 @@
   "Encrypted messaging, wallet based identity, private payments",
   "Ledger Chat is a messenger where your Ethereum wallet is your account. Direct messages are encrypted on your device with MLS through XMTP, payments are signed in your own wallet, and private payments run on Aztec Network.",
   "It downloads about 250 MB and needs no administrator. If Claude Code is missing, it offers to install it: that takes a paid Claude plan or an Anthropic Console account.",
-  "Ledger Agent runs on Claude, by Anthropic. Show it a letter, a photo or a message and ask. No computer is needed: you use your own Anthropic account and pay them for what you use.",
+  "Ledger Chat Agent runs on Claude, by Anthropic. Show it a letter, a photo or a message and ask. No computer is needed: you use your own Anthropic account and pay them for what you use.",
   "Ledger Chat private wallet",
   "Note, tip, warning or success",
   "Payments signed in your own wallet",

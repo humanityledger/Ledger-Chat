@@ -9,7 +9,7 @@ import { readSettings, writeSettings } from './settings.js';
 const T = {
   en: {
     owner: 'Your Ledger Chat address (0x…): ', name: 'Agent name [Claude Code]: ',
-    link: (a) => `\nAgent address: ${a}\n\nIn Ledger Chat: Settings → Ledger Agent → paste that address → Link agent → Copy the key.\n`,
+    link: (a) => `\nAgent address: ${a}\n\nIn Ledger Chat: Settings → Ledger Chat Agent → paste that address → Link agent → Copy the key.\n`,
     key: 'Paste the key here (it is not shown): ', keyKeep: 'Paste a new key, or press Enter to keep the saved one (it is not shown): ', badKey: 'That is not an agent key (it starts with lca_). Copy it again.',
     folder: 'Folder the agent works in: ', more: 'Another folder (Enter to finish): ', noFolder: 'That folder does not exist.',
     profile: 'What may it do there? chat = talk, read = look only, code = edit and ask you for the rest [read]: ',
@@ -18,7 +18,7 @@ const T = {
   },
   es: {
     owner: 'Tu dirección de Ledger Chat (0x…): ', name: 'Nombre del agente [Claude Code]: ',
-    link: (a) => `\nDirección del agente: ${a}\n\nEn Ledger Chat: Ajustes → Ledger Agent → pega esa dirección → Link agent → Copy en la clave.\n`,
+    link: (a) => `\nDirección del agente: ${a}\n\nEn Ledger Chat: Ajustes → Ledger Chat Agent → pega esa dirección → Link agent → Copy en la clave.\n`,
     key: 'Pega aquí la clave (no se muestra): ', keyKeep: 'Pega una clave nueva, o pulsa Enter para conservar la guardada (no se muestra): ', badKey: 'Eso no es una clave de agente (empieza por lca_). Cópiala otra vez.',
     folder: 'Carpeta en la que trabaja el agente: ', more: 'Otra carpeta (Enter para terminar): ', noFolder: 'Esa carpeta no existe.',
     profile: '¿Qué puede hacer ahí? chat = hablar, read = solo mirar, code = editar y pedirte permiso para lo demás [read]: ',
@@ -27,7 +27,7 @@ const T = {
   },
   ro: {
     owner: 'Adresa ta Ledger Chat (0x…): ', name: 'Numele agentului [Claude Code]: ',
-    link: (a) => `\nAdresa agentului: ${a}\n\nÎn Ledger Chat: Setări → Ledger Agent → lipește adresa → Link agent → Copy la cheie.\n`,
+    link: (a) => `\nAdresa agentului: ${a}\n\nÎn Ledger Chat: Setări → Ledger Chat Agent → lipește adresa → Link agent → Copy la cheie.\n`,
     key: 'Lipește cheia aici (nu se afișează): ', keyKeep: 'Lipește o cheie nouă sau apasă Enter ca să o păstrezi pe cea salvată (nu se afișează): ', badKey: 'Nu este o cheie de agent (începe cu lca_). Copiaz-o din nou.',
     folder: 'Dosarul în care lucrează agentul: ', more: 'Alt dosar (Enter pentru a termina): ', noFolder: 'Dosarul nu există.',
     profile: 'Ce poate face acolo? chat = vorbește, read = doar citește, code = editează și îți cere voie pentru rest [read]: ',

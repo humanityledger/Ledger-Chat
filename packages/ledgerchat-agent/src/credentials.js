@@ -9,8 +9,8 @@ export const REFRESH_MARGIN_S = 60;
 /** What each refusal means for the person running the agent, and what to do about it. */
 export function credentialAdvice(status, code) {
   if (code === 'UNREACHABLE') return 'Check the internet connection and LEDGERCHAT_APP_URL.';
-  if (status === 401 || code === 'UNAUTHORIZED') return 'The agent key was not accepted. In Ledger Chat, open Settings → Ledger Agent, link this agent again and put the new key in LEDGERCHAT_AGENT_KEY.';
-  if (status === 403 || code === 'AGENT_REVOKED') return 'This agent was revoked in Ledger Chat. Link it again in Settings → Ledger Agent if you still want it.';
+  if (status === 401 || code === 'UNAUTHORIZED') return 'The agent key was not accepted. In Ledger Chat, open Settings → Ledger Chat Agent, link this agent again and put the new key in LEDGERCHAT_AGENT_KEY.';
+  if (status === 403 || code === 'AGENT_REVOKED') return 'This agent was revoked in Ledger Chat. Link it again in Settings → Ledger Chat Agent if you still want it.';
   if (status === 503 || code === 'NOT_CONFIGURED') return 'Agents are not switched on for this Ledger Chat server yet.';
   if (status === 429 || code === 'RATE_LIMITED') return 'Too many credential requests. Wait ten minutes and try again.';
   if (code === 'MALFORMED') return 'The server answered with something that is not a credential. Check LEDGERCHAT_APP_URL points at Ledger Chat.';

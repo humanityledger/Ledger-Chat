@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * scripts/agent-installer.mjs: the installer of Ledger Agent for the computer, served by this site, so that nobody
+ * scripts/agent-installer.mjs: the installer of Ledger Chat Agent for the computer, served by this site, so that nobody
  * needs npm or Node.js and nothing has to be published on npm (docs/design/AGENT_BRIDGE.md §6).
  *
  * From packages/ledgerchat-agent it writes public/agent/:

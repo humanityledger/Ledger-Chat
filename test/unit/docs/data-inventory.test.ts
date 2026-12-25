@@ -15,7 +15,7 @@ describe('who sees what', () => {
     expect(files.filter((f) => !existsSync(f))).toEqual([]);
   });
   it('the public page has what the inventory has: stories, locations, GIFs, blocks, support, settings and the agent', () => {
-    for (const name of ['Stories', 'Locations you share', 'GIFs', 'People you blocked', 'Support tickets and reports', 'Your settings', 'What you ask Ledger Agent']) expect(page).toContain(`["${name}",`);
+    for (const name of ['Stories', 'Locations you share', 'GIFs', 'People you blocked', 'Support tickets and reports', 'Your settings', 'What you ask Ledger Chat Agent']) expect(page).toContain(`["${name}",`);
   });
   it('stories are never called end to end encrypted', () => {
     expect(page).toMatch(/our server, for 24 hours: they are not end to end encrypted/);

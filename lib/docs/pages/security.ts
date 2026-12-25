@@ -294,7 +294,7 @@ export const dataInventory: DocPage = {
         ["GIFs", "Our server passes your search to GIPHY without your account or your IP address. The images load from GIPHY, which sees the IP address of whoever looks at them."],
         ["Support tickets and reports", "The person who answers them. A report carries what is reported and the reason; the text of a message goes only if you attach it."],
         ["Your settings", "Our server, so that your devices share them."],
-        ["What you ask Ledger Agent", "Anthropic, with your own key, straight from your browser. Our server receives neither the question nor the answer, unless you report one."],
+        ["What you ask Ledger Chat Agent", "Anthropic, with your own key, straight from your browser. Our server receives neither the question nor the answer, unless you report one."],
       ],
     },
     { t: "h2", text: "Identity (ZKPassport)" },

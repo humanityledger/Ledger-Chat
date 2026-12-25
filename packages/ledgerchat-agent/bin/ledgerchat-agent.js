@@ -126,7 +126,7 @@ async function main(argv) {
     const cfg = loadConfig(process.env, { requireOwner: false, urls: false });
     createKey(cfg.keyFile);
     const address = await agentAddress(cfg);
-    console.log(`Agent key created at ${cfg.keyFile}\nAgent address: ${address}\n\nNext: in Ledger Chat, open Settings → Ledger Agent → Link an agent, paste this address, and copy the agent key it shows once into LEDGERCHAT_AGENT_KEY. Then run "ledgerchat-agent doctor".`);
+    console.log(`Agent key created at ${cfg.keyFile}\nAgent address: ${address}\n\nNext: in Ledger Chat, open Settings → Ledger Chat Agent → Link an agent, paste this address, and copy the agent key it shows once into LEDGERCHAT_AGENT_KEY. Then run "ledgerchat-agent doctor".`);
     return 0;
   }
   if (cmd === 'whoami') {

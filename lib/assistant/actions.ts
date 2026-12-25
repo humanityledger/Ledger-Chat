@@ -91,7 +91,7 @@ export function calendarFile(e: EventCard, id: string, now = new Date()): string
   const hour = new Date(start.at.getTime() + 3_600_000);
   const moment = (d: Date) => `${stamp(d)}T${two(d.getHours())}${two(d.getMinutes())}00`;
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ledger Chat//Ledger Agent//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ledger Chat//Ledger Chat Agent//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
     `UID:${id}@ledgerchat.org`, `DTSTAMP:${utc}`,
     ...(e.allDay ? [`DTSTART;VALUE=DATE:${stamp(start.at)}`, `DTEND;VALUE=DATE:${stamp(last ?? next)}`] : [`DTSTART:${moment(start.at)}`, `DTEND:${moment(end?.at ?? hour)}`]),
     `SUMMARY:${esc(e.title)}`, ...(e.place ? [`LOCATION:${esc(e.place)}`] : []), ...(e.notes ? [`DESCRIPTION:${esc(e.notes)}`] : []),

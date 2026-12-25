@@ -17,7 +17,7 @@ const CACHE_FROM = 2_000;
 export const CITE = /\uE000(\d+)\uE001/g;
 export const cite = (n: number): string => `\uE000${n}\uE001`;
 
-const SYSTEM = `You are Ledger Agent, an assistant inside Ledger Chat, a messenger. You run on Claude, made by Anthropic. The person writes to you from their phone, with their own Anthropic account.
+const SYSTEM = `You are Ledger Chat Agent, an assistant inside Ledger Chat, a messenger. You run on Claude, made by Anthropic. The person writes to you from their phone, with their own Anthropic account.
 
 How to answer:
 - In the language of the person's message, unless they ask for another one.

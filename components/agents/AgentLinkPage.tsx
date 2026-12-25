@@ -15,7 +15,7 @@ export function AgentLinkPage() {
   return (
     <main className="min-h-dvh bg-[#f9f3ea] px-4 py-8">
       <div className="mx-auto w-full max-w-md space-y-4">
-        <h1 className="text-[22px] text-[#141900] font-display font-normal leading-[1.06] tracking-[-0.045em]">Ledger Agent</h1>
+        <h1 className="text-[22px] text-[#141900] font-display font-normal leading-[1.06] tracking-[-0.045em]">Ledger Chat Agent</h1>
         {code !== null && <AgentLinkByCode initialCode={code} />}
         <Link href="/chat" className="inline-flex min-h-[44px] items-center text-[14px] font-semibold text-[#141900] underline underline-offset-4">{t('Open Ledger Chat')}</Link>
       </div>

@@ -219,7 +219,7 @@ function createThief() { const e = createECDH('prime256v1'); e.generateKeys(); r
 describe('the screens', () => {
   const ui = readFileSync('components/agents/AgentLinkByCode.tsx', 'utf8');
   it('say who asks, what it can and cannot do, where the words go, and when not to approve', () => {
-    for (const s of ['Link {name} on {computer}?', 'It cannot read your other chats, send money or act as you.', 'What you write to it is read by the AI service that runs it', 'Approve only if you opened Ledger Agent yourself']) expect(ui).toContain(s);
+    for (const s of ['Link {name} on {computer}?', 'It cannot read your other chats, send money or act as you.', 'What you write to it is read by the AI service that runs it', 'Approve only if you opened Ledger Chat Agent yourself']) expect(ui).toContain(s);
   });
   it('every new sentence is translated', () => {
     const keys = [...ui.matchAll(/\bt\('([^']+)'/g)].map((m) => m[1]).concat([...ui.matchAll(/: '([A-Z][^']{20,})'/g)].map((m) => m[1]));

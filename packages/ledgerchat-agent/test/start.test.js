@@ -1,4 +1,4 @@
-// 3.3.0: `start`, what the Ledger Agent icon opens. Nothing here touches the network, Claude Code or the real home folder.
+// 3.3.0: `start`, what the Ledger Chat Agent icon opens. Nothing here touches the network, Claude Code or the real home folder.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -42,7 +42,7 @@ test('the first time: links, Enter takes a new empty folder that it may only loo
   assert.equal(s.links.length, 1);
   assert.equal(s.links[0].language, 'es');
   const saved = readSettings(s.home);
-  assert.deepEqual(saved.projects, [{ name: 'Ledger-Agent', path: join(s.userHome, 'Ledger Agent'), profile: 'read', trustTests: false }]);
+  assert.deepEqual(saved.projects, [{ name: 'Ledger-Chat-Agent', path: join(s.userHome, 'Ledger Chat Agent'), profile: 'read', trustTests: false }]);
   assert.ok(existsSync(saved.projects[0].path));
   assert.equal(saved.agentKey, KEY, 'the folders do not overwrite what the link saved');
   assert.match(s.out.at(-1), /Listo/);
@@ -77,7 +77,7 @@ test('revoked in Ledger Chat: it links again; a server that does not answer is n
 test('a saved folder that is gone is asked for again', async () => {
   const s = scene({ answers: ['', '', '', '', '', ''] });
   await s.go();
-  rmSync(join(s.userHome, 'Ledger Agent'), { recursive: true });
+  rmSync(join(s.userHome, 'Ledger Chat Agent'), { recursive: true });
   await s.go();
   assert.equal(s.asked.length, 6);
 });

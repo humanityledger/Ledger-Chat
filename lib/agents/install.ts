@@ -1,5 +1,5 @@
 /**
- * lib/agents/install.ts: the line that installs Ledger Agent on a computer (docs/design/AGENT_BRIDGE.md §6). The files are
+ * lib/agents/install.ts: the line that installs Ledger Chat Agent on a computer (docs/design/AGENT_BRIDGE.md §6). The files are
  * written in the build by scripts/agent-installer.mjs, with this same origin inside.
  */
 export const AGENT_COMPUTER_PATH = '/agent/computer';

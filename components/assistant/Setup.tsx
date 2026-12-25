@@ -37,7 +37,7 @@ export function Setup({ agent }: { agent: Agent }) {
   return (
     <div className={s.setup} data-testid="agent-setup">
       <h1 className={`brand-display ${s.h1}`}>{t('Ask, without leaving your chat')}</h1>
-      <p className={s.lead}>{t('Ledger Agent runs on Claude, by Anthropic. Show it a letter, a photo or a message and ask. No computer is needed: you use your own Anthropic account and pay them for what you use.')}</p>
+      <p className={s.lead}>{t('Ledger Chat Agent runs on Claude, by Anthropic. Show it a letter, a photo or a message and ask. No computer is needed: you use your own Anthropic account and pay them for what you use.')}</p>
 
       <ol className={s.facts}>
         <li>

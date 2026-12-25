@@ -12240,7 +12240,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                        .map(m => ({ id: String(m.id), content: m.content, sentAt: Number(m.sentAtNs) || 0, from: m.isMe || (client?.inboxId && m.senderInboxId === client.inboxId) ? 'me' : String(m.senderInboxId || m.senderAddress || '?') }));
                      setAskAgent({ quote: { text, mine, before: messagesBefore(near, String(contextMenu.id), 'me', carriesSecret) } });
                    }} className={item}>
-                     <MessageCircleQuestion size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" aria-hidden="true" />{" "}{tr("Ask Ledger Agent")}
+                     <MessageCircleQuestion size={16} strokeWidth={1.8} className="text-[var(--ld-text-2)]" aria-hidden="true" />{" "}{tr("Ask Ledger Chat Agent")}
                    </button>
                  )}
                  {/* Design 097: the link carries only the message id; it opens for people already in this chat. */}

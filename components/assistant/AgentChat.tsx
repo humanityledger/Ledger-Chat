@@ -331,7 +331,7 @@ export function AgentChat() {
           ? <button type="button" className={s.plainButton} onClick={() => tellChat({ type: 'ledger-agent:close' })} data-testid="agent-close">{t('Close')}</button>
           // eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load: the chat has another policy (middleware.ts)
           : <a className={s.icon} href="/chat" aria-label={t('Back to the chat')}><ChevronLeft size={24} aria-hidden="true" /></a>}
-        <p className={s.title}>Ledger Agent{agent.phase === 'ready' && <small>{t('{spent} this month', { spent: money(agent.spent, locale) })}</small>}</p>
+        <p className={s.title}>Ledger Chat Agent{agent.phase === 'ready' && <small>{t('{spent} this month', { spent: money(agent.spent, locale) })}</small>}</p>
         {agent.phase === 'ready'
           ? <button type="button" className={s.plainButton} onClick={() => setPanel(true)} data-testid="agent-menu">{t('Menu')}</button>
           : <span className={s.space} />}

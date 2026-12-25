@@ -210,7 +210,7 @@ const SETTINGS_SECTIONS: { title: string; items: SettingsItem[] }[] = [
       { id: 'security', label: 'Security', sublabel: pinLockEnabled() ? 'PIN lock, encryption, IP hiding' : 'Encryption, IP hiding', glyph: 'security' as SettingsGlyphName },
       { id: 'privacy', label: 'Privacy', sublabel: 'Last seen, read receipts, disappearing messages', glyph: 'privacy' as SettingsGlyphName },
       // Agents that message their owner here (docs/design/AGENT_BRIDGE.md, packages/ledgerchat-agent).
-      { id: 'agents', label: 'Ledger Agent', sublabel: 'Give tasks to Claude on your computer', glyph: 'agent' as SettingsGlyphName },
+      { id: 'agents', label: 'Ledger Chat Agent', sublabel: 'Give tasks to Claude on your computer', glyph: 'agent' as SettingsGlyphName },
       { id: 'help', label: 'Help and service status', glyph: 'status' as SettingsGlyphName, href: '/status' },
       // Design 288 (23 Dec 2026): short articles inside the app, read with no request (lib/help/articles.ts).
       { id: 'guides', label: 'Help articles', sublabel: 'What to do when messages or alerts do not arrive', glyph: 'guides' as SettingsGlyphName },
