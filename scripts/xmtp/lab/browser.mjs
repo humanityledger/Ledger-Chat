@@ -123,17 +123,20 @@ export async function startLab() {
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  const { chromium } = await import(process.env.PLAYWRIGHT_CORE ?? 'playwright-core').then((m) => m.default ?? m);
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
+  const playwright = await import(process.env.PLAYWRIGHT_CORE ?? 'playwright-core').then((m) => m.default ?? m);
+  // BROWSER=webkit: the engine of Safari. It gives private files only to a profile kept on disk, not to a passing one.
+  const kind = process.env.BROWSER === 'webkit' ? 'webkit' : 'chromium';
+  const browser = await playwright[kind].launch({ executablePath: (kind === 'chromium' && process.env.CHROMIUM) || undefined });
+  const newProfile = () => (kind === 'webkit' ? playwright.webkit.launchPersistentContext(mkdtempSync(join(out, 'profile-'))) : browser.newContext());
 
   return {
-    net, origin, browser,
+    net, origin, browser, name: `${kind} ${browser.version()}`,
     /** A new invented person: an account and an empty browser profile. */
     async person() {
       const account = privateKeyToAccount(generatePrivateKey());
       const address = account.address.toLowerCase();
       accounts.set(address, account);
-      const profile = await browser.newContext();
+      const profile = await newProfile();
       const p = {
         address, page: null,
         /** Opens the page again, as after closing the app. */

@@ -1,0 +1,54 @@
+# The message database of the browser, with the XMTP engine this app ships and a network that is only inside the runner
+# (scripts/xmtp/lab): the app is closed while it writes, in Chromium and in Safari's engine, and two windows share one database.
+# Invented people, no secrets, no XMTP server.
+
+name: Message database
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'lib/xmtp/db-*.ts'
+      - 'scripts/xmtp/lab/**'
+      - 'scripts/xmtp/cut-writes.mjs'
+      - 'scripts/xmtp/two-windows.mjs'
+      - 'scripts/xmtp/local-db-encryption.mjs'
+      - 'package.json'
+      - '.github/workflows/message-db.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: message-db-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cut:
+    name: Closed while writing (${{ matrix.browser }})
+    # Playwright 1.49's WebKit system packages install on 22.04 (settings-webkit.yml).
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
+      PLAYWRIGHT_CORE: playwright
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm install --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Forty cuts without the repair, forty with it
+        run: node scripts/xmtp/cut-writes.mjs 40 | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Two windows, one database
+        if: matrix.browser == 'chromium'
+        run: node scripts/xmtp/two-windows.mjs

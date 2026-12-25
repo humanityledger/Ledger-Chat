@@ -9,6 +9,7 @@
  *
  *   npm install --no-save playwright-core
  *   CHROMIUM=/path/to/chrome node scripts/xmtp/cut-writes.mjs [cuts, 40 by default]
+ *   BROWSER=webkit: Safari's engine (needs `playwright`; .github/workflows/message-db.yml)
  *
  * Exit code 0 when no database is lost with the app's repair, and every message that was there is still there.
  */
@@ -62,7 +63,7 @@ try {
     return seen;
   };
   const alone = await round(false), repaired = await round(true);
-  console.log(JSON.stringify({ sdk: versions.old, engine: versions.oldEngine, browser: lab.browser.version(), 'the engine alone': alone, 'with our repair before it': repaired }, null, 2));
+  console.log(JSON.stringify({ sdk: versions.old, engine: versions.oldEngine, browser: lab.name, 'the engine alone': alone, 'with our repair before it': repaired }, null, 2));
   const holds = repaired.wouldNotOpen === 0 && repaired.otherDevice === 0 && repaired.lostMessages === 0;
   if (!repaired.halfWritten) console.log('\nNo cut fell in the middle of a write: run it again with more cuts.');
   else console.log(holds ? '\nWith the repair every database opened, on the same device, with all its messages.' : '\nTHE REPAIR DID NOT HOLD.');
