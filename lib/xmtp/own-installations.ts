@@ -243,6 +243,12 @@ export function coverOwnInstallations(client: any, kv: KV | null = store(), now:
 
 /** Sync timeout before a new device looks for its DMs. */
 export const BOOTSTRAP_SYNC_MS = 20_000;
+/**
+ * No answer about one person in this long counts as a failure, tried again on the next run. The SDK can leave a
+ * question without an answer for ever, and whatever waited for it (the other chats, adding this person's other
+ * devices, the earlier messages) never ran.
+ */
+export const BOOTSTRAP_PEER_MS = 20_000;
 
 const within = <T,>(p: Promise<T>, ms: number): Promise<T> =>
   Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
@@ -322,14 +328,16 @@ export function bootstrapNewDevice(client: any, peers: readonly string[], kv: KV
     let failed = 0;
     await pool(list, POOL, async (peer) => {
       try {
-        const inboxId = await client.findInboxIdByIdentifier({ identifier: peer, identifierKind: 0 });
+        // 'Ethereum' in words (25 Dec 2026). It was the number 0, which this SDK does not answer at all: since 1 Dec
+        // a new device opened no chat of its own. scripts/xmtp/new-device.mjs asks the real SDK.
+        const inboxId = await within(Promise.resolve(client.findInboxIdByIdentifier({ identifier: peer, identifierKind: 'Ethereum' })), BOOTSTRAP_PEER_MS);
         if (!inboxId) return; // not on XMTP: nothing to open
         if (known.has(String(inboxId).toLowerCase())) return;
-        const have = await Promise.resolve(conv.getDmByInboxId?.(inboxId)).catch(() => null);
+        const have = await within(Promise.resolve(conv.getDmByInboxId?.(inboxId)), BOOTSTRAP_PEER_MS).catch(() => null);
         if (have) return;
-        const dm = await Promise.resolve(conv.newDm(inboxId));
+        const dm: any = await within(Promise.resolve(conv.newDm(inboxId)), BOOTSTRAP_PEER_MS);
         // The new DM becomes the most recent one between the two people (XMTP stitching).
-        await Promise.resolve(dm?.send?.(OWN_DEVICE_SIGNAL)).catch(() => {});
+        await within(Promise.resolve(dm?.send?.(OWN_DEVICE_SIGNAL)), BOOTSTRAP_PEER_MS).catch(() => {});
         created++;
       } catch {
         failed++;

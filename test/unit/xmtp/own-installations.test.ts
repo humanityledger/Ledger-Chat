@@ -5,9 +5,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import {
-  __resetOwnInstallationsForTests, bootstrapNewDevice, coverOwnInstallations, missingOwnInstallations, ownInstallKey,
+  __resetOwnInstallationsForTests, BOOTSTRAP_PEER_MS, bootstrapNewDevice, lastBootstrapResult, coverOwnInstallations, missingOwnInstallations, ownInstallKey,
   MAX_SIGNALS, OWN_DEVICE_SIGNAL, POOL, RETRY_MS, pool,
 } from '@/lib/xmtp/own-installations';
+
+/**
+ * As browser-sdk 5.2.0 does it: the kind in words, or no answer at all, not even an error (asked of the real one by
+ * scripts/xmtp/new-device.mjs). The ones these tests had before answered anything, and hid for 25 days that a new
+ * device opened no chat.
+ */
+const asTheSdk = <T,>(find: (identifier: string) => T) => ({ identifier, identifierKind }: { identifier: string; identifierKind: unknown }): Promise<T> =>
+  (identifierKind === 'Ethereum' ? Promise.resolve(find(identifier)) : new Promise<T>(() => {}));
 
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
 const twoDevices = { inboxState: async () => ({ installations: [{ id: 'aa' }, { id: 'bb' }] }) };
@@ -114,7 +122,7 @@ describe('a person’s devices in every conversation', () => {
     const created: string[] = [];
     const client = {
       installationId: 'bb',
-      findInboxIdByIdentifier: async ({ identifier }: { identifier: string }) => (identifier.endsWith('3') ? null : `inbox-${identifier.slice(-1)}`),
+      findInboxIdByIdentifier: asTheSdk((identifier) => (identifier.endsWith('3') ? null : `inbox-${identifier.slice(-1)}`)),
       conversations: {
         getDmByInboxId: async (id: string) => (id === 'inbox-1' ? { id: 'have' } : null),
         newDm: async (id: string) => { created.push(id); return { send: async (t: string) => { sent.push(t); } }; },
@@ -136,7 +144,7 @@ describe('a person’s devices in every conversation', () => {
     const order: string[] = [];
     const client = {
       installationId: 'cc',
-      findInboxIdByIdentifier: async ({ identifier }: { identifier: string }) => `inbox-${identifier.slice(-1)}`,
+      findInboxIdByIdentifier: asTheSdk((identifier) => `inbox-${identifier.slice(-1)}`),
       conversations: {
         // An empty local database until the sync brings the existing DMs (with a duplicate of inbox-1).
         syncAll: vi.fn(async () => { order.push('sync'); synced = true; }),
@@ -154,7 +162,7 @@ describe('a person’s devices in every conversation', () => {
     const created: string[] = [];
     const client = {
       installationId: 'dd',
-      findInboxIdByIdentifier: async () => 'inbox-9',
+      findInboxIdByIdentifier: asTheSdk(() => 'inbox-9'),
       conversations: {
         syncAll: async () => { throw new Error('offline'); },
         sync: async () => { throw new Error('offline'); },
@@ -166,6 +174,29 @@ describe('a person’s devices in every conversation', () => {
     expect(await bootstrapNewDevice(client, ['0x' + '9'.repeat(40)], kv)).toBe(0);
     expect(created).toEqual([]);
     expect(kv.getItem('hl.own-inst.boot.v1.dd')).not.toBe('done');
+  });
+
+  it('25 Dec 2026: a contact the SDK never answers about stops neither the others nor what comes after', async () => {
+    vi.useFakeTimers();
+    try {
+      const created: string[] = [];
+      const client = {
+        installationId: 'ee',
+        findInboxIdByIdentifier: async ({ identifier }: { identifier: string }) => (identifier.endsWith('1') ? new Promise<string>(() => {}) : `inbox-${identifier.slice(-1)}`),
+        conversations: {
+          syncAll: async () => {}, listDms: async () => [], getDmByInboxId: async () => null,
+          // Neither does it about opening the chat of the third one.
+          newDm: async (id: string) => { if (id === 'inbox-3') return new Promise<any>(() => {}); created.push(id); return { send: async () => {} }; },
+        },
+      };
+      const kv = mem();
+      const run = bootstrapNewDevice(client, ['1', '2', '3', '4'].map((n) => '0x' + n.repeat(40)), kv);
+      await vi.advanceTimersByTimeAsync(3 * BOOTSTRAP_PEER_MS);
+      expect(await run).toBe(2);
+      expect(created.sort()).toEqual(['inbox-2', 'inbox-4']);
+      expect(lastBootstrapResult()).toMatchObject({ created: 2, failed: 2 });
+      expect(kv.getItem('hl.own-inst.boot.v1.ee')).not.toBe('done'); // tried again on the next run
+    } finally { vi.useRealTimers(); }
   });
 
   it('pool keeps going after a failure', async () => {

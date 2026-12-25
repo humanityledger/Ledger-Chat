@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### A new device opens its chats (25 December 2026)
+
+- Since 1 December a phone or computer added to an account did not open the chats with the person's contacts by itself,
+  and the steps after that one (adding the person's other devices to each chat, asking them for the earlier messages)
+  could wait for ever. The app asked the message SDK about each contact with a value it does not answer. It now asks
+  properly, and one contact without an answer no longer stops the rest. Tested with the real SDK:
+  `scripts/xmtp/new-device.mjs`.
+
 ### The app closed while it was saving a message (25 December 2026)
 
 - If the phone closed the app in the middle of writing a message, the chats could refuse to open on that device from

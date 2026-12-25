@@ -30,7 +30,7 @@ describe('bootstrap goes through every partner (D01)', () => {
     const opened = new Set<string>();
     const client = {
       installationId: 'bb',
-      findInboxIdByIdentifier: async ({ identifier }: { identifier: string }) => `inbox-${identifier}`,
+      findInboxIdByIdentifier: async ({ identifier, identifierKind }: { identifier: string; identifierKind: string }) => { expect(identifierKind).toBe('Ethereum'); return `inbox-${identifier}`; },
       conversations: {
         getDmByInboxId: async (id: string) => (opened.has(id) ? { id } : null),
         newDm: async (id: string) => { opened.add(id); return { send: async () => {} }; },

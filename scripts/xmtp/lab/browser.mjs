@@ -131,9 +131,9 @@ export async function startLab() {
 
   return {
     net, origin, browser, name: `${kind} ${browser.version()}`,
-    /** A new invented person: an account and an empty browser profile. */
-    async person() {
-      const account = privateKeyToAccount(generatePrivateKey());
+    /** A new invented person: an account and an empty browser profile. With the address of another: a second device of theirs. */
+    async person(same) {
+      const account = accounts.get(same) ?? privateKeyToAccount(generatePrivateKey());
       const address = account.address.toLowerCase();
       accounts.set(address, account);
       const profile = await newProfile();

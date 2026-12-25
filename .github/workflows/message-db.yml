@@ -13,6 +13,8 @@ on:
       - 'scripts/xmtp/cut-writes.mjs'
       - 'scripts/xmtp/rollback-browser.mjs'
       - 'scripts/xmtp/two-windows.mjs'
+      - 'scripts/xmtp/new-device.mjs'
+      - 'lib/xmtp/own-installations.ts'
       - 'scripts/xmtp/local-db-encryption.mjs'
       - 'package.json'
       - '.github/workflows/message-db.yml'
@@ -60,3 +62,6 @@ jobs:
       - name: Two windows, one database
         if: matrix.browser == 'chromium'
         run: node scripts/xmtp/two-windows.mjs
+      - name: A second device of the same person
+        run: node scripts/xmtp/new-device.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
