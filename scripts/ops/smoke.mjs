@@ -6,7 +6,9 @@
  *   node scripts/ops/smoke.mjs https://ledgerchat.org [commit]
  *
  * From a country where the app is closed (the runners of GitHub are in one) the pages say so instead of opening; that is
- * right, and it is told apart from a page that is broken.
+ * right, and it is told apart from a page that is broken. The pages Google Play asks for are the exception: they open everywhere
+ * (lib/security/geoPolicy.ts), and closed is a failure. Google takes down an app whose child safety, account deletion or privacy
+ * page does not load, and without assetlinks.json the Android app shows the browser's bar.
  */
 const [base = 'https://ledgerchat.org', commit = ''] = process.argv.slice(2); const origin = new URL(base).origin;
 const results = []; const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? `: ${detail}` : ''}`); };
@@ -33,4 +35,9 @@ for (const lang of ['en', 'es', 'de', 'ru', 'zh']) {
 }
 const home = await get('/');
 for (const [name, want] of [['strict-transport-security', /max-age=\d{7,}/], ['content-security-policy', /default-src/], ['x-content-type-options', /nosniff/]]) check(name, want.test(home.headers.get(name) ?? ''), home.headers.get(name) ? '' : 'missing');
+for (const [path, words] of [['/child-safety', 'Child safety'], ['/account/delete', 'Delete'], ['/docs/privacy', 'Privacy']]) {
+  const r = await get(path, { 'accept-language': 'en' }); check(`Google Play ${path}`, r.status === 200 && r.text.includes(words), String(r.status));
+}
+const links = await get('/.well-known/assetlinks.json'); let named = null; try { named = JSON.parse(links.text); } catch { /* said below */ }
+check('Google Play assetlinks', links.status === 200 && Array.isArray(named), named?.length ? `names ${named[0]?.target?.package_name}` : `${links.status}, names no app yet`);
 const failed = results.filter((x) => !x).length; console.log(`${results.length - failed} of ${results.length} well`); process.exit(failed ? 1 : 0);
