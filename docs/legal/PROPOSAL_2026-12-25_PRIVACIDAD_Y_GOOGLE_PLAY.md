@@ -1,6 +1,6 @@
 # Propuesta: la política de privacidad y lo que hace el código (25 de diciembre de 2026)
 
-**Estado:** propuesta para el operador y su abogado (OD-8). **No aplicada.** `lib/docs/pages/legal.ts` sigue igual.
+**Estado:** §1, §2 y §3 están escritos en `lib/docs/pages/legal.ts`, con «30 days» en §4.1 porque es lo que hace el código. Se publican solo si el operador lo aprueba (OD-8). Lo demás de §4 sigue por decidir.
 
 **Por qué ahora:** Google Play compara la política de privacidad con el formulario «Seguridad de los datos» (`docs/play/README.md` §4) y con la app. Hoy la política calla cosas que el servidor guarda y dice de otras algo que ya no es verdad. La lista completa, con el archivo que demuestra cada línea, está en `docs/privacy/DATA_INVENTORY.md` y, para el público, en `/docs/data-inventory`; esas dos sí se han corregido.
 
