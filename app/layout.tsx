@@ -58,7 +58,8 @@ export const metadata = {
 
   title: {
 
-    default: 'Ledger Chat, the messenger where your wallet is your account',
+    // Also the title of the chat inside the Android app, which has no wallet (lib/edition/play.ts). The home page has its own.
+    default: 'Ledger Chat: private messenger',
 
     template: '%s | Ledger Chat'
 
@@ -67,12 +68,12 @@ export const metadata = {
   applicationName: 'Ledger Chat',
 
   // Every claim here must also be true in the documentation (CLAUDE.md §1).
-  description: 'Ledger Chat is a messenger where your Ethereum wallet is your account. Direct messages are encrypted on your device with MLS through XMTP, payments are signed in your own wallet, and private payments run on Aztec Network.',
+  description: 'Ledger Chat is a private messenger. A passkey on your device opens your account, with no phone number. Direct messages are encrypted on your device with MLS through XMTP.',
 
   keywords: [
 
     'Ledger Chat', 'ledgerchat',
-    'wallet messenger', 'encrypted messaging', 'XMTP', 'MLS', 'Sign in with Ethereum',
+    'private messenger', 'encrypted messaging', 'passkey', 'XMTP', 'MLS',
     'Aztec', 'private payments', 'zero knowledge', 'ledgerchat'
 
   ],
@@ -113,7 +114,7 @@ export const metadata = {
     'dc.publisher': 'Ledger Chat',
     'dc.rights': 'MIT OR Apache-2.0',
     'dc.language': 'en',
-    'dc.subject': 'Encrypted messaging, wallet based identity, private payments',
+    'dc.subject': 'Encrypted messaging, private payments',
   },
 
   metadataBase: new URL('https://ledgerchat.org'),
@@ -154,7 +155,7 @@ export const metadata = {
 
     title: 'Ledger Chat',
 
-    description: 'A messenger where your wallet is your account. Encrypted direct messages, communities, calls and payments you sign yourself.',
+    description: 'A private messenger with no phone number: encrypted direct messages, communities, and voice and video calls.',
 
     url: 'https://ledgerchat.org',
 
@@ -174,7 +175,7 @@ export const metadata = {
 
     title: 'Ledger Chat',
 
-    description: 'A messenger where your wallet is your account. Encrypted direct messages, communities, calls and payments you sign yourself.',
+    description: 'A private messenger with no phone number: encrypted direct messages, communities, and voice and video calls.',
 
     site: '@ledgerchatapp',
 
@@ -256,10 +257,10 @@ export default async function RootLayout({
         "@type": "Organization",
         "@id": "https://ledgerchat.org/#organization",
         "name": "Ledger Chat",
-        "description": "Ledger Chat is a private messenger where your Ethereum wallet is your account. Direct messages are encrypted on your device with MLS through XMTP, and payments are signed in your own wallet.",
+        "description": "Ledger Chat is a private messenger. A passkey on your device opens your account, with no phone number, and direct messages are encrypted on your device with MLS through XMTP.",
         "url": "https://ledgerchat.org",
         "logo": "https://ledgerchat.org/icon-512.png",
-        "email": "contact@ledgerchat.org",
+        "email": "help@ledgerchat.org",
         "foundingDate": "2024",
         "sameAs": [
           "https://x.com/ledgerchatapp",
@@ -281,9 +282,9 @@ export default async function RootLayout({
         "operatingSystem": "Web browser",
         "url": "https://ledgerchat.org/chat",
         "publisher": { "@id": "https://ledgerchat.org/#organization" },
-        "description": "The private messenger where your wallet is your account.",
+        "description": "A private messenger with no phone number.",
         "featureList": [
-          "Sign in with Ethereum (EIP-4361)",
+          "An account opened with a passkey, which signs in with Ethereum (EIP-4361)",
           "Direct messages encrypted with MLS through XMTP",
           NEW_COMMUNITIES_MLS ? "Communities with channels and roles; private ones created since 24 November 2026 are end-to-end encrypted with MLS, public ones are not" : "Communities with channels and roles",
           "Voice and video calls over WebRTC",

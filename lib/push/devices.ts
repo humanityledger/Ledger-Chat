@@ -51,7 +51,7 @@ export async function sendToDevices(wallet: string, payload: Record<string, unkn
   const devices = await prisma.pushDevice.findMany({ where: { walletAddress: wallet }, orderBy: { updatedAt: 'desc' }, take: MAX_DEVICES, select: { endpoint: true, p256dh: true, auth: true } });
   if (!devices.length) return none;
   const push = await loadWebPush();
-  push.setVapidDetails(process.env.VAPID_EMAIL || 'mailto:contact@ledgerchat.org', process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+  push.setVapidDetails(process.env.VAPID_EMAIL || 'mailto:help@ledgerchat.org', process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
   agent ??= new Agent({ keepAlive: true, maxSockets: 50, lookup: publicOnlyLookup });
   const text = JSON.stringify(payload);
   const done = await Promise.all(devices.map(async (d): Promise<'sent' | 'gone' | 'failed'> => {

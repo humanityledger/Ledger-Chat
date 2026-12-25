@@ -58,6 +58,12 @@ describe('the texts of the Android app 1.0', () => {
     expect(messagingText('Hello')).toBe('Hello');
     expect(messagingText(7)).toBe(7);
   });
+  it('the title and the description of the chat page say nothing of it: they are the app\'s too', () => {
+    const layout = readFileSync('app/layout.tsx', 'utf8');
+    const said = [...layout.slice(layout.indexOf('export const metadata'), layout.indexOf('export const viewport')).matchAll(/\b(default|title|description): '([^']+)'/g)].map((m) => m[2]);
+    expect(said.length).toBeGreaterThanOrEqual(5);
+    for (const text of said) expect(text).not.toMatch(MONEY);
+  });
   it('keeps the variables a text needs', () => {
     const vars = (s: string) => new Set(s.match(/\{\w+\}/g) ?? []);
     for (const [from, to] of Object.entries(MESSAGING_TEXT)) for (const v of vars(to)) expect(vars(from).has(v), `${v} in ${to}`).toBe(true);
