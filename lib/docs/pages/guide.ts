@@ -40,7 +40,7 @@ export const guide: DocPage = {
     "iphone",
     "beginner",
   ],
-  updated: "2026-11-29",
+  updated: "2026-12-25",
   blocks: [
     {
       t: "p",
@@ -64,9 +64,9 @@ export const guide: DocPage = {
       t: "steps",
       items: [
         { title: "Open Ledger Chat", text: "Go to [ledgerchat.org/chat](/chat) in Safari, Chrome, Edge or Firefox, on your phone or your computer. There is nothing to install." },
-        { title: "Verify with ZKPassport", text: "Scan the code on the page with the ZKPassport app, or tap the button on your phone, and confirm with your face. The proof is made on your phone and costs nothing." },
+        ...(OPEN ? [] : [{ title: "Verify with ZKPassport", text: "Scan the code on the page with the ZKPassport app, or tap the button on your phone, and confirm with your face. The proof is made on your phone and costs nothing." }]),
         { title: "Open your account with a passkey", text: "Confirm once with Face ID, a fingerprint or Windows Hello. The first time this creates your account; every time after it opens the same one." },
-        { title: "Your verified name", text: "People see your given name and the initial of your surname with a gold tick. You can add a photo and a short bio in Settings." },
+        OPEN ? { title: "Your name", text: "Choose the name, the photo and the short bio that people see in Settings. Verifying with ZKPassport is optional: people then see your given name and the initial of your surname, taken from the document, with a gold tick." } : { title: "Your verified name", text: "People see your given name and the initial of your surname with a gold tick. You can add a photo and a short bio in Settings." },
       ],
     },
     {

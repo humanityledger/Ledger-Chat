@@ -1,4 +1,8 @@
 import type { Block, DocPage } from "../types";
+import { chatWithoutDocument } from "../../access/chat-without-document";
+
+/** Chat first, document later (docs/design/CHAT_WITHOUT_DOCUMENT.md): the texts follow the build switch. */
+const OPEN = chatWithoutDocument();
 
 /**
  * The system in diagrams (21 November 2026). Every drawing is Mermaid source, drawn on the server
@@ -38,7 +42,7 @@ export const diagramsSystem: DocPage = {
   You -->|calls, DTLS-SRTP| Peer
   You -.->|session, proof| Srv
   You -->|proof| Az -->|settles on| Eth`,
-      "ZKPassport proves once, on your phone, that you are one person; a passkey on your device opens the account. Your device does the encryption and the proving. Messages travel as MLS ciphertext over XMTP, calls go device to device, and private payments reach Aztec as proofs.",
+      OPEN ? "A passkey on your device opens the account; ZKPassport, which is optional, proves once, on your phone, that you are one person. Your device does the encryption and the proving. Messages travel as MLS ciphertext over XMTP, calls go device to device, and private payments reach Aztec as proofs." : "ZKPassport proves once, on your phone, that you are one person; a passkey on your device opens the account. Your device does the encryption and the proving. Messages travel as MLS ciphertext over XMTP, calls go device to device, and private payments reach Aztec as proofs.",
       "Ledger Chat at a glance, with ZKPassport"),
     d(`flowchart LR
   subgraph dev [Your browser]
@@ -137,7 +141,7 @@ export const diagramsSystem: DocPage = {
   S-->>B: Verified, new or returning person
   B->>B: Face ID: the passkey gives the account key
   B->>S: Sign in with that key`,
-      "Sign-up and sign-in since 28 November 2026. ZKPassport makes the proof on the phone from the chip of a passport or ID card with a face match; a passkey opens the account. Accounts made with a wallet before then still sign in as shown next.",
+      OPEN ? "Signing in when you start with ZKPassport, which is optional since 18 December 2026: most accounts open with the passkey alone, the last two steps. ZKPassport makes the proof on the phone from the chip of a passport or ID card with a face match. Accounts made with a wallet sign in as shown next." : "Sign-up and sign-in since 28 November 2026. ZKPassport makes the proof on the phone from the chip of a passport or ID card with a face match; a passkey opens the account. Accounts made with a wallet before then still sign in as shown next.",
       "Sign in with ZKPassport and a passkey"),
     d(`sequenceDiagram
   autonumber
@@ -151,7 +155,7 @@ export const diagramsSystem: DocPage = {
   D->>S: Message and signature
   Note over S: Checks website, nonce and age, marks the nonce used, recovers the signer
   S-->>D: Session cookie, HttpOnly, seven days`,
-      "Accounts created with an Ethereum wallet before ZKPassport sign in with Sign in with Ethereum (EIP-4361), from a separate link, and still verify with ZKPassport. Signing is free and is not a transaction. A nonce can be used once, and only a nonce our server issued.",
+      OPEN ? "Accounts created with an Ethereum wallet sign in with Sign in with Ethereum (EIP-4361), from a separate link. Signing is free and is not a transaction. A nonce can be used once, and only a nonce our server issued." : "Accounts created with an Ethereum wallet before ZKPassport sign in with Sign in with Ethereum (EIP-4361), from a separate link, and still verify with ZKPassport. Signing is free and is not a transaction. A nonce can be used once, and only a nonce our server issued.",
       "Sign in with a wallet (older accounts)"),
     d(`flowchart LR
   Sig[Signature on the message] --> T{Kind of wallet}
