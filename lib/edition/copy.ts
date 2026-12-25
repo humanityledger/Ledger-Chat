@@ -5,6 +5,9 @@
  * when a new one appears in neither.
  */
 export const MESSAGING_TEXT: Readonly<Record<string, string>> = {
+  // The end of /account/delete.
+  "This browser may still hold a copy of your chats and, if you used it here, your private wallet. To erase the copy, clear this site's data in the browser, but not while the wallet holds funds.":
+    "This browser may still hold a copy of your chats. To erase it, clear this site's data in the browser.",
   "Start chatting now. Verify with ZKPassport when you want private payments and the verified seal.":
     "Start chatting now. Verify with ZKPassport when you want the verified seal.",
   "Optional. It adds the gold tick and lets you send private payments. Already verified? Sign in here.":

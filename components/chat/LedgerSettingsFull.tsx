@@ -508,8 +508,8 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
       toast.success(tr(okMsg));
       return r.avatarUrl;
     }
-    if (r.error === 'offline') toast.message(tr("{okMsg} on this device. It will be shared once you are back online.", { okMsg }));
-    else toast.error(tr("Saved on this device, but others cannot see it yet: {error}", { error: r.error }));
+    if (r.error === 'offline') toast.message(tr("{okMsg} on this device. It will be shared once you are back online.", { okMsg: tr(okMsg) }));
+    else toast.error(tr("Saved on this device, but others cannot see it yet. Try again in a minute."));
     return undefined;
   }, [myAddress]);
 

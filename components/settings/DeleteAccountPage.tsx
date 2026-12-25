@@ -16,7 +16,14 @@ export const DeleteAccountPage: React.FC = () => {
       <div className="max-w-[560px] mx-auto">
         <h1 className="text-[28px] mb-3 font-display font-normal leading-[1.06] tracking-[-0.045em]">{tr("Delete your Ledger Chat account")}</h1>
         {done ? (
-          <p className="text-[16px] text-[#292E17] leading-relaxed" role="status">{tr("Your account was deleted.")}</p>
+          <>
+            <p className="text-[16px] text-[#292E17] leading-relaxed mb-4" role="status">{tr("Your account was deleted.")}</p>
+            <p className="text-[15px] text-[#626554] leading-relaxed mb-6">{tr("This browser may still hold a copy of your chats and, if you used it here, your private wallet. To erase the copy, clear this site's data in the browser, but not while the wallet holds funds.")}</p>
+            <p className="text-[16px] flex flex-wrap gap-x-6 gap-y-2">
+              <Link href="/connect" className="inline-flex items-center min-h-[44px] underline text-[#141900]">{tr("Create a new account")}</Link>
+              <Link href="/" className="inline-flex items-center min-h-[44px] underline text-[#141900]">{tr("Go to the home page")}</Link>
+            </p>
+          </>
         ) : (
           <>
             <p className="text-[16px] text-[#292E17] leading-relaxed mb-4">
