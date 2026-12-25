@@ -1,0 +1,155 @@
+/**
+ * scripts/xmtp/lab/browser.mjs — the two SDKs in a real browser, on the miniature network (old-network.mjs).
+ *
+ * `/old/` is @xmtp/browser-sdk 5.2.0, exactly the one the app ships. `/v8/` is SDK 8. Each invented person is a
+ * browser profile of their own, so each one has their own private files, as two phones do.
+ */
+import { createServer } from 'node:http';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { oldNetwork } from './old-network.mjs';
+
+export const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const modules = join(root, 'node_modules', '@xmtp');
+const version = (name) => JSON.parse(readFileSync(join(modules, name, 'package.json'), 'utf8')).version;
+export const versions = { old: version('browser-sdk'), oldEngine: version('wasm-bindings'), new: version('browser-sdk-v8') };
+
+/** What runs inside the page. `address` signs through the lab's server: no key ever reaches the browser. */
+const PAGE = `
+import * as x from '/old/index.js';
+const signer = (address) => ({ type: 'EOA', getIdentifier: () => ({ identifier: address, identifierKind: 'Ethereum' }),
+  signMessage: async (m) => { const hex = await (await fetch('/sign?a=' + address, { method: 'POST', body: m })).text(); return Uint8Array.from(hex.slice(2).match(/../g), (h) => parseInt(h, 16)); } });
+window.lab = {
+  x,
+  /** The app's own options (lib/xmtp/client.ts), pointed at the lab. */
+  async open(address, dbPath) {
+    this.c = await x.Client.create(signer(address), { env: 'production', apiUrl: location.origin, codecs: [], loggingLevel: 'off', ...(dbPath ? { dbPath } : {}) });
+    return { inbox: this.c.inboxId, installation: this.c.installationId };
+  },
+  async close() { this.c?.close(); this.c = undefined; await new Promise((r) => setTimeout(r, 400)); },
+  /** Every message a person wrote, by conversation, as the old SDK reads it. */
+  async read() {
+    const out = [];
+    for (const v of await this.c.conversations.list({ consentStates: ['allowed', 'unknown', 'denied'] })) {
+      for (const m of await v.messages()) if (m.kind === 'application') out.push({ id: m.id, in: v.id, from: m.senderInboxId, at: String(m.sentAtNs), text: typeof m.content === 'string' ? m.content : null });
+    }
+    return out.sort((a, b) => (a.id < b.id ? -1 : 1));
+  },
+  /** The private files of the old SDK: how many, how big, and one digest of them all. */
+  async files() {
+    const found = [];
+    const walk = async (dir, path) => { for await (const [name, h] of dir.entries()) { if (h.kind === 'directory') await walk(h, path + name + '/'); else found.push([path + name, new Uint8Array(await (await h.getFile()).arrayBuffer())]); } };
+    try { await walk(await (await navigator.storage.getDirectory()).getDirectoryHandle('.opfs-libxmtp-metadata'), ''); } catch (e) { if (e.name !== 'NotFoundError') throw e; }
+    found.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    const parts = [];
+    for (const [name, b] of found) parts.push(name + ':' + Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', b)), (n) => n.toString(16).padStart(2, '0')).join(''));
+    return { files: found.length, bytes: found.reduce((n, f) => n + f[1].length, 0), digest: parts.join('\\n') };
+  },
+  /** The step this bench is about. Never throws: an error comes back with its name. */
+  async convert(databasePath, outputPath = 'history') {
+    const v8 = this.v8 ??= await import('/v8/entry.js');
+    const archiveKey = crypto.getRandomValues(new Uint8Array(32));
+    const from = performance.now();
+    try {
+      const r = await v8.prepareMigrationArchive({ databasePath, archiveKey, outputPath });
+      const report = { groups: Number(r.groupCount), messages: Number(r.messageCount), consent: Number(r.consentCount), ms: Math.round(performance.now() - from) };
+      try { this.archive = await v8.readMigrationArchive(r.archivePath); this.archiveKey = archiveKey; report.bytes = this.archive.byteLength; } catch (e) { report.readError = this.error(e); }
+      return report;
+    } catch (e) { return { ...this.error(e), ms: Math.round(performance.now() - from) }; }
+  },
+  /** SQLite's journals left in the old SDK's files. 'hot': a change was half written into the database. */
+  async journals() {
+    const out = [];
+    try {
+      const dir = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('.opfs-libxmtp-metadata')).getDirectoryHandle('.opaque');
+      for await (const h of dir.values()) {
+        const b = new Uint8Array(await (await h.getFile()).slice(0, 4104).arrayBuffer());
+        const name = new TextDecoder().decode(b.subarray(0, Math.max(0, b.subarray(0, 512).indexOf(0))));
+        if (name.endsWith('-journal')) out.push({ name, hot: b[4096] === 0xd9 });
+      }
+    } catch (e) { if (e.name !== 'NotFoundError') throw e; }
+    return out;
+  },
+  /** What the app does before it starts the engine: its own worker (lib/xmtp/db-probe.worker.ts), bundled as it is. */
+  repair() {
+    return new Promise((ok) => {
+      const w = new Worker('/db-probe.js', { type: 'module' }), said = [];
+      w.onmessage = (e) => { said.push(e.data); if (['free', 'busy', 'unknown'].includes(e.data)) { w.terminate(); setTimeout(() => ok(said.flat()), 100); } };
+      w.onerror = (e) => { w.terminate(); ok(['error: ' + e.message]); };
+    });
+  },
+  error(e) { return { error: e?.tag ?? e?.name ?? 'Error', message: String(e?.message ?? e).slice(0, 300), detail: (() => { try { return JSON.stringify(e?.inner ?? e?.cause ?? null)?.slice(0, 300); } catch { return ''; } })() }; },
+};
+window.ready = true;`;
+
+export async function startLab() {
+  const out = mkdtempSync(join(tmpdir(), 'xmtp-lab-'));
+  const sdk = join(modules, 'browser-sdk', 'dist');
+  await build({ entryPoints: { index: join(sdk, 'index.js'), 'workers/client': join(sdk, 'workers', 'client.js'), 'workers/utils': join(sdk, 'workers', 'utils.js') }, bundle: true, format: 'esm', outdir: out, logLevel: 'error' });
+  const probe = (await build({ entryPoints: [join(root, 'lib', 'xmtp', 'db-probe.worker.ts')], bundle: true, write: false, format: 'esm' })).outputFiles[0].text;
+  const net = oldNetwork();
+  const accounts = new Map();
+  const types = { '.js': 'text/javascript', '.wasm': 'application/wasm' };
+  const file = (path) => {
+    if (path.startsWith('/old/') && path.endsWith('.wasm')) return join(modules, 'wasm-bindings', 'dist', 'bindings_wasm_bg.wasm');
+    // The SDK asks for its workers without the extension, as its bundler would resolve it.
+    if (path.startsWith('/old/')) { const f = join(out, path.slice(5)); return existsSync(f) ? f : `${f}.js`; }
+    if (path.startsWith('/v8/')) return join(modules, 'browser-sdk-v8', path.slice(4));
+    return '';
+  };
+  const server = createServer((req, res) => {
+    const url = new URL(req.url, 'http://lab');
+    if (req.method === 'POST') {
+      const parts = [];
+      req.on('data', (c) => parts.push(c)).on('end', async () => {
+        const body = Buffer.concat(parts);
+        if (url.pathname === '/sign') { res.end(await accounts.get(url.searchParams.get('a')).signMessage({ message: body.toString('utf8') })); return; }
+        const answer = net.handle(url.pathname, body);
+        if (!answer) { res.writeHead(503).end(); return; }
+        res.writeHead(200, { 'content-type': 'application/grpc-web+proto' }).end(answer);
+      });
+      return;
+    }
+    if (url.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><title>lab</title><link rel="icon" href="data:,"><script type="module" src="/page.js"></script>'); return; }
+    if (url.pathname === '/page.js') { res.writeHead(200, { 'content-type': 'text/javascript' }).end(PAGE); return; }
+    if (url.pathname === '/db-probe.js') { res.writeHead(200, { 'content-type': 'text/javascript' }).end(probe); return; }
+    const path = file(normalize(url.pathname));
+    if (!path || !existsSync(path)) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream' }).end(readFileSync(path));
+  });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const { chromium } = await import(process.env.PLAYWRIGHT_CORE ?? 'playwright-core').then((m) => m.default ?? m);
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
+
+  return {
+    net, origin, browser,
+    /** A new invented person: an account and an empty browser profile. */
+    async person() {
+      const account = privateKeyToAccount(generatePrivateKey());
+      const address = account.address.toLowerCase();
+      accounts.set(address, account);
+      const profile = await browser.newContext();
+      const p = {
+        address, page: null,
+        /** Opens the page again, as after closing the app. */
+        async reload() { await p.page?.close(); p.page = await profile.newPage(); await p.page.goto(origin); await p.page.waitForFunction(() => window.ready); return p; },
+        open: (dbPath) => p.page.evaluate(([a, d]) => lab.open(a, d), [address, dbPath]),
+        close: () => p.page.evaluate(() => lab.close()),
+        read: () => p.page.evaluate(() => lab.read()),
+        files: () => p.page.evaluate(() => lab.files()),
+        convert: (db, outputPath) => p.page.evaluate(([d, o]) => lab.convert(d, o), [db, outputPath]),
+        journals: () => p.page.evaluate(() => lab.journals()),
+        repair: () => p.page.evaluate(() => lab.repair()),
+        run: (fn, arg) => p.page.evaluate(fn, arg),
+        leave: () => profile.close(),
+      };
+      return p.reload();
+    },
+    async stop() { await browser.close(); server.close(); rmSync(out, { recursive: true, force: true }); },
+  };
+}
