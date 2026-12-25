@@ -40,7 +40,7 @@
 
 | Cuándo | Qué |
 |---|---|
-| **31-12-2026, 23:59:59 UTC** | Termina la entrada sin verificar. Ensayado; hoja en `docs/runbooks/acceso-1-enero-2027.md` |
+| **31-12-2026, 23:59:59 UTC** | Termina la entrada temporal con wallet de Ethereum. El chat sigue abierto sin documento. Ensayado; hoja en `docs/runbooks/acceso-1-enero-2027.md` |
 | Principios de 2027 | XMTP Labs cierra su red (`docs/plan/PROMPT_XMTP_PROPIO_2026-12-24.md`) |
 | Operador | Dominio, certificados, llaves de Apple y Google, tarjeta de Railway |
 

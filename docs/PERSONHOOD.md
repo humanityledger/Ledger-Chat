@@ -26,6 +26,10 @@ can use the app. This replaces the document-free Level 2 of `docs/protocol/G8_ZK
 > The cUSDC beta rules, caps, country rules and exits-only mode are the same, and adding a device or linking a computer
 > still needs ZKPassport. After the date an unverified account is sent to the ZKPassport step and its @username can be
 > freed; the money stays in the person's Aztec account.
+>
+> **With `NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on`, as in production since 18 December, the date closes no chat.** The same
+> account keeps the chat and its private wallet; from that second only `/beta`, `/alpha` and their routes ask for the document
+> (`docs/audit/VERIFICATION_2026-12-25_UNO_DE_ENERO.md`).
 
 `/connect` is the only sign-in page: a passkey account (create or sign in), or the phone link. Wallet
 sign-in is no longer offered; `/connect?wallet=1` still opens it for accounts made before ZKPassport,
@@ -109,9 +113,9 @@ before the name was kept get it with one more scan (`/connect?verify=1&name=1`).
 
 Gold tick: `GET /api/personhood/names?a=…` (signed in) answers which addresses are verified and
 their names; `components/personhood/GoldTick.tsx` draws it next to the name in the chat list, the
-chat header and Settings. Usernames (`/api/chat/username` PUT) require a verified account;
-`scripts/release-unverified-usernames.mjs` frees those held by unverified accounts (dry run unless
-`--apply`). Without
+chat header and Settings. Usernames (`/api/chat/username` PUT) require a verified account,
+unless people chat without a document; `scripts/release-unverified-usernames.mjs` frees those held by unverified accounts
+(dry run unless `--apply`) and refuses to run while they do. Without
 `PERSONHOOD_ID_SECRET` the fingerprints cannot be tested against guesses. Nothing is written on-chain.
 
 ## Switches
