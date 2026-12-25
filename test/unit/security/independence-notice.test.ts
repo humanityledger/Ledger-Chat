@@ -11,7 +11,7 @@ import { FAQ } from '@/lib/landing/chapters';
 
 describe('independence notice', () => {
   it('says the three things that matter', () => {
-    expect(INDEPENDENCE_NOTICE).toContain('independent open-source project');
+    expect(INDEPENDENCE_NOTICE).toContain('independent open source project');
     expect(INDEPENDENCE_NOTICE).toContain('not affiliated with, endorsed by or connected to Ledger SAS or Ledger hardware wallets');
     expect(INDEPENDENCE_NOTICE).toContain('never ask for your recovery phrase');
   });
