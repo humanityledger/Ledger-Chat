@@ -1,5 +1,6 @@
 'use client';
 
+import { signInAndReturn } from '@/lib/auth/session-check';
 import React, { useState, useEffect } from 'react';
 import { SafeErrorBoundary } from '@/components/ui/SafeErrorBoundary';
 import { createContext, useContext } from 'react';
@@ -118,7 +119,7 @@ export function TitaniumGate({ children, requiredTier = 'PRO' }: TitaniumGatePro
                     return;
                 }
                 setState('AUTH');
-                if (pathname !== '/connect') router.push('/connect?returnUrl=' + encodeURIComponent(pathname));
+                if (pathname !== '/connect') router.push(signInAndReturn(pathname));
                 return;
             }
 
@@ -174,7 +175,7 @@ export function TitaniumGate({ children, requiredTier = 'PRO' }: TitaniumGatePro
 
             // Otherwise: Access Denied — redirect to connect, preserving intended destination.
             setState('AUTH');
-            if (pathname !== '/connect') router.push('/connect?returnUrl=' + encodeURIComponent(pathname));
+            if (pathname !== '/connect') router.push(signInAndReturn(pathname));
         }, 1500);
 
         return () => clearTimeout(checkTimer);

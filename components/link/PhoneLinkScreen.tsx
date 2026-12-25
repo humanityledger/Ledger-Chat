@@ -15,7 +15,7 @@ import s from './PhoneLink.module.css';
 export function PhoneLinkScreen({ invite, busy, onRoot, onCancel, onScanAgain }: {
   invite: string;
   busy: boolean;
-  onRoot: (root: Uint8Array, afterSession: () => Promise<void>) => Promise<boolean>;
+  onRoot: (root: Uint8Array, afterSession: () => Promise<void>, credentialId: string) => Promise<boolean>;
   onCancel: () => void;
   /** The code no longer works (design 029): back to the scanner for a new one. */
   onScanAgain?: () => void;

@@ -1,5 +1,6 @@
 "use client";
 
+import { signInAndReturn } from '@/lib/auth/session-check';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePathname, useRouter } from 'next/navigation';
@@ -22,7 +23,6 @@ import {
 import { useUIStore } from '@/lib/store/ui-store';
 
 import { useAccount, useConnect, useSignMessage, useReconnect, useChainId, useSwitchChain, useDisconnect } from 'wagmi';
-import { useAppKit } from '@reown/appkit/react';
 import { toast } from 'sonner';
 import dynamic from 'next/dynamic';
 import { useT } from '@/lib/i18n/client';
@@ -256,7 +256,7 @@ export function LinkedGate({ children }: { children: React.ReactNode }) {
       );
       if (justDisconnected) {
         if (pathname !== '/' && !pathname.startsWith('/connect')) {
-          router.replace('/connect');
+          router.replace(signInAndReturn(pathname));
         }
         return;
       }
@@ -274,7 +274,7 @@ export function LinkedGate({ children }: { children: React.ReactNode }) {
 
       // Only redirect if genuinely unauthenticated across all layers.
       if (!isLinked && !hasCookieSession && !isWalletConnected && !isPublic && !isBot) {
-        router.replace('/connect');
+        router.replace(signInAndReturn(pathname));
       }
     }, 1500);
 

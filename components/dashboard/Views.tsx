@@ -742,7 +742,7 @@ export function MessagingView({ address }: { address: string }) {
             <dd>{new Date(stats.readAt).toLocaleTimeString()}</dd>
           </dl>
         ) : (
-          <p className={s.stateText}>{t('Counts and identifiers from the encrypted messaging database on this device. No message text and no names are read.')}</p>
+          <p className={s.stateText}>{t('Counts and identifiers from the messaging database on this device. No message text and no names are read.')}</p>
         )}
         {err ? (
           <p className={s.note} role="alert">
@@ -778,7 +778,7 @@ const INVENTORY: { what: string; from: string; where: string; prov: Provenance }
   { what: 'Verified counterparties', from: 'Proofs of address control checked in your chats', where: 'This browser', prov: 'local' },
   { what: 'Contact names', from: 'Names you gave on this device', where: 'This browser', prov: 'local' },
   { what: 'Personal limits', from: 'Settings, Payments', where: 'This browser', prov: 'local' },
-  { what: 'Messaging counts', from: 'Your XMTP database, when you read it here', where: 'Encrypted messaging database on this device', prov: 'local' },
+  { what: 'Messaging counts', from: 'Your XMTP database, when you read it here', where: 'Messaging database on this device, not encrypted', prov: 'local' },
   { what: 'Fee Juice balance and deposits', from: 'The Aztec node and Ethereum', where: 'Public chain state', prov: 'public' },
   { what: 'Transaction hashes, blocks, fee payer', from: 'The Aztec node', where: 'Public chain state', prov: 'public' },
   { what: 'Latest and proven block', from: 'The Aztec node', where: 'Public chain state', prov: 'public' },

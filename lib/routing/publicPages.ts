@@ -42,7 +42,7 @@ export function isPublicContentPage(pathname: string | null | undefined): boolea
 
 /**
  * Pages that are only read: no part of them connects a wallet, so the wallet library, which contacts its maker when it starts, is not
- * started there (config/appkit.tsx). A page that comes to use `useAppKit` has to leave this list:
+ * started there (lib/wallet/walletWindow.ts). A page that comes to use `useWalletWindow` has to leave this list:
  * test/unit/privacy/wallet-library.test.ts follows its imports.
  */
 export const PAGES_WITHOUT_WALLET = ['/docs', '/legal', '/status', '/protocol', '/how-it-works', '/security', '/trust', '/brief', '/record', '/child-safety', '/privacy', '/terms', '/u'] as const;

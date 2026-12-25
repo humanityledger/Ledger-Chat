@@ -35,13 +35,13 @@ import dynamic from "next/dynamic";
 import { useAccount, useChainId, useConfig, useConnect, useSignMessage } from "wagmi";
 import { CAIP25_HELP, isCaip25ScopeError, requestEvmOnlyAccounts, type Eip1193Like } from "@/lib/auth/metamask-scope";
 import { SiweMessage } from "siwe";
-import { useAppKit } from "@reown/appkit/react";
-import { allowAutoRedirect, clearLocalSessionMarkers, hasServerSession } from "@/lib/auth/session-check";
+import { useWalletWindow } from "@/lib/wallet/walletWindow";
+import { allowAutoRedirect, clearLocalSessionMarkers, hasServerSession, serverSession } from "@/lib/auth/session-check";
 import { toast } from "sonner";
 import { BrandedQr } from "@/components/chat/profile/BrandedQr";
 import { useUIStore } from "@/lib/store/ui-store";
 import { useSystemSignOut } from "@/hooks/useSystemSignOut";
-import { setSessionActivity } from "@/lib/activities/hooks";
+import { clearSessionActivity, setSessionActivity } from "@/lib/activities/hooks";
 import { ConnectView, type ConnectStage, type WalletOption } from "@/components/connect/ConnectView";
 import { passkeyAccountsEnabled } from "@/lib/g8/passkeyAccount";
 import { anyPasskeyAccountHere } from "@/lib/g8/passkeySession";
@@ -232,7 +232,7 @@ export default function ConnectPage() {
   const { connect, connectors, isPending, isError, error } = useConnect();
   const wagmiConfig = useConfig();
   const { signMessageAsync } = useSignMessage();
-  const { open: openAppKit } = useAppKit();
+  const { open: openAppKit } = useWalletWindow();
   const { isLinked, setLinked } = useUIStore();
   const { nuclearDisconnect } = useSystemSignOut();
 
@@ -340,6 +340,9 @@ export default function ConnectPage() {
   /* ── Already signed in on this device ─────────────────────────────────── */
   useEffect(() => {
     if (readDisconnectGuard()) return;
+    // The code of a computer, opened by the phone's own camera: this page is leaving for /scan with it (first mount, above).
+    const leaving = new URLSearchParams(window.location.search);
+    if (leaving.has("s") && leaving.has("p")) return;
     const hasCookie = document.cookie.split("; ").some((r) => r.startsWith("system_handshake="));
     const hasLocal = (() => {
       try {
@@ -353,13 +356,13 @@ export default function ConnectPage() {
     })();
     if (!hasCookie && !hasLocal) return;
     // Local hints are not a session: only the server's answer (the same one the chat gate gets) may
-    // send the user on. Without it the hints are stale and are cleared, or /connect and /chat bounce
-    // the user between them forever (in-app wallet browsers especially).
+    // send the user on. When it says there is none the hints are stale and are cleared, or /connect and /chat bounce
+    // the user between them forever (in-app wallet browsers especially). Without an answer nothing is forgotten.
     let live = true;
     (async () => {
-      const ok = await hasServerSession();
-      if (!live) return;
-      if (ok && (inVerifyStep() || allowAutoRedirect())) {
+      const said = await serverSession();
+      if (!live || said === "unknown") return;
+      if (said === "yes" && (inVerifyStep() || allowAutoRedirect())) {
         setLinked(true);
         if (inVerifyStep()) return; // the ZKPassport step stays on /connect
         redirectingRef.current = true;
@@ -453,9 +456,14 @@ export default function ConnectPage() {
     if (view !== "qr" || qrExpired || !qrSession || !ephemeral) return;
     if (syncStatus === "SYNCED" || syncStatus === "ERROR") return;
 
+    // One question at a time: on a slow connection two answers could both carry the phone's reply, and the second try to use the
+    // claim, which works once, said the link had failed when it had not (25 Dec 2026).
+    let asking = false;
     const poll = setInterval(async () => {
+      if (asking) return;
+      asking = true;
       try {
-        const res = await fetch(`/api/auth/qr-poll?uuid=${qrSession}&t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`/api/auth/qr-poll?uuid=${qrSession}&t=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
         if (!res.ok) return;
         const data = await res.json();
         if (!data.encryptedPayload || !data.iv || !data.enc) return;
@@ -485,22 +493,17 @@ export default function ConnectPage() {
 
         setSyncStatus("SYNCED");
         setSessionActivity("signing-in");
-        const hy = await fetch("/api/auth/qr-hydrate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ uuid: qrSession, claim }),
-        });
-        if (!hy.ok) {
+        const { hydrateFromPhone } = await import("@/lib/link/hydrate");
+        const hd = await hydrateFromPhone({ uuid: qrSession, claim, wallet: linkFromPhone?.wallet, deviceId: linkFromPhone?.deviceId });
+        if (!hd) {
+          clearSessionActivity();
           setSyncStatus("ERROR");
           return;
         }
-        const hd = await hy.json().catch(() => ({}));
-        const addr = String((hd as { address?: string }).address || "").toLowerCase();
-        const normalized: string | null = /^0x[0-9a-f]{40}$/.test(addr) ? addr : null;
+        const normalized = hd.address;
         if (normalized) {
           purgeLegacyHandshakeSecrets();
-          const did = (hd as { deviceId?: string }).deviceId;
+          const did = hd.deviceId;
           if (linkFromPhone && linkFromPhone.wallet.toLowerCase() === normalized && did === linkFromPhone.deviceId) {
             setSelfLink(linkFromPhone);
           }
@@ -516,6 +519,8 @@ export default function ConnectPage() {
         void goAfterSignIn();
       } catch {
         /* transient network error, keep polling */
+      } finally {
+        asking = false;
       }
     }, QR_POLL_MS);
 
@@ -1264,7 +1269,7 @@ export default function ConnectPage() {
               <AddThisDevice
                 expectedWallet={expectedAccount.current}
                 busy={passkeyBusy}
-                onRoot={(root, afterSession) => finishSignIn(root, afterSession)}
+                onRoot={finishSignIn}
                 onRetry={() => { setNoPasskeyHere(false); setWrongAccount(null); void handlePasskey("signin"); }}
               />
             </>
@@ -1286,7 +1291,7 @@ export default function ConnectPage() {
         <PhoneLinkScreen
           invite={linkInvite}
           busy={passkeyBusy}
-          onRoot={(root, afterSession) => finishSignIn(root, afterSession)}
+          onRoot={finishSignIn}
           onCancel={() => setLinkInvite(null)}
           // Design 029: a spent code opens the scanner again for a new one.
           onScanAgain={() => { setLinkInvite(null); setLinkScanner(true); }}

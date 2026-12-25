@@ -88,7 +88,7 @@ This file is an evaluation dossier. It is written so that an engineer can decide
 flowchart LR
   subgraph Device["Your device: the browser"]
     W["Wallet<br/>signs; private keys stay here"]
-    S["Encrypted message store<br/>SQLite, key from HKDF-SHA256"]
+    S["Message store<br/>SQLite, not encrypted (section 7)"]
     G["G7 peer check<br/>inbox bound to Aztec address"]
     P["Aztec PXE (WebAssembly)<br/>builds the proof locally"]
   end
@@ -103,7 +103,7 @@ flowchart LR
 
 | Boundary | What crosses it | What never does |
 |---|---|---|
-| Device to XMTP | MLS ciphertext, inbox IDs, timing | Plaintext messages, the local database key |
+| Device to XMTP | MLS ciphertext, inbox IDs, timing | Plaintext messages |
 | Device to Aztec Alpha | A zero-knowledge proof, note hashes, nullifiers, encrypted notes, the public fee payment | Private keys, amounts, recipients, private inputs |
 | Device to Ledger Chat servers | Sign-in (SIWE), presence, offline messages (readable when XMTP fails, labelled), posts of communities created before 24 Nov 2026, encrypted attachments | Message content of direct messages, attachment keys, wallet keys |
 | Aztec to Ethereum | Rollup proofs and state roots | Anything about an individual private transfer |
@@ -483,7 +483,7 @@ The TXE counts are read from the log of the "Aztec contracts" run named in the t
   <img src="../docs/readme/appearance.jpg" width="900" alt="Appearance: 40 themes, 59 wallpapers, 14 bubble styles and animated stickers, previewed on a phone">
 </p>
 
-* **Sign in** with a browser wallet or WalletConnect (SIWE with a sealed single-use nonce), with one signature: the message database key is kept on the device (section 7). No phone number, email or password. On phones over WalletConnect, every signature waits for the relay to acknowledge the request and is opened from a tap, so iPhone and Android Chrome reach the wallet with the request in place ([`lib/auth/wc-sign-request.ts`](../lib/auth/wc-sign-request.ts)).
+* **Sign in** with a browser wallet or WalletConnect (SIWE with a sealed single-use nonce), with one signature, and one more the first time a browser joins the XMTP inbox. No phone number, email or password. On phones over WalletConnect, every signature waits for the relay to acknowledge the request and is opened from a tap, so iPhone and Android Chrome reach the wallet with the request in place ([`lib/auth/wc-sign-request.ts`](../lib/auth/wc-sign-request.ts)).
 * **Messages**: sent, delivered (double grey tick) and read (double green tick, if both have read receipts on). Long words wrap inside the bubble; below 1024 px the chat list and the open chat show one at a time; on iPhone the page does not zoom when typing.
 * **Photos** are re-encoded in the browser before sending (JPEG, up to 2048 px, at most 700 KB), which also removes their metadata, including GPS position ([`lib/chat/compress-image.ts`](../lib/chat/compress-image.ts)). Other files up to 20 MB need file storage (Cloudflare R2) to be configured.
 * **Calls**: one-to-one voice and video over WebRTC with our own signalling server ([`docs/CALLS.md`](../docs/CALLS.md)). A call rings wherever you are in the app, without its chat open, and answering opens the caller's chat. Hanging up or declining closes both sides in every state, including while connecting. Incoming, outgoing and voice screens are a card on a computer and full screen on a phone, with a single tap to answer. Screen sharing is offered only where the browser can capture.

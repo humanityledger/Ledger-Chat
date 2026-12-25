@@ -17,7 +17,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, ExternalLink, Fuel, Loader2 } from 'lucide-react';
 import { useAccount, useChainId, usePublicClient, useReadContract, useSwitchChain, useWalletClient } from 'wagmi';
-import { useAppKit } from '@reown/appkit/react';
+import { useWalletWindow } from '@/lib/wallet/walletWindow';
 import { formatUnits, parseUnits } from 'viem';
 import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { SPONSOR_SECRET_INDEX, humanError } from '@/lib/aztec/wallet/client';
@@ -49,7 +49,7 @@ export function FeeSponsor() {
   const { address, isConnected } = useAccount();
   const chainId = useChainId();
   const { switchChainAsync } = useSwitchChain();
-  const { open } = useAppKit();
+  const { open } = useWalletWindow();
   const publicClient = usePublicClient({ chainId: MAINNET });
   const { data: walletClient } = useWalletClient({ chainId: MAINNET });
   const pin = pinnedFeeJuice('mainnet');

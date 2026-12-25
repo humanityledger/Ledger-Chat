@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import jsQR from 'jsqr';
 import { useSecureCamera } from '@/hooks/useSecureCamera';
 import { useSystemAccount } from '@/hooks/useSystemAccount';
-import { useAppKit } from '@reown/appkit/react';
+import { useWalletWindow } from '@/lib/wallet/walletWindow';
 import { ATOM_PNGTREE } from '@/lib/constants/systemAssets';
 import { parseScanPayload } from '@/lib/scan/parseScanPayload';
 import { completeSessionHandshake, previewLink } from '@/lib/scan/sessionHandshake';
@@ -110,7 +110,7 @@ function UniversalScanModalInner({
   const tr = useT();
   const router = useRouter();
   const { address } = useSystemAccount();
-  const { open: openAppKit } = useAppKit();
+  const { open: openAppKit } = useWalletWindow();
   const { signMessageAsync } = useSignMessage();
   const { connector } = useAccount();
   const [status, setStatus] = useState<'idle' | 'scanning' | 'pin_required' | 'verifying_pin' | 'success' | 'error'>('idle');

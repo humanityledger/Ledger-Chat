@@ -29,7 +29,7 @@ type Phase =
   | { k: 'linking'; label: string }
   | { k: 'approve'; label: string; deviceId?: string }
   | { k: 'done'; label: string; history?: boolean }
-  | { k: 'error'; message: string; signIn?: boolean };
+  | { k: 'error'; message: string; signIn?: boolean; verify?: boolean };
 
 /** Decodes a QR from a photo of the code (when the camera is not available). */
 async function decodeFile(file: File): Promise<string> {
@@ -91,7 +91,7 @@ export function LinkComputerScanner({
     setPhase({ k: 'checking' });
     const preview = await previewLink(text);
     if (!preview.ok) {
-      setPhase({ k: 'error', message: t(preview.message), signIn: !!preview.needsWallet });
+      setPhase({ k: 'error', message: t(preview.message), signIn: !!preview.needsWallet, verify: !!preview.verify });
       return;
     }
     setPhase({ k: 'confirm', data: text, label: t(preview.label) });
@@ -159,7 +159,7 @@ export function LinkComputerScanner({
     try {
       // No signer is passed: the phone's session is the account, nothing is signed with a wallet.
       const r = await completeSessionHandshake(data, () => (address ? address.toLowerCase() : null));
-      if (!r.ok) { setPhase({ k: 'error', message: t(r.message), signIn: !!r.needsWallet }); return; }
+      if (!r.ok) { setPhase({ k: 'error', message: t(r.message), signIn: !!r.needsWallet, verify: !!r.verify }); return; }
       const more = approverReady();
       setPhase(more ? { k: 'approve', label, deviceId: r.deviceId } : { k: 'done', label });
       try { navigator.vibrate?.(30); } catch { /* no vibration */ }
@@ -284,11 +284,11 @@ export function LinkComputerScanner({
       case 'error':
         return (
           <>
-            <p className="text-[17px] font-semibold text-[#141900]">{phase.signIn ? t('Sign in on this phone first') : t('That did not work')}</p>
+            <p className="text-[17px] font-semibold text-[#141900]">{phase.signIn && !phase.verify ? t('Sign in on this phone first') : t('That did not work')}</p>
             <p className="mt-2 text-[14px] leading-[1.55] text-[#4b4f3b]">{phase.message}</p>
             <div className="mt-4 flex gap-2">
               {phase.signIn ? (
-                <a href="/connect?verify=1" className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-[#141900] text-[15px] font-semibold text-white">{t('Sign in with ZKPassport')}</a>
+                <a href={phase.verify ? '/connect?verify=1' : '/connect'} className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-[#141900] text-[15px] font-semibold text-white">{phase.verify ? t('Verify with ZKPassport') : t('Sign in')}</a>
               ) : (
                 <button type="button" onClick={rescan} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#141900] text-[15px] font-semibold text-white">
                   <RotateCcw size={16} aria-hidden="true" />{t('Scan again')}

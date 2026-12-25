@@ -19,20 +19,28 @@
 /** Local hints written at sign-in; never proof of a session on their own. */
 const LOCAL_KEYS = ['system_session_v2', 'system_wallet_addr'];
 
-/** True when the server holds the session the chat gate checks (same endpoint, same cookie). */
-export async function hasServerSession(fetchImpl: typeof fetch = fetch): Promise<boolean> {
+/**
+ * What the server says about the session the chat gate checks (same endpoint, same cookie). 'unknown' when it did not say: no
+ * connection, an error of its own, or the page moved on and the browser cut the question. Only 'no' is a reason to forget a sign-in:
+ * until 25 Dec 2026 a cut question counted as one, so a phone that opened the code of a computer with its own camera was signed out
+ * on the way and the code was lost.
+ */
+export async function serverSession(fetchImpl: typeof fetch = fetch): Promise<'yes' | 'no' | 'unknown'> {
   try {
     const r = await fetchImpl('/api/auth/enclave-pin', { credentials: 'include', cache: 'no-store' });
-    if (r.status === 401) return false;
+    if (r.status === 401) return 'no';
     // It answers 401 before it reads the database: with 503 it knew who was asking.
-    if (r.status === 503) return true;
-    if (!r.ok) return false;
-    const d = await r.json().catch(() => ({}));
-    return !(d as { noSession?: boolean })?.noSession;
+    if (r.status === 503) return 'yes';
+    if (!r.ok) return 'unknown';
+    const d = (await r.json().catch(() => null)) as { noSession?: boolean } | null;
+    return !d ? 'unknown' : d.noSession ? 'no' : 'yes';
   } catch {
-    return false;
+    return 'unknown';
   }
 }
+
+/** True only when the server says that there is one. */
+export const hasServerSession = async (fetchImpl: typeof fetch = fetch): Promise<boolean> => (await serverSession(fetchImpl)) === 'yes';
 
 /**
  * Whether this browser shows any sign of a sign-in: the session hints set by /connect, or the
@@ -86,3 +94,10 @@ export function allowAutoRedirect(now: number = Date.now(), store: Pick<Storage,
     return true;
   }
 }
+
+/**
+ * Sign in, then come back to this page as it was. With only its path, a phone without a session that had just read the code of a
+ * computer signed in and found an empty scanner (25 Dec 2026). Both gates use it (TitaniumGate, LinkedGate). What it may come back to is decided in lib/security/safeRedirect.ts.
+ */
+export const signInAndReturn = (pathname: string, search = typeof window === 'undefined' ? '' : window.location.search): string =>
+  '/connect?returnUrl=' + encodeURIComponent(pathname + search);

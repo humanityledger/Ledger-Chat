@@ -109,7 +109,7 @@ describe('private notes on the board structure (075)', () => {
   const n = read('components/chat/PrivateNotesView.tsx');
 
   it('the note under the header tells the truth: your other devices, no one else, not even us', () => {
-    expect(n).toContain("tr('Encrypted on this device and sent only to your other devices. No one else can read it, not even us.')");
+    expect(n).toContain("tr('Sent end-to-end encrypted, and only to your other devices. Not even we can read it. On this device, your screen lock protects it, as it protects your messages.')");
     expect(n).not.toContain('never sent anywhere');
     expect(n).toMatch(/className="ld-note[^"]*" data-notes-privacy=""/);
     expect(code('lib/sync/runtime.ts')).toMatch(/export async function syncPrivateNoteOp/);
@@ -155,7 +155,7 @@ describe('private notes on the board structure (075)', () => {
 describe('texts of the wave (067, 075)', () => {
   it('every new sentence is in es, de, ru and zh', () => {
     const keys = [
-      'Encrypted on this device and sent only to your other devices. No one else can read it, not even us.',
+      'Sent end-to-end encrypted, and only to your other devices. Not even we can read it. On this device, your screen lock protects it, as it protects your messages.',
       'Loading notes',
       'Every note is deleted on this device and on your other devices. This cannot be undone.',
       'Save', 'Reply', 'Photo', 'Close', 'You', 'Today', 'Yesterday',

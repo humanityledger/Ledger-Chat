@@ -36,7 +36,7 @@ During the closed beta there are no monetary bounties. Reporters are credited in
 | Ethereum portal and receiver factory (Solidity, not deployed) | [`contracts/portal/`](contracts/portal/) |
 | Browser wallet, PXE orchestration, fees, G7 peer binding, passkeys | [`lib/aztec/`](lib/aztec/) |
 | Payments and closed-beta gates | [`lib/payments/`](lib/payments/), [`lib/beta/`](lib/beta/) |
-| XMTP integration, local encrypted store, attachments | [`lib/xmtp/`](lib/xmtp/), [`lib/chat/`](lib/chat/) |
+| XMTP integration, the copy of the messages kept in the browser ([not encrypted](docs/security/XMTP_DB_KEY.md)), attachments | [`lib/xmtp/`](lib/xmtp/), [`lib/chat/`](lib/chat/) |
 | Session, CSRF, header stripping, rate limits | [`middleware.ts`](middleware.ts), [`lib/auth/`](lib/auth/), [`lib/security/`](lib/security/) |
 
 **Out of scope**

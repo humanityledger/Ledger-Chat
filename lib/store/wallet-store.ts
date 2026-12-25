@@ -561,8 +561,11 @@ export const useWalletStore = create<WalletState>()(
       },
 
       updateBalance: async () => {
-        const { address, activeNetwork, isUpdatingBalance } = get();
-        if (!address || isUpdatingBalance) return;
+        const { address, privateKey, activeNetwork, isUpdatingBalance } = get();
+        // Only for a wallet whose key is kept here. Any other account (a passkey, a wallet app, a linked computer) is followed by this
+        // store without holding it, and until 25 Dec 2026 each time the chat opened its address went to a public Polygon server to
+        // ask for a balance that no screen shows.
+        if (!address || !privateKey || isUpdatingBalance) return;
         
         set({ isUpdatingBalance: true });
 

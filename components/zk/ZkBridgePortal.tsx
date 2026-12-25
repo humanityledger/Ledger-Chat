@@ -23,7 +23,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowRight, CheckCircle2, Clock, ExternalLink, Fuel, Loader2, RefreshCw, X } from 'lucide-react';
 import { useAccount, useBalance, useChainId, useDisconnect, usePublicClient, useReadContract, useSwitchChain, useWalletClient } from 'wagmi';
-import { useAppKit } from '@reown/appkit/react';
+import { useWalletWindow } from '@/lib/wallet/walletWindow';
 import { fundingLinks, selfFundLink } from '@/lib/aztec/fund-links';
 import { formatUnits, parseUnits } from 'viem';
 import { toast } from 'sonner';
@@ -164,7 +164,7 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
   useEffect(() => {
     if (minWhole && state.phase === 'needs-fee-juice' && !arrived) setAmount((a) => (a.trim() ? a : minWhole));
   }, [minWhole, state.phase, arrived]);
-  const { open: openWalletModal } = useAppKit();
+  const { open: openWalletModal } = useWalletWindow();
   const { disconnect } = useDisconnect();
   const busy = step !== null && step !== 'deposited';
 

@@ -10,8 +10,8 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAccount } from 'wagmi';
-import { useAppKit } from '@reown/appkit/react';
-import { ZkWalletPanel } from '@/components/zk/ZkWalletPanel';
+import { useWalletWindow } from '@/lib/wallet/walletWindow';
+import { PrivateWalletPanel } from '@/components/zk/PrivateWalletPanel';
 import { GiftWallet } from '@/components/gifts/GiftWallet';
 import { getPrivateWallet } from '@/lib/aztec/wallet/client';
 import { Notice, PrimaryButton, TextButton, shortHex } from '@/components/zk/wallet/WalletUI';
@@ -41,7 +41,7 @@ const getJson = async <T,>(url: string): Promise<T | null> => {
 export default function EthereumWalletPage() {
   const t = useT();
   const { address: connected, isConnected, status } = useAccount();
-  const { open: openModal } = useAppKit();
+  const { open: openModal } = useWalletWindow();
   const { nuclearDisconnect } = useSystemSignOut();
   const [account, setAccount] = useState<Account | null>(null);
   const [failed, setFailed] = useState(false);
@@ -195,7 +195,7 @@ export default function EthereumWalletPage() {
           </p>
         </header>
         <div className="flex-1 min-h-0">
-          <ZkWalletPanel address={account.address} showSecurity={showSecurity} onClose={() => { window.location.assign('/'); }} />
+          <PrivateWalletPanel address={account.address} showSecurity={showSecurity} onClose={() => { window.location.assign('/'); }} />
         </div>
         <GiftWallet address={account.address} />
       </div>

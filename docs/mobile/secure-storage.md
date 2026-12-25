@@ -12,6 +12,9 @@ The plan for the native apps:
 - Prefer hardware-backed keys (Secure Enclave / StrongBox) where the device has
   them, and say in the interface when it does not.
 
-Until the native apps exist, the web app keeps these values in the browser
+The web app has no key for the XMTP database: the browser SDK does not encrypt it
+([`docs/security/XMTP_DB_KEY.md`](../security/XMTP_DB_KEY.md)). The native SDKs do.
+
+Until the native apps exist, the web app keeps session values in the browser
 (IndexedDB and the encrypted vault in `lib/core/SecureVault.ts`), which a
 compromised device or browser extension can read.

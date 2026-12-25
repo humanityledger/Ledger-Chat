@@ -57,7 +57,18 @@ describe('what we tell people about that copy', () => {
   it('no language still says the opposite', () => {
     for (const l of ['es', 'de', 'ru', 'zh']) {
       const texts = Object.keys(JSON.parse(read(`lib/i18n/messages/${l}.json`)) as Record<string, string>);
-      expect(texts.filter((t) => /encrypted local database|message database is encrypted|encrypts the copy of your messages|Your encrypted messages and this device/i.test(t)), l).toEqual([]);
+      expect(texts.filter((t) => /encrypted local database|message database is encrypted|encrypts the copy of your messages|Your encrypted messages and this device|encrypted messaging database|^Encrypted on this device ·|Encrypted on this device and sent/i.test(t)), l).toEqual([]);
     }
+  });
+  it('no page of the repository still says it either', () => {
+    // Where it is described: what XMTP keeps here has no key and is not encrypted.
+    const wrong = /encrypted messag(e|ing) (store|database)|encrypted (local |message )?(store|database)[^|]{0,30}(XMTP|messag)|(XMTP|messag)[^|.]{0,40}encrypted (local )?(store|database)|local database key|guarda cifrados en su base local|dbEncryptionKey: /i;
+    for (const p of ['README.md', 'SECURITY.md', 'docs/EVALUATION_DOSSIER.md', 'docs/DASHBOARD.md', 'docs/STATUS.md', 'docs/mobile/secure-storage.md', 'docs/plan/fichas/045-busqueda-local.md', 'components/dashboard/Views.tsx']) {
+      expect(read(p).split('\n').filter((l) => wrong.test(l) && !/not encrypted|sin cifrar|used to say|said since/i.test(l)), p).toEqual([]);
+    }
+  });
+  it('private notes do not promise more than the rest: their synced copy is in that database', () => {
+    expect(read('components/chat/PrivateNotesView.tsx')).not.toMatch(/tr\('Encrypted on this device/);
+    expect(read('docs/security/XMTP_DB_KEY.md')).toMatch(/private notes/);
   });
 });

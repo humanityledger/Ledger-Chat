@@ -6,7 +6,6 @@ import { Camera, Upload, Loader2, CheckCircle, Shield, RotateCcw, ArrowLeft, QrC
 import jsQR from 'jsqr';
 import { useSecureCamera } from '@/hooks/useSecureCamera';
 import { useSystemAccount } from '@/hooks/useSystemAccount';
-import { useAppKit } from '@reown/appkit/react';
 import { parseScanPayload } from '@/lib/scan/parseScanPayload';
 import { completeSessionHandshake, previewLink } from '@/lib/scan/sessionHandshake';
 import { useSignMessage, useAccount } from 'wagmi';
@@ -89,7 +88,6 @@ export default function ScanPage() {
   const tr = useT();
   const router = useRouter();
   const { address } = useSystemAccount();
-  const { open: openAppKit } = useAppKit();
   const { signMessageAsync } = useSignMessage();
   const { connector } = useAccount();
 
@@ -97,7 +95,8 @@ export default function ScanPage() {
   const [status, setStatus] = useState<ScanStatus>('starting');
   const [tab, setTab] = useState<'camera' | 'file'>('camera');
   const [errMsg, setErrMsg] = useState('');
-  const [needsWallet, setNeedsWallet] = useState(false);
+  /** No session on this phone: '/connect' signs in with whatever opens the account, which has not been a wallet since 29 Nov 2026. */
+  const [signInAt, setSignInAt] = useState<string | null>(null);
   const [successLabel, setSuccessLabel] = useState('Done');
   const [fileLoading, setFileLoading] = useState(false);
   const [pinScanData, setPinScanData] = useState<string | null>(null);
@@ -110,18 +109,20 @@ export default function ScanPage() {
   const lastScanDataRef  = useRef<string | null>(null);
   const handleRouteRef   = useRef<(text: string) => Promise<void>>(async () => {});
   const stopCameraRef    = useRef<() => void>(() => {});
+  /** The phone's own camera read the code and opened this page with it: there is nothing left to scan. */
+  const openedWithCode   = useRef(false);
 
   useEffect(() => { addressRef.current = address; }, [address]);
   useEffect(() => { setMounted(true); }, []);
 
-  // When wallet connects while waiting to authorize desktop session, auto-resume
+  // Signed in meanwhile (another tab, or a wallet that came back): go on with the same code
   useEffect(() => {
-    if (address && needsWallet && pinScanData) {
-      setNeedsWallet(false);
+    if (address && signInAt && pinScanData) {
+      setSignInAt(null);
       setErrMsg('');
       handleRouteRef.current(pinScanData);
     }
-  }, [address, needsWallet, pinScanData]);
+  }, [address]); // eslint-disable-line react-hooks/exhaustive-deps -- only when the account arrives: asked again at every refusal, it would loop
 
   // Auto-detect payload from URL query (when scanned with phone's native camera)
   useEffect(() => {
@@ -129,10 +130,12 @@ export default function ScanPage() {
     const search = new URLSearchParams(window.location.search);
     const pParam = search.get('payload');
     if (pParam) {
+      openedWithCode.current = true;
       setTimeout(() => handleRouteRef.current(decodeURIComponent(pParam)), 200);
       return;
     }
     if (search.has('s') && search.has('p')) {
+      openedWithCode.current = true;
       setTimeout(() => handleRouteRef.current(window.location.href), 200);
       return;
     }
@@ -157,15 +160,13 @@ export default function ScanPage() {
     const route = parseScanPayload(decodedText);
     try {
       if (route.type === 'session') {
-        // If wallet is not yet connected on mobile browser, prompt wallet connect
         const currentAddr = getAddress();
         if (!currentAddr) {
           setPinScanData(decodedText);
-          setNeedsWallet(true);
-          setErrMsg(tr("Sign in on this phone with your wallet first. Then the computer can be linked."));
+          setSignInAt('/connect');
+          setErrMsg(tr("Sign in on this phone first, then scan the code again."));
           setStatus('error');
           hasScannedRef.current = false;
-          setTimeout(() => openAppKit(), 400);
           return;
         }
 
@@ -174,7 +175,7 @@ export default function ScanPage() {
         const preview = await previewLink(decodedText);
         if (!preview.ok) {
           setPinScanData(decodedText);
-          if (preview.needsWallet) { setNeedsWallet(true); setTimeout(() => openAppKit(), 400); }
+          setSignInAt(preview.needsWallet ? (preview.verify ? '/connect?verify=1' : '/connect') : null);
           setErrMsg(tr(preview.message));
           setStatus('error');
           hasScannedRef.current = false;
@@ -252,7 +253,9 @@ export default function ScanPage() {
   }, [camError, tab]);
 
   useEffect(() => {
-    if (!mounted) return;
+    // Starting the scanner over a code already read asked for the camera, and took "Link this computer?" off the screen when the
+    // server had answered first (25 Dec 2026).
+    if (!mounted || openedWithCode.current) return;
     const t = setTimeout(() => initScanner(), 300);
     return () => { clearTimeout(t); stopCamera(); };
   }, [mounted]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -269,18 +272,10 @@ export default function ScanPage() {
     try {
       const result = await completeSessionHandshake(pinScanData, getAddress, signMessageAsync, connector);
       if (!result.ok) {
-        const needsWalletConnect = 'needsWallet' in result && result.needsWallet;
-        if (needsWalletConnect) {
-          setNeedsWallet(true);
-          setErrMsg(tr("Connect your wallet first, then tap \"Retry\" to complete the QR link."));
-          setStatus('error');
-          hasScannedRef.current = false;
-          setTimeout(() => openAppKit(), 600);
-        } else {
-          setErrMsg(tr(result.message));
-          setStatus('error');
-          hasScannedRef.current = false;
-        }
+        setSignInAt(result.needsWallet ? (result.verify ? '/connect?verify=1' : '/connect') : null);
+        setErrMsg(tr(result.message));
+        setStatus('error');
+        hasScannedRef.current = false;
         return;
       }
       setSuccessLabel(tr("Computer linked"));
@@ -291,7 +286,7 @@ export default function ScanPage() {
       setStatus('error');
       hasScannedRef.current = false;
     }
-  }, [pinScanData, getAddress, signMessageAsync, connector, router, openAppKit]);
+  }, [pinScanData, getAddress, signMessageAsync, connector, router]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -314,7 +309,7 @@ export default function ScanPage() {
     hasScannedRef.current = false;
     firstFrameRef.current = false;
     setErrMsg('');
-    setNeedsWallet(false);
+    setSignInAt(null);
     setLinkLabel(null);
     setPinScanData(null);
     setTab('camera');
@@ -430,18 +425,18 @@ export default function ScanPage() {
               <Shield size={30} className="text-red-400" />
             </div>
             <h2 className="text-white font-bold text-xl mb-2">
-              {needsWallet ? tr("Wallet Required") : tr("Link Failed")}
+              {signInAt === '/connect' ? tr("Sign in on this phone first") : tr("Link Failed")}
             </h2>
             <p className="text-white/60 text-[15px] leading-relaxed mb-8">{errMsg}</p>
             
-            {needsWallet ? (
+            {signInAt ? (
               <div className="flex flex-col gap-3 w-full">
-                <button onClick={() => openAppKit()} className="w-full py-4 bg-[#25D366] text-white font-bold text-[15px] rounded-xl shadow-lg">
-                  {tr("Connect Wallet")}
-                </button>
+                <a href={signInAt} className="w-full py-4 bg-white text-black font-bold text-[15px] rounded-xl shadow-lg">
+                  {signInAt === '/connect' ? tr("Sign in") : tr("Verify with ZKPassport")}
+                </a>
                 {pinScanData && (
-                  <button onClick={() => { setNeedsWallet(false); setErrMsg(''); if (pinScanData) { hasScannedRef.current = false; handleRouteRef.current(pinScanData); } }} className="w-full py-4 border border-white/20 text-white font-semibold text-[15px] rounded-xl">
-                    {tr("Retry with PIN")}
+                  <button onClick={() => { setSignInAt(null); setErrMsg(''); hasScannedRef.current = false; handleRouteRef.current(pinScanData); }} className="w-full py-4 border border-white/20 text-white font-semibold text-[15px] rounded-xl">
+                    {tr("Try Again")}
                   </button>
                 )}
               </div>

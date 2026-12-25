@@ -23,15 +23,18 @@ export function sessionQrUuid(decodedText: string): string | null {
   }
 }
 
+/** Said to a phone without a session. How it signs in is for /connect to offer: a passkey, or ZKPassport where the build asks for it first. */
+const SIGN_IN_FIRST = 'Sign in on this phone first, then scan the code again.';
+
 /** What computer is asking to be linked, for the approval screen. Requires this phone's session. */
-export async function previewLink(decodedText: string): Promise<LinkPreview | { ok: false; message: string; needsWallet?: boolean }> {
+export async function previewLink(decodedText: string): Promise<LinkPreview | { ok: false; message: string; needsWallet?: boolean; verify?: boolean }> {
   const uuid = sessionQrUuid(decodedText);
   if (!uuid) return { ok: false, message: 'This is not a Ledger Chat sign-in code. On your computer open ledgerchat.org and scan the code shown there.' };
   const r = await fetch(`/api/auth/link?uuid=${encodeURIComponent(uuid)}&v=2`, { credentials: 'include', cache: 'no-store' }).catch(() => null);
   if (!r) return { ok: false, message: 'No connection. Check your internet and try again.' };
-  if (r.status === 401) return { ok: false, message: 'Sign in on this phone with ZKPassport first, then scan the code again.', needsWallet: true };
+  if (r.status === 401) return { ok: false, message: SIGN_IN_FIRST, needsWallet: true };
   const j = await r.json().catch(() => ({}));
-  if (r.status === 403 && j.code === 'VERIFY_FIRST') return { ok: false, message: 'Verify with ZKPassport on this phone first, then scan the code again.', needsWallet: true };
+  if (r.status === 403 && j.code === 'VERIFY_FIRST') return { ok: false, message: 'Verify with ZKPassport on this phone first, then scan the code again.', needsWallet: true, verify: true };
   if (!r.ok) return { ok: false, message: j.error || 'This code has expired. Refresh it on the computer.' };
   return { ok: true, label: String(j.label || 'A computer'), expiresAt: typeof j.expiresAt === 'number' ? j.expiresAt : null };
 }
@@ -60,7 +63,7 @@ export function purgeLegacyHandshakeSecrets(storage: Pick<Storage, 'length' | 'k
 
 export type SessionHandshakeResult =
   | { ok: true; /** The computer that was linked. */ deviceId?: string; cleanup?: () => void }
-  | { ok: false; message: string; needsWallet?: boolean };
+  | { ok: false; message: string; needsWallet?: boolean; verify?: boolean };
 
 export async function completeSessionHandshake(
   decodedText: string,
@@ -200,7 +203,7 @@ export async function completeSessionHandshake(
   if (!hasValidSession && !resolvedAddress) {
     return {
       ok: false,
-      message: 'Sign in on this phone with ZKPassport first, then scan the code again.',
+      message: SIGN_IN_FIRST,
       needsWallet: true,
     };
   }
@@ -209,7 +212,7 @@ export async function completeSessionHandshake(
   if (!hasValidSession) {
     return {
       ok: false,
-      message: 'Sign in on this phone with ZKPassport first, then scan the code again.',
+      message: SIGN_IN_FIRST,
       needsWallet: true,
     };
   }
@@ -264,10 +267,10 @@ export async function completeSessionHandshake(
     const errBody = await res.json().catch(() => ({}));
     const errText = (errBody as { error?: string }).error || 'Handshake failed';
     if (res.status === 401) {
-      return { ok: false, message: 'Sign in on this phone with ZKPassport first, then scan the code again.', needsWallet: true };
+      return { ok: false, message: SIGN_IN_FIRST, needsWallet: true };
     }
     if (res.status === 403 && (errBody as { code?: string }).code === 'VERIFY_FIRST') {
-      return { ok: false, message: 'Verify with ZKPassport on this phone first, then scan the code again.', needsWallet: true };
+      return { ok: false, message: 'Verify with ZKPassport on this phone first, then scan the code again.', needsWallet: true, verify: true };
     }
     if (res.status === 403 || res.status === 409 || res.status === 410 || res.status === 429) {
       return { ok: false, message: errText };

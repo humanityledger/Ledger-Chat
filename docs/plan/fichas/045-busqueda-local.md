@@ -15,7 +15,7 @@ Escrita el 15 de diciembre de 2026 en la ola 36, sobre `main` en a33ca21. Aproba
 - **`LedgerChatSearchModal`** (`components/chat/LedgerChatSearchModal.tsx`) existe y no se monta en ningún sitio.
 - **Buscar una persona por su nombre de usuario** existe aparte: `LedgerChatUserSearch` (exacto, pasa por el servidor como hoy).
 - **Notas privadas:** `searchNotes` en `lib/chat/private-notes.ts`.
-- **Mensajes en el dispositivo:** el SDK de XMTP los guarda cifrados en su base local del navegador; la app pide a cada conversación sus últimos 15 o 30 al arrancar (`lib/xmtp/client.ts`, `dm.messages({ limit })`), no el historial completo.
+- **Mensajes en el dispositivo:** el SDK de XMTP los guarda en su base local del navegador, sin cifrar (`docs/security/XMTP_DB_KEY.md`, corregido el 25 de diciembre de 2026); la app pide a cada conversación sus últimos 15 o 30 al arrancar (`lib/xmtp/client.ts`, `dm.messages({ limit })`), no el historial completo.
 
 ## 2. Qué hace
 

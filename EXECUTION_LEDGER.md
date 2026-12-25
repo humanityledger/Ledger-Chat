@@ -12,6 +12,10 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 25-Dic (Claude): una cuenta en varios dispositivos, probada con la app de verdad; el chat deja de avisar a servidores ajenos; textos que aún decían «cifrado» | claude/chat-sin-terceros
+  - Verificado: `scripts/ui/device-keys.mjs` 25 de 25 con Postgres, Redis y llaves de acceso virtuales (la parte de Safari, con Chromium). `npx vitest run`: cifras en la propuesta. Detalle: `docs/audit/VERIFICATION_2026-12-25_SEVERAL_DEVICES.md`.
+  - No se toca ninguna derivación de claves, ni la cartera (`test/unit/design/protected-surfaces.test.ts` en verde sin cambiar su lista), ni la puerta de Oxide.
+  - Falta: iPhone y Android reales, y que el operador compruebe `NEXT_PUBLIC_PEERJS_HOST` en Railway.
 - [~] SESSION 24-Dic-W93 (Claude, scheduled run: one wave of PROMPT_INTEGRACION_TOTAL; ficha for 219, the last screen to integrate without one) | claude/wave-93-cookies
   - First: open PRs at 10:55 UTC: no `claude/wave-*` PR open; nothing to repair. main fd09269; map-status.py gave 211 rows in «Integrado». Highest wave branch: 92.
   - Wave choice: «Solo diseño» left are 004 and 054 (fichas from wave 92, need the operator) and 007 008 138 181 207 (excluded by this run's standing orders). «Falta una parte»: 015 088 123 214 have fichas that need the operator; 219 had none. Block C: all 19 have a ficha that needs the operator. No screen could be integrated without a decision, so this wave writes the ficha for 219.
