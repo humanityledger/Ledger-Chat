@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- Source of screens.webp. The screens inside are the ones scripts/ui/press-shots.mjs takes from the app. -->
+<html lang="en"><head><meta charset="utf-8"><title>Talk, call, pay</title><style>
+@font-face{font-family:Martel;src:url('../../app/fonts/martel-latin.woff2')}
+@font-face{font-family:Geist;font-weight:100 900;src:url('../../app/fonts/geist-latin.woff2')}
+*{margin:0;box-sizing:border-box}html,body{background:transparent}body{width:1280px;height:820px;font-family:Geist,sans-serif;color:#141900}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;height:820px}
+.c{position:relative;overflow:hidden;border-radius:32px;background:#f2ede4;padding:40px 0 0;text-align:center}
+.c.l{background:#c8fa00}.c.k{background:#141900;color:#fff9f2}
+h2{font-family:Martel,serif;font-weight:400;font-size:58px;line-height:1.06;letter-spacing:-.05em}
+p{text-wrap:balance;font-size:22px;line-height:1.35;letter-spacing:-.011em;margin:8px 34px 0;color:#4b4f3b}
+.k p{color:#b6b8b0}.l p{color:#292e17}
+.ph{position:absolute;left:50%;top:210px;width:322px;margin-left:-161px;border-radius:50px;padding:11px;background:#141900;box-shadow:0 0 0 1.5px #4b4f3b,0 30px 50px -14px rgba(20,25,0,.38)}
+.ph img{display:block;width:300px;border-radius:40px}
+</style></head><body><div class="row">
+<div class="c"><h2>Talk</h2><p>Messages encrypted end to end over XMTP</p><div class="ph"><img src="../../public/brand/ledger-chat/ledger-chat-iphone-chats.png"></div></div>
+<div class="c k"><h2>Call</h2><p>Voice and video, encrypted between devices</p><div class="ph"><img src="../../public/brand/ledger-chat/ledger-chat-iphone-call.png"></div></div>
+<div class="c l"><h2>Pay</h2><p>Proved on your device, settled on Aztec</p><div class="ph"><img src="../../public/brand/ledger-chat/ledger-chat-iphone-payment.png"></div></div>
+</div></body></html>
