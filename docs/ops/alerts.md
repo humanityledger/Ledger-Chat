@@ -21,7 +21,7 @@ Avisa la segunda vez seguida que ve el problema (entre 5 y 10 minutos), junta va
 
 ### Fuera
 
-El operador creó la cuenta de UptimeRobot y puso `OPS_ALERT_WALLETS` el 24-12-2026. Falta ver llegar el primer aviso de cada uno.
+El operador creó la cuenta de UptimeRobot y puso `OPS_ALERT_WALLETS` el 24-12-2026. Falta ver llegar el primer aviso de cada uno: el 25-12-2026 el servidor llevaba 233 intentos de avisar por `OPS_ALERT_WALLETS` y ninguno llegó a un aparato. El registro del servidor dice ahora el motivo en `ops alert` → `notDelivered`. Para recibirlos, en el móvil: Ajustes → Notificaciones, encendidas, con esa misma cuenta.
 
 **Sin esto, si el servidor se cae de noche no se entera nadie.** El aviso programado de GitHub (`.github/workflows/alpha-alerts.yml`) dice «cada 30 minutos», pero GitHub no lo cumple: 95 ejecuciones de 1.639 entre el 19-11 y el 24-12, con casi 8 horas entre una y otra. Sirve de tercera red, no de alarma.
 

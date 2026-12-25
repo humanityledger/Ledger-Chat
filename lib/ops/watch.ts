@@ -59,21 +59,29 @@ export async function problemsNow(late: readonly string[], store: Store, now: nu
   return [...parts, ...jobs, ...(room ? roomProblems(room) : []), ...github, ...(alpha.alerts ?? []).filter((a) => !seen.has(a.key)).map((a) => ({ key: a.key, detail: a.detail }))];
 }
 
-/** The channels that took the message; none is a failure of the job, so its heartbeat stops and the outside eye sees it. */
-export async function tellOperator(msg: { title: string; body: string }): Promise<string[]> {
-  const used: string[] = [];
+/**
+ * The channels that took the message, and why the others did not: from 24 to 25 Dec 2026 a notice was tried 233 times, nobody got it and
+ * nothing said so. The reasons are ours or a code of the service, never an account or an address.
+ */
+export async function tellOperator(msg: { title: string; body: string }): Promise<{ used: string[]; failed: string[] }> {
+  const used: string[] = []; const failed: string[] = [];
   const wallets = (process.env.OPS_ALERT_WALLETS ?? '').split(/[\s,;]+/).filter((w) => /^0x[0-9a-f]{40}$/i.test(w));
   if (wallets.length) {
     const { notifyOwnDevices } = await import('@/lib/push/notifyOwnDevices');
     const sent = await Promise.all(wallets.map((w) => notifyOwnDevices(w, { ...msg, url: '/status' })));
     if (sent.some(Boolean)) used.push('push');
+    else {
+      const { pushConfigured } = await import('@/lib/push/devices');
+      failed.push(pushConfigured() ? 'push: no device of the accounts in OPS_ALERT_WALLETS took it; turn notifications on in one of them' : 'push: the VAPID keys are missing');
+    }
   }
   const email = (process.env.OPS_ALERT_EMAIL ?? '').trim();
   if (/^[^\s@]+@[^\s@]+$/.test(email) && process.env.RESEND_API_KEY) {
     const { sendOperatorAlert } = await import('@/lib/email');
-    if (await sendOperatorAlert(email, msg).then(() => true, () => false)) used.push('email');
-  }
-  return used;
+    await sendOperatorAlert(email, msg).then(() => { used.push('email'); }, (e: unknown) => { failed.push(`email: ${e instanceof Error ? e.message : 'not sent'}`); });
+  } else if (email) failed.push(process.env.RESEND_API_KEY ? 'email: OPS_ALERT_EMAIL is not an address' : 'email: RESEND_API_KEY is missing');
+  if (!used.length && !failed.length) failed.push('no channel: OPS_ALERT_WALLETS and OPS_ALERT_EMAIL are empty');
+  return { used, failed };
 }
 export const hasChannel = (): boolean =>
   /0x[0-9a-f]{40}/i.test(process.env.OPS_ALERT_WALLETS ?? '') || (!!process.env.OPS_ALERT_EMAIL && !!process.env.RESEND_API_KEY);
@@ -89,8 +97,8 @@ export function watchJob(store: Store, lateJobs: () => Promise<string[]>): Job {
       let note = `${problems.length} problems`;
       if (msg) {
         const { logger } = await import('@/lib/logger');
-        logger.warn('ops alert', { title: msg.title, lines: msg.body.split('\n') });
-        const used = await tellOperator(msg);
+        const { used, failed } = await tellOperator(msg);
+        logger.warn('ops alert', { title: msg.title, lines: msg.body.split('\n'), told: used, ...(failed.length ? { notDelivered: failed } : {}) });
         note += used.length ? `, told by ${used.join(' and ')}` : ', told nobody';
         // Nobody got it although there is where to send it: it is not remembered as told, so it is tried again in five minutes.
         if (!used.length && hasChannel()) for (const p of told) memory[p.key].toldAt = before[p.key]?.toldAt ?? null;
