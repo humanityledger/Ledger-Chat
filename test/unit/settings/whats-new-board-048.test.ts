@@ -95,10 +95,9 @@ describe('What\'s new (048): what the panel accepts from the server', () => {
 });
 
 describe('What\'s new (048): the route', () => {
-  it('needs a session, limits by wallet and IP, and trusts no address header', () => {
+  it('needs a session, limits by account, and trusts no address header', () => {
     expect(route).toContain('await requireWallet(req)');
-    expect(route).toContain('getClientIP(req)');
-    expect(route).toContain("checkRateLimit(`${auth.walletAddress}:${getClientIP(req)}`, { max: 30, windowSec: 60, prefix: 'rl:whats-new' })");
+    expect(route).toContain("checkRateLimit(auth.walletAddress, { max: 30, windowSec: 60, prefix: 'rl:whats-new' })");
     expect(route).not.toMatch(/x-forwarded-for|x-wallet-address|x-web3-address/i);
   });
   it('accepts only a supported language and stores nothing', () => {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { giftsConfig } from '@/lib/gifts/config';
 import { GiftError } from '@/lib/gifts/errors';
 import { callOf } from '@/lib/gifts/orders';
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   const config = giftsConfig();
   if (!config || config.free || !relayReady()) return no('OFF', 503);
   const me = auth.walletAddress.toLowerCase();
-  for (const [key, max, windowSec] of [[`${me}:${getClientIP(req)}`, 8, 60], [me, 120, 86_400], ['all', DAILY, 86_400]] as const) if (!(await checkRateLimit(key, { max, windowSec, prefix: 'rl:gifts' })).allowed) return no('BUSY', 429);
+  for (const [key, max, windowSec] of [[`${me}:60`, 8, 60], [me, 120, 86_400], ['all', DAILY, 86_400]] as const) if (!(await checkRateLimit(key, { max, windowSec, prefix: 'rl:gifts' })).allowed) return no('BUSY', 429);
   if (Number(req.headers.get('content-length') ?? 0) > 12_000) return no('CHANGED', 413);
   const call = callOf(await req.json().catch(() => null));
   if (!call) return no('CHANGED', 400);

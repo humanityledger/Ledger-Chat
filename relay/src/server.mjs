@@ -21,6 +21,7 @@
 import http from 'node:http';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { isIP } from 'node:net';
 import { readConfig, capabilities } from './config.mjs';
 import { turnCredentials } from './turn.mjs';
 import { BlobStore, HASH_RE } from './blobs.mjs';
@@ -60,6 +61,17 @@ const same = (/** @type {string} */ a, /** @type {string} */ b) => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
+/** What one line has: an IPv4 address, or a whole IPv6 /64 (the app: lib/security/clientAddress.ts). */
+export function line(/** @type {string} */ ip) {
+  if (isIP(ip) !== 6) return ip.slice(0, 64);
+  const four = /^\[::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})\]$/.exec(new URL(`http://[${ip}]`).hostname);
+  if (four) return [parseInt(four[1], 16), parseInt(four[2], 16)].flatMap((n) => [n >> 8, n & 255]).join('.');
+  const [head, tail] = new URL(`http://[${ip}]`).hostname.slice(1, -1).split('::');
+  const a = head ? head.split(':') : [], b = tail ? tail.split(':') : [];
+  const all = tail === undefined ? a : [...a, ...Array(8 - a.length - b.length).fill('0'), ...b];
+  return `${all.slice(0, 4).join(':')}::/64`;
+}
+
 /**
  * @param {import('./config.mjs').RelayConfig} config
  * @param {{ fetchImpl?: typeof fetch; clock?: () => number }} [deps]
@@ -75,12 +87,14 @@ export function createRelay(config, deps = {}) {
   const count = (/** @type {string} */ k) => { counters[k] = (counters[k] ?? 0) + 1; };
 
   const clientKey = (/** @type {http.IncomingMessage} */ req) => {
+    const real = String(req.headers['x-real-ip'] ?? '').trim();
+    if (config.realIp && real) return line(real);
     if (config.trustProxy) {
       // Counted from the end: each proxy appends the address it saw, and whatever comes before was written by the
       // client. The first entry used to be the key, so a new header was a new limit (AT-008, 24 Dec 2026).
       const hops = String(req.headers['x-forwarded-for'] ?? '').split(',').map((h) => h.trim()).filter(Boolean);
       const seen = hops[hops.length - config.proxyHops];
-      if (seen) return seen;
+      if (seen) return line(seen);
     }
     return req.socket.remoteAddress ?? 'unknown';
   };

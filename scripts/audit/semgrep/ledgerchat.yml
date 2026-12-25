@@ -13,11 +13,11 @@ rules:
   - id: hl-forwarded-for
     languages: [typescript, javascript]
     severity: ERROR
-    message: Read the address with getClientIP (lib/security/rateLimiter.ts). The first hop is whatever the client wrote.
+    message: Read the address with getClientIP (lib/security/rateLimiter.ts). lib/security/clientAddress.ts knows which header the client cannot write.
     pattern-either:
       - pattern: $R.headers.get("x-forwarded-for")
       - pattern: $R.headers.get("x-real-ip")
-    paths: { include: ['app/**', 'lib/**'], exclude: ['lib/security/rateLimiter.ts'] }
+    paths: { include: ['app/**', 'lib/**'], exclude: ['lib/security/clientAddress.ts'] }
 
   - id: hl-raw-unsafe
     languages: [typescript, javascript]

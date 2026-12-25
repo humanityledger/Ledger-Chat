@@ -29,6 +29,8 @@ export function readConfig(env = process.env) {
     trustProxy: env.RELAY_TRUST_PROXY === '1',
     /** How many proxies in a row stand before the relay: 1 for a load balancer, 2 for a CDN and a load balancer. */
     proxyHops: int(env.RELAY_PROXY_HOPS, 1, 1, 5),
+    /** On Railway its edge writes the person's address in X-Real-IP, over whatever the client sent. */
+    realIp: Boolean(env.RAILWAY_ENVIRONMENT_ID || env.RAILWAY_PROJECT_ID),
     turn: {
       secret: env.RELAY_TURN_SECRET || '',
       urls: turnUrls,

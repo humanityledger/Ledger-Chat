@@ -14,7 +14,7 @@ import { turnCredentials, verifyTurnCredential } from '../src/turn.mjs';
 import { BlobStore, looksLikePlaintext } from '../src/blobs.mjs';
 import { PeerHub } from '../src/signalling.mjs';
 import { PushRegistry, isPushEndpoint, vapidAuthorization } from '../src/push.mjs';
-import { createRelay, RateLimiter } from '../src/server.mjs';
+import { createRelay, line, RateLimiter } from '../src/server.mjs';
 
 const sha = (/** @type {Uint8Array} */ b) => createHash('sha256').update(b).digest('hex');
 const tmp = () => mkdtempSync(path.join(tmpdir(), 'relay-test-'));
@@ -315,6 +315,26 @@ export const CASES = [
       assert.equal(await ask({}, (i) => (i % 2 ? '203.0.113.7' : '203.0.113.8')), 0);
       // Behind a CDN and a load balancer, the person is the one before last.
       assert.equal(await ask({ RELAY_PROXY_HOPS: '2' }, (i) => `10.0.0.${i & 255}, 203.0.113.7, 198.51.100.${i & 255}`), 20);
+    },
+  },
+  {
+    name: 'on Railway each person has their own limit, and an IPv6 line has one',
+    async fn() {
+      const relay = createRelay(readConfig({ RAILWAY_ENVIRONMENT_ID: 'x', RELAY_SIGNALLING: '0' }), { clock: () => 1_000_000 });
+      await new Promise((r) => relay.server.listen(0, '127.0.0.1', () => r(undefined)));
+      const { port } = /** @type {any} */ (relay.server.address());
+      const refused = async (/** @type {(i: number) => string} */ who) => {
+        let n = 0;
+        for (let i = 0; i < 260; i++) { const res = await fetch(`http://127.0.0.1:${port}/v0/info`, { headers: { 'X-Real-IP': who(i), 'X-Forwarded-For': '172.69.9.12, 79.127.178.81' } }); if (res.status === 429) n++; await res.arrayBuffer(); }
+        return n;
+      };
+      try {
+        assert.equal(await refused((i) => `198.51.${100 + (i >> 8)}.${i & 255}`), 0);
+        assert.equal(await refused((i) => `2001:db8:1:2::${i.toString(16)}`), 20);
+      } finally { await relay.close(); }
+      assert.deepEqual(['2001:db8::1', '1:2:3:4:5:6:7:8', '::ffff:203.0.113.7', '203.0.113.7', '::1'].map(line), ['2001:db8:0:0::/64', '1:2:3:4::/64', '203.0.113.7', '203.0.113.7', '0:0:0:0::/64']);
+      // Without Railway in front the header is the client's, and it is not read.
+      assert.equal(readConfig({}).realIp, false);
     },
   },
   {

@@ -16,6 +16,7 @@
 import type { NextRequest } from 'next/server';
 import { buildCgnatClientKey } from '@/lib/security/edgeRateLimit';
 import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { SITE_SHARE, siteOf } from '@/lib/security/clientAddress';
 
 export interface SignInLimit {
   prefix: string;
@@ -36,5 +37,11 @@ export async function signInLimited(req: NextRequest | Request, l: SignInLimit):
   if (!one.allowed) return Math.max(1, one.resetAt - Math.floor(Date.now() / 1000));
   const all = await checkRateLimit(ip, { max: l.perAddress, windowSec: l.windowSec, prefix: `${l.prefix}:a` });
   if (!all.allowed) return Math.max(1, all.resetAt - Math.floor(Date.now() / 1000));
+  // The networks of one IPv6 contract have a limit together too.
+  const site = siteOf(ip);
+  if (site) {
+    const around = await checkRateLimit(site, { max: l.perAddress * SITE_SHARE, windowSec: l.windowSec, prefix: `${l.prefix}:s` });
+    if (!around.allowed) return Math.max(1, around.resetAt - Math.floor(Date.now() / 1000));
+  }
   return 0;
 }

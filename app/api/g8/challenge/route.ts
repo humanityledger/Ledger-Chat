@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { isMutuallyBlocked } from '@/lib/chat/blockFirewall';
 import { issueChallenge, normAddr } from '@/lib/g8/server';
 
@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   const auth = await requireWallet(req);
   if (auth.errorResponse) return auth.errorResponse;
-  const rl = await checkRateLimit(`${auth.walletAddress}:${getClientIP(req)}`, { max: 20, windowSec: 60, prefix: 'rl:g8-challenge' });
+  const rl = await checkRateLimit(auth.walletAddress, { max: 20, windowSec: 60, prefix: 'rl:g8-challenge' });
   if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   const recipient = normAddr((await req.json().catch(() => null))?.recipient);
   if (!recipient || recipient === auth.walletAddress) return NextResponse.json({ error: 'Invalid recipient' }, { status: 400 });

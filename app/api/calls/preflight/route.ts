@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { isMutuallyBlocked, normalizePeer } from '@/lib/chat/blockFirewall';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   const auth = await requireWallet(req);
   if (auth.errorResponse) return auth.errorResponse;
-  const rl = await checkRateLimit(`${auth.walletAddress}:${getClientIP(req)}`, { max: 30, windowSec: 60, prefix: 'rl:call-preflight' });
+  const rl = await checkRateLimit(auth.walletAddress, { max: 30, windowSec: 60, prefix: 'rl:call-preflight' });
   if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   const body = await req.json().catch(() => null);
   const peer = normalizePeer(body?.peer);
