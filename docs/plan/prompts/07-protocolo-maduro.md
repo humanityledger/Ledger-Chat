@@ -39,7 +39,7 @@ Contratos propios en Alpha
 Ninguno (contracts: []), audit: null
 manifiesto
 El token de prueba
-Token de prueba sin valor (PA-1). Instancia 0x1f49571a… con el nombre «Humanity Ledger Corp.», renamePending: true. El preflight lee del nodo ese nombre, el token de prueba y 6 decimales
+Token de prueba sin valor (PA-1). Instancia 0x1f49571a… con el nombre «[sociedad inexistente]», renamePending: true. El preflight lee del nodo ese nombre, el token de prueba y 6 decimales
 preflight (run 44528238648)
 Ensayo del redespliegue en testnet
 El workflow existe (#191) pero nunca ha corrido: quedó en cola

@@ -1,4 +1,4 @@
-# Humanity Ledger — Aztec sequencer (v6.0.0)
+# Ledger Chat — Aztec sequencer (v6.0.0)
 #
 # Follows the official operator setup (docs.aztec.network, "Running a
 # Sequencer", v6.0.0). One node runs the archiver, the world state and the

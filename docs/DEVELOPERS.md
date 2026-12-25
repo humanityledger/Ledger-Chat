@@ -5,7 +5,7 @@ Welcome to the Ledger Network SDK. This repository serves as the sovereign comma
 By integrating with the Ledger Network SDK, developers can interact with our 18 deep Noir circuits, leverage our Private Execution Environment (PXE), and build their own sovereign applications that plug seamlessly into our identity and portfolio dashboards.
 
 ## Why Build with Us?
-- **Zero-Knowledge Identity**: Leverage `Humanity Ledger` to gate access to your dApps without collecting user data.
+- **Zero-Knowledge Identity**: Leverage `Ledger Chat` to gate access to your dApps without collecting user data.
 - **Selective Disclosure**: Request specific proofs (e.g. "Is over 18", "Is not sanctioned") rather than raw data.
 - **Portfolio Privacy**: Allow users to manage cross-chain assets natively inside a fully isolated, shielded enclave.
 - **Studio Provenance**: Utilize our E2EE chat and supply chain provenance tools directly via API.

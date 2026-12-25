@@ -127,7 +127,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               title: `[IP ALERT] ${date} — Foreign repositories detected with Ledger Chat identifiers`,
-              body: `## IP Protection Alert\n\n**Date:** ${date}\n\nForeign repositories were detected containing unique Ledger Chat protocol identifiers.\n\n### Details\n\`\`\`\n${{ steps.search.outputs.CLONE_DETAILS }}\n\`\`\`\n\n### Actions\n1. Review each foreign repository\n2. If commercial use or redistribution: file DMCA at https://github.com/contact/dmca\n3. Contact: humanityledger@icloud.com\n4. Legal basis: LICENSE file (Proprietary Software License Version 2.0)`,
+              body: `## IP Protection Alert\n\n**Date:** ${date}\n\nForeign repositories were detected containing unique Ledger Chat protocol identifiers.\n\n### Details\n\`\`\`\n${{ steps.search.outputs.CLONE_DETAILS }}\n\`\`\`\n\n### Actions\n1. Review each foreign repository\n2. If commercial use or redistribution: file DMCA at https://github.com/contact/dmca\n3. Contact: help@ledgerchat.org\n4. Legal basis: LICENSE file (Proprietary Software License Version 2.0)`,
               labels: ['ip-protection', 'legal', 'urgent'],
             });
 

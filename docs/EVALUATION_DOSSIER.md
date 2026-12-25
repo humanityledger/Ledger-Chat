@@ -2,13 +2,9 @@
 
 > Moved here from the repository README on 26 November 2026, unchanged except for relative links. The [README](../README.md) is now the short introduction; this file stays the full technical record.
 
-End-to-end encrypted messaging over XMTP (MLS, RFC 9420), with private payments on Aztec, in one conversation. Built by Humanity Ledger.
+End-to-end encrypted messaging over XMTP (MLS, RFC 9420), with private payments on Aztec, in one conversation. Built by Ledger Chat.
 
 `Early access · closed cUSDC beta on Aztec Alpha, capped per payment · no external audit yet · status as of 23 December 2026`
-
-<p align="center">
-  <img src="../docs/readme/first-payment-record.jpg" width="900" alt="The first private payment from Ledger Chat on Aztec Alpha: L2 block 29,012, the test token deployed in block 28,992, confirmed by preflight run 43583640304">
-</p>
 
 This file is an evaluation dossier. It is written so that an engineer can decide in about fifteen minutes whether the project deserves a deeper review. Every value below is copied from a file in this repository; [`docs/readme/FACTS.md`](../docs/readme/FACTS.md) lists each one with its source file and line.
 
@@ -24,7 +20,7 @@ This file is an evaluation dossier. It is written so that an engineer can decide
 * Private communities created from 24 November 2026 keep their posts in an XMTP MLS group made by the creator's client; our server stores only the group id. Posts in communities created before are readable by our server and are not migrated; the app says so on the community screen.
 * Private payments on Alpha are in **cUSDC** (Clean USDC), a dollar token issued by human.tech through its Shield bridge, and only in a **closed technical beta** for at most 100 invited people, switched on from 23 November 2026 until 23 February 2027 ([`docs/beta/CUSDC_BETA.md`](../docs/beta/CUSDC_BETA.md)). Ledger Chat does not issue, hold or redeem cUSDC. The nine gates for offering cUSDC to everyone (`CUSDC_GATES` in [`lib/payments/assets.ts`](../lib/payments/assets.ts): legal note, operating company, issuer classification, sanctions policy, insurance and more) are all unmet; the operator decided on 22 November 2026 to run the beta before them.
 * It is a test token with no monetary value, issued by the operator only to test private payments. It is never sold or offered (decision PA-1), and since 23 November 2026 the wallet no longer lists it on Alpha.
-* Humanity Ledger is not affiliated with, endorsed by or audited by Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech.
+* Ledger Chat is not affiliated with, endorsed by or audited by Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech.
 
 ---
 
@@ -196,10 +192,6 @@ The path a person with no AZTEC takes, run on 14 November 2026 between two accou
 | Its first private payment, 0.01 test tokens | L2 block 29923 | 1.307 AZTEC |
 
 Record: `newUserFlow` in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json) and [`docs/MAINNET_READINESS.md`](../docs/MAINNET_READINESS.md). The same path between two different people is R8.
-
-<p align="center">
-  <img src="../docs/readme/payment-card.jpg" width="900" alt="The payment card in four states: making the proof on this device, sent to Aztec, settled in a block with a green check, and not sent with the reason">
-</p>
 
 While a payment runs, the wallet shows one card with a green ring that fills through the payment's real stages, read from the wallet's own activity record: checking the fee, making the proof on this device, sent to Aztec, settled in block N. It shows what is visible on chain, the fee rule and the transaction hash with an explorer link ([`components/zk/PaymentProgress.tsx`](../components/zk/PaymentProgress.tsx)).
 
@@ -480,8 +472,6 @@ The TXE counts are read from the log of the "Aztec contracts" run named in the t
 <p align="center">
   <img src="../docs/readme/landing-mobile.jpg" width="250" alt="ledgerchat.org on a phone: encrypted messages and private payments, in one place">
   &nbsp;
-  <img src="../docs/readme/connect-mobile.jpg" width="250" alt="Sign-in page: connect a wallet or link a computer; signing in is free and writes nothing to the blockchain">
-  &nbsp;
   <img src="../docs/readme/entry-screen-mobile.jpg" width="250" alt="Opening the channel on a phone: wallet connected, unlock this device, open the encrypted inbox; and the error state">
 </p>
 
@@ -598,5 +588,5 @@ NLnet: proposal `2027-01-04e` (€40,000) was submitted on 14 November 2026 and 
 * **Security policy:** [`SECURITY.md`](../SECURITY.md). **Vulnerability disclosure:** [`docs/BUG_BOUNTY.md`](../docs/BUG_BOUNTY.md).
 * **Contributing:** [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 * **Licence:** free and open source, `MIT OR Apache-2.0` at your option ([`LICENSE`](../LICENSE), [`LICENSE-MIT`](../LICENSE-MIT), [`LICENSE-APACHE`](../LICENSE-APACHE)). It covers the whole repository: application code, aztec-nr contracts, Noir circuits, Solidity contracts, scripts, tests, deployment records and documentation. Contributions are accepted under the same terms (inbound = outbound, Apache-2.0 section 5).
-* **Names, logos and third-party material:** the licence does not cover the names Humanity Ledger and Ledger Chat or their logos; forks are welcome under another name. How the names may and may not be used, and the dated record of their first use, are in [`TRADEMARKS.md`](../TRADEMARKS.md). Dependencies keep their own licences, and the logos of other projects in `public/` belong to their owners ([`NOTICE`](../NOTICE)).
-* **Contact:** The operator, `humanityledger@icloud.com`.
+* **Names, logos and third-party material:** the licence does not cover the names Ledger Chat or their logos; forks are welcome under another name. How the names may and may not be used, and the dated record of their first use, are in [`TRADEMARKS.md`](../TRADEMARKS.md). Dependencies keep their own licences, and the logos of other projects in `public/` belong to their owners ([`NOTICE`](../NOTICE)).
+* **Contact:** The operator, `help@ledgerchat.org`.

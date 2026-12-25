@@ -1,4 +1,4 @@
-# Humanity Ledger Protocol — Upgrade Log
+# Ledger Chat Protocol — Upgrade Log
 
 **Documento:** `docs/UPGRADE_LOG.md`
 **Propósito:** registro cronológico de todos los cambios realizados por agentes automatizados (Antigravity) sobre el repositorio, con justificación para cada cambio y verificación de que los archivos protegidos no han sido modificados.
@@ -842,7 +842,7 @@ Prompts `docs/plan/prompts/05-gates-protocol.md` y `06-single-source-of-truth.md
 | --- | --- | --- |
 | #177 | Fases 0-1 | Mapa de integración, glosario con términos prohibidos, índice, nota jurídica y anexos como borradores |
 | #178 | 1 | Metadatos del token de prueba, despliegue solo de token para el operador, nombre comprobado por el preflight, runbook |
-| #179 | 2 | Fuera «Humanity Ledger Corporation» y las rutas de API de pago sin uso |
+| #179 | 2 | Fuera «[sociedad inexistente]» y las rutas de API de pago sin uso |
 | #180 | 3 | `closedAlpha.distributor` obligatorio para códigos, canje y emisión |
 | #181 | 4 | Admisión: términos firmados con hash, sanciones y edad, borrado a 6 meses |
 | #182 | 5 | Registro de Fee Juice con presupuesto, comprobación en red y CSV |

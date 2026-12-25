@@ -8,7 +8,7 @@ Esquema para que el abogado redacte el contrato o la cláusula de aportación en
 Partes: [Nombre del titular, `lib/constants/legalEntity.ts`] (cedente) y [Razón social] S.L. (cesionaria).
 Modalidad: aportación no dineraria al capital, o compraventa por precio [·]. La aportación exige describir y valorar los bienes en la escritura, y el aportante responde de su realidad y de su valor [verificar artículos de la Ley de Sociedades de Capital con el notario]. La compraventa es más sencilla si el valor es bajo.
 Objeto, con inventario fechado:
-1.  Software. Todos los derechos de explotación sobre el código de Ledger Chat y Humanity Ledger del repositorio [URL], hasta el commit [hash] de [fecha], y sus versiones posteriores creadas por el cedente:
+1.  Software. Todos los derechos de explotación sobre el código de Ledger Chat del repositorio [URL], hasta el commit [hash] de [fecha], y sus versiones posteriores creadas por el cedente:
     ◦ reproducción, distribución, comunicación pública y transformación;
     ◦ en exclusiva, para todo el mundo y por toda la duración de los derechos;
     ◦ con facultad de ceder y de licenciar.

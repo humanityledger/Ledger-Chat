@@ -1,5 +1,5 @@
 {
-  "$comment": "Machine-readable record of what Humanity Ledger has deployed on Aztec testnet. Checked against the live node by .github/workflows/aztec-deployments.yml (test/live/aztec-deployments.live.test.ts). docs/AZTEC_TESTNET_DEPLOYMENTS.md is the human-readable version of this file. Entries with tracksCurrentArtifact=true must match the artifact committed today; older entries keep the class they were deployed with, which the live check still confirms on the node.",
+  "$comment": "Machine-readable record of what Ledger Chat has deployed on Aztec testnet. Checked against the live node by .github/workflows/aztec-deployments.yml (test/live/aztec-deployments.live.test.ts). docs/AZTEC_TESTNET_DEPLOYMENTS.md is the human-readable version of this file. Entries with tracksCurrentArtifact=true must match the artifact committed today; older entries keep the class they were deployed with, which the live check still confirms on the node.",
   "network": {
     "name": "Aztec testnet (Alpha V6, Tierra)",
     "nodeUrl": "https://aztec-testnet.drpc.org",

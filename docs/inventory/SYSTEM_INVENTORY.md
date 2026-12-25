@@ -1,4 +1,4 @@
-# HUMANITY LEDGER — SYSTEM INVENTORY
+# LEDGER CHAT — SYSTEM INVENTORY
 **Phase 0 — System Discovery**
 **Date:** 20 August 2026
 **Status:** COMPLETE
@@ -7,7 +7,7 @@
 
 ## EXECUTIVE SUMMARY
 
-Humanity Ledger is a **Next.js 15 full-stack web application** deployed on Railway, functioning as:
+Ledger Chat is a **Next.js 15 full-stack web application** deployed on Railway, functioning as:
 1. A **blockchain intelligence and ledger-tracking platform** (primary production capability)
 2. A **multi-app hub** with aspirational Mini-App architecture
 3. A **ZK/Aztec integration layer** that is partially implemented and partially simulated

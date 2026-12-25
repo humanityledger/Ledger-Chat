@@ -1,6 +1,6 @@
 # Protocol Status & Capability Matrix
 
-This document provides a transparent overview of the Humanity Ledger architecture as of **August 2026**. It distinguishes between components running live in production versus those that are currently simulated.
+This document provides a transparent overview of the Ledger Chat architecture as of **August 2026**. It distinguishes between components running live in production versus those that are currently simulated.
 
 ## Architecture Status
 

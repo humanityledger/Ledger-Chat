@@ -1,6 +1,6 @@
 # Glosario Técnico Sin Jerga
 
-> Términos oficiales de arquitectura y criptografía de Humanity Ledger.
+> Términos oficiales de arquitectura y criptografía de Ledger Chat.
 
 Estado: vigente · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: este archivo (lo lee `scripts/docs/check-consistency.mjs`)
 
@@ -28,10 +28,10 @@ Cada término tiene un uso permitido como mucho, escrito en `allow` (por ejemplo
 ```json{
   "rules": [
     {
-      "term": "Humanity Ledger Corp",
-      "pattern": "Humanity Ledger Corp(oration)?\\b|HUMANITY LEDGER CORP",
+      "term": "Ledger Corp",
+      "pattern": "Ledger (Chat )?Corp(oration)?\\b",
       "flags": "i",
-      "allow": "(named|name is|Name|nombre|se llama|called) [\\\"«]Humanity Ledger Corp"
+      "allow": "(named|name is|Name|nombre|se llama|called) [\\\"«][^\\\"»]*Ledger (Chat )?Corp"
     },
     {
       "term": "ledgeralert.corp",
@@ -143,7 +143,7 @@ Cada término tiene un uso permitido como mucho, escrito en `allow` (por ejemplo
 Mecanismo que permite a los contratos inteligentes actuar como billeteras de usuarios, habilitando transacciones sin gas para el usuario final mediante patrocinadores (paymasters) y multifirma programable.
 
 ### Argon2id
-Algoritmo ganador del Password Hashing Competition (PHC), optimizado contra ataques con GPUs y ASICs mediante memoria intensiva y resistencia a ataques de canal lateral. Empleado en Humanity Ledger para el bloqueo de pantalla con PIN.
+Algoritmo ganador del Password Hashing Competition (PHC), optimizado contra ataques con GPUs y ASICs mediante memoria intensiva y resistencia a ataques de canal lateral. Empleado en Ledger Chat para el bloqueo de pantalla con PIN.
 
 ### Aztec Network
 Red de Capa 2 (L2) de privacidad sobre Ethereum que permite la ejecución de contratos inteligentes privados mediante pruebas de conocimiento cero (ZK-SNARKs UltraHonk) y un modelo de notas UTXO cifradas.

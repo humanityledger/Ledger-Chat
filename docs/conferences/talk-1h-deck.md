@@ -6,7 +6,7 @@
 ### Diapositiva 1: Portada
 - **Título:** Construyendo Criptografía Soberana Sin Ficciones
 - **Subtítulo:** Caso de Estudio: De 486 rutas API inventariadas a arquitectura E2E con verificación estricta (sin auditoría externa todavía)
-- **Ponente:** Equipo de Arquitectura de Humanity Ledger
+- **Ponente:** Equipo de Arquitectura de Ledger Chat
 - **Logo:** Logotipo Auténtico de Humanity (Silueta del Mapa Mundi)
 
 ---

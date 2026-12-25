@@ -33,7 +33,7 @@ Each topic has one source. Every other file links to it or reads it in code. Inv
 | Finding | Where | Action |
 | --- | --- | --- |
 | False claims of an audit | `docs/RELEASES.md`, `docs/AUDIT_DOSSIER.md`, `lib/translations.ts`, "[AUDITED]" code comments | Reworded: internal security review, no external audit |
-| "Humanity Ledger Corporation" and `ledgeralert.corp` | `app/api/payment/webhook`, `app/api/v1/ledger/*`, `lib/api-guard.ts`, `lib/email.ts` | Package 2 |
+| A company name that does not exist and `ledgeralert.corp` | `app/api/payment/webhook`, `app/api/v1/ledger/*`, `lib/api-guard.ts`, `lib/email.ts` | Package 2 |
 | DPO and external consultancy that do not exist; "anonymous transfers" | `docs/legal/*.md` | Package 8 |
 | Aztec nodes labelled "official" | `docs/DEPLOYMENT_TOPOLOGY.md`, `docs/SEQUENCER_RESILIENCE.md` | Reworded: run by Aztec Labs |
 | Historical records that quote old wording | `docs/archive/`, `docs/inventory/`, `docs/security/`, `docs/audit/`, `docs/UPGRADE_LOG.md` | Kept as written, skipped by the check |

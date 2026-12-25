@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Humanity Ledger will be documented in this file.
+All notable changes to Ledger Chat will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   off in the first pass.
 - Aztec's wordmark is on, by the operator's decision of 23 December (D-1 closed): landing, footers, sign-in, private
   wallet, Settings and the social card. One component draws it with the rules Aztec publishes. The screens that link a
-  phone show Ledger Chat's own logo instead of the map of Humanity Ledger.
+  phone show Ledger Chat's own logo instead of the map of Ledger Chat.
 - Second pass, with a crawler that reads what the browser paints (`scripts/ui/brand-audit.mjs`): calls, the
   island, the wallet, emails, notices, errors and offline; one red and one amber; gold only for verified
   people; the folding phone, its film and the published screens show the app as it is. The last block of
@@ -381,7 +381,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Closed alpha gates and one source of truth (19 November 2026)
 
 - The test token has no monetary value (PA-1), the wallet says so, and the token model is withdrawn. The read-only preflight checks the on-chain name.
-- No route claims "Humanity Ledger Corporation". The unused paid-API routes are removed.
+- No route names a company that does not exist. The unused paid-API routes are removed.
 - The test token cannot be distributed until `closedAlpha.distributor` records who distributes it (MiCA art. 4(1)(a)).
 - Tester admission needs the signed terms (three boxes, hashed) and the operator's sanctions and age checks. These fields are deleted 6 months after the alpha.
 - Fee Juice grants to testers are recorded within a budget and checked on the network, with a CSV export for the tax adviser.
@@ -530,7 +530,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Aztec Alpha (mainnet)
 - **Found 11 November 2026:** the Dockerfile declared no `ARG`, so Railway never passed `NEXT_PUBLIC_AZTEC_*` to `next build`. Every production build used the defaults (Aztec test network, no tokens), although the Alpha variables were set in Railway. The `ARG` lines are added; merging them is what switches production to Alpha.
 - `scripts/aztec/check-alpha-config.mjs` runs before `next build` and checks `NEXT_PUBLIC_AZTEC_TOKENS` and `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS` against `deployments/aztec-mainnet.json` (mode `strict` in the Dockerfile: a mismatch fails the build and the running deployment stays).
-- The operator's test token ("Humanity Ledger Corp.", 6 decimals) is recorded in `deployments/aztec-mainnet.json`. The mainnet preflight now reads each token's deploy transaction and block and runs `checkTokenInstance`; for the test token it confirmed L2 block 24544 and class `0x067df4dd…91e0`.
+- The operator's test token (6 decimals) is recorded in `deployments/aztec-mainnet.json`. The mainnet preflight now reads each token's deploy transaction and block and runs `checkTokenInstance`; for the test token it confirmed L2 block 24544 and class `0x067df4dd…91e0`.
 - On Alpha the wallet opens with Fee Juice only; Shield, Unshield and Send appear once a token is configured (#40). The chat payment message names the token's symbol, never its internal slot (#40).
 - In-app texts name the network: agreement cards, the wallet's first-open note and empty activity, the stream panel, and the chat menus no longer say "Aztec test network" on Alpha.
 - Agreements stay off on Alpha: no escrow or stream class is deployed or recorded there.

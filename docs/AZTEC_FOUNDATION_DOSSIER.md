@@ -1,4 +1,4 @@
-# Humanity Ledger — Technical Dossier for the Aztec Ecosystem
+# Ledger Chat — Technical Dossier for the Aztec Ecosystem
 
 **Date:** 16 November 2026. Sections 1–7 are the review of 4 November 2026 and stay as the historical record. Where they conflict with section 0, section 0 is the state to use.
 **Repository:** [github.com/humanityledger/Ledger-Chat](https://github.com/humanityledger/Ledger-Chat)
@@ -13,7 +13,7 @@ This dossier is for human review before any external send.
 
 ## 0. State on 16 November 2026
 
-Humanity Ledger (Ledger Chat) is a messaging application with private payments on Aztec. Direct messages use XMTP v3, which uses MLS (RFC 9420). We do not implement MLS. Private execution stays in the browser PXE. Private state is Aztec notes in the note hash tree. Nullifiers are Aztec's. Authwit nonce is 0. Private balances are not stored in public storage.
+Ledger Chat is a messaging application with private payments on Aztec. Direct messages use XMTP v3, which uses MLS (RFC 9420). We do not implement MLS. Private execution stays in the browser PXE. Private state is Aztec notes in the note hash tree. Nullifiers are Aztec's. Authwit nonce is 0. Private balances are not stored in public storage.
 
 ### Alpha, first payment, fees
 
@@ -397,7 +397,7 @@ Known gaps an analyst should treat as open, not as closed holes we have exploite
 
 > **Superseded where it conflicts with section 0.** Aztec Alpha does not use a sponsored fee-paying contract. Each account pays its own Fee Juice. There is no fee contract in production. The SponsoredFPC sentence below describes the testnet-era write-up of 4 November 2026.
 
-Humanity Ledger is a messaging application (Ledger Chat). Direct messages go over XMTP v3, which uses MLS (RFC 9420); we do not implement MLS ourselves. Private payments use an Aztec PXE in the browser with the standard `Token` contract (our test tokens zkUSDC, zkDAI and zkETH, which have no value) and `SponsoredFPC` on Aztec testnet. Private transfers hide the amount and the parties; shielding and unshielding are public steps.
+Ledger Chat is a messaging application (Ledger Chat). Direct messages go over XMTP v3, which uses MLS (RFC 9420); we do not implement MLS ourselves. Private payments use an Aztec PXE in the browser with the standard `Token` contract (our test tokens zkUSDC, zkDAI and zkETH, which have no value) and `SponsoredFPC` on Aztec testnet. Private transfers hide the amount and the parties; shielding and unshielding are public steps.
 
 For escrow, payment streams and identity we wrote three aztec-nr v6 contracts (section 2.1). They compile with Aztec 6.0.0 and pass 55 TXE tests in CI. On 4 November 2026 one instance of each was deployed on Aztec testnet (`docs/AZTEC_TESTNET_DEPLOYMENTS.md`); those first escrow and stream instances were deployed without public keys and must not receive deposits; keyed instances of the current classes have since run end to end there (section 2.1). We would value a review of their design (section 5).
 
@@ -497,6 +497,6 @@ Our direction is the aztec-nr contracts of section 2.1, so that note ownership a
 
 ## 7. Contact
 
-The operator · `humanityledger@icloud.com`
+The operator · `help@ledgerchat.org`
 Repository: https://github.com/humanityledger/Ledger-Chat
 LinkedIn: https://www.linkedin.com/company/humanity-ledger

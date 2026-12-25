@@ -35,7 +35,7 @@ On chain, every private transfer hides sender, recipient, and amount; the public
    node scripts/aztec/vendor-oxide.mjs --check
    node scripts/aztec/check-artifact-sources.mjs
    ```
-2. **Interactive evaluation:** request 2 reviewer invite codes directly from the operator (`humanityledger@icloud.com` or Signal) — **no real invite codes are stored in the repository**, and the chat opens for anyone with a passkey, without a passport scan. The private wallet for accounts opened with an Ethereum wallet and not verified is in exits-only mode after `2026-12-31T23:59:59Z` (R6 Option B).
+2. **Interactive evaluation:** request 2 reviewer invite codes directly from the operator (`help@ledgerchat.org` or Signal) — **no real invite codes are stored in the repository**, and the chat opens for anyone with a passkey, without a passport scan. The private wallet for accounts opened with an Ethereum wallet and not verified is in exits-only mode after `2026-12-31T23:59:59Z` (R6 Option B).
 3. **Key ecosystem specs:**
    - Oxide browser verification kit: [`docs/ecosystem/OXIDE_BROWSER_VERIFY_KIT.md`](../ecosystem/OXIDE_BROWSER_VERIFY_KIT.md)
    - G7 peer binding standard: [`docs/aztec/G7_BINDING_SPEC.md`](../aztec/G7_BINDING_SPEC.md)

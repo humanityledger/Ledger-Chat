@@ -2,7 +2,7 @@
 
 How Ledger Chat uses Aztec, what stays private, what does not, and where the integration departs from Aztec's own patterns. State on 23 December 2026. Evidence for every figure is in [`EVALUATION_DOSSIER.md`](EVALUATION_DOSSIER.md); the line-by-line check against the Aztec 6.0.0 migration notes is [`AZTEC_ALIGNMENT_AUDIT.md`](AZTEC_ALIGNMENT_AUDIT.md).
 
-Humanity Ledger is not affiliated with, endorsed by or audited by Aztec Labs or the Aztec Foundation.
+Ledger Chat is not affiliated with, endorsed by or audited by Aztec Labs or the Aztec Foundation.
 
 ## 1. Versions
 

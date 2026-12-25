@@ -1,6 +1,6 @@
-# Auditoría interna de Humanity Ledger / Ledger Chat — 18 de noviembre de 2026
+# Auditoría interna de Ledger Chat — 18 de noviembre de 2026
 
-> Editado el 25 de diciembre de 2026: el nombre del token de prueba, ya retirado, se sustituyó por «token de prueba». Conclusiones, fechas, hashes y resultados quedan como estaban.
+> Editado el 25 de diciembre de 2026: el nombre antiguo del proyecto se sustituyó por «Ledger Chat» y el del token de prueba, ya retirado, por «token de prueba». Conclusiones, fechas, hashes y resultados quedan como estaban.
 
 > **History.** This document is kept as written. For the current state and scope, read [`docs/audit/START_HERE.md`](START_HERE.md) (24 November 2026).
 

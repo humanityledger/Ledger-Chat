@@ -1,4 +1,4 @@
-# STRIDE Threat Model — Humanity Ledger
+# STRIDE Threat Model — Ledger Chat
 
 > **Last updated**: 2026-11-10 (T-MSG-07, T-PAY-07)  
 > **Status**: Draft — each threat links to a backlog task or an existing control

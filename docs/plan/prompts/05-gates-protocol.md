@@ -21,13 +21,13 @@ Estado verificado (19/11/2026, main = 3cf7215). Antes de tocar nada, compruébal
     ◦ artefacto @aztec-labs/noir-contracts.js/Token, clase 0x067df4dd…91e0;
     ◦ desplegado en el bloque 28992 el 14/11/2026, despliegue universal;
     ◦ administrador 0x1cf28fb5…fe42;
-    ◦ nombre en el contrato: «Humanity Ledger Corp.».
+    ◦ nombre en el contrato: «[sociedad inexistente]».
   El Token estándar fija nombre y símbolo en el constructor. Cambiar el nombre exige una instancia nueva, no una actualización. Ya hay un precedente en retiredTokens (la instancia del 11/11/2026, retirada el 14/11/2026).
 • Contratos propios:
     ◦ contracts/aztec/{escrow,streams,identity,portal_token,test_token}, con aztec-nr de aztec-labs-eng/aztec-nr, tag v6.0.0;
     ◦ en Alpha no hay ninguno desplegado (contracts: []);
     ◦ closedAlpha.enabled: false, con las clases PrivateEscrow 0x165090de…f143 y PaymentStream 0x0f2ba459…c1e3.
-• El nombre «Humanity Ledger Corp(oration)» sigue en el código:
+• El nombre «[sociedad inexistente]» sigue en el código:
     ◦ components/zk/ZkWalletPanel.tsx:658 (herramienta del operador para desplegar el token de prueba);
     ◦ app/api/payment/webhook/route.ts (incluido el remitente api@ledgeralert.corp);
     ◦ app/api/v1/ledger/events/route.ts y app/api/v1/ledger/signals/route.ts.
@@ -65,14 +65,14 @@ Parte 2. Cómo trabajar (la disciplina de un equipo de protocolo)
 10.  Si no puedes comprobar algo, no lo afirmes. Escríbelo como pendiente, con quién lo comprueba.
 Parte 3. Paquetes de trabajo (un PR cada uno, en este orden)
 Paquete 1. El token de prueba con nombre neutro: todo listo para que el operador firme
-Objetivo: que la nueva instancia del token de prueba tenga un nombre neutro y que nada en el producto vuelva a usar «Humanity Ledger Corp.».
+Objetivo: que la nueva instancia del token de prueba tenga un nombre neutro y que nada en el producto vuelva a usar «[sociedad inexistente]».
 • Comprueba en el ABI del artefacto @aztec-labs/noir-contracts.js/Token de la versión instalada cómo se leen el nombre y el símbolo. No supongas el nombre de la función.
 • Prepara en deployments/aztec-mainnet.json el cambio que se aplicará tras la firma del operador:
     ◦ la instancia actual pasa a retiredTokens, con retired: «renombrado: el nombre del contrato sugería una sociedad inexistente (nota jurídica del 19/11/2026, A.4)»;
     ◦ la nueva queda en tokens con status: pending-preflight hasta que el preflight la confirme.
-• Test: ningún archivo de app/, components/ ni lib/ contiene «Humanity Ledger Corp». Solo lo contienen los registros retirados y el propio test.
+• Test: ningún archivo de app/, components/ ni lib/ contiene «[sociedad inexistente]». Solo lo contienen los registros retirados y el propio test.
 • Aceptación: CI en verde, el runbook existe y ninguna transacción se ha enviado.
-Paquete 2. Retirar «Humanity Ledger Corporation» del código heredado
+Paquete 2. Retirar «[sociedad inexistente]» del código heredado
 Objetivo: que ninguna ruta diga ser una sociedad que no existe.
 • Revisa app/api/payment/webhook/route.ts, app/api/v1/ledger/events/route.ts y app/api/v1/ledger/signals/route.ts. Busca quién los importa o los llama y si algún workflow o test los usa.
     ◦ Si no los usa nadie, bórralos con sus tests.
@@ -205,7 +205,7 @@ Presupuesto de Fee Juice (OD-9)
 Sin valor: no se registran entregas
 La cifra que fije el operador
 D-5
-Rutas heredadas de «Humanity Ledger Corporation»
+Rutas heredadas de «[sociedad inexistente]»
 Borrarlas si nadie las usa
 Renombrarlas si se usan
 D-6
@@ -214,7 +214,7 @@ Comprobar cuál es y decirlo
 Moverla a la UE si Railway la ofrece
 Definición de terminado
 [ ] Los paquetes 1 a 10 están en PRs con los cuatro checks obligatorios en verde, next build en verde y aztec test en verde en cada carpeta de contrato.
-[ ] Nada en app/, components/ ni lib/ dice «Humanity Ledger Corp», «Corporation» ni «ledgeralert.corp».
+[ ] Nada en app/, components/ ni lib/ dice «[sociedad inexistente]», «Corporation» ni «ledgeralert.corp».
 [ ] El código impide repartir el token de prueba sin distribuidor, admitir testers sin términos firmados ni comprobaciones, registrar Fee Juice sin presupuesto y listar cUSDC sin sus puertas.
 [ ] El runbook del redespliegue está escrito y probado en la testnet de punta a punta (desplegar, leer el nombre, registrar), con hashes y bloques en deployments/aztec-testnet.json.
 [ ] Los documentos de docs/legal/ dicen la verdad y siguen marcados como borradores.

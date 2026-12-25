@@ -299,7 +299,7 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [~] SESSION 23-Dic-LogoAztec (Claude, a petición del operador) | claude/aztec-logo-on
   - Logo de Aztec encendido por decisión del operador (23-dic-2026, 13:36): D-1 cerrada. Un componente (`components/brand/AztecWordmark.tsx`) lo dibuja con las reglas de https://aztec.network/media; registro en `public/brand/README.md`, que dice que no hay permiso escrito archivado. Sigue la frase de no afiliación.
   - Dónde: portada, pies, entrada, wallet privada, Ajustes > Acerca de, imagen para redes y README.
-  - Pantallas de vincular el móvil: logo de Ledger Chat, sin cambiarlo, en lugar del mapa de Humanity Ledger.
+  - Pantallas de vincular el móvil: logo de Ledger Chat, sin cambiarlo, en lugar del mapa de antes.
 - [~] SESSION 23-Dic-HistoriaLigera (Claude, a petición del operador: integrar lo que falte) | claude/historia-ligera
   - La historia del registro de la portada escribe cada valor en la imagen que lo usa, no pinta la que no se ve y quita 64 capas en WebKit. Se ve igual. «Landing in WebKit» ya salía en verde (#706 y #707), con poco margen.
 - [~] SESSION 23-Dic-Marca-2 (Claude, a petición del operador: la marca en cada rincón) | claude/aztec-brand-everywhere
@@ -1034,8 +1034,8 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 ## 3 Dec 2026 (3) — official Ledger Chat logo, "Dialogue" (claude/official-logo)
 - Chosen by the operator: two speech bubbles (ink and outline) overlapping in gold; light icon outside. Masters in public/brand/ledger-chat/logo (SVG + 1024 PNG), every size rendered from vector at its own size; home screen icons opaque; small drawing (outline 6.6, flat gold) at 32 px and below.
 - Icons: apple-touch, icon-192/512, maskable-192/512 (new, in both manifests), favicons 16/32/ico/svg, app/icon.*, boot-mark.webp. app/icon.jpg removed. sw.js VERSION bumped.
-- In-app: components/shared/LedgerChatLogo.tsx (vector, useId); HLLogo draws it for "Ledger Chat" or brand="ledger-chat"; chat sidebar, sign in, onboarding, loading lockup, docs header. The world map stays the company mark ("made by Humanity Ledger", footer).
-- Docs: brand page "Ledger Chat logo" (files, construction, colours, sizes, rules) and "Humanity Ledger mark"; changelog. es/de/ru/zh. docs/BRAND_ICON.md. Test: test/unit/brand/ledger-chat-logo.test.ts.
+- In-app: components/shared/LedgerChatLogo.tsx (vector, useId); HLLogo draws it for "Ledger Chat" or brand="ledger-chat"; chat sidebar, sign in, onboarding, loading lockup, docs header. The world map stays the company mark (the credit, footer).
+- Docs: brand page "Ledger Chat logo" (files, construction, colours, sizes, rules) and the former mark; changelog. es/de/ru/zh. docs/BRAND_ICON.md. Test: test/unit/brand/ledger-chat-logo.test.ts.
 
 ## 3 Dec 2026 (4) — community Apps and Governance removed (claude/communities-a2)
 - Deleted: components/chat/community-apps, lib/community-apps, CommunityGovernanceModal, lib/communities/governance, API routes apps/** and proposals, app/api/relayer/execute (already 410), lib/security/eaf-guard + test/eaf_isolation, seed-governance scripts, docs/EAF_KILLSWITCH.md.
@@ -1223,5 +1223,5 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 ## 25 Dec 2026 — One name, and no retired token (claude/marca-ledger-chat)
 - The former name of the project and its logo are gone from the site, the app, the emails, the workflows and the five languages; X is @ledgerchatapp; the credit reads "Ledger Chat. Built on Aztec Network."
 - The retired test token is gone by name from code, wallet tools, docs, tests and contracts. The wallet leaves it out by address (isRetiredToken), and the build check reports a variable that still names it.
-- Kept on purpose: key derivation and local databases, dated reports with the former name of the project, the provider's name in the legal pages.
+- Kept on purpose: key derivation and local databases, archived code, the Solidity sources, the provider's name in the legal pages.
 - Evidence: docs/audit/VERIFICATION_2026-12-25_ONE_NAME.md. Waiting for the operator: that help@ledgerchat.org receives mail, before merging.

@@ -51,7 +51,7 @@ async function signConnectMessage(opts: { nonce: string; domain?: string; chainI
   const message = new SiweMessage({
     domain,
     address: wallet.address,
-    statement: 'Sign in to Humanity Ledger.',
+    statement: 'Sign in to Ledger Chat.',
     uri: `https://${domain}`,
     version: '1',
     chainId: opts.chainId ?? 1,

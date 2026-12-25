@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recalcula la nota de Humanity Ledger a partir de docs/antigravity/backlog.csv.
+"""Recalcula la nota de Ledger Chat a partir de docs/antigravity/backlog.csv.
 
 Uso:
   python3 score.py backlog.csv                 # nota actual

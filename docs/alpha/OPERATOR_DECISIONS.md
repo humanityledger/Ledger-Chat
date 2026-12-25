@@ -7,7 +7,7 @@
 **What the signature covers.** It authorizes the decisions. It does not authorize any deployment. Every deployment on Aztec Alpha or Ethereum is signed by the operator with his own keys, and he gives the transaction hash and the block. No agent holds a key, signs or broadcasts.
 
 **What it does not change.**
-- `deployments/aztec-mainnet.json` keeps `"audit": null`. No contract of Humanity Ledger has an external audit.
+- `deployments/aztec-mainnet.json` keeps `"audit": null`. No contract of Ledger Chat has an external audit.
 - The Phase 0 review is internal (`docs/audit/INTERNAL_SECURITY_REVIEW_2026-11-18.md`).
 - Q1–Q10 (`docs/AZTEC_DECISIONS.md`) stay open until Aztec Labs answers.
 
@@ -82,7 +82,7 @@ The operator decided this in writing in the chat on 19/11/2026 ("50 para todo, m
 **Decision:** **It is a test token**, with no monetary value, used only to test private payments in the closed alpha. It
 is never sold, offered, airdropped or launched, and **no launch of the test token is planned**: the token model in
 the withdrawn token model is suspended. **Real payments are planned in cUSDC** (Clean USDC, issued by human.tech through its
-Shield bridge, not by Humanity Ledger) and stay off until every gate in `lib/payments/assets.ts` (`CUSDC_GATES`) is met.
+Shield bridge, not by Ledger Chat) and stay off until every gate in `lib/payments/assets.ts` (`CUSDC_GATES`) is met.
 AZTEC, as Fee Juice, only pays network fees: Aztec makes it non-transferable on L2.
 
 The operator decided this in writing in the chat on 19/11/2026 ("deja claro de forma explícita que el token es
@@ -108,4 +108,4 @@ is a test token and that no launch is planned; the allocations, fair launch, buy
 launch conditions are removed from `lib/protocol/tokenomics.ts` and from the landing sections; the old text stays only in
 git history. In the same change: the Alpha banner no longer says "Real ETH" (payments are in the test token, fees in Fee Juice);
 the visit counter stores nothing in the browser; `public/aztec_x_ledger_partnership.svg` is removed. Still for the operator:
-redeploy the test token with a neutral on-chain name (the current contract is named "Humanity Ledger Corp.").
+redeploy the test token with a neutral on-chain name (the current one names a company that does not exist).

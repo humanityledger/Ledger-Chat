@@ -1,6 +1,6 @@
 # Internal security review — 18 November 2026 (Phase 0)
 
-> Edited on 25 December 2026: the name of the retired test token was replaced by "test token". Findings, dates, hashes and results are as they were.
+> Edited on 25 December 2026: the former name of the project was replaced by "Ledger Chat", and the name of the retired test token by "test token". Findings, dates, hashes and results are as they were.
 
 > **History.** This document is kept as written. For the current state and scope, read [`docs/audit/START_HERE.md`](START_HERE.md) (24 November 2026).
 

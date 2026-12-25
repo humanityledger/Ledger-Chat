@@ -36,7 +36,7 @@ const TARGETS: ContractVerificationTarget[] = [
 
 async function main() {
   console.log('===============================================================');
-  console.log('Humanity Ledger — L1 Contract Bytecode & Anti-Backdoor Verifier');
+  console.log('Ledger Chat — L1 Contract Bytecode & Anti-Backdoor Verifier');
   console.log('===============================================================\n');
 
   let violations = 0;

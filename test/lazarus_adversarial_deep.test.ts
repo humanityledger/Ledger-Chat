@@ -7,7 +7,7 @@ import { constantTimeCompare, constantTimeCompareBuffers } from '@/lib/security/
 import { validateUrlForFetch } from '@/lib/security/ssrfGuard';
 
 /**
- * Humanity Ledger — Lazarus & APT Adversarial Fortification Suite
+ * Ledger Chat — Lazarus & APT Adversarial Fortification Suite
  *
  * Simulates advanced nation-state tactics (Lazarus Group / APT38) targeting:
  * 1. Memory scraping & cold-boot memory recovery

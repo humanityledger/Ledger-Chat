@@ -1,4 +1,4 @@
-# Humanity Ledger — Architecture, Engineering, and Security Dossier
+# Ledger Chat — Architecture, Engineering, and Security Dossier
 
 **Document Reference:** HL-ARCH-SEC-2026.1  
 **Target Audience:** Aztec Foundation, zero-knowledge protocol researchers, security auditors  
@@ -11,7 +11,7 @@
 ## Executive Summary
 
 This dossier provides a comprehensive, transparent, and authoritative review of the systematic engineering
-transformation executed across the Humanity Ledger codebase. The project has transitioned from demonstrative
+transformation executed across the Ledger Chat codebase. The project has transitioned from demonstrative
 prototype routes to an institutional, non-custodial cryptographic platform with formal invariant enforcement
 and a reproducible test harness.
 
@@ -52,7 +52,7 @@ These have been eradicated in favor of verifiable system behavior:
 
 ## 2. Aztec Network Integration and Client-Side Proving Architecture
 
-Humanity Ledger integrates the Aztec Network proving stack to provide programmable privacy and
+Ledger Chat integrates the Aztec Network proving stack to provide programmable privacy and
 non-custodial asset management.
 
 - **Client-Side Proving:** Private payment proofs are generated in the user's browser by the Aztec SDK's embedded PXE (`lib/aztec/wallet/client.ts`). For the standalone Noir circuits there is a Web Worker prover (`lib/zk/prover.worker.ts`, `lib/zk/browser-prover.ts`), real in tests only and not wired into any page. The earlier `public/workers/prover.worker.js` was a stub that returned `0x` and was removed on 4 November 2026. The middleware sets `Cross-Origin-Opener-Policy` / `Cross-Origin-Embedder-Policy` only for paths under `/prove`, and no such page exists yet, so no page runs cross-origin isolated today.
@@ -177,7 +177,7 @@ User-generated community applications execute inside sandboxed iframes governed 
 
 ## 7. Production Deployment Prerequisites
 
-For operators deploying Humanity Ledger into live environments, the following procedures are mandatory.
+For operators deploying Ledger Chat into live environments, the following procedures are mandatory.
 
 1. **Cryptographic Key Rotation:** Rotate `JWT_SECRET` and the EdDSA asymmetric keypair
    (`JWT_EDDSA_PRIVATE_JWK` / `JWT_EDDSA_PUBLIC_JWK`) in deployment environment variables to

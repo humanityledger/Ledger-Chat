@@ -71,7 +71,7 @@ NOTE
 Este archivo tampoco existía todavía en el repo aunque app/layout.tsx:94, 280 cita CLAUDE.md §1. Mantenerlo < 220 líneas y SIN editarlo durante las sesiones garantiza que Anthropic cachee el prefijo completo de cada turno.
 
 markdown
-CLAUDE.md — Humanity Ledger / Ledger Chat Execution Rules
+CLAUDE.md — Ledger Chat Execution Rules
 §1 Truth & Brand Invariants (Cited by app/layout.tsx)
 Every public/UI/SEO claim MUST match live runtime code (README.md, deployments/aztec-mainnet.json, lib/payments/assets.ts).
 External audit status stays "audit": null until a signed third-party report is committed. Never invent audit claims, legal entities, tax IDs (taxId: null), or treasury multisig addresses.
@@ -93,7 +93,7 @@ Zero client/build suppressions: work toward removing @ts-nocheck, @ts-ignore, (p
 Crea este archivo antes de iniciar y úsalo como único relevo de memoria entre sesiones limpias (evitando cargar historiales muertos):
 
 markdown
-EXECUTION LEDGER — HUMANITY LEDGER 5★ UPGRADE
+EXECUTION LEDGER — LEDGER CHAT 5★ UPGRADE
 
 Regla: Actualizar SOLO al finalizar cada sesión con commit SHA + comando exacto verificado en verde. Prohibido marcar DONE sin test real ejecutado tras la última edición.
 
@@ -146,7 +146,7 @@ Objetivos obligatorios de esta sesión:
    - Valida longitud/hex estricto de `signature` y `Number.isFinite` en timestamp.
    - Bloquea `DEV_INTERNAL_WAC` ante cualquier build no local.
    - En `keys/update`: reutiliza la protección SSRF real de `app/api/link-preview/route.ts` sobre `webhookUrl` y valida `ipWhitelist` con Zod (IPv4/IPv6/CIDR, máx 32).
-2. [SEG-C2] En `app/api/payment/confirm/route.ts`: revisa su presencia en `lib/security/retiredRoutes.ts`. O retira físicamente el handler si no está en uso productivo, o corrige todas sus brechas (derivar `priceEur` en servidor, arreglar query rate-limit por `walletAddress`+`email` en Redis, escapar HTML en email, eliminar `"System Analytics"`, `"Humanity Ledger Foundation"` y fallbacks dummy).
+2. [SEG-C2] En `app/api/payment/confirm/route.ts`: revisa su presencia en `lib/security/retiredRoutes.ts`. O retira físicamente el handler si no está en uso productivo, o corrige todas sus brechas (derivar `priceEur` en servidor, arreglar query rate-limit por `walletAddress`+`email` en Redis, escapar HTML en email, eliminar `"System Analytics"`, «[fundación inexistente]» y fallbacks dummy).
 3. [SEG-C3] Elimina almacenamiento de `contentHtml` sin sanitizar en `app/api/chat/communities/posts/route.ts` y `app/api/chat/communities/[id]/posts/route.ts` (reemplazar o limpiar con `isomorphic-dompurify` `ALLOWED_TAGS: []`), deja de enviar `contentHtml` desde `components/communities/CommunityReader.tsx:303` y revisa `app/api/chat/communities/route.ts:269` (`if (memComm)`).
 4. [SEG-H4] Revisa/retira `app/api/payments/checkout/route.ts` y `provision-owner` (quitar redirección a `/terminal` / `/studio/provenance` y VIP backdoor silencioso; o adaptarlo con retorno real a `/settings`), elimina `Content-Security-Policy-Report-Only` conflictivo de `next.config.js:519`, estrecha `connect-src`/`frame-src` en `middleware.ts:365` (cierre R2-6) y purga handlers muertos ya marcados en `retiredRoutes.ts` (`app/api/dev/deploy`, `admin/launch-checklist`).
 Crea tests de regresión unitarios en `test/unit/security/session1-critical.test.ts` probando:
@@ -255,7 +255,7 @@ Objetivos obligatorios:
    - Corrige `app/layout.tsx:292,321` (JSON-LD: red Aztec Alpha mainnet real + email unificado).
    - Alinea `docs/ALPHA_COMPLETE_HANDOFF.md`, `docs/STATUS.md`, `docs/AZTEC_FOUNDATION_DOSSIER.md §0`, `deployments/aztec-mainnet.json` y `README.md` sobre comunidades MLS, cupos exactos (`closedAlpha: 50`, `cusdcBeta: 100`), token de prueba vs cUSDC y ausencia de auditoría externa hasta recibir informe (`H2`).
    - Actualiza `docs/antigravity/backlog.csv` generando estados auditables y reales vinculados a los commits y tests de las Sesiones 1–6 (cero `"Hecha"` sin verificación).
-   - Construye/actualiza `scripts/verify-truth-consistency.ts` en CI para que falle si el JSON-LD, las marcas `"System Analytics"`/`"Humanity Ledger Foundation"`, cookies retiradas o rutas zombi regresan.
+   - Construye/actualiza `scripts/verify-truth-consistency.ts` en CI para que falle si el JSON-LD, las marcas `"System Analytics"`/«[fundación inexistente]», cookies retiradas o rutas zombi regresan.
 2. [Legal/RGPD/Gates (`VI.1..VI.7`)]:
    - Verifica/implementa `GET /api/user/export` (RGPD art. 20 portabilidad JSON completa autenticada por `requireWallet`).
    - Verifica script/cron de retención de logs ≤ 30 días y limpieza de tokens/notificaciones expiradas.

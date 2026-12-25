@@ -1,4 +1,4 @@
-# Humanity Ledger — External Audit Scope
+# Ledger Chat — External Audit Scope
 
 > **History.** This document is kept as written. For the current state and scope, read [`docs/audit/START_HERE.md`](audit/START_HERE.md) (24 November 2026).
 
@@ -10,7 +10,7 @@
 
 ## 1. Purpose
 
-This document defines the formal scope for an external security audit of the Humanity Ledger protocol. It is addressed to prospective audit firms (Spearbit, Zellic, OpenZeppelin, Trail of Bits) and constitutes the official in-scope / out-of-scope boundary.
+This document defines the formal scope for an external security audit of the Ledger Chat protocol. It is addressed to prospective audit firms (Spearbit, Zellic, OpenZeppelin, Trail of Bits) and constitutes the official in-scope / out-of-scope boundary.
 
 ---
 

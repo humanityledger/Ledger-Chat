@@ -1,5 +1,5 @@
 # ==============================================================================
-# Humanity Ledger — 5-Hour Protocol Marathon Runner (PowerShell)
+# Ledger Chat — 5-Hour Protocol Marathon Runner (PowerShell)
 # Continuous adversarial fuzzing, memory leak watchdog & invariant marathon.
 # ==============================================================================
 
@@ -10,7 +10,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 Write-Host '==============================================================================' -ForegroundColor Cyan
-Write-Host "    STARTING HUMANITY LEDGER 5-HOUR PROTOCOL ENDURANCE MARATHON" -ForegroundColor Cyan
+Write-Host "    STARTING LEDGER CHAT 5-HOUR PROTOCOL ENDURANCE MARATHON" -ForegroundColor Cyan
 Write-Host '==============================================================================' -ForegroundColor Cyan
 Write-Host "Target Duration:  ${Hours} hours" -ForegroundColor Yellow
 Write-Host 'Target Branch:    claude/sync-and-hardening' -ForegroundColor Gray

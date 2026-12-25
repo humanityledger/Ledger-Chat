@@ -81,7 +81,7 @@ describe('buildMetrics', () => {
 
   it('the retired test token has no row, in any state of the record (25 Dec 2026)', () => {
     for (const s of [snapshot(), snapshot({ record: undefined }), snapshot({ record: { contracts: [], tokens: [], audit: false } })]) {
-      expect(JSON.stringify(buildMetrics(s))).not.toMatch(/supply|minting|Humanity Ledger/i);
+      expect(JSON.stringify(buildMetrics(s))).not.toMatch(/supply|minting|Humanity/i);
     }
   });
 
@@ -147,7 +147,7 @@ describe('the payment token and the closed beta (the wallet Protocol tab)', () =
     const src = readFileSync('components/protocol/ProtocolSummary.tsx', 'utf8');
     expect(src).toContain("id: 'cusdc'");
     expect(src).toContain("id: 'cusdc-beta'");
-    expect(readFileSync('components/protocol/ProtocolDashboard.tsx', 'utf8')).not.toMatch(/supply|minting|Humanity Ledger/i);
+    expect(readFileSync('components/protocol/ProtocolDashboard.tsx', 'utf8')).not.toMatch(/supply|minting|Humanity/i);
   });
 });
 

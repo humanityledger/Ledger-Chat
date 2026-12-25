@@ -1,6 +1,6 @@
 # Security review of the Aztec circuits and contracts — 6 December 2026
 
-Internal review by Humanity Ledger, assisted by Claude (Anthropic). **Not an independent audit:**
+Internal review by Ledger Chat, assisted by Claude (Anthropic). **Not an independent audit:**
 `deployments/aztec-mainnet.json` keeps `"audit": null`, and the Alpha deploy gate still refuses every
 contract. Report v1.0 reviewed commit `5877aa8c61a9` (main). Version 1.1 records the fixes on branch
 `claude/audit-fixes`.

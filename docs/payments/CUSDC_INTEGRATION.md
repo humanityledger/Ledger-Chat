@@ -5,7 +5,7 @@ asset in the closed alpha, as a test token with no monetary value. Nothing in th
 
 ## What cUSDC is
 
-- **Clean USDC**, issued on Aztec by human.tech through its Shield bridge. Humanity Ledger issues nothing and holds nothing.
+- **Clean USDC**, issued on Aztec by human.tech through its Shield bridge. Ledger Chat issues nothing and holds nothing.
 - Each cUSDC is backed 1:1 by USDC held in Shield's Token Portal contract on Ethereum. Withdrawing burns the cUSDC on Aztec and the portal releases the USDC on L1.
 - A standard Aztec token. Its only minter is a minter proxy with compliance checks. Ledger Chat's wallet handles it like the test token: same Token interface, private notes.
 - To bridge in private mode, the user passes identity, sanctions and PEP screening at the bridge (Proof of Clean Hands or Human Passport). Today the "clean" designation does not travel with the token.
@@ -59,7 +59,7 @@ While any gate is unmet, the wallet drops cUSDC from its token list even if it i
 
 - The test token stays without value. It is either kept as a "test mode" or removed from the wallet. It is never converted into anything.
 - Ledger Chat never holds a user's key or funds. Every payment is signed in the user's own wallet.
-- `audit` stays `null` in the manifest until an external audit of Humanity Ledger's own contracts exists.
+- `audit` stays `null` in the manifest until an external audit of Ledger Chat's own contracts exists.
 
 ## Wallet slot (package 9, 19/11/2026)
 

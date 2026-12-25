@@ -108,7 +108,7 @@ Cifrado en tránsito: sí. Se puede pedir el borrado: sí. Se comparte con terce
 
 ### Categoría y contacto
 
-Comunicación. No «Finanzas». Correo `humanityledger@icloud.com`, web `https://ledgerchat.org`, privacidad `https://ledgerchat.org/docs/privacy`.
+Comunicación. No «Finanzas». Correo `help@ledgerchat.org`, web `https://ledgerchat.org`, privacidad `https://ledgerchat.org/docs/privacy`.
 
 ### Comerciante (Unión Europea)
 

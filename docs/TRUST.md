@@ -10,7 +10,7 @@ State on 23 December 2026. Each line points to the file that makes it true. If t
 | Private payments | A closed technical beta on Aztec Alpha, in cUSDC, for at most 100 invited members, from 23 Nov 2026 to 23 Feb 2027 ([`beta/CUSDC_BETA.md`](beta/CUSDC_BETA.md)). It is not a public launch. |
 | External audit | None yet, and no auditor is engaged. When a report exists it will be published in full from [`/docs/audits`](https://ledgerchat.org/docs/audits), and `audit` in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json) will point to it. Until then nothing here is externally audited. |
 | Network | Aztec 6.0.0 "Tierra" (Alpha V6), which settles on Ethereum mainnet and carries real value. Aztec describes Alpha as early, with critical bugs expected. |
-| Who runs it | Humanity Ledger, a trading name; the [legal notice](https://ledgerchat.org/docs/legal-notice) says who provides the service. Not affiliated with, endorsed by or audited by Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech. |
+| Who runs it | Ledger Chat, a trading name; the [legal notice](https://ledgerchat.org/docs/legal-notice) says who provides the service. Not affiliated with, endorsed by or audited by Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech. |
 
 ## What protects a payment in the beta
 
@@ -62,4 +62,4 @@ Transactions on Alpha can be read on Aztecscan from the hashes in [`EVALUATION_D
 
 ## Report a problem
 
-Security issues: a private advisory on GitHub or `humanityledger@icloud.com` ([`../SECURITY.md`](../SECURITY.md)). Everything else: `help@ledgerchat.org`.
+Security issues: a private advisory on GitHub or `help@ledgerchat.org` ([`../SECURITY.md`](../SECURITY.md)). Everything else: `help@ledgerchat.org`.

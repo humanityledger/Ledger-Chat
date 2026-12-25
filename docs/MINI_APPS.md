@@ -1,6 +1,6 @@
-# Humanity Ledger Mini-Apps
+# Ledger Chat Mini-Apps
 
-The Humanity Ledger ecosystem consists of multiple distinct applications ("Mini-Apps") integrated into a single Hub.
+The Ledger Chat ecosystem consists of multiple distinct applications ("Mini-Apps") integrated into a single Hub.
 
 ## Migration Status
 For the detailed migration scorecard and dependency graph, see:

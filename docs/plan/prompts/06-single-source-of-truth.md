@@ -12,7 +12,7 @@ Objetivo. Deja el repositorio como única fuente de verdad de Ledger Chat. Cada 
 • PROMPT_MAESTRO.md: sus partes 1 a 5 rigen, incluidos los muros y las decisiones D-1 a D-6;
 • main.
 Fase 0. Inventario (un solo PR, solo lectura y un mapa)
-• Busca con git grep -n (no abras archivos enteros) estos términos: «Humanity Ledger Corp», «Corporation», «ledgeralert», «Real ETH», «audited», «partner», «official», «backed by», «anonymous», «untraceable», «DPO», «consultoría externa», «airdrop», «presale», «buyback», «burn», «staking» y «vesting».
+• Busca con git grep -n (no abras archivos enteros) estos términos: «[sociedad inexistente]», «Corporation», «ledgeralert», «Real ETH», «audited», «partner», «official», «backed by», «anonymous», «untraceable», «DPO», «consultoría externa», «airdrop», «presale», «buyback», «burn», «staking» y «vesting».
 • Lista los documentos de docs/ que tratan el mismo tema.
 • Escribe docs/INTEGRATION_MAP.md: una tabla con tema, fuente de verdad, archivos que la repiten y acción (enlazar, leer de la fuente, borrar o mantener como registro histórico).
 Fase 1. Documentos (un PR)
