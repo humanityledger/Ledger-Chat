@@ -1137,7 +1137,7 @@ const MessageBubbleBody = React.memo(({
                     <span className={`w-[3px] rounded-full shrink-0 ${isMe ? 'bg-white/60' : 'bg-[#141900]'}`} aria-hidden="true" />
                     <span className="flex flex-col min-w-0">
                       <span className={`text-[12.5px] font-semibold truncate ${isMe ? 'text-white/85' : 'text-[#141900]'}`}>{quoted ? (quoted.isMe ? tr("You") : quoted.name) : tr("Reply")}</span>
-                      <span className={`text-[13px] truncate ${isMe ? 'text-white/70' : 'text-[#626554]'}`}>{previewWords(formatMessagePreview(replyMsg.content), tr)}</span>
+                      <span className={`text-[13px] truncate ${isMe ? 'text-white/70' : 'text-[#626554]'}`}>{previewWords(formatMessagePreview(replyMsg.content), tr, replyMsg.content)}</span>
                     </span>
                   </button>
                 )}

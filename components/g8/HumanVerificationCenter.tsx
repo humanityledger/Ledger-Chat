@@ -187,7 +187,9 @@ export function HumanVerificationCenter({ address, shieldOn, onShield }: { addre
           <Link2 size={16} aria-hidden="true" />
           <p className="text-[13px] font-semibold text-[#141900]">{t('Invite someone')}</p>
         </div>
-        <p className="text-[13px] text-[#626554] mb-3 leading-snug">{t('A signed link that works once, for 7 days. The person still verifies with ZKPassport to join, then reaches you even with the shield on.')}</p>
+        <p className="text-[13px] text-[#626554] mb-3 leading-snug">{chatWithoutDocument()
+          ? t('A signed link that works once, for 7 days. The person opens an account to join, then reaches you even with the shield on.')
+          : t('A signed link that works once, for 7 days. The person still verifies with ZKPassport to join, then reaches you even with the shield on.')}</p>
         <button type="button" onClick={makeInvite} disabled={!address || busy} className="lg-ink w-full min-h-[44px] rounded-xl bg-[#141900] text-white text-[14px] font-semibold disabled:opacity-50">
           {busy ? t('Waiting for your signature…') : t('Create a one-time invite')}
         </button>

@@ -1,0 +1,6 @@
+{
+ "My account opens with a passkey": "Мой аккаунт открывается ключом доступа",
+ "Optional for chatting. One ZKPassport proof adds the gold tick to your name: one person, one verified account.": "Для переписки необязательно. Одно доказательство ZKPassport добавляет золотую галочку к вашему имени: один человек — один подтверждённый аккаунт.",
+ "A signed link that works once, for 7 days. The person opens an account to join, then reaches you even with the shield on.": "Подписанная ссылка, которая работает один раз в течение 7 дней. Человек открывает аккаунт и может написать вам даже при включённом щите.",
+ "To send cUSDC, verify with ZKPassport first. What you hold stays visible, and you can take it out without verifying.": "Чтобы отправлять cUSDC, сначала пройдите проверку в ZKPassport. То, что у вас есть, остаётся видимым, и вывести это можно без проверки."
+}

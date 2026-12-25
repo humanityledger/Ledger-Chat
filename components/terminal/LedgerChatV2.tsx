@@ -8125,7 +8125,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     if (!dndOn && !chatMuted && ledgerSettings?.notifications_private !== false) {
                       // Design 290: the same three choices as every message alert (the text, only the
                       // name, or only «New message»), in the person's language; the name as the app shows it.
-                      const note = messageNotification(ledgerSettings as any, getDisplayName(String(msgConvPeer || '')) || shortAddr(msgConvPeer), previewWords(formatMessagePreview(content), tr));
+                      const note = messageNotification(ledgerSettings as any, getDisplayName(String(msgConvPeer || '')) || shortAddr(msgConvPeer), previewWords(formatMessagePreview(content), tr, content));
                       notificationEngine.notifyLocal(note.title, note.body, msgConvPeer, false);
                     }
                   }
@@ -8207,7 +8207,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                 if (!dnd && !mutedPeer && notifEnabled && typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
                   // A21: the same name as everywhere else (it showed the address). A22: one alert per chat,
                   // replaced by the next (two open tabs, or a redelivered message, gave two alerts).
-                  const note = messageNotification(ledgerSettings as any, getDisplayName(String(msgConvPeer || '')) || shortAddr(msgConvPeer || 'Unknown'), previewWords(formatMessagePreview(mappedContent), tr));
+                  const note = messageNotification(ledgerSettings as any, getDisplayName(String(msgConvPeer || '')) || shortAddr(msgConvPeer || 'Unknown'), previewWords(formatMessagePreview(mappedContent), tr, mappedContent));
                   new Notification(note.title, {
                     body: note.body,
                     icon: '/favicon.ico',
@@ -10381,7 +10381,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                         // O(1) per row: candidates come from one pass over the messages (previewCandidates).
                         const last = (previewCandidates.get(convId) ?? []).find(m =>
                           survivesClear(m.sentAtNs, cut) && !(m.id && isHidden(conv.peerAddress, String(m.id))));
-                        preview = last ? previewWords(formatMessagePreview(last.content as string), tr) : '';
+                        preview = last ? previewWords(formatMessagePreview(last.content as string), tr, last.content as string) : '';
                       }
                       // Discreet state: the lock only on direct messages (MLS); ticks only when the
                       // last message in the chat is yours.
@@ -10889,7 +10889,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     id: String(m.id),
                     ...whoWrote(m),
                     time: !Number.isFinite(ms) ? '' : today ? at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : at.toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
-                    text: previewWords(formatMessagePreview(typeof m.content === 'string' ? m.content : ''), tr) || tr("Message"),
+                    text: previewWords(formatMessagePreview(typeof m.content === 'string' ? m.content : ''), tr, m.content) || tr("Message"),
                   };
                 };
                 const openThread = openThreadId ? threadOf(threadSource, openThreadId) : null;
@@ -11135,7 +11135,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   <div className="flex-1 min-w-0">
                     <p className="text-[12.5px] font-medium text-[var(--ld-ink)]">{replyingTo.isMe || replyingTo.senderInboxId === client?.inboxId ? tr("Replying to yourself") : tr("Replying to {value}", { value: getDisplayName(activePeer!) })}</p>
                     <p className="text-[13.5px] text-[var(--ld-text-3)] truncate">{
-                      replyingTo.content ? previewWords(formatMessagePreview(replyingTo.content), tr) : tr("Message")
+                      replyingTo.content ? previewWords(formatMessagePreview(replyingTo.content), tr, replyingTo.content) : tr("Message")
                     }</p>
                   </div>
                   <button type="button" onClick={() => setReplyingTo(null)} className="icon-btn w-8 h-8 rounded-full hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-text-2)] shrink-0" aria-label={tr("Cancel reply")}>
@@ -11164,7 +11164,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                         <span className="flex items-center gap-2 min-w-0 text-[13.5px] text-[var(--ld-ink)]">
                           <CalendarClock size={15} strokeWidth={1.9} className="text-[var(--ld-text-2)] shrink-0" aria-hidden="true" />
                           <span className="shrink-0 font-medium">{(() => { const w = whenLabel(m.sendAt, tr); return w.charAt(0).toUpperCase() + w.slice(1); })()}</span>
-                          <span className="truncate text-[var(--ld-text-3)]">{previewWords(formatMessagePreview(m.content), tr)}</span>
+                          <span className="truncate text-[var(--ld-text-3)]">{previewWords(formatMessagePreview(m.content), tr, m.content)}</span>
                         </span>
                         <button type="button" onClick={() => removeScheduled(address, m.id)} className="icon-btn px-3 h-8 rounded-full text-[13px] font-medium text-[var(--ld-text-2)] hover:bg-[var(--ld-subtle)] shrink-0" aria-label={tr("Cancel the message scheduled for {describeSendTime}", { describeSendTime: describeSendTime(m.sendAt) })}>{tr("Cancel")}</button>
                       </div>
@@ -12409,7 +12409,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
              </div>
              {/* Design 098: the message, then where it is. Only what this device knows: the send time
                  and the latest state, no invented delivery or read times. */}
-             {msgDetails.content ? <div className="ld-card px-4 py-3 mb-3"><p className="ld-body line-clamp-3 break-words">{previewWords(formatMessagePreview(msgDetails.content), tr)}</p></div> : null}
+             {msgDetails.content ? <div className="ld-card px-4 py-3 mb-3"><p className="ld-body line-clamp-3 break-words">{previewWords(formatMessagePreview(msgDetails.content), tr, msgDetails.content)}</p></div> : null}
              <ul className="ld-card mb-3 [&>li+li]:border-t [&>li+li]:border-[#e8e8e6]" aria-label={tr("Delivery")}>
                <li className="flex items-center justify-between px-4 min-h-[48px]">
                  <span className="ld-body">{tr("Sent")}</span>
@@ -12497,7 +12497,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         {/* Forward a message (design 068): one or several chats, sent with { to }, no chat switching. */}
         <ForwardSheet
           open={!!forwardMsg}
-          preview={forwardMsg?.content ? previewWords(formatMessagePreview(forwardMsg.content), tr) : ''}
+          preview={forwardMsg?.content ? previewWords(formatMessagePreview(forwardMsg.content), tr, forwardMsg.content) : ''}
           targets={conversations.map(conv => ({
             id: conv.peerAddress,
             name: getDisplayName(conv.peerAddress),
@@ -12554,7 +12554,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
        {/* Clear chat confirmation */}
        <ReportMessageSheet
          open={!!reporting}
-         preview={reporting ? previewWords(formatMessagePreview(reporting.content), tr) : ''}
+         preview={reporting ? previewWords(formatMessagePreview(reporting.content), tr, reporting.content) : ''}
          onClose={() => setReporting(null)}
          onReport={(reason, alsoBlock, includeText) => {
            const r = reporting;

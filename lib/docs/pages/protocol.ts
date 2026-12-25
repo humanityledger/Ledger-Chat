@@ -282,7 +282,7 @@ export const whitepaper: DocPage = {
       t: "ol",
       items: [
         "**No phone number, no password.** A passkey on the person's own device opens the account; no secret held by the server can open it.",
-        "**One person, one account.** Each account is backed by a proof that its holder holds no other, while the server keeps only keyed fingerprints and a short display name.",
+        OPEN ? "**One person, one account.** Each verified account is backed by a proof that its holder holds no other, while the server keeps only keyed fingerprints and a short display name." : "**One person, one account.** Each account is backed by a proof that its holder holds no other, while the server keeps only keyed fingerprints and a short display name.",
         "**Content belongs to the endpoints.** Our servers should not be able to read direct messages.",
         "**No custody.** The platform never holds user funds or keys that can move them.",
         "**Stated limits.** Where a goal is not met, the product says so in the interface and in this paper.",
@@ -419,7 +419,7 @@ export const whitepaper: DocPage = {
     { t: "h2", text: "8. Device protection", id: "pin" },
     {
       t: "p",
-      text: "Since 11 November 2026 the PIN screen is off (build flag `NEXT_PUBLIC_ENCLAVE_PIN_LOCK`); a passkey, or the wallet for older accounts, together with ZKPassport is what admits a person. When it is on, access to Ledger Chat on a device is gated by a six digit PIN. The server stores Argon2id of the PIN with a per account salt and a server held pepper, limits concurrent hashing work, and allows eight attempts per five minute window. The PIN gates the interface; it is not used to derive message keys.",
+      text: OPEN ? "Since 11 November 2026 the PIN screen is off (build flag `NEXT_PUBLIC_ENCLAVE_PIN_LOCK`); a passkey, or the wallet for older accounts, together with a check that a person is present is what admits somebody. When it is on, access to Ledger Chat on a device is gated by a six digit PIN. The server stores Argon2id of the PIN with a per account salt and a server held pepper, limits concurrent hashing work, and allows eight attempts per five minute window. The PIN gates the interface; it is not used to derive message keys." : "Since 11 November 2026 the PIN screen is off (build flag `NEXT_PUBLIC_ENCLAVE_PIN_LOCK`); a passkey, or the wallet for older accounts, together with ZKPassport is what admits a person. When it is on, access to Ledger Chat on a device is gated by a six digit PIN. The server stores Argon2id of the PIN with a per account salt and a server held pepper, limits concurrent hashing work, and allows eight attempts per five minute window. The PIN gates the interface; it is not used to derive message keys.",
     },
     { t: "h2", text: "9. Threat model", id: "threat-model" },
     {
@@ -487,7 +487,7 @@ export const ecosystem: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "Ledger Chat is one account, held by one verified person and opened by their passkey, and four groups of services built on it. The map shows each one and how ready it is today. The code of all of them is published, so anyone can check what it does.",
+      text: OPEN ? "Ledger Chat is one account, opened by a passkey on the person's own devices, and four groups of services built on it. The map shows each one and how ready it is today. The code of all of them is published, so anyone can check what it does." : "Ledger Chat is one account, held by one verified person and opened by their passkey, and four groups of services built on it. The map shows each one and how ready it is today. The code of all of them is published, so anyone can check what it does.",
     },
     { t: "figure", kind: "ecosystem", caption: "The platform today. Live: in use. Experimental: works, with stated limits. In development: built, not yet switched on." },
     { t: "h2", text: "Where the code lives", id: "code" },

@@ -18,6 +18,7 @@
 import React from 'react';
 import s from './site.module.css';
 import { useT } from '@/lib/i18n/client';
+import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 
 type NodeId = 'device' | 'xmtp' | 'peer' | 'turn' | 'aztec' | 'ethereum' | 'server' | 'onDevice' | 'relays' | 'zkpassport';
 type Node = { name: string; text: string; sees: string };
@@ -174,7 +175,7 @@ export function Architecture({
 
   const summary =
     state === 'today'
-      ? 'Diagram, today: ZKPassport on your phone makes one proof at sign-up, which our server checks. Your device sends MLS ciphertext to the XMTP network, calls the other device directly or through a TURN relay, and sends proofs to Aztec Network, which settles on Ethereum. Our server holds sign-in sessions, contacts, communities, Status and push.'
+      ? `Diagram, today: a passkey on your device opens your account${chatWithoutDocument() ? '; ZKPassport on your phone can make one proof, which our server checks, for the verified seal' : ', and ZKPassport on your phone makes one proof at sign-up, which our server checks'}. Your device sends MLS ciphertext to the XMTP network, calls the other device directly or through a TURN relay, and sends proofs to Aztec Network, which settles on Ethereum. Our server holds sign-in sessions, contacts, communities, Status and push.`
       : 'Diagram, with Ledger Relay, in design: contacts, communities and Status move to your devices as MLS messages, and calls, encrypted files and notifications go through relays anyone can run. Messages and payments are unchanged.';
 
   return (

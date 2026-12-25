@@ -29,7 +29,7 @@ export const overview: DocPage = {
     },
     {
       t: "p",
-      text: OPEN ? "Three ideas shape the product. Your account is a **passkey** held by your own device. Proving once with **ZKPassport** that you are one real person, from the chip of a passport or ID card and a face match made on your phone, is optional for chatting: it adds the verified seal and lets you send private payments. Your conversations are **encrypted end to end** with the XMTP protocol, and your private payments run on **Aztec**, a privacy network on Ethereum." : "Three ideas shape the product. Your account is a **passkey** held by your own device. Your personhood is proved once with **ZKPassport**, from the chip of a passport or ID card and a face match made on your phone. Your conversations are **encrypted end to end** with the XMTP protocol, and your private payments run on **Aztec**, a privacy network on Ethereum.",
+      text: OPEN ? "Three ideas shape the product. Your account is a **passkey** held by your own device. Proving once with **ZKPassport** that you are one real person, from the chip of a passport or ID card and a face match made on your phone, is optional for chatting: it adds the verified seal, and private payments, which are by invitation, need it. Your conversations are **encrypted end to end** with the XMTP protocol, and your private payments run on **Aztec**, a privacy network on Ethereum." : "Three ideas shape the product. Your account is a **passkey** held by your own device. Your personhood is proved once with **ZKPassport**, from the chip of a passport or ID card and a face match made on your phone. Your conversations are **encrypted end to end** with the XMTP protocol, and your private payments run on **Aztec**, a privacy network on Ethereum.",
     },
     {
       t: "p",
@@ -162,7 +162,7 @@ export const quickstart: DocPage = {
       items: [
         "**A computer, from your phone:** on the computer choose **Use your phone**, and scan the code with the phone where you are signed in.",
         "**A phone, from your computer:** on the computer open **Settings**, then **Linked devices**, and scan the code with the phone's camera.",
-        OPEN ? "**A device of its own:** on the device where you are signed in open **Settings**, then **Linked devices**, and scan its code with the new one, which makes its own passkey. Both screens show the same pairing code." : "**A device of its own:** verify with ZKPassport on it, then confirm the request on a device where you are already signed in. Both screens show the same pairing code.",
+        OPEN ? "**A device of its own:** on a phone or computer where your account opens with its own passkey, open **Settings**, then **Linked devices**, and scan its code with the new one, which makes its own passkey. Both screens show the same pairing code." : "**A device of its own:** verify with ZKPassport on it, then confirm the request on a device where you are already signed in. Both screens show the same pairing code.",
       ],
     },
     { t: "h2", text: "Next steps" },
