@@ -19,7 +19,7 @@ import { isPublicContentPage } from '@/lib/routing/publicPages';
 import { t } from '@/lib/i18n/runtime';
 import dynamic from 'next/dynamic';
 import { DOCUMENT_NEEDED_EVENT, installPassKeeper } from '@/lib/personhood/pass-keeper';
-import { isPersonhoodAppPage } from '@/lib/personhood/config';
+import { accessEndedCovers } from '@/lib/personhood/config';
 
 const AccessEnded = dynamic(() => import('@/components/personhood/AccessEnded'), { ssr: false });
 
@@ -280,7 +280,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <ThemeApplier />
-      {accessEnded && isPersonhoodAppPage(pathname) ? <AccessEnded pathname={pathname} /> : null}
+      {accessEnded && accessEndedCovers(pathname) ? <AccessEnded pathname={pathname} /> : null}
       <TitaniumGate>
         <UniversalEliteWallpaper />
 
