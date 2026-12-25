@@ -14,11 +14,15 @@
  * older version of the app, or a page that is still closing, holds them without the lock). If they are
  * not free in time it says so with XmtpDbBusyError, and nothing is registered.
  */
+import { diag } from './diag';
+
 export const DB_LOCK_NAME = 'hl.xmtp.db';
 /** The other window leaves when it hears this one (watchTabLease), in well under a second. */
 export const DB_WAIT_MS = 20_000;
 const PROBE_EVERY_MS = 250;
 const PROBE_LIMIT_MS = 4_000;
+/** Undoing a half-written change (db-rollback.ts) takes milliseconds; a very large one on a slow phone, more. */
+const UNDO_LIMIT_MS = 60_000;
 
 export type DbState = 'free' | 'busy' | 'unknown';
 
@@ -40,10 +44,15 @@ export function probeMessageDb(): Promise<DbState> {
   return new Promise((resolve) => {
     let worker: Worker | null = null;
     const done = (s: DbState) => { clearTimeout(limit); try { worker?.terminate(); } catch { /* gone */ } resolve(s); };
-    const limit = setTimeout(() => done('unknown'), PROBE_LIMIT_MS);
+    let limit = setTimeout(() => done('unknown'), PROBE_LIMIT_MS);
     try {
       worker = new Worker(new URL('./db-probe.worker.ts', import.meta.url), { type: 'module' });
-      worker.onmessage = (e: MessageEvent<DbState>) => done(e.data === 'free' || e.data === 'busy' ? e.data : 'unknown');
+      worker.onmessage = (e: MessageEvent<DbState | 'undoing' | string[]>) => {
+        // A change that the last closing cut in half, and what was done about it (db-rollback.ts).
+        if (e.data === 'undoing') { clearTimeout(limit); limit = setTimeout(() => done('unknown'), UNDO_LIMIT_MS); return; }
+        if (Array.isArray(e.data)) { for (const what of e.data) diag('db_cut_change', { what }); return; }
+        done(e.data === 'free' || e.data === 'busy' ? e.data : 'unknown');
+      };
       worker.onerror = () => done('unknown');
     } catch { done('unknown'); }
   });

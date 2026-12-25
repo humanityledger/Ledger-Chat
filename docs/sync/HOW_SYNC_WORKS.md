@@ -156,3 +156,24 @@ Ahora, antes de arrancar el motor (`lib/xmtp/db-lock.ts`):
 4. Si en 20 s no están libres, lo dice (`XmtpDbBusyError`), no registra nada y vuelve a intentarlo sola.
 
 Prueba con el motor real: `scripts/xmtp/two-windows.mjs`. En el registro del servidor: `db_busy` (otra ventana la tenía) y `db_in_memory` (el navegador no deja guardar ficheros).
+
+## 11. La app se cierra mientras escribe (25 de diciembre de 2026)
+
+Un móvil cierra las apps cuando quiere, también a mitad de guardar un mensaje. SQLite está preparado: antes de cambiar una página copia la anterior en un segundo fichero (`…db3-journal`) y, al abrir otra vez, deshace lo que quedó a medias. En el navegador no lo hacía: la capa que le da los ficheros (`sqlite-wasm-vfs`, anterior a la 0.3.1) responde siempre que otro está escribiendo, y SQLite entonces no toca ese segundo fichero. El motor leía la base a medio cambiar, decía `database disk image is malformed` y no volvía a abrirla nunca en ese dispositivo. **Los mensajes seguían ahí.** Lo llevan el SDK 5.2.0 (el de hoy) y el 8.0.0.
+
+Con el motor real, un navegador real y cortes al azar mientras se escribe sin parar (`scripts/xmtp/cut-writes.mjs`):
+
+| | Cortes | Con la escritura a medias | No volvieron a abrir |
+|---|---:|---:|---:|
+| Chromium, el motor solo | 40 | 18 | **18** |
+| Chromium, con la reparación | 40 | 24 | **0** |
+| El motor de Safari (WebKit 26, en un Mac), el motor solo | 10 | 5 | **2** |
+| El motor de Safari, con la reparación | 10 | 3 | **0** |
+
+Escribir sin parar hace el corte mucho más probable que en un uso normal; cuántas veces le ha pasado a alguien no se sabe.
+
+Ahora el mismo worker que comprueba que los ficheros están libres (`db-probe.worker.ts`), con todos abiertos y antes de que arranque el motor, deshace lo que quedó a medias (`lib/xmtp/db-rollback.ts`) igual que lo haría SQLite: devuelve las páginas anteriores, espera a que lleguen al disco y solo entonces retira el segundo fichero. Si se corta también ahí, la vez siguiente empieza de nuevo con el mismo resultado. Lo que no reconoce no lo toca. `test/unit/xmtp/db-rollback.test.ts` compara el resultado con el de SQLite, byte a byte, y `scripts/xmtp/rollback-browser.mjs` lo hace en Chromium y en el motor de Safari (`.github/workflows/message-db.yml`).
+
+- Quien ya tenía la base así, y no reinició el dispositivo, la recupera al abrir la versión nueva: el segundo fichero sigue donde estaba.
+- Queda escrito en el registro del dispositivo (`db_cut_change`: `undone`, `unused`, `left` o `failed`), en `/chat?debug=delivery`.
+- El conversor del historial a la red propia (SDK 8) también rechaza una base con ese segundo fichero, así que esta reparación tiene que ir antes.
