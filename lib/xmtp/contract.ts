@@ -141,6 +141,7 @@ export interface ChatPreferences {
   inboxStateFromInboxIds(inboxIds: string[], refreshFromNetwork?: boolean): Promise<ChatInboxState[]>;
   /** entityType: 0 a conversation, 1 an inbox. */
   setConsentStates(records: { entity: string; entityType: 0 | 1; state: ChatConsent }[]): Promise<void>;
+  getConsentState(entityType: 0 | 1, entity: string): Promise<ChatConsent>;
 }
 
 export interface ChatClient {
