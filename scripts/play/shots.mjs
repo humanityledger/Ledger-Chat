@@ -4,15 +4,16 @@
  * made up, and after a change of design they are taken again.
  *
  *   NEXT_PUBLIC_E2E_HARNESS=1 NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on NEXT_PUBLIC_HUMAN_GATE=1 npm run build && npx next start -p 3107
- *   CHROMIUM=/path/to/chrome PLAYWRIGHT_CORE=/path/to/playwright-core/index.js node scripts/play/shots.mjs http://localhost:3107 [en-US [band]]
+ *   CHROMIUM=/path/to/chrome PLAYWRIGHT_CORE=/path/to/playwright-core/index.js node scripts/play/shots.mjs http://localhost:3107 [en-US [band|fold]]
  *
- * Writes docs/play/out/<language>/: feature.jpg (1024 x 500), 1.jpg to 6.jpg (1080 x 1920) and tablet-1.jpg to tablet-4.jpg.
+ * Writes docs/play/out/<language>/: feature.jpg (1024 x 500), 1.jpg to 6.jpg (1080 x 1920), tablet-1.jpg to tablet-4.jpg, and
+ * fold-1.jpg to fold-3.jpg for a phone that folds: open in 1:1 and in 4:3, and closed in 10:16, as the console asks.
  * Google Play: no prices, no rankings, no "download now", and the words take at most a fifth of a picture (answer/9866151).
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import { CAPTIONS, SAY } from './words.mjs';
 
-const BASE = process.argv[2] || 'http://localhost:3107', OUT = 'docs/play/out/', only = process.argv[3], bandOnly = process.argv[4] === 'band';
+const BASE = process.argv[2] || 'http://localhost:3107', OUT = 'docs/play/out/', only = process.argv[3], part = process.argv[4], bandOnly = part === 'band', foldOnly = part === 'fold';
 const pw = (await import(process.env.PLAYWRIGHT_CORE || 'playwright-core')).default;
 const b = await pw.chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--force-color-profile=srgb'] });
 const ANDROID = 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36';
@@ -73,18 +74,30 @@ const openServer = async (p, lang) => { await p.locator('[data-settings-item="pr
 const SCREENS = [['conversation'], ['chatlist'], ['brand&scene=incoming'], ['communities'], ['settings', openServer], ['conversation&theme=midnight']];
 const WIDE = ['conversation', 'communities&view=reader', 'settings', 'conversation&theme=midnight'];
 
+/** The sizes in CSS pixels of a phone that folds, and what each one shows. Nothing is added to the screen. */
+const FOLDS = [
+  ['conversation', { w: 840, h: 840, scale: 2, tablet: true }],
+  ['conversation&theme=midnight', { w: 960, h: 720, scale: 2, tablet: true }],
+  ['chatlist', { w: 400, h: 640, scale: 2.5 }],
+];
+
 for (const lang of Object.keys(CAPTIONS)) {
   if (only && only !== lang) continue;
   const dir = `${OUT}${lang}/`; mkdirSync(dir, { recursive: true });
   const say = CAPTIONS[lang];
-  if (!bandOnly) for (const [i, [url, setup]] of SCREENS.entries()) {
+  if (!part) for (const [i, [url, setup]] of SCREENS.entries()) {
     const src = await screen(lang, url, { ...PHONE, setup });
     await page(`<style>${TYPE}header{height:366px;padding:0 64px;display:flex;align-items:center;justify-content:center}h1{${head(lang)};font-size:${say.size ?? 84}px;text-align:center;text-wrap:balance;width:100%}figure{position:absolute;left:48px;top:366px;width:984px;height:1600px;border-radius:52px 52px 0 0;overflow:hidden;border:2px solid #e8e8e6;border-bottom:0;background:#f9f3ea}img{width:984px;display:block}</style><header><h1>${whole(say.shots[i])}</h1></header><figure><img src="${src}"></figure>`, 1080, 1920, `${dir}${i + 1}.jpg`);
   }
-  if (!bandOnly) for (const [i, url] of WIDE.entries()) {
+  if (!part) for (const [i, url] of WIDE.entries()) {
     const src = await screen(lang, url, TABLET);
     await page(`<style>${TYPE}img{width:1920px;display:block;position:absolute;top:0;left:0}</style><img src="${src}">`, 1920, 1080, `${dir}tablet-${i + 1}.jpg`);
   }
+  if (!bandOnly) for (const [i, [url, size]] of FOLDS.entries()) {
+    const src = await screen(lang, url, size), W = size.w * size.scale, H = size.h * size.scale;
+    await page(`<style>${TYPE}img{width:${W}px;height:${H}px;display:block;position:absolute;top:0;left:0}</style><img src="${src}">`, W, H, `${dir}fold-${i + 1}.jpg`);
+  }
+  if (foldOnly) { console.log(lang); continue; }
   // The band over the page. Google Play cuts its sides in some places, down to a square: the logo and the words are inside the
   // middle 500 px, and what two people say, over what the network carries (docs/design/BRAND.md, 5), is at the sides.
   const [first, second, third] = say.talk;
