@@ -61,10 +61,10 @@
 /* ── Header ───────────────────────────────────────────────────────── */
 
 .header { position: sticky; top: 0; z-index: 50; background: rgba(255, 249, 242, 0.97); border-bottom: 1px solid transparent; box-shadow: 0 1px 0 var(--line); }
-.headerInner { display: flex; align-items: center; gap: 28px; height: 68px; }
+.headerInner { display: flex; align-items: center; gap: 20px; height: 68px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; letter-spacing: -0.02em; white-space: nowrap; }
-.nav { display: flex; align-items: center; gap: 2px; margin-left: 12px; }
-.navLink { padding: 8px 12px; border-radius: 8px; font-size: 15px; font-weight: 500; color: var(--ink-2); transition: color 0.15s ease, background-color 0.15s ease; }
+.nav { display: flex; align-items: center; margin-left: 8px; }
+.navLink { padding: 8px 10px; border-radius: 8px; font-size: 15px; white-space: nowrap; font-weight: 500; color: var(--ink-2); transition: color 0.15s ease, background-color 0.15s ease; }
 .navLink:hover { color: var(--ink); background: var(--wash); }
 .headerEnd { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .menu { display: none; position: relative; }
@@ -73,9 +73,19 @@
 .menuPanel { position: absolute; right: 0; top: 52px; width: min(300px, calc(100vw - 40px)); padding: 8px; background: #fff9f2; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 40px -18px rgba(20, 25, 0, 0.28); display: grid; }
 .menuPanel a { padding: 13px 14px; border-radius: 10px; font-size: 16px; font-weight: 500; }
 .menuPanel a:hover { background: var(--wash); }
-@media (max-width: 940px) {
+/* The seven links in one line, or the menu: never half of them (25 Dec 2026). Measured with the real fonts in the five languages;
+   where the words are longer, they are set closer. */
+.site:lang(es) .navLink, .site:lang(de) .navLink { padding: 8px 7px; font-size: 14px; }
+.site:lang(ru) .navLink { padding: 8px 6px; font-size: 13.5px; letter-spacing: -0.01em; }
+@media (max-width: 1100px) {
   .nav { display: none; }
   .menu { display: block; }
+}
+@media (max-width: 1200px) {
+  .site:lang(es) .nav, .site:lang(de) .nav, .site:lang(ru) .nav { display: none; }
+  .site:lang(es) .menu, .site:lang(de) .menu, .site:lang(ru) .menu { display: block; }
+}
+@media (max-width: 640px) {
   .headerEnd .headerCta { display: none; }
 }
 
