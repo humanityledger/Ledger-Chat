@@ -14,8 +14,8 @@
 | P8 ● | Cero fallos de permisos altos | 2 | Sin verificar | |
 | P9 ● | Recorrido completo en un Android real | 3, el operador | Sin verificar | La misma hoja |
 | P10 ● | Los formularios de Google dicen lo mismo que el código | 3 | Rojo | Cinco filas: `docs/play/SEGURIDAD_DE_LOS_DATOS.md` |
-| P11 | Los cinco idiomas, sin cortes ni inglés | 3 | A medias | Hecho en páginas públicas, lista de chats y ayuda. Emojis y errores del servidor, en #851 y #852. Falta que lo lean personas nativas |
-| P12 | Accesibilidad AA | 3 | A medias | 10 de 14 pantallas sin fallos con axe; las 14 con #851. Faltan el teclado y el lector de pantalla |
+| P11 | Los cinco idiomas, sin cortes ni inglés | 3 | A medias | Hecho en páginas públicas, lista de chats y ayuda. Emojis y errores del servidor corregidos (#851, #852). Falta que lo lean personas nativas |
+| P12 | Accesibilidad AA | 3 | A medias | 14 pantallas sin fallos con axe. Faltan el teclado y el lector de pantalla |
 | P13 ● | El 1 de enero ha pasado y siguen dentro | 3, 2 | Ensayado | `docs/audit/VERIFICATION_2026-12-25_UNO_DE_ENERO.md`. Se cierra el 1 de enero |
 | P14 ● | Si algo cae, el operador se entera en 10 minutos | 2 | Sin verificar | |
 | P15 ● | Volver a la versión anterior, ensayado | 2, el operador | Sin verificar | |

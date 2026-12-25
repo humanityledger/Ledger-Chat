@@ -46,7 +46,7 @@ Marca cada casilla. Si algo falla, no sigas pensando: apunta el número, haz una
 
 ## 7 · Letra grande y adiós (3 min)
 
-- [ ] **21.** En los ajustes del teléfono pon la letra al máximo y vuelve a la app (cuando #851 esté publicada). → Se lee el nombre de con quién hablas y nada queda cortado.
+- [ ] **21.** En los ajustes del teléfono pon la letra al máximo y vuelve a la app. → Se lee el nombre de con quién hablas y nada queda cortado.
 - [ ] **22.** Con una cuenta **de prueba**, nunca la tuya: Ajustes, Perfil y dispositivos, Eliminar la cuenta. → Dice qué se borra y qué se guarda, y al terminar estás fuera.
 
 ## Una vez, por la noche

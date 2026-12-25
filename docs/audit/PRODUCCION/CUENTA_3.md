@@ -2,7 +2,7 @@
 
 Que cada persona, en cada teléfono, pueda usarla.
 
-Último commit de `main` revisado: `fd2080d` · 25 de diciembre de 2026.
+Último commit de `main` revisado: `d29c542` · 25 de diciembre de 2026.
 Revisión interna. No sustituye a una auditoría externa.
 
 ## Por dónde voy
@@ -19,10 +19,10 @@ Revisión interna. No sustituye a una auditoría externa.
 | A1 · Pasos de la ficha, como quien revisa | Sin empezar | | Hacerlos literalmente, en inglés, con un código de prueba |
 | A2 · Los primeros cinco minutos | 8 de 14 situaciones | Abajo | Situaciones 11 y 12 en el laboratorio |
 | A3 · Pantallas | Anchos 320 y 360 en la app, 360 en la web, ocho anchos en las páginas públicas. Letra al 130, 150 y 200 % y teléfono girado: 21 pantallas, 50 fallos antes, 0 ahora | `scripts/ui/text-fits.mjs`, #837; `scripts/ui/large-text.mjs`, #851 | Teclado abierto, y la letra grande en un teléfono real |
-| A4 · Accesibilidad | 14 pantallas con axe (WCAG 2.2 AA): cuatro fallos, ninguno con #851 | Abajo, C3-014 | Teclado solo y lector de pantalla |
+| A4 · Accesibilidad | 14 pantallas con axe (WCAG 2.2 AA): cuatro fallos antes de #851, ninguno después | Abajo, C3-014 | Teclado solo y lector de pantalla |
 | A5, A6, A9 | Sin empezar | | |
 | A7 · Peso y velocidad | Entrada medida | C3-012 | Memoria y chat largo |
-| A8 · Idiomas | Lista, avisos y ayuda corregidos. Emojis y errores del servidor, sin publicar | #838, #841, #851, #852 | Que las lea una persona nativa |
+| A8 · Idiomas | Lista, avisos y ayuda corregidos. Emojis y errores del servidor corregidos | #838, #841, #851, #852 | Que las lea una persona nativa |
 | A12 · Hoja del operador | Primera versión | `docs/play/HOJA_PARA_EL_TELEFONO.md` | Que la pase el operador |
 | A13 · Puertas | Primera versión | `PUERTAS.md` | Al día con los tres cuadernos |
 
@@ -32,7 +32,7 @@ Revisión interna. No sustituye a una auditoría externa.
 |---|---|---|---|---|---|
 | C3-001 | Alto | Desde el 1 de enero, a quien chatea sin documento se le tapa el chat con un aviso que no se puede cerrar al abrir la private wallet o elegir cUSDC | Arreglado, en `main` | #834 | `test/unit/access/after-the-date-chat-open.dom.test.ts` |
 | C3-002 | Alto | A quien entra con wallet de Ethereum se le dice que ha perdido el chat | Arreglado, en `main` | #834 | El mismo |
-| C3-003 | Alto | La hoja del 1 de enero daba respuestas falsas para copiar. La primera corrección (#834) traía tres consejos malos; los encontró la revisión aparte | Arreglado, sin publicar | #843 | `test/unit/ops/manuals-are-true.test.ts` mira enlaces y nombres, no lo que dice |
+| C3-003 | Alto | La hoja del 1 de enero daba respuestas falsas para copiar. La primera corrección (#834) traía tres consejos malos; los encontró la revisión aparte | Arreglado, en `main` | #843 | `test/unit/ops/manuals-are-true.test.ts` mira enlaces y nombres, no lo que dice |
 | C3-004 | Medio | Un guion de mantenimiento quitaba el nombre a todas las cuentas sin documento | Arreglado, en `main` | #834 | El mismo de C3-001 |
 | C3-005 | Alto | La ayuda pide la app ZKPassport y un pasaporte para crear la cuenta. No hace falta desde el 18-12 | Arreglado, en `main` | #841 | `test/unit/i18n/docs-chat-first.test.ts` |
 | C3-006 | Alto | Se guarda la IP con la cuenta en cada cambio de ajustes, sin fecha de borrado, y la política no lo dice | Abierto | Cuenta 2 | |
@@ -43,20 +43,20 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-011 | Alto | Con 300 kbps, 55 segundos mirando un círculo sin una palabra | Arreglado, en `main`: 4,4 s | #840 | `test/unit/connect/first-minutes.dom.test.ts` |
 | C3-012 | Medio | Entrar descarga unos 4 MB, y 1,4 MB de código llegan antes de poder tocar nada. La pieza mayor es la biblioteca de wallets (385 KB), que la app de Android no usa | Abierto. No es un cambio pequeño: 29 archivos usan esa biblioteca y su proveedor envuelve toda la app (`config/appkit.tsx`) | Primero, que `useSystemAccount` no la necesite cuando se entra con llave | |
 | C3-013 | Medio | Si no se crea la llave, un mensaje que desaparece y nada sobre qué falta | Arreglado, en `main` | #840 | El mismo de C3-011 |
-| C3-014 | Bajo | En cuatro cabeceras, lo que se ve y lo que oye un lector de pantalla no coinciden: quien usa la voz no puede pulsar por el nombre que lee | Arreglado, sin publicar | #851 | `test/unit/chat/names-heard.test.ts` |
+| C3-014 | Bajo | En cuatro cabeceras, lo que se ve y lo que oye un lector de pantalla no coinciden: quien usa la voz no puede pulsar por el nombre que lee | Arreglado, en `main` | #851 | `test/unit/chat/names-heard.test.ts` |
 | C3-015 | Alto | La portada en ruso sale cortada en un móvil de 360 px, y el título de la política de privacidad en ruso y alemán | Arreglado, en `main` | #837 | `scripts/ui/text-fits.mjs`, `test/unit/design/long-words.test.ts` |
 | C3-016 | Medio | «Voice message» y «Photo» en inglés en la lista de chats, los avisos y las respuestas; el estado del mensaje, en inglés para un lector de pantalla | Arreglado, en `main` | #838 | `test/unit/i18n/preview-words.dom.test.ts` |
 | C3-017 | Medio | Si la red de mensajes no contesta, la pantalla enseña un código interno (`/xmtp.identity.api.v1…`) | Abierto | Cuenta 1 | |
 | C3-018 | Bajo | `/play` está solo en inglés | Abierto | | |
-| C3-019 | Bajo | Al terminar de borrar la cuenta, la página no lleva a ningún sitio | Arreglado, sin publicar | #852 | `test/unit/i18n/server-words.dom.test.ts` |
-| C3-020 | Alto | Quien abre `/wallet` sin sesión y entra con llave de acceso solo ve wallets de Ethereum. Con otra wallet abre otra cuenta, vacía | Arreglado, sin publicar | #843 | `test/unit/access/after-the-date-chat-open.dom.test.ts` |
-| C3-021 | Medio | Ajustes, invitaciones y seis textos de `/docs` dicen que todas las cuentas están verificadas | Arreglado, sin publicar | #843 | `test/unit/i18n/docs-chat-first.test.ts` |
+| C3-019 | Bajo | Al terminar de borrar la cuenta, la página no lleva a ningún sitio | Arreglado, en `main` | #852 | `test/unit/i18n/server-words.dom.test.ts` |
+| C3-020 | Alto | Quien abre `/wallet` sin sesión y entra con llave de acceso solo ve wallets de Ethereum. Con otra wallet abre otra cuenta, vacía | Arreglado, en `main` | #843 | `test/unit/access/after-the-date-chat-open.dom.test.ts` |
+| C3-021 | Medio | Ajustes, invitaciones y seis textos de `/docs` dicen que todas las cuentas están verificadas | Arreglado, en `main` | #843 | `test/unit/i18n/docs-chat-first.test.ts` |
 | C3-022 | Medio | La pantalla que abre el chat dice «Verified with ZKPassport» a cualquier cuenta con llave, y cuatro pantallas de vincular aparatos también | Abierto, zona ajena | Cuenta 1 | |
-| C3-023 | Medio | Los emojis solo se encuentran en inglés: «corazón» da cero. Su nombre, para un lector de pantalla, también | Arreglado, sin publicar | #851 | `test/unit/chat/names-heard.test.ts` |
-| C3-024 | Alto | Con la letra del sistema al 130 %, no se lee con quién hablas: la cabecera del chat pone «A…» | Arreglado, sin publicar | #851 | `scripts/ui/large-text.mjs` |
-| C3-025 | Medio | Con la letra grande, un mensaje con una cita se sale de la pantalla; al 200 %, medio «Rechazar» y medio «Responder» quedan fuera | Arreglado, sin publicar | #851 | El mismo |
-| C3-026 | Medio | Con el teléfono girado, el teclado del PIN no tiene 7, 8, 9 ni 0, y la foto de quien llama cuelga fuera de su marco | Arreglado, sin publicar | #851 | El mismo |
-| C3-027 | Medio | Al entrar, al unirse a una comunidad y al responder a una solicitud se lee la frase inglesa del servidor («Internal server error») | Arreglado, sin publicar, menos tres sitios de la cuenta 1 | #852 | `test/unit/i18n/server-words.dom.test.ts` |
+| C3-023 | Medio | Los emojis solo se encuentran en inglés: «corazón» da cero. Su nombre, para un lector de pantalla, también | Arreglado, en `main` | #851 | `test/unit/chat/names-heard.test.ts` |
+| C3-024 | Alto | Con la letra del sistema al 130 %, no se lee con quién hablas: la cabecera del chat pone «A…» | Arreglado, en `main` | #851 | `scripts/ui/large-text.mjs` |
+| C3-025 | Medio | Con la letra grande, un mensaje con una cita se sale de la pantalla; al 200 %, medio «Rechazar» y medio «Responder» quedan fuera | Arreglado, en `main` | #851 | El mismo |
+| C3-026 | Medio | Con el teléfono girado, el teclado del PIN no tiene 7, 8, 9 ni 0, y la foto de quien llama cuelga fuera de su marco | Arreglado, en `main` | #851 | El mismo |
+| C3-027 | Medio | Al entrar, al unirse a una comunidad y al responder a una solicitud se lee la frase inglesa del servidor («Internal server error») | Arreglado, en `main`, menos tres sitios de la cuenta 1 | #852 | `test/unit/i18n/server-words.dom.test.ts` |
 | C3-028 | Bajo | Al 200 %, la tarjeta de identidad verificada pone el nombre a una letra por línea | Abierto: es una superficie protegida, lo decide el operador | | |
 | C3-029 | Bajo | Cinco nombres del panel de emojis («Skin tone», «Category navigation»…) en inglés, solo para un lector de pantalla | Abierto: la biblioteca no deja cambiarlos | | |
 
@@ -91,8 +91,8 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 |---|---|---|
 | P9 ● Recorrido en Android real | Sin verificar | `docs/play/HOJA_PARA_EL_TELEFONO.md` |
 | P10 ● Los formularios dicen lo mismo que el código | **Rojo**: cinco filas | `docs/play/SEGURIDAD_DE_LOS_DATOS.md` |
-| P11 Cinco idiomas | Amarillo: 0 textos fuera de la pantalla en las páginas públicas; los errores del servidor, sin publicar; sin leer por personas nativas | #837, #838, #841, #852 |
-| P12 Accesibilidad | Amarillo: axe pasa en 10 de 14 pantallas, y en las 14 con #851. Teclado y lector de pantalla, sin verificar | Arriba |
+| P11 Cinco idiomas | Amarillo: 0 textos fuera de la pantalla en las páginas públicas; los errores del servidor corregidos, menos tres sitios; sin leer por personas nativas | #837, #838, #841, #852 |
+| P12 Accesibilidad | Amarillo: axe pasa en las 14 pantallas (#851). Teclado y lector de pantalla, sin verificar | Arriba |
 | P13 ● El 1 de enero ha pasado y siguen dentro | Ensayado; falta que pase | `docs/audit/VERIFICATION_2026-12-25_UNO_DE_ENERO.md` |
 
 ## Pido a la cuenta 1
@@ -121,6 +121,10 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 ## Revisión aparte de lo mío
 
 El 25-12-2026, sobre #834, #838 y #841, con el encargo de refutar. Cayeron la hoja del 1 de enero (cuatro puntos), el camino a `/wallet` con llave y nueve textos: #843. No cayeron: que el chat, los ajustes y `/wallet` siguen abiertos, que ninguna regla del servidor se relajó, y que las traducciones no cambian lo que se guarda, se envía o se copia.
+
+## La mezcla del 25 de diciembre
+
+Entre las 18:20 y las 18:30 UTC entraron once propuestas de las tres cuentas. `d29c542`, compilado y abierto en el laboratorio con el reloj en el 1 de enero: 7.457 pruebas pasan (no cargan los 6 archivos que aquí nunca cargan), se entra con llave, con wallet y desde la edición de Android, volver tarde pide otra vez la luz y deja una sola llave, 168 pantallas con letra grande sin nada fuera de alcance, y `/wallet` se abre con llave en la misma cuenta. La versión publicada no la he abierto.
 
 Lección apuntada: no encadenar propuestas. #836 iba encima de #834 y se fusionó en su rama, no en `main`; hubo que repetirla en #841.
 
