@@ -32,7 +32,7 @@ describe('where the library is started', () => {
     for (const p of ['/', '/docs', '/docs/privacy', '/status', '/u']) expect(isPageWithoutWallet(p), p).toBe(true);
     for (const p of ['/connect', '/chat', '/wallet', '/scan', '/fees', '/dashboard', '/account/delete', '/users', '/documents', null]) expect(isPageWithoutWallet(p), String(p)).toBe(false);
   });
-  it('no page without it, nor the shell around them, uses useAppKit', () => {
+  it('no page without it, nor the shell around them, opens its window', () => {
     // Off /chat the chat is only kept, during a call, once it has been open there (ChatKeepAlive.tsx): the library runs by then.
     const CHAT = 'components/chat/surface/ChatSurface.tsx';
     const find = (from: string, spec: string) => { const base = spec.startsWith('@/') ? spec.slice(2) : join(dirname(from), spec); return [base, `${base}.tsx`, `${base}.ts`, `${base}/index.tsx`, `${base}/index.ts`].find((f) => existsSync(f) && statSync(f).isFile()); };
@@ -40,7 +40,7 @@ describe('where the library is started', () => {
     expect(pages.length).toBeGreaterThan(PAGES_WITHOUT_WALLET.length);
     const seen = new Set<string>(); const queue = [...pages, 'app/layout.tsx', 'components/layout/AppShell.tsx']; const bad: string[] = [];
     while (queue.length) { const f = queue.pop()!; if (seen.has(f)) continue; seen.add(f); const s = readFileSync(f, 'utf8');
-      if (/\buseAppKit\w*\(/.test(s)) bad.push(f);
+      if (/\buse(?:AppKit|WalletWindow)\w*\(/.test(s)) bad.push(f);
       for (const m of s.matchAll(/(?:from|import)\s*\(?\s*['"]((?:@\/|\.{1,2}\/)[^'"]+)['"]/g)) { const t = find(f, m[1]!); if (t && /\.tsx?$/.test(t) && t !== CHAT) queue.push(t); } }
     expect(seen.size).toBeGreaterThan(100); expect(bad).toEqual([]);
   });

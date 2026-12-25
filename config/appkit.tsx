@@ -13,7 +13,8 @@ import { getAccount } from '@wagmi/core';
 import { usePathname } from 'next/navigation';
 import { activePasskeyAccount } from '@/lib/g8/passkeySession';
 import { guardWalletReports } from '@/lib/privacy/wallet-library';
-import { isPageWithoutWallet } from '@/lib/routing/publicPages';
+import { registerWalletLibrary, walletLibraryNeeded, type WalletWindow } from '@/lib/wallet/walletWindow';
+import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 // SIWE Config will be defined below
 
 // 1. Get projectId  Falls back to real project ID so the app renders even without the env var.
@@ -217,18 +218,18 @@ function isPhoneBrowserWithoutWallet(): boolean {
 export const ONE_CLICK_AUTH = process.env.NEXT_PUBLIC_ONE_CLICK_AUTH === 'true' && isPhoneBrowserWithoutWallet();
 
 let appKitInitialized = false;
+let appKit: ReturnType<typeof createAppKit> | null = null;
 
 /**
- * Opens the wallet library, once. It contacts Reown as soon as it starts, so a page that connects no wallet does not start it
- * (isPageWithoutWallet in lib/routing/publicPages.ts); it did on every page until 24 Dec 2026. `useAppKit` throws before this has run,
- * so Web3ModalProvider calls it while it draws, ahead of the pages under it.
+ * Opens the wallet library, once. It contacts Reown as soon as it starts, so only what connects a wallet starts it
+ * (walletLibraryNeeded in lib/wallet/walletWindow.ts); it did on every page until 24 Dec 2026, and in every chat until 25 Dec.
  */
-function startWalletLibrary(): void {
-    if (appKitInitialized) return;
+function startWalletLibrary(): WalletWindow | null {
+    if (appKitInitialized) return appKit as WalletWindow | null;
     appKitInitialized = true;
     try {
         if (typeof window !== 'undefined') guardWalletReports();
-        createAppKit({
+        appKit = createAppKit({
             adapters: [wagmiAdapter],
             networks,
             defaultNetwork: dedicatedMainnet,
@@ -275,11 +276,14 @@ function startWalletLibrary(): void {
     } catch (e) {
         console.warn('[AppKit] Initialization skipped (already initialized):', e);
     }
+    return appKit as WalletWindow | null;
 }
+registerWalletLibrary(startWalletLibrary);
 
 
 export function Web3ModalProvider({ children, cookies }: { children: ReactNode; cookies: string | null }) {
-    if (!isPageWithoutWallet(usePathname())) startWalletLibrary();
+    useMoneyInApp(); // drawn again when Chrome says which edition an installed window is
+    if (walletLibraryNeeded(usePathname())) startWalletLibrary();
     let initialState;
     try {
         initialState = cookieToInitialState(wagmiAdapter.wagmiConfig, cookies);

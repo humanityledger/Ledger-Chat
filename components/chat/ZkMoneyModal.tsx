@@ -19,7 +19,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { isPrivateFeeUnavailable } from '@/lib/aztec/private-fees';
 import { PublicFeeConsent } from '@/components/zk/wallet/PublicFeeConsent';
-import { ZkWalletPanel } from '@/components/zk/ZkWalletPanel';
+import { PrivateWalletPanel } from '@/components/zk/PrivateWalletPanel';
 import { getPrivateWallet, humanError, type WalletSnapshot } from '@/lib/aztec/wallet/client';
 import { AZTEC_WALLET_CONFIG, NO_PRIVATE_TOKENS_MESSAGE, networkLabel, tokenConfig, type TokenConfig, type TokenKey } from '@/lib/aztec/wallet/config';
 import { usePrivateTokens } from '@/hooks/usePrivateTokens';
@@ -98,7 +98,7 @@ export const ZkMoneyModal: React.FC<ZkMoneyModalProps> = ({ isOpen, onClose, myA
     body = <DirectPaymentForm tokens={tokens} dmPeerInboxId={dmPeerInboxId} selfInboxId={selfInboxId ?? ''} peerName={recipientName} peerAddress={recipientAddress} balances={wallet?.balances} feeJuice={wallet?.feeJuice} prefill={prefill} onClose={onClose} onPaid={posted} onAskAddress={onAskAddress} />;
   } else if (dmPeerInboxId || !ALPHA) {
     // Wallet not open yet (DM: only to open it, no typed-address payment posted), or a test-network community.
-    body = <ZkWalletPanel address={myAddress} onClose={onClose} initialSheet={dmPeerInboxId ? null : 'send'} onPaymentSent={dmPeerInboxId ? undefined : ({ txHash, token }) => posted(txHash, token)} />;
+    body = <PrivateWalletPanel address={myAddress} onClose={onClose} initialSheet={dmPeerInboxId ? null : 'send'} onPaymentSent={dmPeerInboxId ? undefined : ({ txHash, token }) => posted(txHash, token)} />;
   } else {
     body = (
       <div className="h-full bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-[14px] text-[#4b4f3b]">

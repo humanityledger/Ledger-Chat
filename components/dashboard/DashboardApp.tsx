@@ -30,7 +30,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAccount } from 'wagmi';
-import { useAppKit } from '@reown/appkit/react';
+import { useWalletWindow } from '@/lib/wallet/walletWindow';
 import s from './dashboard.module.css';
 import { useT } from '@/lib/i18n/client';
 import { useSystemAccount } from '@/hooks/useSystemAccount';
@@ -181,7 +181,7 @@ export function DashboardApp() {
   const startedAt = useMemo(() => Date.now(), []);
   const state = useMemo(() => walletView(mode, hook.state, startedAt), [mode, hook.state, startedAt]);
   const { address: connected, status: walletStatus } = useAccount();
-  const { open: openAppKit } = useAppKit();
+  const { open: openAppKit } = useWalletWindow();
   const mainnet = AZTEC_WALLET_CONFIG.network === 'mainnet';
   const now = useNow(5000);
 

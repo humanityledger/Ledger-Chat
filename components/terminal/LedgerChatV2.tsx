@@ -48,7 +48,7 @@ import { useSystemAccount } from '@/hooks/useSystemAccount';
 import { useSignMessage, useReconnect } from 'wagmi';
 import { useSystemSignOut } from '@/hooks/useSystemSignOut';
 import { sendViaOnion, registerAsRelay } from '@/lib/onion/OnionRouter';
-import { useAppKit } from '@reown/appkit/react';
+import { useWalletWindow } from '@/lib/wallet/walletWindow';
 import { callDurationSeconds, callRecordStatus, monotonicMs, wasAnswered } from '@/lib/calls/finish';
 import { diag, short } from '@/lib/xmtp/diag';
 import { reportDelivery } from '@/lib/xmtp/client';
@@ -183,7 +183,7 @@ const CommunityManage = dynamic(() => import('@/components/communities/Community
 const CommunityReader = dynamic(() => import('@/components/communities/CommunityReader').then(m => m.CommunityReader), { ssr: false });
 const ExpressionPicker = dynamic(() => import('@/components/chat/ExpressionPicker').then(m => m.ExpressionPicker), { ssr: false });
 const ZkMoneyModal = moneyOnly(dynamic(() => import('@/components/chat/ZkMoneyModal').then(m => m.ZkMoneyModal), { ssr: false }));
-const ZkWalletPanel = moneyOnly(dynamic(() => import('@/components/zk/ZkWalletPanel').then(m => m.ZkWalletPanel), { ssr: false }));
+const ZkWalletPanel = moneyOnly(dynamic(() => import('@/components/zk/PrivateWalletPanel').then(m => m.PrivateWalletPanel), { ssr: false }));
 const ZkStreamManager = moneyOnly(dynamic(() => import('@/components/zk/ZkStreamManager').then(m => m.ZkStreamManager), { ssr: false }));
 const ZkInvoiceModal = moneyOnly(dynamic(() => import('@/components/zk/ZkInvoiceModal').then(m => m.ZkInvoiceModal), { ssr: false }));
 import { encodeStreamPayload, type ZkPaymentStream } from '@/lib/zk/zkStreaming';
@@ -557,7 +557,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const isEmailUser = typeof address === 'string' && (address as string).startsWith('email_');
   const { signMessageAsync } = useSignMessage();
   const { reconnectAsync } = useReconnect();
-  const { open: openAppKit } = useAppKit();
+  const { open: openAppKit } = useWalletWindow();
   const { nuclearDisconnect } = useSystemSignOut();
   const effectiveAddress = (address || '0x0') as string;
   const { settings: ledgerSettings, isLoaded: pxeLoaded, updateBatch } = useLedgerSettings(effectiveAddress);
@@ -642,7 +642,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       registerAsRelay(address, window.location.origin).catch(console.error);
     }
     
-    if (!isConnected || connector || isSystemHandshake) return;
+    // A passkey account has no wallet to bring back. Without this, whoever opened one saw "Active wallet connection lost" after four
+    // seconds if the messages were still opening, on a slow phone the first time (25 Dec 2026).
+    if (!isConnected || connector || isSystemHandshake || isPasskeySession(address)) return;
     let cancelled = false;
     (async () => {
       // Session says signed in, wagmi has no connector: try to rehydrate it, then stop with a clear choice.
@@ -9793,6 +9795,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         onClearError={() => setInitError('')}
         connectorName={connector?.name}
       />
+      {/* Adding a device needs this account's passkey, not its messages: it also works while they open, or if they cannot. */}
+      <DeviceKeyApprover wallet={address} />
       </TuringShieldGate>
     );
   }

@@ -25,6 +25,7 @@ import { holdReceipt, takeHeldReceipts } from '@/lib/xmtp/held-receipts';
 import { pqAfterSend, pqOutgoing, pqTransform, pqTransformList } from './pq-bridge';
 import { diag, short } from './diag';
 import { BoundedLRU } from '@/lib/core/BoundedLRU';
+import { isPasskeySession } from '@/lib/g8/passkeySession';
 import { COUNTERFACTUAL_DEFAULT_CHAIN, SCW_CHAINS, detectWalletKind, isPlainEcdsa, type WalletKind } from './wallet-kind';
 import { Buffer } from 'buffer';
 
@@ -466,6 +467,9 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner):
   const kindKey = `ledger_xmtp_wallet_kind_${address}`;
   let kind: WalletKind | null = null;
   try { const c = JSON.parse(localStorage.getItem(kindKey) || 'null'); if (c?.type === 'EOA' || (c?.type === 'SCW' && Number.isInteger(c.chainId))) kind = c; } catch {}
+  // A passkey account signs with a key made from the passkey, never through a contract. Nobody outside needs to be
+  // asked about its address, seven times over (25 Dec 2026).
+  if (!kind && isPasskeySession(address)) kind = { type: 'EOA' };
   if (!kind) {
     kind = await detectWalletKind(address, preferredChain ?? null).catch(() => ({ type: 'EOA' as const }));
   }
@@ -649,7 +653,8 @@ export async function revokeXMTPInstallations(
   },
   inboxId: string
 ): Promise<number> {
-  const kind = await detectWalletKind((await wagmiSigner.getAddress()).toLowerCase()).catch(() => ({ type: 'EOA' as const }));
+  const owner = (await wagmiSigner.getAddress()).toLowerCase();
+  const kind = isPasskeySession(owner) ? { type: 'EOA' as const } : await detectWalletKind(owner).catch(() => ({ type: 'EOA' as const }));
   const signer = buildXmtpSigner(wagmiSigner, kind);
   const states = await (Client as any).inboxStateFromInboxIds([inboxId], XMTP_ENV);
   if (states && states[0] && states[0].installations) {

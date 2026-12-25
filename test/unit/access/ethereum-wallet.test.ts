@@ -161,7 +161,7 @@ describe('/connect and /wallet', () => {
   });
   it('the account is the session\'s, never the connected wallet\'s', () => {
     const p = read('components/wallet-access/EthereumWalletPage.tsx');
-    expect(p).toContain('<ZkWalletPanel address={account.address}');
+    expect(p).toContain('<PrivateWalletPanel address={account.address}');
     expect(p).toMatch(/setAccount\(\{ address: p\.wallet/);
   });
   it('cUSDC: the server decides; the page only words it', () => {

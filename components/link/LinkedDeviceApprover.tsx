@@ -14,7 +14,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAccount, useSignMessage, useSignTypedData } from 'wagmi';
-import { useAppKit } from '@reown/appkit/react';
+import { useWalletWindow } from '@/lib/wallet/walletWindow';
 import { ExternalLink, Laptop, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { getPeers, getSelfLink, hasPeers, open as openSealed, PEERS_CHANGED_EVENT, removePeer, seal, SIGN_PURPOSE, type SignPayload } from '@/lib/link/channel';
@@ -46,7 +46,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
   const { address, isConnected, connector } = useAccount();
   const { signMessageAsync } = useSignMessage();
   const { signTypedDataAsync } = useSignTypedData();
-  const { open: openAppKit } = useAppKit();
+  const { open: openAppKit } = useWalletWindow();
   const [current, setCurrent] = useState<{ req: Pending; payload: SignPayload } | null>(null);
   const [busy, setBusy] = useState(false);
   // The wallet path: a request is out to the wallet app and we wait for its answer (18 Dec 2026).
