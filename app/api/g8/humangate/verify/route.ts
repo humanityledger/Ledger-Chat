@@ -20,6 +20,7 @@ export async function POST(req: NextRequest) {
     // One generic answer: the reason codes would teach a script what to change.
     return NextResponse.json({ ok: false, error: 'retry' }, { status: 400 });
   }
+  if (r.byCode) logger.warn('[G8:HumanGate] somebody entered with the code of the reviewers');
   const res = NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
   res.cookies.set(HUMAN_GATE_COOKIE, r.receipt, gateCookieOptions(HUMAN_GATE_RECEIPT_TTL_SEC));
   return res;
