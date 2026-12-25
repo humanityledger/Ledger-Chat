@@ -156,3 +156,55 @@ describe('SIWE sign-in routes (/connect)', () => {
     expect(res.status).toBe(200);
   });
 });
+
+/** 24 Dec 2026: nine sign-ins in two minutes, all 401, from a device whose clock was ahead. */
+describe('a device with its clock wrong', () => {
+  const minutes = (n: number) => new Date(Date.now() + n * 60_000);
+  const enter = async (device: Date) => {
+    const { accountFromPrf, siweWithAccount } = await import('@/lib/g8/passkeyAccount');
+    let cookie = '';
+    const net = (async (url: string, init?: RequestInit) => {
+      if (url === '/api/siwe/nonce') {
+        const res = await nonceGET(new NextRequest('https://ledgerchat.org/api/siwe/nonce', { headers: { 'x-forwarded-for': '203.0.113.9' } }));
+        cookie = res.cookies.get('siwe-nonce')!.value;
+        return res;
+      }
+      return verify(JSON.parse(String(init?.body)), cookie);
+    }) as unknown as typeof fetch;
+    return siweWithAccount(await accountFromPrf(new Uint8Array(32).fill(9)), {
+      fetch: net, domain: 'ledgerchat.org', origin: 'https://ledgerchat.org', now: () => device,
+      buildMessage: (f) => new SiweMessage({ ...f, statement: 'Sign in to Ledger Chat.', version: '1', chainId: 1 }).prepareMessage(),
+    });
+  };
+  beforeEach(() => { process.env.NEXT_PUBLIC_APP_URL = 'https://ledgerchat.org'; });
+
+  it.each([-3 * 24 * 60, -45, 0, 2, 45, 3 * 24 * 60])('enters with the clock %i minutes off', async (off) => {
+    expect(await enter(minutes(off))).toMatchObject({ ok: true });
+  });
+
+  it('the server still refuses a message dated in the future or too old: the check did not move', async () => {
+    for (const [off, says] of [[2, /in future/], [-11, /expired/]] as const) {
+      const { nonce, cookie } = await issueNonce();
+      const message = new SiweMessage({ domain: 'ledgerchat.org', address: wallet.address, uri: 'https://ledgerchat.org', version: '1', chainId: 1, nonce, issuedAt: minutes(off).toISOString() }).prepareMessage();
+      const res = await verify({ message, signature: await wallet.signMessage(message) }, cookie);
+      expect(res.status).toBe(401);
+      expect((await res.json()).error).toMatch(says);
+    }
+  });
+
+  it('takes the time of the server, then the date of its answer, then the device', async () => {
+    const { signInTime, SIGN_IN_TIME_HEADER } = await import('@/lib/auth/signInTime');
+    const device = new Date('2030-01-01T00:00:00.000Z');
+    const date = 'Fri, 25 Dec 2026 10:00:00 GMT';
+    expect(signInTime(new Headers({ [SIGN_IN_TIME_HEADER]: '2026-12-25T10:00:01.234Z', date }), device)).toBe('2026-12-25T10:00:01.234Z');
+    expect(signInTime(new Headers({ date }), device)).toBe('2026-12-25T10:00:00.000Z');
+    for (const none of [new Headers(), new Headers({ date: 'soon' }), null, undefined]) expect(signInTime(none, device)).toBe(device.toISOString());
+  });
+
+  it('the wallet path of /connect uses it too', async () => {
+    const { readFileSync } = await import('node:fs');
+    const page = readFileSync('components/landing/ConnectPage.tsx', 'utf8');
+    expect(page).toContain('issuedAt: signInTime(nonceRes.headers)');
+    expect(page).not.toMatch(/issuedAt: new Date\(/);
+  });
+});

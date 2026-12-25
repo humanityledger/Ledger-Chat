@@ -60,6 +60,7 @@ import { HumanGateCard } from "@/components/connect/HumanGateCard";
 
 import { safeReturnPath } from "@/lib/security/safeRedirect";
 import { landingAfterSignIn, readLandingStatus } from "@/lib/beta/landing";
+import { signInTime } from "@/lib/auth/signInTime";
 import { withSignTimeout } from "@/lib/auth/sign-timeout";
 import { classifySignError, SIGN_MESSAGES } from "@/lib/auth/sign-error";
 import { failedBeforeWallet, personalSign, relayDidNotTakeRequest, type Eip1193Provider } from "@/lib/auth/wallet-sign";
@@ -657,7 +658,7 @@ export default function ConnectPage() {
           version: "1",
           chainId: chainId ?? 1,
           nonce,
-          issuedAt: new Date().toISOString(),
+          issuedAt: signInTime(nonceRes.headers),
         });
         const message = siwe.prepareMessage();
         setSignPreview(message);
