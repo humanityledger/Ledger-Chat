@@ -17,7 +17,7 @@ import { LdCard, LdNote } from '@/components/ledger-ds';
 import { useT } from '@/lib/i18n/client';
 import { filterLicenses, loadLicenses, OSS_FIRST_PAGE, OSS_MORE_PAGE, type OssPackage } from '@/lib/about/oss-licenses';
 
-export const OWN_LICENSE_URL = 'https://github.com/humanityledger/Ledger-Chat/blob/main/NOTICE';
+export const OWN_LICENSE_URL = 'https://github.com/ledgerchatapp/Ledger-Chat/blob/main/NOTICE';
 
 export type LicensesState =
   | { status: 'loading' }

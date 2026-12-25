@@ -33,7 +33,7 @@ A release records the source at one commit. It does not deploy anything: ledgerc
 sha256sum --check SHA256SUMS
 slsa-verifier verify-artifact ledger-chat-source.tar.gz \
   --provenance-path ledger-chat.intoto.jsonl \
-  --source-uri github.com/humanityledger/Ledger-Chat \
+  --source-uri github.com/ledgerchatapp/Ledger-Chat \
   --source-tag vx.y.z
 ```
 

@@ -9,7 +9,7 @@ This file summarises the public documentation at https://ledgerchat.org/docs. Wh
 - Ledger Chat is a trading name; the legal notice says who provides the service.
 - It is not affiliated with Aztec Labs, the Aztec Foundation, XMTP Labs, human.tech, Humanity Protocol or Ledger SAS.
 - Contact: help@ledgerchat.org
-- Source code: https://github.com/humanityledger/Ledger-Chat (open source, MIT OR Apache-2.0 at your option)
+- Source code: https://github.com/ledgerchatapp/Ledger-Chat (open source, MIT OR Apache-2.0 at your option)
 
 ## What works today
 

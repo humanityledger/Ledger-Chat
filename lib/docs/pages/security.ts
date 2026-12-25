@@ -215,7 +215,7 @@ export const bugBounty: DocPage = {
     {
       t: "steps",
       items: [
-        { title: "Use a private channel", text: "Report through [GitHub private vulnerability reporting](https://github.com/humanityledger/Ledger-Chat/security/policy), or email [help@ledgerchat.org](mailto:help@ledgerchat.org). Please do not open a public issue." },
+        { title: "Use a private channel", text: "Report through [GitHub private vulnerability reporting](https://github.com/ledgerchatapp/Ledger-Chat/security/policy), or email [help@ledgerchat.org](mailto:help@ledgerchat.org). Please do not open a public issue." },
         { title: "Tell us how to reproduce it", text: "The affected page or endpoint, the steps you took, what you expected and what happened. A short proof of concept helps." },
         { title: "Give us time to fix it", text: "Please keep the details private until a fix is released or until we have agreed a date with you." },
       ],

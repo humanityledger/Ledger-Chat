@@ -1,5 +1,5 @@
 # Railway settings for the Ledger Relay service.
-# In the service settings: Source repo humanityledger/Humanity-Ledger, Root Directory "relay",
+# In the service settings: Source repo ledgerchatapp/Ledger-Chat, Root Directory "relay",
 # and Config-as-code path "/relay/railway.toml" (Railway does not look inside the root directory
 # for this file, and without it the repository's root railway.toml for the web app would apply).
 [build]

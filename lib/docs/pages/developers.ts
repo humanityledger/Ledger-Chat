@@ -11,12 +11,12 @@ export const developers: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "The Ledger Chat source code is public. If you want to know what the product does, the [repository](https://github.com/humanityledger/Ledger-Chat) is a better answer than any page we write, including this one. It is open source under MIT OR Apache-2.0, at your option, so you may also modify and redistribute it. Security reports are welcome under [Report a vulnerability](/docs/bug-bounty).",
+      text: "The Ledger Chat source code is public. If you want to know what the product does, the [repository](https://github.com/ledgerchatapp/Ledger-Chat) is a better answer than any page we write, including this one. It is open source under MIT OR Apache-2.0, at your option, so you may also modify and redistribute it. Security reports are welcome under [Report a vulnerability](/docs/bug-bounty).",
     },
     {
       t: "cards",
       items: [
-        { title: "Repository", text: "Source code, issues and pull requests.", href: "https://github.com/humanityledger/Ledger-Chat", icon: "github", external: true },
+        { title: "Repository", text: "Source code, issues and pull requests.", href: "https://github.com/ledgerchatapp/Ledger-Chat", icon: "github", external: true },
         { title: "Architecture", text: "The parts of the system and their boundaries.", href: "/docs/architecture", icon: "server" },
         { title: "Whitepaper", text: "The design, subsystem by subsystem.", href: "/docs/whitepaper", icon: "file" },
         { title: "Open findings", text: "Security issues that are still being worked on.", href: "/docs/audits", icon: "shield" },
@@ -79,7 +79,7 @@ export const developers: DocPage = {
     {
       t: "code",
       label: "Terminal",
-      code: "git clone https://github.com/humanityledger/Ledger-Chat.git\ncd Ledger-Chat\nnpm install",
+      code: "git clone https://github.com/ledgerchatapp/Ledger-Chat.git\ncd Ledger-Chat\nnpm install",
     },
     {
       t: "p",

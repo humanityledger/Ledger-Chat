@@ -13,7 +13,7 @@ First piece of our Oxide work, in the open: code that checks an enclave's AWS at
 
 Switched off. No funds go through it yet.
 
-github.com/humanityledger/Ledger-Chat/blob/main/docs/aztec/OXIDE_INTEGRATION.md
+github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/aztec/OXIDE_INTEGRATION.md
 
 ## ES
 
@@ -21,4 +21,4 @@ Primera pieza de nuestro trabajo con Oxide, en abierto: código que comprueba la
 
 Está apagado. Ningún fondo pasa todavía por él.
 
-github.com/humanityledger/Ledger-Chat/blob/main/docs/aztec/OXIDE_INTEGRATION.md
+github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/aztec/OXIDE_INTEGRATION.md

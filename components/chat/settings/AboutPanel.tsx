@@ -22,7 +22,7 @@ import { moneyOnly, useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { WhatsNewPanel } from '@/components/chat/settings/WhatsNewPanel';
 import { LicensesPanel } from '@/components/chat/settings/LicensesPanel';
 
-export const SOURCE_URL = 'https://github.com/humanityledger/Ledger-Chat';
+export const SOURCE_URL = 'https://github.com/ledgerchatapp/Ledger-Chat';
 
 /** "14 Dec 2026" for a build epoch in seconds or milliseconds, or null when unknown. */
 export function buildDay(epoch: number, locale?: string): string | null {

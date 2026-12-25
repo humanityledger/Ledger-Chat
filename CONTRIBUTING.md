@@ -134,7 +134,7 @@ Mainnet production deployment is gated by formal governance criteria. The protoc
 
 ```bash
 # 1. Clone repository and install dependencies
-git clone https://github.com/humanityledger/Ledger-Chat.git
+git clone https://github.com/ledgerchatapp/Ledger-Chat.git
 cd Ledger-Chat
 npm install
 
@@ -182,4 +182,4 @@ Commits must follow structured prefixes indicating the modified package domain:
 
 * **Protocol Communications and Security Inquiries:** `help@ledgerchat.org` (see [`SECURITY.md`](SECURITY.md))
 * **Licensing and Legal:** `help@ledgerchat.org` (see [`NOTICE`](NOTICE))
-* **Repository:** [https://github.com/humanityledger/Ledger-Chat](https://github.com/humanityledger/Ledger-Chat)
+* **Repository:** [https://github.com/ledgerchatapp/Ledger-Chat](https://github.com/ledgerchatapp/Ledger-Chat)

@@ -71,7 +71,7 @@ describe('What\'s new (048): links inside a change', () => {
     expect(segments('A game at [ledgerchat.org/play](/play): your agent.')).toEqual([
       { text: 'A game at ' }, { text: 'ledgerchat.org/play', href: '/play' }, { text: ': your agent.' },
     ]);
-    expect(safeHref('https://github.com/humanityledger/Ledger-Chat')).toBe('https://github.com/humanityledger/Ledger-Chat');
+    expect(safeHref('https://github.com/ledgerchatapp/Ledger-Chat')).toBe('https://github.com/ledgerchatapp/Ledger-Chat');
     for (const bad of ['javascript:alert(1)', 'http://example.com', '//evil.example', 'data:text/html,x', 'mailto:a@b.c']) expect(safeHref(bad)).toBeNull();
     expect(segments('[x](javascript:alert(1))')[0]).toEqual({ text: 'x' });
     expect(segments('plain')).toEqual([{ text: 'plain' }]);

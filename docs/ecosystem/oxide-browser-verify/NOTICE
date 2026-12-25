@@ -2,7 +2,7 @@ oxide-browser-verify (documentation kit), part of Ledger Chat.
 SPDX-License-Identifier: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE)
 
 The verification code this kit documents is first-party: lib/aztec/oxide/{nitro,x509,cbor,bytes,operation}.ts
-in https://github.com/humanityledger/Ledger-Chat. It depends on @noble/curves and @noble/hashes only, and on
+in https://github.com/ledgerchatapp/Ledger-Chat. It depends on @noble/curves and @noble/hashes only, and on
 nothing under vendor/oxide.
 
 Attribution. The Oxide protocol, its enclave and its client are by Aztec Labs. Ledger Chat vendors part of the

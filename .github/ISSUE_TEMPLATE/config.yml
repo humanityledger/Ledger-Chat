@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a vulnerability
-    url: https://github.com/humanityledger/Ledger-Chat/security/advisories/new
+    url: https://github.com/ledgerchatapp/Ledger-Chat/security/advisories/new
     about: In private. Please do not open an issue.
   - name: Help with your account or a payment
     url: https://ledgerchat.org/support

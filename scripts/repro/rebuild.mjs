@@ -2,7 +2,7 @@
 /**
  * scripts/repro/rebuild.mjs: builds a release again from its source and compares it with what the site gives.
  *
- *   git clone https://github.com/humanityledger/Ledger-Chat /app && cd /app      (the folder that check-site.mjs prints)
+ *   git clone https://github.com/ledgerchatapp/Ledger-Chat /app && cd /app      (the folder that check-site.mjs prints)
  *   git checkout <the commit that check-site.mjs prints> && npm ci --legacy-peer-deps
  *   node scripts/repro/rebuild.mjs https://ledgerchat.org        (or a file with the list)
  *

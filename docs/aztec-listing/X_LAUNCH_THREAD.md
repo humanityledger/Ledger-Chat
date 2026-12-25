@@ -50,7 +50,7 @@ https://ledgerchat.org/docs/bn254
 No external audit yet (`audit: null`). No airdrop chasing. Just open-source MIT/Apache-2.0 engineering on Aztec Tierra.
 
 Evaluator guide, Oxide browser kit & G7 address-binding spec:
-https://github.com/humanityledger/Ledger-Chat
+https://github.com/ledgerchatapp/Ledger-Chat
 
 Stars, issues & tough security reviews welcome.
 
@@ -64,7 +64,7 @@ E2E encrypted chat still has a payment trap: a relay can swap the payee address.
 Our open G7 spec (`hl/aztec-binding/v2`) pins an Aztec address to an XMTP inbox + network via Schnorr over Grumpkin, re-checked before every send.
 
 Spec:
-https://github.com/humanityledger/Ledger-Chat/blob/main/docs/aztec/G7_BINDING_SPEC.md
+https://github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/aztec/G7_BINDING_SPEC.md
 
 ---
 
@@ -107,7 +107,7 @@ Links (code, evaluator guide, BN254 breakdown, and open specs) are in the first 
 
 - **Title (≤80 chars):**
   `Show HN: Ledger Chat – MLS chat with browser-proved Aztec payments & Nitro check`
-- **URL:** `https://github.com/humanityledger/Ledger-Chat`
+- **URL:** `https://github.com/ledgerchatapp/Ledger-Chat`
 - **First comment (author note — plain, humble, technical):**
   Hi HN — I'm the operator, solo builder behind Ledger Chat (MIT OR Apache-2.0). It pairs XMTP's implementation of MLS (RFC 9420) for encrypted messaging with an in-browser Aztec 6.0 ("Tierra") private wallet where UltraHonk proofs run locally in WebAssembly.
 

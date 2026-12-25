@@ -32,7 +32,7 @@ Start at [`START_HERE.md`](START_HERE.md) for the current state, the scope by pr
 ## What is ready
 
 - **Artifacts and class ids.** `test/unit/aztec/wave1-classes.test.ts` ties them together, and the "Aztec contracts" workflow recompiles them with 6.0.0.
-- **TXE suites, 6 December 2026:** escrow 28, streams 36, identity 37, portal_token 16, all green in [CI run 47644077716](https://github.com/humanityledger/Ledger-Chat/actions/runs/47644077716). Every `assert` message has a negative test (`scripts/security/noir-negative-tests.mjs`: 48 messages, 0 without a test).
+- **TXE suites, 6 December 2026:** escrow 28, streams 36, identity 37, portal_token 16, all green in [CI run 47644077716](https://github.com/ledgerchatapp/Ledger-Chat/actions/runs/47644077716). Every `assert` message has a negative test (`scripts/security/noir-negative-tests.mjs`: 48 messages, 0 without a test).
 - **Pinned artifacts** (`lib/aztec/artifact-pins.ts`, checked by `node scripts/aztec/pin-artifacts.mjs --check` in CI). SHA-256 at `main` 74704ab:
 
   | Contract | SHA-256 of the committed artifact |

@@ -19,6 +19,6 @@ Second, we just published our open-source Oxide browser write-up after running a
 
 Public breakdown: `https://ledgerchat.org/docs/bn254`
 Thread: `[PASTE_X_THREAD_URL]`
-Evaluator guide (Aztec Apps): `https://github.com/humanityledger/Ledger-Chat/blob/main/docs/aztec-listing/EVALUATOR_GUIDE.md`
+Evaluator guide (Aztec Apps): `https://github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/aztec-listing/EVALUATOR_GUIDE.md`
 
 No rush at all — if anyone on Oxide or Apps wants to take a look (or let us know the best path for an Aztec Apps listing / ecosystem grant to open-source the verifier kit & fund an `aztec-nr` audit), I'd really appreciate it. Hope the PQ work goes well.

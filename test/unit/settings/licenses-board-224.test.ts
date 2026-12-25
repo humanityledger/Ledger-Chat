@@ -167,7 +167,7 @@ describe('Licences (224): the screen', () => {
     expect(panel).not.toMatch(/animate-|animation|onMouseEnter|group-hover|hover:|#[0-9a-fA-F]{3,6}\b/);
     expect(panel).toMatch(/className="ld-icon-btn"/);
     expect(panel).toMatch(/minHeight: 44/);
-    expect(OWN_LICENSE_URL).toBe('https://github.com/humanityledger/Ledger-Chat/blob/main/NOTICE');
+    expect(OWN_LICENSE_URL).toBe('https://github.com/ledgerchatapp/Ledger-Chat/blob/main/NOTICE');
   });
   it('is a row of About that opens in the same panel', () => {
     expect(about).toContain("title={t('Open source licences')} subtitle={t('Open source we use, and our own licence')} onClick={() => setLicenses(true)}");

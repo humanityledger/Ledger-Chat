@@ -15,7 +15,7 @@ A web page is given again every time it is opened. Whoever controls the server c
 3. **Anybody can build it again** and compare, which is the part that a server cannot fake:
 
    ```sh
-   git clone https://github.com/humanityledger/Ledger-Chat /app && cd /app
+   git clone https://github.com/ledgerchatapp/Ledger-Chat /app && cd /app
    git checkout <the commit that check-site.mjs prints>
    npm ci --legacy-peer-deps
    node scripts/repro/rebuild.mjs https://ledgerchat.org

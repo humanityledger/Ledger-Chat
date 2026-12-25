@@ -148,7 +148,7 @@ Sources: [`deployments/aztec-mainnet.json`](deployments/aztec-mainnet.json) and 
 You need Node 22 and Docker.
 
 ```bash
-git clone https://github.com/humanityledger/Ledger-Chat.git && cd Ledger-Chat
+git clone https://github.com/ledgerchatapp/Ledger-Chat.git && cd Ledger-Chat
 npm ci
 POSTGRES_PASSWORD=postgres docker compose up -d postgres redis
 cat > .env.local <<EOF
@@ -185,7 +185,7 @@ More in [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
 | [`deployments/`](deployments) | What is deployed, with addresses, hashes and switches |
 | [`docs/`](docs) | Specifications, decisions and evidence |
 
-**Sister repositories.** [`ledger-record`](https://github.com/humanityledger/ledger-record) seals notes and files for the members of one conversation; the version the app uses is in [`vendor/ledger-record`](vendor/ledger-record). [`ledger-relay`](https://github.com/humanityledger/ledger-relay) is a snapshot of this repository from November 2026; the relay itself lives here, in [`relay/`](relay). [`aztec-packages`](https://github.com/Ledger-Chat/aztec-packages) is our fork of the Aztec monorepo.
+**Sister repositories.** [`ledger-record`](https://github.com/ledgerchatapp/ledger-record) seals notes and files for the members of one conversation; the version the app uses is in [`vendor/ledger-record`](vendor/ledger-record). [`ledger-relay`](https://github.com/ledgerchatapp/ledger-relay) is a snapshot of this repository from November 2026; the relay itself lives here, in [`relay/`](relay). [`aztec-packages`](https://github.com/Ledger-Chat/aztec-packages) is our fork of the Aztec monorepo.
 
 **If you are reviewing the project,** start with [`docs/audit/START_HERE.md`](docs/audit/START_HERE.md) and then [`docs/EVALUATION_DOSSIER.md`](docs/EVALUATION_DOSSIER.md).
 
