@@ -255,7 +255,7 @@ export function MetaMaskDappLink() {
       <a href={href} className={`${s.btn} ${s.btnPrimary}`} data-testid="open-in-metamask">
         {t("Open in MetaMask")}
       </a>
-      <p className={s.metamaskHint}>{t("This opens the MetaMask app with Ledger Chat inside it. Sign the Humanity Ledger message there for ledgerchat.org.{value}{value2}", { value: platform === "ios" ? t(" If your iPhone asks “Open in MetaMask?”, tap Open.") : "", value2: install ? (
+      <p className={s.metamaskHint}>{t("This opens the MetaMask app with Ledger Chat inside it. Sign the Ledger Chat message there for ledgerchat.org.{value}{value2}", { value: platform === "ios" ? t(" If your iPhone asks “Open in MetaMask?”, tap Open.") : "", value2: install ? (
           <>
             {t("{value}No MetaMask on this phone? {0}.", { value: " ", 0: <a href={install} className={s.inlineLink}>{t("Get MetaMask")}</a> })}</>
         ) : null })}

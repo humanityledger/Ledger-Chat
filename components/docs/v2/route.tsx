@@ -20,8 +20,8 @@ export function metadataFor(page: DocPage): Metadata {
       card: "summary_large_image",
       title,
       description: page.summary,
-      site: "@humanityledger",
-      creator: "@humanityledger",
+      site: "@ledgerchatapp",
+      creator: "@ledgerchatapp",
     },
   };
 }

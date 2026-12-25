@@ -1,7 +1,7 @@
 [package]
 name = "test_token"
 type = "contract"
-authors = ["Humanity Ledger Protocol"]
+authors = ["Ledger Chat Protocol"]
 compiler_version = ">=1.0.0"
 
 # TEST ONLY. Minimal private-balance token used by the TXE tests of the escrow

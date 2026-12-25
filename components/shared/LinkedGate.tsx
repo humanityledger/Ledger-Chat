@@ -56,9 +56,9 @@ function HugeAnimatedLedger() {
       onClick={handleClick}
     >
       <motion.img
-        src="/worldmap.png"
+        src="/brand/ledger-chat/logo/ledger-chat-icon.svg"
         className="w-full h-full object-contain relative z-10 drop-shadow-[0_20px_40px_rgba(20,25,0,0.15)] group-hover:drop-shadow-[0_40px_80px_rgba(20,25,0,0.30)] transition duration-500"
-        alt={t("Humanity Ledger")}
+        alt={t("Ledger Chat")}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         animate={{ y: [0, -20, 0] }}
@@ -101,7 +101,7 @@ function writeSessionAll(addr: string) {
       address: norm,
       exp: Date.now() + 30 * 24 * 60 * 60 * 1000,
       // [FIX] Tag source as 'wagmi' so useSystemAccount doesn't treat external
-      // wallets as local Humanity Ledger wallets (which would break signing).
+      // wallets as local Ledger Chat wallets (which would break signing).
       source: 'wagmi',
     }));
   } catch {}

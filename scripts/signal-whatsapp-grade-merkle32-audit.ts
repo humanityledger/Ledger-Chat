@@ -1,7 +1,7 @@
 /**
  * scripts/signal-whatsapp-grade-merkle32-audit.ts
  *
- * HUMANITY LEDGER PROTOCOL — MILITARY-GRADE CRITICAL MERKLE TREE AUDIT (DEPTH 32)
+ * LEDGER CHAT PROTOCOL — MILITARY-GRADE CRITICAL MERKLE TREE AUDIT (DEPTH 32)
  *
  * Designed to meet and exceed the auditing standards of:
  *   - Signal Foundation (Key Transparency / Sesame Protocol)
@@ -27,7 +27,7 @@ export const MAX_INDEX = 2 ** DEPTH - 1; // 4,294,967,295 (2^32 - 1)
 // BN254 / alt_bn128 Scalar Field Modulus (r)
 export const BN254_FR_MODULUS = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
 
-// Official Aztec L2 / Humanity Ledger Domain Separators
+// Official Aztec L2 / Ledger Chat Domain Separators
 export const DOM_SEP__IDENTITY_COMMITMENT = 120938471;
 export const DOM_SEP__IDENTITY_LEAF       = 238471092;
 export const DOM_SEP__MERKLE_NODE         = 349582103;
@@ -184,7 +184,7 @@ class CryptographicRandomEngine {
 // ─── MAIN SIGNAL / WHATSAPP / DISCORD AUDIT SUITE ───────────────────────────
 async function runSignalWhatsAppDiscordGradeAudit() {
   console.log('╔════════════════════════════════════════════════════════════════════════════════╗');
-  console.log('║   HUMANITY LEDGER — SIGNAL / WHATSAPP / DISCORD GRADE 200,000 MERKLE AUDIT     ║');
+  console.log('║   LEDGER CHAT — SIGNAL / WHATSAPP / DISCORD GRADE 200,000 MERKLE AUDIT     ║');
   console.log('║   Target: Depth-32 Sparse Binary Merkle Tree (2^32 = 4,294,967,296 Humans)    ║');
   console.log('║   Standards: RFC 9420 (MLS) • Signal Key Transparency • Aztec UltraHonk SNARK ║');
   console.log('╚════════════════════════════════════════════════════════════════════════════════╝\n');

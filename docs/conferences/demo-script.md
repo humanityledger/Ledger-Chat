@@ -6,7 +6,7 @@
 
 ## Minuto 0:00 - 0:45 | Introducción y Verificación de Identidad
 1. **Acción en pantalla:** Abrir navegador en modo incógnito hacia `http://localhost:3000/connect`.
-2. **Locución:** "Humanity Ledger opera bajo un principio estricto de no custodia. Al conectar la cartera con Sign-In with Ethereum (SIWE), se emite un nonce criptográfico de un solo uso en Redis con TTL de 10 minutos."
+2. **Locución:** "Ledger Chat opera bajo un principio estricto de no custodia. Al conectar la cartera con Sign-In with Ethereum (SIWE), se emite un nonce criptográfico de un solo uso en Redis con TTL de 10 minutos."
 3. **Comprobación visible:** Mostrar en las herramientas de desarrollo la cookie HttpOnly `hl_session` con banderas `Secure` y `SameSite=Strict`.
 
 ---

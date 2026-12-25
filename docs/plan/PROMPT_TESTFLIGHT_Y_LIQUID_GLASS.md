@@ -57,7 +57,7 @@ Lo primero de la fase F0 es mirarlo en developer.apple.com › Account › Membe
 
 | Norma | Texto (resumen) | Ledger Chat hoy |
 |---|---|---|
-| 3.1.5(i) Wallets | Solo los desarrolladores inscritos como organización pueden ofrecer almacenamiento de moneda virtual. | Wallet privada en Aztec (`lib/aztec/wallet`), HLC de prueba, cUSDC previsto. |
+| 3.1.5(i) Wallets | Solo los desarrolladores inscritos como organización pueden ofrecer almacenamiento de moneda virtual. | Wallet privada en Aztec (`lib/aztec/wallet`), token de prueba, cUSDC previsto. |
 | 5.1.1(ix) | Las apps de campos muy regulados (servicios financieros, exchanges cripto…) o que piden información sensible del usuario las envía una entidad legal, no un desarrollador individual. | La entrada exige verificar el pasaporte con ZKPassport (`PERSONHOOD_REQUIRED`). |
 | 2.2 Beta | Lo que se distribuye por TestFlight debe estar pensado para publicarse y cumplir las Guidelines. | Se aplica a todo lo que pase por revisión. |
 

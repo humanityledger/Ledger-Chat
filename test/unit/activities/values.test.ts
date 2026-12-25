@@ -35,7 +35,7 @@ describe('activity values: nothing but a short name and an amount reaches the is
   });
 
   it('token symbols are 1 to 8 letters or digits', () => {
-    expect(toTokenSymbol('hlc')).toBe('HLC');
+    expect(toTokenSymbol('usdc')).toBe('USDC');
     expect(toTokenSymbol('USDC')).toBe('USDC');
     expect(toTokenSymbol('')).toBeNull();
     expect(toTokenSymbol('TOOLONGSYM')).toBeNull();

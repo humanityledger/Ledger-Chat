@@ -10,9 +10,9 @@ const ids = currentClassIds(record);
 const OTHER = `0x${'11'.repeat(32)}`;
 
 describe('direct agreement creation', () => {
-  it('refuses what the alpha contracts refuse: more than 100 HLC (OD-2), for an escrow and a stream', async () => {
+  it('refuses what the alpha contracts refuse: more than 100 tokens (OD-2), for an escrow and a stream', async () => {
     expect(ids.escrow.length).toBeGreaterThan(0);
-    const max = 'This amount is above the closed alpha maximum of 100 HLC per agreement.';
+    const max = 'This amount is above the closed alpha maximum of 100 tokens per agreement.';
     await expect(assertCanOpen('escrow', 100_000_001n, ids.escrow[0], 'testnet')).rejects.toThrow(max);
     await expect(assertCanOpen('streams', 100_000_001n, ids.streams[0], 'testnet')).rejects.toThrow(max);
     // No protocol fee (OD-7): small amounts the baseline refused are accepted.

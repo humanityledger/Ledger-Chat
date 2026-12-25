@@ -27,7 +27,7 @@ export const messaging: DocPage = {
       items: [
         "The text of a message, your replies and your reactions travel encrypted.",
         "XMTP nodes store the encrypted data so a recipient who is offline can receive it later. How long they keep it is decided by XMTP, not by us. XMTP is moving from a network run by XMTP Labs to [independent node operators](https://xmtp.org/decentralization).",
-        "Neither XMTP nor Humanity Ledger holds the keys needed to read it.",
+        "Neither XMTP nor Ledger Chat holds the keys needed to read it.",
       ],
     },
     { t: "h2", text: "Messages that travel through our server" },
@@ -127,7 +127,7 @@ export const routing: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "A message can reach the other person by one of two paths. The normal path goes through the XMTP network. The fallback path goes through Humanity Ledger's own server and is only used when the normal path fails.",
+      text: "A message can reach the other person by one of two paths. The normal path goes through the XMTP network. The fallback path goes through Ledger Chat's own server and is only used when the normal path fails.",
     },
     { t: "figure", kind: "message-path", caption: "The normal path keeps the message encrypted from your device to theirs. The fallback path does not." },
     { t: "h2", text: "The normal path" },

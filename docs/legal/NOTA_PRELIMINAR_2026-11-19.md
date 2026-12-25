@@ -1,5 +1,7 @@
 # Nota jurídica preliminar (19/11/2026)
 
+> Editado el 25 de diciembre de 2026: el nombre antiguo del proyecto se sustituyó por «Ledger Chat» y el del token de prueba, ya retirado, por «token de prueba». Conclusiones, fechas, hashes y resultados quedan como estaban.
+
 Estado: borrador, no vigente hasta la firma del abogado (OD-8) · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: este archivo, exportado del documento de trabajo
 
 > Texto preparado con Claude para que el abogado lo revise, lo corrija y lo firme. No es asesoramiento jurídico. Las marcas [verificar] siguen abiertas. Las tablas del original están aplanadas: una celda por línea.
@@ -11,15 +13,15 @@ Es un borrador de nota jurídica, preparado por Claude a petición del operador 
 • Escala de riesgo: Bajo (se puede seguir), Medio (seguir con la medida indicada), Alto (no seguir sin resolverlo).
 • Anexos I a IV: son borradores de textos legales. No se publican en la web ni en la app hasta que el abogado los firme (decisión OD-8).
 Resumen ejecutivo
-El primer código de invitación se puede enviar, pero con tres medidas previas. La más importante: si HLC es un criptoactivo y su reparto cuenta como oferta al público, MiCA exige que quien lo ofrece sea persona jurídica. La exención de menos de 150 personas dispensa del white paper, pero no de ese requisito. La exención por gratuidad se pierde si el tester da datos personales a cambio del token. Por eso, o lo reparte la S.L., o el abogado firma que el reparto no es una oferta al público.
-Las otras dos medidas son baratas. Hay que retirar del repositorio el modelo de lanzamiento de HLC y redesplegar el contrato sin el nombre «Humanity Ledger Corp.».
+El primer código de invitación se puede enviar, pero con tres medidas previas. La más importante: si el token de prueba es un criptoactivo y su reparto cuenta como oferta al público, MiCA exige que quien lo ofrece sea persona jurídica. La exención de menos de 150 personas dispensa del white paper, pero no de ese requisito. La exención por gratuidad se pierde si el tester da datos personales a cambio del token. Por eso, o lo reparte la S.L., o el abogado firma que el reparto no es una oferta al público.
+Las otras dos medidas son baratas. Hay que retirar del repositorio el modelo de lanzamiento del token de prueba y redesplegar el contrato sin el nombre «[sociedad inexistente]».
 Los pagos reales en cUSDC no se activan hasta tener por escrito cómo califica human.tech su token bajo MiCA.
 #
 Pregunta
 Respuesta corta
 Riesgo
 1
-¿HLC es criptoactivo?
+¿El token de prueba es criptoactivo?
 Probablemente sí: la definición no exige valor de mercado. Conviene tratarlo como tal
 Medio
 2
@@ -31,7 +33,7 @@ Modelo de lanzamiento publicado
 Retirarlo hoy: anuncia venta, recompra y quema, y podría leerse como comunicación de una oferta futura
 Medio
 4
-Contrato «Humanity Ledger Corp.»
+Contrato «[sociedad inexistente]»
 Redesplegar con un nombre neutro antes de la alpha
 Medio
 5
@@ -72,11 +74,11 @@ Capital de 3.000 € mejor que 1 €. Objeto social de software, sin servicios f
 Bajo
 14
 Cesión a la S.L.
-Por escrito: código, marcas, dominios, clave de HLC y NLnet. Antes, búsqueda de anterioridades de «Ledger»
+Por escrito: código, marcas, dominios, clave del token de prueba y NLnet. Antes, búsqueda de anterioridades de «Ledger»
 Alto (marca)
 15
 ¿Alpha como persona física?
-Posible solo si el reparto de HLC no es oferta al público. Si no, con la S.L.
+Posible solo si el reparto del token de prueba no es oferta al público. Si no, con la S.L.
 Medio
 16
 Condiciones de testers
@@ -91,14 +93,14 @@ Fuera de las 17 preguntas hay cuatro asuntos que conviene llevar a la reunión (
 • las sanciones de la UE a Rusia sobre servicios de wallet;
 • el Reglamento de Servicios Digitales, por las publicaciones de comunidades;
 • varios documentos de docs/legal/ que hoy dicen cosas que no son ciertas.
-A. HLC y MiCA (bloquea la alpha)
-1. ¿HLC es un criptoactivo?
-Probablemente sí. MiCA define el criptoactivo como una representación digital de un valor o de un derecho que puede transferirse y almacenarse con tecnología de registro distribuido (art. 3.1.5, Springlex). La definición no exige valor de mercado. HLC es fungible y transferible, así que no le alcanza la exclusión de los activos únicos y no fungibles (art. 2.3, DLA Piper).
+A. El token de prueba y MiCA (bloquea la alpha)
+1. ¿El token de prueba es un criptoactivo?
+Probablemente sí. MiCA define el criptoactivo como una representación digital de un valor o de un derecho que puede transferirse y almacenarse con tecnología de registro distribuido (art. 3.1.5, Springlex). La definición no exige valor de mercado. El token de prueba es fungible y transferible, así que no le alcanza la exclusión de los activos únicos y no fungibles (art. 2.3, DLA Piper).
 Se puede defender que un token sin precio, sin mercado y sin derecho alguno no representa «un valor». Pero no hay criterio de la ESMA ni de la CNMV que lo respalde, y la propia ESMA reconoce que la clasificación es uno de los problemas abiertos de MiCA (respuesta ESMA a la revisión de MiCA, 09/2026).
-Criterio propuesto: tratar HLC como criptoactivo y cumplir lo que eso exige. Es lo más barato y lo más seguro.
-También hay que descartar que HLC sea un instrumento financiero. Nada en él da derecho a beneficios, recompra ni participación. Por eso pesa tanto retirar el modelo de «recompra y quema» (pregunta 3).
+Criterio propuesto: tratar el token de prueba como criptoactivo y cumplir lo que eso exige. Es lo más barato y lo más seguro.
+También hay que descartar que el token de prueba sea un instrumento financiero. Nada en él da derecho a beneficios, recompra ni participación. Por eso pesa tanto retirar el modelo de «recompra y quema» (pregunta 3).
 2. Repartirlo gratis a 50 testers: ¿exento?
-MiCA trae dos vías de exención con efectos distintos, y la diferencia decide quién puede repartir HLC.
+MiCA trae dos vías de exención con efectos distintos, y la diferencia decide quién puede repartir el token de prueba.
 Vía
 Qué dispensa
 ¿Nos sirve?
@@ -110,25 +112,25 @@ Solo las letras b), c), d) y f) del art. 4.1: white paper, notificación, public
 Exime del white paper, pero mantiene la letra a): quien ofrece debe ser persona jurídica
 Consecuencia: si el reparto es una «oferta al público», el operador como persona física no puede hacerlo apoyándose en la exención de 150. Hay tres salidas, por orden de solidez:
 1.  Lo reparte la S.L. (persona jurídica), con menos de 150 testers por Estado. No hay white paper. Es la salida limpia.
-2.  Separar los datos del token. El nombre se pide para participar en la prueba (contrato de tester), no a cambio de HLC. HLC se entrega igual a cualquier dirección admitida, sin pedir nada más. Así se defiende la vía gratuita del 4.3.a. Es defendible, pero la letra del 4.3 es amplia («provide, or undertake to provide, personal data»). Necesita la firma del abogado.
+2.  Separar los datos del token. El nombre se pide para participar en la prueba (contrato de tester), no a cambio del token de prueba. El token de prueba se entrega igual a cualquier dirección admitida, sin pedir nada más. Así se defiende la vía gratuita del 4.3.a. Es defendible, pero la letra del 4.3 es amplia («provide, or undertake to provide, personal data»). Necesita la firma del abogado.
 3.  Sostener que no hay «oferta al público». La definición exige una comunicación con información suficiente para que el destinatario decida si adquiere. Aquí no hay nada que adquirir: el token es un instrumento de prueba entregado a 50 personas elegidas. Es el argumento más fuerte en el fondo y el que menos jurisprudencia tiene.
 Recomendación: salida 1 si la S.L. puede estar en unas semanas; si no, salida 2 con el argumento 3 como refuerzo, por escrito del abogado.
 En cualquier caso:
-• ninguna comunicación puede anunciar intención de admitir HLC a negociación en una plataforma de un CASP de la UE, porque eso anula ambas exenciones (art. 4.4; ESMA, Q&A);
-• HLC no se puede pedir, comprar ni intercambiar, y así debe decirlo cada texto.
+• ninguna comunicación puede anunciar intención de admitir el token de prueba a negociación en una plataforma de un CASP de la UE, porque eso anula ambas exenciones (art. 4.4; ESMA, Q&A);
+• El token de prueba no se puede pedir, comprar ni intercambiar, y así debe decirlo cada texto.
 3. El modelo de lanzamiento antiguo
-Retirarlo hoy de la rama principal y de la web, y sustituirlo por una frase: «HLC es un token de prueba sin valor; no se venderá, no se repartirá por airdrop y no se lanzará».
+Retirarlo hoy de la rama principal y de la web, y sustituirlo por una frase: «Es un token de prueba sin valor; no se venderá, no se repartirá por airdrop y no se lanzará».
 Marcarlo como «suspendido» no basta por tres razones:
 • describe una venta a precio único y un airdrop: es decir, una oferta futura cuya comunicación queda sujeta al art. 7;
 • describe recompra y quema, que se leen como sostén del precio y empujan hacia la calificación de instrumento financiero;
 • convive con la entrega real del token a testers, y juntos cuentan una historia de «primero gratis, luego venta».
 El historial de git seguirá mostrando el texto. Basta con dejar en el commit que lo retira el motivo y la fecha de la decisión PA-1.
-4. El nombre «Humanity Ledger Corp.»
-Redesplegar antes del primer código, con un nombre como «HLC Test Token», y retirar el contrato actual de toda referencia en la app.
+4. El nombre «[sociedad inexistente]»
+Redesplegar antes del primer código, con un nombre neutro, y retirar el contrato actual de toda referencia en la app.
 • «Corp.» sugiere una sociedad que no existe. Frente a los testers puede ser una indicación engañosa sobre la identidad del empresario (Ley 3/1991 de Competencia Desleal, art. 5) [verificar].
 • Si luego se constituye una sociedad con otro nombre, el contrato quedaría a nombre de una entidad inexistente.
 • El coste de redesplegar en la alpha es bajo y elimina el problema.
-Que la clave de administrador pueda emitir más HLC no es ilegal para un token de prueba. Pero hay que decirlo en las condiciones del tester (Anexo I, cláusula 4).
+Que la clave de administrador pueda emitir más unidades no es ilegal para un token de prueba. Pero hay que decirlo en las condiciones del tester (Anexo I, cláusula 4).
 B. Pagos reales en cUSDC: ¿somos CASP?
 5. Software de wallet no custodial
 Con el diseño actual, Ledger Chat encaja en la exclusión. El considerando 83 de MiCA deja fuera a quien suministra hardware o software para wallets no custodiales (Dfns). El criterio decisivo es que el usuario conserve en exclusiva la capacidad de autorizar transacciones.
@@ -207,7 +209,7 @@ Fiscalidad (el operador como persona física) [verificar con asesor fiscal]:
 Recomendación: que el Fee Juice lo entregue la S.L. si ya existe. Si no, que el operador anote fecha, importe, valor de mercado y destinatario de cada entrega. La cifra de OD-9 sigue pendiente del operador.
 D. Datos personales, LSSI, cookies y telecomunicaciones
 12. RGPD y LOPDGDD
-Responsable del tratamiento: hasta que exista la S.L., es el operador como persona física (nombrado en `lib/constants/legalEntity.ts`). «Humanity Ledger» no puede figurar como responsable porque no es una entidad. Hay que corregirlo en docs/legal/privacy-policy.md, ropa.md y dpia.md.
+Responsable del tratamiento: hasta que exista la S.L., es el operador como persona física (nombrado en `lib/constants/legalEntity.ts`). «Ledger Chat» no puede figurar como responsable porque no es una entidad. Hay que corregirlo en docs/legal/privacy-policy.md, ropa.md y dpia.md.
 Las direcciones de wallet son datos personales cuando pueden vincularse a una persona, y en Ledger Chat se vinculan: a un nombre de usuario, a un tester con nombre o a una conversación. El CEPD adoptó la versión definitiva de sus Directrices 02/2025 sobre blockchain el 7/7/2026 (CEPD, v2.0). Recomiendan no guardar datos personales en la cadena y hacer una evaluación de impacto antes de tratarlos con blockchain (Mondaq).
 Dato
 Finalidad
@@ -284,13 +286,13 @@ Ojo
 Código (derechos de autor del operador)
 Cesión escrita de los derechos de explotación, en exclusiva, mundial y por toda su duración. Puede ser aportación no dineraria al capital o compraventa
 La cesión debe constar por escrito (Ley de Propiedad Intelectual) [verificar artículo]. La licencia MIT/Apache del código publicado no cambia: la S.L. adquiere la titularidad y sigue publicándolo con esa licencia. Revisar si hay contribuciones de terceros y de agentes de IA en el repositorio
-Marcas «Ledger Chat» y «Humanity Ledger»
+Marcas Ledger Chat
 Solicitarlas directamente a nombre de la S.L.
 Antes, búsqueda de anterioridades (ver abajo)
 Dominios
 Cambio de titular en el registrador
 Que el titular sea la S.L., no un correo personal
-Clave de administrador de HLC
+Clave de administrador del token de prueba
 Rotar el rol a una dirección de la S.L., idealmente multifirma
 Dejar acta con fecha y hash de la transacción de rotación
 Ayuda NLnet (propuesta 2027-01-04e)
@@ -301,10 +303,10 @@ Pasarlas a cuentas de la organización a nombre de la S.L.
 Las credenciales nunca en documentos
 Riesgo de marca, que conviene tratar como alto. Ledger SAS (París) tiene registrada la marca LEDGER para carteras de criptoactivos y software de claves privadas (Justia; Markinton). Defiende activamente marcas que incorporan «Ledger»: lo intentó con un dominio por procedimiento UDRP (caso D2025-0296).
 «Ledger Chat», aplicado a una wallet de criptoactivos, comparte el elemento distintivo en la misma clase de productos. Antes de gastar en la marca, el dominio definitivo o la imagen, hace falta una búsqueda de anterioridades en la EUIPO y la OEPM, encargada a un agente de marcas. Si el riesgo se confirma, es más barato cambiar ahora que después de la alpha.
-«Humanity Ledger» tiene el mismo problema en menor grado. Además, en el sector existe «Humanity Protocol» [verificar].
+«Ledger Chat» tiene el mismo problema en menor grado. Además, en el sector existe «Humanity Protocol» [verificar].
 15. ¿La alpha espera a la S.L.?
 No es obligatorio esperar, pero sí recomendable. Hay tres razones:
-1.  MiCA: si el reparto de HLC es oferta al público, solo una persona jurídica puede hacerlo (pregunta 2).
+1.  MiCA: si el reparto del token de prueba es oferta al público, solo una persona jurídica puede hacerlo (pregunta 2).
 2.  Responsabilidad: como persona física, el operador responde con todo su patrimonio de cualquier reclamación de un tester. Con la S.L., en principio solo responde la sociedad.
 3.  LSSI: con la S.L. el aviso legal muestra un domicilio social y no el personal.
 Una S.L. se constituye en días por vía telemática (CIRCE / PAE) si los estatutos son tipo, y en pocas semanas con estatutos propios [verificar plazos actuales].
@@ -322,7 +324,7 @@ El borrador completo está en el Anexo I. Estas son las decisiones jurídicas qu
     ◦ red en alpha, que Aztec describe con errores críticos posibles;
     ◦ sin auditoría externa: solo una revisión interna del 18/11/2026;
     ◦ posible pérdida total del Fee Juice;
-    ◦ HLC sin valor, con una clave de administrador que puede emitir más;
+    ◦ el token de prueba sin valor, con una clave de administrador que puede emitir más;
     ◦ irreversibilidad de lo que queda en la cadena;
     ◦ posible borrado de datos de prueba al terminar.
 • Mayoría de edad. Solo personas de 18 años o más. Con 50 testers con nombre se puede comprobar.
@@ -354,12 +356,12 @@ Las publicaciones de comunidades se alojan en el servidor de Ledger Chat, así q
 Punto de contacto único, condiciones con política de moderación, mecanismo de notificación de contenido ilícito y motivación de las retiradas. Las pequeñas empresas están exentas de parte de las obligaciones de plataforma [verificar]
 Media
 Documentos de docs/legal/ con afirmaciones inexactas
-Nombran como responsable a «Humanity Ledger» (no existe), a un «DPO» y a una «consultoría externa» (no existen) y dicen «cero analíticas» (hay contador). Un documento legal inexacto es peor que ninguno
+Nombran como responsable a «Ledger Chat» (no existe), a un «DPO» y a una «consultoría externa» (no existen) y dicen «cero analíticas» (hay contador). Un documento legal inexacto es peor que ninguno
 Corregir con los datos reales antes de enlazarlos desde la web
 Alta
 Banner «Real ETH» en el chat
-Los pagos de la alpha son en HLC. Decir «ETH real» informa mal al tester sobre el riesgo
-Cambiar el texto por algo como «Aztec Alpha · Token de prueba HLC sin valor · Comisiones en Fee Juice»
+Los pagos de la alpha son en el token de prueba. Decir «ETH real» informa mal al tester sobre el riesgo
+Cambiar el texto por algo como «Aztec Alpha · Token de prueba sin valor · Comisiones en Fee Juice»
 Alta
 Archivo aztec_x_ledger_partnership.svg
 Sugiere una relación con Aztec que no existe
@@ -384,9 +386,9 @@ Media antes de cUSDC
 Plan de acción
 Tres puertas, en orden. Ninguna se salta.
 Puerta 1: antes del primer código de invitación
-[ ] El abogado decide quién reparte HLC: la S.L., o el operador con la salida 2 firmada (pregunta 2)
-[ ] Retirar docs/TOKENOMICS.md de la rama principal y de la web (pregunta 3)
-[ ] Redesplegar HLC con un nombre neutro y retirar el contrato «Humanity Ledger Corp.» de la app (pregunta 4)
+[ ] El abogado decide quién reparte el token de prueba: la S.L., o el operador con la salida 2 firmada (pregunta 2)
+[ ] Retirar el modelo de token de la rama principal y de la web (pregunta 3)
+[ ] Redesplegar el token de prueba con un nombre neutro y retirar el contrato «[sociedad inexistente]» de la app (pregunta 4)
 [ ] Cambiar el banner «Real ETH» del chat
 [ ] Contador de visitas sin identificador persistente, o con consentimiento previo
 [ ] Corregir docs/legal/ (responsable real, sin DPO ni consultoría inexistentes, inventario de almacenamiento real)
@@ -395,9 +397,9 @@ Puerta 1: antes del primer código de invitación
 [ ] El operador fija la cifra de Fee Juice (OD-9) y lleva el registro de entregas
 [ ] Retirar public/aztec_x_ledger_partnership.svg
 Puerta 2: constituir la S.L.
-[ ] Búsqueda de anterioridades de «Ledger Chat» y «Humanity Ledger» en la EUIPO y la OEPM
+[ ] Búsqueda de anterioridades de Ledger Chat en la EUIPO y la OEPM
 [ ] Escritura con 3.000 € de capital, objeto social de la sección E y administrador único
-[ ] Cesión de activos (Anexo IV): código, marcas, dominios, cuentas y rotación de la clave de HLC
+[ ] Cesión de activos (Anexo IV): código, marcas, dominios, cuentas y rotación de la clave del token de prueba
 [ ] Pedir a NLnet el cambio de beneficiario
 [ ] Acuerdo de encargo con Railway y base de la transferencia internacional
 [ ] Evaluación de impacto real y registro de actividades al día

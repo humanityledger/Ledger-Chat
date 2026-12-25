@@ -1055,7 +1055,7 @@ export const LedgerSettingsFull: React.FC<LedgerSettingsFullProps> = ({ myAddres
                 })}
               </div>
             ))}
-            <p className="ld-small text-center pt-2">Ledger Chat · Humanity Ledger</p>
+            <p className="ld-small text-center pt-2">Ledger Chat · ledgerchat.org</p>
           </div>
       </nav>
       )}

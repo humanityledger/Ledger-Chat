@@ -7,13 +7,13 @@ import { checkAlphaConfig } from '../../../scripts/aztec/check-alpha-config.mjs'
 
 const A = '0x' + 'ab'.repeat(32);
 const B = '0x' + 'cd'.repeat(32);
-const registry = { tokens: [{ key: 'USDC', symbol: 'HLC', decimals: 6, address: A, deployBlock: 42, classId: B, status: 'active' }] };
+const registry = { tokens: [{ key: 'USDC', symbol: 'TKN', decimals: 6, address: A, deployBlock: 42, classId: B, status: 'active' }] };
 const base = {
   NEXT_PUBLIC_AZTEC_NETWORK: 'alpha',
   NEXT_PUBLIC_AZTEC_ALPHA_ENABLED: 'true',
   NEXT_PUBLIC_AZTEC_L1_CHAIN_ID: '1',
   NEXT_PUBLIC_AZTEC_EXPLORER: 'https://aztecscan.xyz',
-  NEXT_PUBLIC_AZTEC_TOKENS: JSON.stringify({ USDC: { address: A, symbol: 'HLC', decimals: 6 } }),
+  NEXT_PUBLIC_AZTEC_TOKENS: JSON.stringify({ USDC: { address: A, symbol: 'TKN', decimals: 6 } }),
   NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS: JSON.stringify({ [A]: '1000000000' }),
 };
 
@@ -32,14 +32,14 @@ describe('checkAlphaConfig', () => {
   });
 
   it('refuses a token list written as an array', () => {
-    const { errors } = checkAlphaConfig({ ...base, NEXT_PUBLIC_AZTEC_TOKENS: JSON.stringify([{ symbol: 'HLC', address: A, decimals: 6 }]) }, registry);
+    const { errors } = checkAlphaConfig({ ...base, NEXT_PUBLIC_AZTEC_TOKENS: JSON.stringify([{ symbol: 'TKN', address: A, decimals: 6 }]) }, registry);
     expect(errors.join('\n')).toMatch(/must be an object/);
   });
 
   it('refuses a token that is not recorded, or recorded with another symbol or decimals', () => {
-    expect(checkAlphaConfig({ ...base, NEXT_PUBLIC_AZTEC_TOKENS: JSON.stringify({ USDC: { address: B, symbol: 'HLC', decimals: 6 } }) }, registry).errors.join('\n')).toMatch(/not recorded/);
+    expect(checkAlphaConfig({ ...base, NEXT_PUBLIC_AZTEC_TOKENS: JSON.stringify({ USDC: { address: B, symbol: 'TKN', decimals: 6 } }) }, registry).errors.join('\n')).toMatch(/not recorded/);
     expect(checkAlphaConfig({ ...base, NEXT_PUBLIC_AZTEC_TOKENS: JSON.stringify({ USDC: { address: A, symbol: 'USDC', decimals: 6 } }) }, registry).errors.join('\n')).toMatch(/symbol/);
-    expect(checkAlphaConfig({ ...base, NEXT_PUBLIC_AZTEC_TOKENS: JSON.stringify({ USDC: { address: A, symbol: 'HLC', decimals: 18 } }) }, registry).errors.join('\n')).toMatch(/decimals/);
+    expect(checkAlphaConfig({ ...base, NEXT_PUBLIC_AZTEC_TOKENS: JSON.stringify({ USDC: { address: A, symbol: 'TKN', decimals: 18 } }) }, registry).errors.join('\n')).toMatch(/decimals/);
   });
 
   it('refuses caps keyed by symbol, by an unrecorded address, or with a bad amount', () => {
@@ -85,5 +85,14 @@ describe('checkAlphaConfig, cUSDC slot (closed beta)', () => {
   it('still refuses unknown slots, and the cUSDC address in an operator slot', () => {
     expect(checkAlphaConfig(env({ XYZ: { address: C, symbol: 'cUSDC', decimals: 6 } }), withPlanned(true)).errors.join('\n')).toMatch(/unknown slot/);
     expect(checkAlphaConfig(env({ USDC: { address: C, symbol: 'cUSDC', decimals: 6 } }), withPlanned(true)).errors.join('\n')).toMatch(/not recorded/);
+  });
+
+  it('a retired token left in the variables is said and does not stop a build: the wallet does not list it (25 Dec 2026)', () => {
+    const r = { tokens: [], retiredTokens: [{ address: A, status: 'do-not-use' }] };
+    const { errors, warnings } = checkAlphaConfig({ ...base, NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS: JSON.stringify({ [A]: '100' }) }, r);
+    expect(errors).toEqual([]);
+    expect(warnings.filter((w: string) => /is a retired token/.test(w))).toHaveLength(2);
+    // An address nobody recorded is still an error.
+    expect(checkAlphaConfig({ ...base, NEXT_PUBLIC_AZTEC_TOKENS: JSON.stringify({ USDC: { address: B, symbol: 'TKN', decimals: 6 } }) }, r).errors.join('\n')).toMatch(/not recorded/);
   });
 });

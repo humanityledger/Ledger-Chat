@@ -107,8 +107,8 @@ Una escena en la landing ("On Aztec Alpha") con lo esencial y un enlace a una p�
     ◦ El l1ChainId real.
 2.  Riesgos de la red, en sus términos. Software temprano en el que se esperan fallos, incluso críticos. Ninguna parte de la pila de Aztec está auditada por completo y las auditorías siguen en curso. Enlace a la página de Alpha de Aztec.
 3.  Lo que hacemos nosotros por esos riesgos:
-    ◦ topes por pago (100 HLC en la alpha cerrada, de docs/alpha/OPERATOR_DECISIONS.md);
-    ◦ HLC sin valor monetario;
+    ◦ topes por pago (100 tokens de prueba en la alpha cerrada, de docs/alpha/OPERATOR_DECISIONS.md);
+    ◦ el token de prueba sin valor monetario;
     ◦ alpha con invitación y 20 testers como máximo;
     ◦ comisión de protocolo desactivada;
     ◦ pausa de pagos y runbook de incidentes (de la PR #154).
@@ -146,7 +146,7 @@ Una escena en la landing ("On Aztec Alpha") con lo esencial y un enlace a una p�
 14.  Primer pago y cifras en directo, ya presentes en sus escenas, con enlace desde aquí.
 15.  Legal y contacto: términos, privacidad, directrices de comunidad, prensa (con nuestro kit de marca descargable: logo, colores, capturas reales) y contacto.
 Tono de esta parte
-• Frases cortas y exactas, del tipo "Alpha is early software. Critical bugs are expected. We cap every payment at 100 HLC." La transparencia es la mayor muestra de madurez que se le puede dar a un equipo de protocolo.
+• Frases cortas y exactas, del tipo "Alpha is early software. Critical bugs are expected. We cap every payment at 100 test tokens." La transparencia es la mayor muestra de madurez que se le puede dar a un equipo de protocolo.
 • Nada de "100 % private", "unhackable", "bank-grade" ni "military-grade".
 • Cuando citas a Aztec, enlazas. Si una cifra de Aztec cambia, el test de contenido falla y obliga a revisar: guarda la fecha de comprobación de cada fuente en content.ts.
 Fuera del código: para el operador, no para el agente

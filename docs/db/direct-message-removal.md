@@ -1,7 +1,7 @@
 # Migration Plan: DirectMessage & PendingChatMessage Deprecation
 
 ## Overview
-Humanity Ledger enforces strict Zero-Knowledge and client-side encryption. Server-stored plaintext chat messages represent a catastrophic security liability.
+Ledger Chat enforces strict Zero-Knowledge and client-side encryption. Server-stored plaintext chat messages represent a catastrophic security liability.
 
 ## Execution Steps
 1. **Notice Period**: 14-day banner alerting legacy users that unencrypted server direct messages will be deleted.

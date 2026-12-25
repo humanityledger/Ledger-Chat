@@ -35,7 +35,7 @@ Internal review of how Ledger Chat uses Aztec 6.0.0 "Tierra" (Alpha V6), against
 | A-05 | Medium (privacy) | On Alpha the fee payer is public, so one account's transactions are linkable. The PrivateFPC route recommended by the Aztec documentation is written and off by default ([`PRIVATE_FEES.md`](PRIVATE_FEES.md)). | Enable for the beta only after a review of the FPC contract and a two-account run. | Operator decision |
 | A-06 | Medium (UX) | The AIP-20 Token emits no private event on a private-to-private transfer. | Mitigated in client (`lib/aztec/wallet/history.ts` balance-delta detection, persisted across sign-out; no sender/txHash yet). Upstream RFC prepared in `docs/outreach/AZTEC_STANDARDS_A06_RFC.md`. | Client mitigated; upstream RFC ready |
 | A-07 | Low | `docker-compose.yml` runs `aztecprotocol/aztec-sandbox:6.0.0-rc.1`; everything else is 6.0.0. | Move to the 6.0.0 image once its published name under the new scope is confirmed. | Next infra change |
-| A-08 | Info | 6.0.0-rc.3 re-pinned `AuthRegistry` and changed every contract address (separator V3). The addresses we use on Alpha (HLC, cUSDC, FeeJuicePortal) were recorded on the 6.0.0 network, and the wallet re-checks token classes at run time (OK-9). | None. | — |
+| A-08 | Info | 6.0.0-rc.3 re-pinned `AuthRegistry` and changed every contract address (separator V3). The addresses we use on Alpha (the test token, cUSDC, FeeJuicePortal) were recorded on the 6.0.0 network, and the wallet re-checks token classes at run time (OK-9). | None. | — |
 
 ## 3. What this means for a reviewer from Aztec Labs
 

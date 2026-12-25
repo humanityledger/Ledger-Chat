@@ -11,7 +11,7 @@ import { useT } from '@/lib/i18n/client';
 const GROUPS: ReadonlyArray<{ id: Metric['group']; title: string; note: string }> = [
   { id: 'network', title: 'Network', note: 'The Aztec node, the Ethereum pins and what is deployed.' },
   { id: 'value', title: 'Value through the protocol', note: 'Agreements, private volume and protocol revenue.' },
-  { id: 'token', title: 'HLC (retired)', note: 'The retired test token of the first private payment, read from public storage on Aztec Alpha. Payments use cUSDC.' },
+  { id: 'token', title: 'Payment token', note: 'The token of private payments on Aztec Alpha, as recorded for this version of the app.' },
   { id: 'onboarding', title: 'Network fees', note: 'Who pays the fee of each transaction.' },
 ];
 
@@ -93,7 +93,6 @@ export function ProtocolDashboard() {
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <HLLogo size={24} theme="dark" />
-            <span className="hidden sm:inline font-semibold text-[15px] tracking-tight whitespace-nowrap">{t("Ledger Chat")}</span>
             <span className="hidden sm:inline text-[15px] text-[#626554]">/</span>
             <span className="hidden sm:inline text-[15px] text-[#4b4f3b]">{t("Protocol")}</span>
           </Link>
@@ -176,7 +175,7 @@ export function ProtocolDashboard() {
             <section className="rounded-2xl border border-[#E8E8E6] bg-white px-5 py-4">
               <h2 className="text-[14px] font-semibold">{t("Why some figures cannot be shown")}</h2>
               <p className="mt-1 text-[13px] leading-relaxed text-[#4b4f3b] max-w-prose">
-                {t("Private transfers on Aztec hide amounts and recipients from everyone, including Humanity Ledger; on Alpha the account paying the network fee is public. A total of private volume can only exist if it is published as an aggregate; the protocol publishes none today, so this page shows none.")}
+                {t("Private transfers on Aztec hide amounts and recipients from everyone, including Ledger Chat; on Alpha the account paying the network fee is public. A total of private volume can only exist if it is published as an aggregate; the protocol publishes none today, so this page shows none.")}
               </p>
               <p className="mt-3 text-[12px] text-[#626554] break-all">{t("Report digest (SHA-256): {0}", { 0: <span className="font-mono">{state.report.digest}</span> })}
               </p>

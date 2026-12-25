@@ -6,7 +6,7 @@ The production source is `contracts/aztec/escrow/src/main.nr` and `contracts/azt
 
 Authorized baseline: `docs/protocol/FEE_CONTRACT_SPEC.md` sections 6 and 8, 16 November 2026. Values are those rows. This skeleton adds none.
 
-There is still no treasury address (this file does not invent one) and, before any Alpha deploy, launch condition 1 of `docs/TOKENOMICS.md` (external audit) is unmet. There is no external audit.
+There is still no treasury address (this file does not invent one) and, before any Alpha deploy, launch condition 1 of the withdrawn token model (external audit) is unmet. There is no external audit.
 
 Q1–Q10 stay OPEN. R8 is not run. `communityMls` stays false.
 

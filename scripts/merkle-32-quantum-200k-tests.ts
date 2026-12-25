@@ -1,7 +1,7 @@
 /**
  * scripts/merkle-32-quantum-200k-tests.ts
  *
- * HUMANITY LEDGER PROTOCOL — HISTORIC CRYPTOGRAPHIC MERKLE TREE AUDIT (DEPTH 32)
+ * LEDGER CHAT PROTOCOL — HISTORIC CRYPTOGRAPHIC MERKLE TREE AUDIT (DEPTH 32)
  *
  * 200,000 RIGOROUS TESTS VERIFYING MATHEMATICAL SOUNDNESS, ZERO-KNOWLEDGE
  * MEMBERSHIP INTEGRITY, ADVERSARIAL IMMUNITY, AND BIT PARITY ACROSS 2^32 NAMESPACE.
@@ -162,7 +162,7 @@ export class FastSparseMerkleTree32 {
 // ─── MAIN 200,000 TEST RUNNER ───────────────────────────────────────────────
 async function runHistoricMerkleAudit() {
   console.log('================================================================');
-  console.log('  HUMANITY LEDGER PROTOCOL — 200,000 QUANTUM MERKLE AUDIT TESTS ');
+  console.log('  LEDGER CHAT PROTOCOL — 200,000 QUANTUM MERKLE AUDIT TESTS ');
   console.log('  Specification: Aztec v6.0.0 Native Depth-32 Merkle Tree       ');
   console.log('  Target Capacity: 2^32 = 4,294,967,296 Identities              ');
   console.log('  Domain Separator: DOM_SEP__MERKLE_NODE = 349582103            ');

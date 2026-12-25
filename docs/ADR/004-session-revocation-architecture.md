@@ -6,7 +6,7 @@ Approved
 ## Context
 With the introduction of SIWE and canonical identities (P2), we establish a `HumanitySession` in the PostgreSQL database and issue a `humanity_session` JWT to the client. The gap identified in P2-B.1F is that while `HumanitySession.revokedAt` is set in the database upon logout/revocation, the JWT remains cryptographically valid until its expiration (TTL). 
 
-This introduces a synchronization gap between the **authoritative session state** and the **authentication credential validity**. We must formalize a Revocation Architecture that addresses this gap based on the specific threat model of Humanity Ledger.
+This introduces a synchronization gap between the **authoritative session state** and the **authentication credential validity**. We must formalize a Revocation Architecture that addresses this gap based on the specific threat model of Ledger Chat.
 
 ## Security Classification & Threat Model
 

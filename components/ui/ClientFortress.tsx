@@ -52,7 +52,7 @@ export function ClientFortress() {
       if (widthThreshold || heightThreshold) {
         // DevTools likely open
         console.clear();
-        console.log("%cHumanity Ledger NETWORK SYSTEM", "color: #d4ff28; font-size: 40px; font-weight: bold;");
+        console.log("%cLedger Chat NETWORK SYSTEM", "color: #d4ff28; font-size: 40px; font-weight: bold;");
         console.log("%cACCESS RESTRICTED: Forensic Core Integrity Active", "color: #626554; font-size: 16px;");
       }
     }, 1000);

@@ -7,11 +7,11 @@ import { zeroizeBuffer, zeroizeObject } from '@/lib/security/zeroize';
 import { CANONICAL_KEY_INVENTORY, requiresKeyRotation } from '@/lib/security/key-hierarchy';
 
 /**
- * Humanity Ledger — Automated Fortification Test Suite
+ * Ledger Chat — Automated Fortification Test Suite
  * Validates concrete implementation items from the 300-Item Fortification Checklist
  * against sophisticated adversaries (including nation-state actors / Lazarus Group).
  */
-describe('Humanity Ledger — 300-Item Fortification Checklist Automated Verification', () => {
+describe('Ledger Chat — 300-Item Fortification Checklist Automated Verification', () => {
   const root = process.cwd();
 
   // -------------------------------------------------------------------------

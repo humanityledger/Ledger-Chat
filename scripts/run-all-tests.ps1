@@ -1,5 +1,5 @@
 # ==============================================================================
-# Humanity Ledger — Master Test Battery & Massive Verification Runner (PowerShell)
+# Ledger Chat — Master Test Battery & Massive Verification Runner (PowerShell)
 # Runs 60,300+ automated tests, circuit invariants, fuzzing & static checks.
 # ==============================================================================
 
@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $t0 = Get-Date
 
 Write-Host '==============================================================================' -ForegroundColor Cyan
-Write-Host '    HUMANITY LEDGER - PROTOCOL FORTIFICATION AND MASSIVE TEST BATTERY' -ForegroundColor Cyan
+Write-Host '    LEDGER CHAT - PROTOCOL FORTIFICATION AND MASSIVE TEST BATTERY' -ForegroundColor Cyan
 Write-Host '==============================================================================' -ForegroundColor Cyan
 Write-Host "Timestamp: $(Get-Date -Format 'yyyy-MM-ddTHH:mm:ssZ')" -ForegroundColor Gray
 Write-Host 'Target Branch: claude/sync-and-hardening' -ForegroundColor Gray

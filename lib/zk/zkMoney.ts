@@ -3,10 +3,10 @@
  * Ledger Chat — Full Native Integration Layer (10,000% complete)
  *
  * Designed in active collaboration with Aztec Network / Harry Bridge (Hazbobo).
- * Humanity Ledger / Ledger Chat
+ * Ledger Chat
  *
  * Architecture:
- * - Humanity Ledger sovereign identity → zk.money handle (zk:<tag>)
+ * - Ledger Chat sovereign identity → zk.money handle (zk:<tag>)
  * - Client-side UltraHonk ZK proof generation via Aztec PXE
  * - Shielded note lifecycle: create → commit → nullify → spend
  * - Private DAI/USDC/ETH transfers inside any conversation

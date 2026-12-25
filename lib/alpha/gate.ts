@@ -15,7 +15,7 @@ import { distributorProblem } from './rules.mjs';
 
 export interface ClosedAlphaEntry {
   enabled: boolean;
-  /** Who distributes HLC (lib/alpha/rules.mjs). null until counsel decides. */
+  /** Who distributes the test token (lib/alpha/rules.mjs). null until counsel decides. */
   distributor?: unknown;
   until: string | null;
   scope?: 'value' | 'app';
@@ -62,7 +62,7 @@ export function closedAlphaDecision(i: ClosedAlphaInput): ClosedAlphaResult {
 }
 
 /**
- * Package 3: may HLC be distributed to testers at all (codes created, codes redeemed, HLC issued)?
+ * Package 3: may a test token be distributed to testers at all (codes created, codes redeemed)?
  * Only when closedAlpha.distributor records who distributes it and on what basis.
  */
 export function distributionDecision(entry: ClosedAlphaEntry | null | undefined): ClosedAlphaResult {

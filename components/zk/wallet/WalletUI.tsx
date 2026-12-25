@@ -122,7 +122,7 @@ export function Figure({ text, hidden, strong, className = '' }: { text: string;
 
 const TOKEN_TINT: Record<string, string> = {
   USD: '#626554',
-  HLC: '#141900',
+  OTHER: '#141900',
   ETH: '#b6b8b0',
 };
 
@@ -135,7 +135,7 @@ export function TokenMark({ symbol, size = 28, bare }: { symbol: string; size?: 
   if (hasUsdcMark(symbol)) return <TokenLogo symbol={symbol} size={size} bare={bare} />;
   const sym = (symbol || '?').toUpperCase();
   const dollar = /USD/.test(sym);
-  const bg = dollar ? TOKEN_TINT.USD : TOKEN_TINT[sym] ?? TOKEN_TINT.HLC;
+  const bg = dollar ? TOKEN_TINT.USD : TOKEN_TINT[sym] ?? TOKEN_TINT.OTHER;
   const glyph = dollar ? '$' : sym.replace(/^C(?=[A-Z]{2})/, '').slice(0, 1);
   return (
     <span

@@ -50,6 +50,6 @@
    - Paso 1: Alice genera la prueba local en el navegador (Web Worker).
    - Paso 2: Envío de la transacción al Sequencer.
    - Paso 3: Bob sincroniza su PXE, desencripta la nota entrante con su viewing key y actualiza su balance.
-2. **Integración con la UI de Humanity Ledger:**
+2. **Integración con la UI de Ledger Chat:**
    - Componentes reactivos protegidos por `isZkEnabled`.
    - Eliminación de spinners falsos y tiempos de prueba simulados.

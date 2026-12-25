@@ -16,11 +16,10 @@ describe('readSnapshot / buildReport', () => {
     const s = await readSnapshot();
 
     expect(s.node.ok).toBe(false);
-    // deployments/aztec-mainnet.json: no escrow or stream, HLC recorded with its block.
+    // deployments/aztec-mainnet.json: no escrow or stream, and the retired test token left out.
     expect(s.record?.contracts).toEqual([]);
-    expect(s.record?.tokens.map((t) => [t.symbol, t.decimals, t.deployBlock])).toEqual([['HLC', 6, 28992]]);
+    expect(s.record?.tokens).toEqual([]);
     expect(s.record).not.toHaveProperty('sponsoredFpc');
-    expect(s.token?.totalSupply).toMatchObject({ error: expect.any(String) });
 
     const report = buildReport(s, new Date('2026-11-13T12:00:00Z'));
     expect(report.anchorBlock).toBeNull();
@@ -28,13 +27,10 @@ describe('readSnapshot / buildReport', () => {
     expect(digestAlgorithm).toBe('sha256');
     expect(digest).toBe(createHash('sha256').update(canonicalJson(body)).digest('hex'));
     // No figure that depends on the node is shown.
-    for (const id of ['hlc-supply', 'hlc-admin']) {
-      expect(report.metrics.find((m) => m.id === id)?.value).toBeUndefined();
-    }
     expect(report.metrics.find((m) => m.id === 'aztec-node')).toMatchObject({ status: 'unavailable', value: 'Node not responding' });
   });
 
-  it('refuses a node that is not on Ethereum mainnet and does not read token storage from it', async () => {
+  it('refuses a node that is not on Ethereum mainnet and reads no storage from it', async () => {
     const calls: string[] = [];
     globalThis.fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
       const { method } = JSON.parse(String(init?.body));
@@ -51,7 +47,6 @@ describe('readSnapshot / buildReport', () => {
     const s = await readSnapshot();
     expect(s.node.ok && s.node.drift.length > 0).toBe(true);
     expect(calls).not.toContain('node_getPublicStorageAt');
-    expect(s.token?.totalSupply).toMatchObject({ error: 'the node differs from the pins' });
   });
 
   it('treats a JSON-RPC error as a failed read', async () => {

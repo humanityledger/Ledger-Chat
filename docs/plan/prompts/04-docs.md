@@ -25,7 +25,7 @@ El pie (components/landing/v2/SiteFooter.tsx) enlaza hoy a:
 • Confianza: /docs/audits, /docs/bug-bounty y /docs/status.
 • Empresa: /docs/about, /docs/blog, /docs/brand y /docs/contact.
 • Legal: /docs/terms, /docs/privacy, /docs/cookies, /docs/disclaimer, /docs/legal-notice y /docs/content-policy.
-• Anclas de la landing: /#aztec, /#hlc y /#start. Después del prompt 1 pueden no existir; actualízalas a las escenas nuevas.
+• Anclas de la landing: /#aztec y /#start. Después del prompt 1 pueden no existir; actualízalas a las escenas nuevas.
 El contenido vive en lib/docs/pages/*.ts, el orden en lib/docs/registry.ts y el render en components/docs/v2/ (DocsHeader, DocsNav, Toc, SearchDialog, Figures, CopyButton y Docs.module.css).
 Antes de cambiar nada, escribe en la PR una tabla con cada página y estas columnas:
 • ruta;
@@ -75,7 +75,7 @@ Producto
     ◦ compartir tu QR;
     ◦ escribir;
     ◦ llamar;
-    ◦ pagar con HLC (solo con invitación);
+    ◦ pagar con el token de prueba (solo con invitación);
     ◦ escrow y streams;
     ◦ multidispositivo;
     ◦ borrar y exportar.
@@ -167,7 +167,7 @@ Architecture
 Encontrar a alguien por @username o por QR
 sequence
 Guide y Architecture
-Un pago privado con HLC: PXE, prueba en el dispositivo, nodo, secuenciador, bloque L2 y asiento en Ethereum
+Un pago privado con el token de prueba: PXE, prueba en el dispositivo, nodo, secuenciador, bloque L2 y asiento en Ethereum
 sequence
 On Aztec
 Estados de un escrow (abierto, reclamado, reembolsado) y su nullifier compartido
@@ -203,7 +203,7 @@ Overview
 Alineamiento con Aztec, en concreto
 • Un glosario (/docs/glossary) con los términos de Aztec y de Ledger Chat:
     ◦ Account, PXE, Note, Nullifier, Private function, Public function, Fee Juice, FPC, Portal, L1 → L2 message, Aztec Alpha, Noir, aztec-nr, TXE;
-    ◦ y de Ledger Chat: HLC, escrow, stream, @username, MLS.
+    ◦ y de Ledger Chat: escrow, stream, @username, MLS.
   Cada uno con una definición de una línea y el enlace a docs.aztec.network o a la fuente.
 • Versiones visibles en el pie de cada página del protocolo: versión de la red y del SDK de Aztec, versión de aztec-nr y de Noir, y fecha de comprobación. Si el package.json cambia de versión de Aztec, un test obliga a revisar la página.
 • Los riesgos de Alpha que publica Aztec, enlazados desde Overview, On Aztec y Security (los mismos 15 puntos del prompt 2).

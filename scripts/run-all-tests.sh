@@ -2,12 +2,12 @@
 set -e
 
 # ==============================================================================
-# Humanity Ledger — Master Test Battery & Massive Verification Runner
+# Ledger Chat — Master Test Battery & Massive Verification Runner
 # Runs 60,300+ automated tests, circuit invariants, fuzzing & static checks.
 # ==============================================================================
 
 echo "=============================================================================="
-echo "    HUMANITY LEDGER — PROTOCOL FORTIFICATION & MASSIVE TEST BATTERY"
+echo "    LEDGER CHAT — PROTOCOL FORTIFICATION & MASSIVE TEST BATTERY"
 echo "=============================================================================="
 echo "Timestamp: $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 echo "Target Branch: claude/sync-and-hardening"

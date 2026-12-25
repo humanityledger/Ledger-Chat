@@ -1,4 +1,4 @@
-oxide-browser-verify (documentation kit), part of Ledger Chat by Humanity Ledger.
+oxide-browser-verify (documentation kit), part of Ledger Chat.
 SPDX-License-Identifier: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE)
 
 The verification code this kit documents is first-party: lib/aztec/oxide/{nitro,x509,cbor,bytes,operation}.ts

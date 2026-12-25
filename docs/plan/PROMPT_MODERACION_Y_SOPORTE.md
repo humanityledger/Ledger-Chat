@@ -45,7 +45,7 @@ Todo sin romper el cifrado de extremo a extremo y sin tocar nada de lo que `CLAU
 **Normas y soporte**
 - `lib/docs/pages/community-guidelines.ts` ya avisa de que una cuenta denunciada varias veces puede perder el acceso.
 - `lib/docs/pages/legal.ts` §6 es **texto legal vinculante** (OD-8: no se toca).
-- El soporte era solo un correo (`humanityledger@icloud.com`).
+- El soporte era solo un correo (`help@ledgerchat.org`).
 
 **Visibilidad** (capturas del operador, 16-12, ledgerchat.org en un portátil)
 - Las hojas de Ajustes (`LedgerSettingsFull`, `lg-sheet` con `overflow-hidden` y sin altura máxima) crecían por encima del borde superior cuando su contenido era más alto que la pantalla. En «Dispositivos vinculados» el título y el botón Cerrar quedaban fuera de alcance y la primera sección aparecía cortada.
@@ -324,5 +324,5 @@ Es obligatorio para todo lo que toques y para lo que tus capturas destapen.
 - **Quién es operador:** wallets en `ADMIN_ADDRESSES`.
 - **Cuánto se guarda la evidencia** tras resolver una denuncia. Propuesta: 180 días.
 - **Revisión previa en Descubrir:** si una comunidad pública nueva debe esperar revisión antes de aparecer (propuesta para una segunda fase).
-- **Recurso sin cuenta:** si una persona suspendida que no puede abrir cuenta nueva recurre por correo (hoy, `humanityledger@icloud.com`) o por un formulario público.
+- **Recurso sin cuenta:** si una persona suspendida que no puede abrir cuenta nueva recurre por correo (hoy, `help@ledgerchat.org`) o por un formulario público.
 - ***Message franking*** (prueba criptográfica de que un mensaje denunciado se envió así): investigación, fuera de esta fase.

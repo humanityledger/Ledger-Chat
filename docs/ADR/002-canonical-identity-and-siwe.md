@@ -4,7 +4,7 @@
 **Date:** August 2026
 
 ## Context
-Humanity Ledger currently suffers from identity fragmentation. The system uses NextAuth (Email/Password), an incomplete SIWE implementation, WorldID nullifiers, ZK mock tracking, and bespoke Social Verifications. This fragmentation causes permission incoherence across Mini-Apps and weakens the cryptographic baseline of the platform.
+Ledger Chat currently suffers from identity fragmentation. The system uses NextAuth (Email/Password), an incomplete SIWE implementation, WorldID nullifiers, ZK mock tracking, and bespoke Social Verifications. This fragmentation causes permission incoherence across Mini-Apps and weakens the cryptographic baseline of the platform.
 
 The system requires a single, canonical identity backbone that:
 1. Derives from verifiable cryptography (EVM wallets via SIWE).

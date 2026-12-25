@@ -1,14 +1,14 @@
 # Contract deployment checklist (Aztec Alpha)
 
 Run by the operator with the Aztec toolchain, never by an agent: every deployment on Alpha spends real Fee Juice and is signed
-by Humanity Ledger's own account. Nothing is recorded in `deployments/aztec-mainnet.json` without its transaction hash
+by Ledger Chat's own account. Nothing is recorded in `deployments/aztec-mainnet.json` without its transaction hash
 and block, and nothing is announced before the preflight passes for the same artifacts.
 
 ## State on 13 November 2026
 
 | Contract | State on Alpha | Source sha256 | Artifact |
 | --- | --- | --- | --- |
-| HLC token (standard Token, noir-contracts.js 6.0.0) | Deployed, block 24544 | — (Aztec's artifact) | `@aztec-labs/noir-contracts.js/Token` |
+| Test token, retired (standard Token, noir-contracts.js 6.0.0) | Deployed, block 24544 | — (Aztec's artifact) | `@aztec-labs/noir-contracts.js/Token` |
 | PrivateEscrow | Not deployed | `d86b17a7…5e82ab` | `contracts/aztec/escrow/target/private_escrow-PrivateEscrow.json` — **predates the source** (deposit nullifier) |
 | PaymentStream | Not deployed | `7d59956d…a3148c` | `contracts/aztec/streams/target/payment_stream-PaymentStream.json` — **predates the source** (creation nullifier) |
 | FeeJuicePortal | Aztec's own, pinned | — | `lib/aztec/sequencer/networks.ts` (`l1.feeJuicePortal`), checked by `lib/aztec/fee-juice.ts` |

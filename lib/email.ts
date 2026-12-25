@@ -33,7 +33,7 @@ export async function sendEnclaveResetEmail(email: string, otp: string): Promise
         from: getSender('Ledger Chat'),
         to: email,
         subject: 'Your code to change the PIN of Ledger Chat',
-        replyTo: 'humanityledger@icloud.com',
+        replyTo: 'help@ledgerchat.org',
         html: letterHtml(letter),
         text: letterText(letter),
       });

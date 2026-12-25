@@ -17,12 +17,12 @@ function files(dir: string, out: string[] = []): string[] {
 }
 
 describe('no company that does not exist (package 2)', () => {
-  it('app/, components/ and lib/ never say "Humanity Ledger Corp", "Corporation", "Corp." or ledgeralert.corp', () => {
+  it('app/, components/ and lib/ never say "Ledger Corp", "Corporation", "Corp." or ledgeralert.corp', () => {
     const hits: string[] = [];
     for (const f of [...files('app'), ...files('components'), ...files('lib')]) {
       if (f.includes(`${path.sep}abi${path.sep}`)) continue;
       fs.readFileSync(f, 'utf8').split('\n').forEach((l, i) => {
-        if (/Humanity Ledger Corp|\bCorporation\b|\bCorp\.|ledgeralert\.corp/.test(l)) hits.push(`${f}:${i + 1}`);
+        if (/Ledger (Chat )?Corp\b|\bCorporation\b|\bCorp\.|ledgeralert\.corp/.test(l)) hits.push(`${f}:${i + 1}`);
       });
     }
     expect(hits).toEqual([]);
@@ -37,7 +37,7 @@ describe('no company that does not exist (package 2)', () => {
 
   it('emails sign with the trading name and link the legal notice, which names the provider (23 Dec 2026)', () => {
     const html = letterHtml({ label: 'a', title: 'b', body: ['c'] });
-    expect(html).toContain('Humanity Ledger · <a href="https://ledgerchat.org/docs/legal-notice"');
+    expect(html).toContain('Ledger Chat · <a href="https://ledgerchat.org/docs/legal-notice"');
     expect(html).not.toMatch(/S\.L\.|Ltd|Inc\.|Foundation/);
     expect(fs.readFileSync('lib/email.ts', 'utf8')).toMatch(/html: letterHtml\(letter\)/);
   });

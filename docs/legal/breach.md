@@ -52,14 +52,14 @@ Template (adapt to actual incident):
 
 ```
 To: [Lead DPA — e.g., AEPD for Spain, ICO for UK]
-Subject: Personal Data Breach Notification — Humanity Ledger
+Subject: Personal Data Breach Notification — Ledger Chat
 
 1. Nature of the breach: [description]
 2. Categories of data: [e.g., wallet addresses, email]
 3. Approximate number of individuals: [N]
 4. Likely consequences: [description]
 5. Measures taken/proposed: [description]
-6. Contact: humanityledger@icloud.com
+6. Contact: help@ledgerchat.org
 
 Date of discovery: [datetime]
 Date of this notification: [datetime]
@@ -72,7 +72,7 @@ Required when breach is **likely to result in high risk** to individuals (Art. 3
 Send in-app banner + email within 72 hours of authority notification:
 
 ```
-Subject: Important security notice — Humanity Ledger
+Subject: Important security notice — Ledger Chat
 
 We discovered a security incident on [date] that may have affected your account.
 What happened: [brief description]
@@ -80,7 +80,7 @@ What was exposed: [data categories]
 What we've done: [actions taken]
 What you should do: [e.g., change PIN, revoke sessions]
 
-Contact: humanityledger@icloud.com
+Contact: help@ledgerchat.org
 ```
 
 ## 6. Post-Incident (7 days)

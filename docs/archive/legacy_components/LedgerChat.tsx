@@ -2630,7 +2630,7 @@ export function LedgerChat({ forceAutoInit = false }: LedgerChatProps) {
                setInitError('Maximum device limit reached (10/10). Please clear cache or disconnect old devices.');
             }
           } else if (err?.name === 'ChunkLoadError' || errorMsg.includes('Loading chunk')) {
-            setInitError('Humanity Ledger module failed to load. Please check your network connection and reload the terminal.');
+            setInitError('Ledger Chat module failed to load. Please check your network connection and reload the terminal.');
           } else if (errorMsg.includes('No active wallet') || errorMsg.includes('connector') || errorMsg.includes('signMessage') || errorMsg.toLowerCase().includes('unknown signer')) {
             // If MetaMask/wagmi connector is present â†’ always show the actionable retry message.
             // Never show "desktop handshake" when the user has a direct wallet connected.

@@ -1,4 +1,4 @@
-# Humanity Ledger — VK pinning and monitoring
+# Ledger Chat — VK pinning and monitoring
 
 **Version 2.0 — 3 November 2026.** Replaces version 1.0 (31 October 2026), which described an on-chain VK registry behind a 14-day timelock in `HumanityTimeLockVault`, a 60-second alert path and client-side lifecycle enforcement against that registry. None of that exists: `HumanityTimeLockVault` is a dead-man switch vault and stores no VKs, and no registry contract is deployed.
 

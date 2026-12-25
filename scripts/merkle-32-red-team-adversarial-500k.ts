@@ -1,7 +1,7 @@
 /**
  * scripts/merkle-32-red-team-adversarial-500k.ts
  *
- * HUMANITY LEDGER PROTOCOL — RED TEAM ADVERSARIAL PENETRATION SUITE
+ * LEDGER CHAT PROTOCOL — RED TEAM ADVERSARIAL PENETRATION SUITE
  * 500,000 ADVANCED CRYPTOGRAPHIC PENETRATION & EXPLOIT SIMULATION TESTS
  *
  * Modeled against elite nation-state threat actors, black-hat syndicates,
@@ -202,7 +202,7 @@ class FastPRNG {
 // ─── MAIN 500,000 RED TEAM AUDIT ENGINE ─────────────────────────────────────
 async function runRedTeamAudit500k() {
   console.log('╔════════════════════════════════════════════════════════════════════════════════╗');
-  console.log('║  HUMANITY LEDGER PROTOCOL — 500,000 RED TEAM ADVERSARIAL EXPLOIT SIMULATIONS   ║');
+  console.log('║  LEDGER CHAT PROTOCOL — 500,000 RED TEAM ADVERSARIAL EXPLOIT SIMULATIONS   ║');
   console.log('║  Simulating Advanced Persistent Threats, Black-Hat Exploits & Quantum Fuzzing  ║');
   console.log('║  Target: Aztec L2 Native Depth-32 Merkle Tree (2^32 = 4,294,967,296 Identities)║');
   console.log('╚════════════════════════════════════════════════════════════════════════════════╝\n');

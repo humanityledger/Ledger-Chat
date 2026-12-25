@@ -1,8 +1,8 @@
-# Contributing to Humanity Ledger
+# Contributing to Ledger Chat
 
-This document establishes the technical standards, architectural review requirements, and invariant validation procedures for contributing to the Humanity Ledger protocol monorepo.
+This document establishes the technical standards, architectural review requirements, and invariant validation procedures for contributing to the Ledger Chat protocol monorepo.
 
-Because Humanity Ledger operates at the intersection of client side zero knowledge proof synthesis (Aztec / Noir / UltraHonk), cryptographic group state ratcheting (Messaging Layer Security / RFC 9420), and Layer 1 smart contract settlement, all contributions must satisfy strict mathematical rigor and empirical invariant testing.
+Because Ledger Chat operates at the intersection of client side zero knowledge proof synthesis (Aztec / Noir / UltraHonk), cryptographic group state ratcheting (Messaging Layer Security / RFC 9420), and Layer 1 smart contract settlement, all contributions must satisfy strict mathematical rigor and empirical invariant testing.
 
 > **Normative Specification:** [`docs/PROTOCOL_SPEC.md`](docs/PROTOCOL_SPEC.md)
 > **Constraint Completeness Analysis:** [`circuits/CONSTRAINT_COMPLETENESS.md`](circuits/CONSTRAINT_COMPLETENESS.md)
@@ -14,7 +14,7 @@ Because Humanity Ledger operates at the intersection of client side zero knowled
 
 ## 1. Monorepo Architecture and Code Ownership
 
-Unlike upstream Aztec development which spans separated repositories (`aztec-packages`, `noir`, `barretenberg`), Humanity Ledger maintains an integrated monorepo. Changes to core components affect interdependent cryptographic layers.
+Unlike upstream Aztec development which spans separated repositories (`aztec-packages`, `noir`, `barretenberg`), Ledger Chat maintains an integrated monorepo. Changes to core components affect interdependent cryptographic layers.
 
 Per [`.github/CODEOWNERS`](.github/CODEOWNERS), pull requests modifying the following paths require dedicated cryptographic and architectural review prior to merging:
 
@@ -180,6 +180,6 @@ Commits must follow structured prefixes indicating the modified package domain:
 
 ## 7. Contacts
 
-* **Protocol Communications and Security Inquiries:** `humanityledger@icloud.com` (see [`SECURITY.md`](SECURITY.md))
-* **Licensing and Legal:** `humanityledger@icloud.com` (see [`LICENSE`](LICENSE))
+* **Protocol Communications and Security Inquiries:** `help@ledgerchat.org` (see [`SECURITY.md`](SECURITY.md))
+* **Licensing and Legal:** `help@ledgerchat.org` (see [`LICENSE`](LICENSE))
 * **Repository:** [https://github.com/humanityledger/Ledger-Chat](https://github.com/humanityledger/Ledger-Chat)

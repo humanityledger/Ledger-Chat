@@ -3,16 +3,16 @@
 > **Protocol Standard:** HL-CVD-2026.1  
 > **Classification:** Public Security Advisory and Vulnerability Reporting Protocol  
 > **Status:** Active — Non Monetary Academic Disclosure Framework (Testnet Stage 1)  
-> **Security Contact:** `humanityledger@icloud.com`
+> **Security Contact:** `help@ledgerchat.org`
 
 ---
 
 ## 1. Disclosure Framework and Scope
 
-Humanity Ledger maintains an academic Coordinated Vulnerability Disclosure program. The protocol is currently deployed in Testnet Stage 1 across Aztec Testnet and Ethereum testnets.
+Ledger Chat maintains an academic Coordinated Vulnerability Disclosure program. The protocol is currently deployed in Testnet Stage 1 across Aztec Testnet and Ethereum testnets.
 
 > [!IMPORTANT]
-> **No Monetary Bounties Active:** Humanity Ledger does **not** offer cash rewards, token distributions, or financial compensation for vulnerability disclosures during Testnet Stage 1. All security research is evaluated under a non monetary academic disclosure framework. Participating researchers receive formal attribution, public acknowledgment in GitHub Security Advisories, and inclusion in the protocol Security Hall of Fame. A funded monetary bounty program is scheduled for deployment upon completion of external security audits and protocol mainnet capitalization.
+> **No Monetary Bounties Active:** Ledger Chat does **not** offer cash rewards, token distributions, or financial compensation for vulnerability disclosures during Testnet Stage 1. All security research is evaluated under a non monetary academic disclosure framework. Participating researchers receive formal attribution, public acknowledgment in GitHub Security Advisories, and inclusion in the protocol Security Hall of Fame. A funded monetary bounty program is scheduled for deployment upon completion of external security audits and protocol mainnet capitalization.
 
 ---
 
@@ -49,7 +49,7 @@ The following vectors are outside the protocol research scope:
 
 Researchers who identify potential security vulnerabilities should submit their findings privately:
 
-- **Transmission Channel:** Encrypted submission to `humanityledger@icloud.com` or via GitHub Private Security Advisories.
+- **Transmission Channel:** Encrypted submission to `help@ledgerchat.org` or via GitHub Private Security Advisories.
 - **Initial Acknowledgment:** Within 12 hours of report transmission.
 - **Technical Triage:** Formal reproduction and severity determination within 24 hours.
 - **Remediation SLA:** 
@@ -71,7 +71,7 @@ Valid vulnerability disclosures will receive:
 
 ## 6. Safe Harbor Agreement
 
-Humanity Ledger will not initiate legal action against security researchers who:
+Ledger Chat will not initiate legal action against security researchers who:
 
 1. Conduct research within the parameters of this policy.
 2. Refrain from modifying, exfiltrating, or disrupting private state data.

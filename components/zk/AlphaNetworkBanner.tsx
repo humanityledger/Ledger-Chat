@@ -8,8 +8,8 @@
  * at build time), so the bundle impact is zero in the default build.
  *
  * Purpose: inform users clearly that:
- *  - payments in the closed alpha use HLC, a test token with no monetary value (PA-1),
- *    on Aztec Alpha (Ethereum mainnet); network fees are paid in Fee Juice, which has value
+ *  - private payments are in cUSDC, which has value, on Aztec Alpha (Ethereum mainnet);
+ *    network fees are paid in Fee Juice, which has value too
  *  - the protocol has not been externally audited yet (G8 open)
  *  - value caps are in effect per NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS
  *
@@ -46,7 +46,7 @@ interface AlphaNetworkBannerProps {
 
 /**
  * Renders nothing on the test network.
- * On Aztec Alpha: shows a persistent "test token, no external audit" banner once per session.
+ * On Aztec Alpha: shows a persistent "real value, no external audit" banner once per session.
  */
 export function AlphaNetworkBanner({ className = '', variant = 'strip' }: AlphaNetworkBannerProps) {
   const t = useT();
@@ -72,7 +72,7 @@ export function AlphaNetworkBanner({ className = '', variant = 'strip' }: AlphaN
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-semibold text-[#8F5B00] leading-snug">
-              {PRIVATE_ASSET.test ? t("Aztec Alpha: HLC is a test token with no monetary value") : t("Aztec Alpha: payments in cUSDC move real value")}
+              {t("Aztec Alpha: payments in cUSDC move real value")}
             </p>
             <p className="mt-1 text-[12px] text-[#8F5B00] leading-relaxed">{t("Private payments run on {networkLabel} (Ethereum mainnet) with {phrase}. Network fees are paid in Fee Juice, which does have value. This software has had an internal security review, not an external audit. Every payment has a cap. Transactions cannot be reversed.", { networkLabel: t(networkLabel()), phrase: t(PRIVATE_ASSET.phrase) })}</p>
             <div className="mt-2 flex items-center gap-3">
@@ -109,7 +109,7 @@ export function AlphaNetworkBanner({ className = '', variant = 'strip' }: AlphaN
       <div className="flex items-center gap-2 min-w-0">
         <AlertTriangle size={13} strokeWidth={2} className="shrink-0" aria-hidden="true" />
         <span className="truncate">
-          {t("{0} · {value} · Fees in Fee Juice · No external audit", { 0: <strong className="font-semibold">{t("Aztec Alpha")}</strong>, value: PRIVATE_ASSET.test ? t("HLC test token, no value") : t("cUSDC, real value, capped") })}</span>
+          {t("{0} · {value} · Fees in Fee Juice · No external audit", { 0: <strong className="font-semibold">{t("Aztec Alpha")}</strong>, value: t("cUSDC, real value, capped") })}</span>
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <a

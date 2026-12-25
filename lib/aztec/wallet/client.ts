@@ -29,7 +29,6 @@ import { AZTEC_WALLET_CONFIG, FAUCET_AMOUNT, TOKEN_ORDER, assertNetworkAllowed, 
 import { deriveAccountKeys, deriveFeeJuiceClaimSecrets, deriveOxideDepositSalts, type WalletTypedData } from './keys';
 import { isValidAztecAddress } from '../grumpkin';
 import { parseAmountText, parseUnits } from './amounts';
-import { issueCap, recordedAdmin } from '../token-issuer';
 import { loadBalanceBaseline, loadLocalActivity, mergeActivity, pendingOutcome, saveBalanceBaseline, staleProvingOutcome, stampFirstSeen, trackNoteReceipts, upsertActivity, type Activity, type ActivityKind } from './history';
 import { paymentReason, reportPayment } from './payment-report';
 import { assertFeeChoice, identifyNode } from '../fees';
@@ -716,131 +715,6 @@ class PrivateWallet {
   }
 
   /* ------------------------------------------------------------- Fee Juice */
-
-  /**
-   * R1, operator only: the first private payment on Alpha with a token this account issues.
-   *
-   * The recorded HLC (deployments/aztec-mainnet.json) has an admin key nobody holds any more, so no
-   * HLC can ever be minted. This deploys a fresh standard Token with THIS account as admin, mints
-   * `mint` to this account's PRIVATE balance, and pays `pay` privately to `to`. Every step pays its
-   * fee in Fee Juice. The new token's address is kept on this device (public data, no secret) so a
-   * reload resumes after the deploy instead of deploying twice. Returns the transaction hashes.
-   */
-  async firstPaymentWithNewToken(
-    opts: { name: string; symbol: string; decimals: number; mint: string; pay: string; to: string },
-    onStep?: (step: 'deploy' | 'mint' | 'pay', info: { token?: string; txHash?: string }) => void,
-  ): Promise<{ token: string; deployTx?: string; mintTx: string; payTx: string }> {
-    if (AZTEC_WALLET_CONFIG.network !== 'mainnet') throw new Error('This tool is for Aztec Alpha only.');
-    await assertNewValueAllowed();
-    const ctx = this.agreementContext();
-    const sdk = this.sdk!;
-    const me = ctx.me;
-    const target = await this.validAddress(opts.to);
-    if (target.equals?.(me)) throw new Error('Pay another account, not your own.');
-    const mintUnits = parseUnits(opts.mint, opts.decimals);
-    const payUnits = parseUnits(opts.pay, opts.decimals);
-    if (mintUnits <= 0n || payUnits <= 0n || payUnits > mintUnits) throw new Error('The payment must be more than 0 and no more than the amount issued.');
-    if (mintUnits > issueCap(opts.decimals)) throw new Error('Issue at most 1,000 at a time.');
-    const artifact = sdk.TokenContract.artifact;
-    const KEY = `hl:r1-token:${me.toString().toLowerCase()}`;
-    const txOf = (r: any) => (r?.txHash?.toString?.() ?? (r?.txHash ? String(r.txHash) : ''));
-    const withFee = async (label: string, kind: ActivityKind, send: (fee: any) => Promise<any>) => {
-      const { fee, consumes } = await this.resolveFee();
-      const receipt = await this.sendAndWait(() => send(fee), `${label}-${Date.now()}`, kind);
-      if (!receipt) throw new Error(this.snapshot.activity[0]?.error || `The ${label} transaction failed. Nothing more was sent.`);
-      if (consumes) this.dropClaim(consumes);
-      return receipt;
-    };
-
-    // 1. Deploy (or resume with the token deployed earlier from this device).
-    let token = '';
-    let deployTx: string | undefined;
-    try { token = localStorage.getItem(KEY) || ''; } catch { /* not kept */ }
-    if (!token) {
-      const [{ Contract, DeployMethod }, { randomField }] = await Promise.all([import('@aztec-labs/aztec.js/contracts'), import('../random')]);
-      const args = [me, opts.name, opts.symbol, opts.decimals];
-      const salt = randomField();
-      // Universal deployment: the address does not depend on the deployer and is known before sending.
-      const expected = await sdk.getContractInstanceFromInstantiationParams(artifact, { constructorArgs: args, salt, deployer: sdk.AztecAddress.ZERO });
-      token = expected.address.toString();
-      onStep?.('deploy', { token });
-      const deployment = (DeployMethod as any).create(
-        ctx.wallet,
-        { artifact, args, postDeployCtor: (instance: any, w: any) => (Contract as any).at(instance.address, artifact, w) },
-        { salt, universalDeploy: true },
-      );
-      const r = await withFee('token-deploy', 'deploy', (fee) => deployment.send({ from: me, fee, wait: sdk.NO_WAIT }));
-      deployTx = txOf(r);
-      try { localStorage.setItem(KEY, token); } catch { /* not kept */ }
-      onStep?.('deploy', { token, txHash: deployTx });
-    }
-    const addr = sdk.AztecAddress.fromStringUnsafe(token);
-    try {
-      const instance = await this.node.getContract(addr);
-      if (instance) await this.wallet.registerContract(instance, artifact);
-    } catch { /* already known to this wallet */ }
-    const contract = sdk.TokenContract.at(addr, this.wallet);
-
-    // 2. Issue privately to this account.
-    onStep?.('mint', { token });
-    const fn = artifact.functions?.find((f: any) => f.name === 'mint_to_private');
-    const mintCall = fn?.parameters?.length === 3 ? contract.methods.mint_to_private(me, me, mintUnits) : contract.methods.mint_to_private(me, mintUnits);
-    const mintTx = txOf(await withFee('issue', 'issue', (fee) => mintCall.send({ from: me, fee, wait: sdk.NO_WAIT })));
-    onStep?.('mint', { token, txHash: mintTx });
-
-    // 3. Pay privately.
-    onStep?.('pay', { token });
-    const payTx = txOf(await withFee('send', 'send', (fee) => contract.methods.transfer(target, payUnits).send({ from: me, fee, wait: sdk.NO_WAIT })));
-    onStep?.('pay', { token, txHash: payTx });
-    return { token, deployTx, mintTx, payTx };
-  }
-
-  /**
-   * Operator only, on Aztec Alpha: deploys the HLC Test Token with this account as admin, and
-   * nothing else (no issue, no payment). Universal deployment, like the HLC of 14/11/2026, so the
-   * address is known before sending. The address is kept on this device under its own key, so a
-   * reload never deploys a second time. The operator signs in their own wallet; then the read-only
-   * preflight confirms name, decimals and class before the token is recorded
-   * (docs/alpha/HLC_REDEPLOY_RUNBOOK.md).
-   */
-  async deployHlcTestToken(
-    meta: { name: string; symbol: string; decimals: number },
-    onStep?: (info: { token: string; txHash?: string }) => void,
-  ): Promise<{ token: string; deployTx?: string; resumed: boolean }> {
-    if (AZTEC_WALLET_CONFIG.network !== 'mainnet') throw new Error('This tool is for Aztec Alpha only.');
-    if (new TextEncoder().encode(meta.name).length > 31 || new TextEncoder().encode(meta.symbol).length > 31) throw new Error('Name and symbol hold at most 31 bytes.');
-    await assertNewValueAllowed();
-    const ctx = this.agreementContext();
-    const sdk = this.sdk!;
-    const me = ctx.me;
-    const KEY = `hl:hlc-test-token:${me.toString().toLowerCase()}`;
-    let kept = '';
-    try { kept = localStorage.getItem(KEY) || ''; } catch { /* not kept */ }
-    if (kept) {
-      onStep?.({ token: kept });
-      return { token: kept, resumed: true };
-    }
-    const artifact = sdk.TokenContract.artifact;
-    const [{ Contract, DeployMethod }, { randomField }] = await Promise.all([import('@aztec-labs/aztec.js/contracts'), import('../random')]);
-    const args = [me, meta.name, meta.symbol, meta.decimals];
-    const salt = randomField();
-    const expected = await sdk.getContractInstanceFromInstantiationParams(artifact, { constructorArgs: args, salt, deployer: sdk.AztecAddress.ZERO });
-    const token = expected.address.toString();
-    onStep?.({ token });
-    const deployment = (DeployMethod as any).create(
-      ctx.wallet,
-      { artifact, args, postDeployCtor: (instance: any, w: any) => (Contract as any).at(instance.address, artifact, w) },
-      { salt, universalDeploy: true },
-    );
-    const { fee, consumes } = await this.resolveFee();
-    const receipt = await this.sendAndWait(() => deployment.send({ from: me, fee, wait: sdk.NO_WAIT }), `hlc-test-token-${Date.now()}`, 'deploy');
-    if (!receipt) throw new Error(this.snapshot.activity[0]?.error || 'The deploy transaction failed. Nothing more was sent.');
-    if (consumes) this.dropClaim(consumes);
-    const deployTx = (receipt as any)?.txHash?.toString?.() ?? ((receipt as any)?.txHash ? String((receipt as any).txHash) : undefined);
-    try { localStorage.setItem(KEY, token); } catch { /* not kept */ }
-    onStep?.({ token, txHash: deployTx });
-    return { token, deployTx, resumed: false };
-  }
 
   private claimMethod(c: FeeJuiceClaim) {
     const sdk = this.sdk!;
@@ -1832,32 +1706,6 @@ class PrivateWallet {
     const addr = this.sdk!.AztecAddress.fromStringUnsafe(value.trim());
     if (!(await addr.isValid())) throw new Error('That Aztec address is not valid. Check it and try again.');
     return addr;
-  }
-
-  /** Tokens this account may issue on Alpha: it is the admin recorded in deployments/aztec-mainnet.json. */
-  issuableTokens(): TokenKey[] {
-    if (AZTEC_WALLET_CONFIG.network !== 'mainnet' || !this.me || this.snapshot.phase !== 'ready') return [];
-    const me = String(this.me.toString()).toLowerCase();
-    return AZTEC_WALLET_CONFIG.tokens.filter((t) => recordedAdmin(t.address) === me).map((t) => t.key);
-  }
-
-  /**
-   * Issues `amount` of a token into this account's PRIVATE balance (Alpha, admin only, capped).
-   * The token contract checks the minter again; this only keeps the button from being offered to others.
-   */
-  async issue(key: TokenKey, amount: string) {
-    await assertNewValueAllowed();
-    if (!this.issuableTokens().includes(key)) throw new Error('Only the account that issues this token can mint it.');
-    const { decimals } = tokenConfig(key);
-    const units = parseAmountText(amount, decimals);
-    if (units <= 0n) throw new Error('Enter an amount to issue.');
-    if (units > issueCap(decimals)) throw new Error('That is more than one issue may create. Use a smaller amount.');
-    const me = this.me;
-    return this.run('issue', key, units, undefined, (c) => {
-      // Standard Token: mint_to_private(to, amount); older releases took (from, to, amount).
-      const fn = c.artifact?.functions?.find((f: any) => f.name === 'mint_to_private');
-      return fn?.parameters?.length === 3 ? c.methods.mint_to_private(me, me, units) : c.methods.mint_to_private(me, units);
-    });
   }
 
   /** Mints test tokens to your public balance. Test network only; the tokens have no value. */
