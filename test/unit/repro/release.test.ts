@@ -80,15 +80,18 @@ describe('checking a site from outside', () => {
   let origin: string;
   let html: string;
   let change: Record<string, string>;
+  let signedIn: string;
   beforeEach(async () => {
     await write();
+    signedIn = '';
     html = '<script src="/_next/static/chunks/main-1.js"></script><script src="/i18n/es.0123456789abcdef.js"></script><script>1</script>';
     change = {};
     const files = releaseFiles(dir);
     server = createServer((q, r) => {
       const at = q.url!;
-      if (['/', '/connect', '/docs/security'].includes(at)) return r.end(html);
+      if (['/', '/connect', '/docs/bn254'].includes(at)) return r.end(html);
       if (at === RELEASE_PATH) return r.end(change[at] ?? readFileSync(join(dir, 'public', at)));
+      if (at === signedIn) { r.statusCode = 303; r.setHeader('location', '/connect'); return r.end(); }
       if (!(at in files) || change[at] === '') { r.statusCode = 404; return r.end(); }
       return r.end(change[at] ?? readFileSync(join(dir, at.startsWith('/_next/') ? `.next/${at.slice(7)}` : `public${at}`)));
     });
@@ -124,6 +127,13 @@ describe('checking a site from outside', () => {
     const r = await check(before.root);
     expect(r.code).toBe(1);
     expect(r.out).toContain('the root is not the expected one');
+  });
+
+  it('says which scripts it could not see, and never excuses one of the build', async () => {
+    signedIn = '/sw.js';
+    expect(await check()).toMatchObject({ code: 0, out: expect.stringContaining('not looked at: /sw.js') });
+    signedIn = '/_next/static/chunks/main-1.js';
+    expect(await check()).toMatchObject({ code: 1, out: expect.stringContaining('missing    /_next/static/chunks/main-1.js') });
   });
 
   it('says so when there is no list', async () => {
