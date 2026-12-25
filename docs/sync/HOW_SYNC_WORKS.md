@@ -16,7 +16,7 @@ Estado: 2 de diciembre de 2026. Para qué y por qué: `docs/architecture/MULTI_D
 1. `/connect`: ZKPassport ya hecho. El dispositivo antiguo aprueba la device key; el aviso le llega por el evento `devkey`, o en ≤ 30 s por sondeo.
 2. `Client.create` crea una **instalación XMTP nueva** de la misma inbox. Si la inbox está en 10/10, se revocan las más antiguas (`revokeXMTPInstallations`).
 3. `useOwnDevicesCoverage` → `DeviceSyncService`:
-   - `bootstrap(peers)`: un DM con cada contacto de `/api/chat/contacts`; XMTP lo une al DM existente y la lista de chats aparece.
+   - `bootstrap(peers)`: una sincronización, una vez por instalación. La lista de chats sale de los contactos del servidor y cada chat se abre solo con el primer mensaje, también con el teléfono cerrado: cuando escribe la otra persona, su SDK añade antes los aparatos nuevos (lo mira como mucho cada 5 s), y cuando escribe este, XMTP une su conversación a la que ya tenían. Hasta el 25-dic-2026 abría además un DM con cada contacto: no llegó a terminar nunca y dejaba parado lo que viene después (`scripts/xmtp/new-device.mjs`).
    - `cover()`: cada 20 s mientras falte algo y cada 2 min en reposo. Añade mis otras instalaciones a cada grupo y manda una señal oculta a los DM.
    - Al arrancar, antes de abrir sus chats y una sola vez por instalación, el dispositivo nuevo llama a `POST /api/chat/devices/announce` (sin cuerpo). El servidor manda el evento `devices` a la misma cuenta y a nadie más. Si el servidor no responde, se repite en la siguiente vuelta.
    - Mientras `bootstrap` abre los chats, la lista de chats lo dice (`SyncStatusStrip`, `lib/sync/device-setup.ts`): "abriendo tus N chats", luego "tus chats ya están aquí" durante 12 s, o "algunos no se han podido abrir" (reintento cada ~1 min). Con el SDK 5.2 el texto dice que los mensajes anteriores se quedan en los otros dispositivos (R1); solo con historial nativo activo dice que llegan.
@@ -42,9 +42,9 @@ Las variables `NEXT_PUBLIC_*` se fijan al compilar: además de en Railway, tiene
 
 ## 5. Diagnóstico: "en el móvil falta un chat"
 
-1. En el móvil, `localStorage.setItem('hl.debug.sync','1')` y recargar. En la consola, buscar `[hl-sync] boot` (contactos abiertos) y `[hl-sync] full` (todo cubierto).
+1. En el móvil, `localStorage.setItem('hl.debug.sync','1')` y recargar. En la consola, buscar `[hl-sync] boot` (primera sincronización hecha) y `[hl-sync] full` (todo cubierto).
 2. ¿El chat es un grupo? Hace falta un miembro en línea, o el PC abierto, para que `cover` añada el móvil. Abrir el PC y esperar ≤ 20 s.
-3. ¿Es un DM con alguien que no está en `/api/chat/contacts`? `bootstrap` solo conoce la lista del servidor: el chat aparece cuando llega un mensaje, o con `cover` desde el PC.
+3. ¿Es un DM con alguien que no está en `/api/chat/contacts`? La lista sale de ahí: el chat aparece cuando llega un mensaje, o con `cover` desde el PC.
 4. ¿Faltan mensajes antiguos? Es el riesgo residual R1 (`SIMULTANEITY_CLOSURE_PLAN.md` §6): hace falta el SDK nuevo, el flag y otro dispositivo en línea.
 5. Mirar `/api/status/alpha` → `sync.counts`: muchos `cover_missing` sin `full_*` indican que la cobertura no termina.
 

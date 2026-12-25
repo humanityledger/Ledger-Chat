@@ -28,10 +28,10 @@
  *      - POOL conversations at a time. A conversation still missing a device is retried on its own
  *        after RETRY_MS, up to MAX_SIGNALS signals per set of devices;
  *      - done only when no conversation is missing a device.
- *   2. Bootstrap, on a new device (bootstrapNewDevice): for each chat partner on the server's list
- *      (/api/chat/contacts) without a DM here, find or create one. XMTP stitches it with the existing
- *      DM, and its welcome reaches every installation of both people. The chats then appear here
- *      without waiting for an older device.
+ *   2. First sync, on a new device (bootstrapNewDevice): what the network already has for it. The chat list comes from
+ *      the server's contacts, and each chat opens here with the first message: when the other person writes, their SDK
+ *      adds this device before sending, and when this one writes, XMTP joins it to the chat they already had. Neither
+ *      waits for an older device (scripts/xmtp/new-device.mjs, with the real SDK and the phone closed).
  *
  * Old messages (from before a device existed) are not covered here. That is XMTP history sync, which
  * comes with SDK 8 (`sendSyncRequest` and archives; docs/xmtp/SELF_HOSTED_MIGRATION.md, phase 1).
@@ -64,8 +64,6 @@ const store = (): KV | null => {
 const DONE_KEY = (inbox: string) => `hl.own-inst.v1.${inbox.toLowerCase()}`;
 const SIGNALS_KEY = (inbox: string) => `hl.own-inst.signals.v2.${inbox.toLowerCase()}`;
 const BOOT_KEY = (inst: string) => `hl.own-inst.boot.v1.${inst}`;
-/** D01: how far the bootstrap got through the partner list, so the next run goes on from there. */
-const BOOT_CURSOR_KEY = (inst: string) => `hl.own-inst.boot.cursor.${inst}`;
 /** D02: where the coverage stopped in the conversation list, for this set of devices. */
 const COVER_CURSOR_KEY = (inbox: string) => `hl.own-inst.cursor.v1.${inbox.toLowerCase()}`;
 /** D03: the history request, marked only once it was sent; failures are counted for the retries. */
@@ -243,17 +241,10 @@ export function coverOwnInstallations(client: any, kv: KV | null = store(), now:
 
 /** Sync timeout before a new device looks for its DMs. */
 export const BOOTSTRAP_SYNC_MS = 20_000;
-/**
- * No answer about one person in this long counts as a failure, tried again on the next run. The SDK can leave a
- * question without an answer for ever, and whatever waited for it (the other chats, adding this person's other
- * devices, the earlier messages) never ran.
- */
-export const BOOTSTRAP_PEER_MS = 20_000;
-
 const within = <T,>(p: Promise<T>, ms: number): Promise<T> =>
   Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 
-/** Pulls this inbox's conversations (welcomes included) before any DM is looked up. False if it could not. */
+/** Pulls this inbox's conversations (welcomes included). False if it could not. */
 async function syncBeforeBootstrap(conv: any): Promise<boolean> {
   if (typeof conv?.syncAll === 'function') {
     try { await within(Promise.resolve(conv.syncAll([0, 1])), BOOTSTRAP_SYNC_MS); return true; } catch { /* try sync() */ }
@@ -264,97 +255,36 @@ async function syncBeforeBootstrap(conv: any): Promise<boolean> {
   return false;
 }
 
-/** Inbox ids of everyone this installation already has a DM with, duplicates included. */
-async function knownDmPeers(conv: any): Promise<Set<string>> {
-  const out = new Set<string>();
-  if (typeof conv?.listDms !== 'function') return out;
-  let dms: any[] = [];
-  try { dms = (await conv.listDms({ includeDuplicateDms: true })) ?? []; } catch {
-    try { dms = (await conv.listDms()) ?? []; } catch { return out; }
-  }
-  for (const d of dms) {
-    try {
-      const id = typeof d?.peerInboxId === 'function' ? await d.peerInboxId() : d?.peerInboxId;
-      if (id) out.add(String(id).toLowerCase());
-    } catch { /* one DM does not stop the rest */ }
-  }
-  return out;
-}
-
 let booting: Promise<number> | null = null;
-/** The last bootstrap run in this tab: partners on the list, DMs opened, opens that failed. */
+/** The last run in this tab: contacts on the list, and all of them as failed when the sync could not be made. */
 let lastBoot: { partners: number; created: number; failed: number } | null = null;
 export const lastBootstrapResult = () => lastBoot;
-/** True once this installation opened a DM with every partner on the server's list. */
+/** True once this installation has made its first sync. */
 export const isBootstrapDone = (client: any, kv: KV | null = store()): boolean => {
   const inst = normInstallation(client?.installationId);
   return !!inst && kv?.getItem(BOOT_KEY(inst)) === 'done';
 };
 
 /**
- * On a device new to this inbox: a DM with each chat partner on the server's list, found or created,
- * so every chat appears here without waiting for an older device. Repeats until every partner has a
- * DM here (once per installation), at most `limit` partners per run, POOL at a time.
+ * On a device new to this inbox: one sync of its conversations, once per installation. Then the caller goes on to what
+ * matters more: adding the person's other devices to every chat and asking them for the earlier messages.
+ *
+ * From 1 to 25 Dec 2026 it also opened a DM with every contact. It asked the SDK about each one with a value it does not
+ * answer, not even with an error, so it never ended, and what comes after it waited for ever. Mended, it was worse than
+ * useless: hundreds of requests from each new device, a chat left with nobody in it if the network failed halfway,
+ * and blocked people contacted again. Every chat already opens by itself (see the header), so it is gone.
  */
-export function bootstrapNewDevice(client: any, peers: readonly string[], kv: KV | null = store(), limit = 200): Promise<number> {
+export function bootstrapNewDevice(client: any, peers: readonly string[], kv: KV | null = store()): Promise<number> {
   if (booting) return booting;
   booting = (async () => {
     const inst = normInstallation(client?.installationId);
-    const conv = client?.conversations;
-    if (!inst || !conv || typeof client.findInboxIdByIdentifier !== 'function' || typeof conv.newDm !== 'function') return 0;
-    if (kv?.getItem(BOOT_KEY(inst)) === 'done') return 0;
+    if (!inst || !client?.conversations || kv?.getItem(BOOT_KEY(inst)) === 'done') return 0;
     const t0 = Date.now();
-    // D01 (18 Dec 2026): the whole list, `limit` partners per run from a saved cursor. Only the first
-    // 200 used to be opened and the bootstrap marked done, so partners past 200 never appeared here.
-    const everyone = [...new Set(peers.map((p) => String(p || '').toLowerCase()).filter((p) => /^0x[0-9a-f]{40}$/.test(p)))].sort();
-    let start = 0;
-    try {
-      const c = JSON.parse(kv?.getItem(BOOT_CURSOR_KEY(inst)) ?? 'null');
-      if (c && Number.isInteger(c.offset) && c.offset > 0 && c.offset < everyone.length && c.total === everyone.length) start = c.offset;
-    } catch { /* unreadable: from the start */ }
-    const list = everyone.slice(start, start + limit);
-    // 18 Dec 2026: the DM was looked up BEFORE any sync. A new installation's local database is
-    // empty, so nothing was found and a NEW DM was created with every partner, on every new device
-    // or browser: six devices, six DMs with the same person, six lines in the chat list. Now the
-    // conversations are synced first; if that fails nothing is created (the next run tries again).
-    const synced = await syncBeforeBootstrap(conv);
-    if (!synced) {
-      lastBoot = { partners: list.length, created: 0, failed: list.length };
-      log('bootstrap', { partners: list.length, created: 0, failed: list.length, reason: 'sync_failed' });
-      return 0;
-    }
-    const known = await knownDmPeers(conv);
-    let created = 0;
-    let failed = 0;
-    await pool(list, POOL, async (peer) => {
-      try {
-        // 'Ethereum' in words (25 Dec 2026). It was the number 0, which this SDK does not answer at all: since 1 Dec
-        // a new device opened no chat of its own. scripts/xmtp/new-device.mjs asks the real SDK.
-        const inboxId = await within(Promise.resolve(client.findInboxIdByIdentifier({ identifier: peer, identifierKind: 'Ethereum' })), BOOTSTRAP_PEER_MS);
-        if (!inboxId) return; // not on XMTP: nothing to open
-        if (known.has(String(inboxId).toLowerCase())) return;
-        const have = await within(Promise.resolve(conv.getDmByInboxId?.(inboxId)), BOOTSTRAP_PEER_MS).catch(() => null);
-        if (have) return;
-        const dm: any = await within(Promise.resolve(conv.newDm(inboxId)), BOOTSTRAP_PEER_MS);
-        // The new DM becomes the most recent one between the two people (XMTP stitching).
-        await within(Promise.resolve(dm?.send?.(OWN_DEVICE_SIGNAL)), BOOTSTRAP_PEER_MS).catch(() => {});
-        created++;
-      } catch {
-        failed++;
-      }
-    });
-    // A page with a failure is tried again from the same place; done only after the last page.
-    if (!failed) {
-      const next = start + list.length;
-      if (next >= everyone.length) kv?.setItem(BOOT_KEY(inst), 'done');
-      else kv?.setItem(BOOT_CURSOR_KEY(inst), JSON.stringify({ offset: next, total: everyone.length }));
-    }
-    lastBoot = { partners: list.length, created, failed };
-    if (created || failed) {
-      await Promise.resolve(conv.syncAll?.([0, 1])).catch(() => {});
-      log('bootstrap', { partners: list.length, created, failed, ms: Date.now() - t0 });
-    }
-    return created;
+    const synced = await syncBeforeBootstrap(client.conversations);
+    if (synced) kv?.setItem(BOOT_KEY(inst), 'done');
+    lastBoot = { partners: peers.length, created: 0, failed: synced ? 0 : peers.length };
+    log('bootstrap', { partners: peers.length, synced, ms: Date.now() - t0 });
+    return 0;
   })().finally(() => { booting = null; });
   return booting;
 }

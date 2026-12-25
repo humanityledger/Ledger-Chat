@@ -5,17 +5,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import {
-  __resetOwnInstallationsForTests, BOOTSTRAP_PEER_MS, bootstrapNewDevice, lastBootstrapResult, coverOwnInstallations, missingOwnInstallations, ownInstallKey,
+  __resetOwnInstallationsForTests, BOOTSTRAP_SYNC_MS, bootstrapNewDevice, isBootstrapDone, lastBootstrapResult, coverOwnInstallations, missingOwnInstallations, ownInstallKey,
   MAX_SIGNALS, OWN_DEVICE_SIGNAL, POOL, RETRY_MS, pool,
 } from '@/lib/xmtp/own-installations';
-
-/**
- * As browser-sdk 5.2.0 does it: the kind in words, or no answer at all, not even an error (asked of the real one by
- * scripts/xmtp/new-device.mjs). The ones these tests had before answered anything, and hid for 25 days that a new
- * device opened no chat.
- */
-const asTheSdk = <T,>(find: (identifier: string) => T) => ({ identifier, identifierKind }: { identifier: string; identifierKind: unknown }): Promise<T> =>
-  (identifierKind === 'Ethereum' ? Promise.resolve(find(identifier)) : new Promise<T>(() => {}));
 
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
 const twoDevices = { inboxState: async () => ({ installations: [{ id: 'aa' }, { id: 'bb' }] }) };
@@ -116,86 +108,35 @@ describe('a person’s devices in every conversation', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('a new device opens a DM with every chat partner it has none with, then pulls all chats', async () => {
-    const peers = ['0x' + '1'.repeat(40), '0x' + '2'.repeat(40), '0x' + '3'.repeat(40), 'not-an-address'];
-    const sent: string[] = [];
-    const created: string[] = [];
-    const client = {
-      installationId: 'bb',
-      findInboxIdByIdentifier: asTheSdk((identifier) => (identifier.endsWith('3') ? null : `inbox-${identifier.slice(-1)}`)),
-      conversations: {
-        getDmByInboxId: async (id: string) => (id === 'inbox-1' ? { id: 'have' } : null),
-        newDm: async (id: string) => { created.push(id); return { send: async (t: string) => { sent.push(t); } }; },
-        syncAll: vi.fn(async () => {}),
-      },
-    };
+  it('a new device makes one sync and goes on: it opens no chat and asks about nobody (25 Dec 2026)', async () => {
+    const asked = vi.fn();
+    // Whatever is not a sync is refused: this step used to create a DM with every contact.
+    const refuse = new Proxy({ installationId: 'bb', conversations: new Proxy({ syncAll: vi.fn(async () => {}) } as any, { get: (t, k) => (k in t ? t[k] : (asked(k), undefined)) }) } as any, { get: (t, k) => (k in t ? t[k] : (asked(k), undefined)) });
+    const kv = mem(), peers = ['1', '2', '3'].map((n) => '0x' + n.repeat(40));
+    expect(isBootstrapDone(refuse, kv)).toBe(false);
+    await bootstrapNewDevice(refuse, peers, kv);
+    expect(refuse.conversations.syncAll).toHaveBeenCalledExactlyOnceWith([0, 1]);
+    expect(isBootstrapDone(refuse, kv)).toBe(true);
+    expect(lastBootstrapResult()).toEqual({ partners: 3, created: 0, failed: 0 });
+    await bootstrapNewDevice(refuse, peers, kv); // once per installation
+    expect(refuse.conversations.syncAll).toHaveBeenCalledOnce();
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it('a new device whose sync fails, or never answers, tries again later, and what comes after is not held', async () => {
+    const offline = { installationId: 'dd', conversations: { syncAll: async () => { throw new Error('offline'); }, sync: async () => { throw new Error('offline'); } } };
     const kv = mem();
-    expect(await bootstrapNewDevice(client, peers, kv)).toBe(1);
-    expect(created).toEqual(['inbox-2']);
-    expect(sent).toEqual([OWN_DEVICE_SIGNAL]);
-    expect(client.conversations.syncAll).toHaveBeenCalledWith([0, 1]);
-    expect(await bootstrapNewDevice(client, peers, kv)).toBe(0); // once per installation
-  });
-
-  it('18 Dec 2026: a new device syncs before looking, so it never creates a second DM with someone', async () => {
-    const peers = ['0x' + '1'.repeat(40), '0x' + '2'.repeat(40)];
-    let synced = false;
-    const created: string[] = [];
-    const order: string[] = [];
-    const client = {
-      installationId: 'cc',
-      findInboxIdByIdentifier: asTheSdk((identifier) => `inbox-${identifier.slice(-1)}`),
-      conversations: {
-        // An empty local database until the sync brings the existing DMs (with a duplicate of inbox-1).
-        syncAll: vi.fn(async () => { order.push('sync'); synced = true; }),
-        listDms: vi.fn(async () => { order.push('list'); return synced ? [{ peerInboxId: async () => 'INBOX-1' }, { peerInboxId: async () => 'inbox-1' }, { peerInboxId: () => 'inbox-2' }] : []; }),
-        getDmByInboxId: async () => null,
-        newDm: async (id: string) => { created.push(id); return { send: async () => {} }; },
-      },
-    };
-    expect(await bootstrapNewDevice(client, peers, mem())).toBe(0);
-    expect(created).toEqual([]);
-    expect(order[0]).toBe('sync');
-  });
-
-  it('a new device whose sync fails creates nothing and tries again later', async () => {
-    const created: string[] = [];
-    const client = {
-      installationId: 'dd',
-      findInboxIdByIdentifier: asTheSdk(() => 'inbox-9'),
-      conversations: {
-        syncAll: async () => { throw new Error('offline'); },
-        sync: async () => { throw new Error('offline'); },
-        getDmByInboxId: async () => null,
-        newDm: async (id: string) => { created.push(id); return { send: async () => {} }; },
-      },
-    };
-    const kv = mem();
-    expect(await bootstrapNewDevice(client, ['0x' + '9'.repeat(40)], kv)).toBe(0);
-    expect(created).toEqual([]);
-    expect(kv.getItem('hl.own-inst.boot.v1.dd')).not.toBe('done');
-  });
-
-  it('25 Dec 2026: a contact the SDK never answers about stops neither the others nor what comes after', async () => {
+    await bootstrapNewDevice(offline, ['0x' + '9'.repeat(40)], kv);
+    expect(isBootstrapDone(offline, kv)).toBe(false);
+    expect(lastBootstrapResult()).toMatchObject({ failed: 1 });
     vi.useFakeTimers();
     try {
-      const created: string[] = [];
-      const client = {
-        installationId: 'ee',
-        findInboxIdByIdentifier: async ({ identifier }: { identifier: string }) => (identifier.endsWith('1') ? new Promise<string>(() => {}) : `inbox-${identifier.slice(-1)}`),
-        conversations: {
-          syncAll: async () => {}, listDms: async () => [], getDmByInboxId: async () => null,
-          // Neither does it about opening the chat of the third one.
-          newDm: async (id: string) => { if (id === 'inbox-3') return new Promise<any>(() => {}); created.push(id); return { send: async () => {} }; },
-        },
-      };
-      const kv = mem();
-      const run = bootstrapNewDevice(client, ['1', '2', '3', '4'].map((n) => '0x' + n.repeat(40)), kv);
-      await vi.advanceTimersByTimeAsync(3 * BOOTSTRAP_PEER_MS);
-      expect(await run).toBe(2);
-      expect(created.sort()).toEqual(['inbox-2', 'inbox-4']);
-      expect(lastBootstrapResult()).toMatchObject({ created: 2, failed: 2 });
-      expect(kv.getItem('hl.own-inst.boot.v1.ee')).not.toBe('done'); // tried again on the next run
+      const silent = { installationId: 'ee', conversations: { syncAll: () => new Promise(() => {}), sync: () => new Promise(() => {}) } };
+      let ended = false;
+      void bootstrapNewDevice(silent, ['0x' + '9'.repeat(40)], kv).then(() => { ended = true; });
+      await vi.advanceTimersByTimeAsync(2 * BOOTSTRAP_SYNC_MS + 100);
+      expect(ended).toBe(true);
+      expect(isBootstrapDone(silent, kv)).toBe(false);
     } finally { vi.useRealTimers(); }
   });
 

@@ -21,8 +21,10 @@ Revisión interna. No sustituye a una auditoría externa.
 | Id | Gravedad | Qué ve la persona | Estado | Propuesta | Test |
 |---|---|---|---|---|---|
 | C1-001 | Bloqueante | El móvil cierra la app mientras guarda un mensaje y los chats no vuelven a abrirse en ese dispositivo, aunque siguen ahí | Fusionado el 25-dic | #835 | `test/unit/xmtp/db-rollback.test.ts`, `scripts/xmtp/cut-writes.mjs`, `scripts/xmtp/rollback-browser.mjs` |
-| C1-005 | Alto | Si la reparación de C1-001 no podía terminar, el motor arrancaba igual y podía dañar la base sin avisar | Arreglado, pendiente de fusionar | «El motor de mensajes no arranca sobre una reparación sin terminar» | `test/unit/xmtp/db-lock.test.ts`, `scripts/xmtp/rollback-browser.mjs` |
-| C1-004 | Alto | Un aparato nuevo no abría por sí solo los chats con los contactos y podía quedarse en «Preparando tus chats», desde el 1 de diciembre | Arreglado, pendiente de fusionar | #842 | `scripts/xmtp/new-device.mjs`, `test/unit/xmtp/own-installations.test.ts` |
+| C1-005 | Alto | Si la reparación de C1-001 no podía terminar, el motor arrancaba igual y podía dañar la base sin avisar | Arreglado, pendiente de fusionar | #847 | `test/unit/xmtp/db-lock.test.ts`, `scripts/xmtp/rollback-browser.mjs` |
+| C1-004 | Alto | Un aparato nuevo se quedaba parado en su primer paso desde el 1 de diciembre, y detrás esperaban los demás: añadirlo a los chats y pedir los mensajes anteriores | Arreglado, pendiente de fusionar | #842 | `scripts/xmtp/new-device.mjs`, `test/unit/xmtp/own-installations.test.ts` |
+| C1-006 | Medio | Un mensaje recibido con la app cerrada podía no avisar si detrás llegaba una señal interna entre aparatos | Arreglado, pendiente de fusionar | #842 | `test/unit/chat/delete-revival.test.ts` |
+| C1-007 | Medio | Si el chat no llega a arrancar (por ejemplo, se rechaza la firma), los ficheros quedan ocupados unos 27 s, y «Volver a intentarlo» puede decir que hay otra ventana abierta | Abierto | | |
 | C1-002 | Alto | Al cargar un historial largo en la red nueva, el chat no contesta hasta que termina: unos 20 s por cada 1.000 mensajes en un ordenador | Abierto, de XMTP. La app tiene que avisar y dejar hacerlo después | F6 del plan | `scripts/xmtp/history-migration.mjs` |
 | C1-003 | Medio | Un mensaje que estaba sin enviar el día del cambio no saldría nunca | Abierto. Se resuelve en M6 | | |
 
@@ -82,7 +84,8 @@ Situaciones: **1** Los dos con la app abierta · **2** Quien recibe la tiene cer
 
 - **Un SDK inventado en las pruebas tapa los fallos de verdad.** C1-001 y C1-004 llevaban semanas con todas las pruebas en verde. Todo lo que dependa de la red se comprueba también en `scripts/xmtp/lab`, con el SDK real.
 
-- **La segunda lectura vale lo que cuesta.** Quien no había visto el razonamiento encontró C1-005 en media hora, con la #835 ya publicada. Todo lo bloqueante pasa por ahí **antes** de abrirse.
+- **La segunda lectura vale lo que cuesta.** Quien no había visto el razonamiento encontró C1-005 con la #835 ya publicada, y en la #842 dos fallos que la habrían hecho peor que lo que arreglaba. Todo lo bloqueante o alto pasa por ahí **antes** de abrirse.
+- **Antes de arreglar un paso que no funcionaba, pregunta si hace falta.** El de C1-004 sobraba.
 
 ## Intentado y no cae
 
