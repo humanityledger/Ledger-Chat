@@ -169,12 +169,10 @@
   "Your computer asks for the signature that opens your private wallet there. It will be able to see your private balance and make payments that you confirm on it. Approve only if this is your computer."
  ],
  "not money": [
-  "A messenger where your wallet is your account. Encrypted direct messages, communities, calls and payments you sign yourself.",
   "A question costs about 1 cent with the balanced model, and about a twentieth of that with the fast one.",
   "Aztec",
   "Balanced",
   "Encrypted messaging, wallet based identity, private payments",
-  "Ledger Chat is a messenger where your Ethereum wallet is your account. Direct messages are encrypted on your device with MLS through XMTP, payments are signed in your own wallet, and private payments run on Aztec Network.",
   "It downloads about 250 MB and needs no administrator. If Claude Code is missing, it offers to install it: that takes a paid Claude plan or an Anthropic Console account.",
   "Ledger Agent runs on Claude, by Anthropic. Show it a letter, a photo or a message and ask. No computer is needed: you use your own Anthropic account and pay them for what you use.",
   "Ledger Chat private wallet",
