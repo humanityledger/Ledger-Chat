@@ -1,58 +1,30 @@
-# Ledger Chat — CODEOWNERS
-# All code owned by the core team. Security-sensitive files require dedicated cryptographic/security review.
+# Who GitHub asks to look at a change. It accepts people, teams (@org/team) and e-mail addresses. An organization on
+# its own is not valid: until 25 December 2026 every line named one, so nobody was ever asked.
+#
+# One person maintains Ledger Chat today, so the rule of `main` does not demand a second approval. What it does demand
+# is in branch-protection.yml.
 
-# Default owner for all files
-* @humanityledger
+*                       @Ledger-Chat
 
-# Protocol Core: Aztec Noir Circuits & Verification Keys (Normative Spec §3 T13, T14)
-# Requires review from Aztec/Noir protocol specialists before VK alteration
-archive/** @humanityledger
-contracts/aztec/** @humanityledger
-lib/aztec/artifact-pins.ts @humanityledger
-lib/aztec/** @humanityledger
-lib/zk/** @humanityledger
-aztec-contracts/** @humanityledger
-
-# L1 Smart Contracts (Ethereum/EVM Vaults, Timelocks, Registries - Normative Spec §2.3)
-contracts/** @humanityledger
-hardhat.config.js @humanityledger
-test/contracts_invariants.test.ts @humanityledger
-
-# Ephemeral Application Framework (EAF) Sandbox & Bridge (Normative Spec §2.4, P6)
-
-# Security-critical: auth, middleware, crypto, session
-middleware.ts @humanityledger
-lib/security/* @humanityledger
-lib/session.ts @humanityledger
-lib/jwt.ts @humanityledger
-lib/env.ts @humanityledger
-lib/auth* @humanityledger
-app/api/auth/** @humanityledger
-app/api/siwe/** @humanityledger
-test/key_custody.test.ts @humanityledger
-test/mls_post_compromise.test.ts @humanityledger
-test/pxe_boundary_security.test.ts @humanityledger
-test/property_fuzz.test.ts @humanityledger
-# Advanced adversarial hardening suite (added Nov 2026)
-test/key_exfiltration.adversarial.test.ts @humanityledger
-test/circuit_invariants.adversarial.test.ts @humanityledger
-test/crypto_integrity.adversarial.test.ts @humanityledger
-test/api_authorization.adversarial.test.ts @humanityledger
-test/supply_chain_attack.test.ts @humanityledger
-test/replay_and_doublespend.test.ts @humanityledger
-test/sidechannel_timing.test.ts @humanityledger
-test/social_engineering.test.ts @humanityledger
-
-# Database schema — every migration needs review
-prisma/schema.prisma @humanityledger
-prisma/migrations/** @humanityledger
-
-# CI and deployment pipelines & supply chain
-.github/workflows/** @humanityledger
-docs/PROTOCOL_SPEC.md @humanityledger
-docs/TRACEABILITY_MATRIX.md @humanityledger
-docs/AUDIT_DOSSIER.md @humanityledger
-docs/SUPPLY_CHAIN.md @humanityledger
-scripts/railway-pre-deploy.js @humanityledger
-start.sh @humanityledger
-railway.toml @humanityledger
+# Listed apart because a mistake here costs money, keys or messages. When there is a second maintainer, these are
+# the paths that need two.
+contracts/              @Ledger-Chat
+contracts/aztec/        @Ledger-Chat
+circuits/               @Ledger-Chat
+deployments/            @Ledger-Chat
+lib/aztec/              @Ledger-Chat
+lib/protocol/           @Ledger-Chat
+lib/payments/           @Ledger-Chat
+lib/beta/               @Ledger-Chat
+lib/g8/                 @Ledger-Chat
+lib/crypto/             @Ledger-Chat
+lib/security/           @Ledger-Chat
+lib/xmtp/               @Ledger-Chat
+lib/auth/               @Ledger-Chat
+app/api/auth/           @Ledger-Chat
+middleware.ts           @Ledger-Chat
+prisma/                 @Ledger-Chat
+.github/                @Ledger-Chat
+Dockerfile              @Ledger-Chat
+railway.toml            @Ledger-Chat
+fly.toml                @Ledger-Chat
