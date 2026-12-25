@@ -6,10 +6,7 @@ import { getClientIP } from '@/lib/security/rateLimiter';
 
 export const dynamic = 'force-dynamic';
 
-const limiter = rateLimit({
-    interval: 60 * 1000, // 1 minute
-    uniqueTokenPerInterval: 500,
-});
+const limiter = rateLimit({ name: 'auth-nonce', interval: 60 * 1000 });
 
 /**
  * Private CRYPTOGRAPHIC NONCE GENERATOR

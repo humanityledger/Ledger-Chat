@@ -41,7 +41,7 @@ import { verifyPersonhoodPass } from './lib/personhood/pass';
 import { ETHEREUM_WALLET_PAGE, isEthereumAccessPath } from './lib/access/ethereum-wallet';
 import { documentNeededFor } from './lib/access/chat-without-document';
 import { SITE_SHARE, clientAddress, networkOf, siteOf } from './lib/security/clientAddress';
-import { BoundedEdgeRateLimiter, buildCgnatClientKey, checkUpstashEdgeLimit } from './lib/security/edgeRateLimit';
+import { BoundedEdgeRateLimiter, GROUP_SHARE, buildCgnatClientKey, checkUpstashEdgeLimit } from './lib/security/edgeRateLimit';
 import { edgeCountry, geoClosed } from './lib/security/geoPolicy';
 import { backupDomain, backupSiteOpen, isBackupHost, onPrimary, relatedOrigins, WEBAUTHN_WELL_KNOWN } from './lib/auth/site-domains';
 
@@ -290,6 +290,12 @@ function applyRateLimit(key: string, LIMIT: number): NextResponse | null {
   return null;
 }
 
+/** What the page asks before it knows who you are: the human check, the passkey's record, the signature, the document, the visit. */
+const isWayIn = (pathname: string): boolean => pathname.startsWith('/api/g8/humangate/') || pathname.startsWith('/api/siwe/') || pathname.startsWith('/api/auth/device-key/') || pathname === '/api/personhood/status' || pathname === '/api/stats/visit';
+/** Per address and instance, a minute. 5,000 people in ten minutes make 4,000. Each of those routes has its own limit as well. */
+const ANON_WAY_IN_PER_MIN = 6_000;
+const ANON_PER_MIN = 900;
+
 // ── JWT Secret & Key Caches (Edge-compatible) ────────────────────────────────
 let cachedEdgeSecretRaw: string | null = null;
 let cachedEdgeSecretBytes: Uint8Array | null = null;
@@ -514,15 +520,15 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
         if (earlySession) {
           rateLimitRes = applyRateLimit((att ? 'att:' : relay ? 'relay:' : 'u:') + earlySession, att ? 3000 : relay ? 1200 : 600);
         } else {
-          // Device+IP bucket prevents single-user abuse on mobile CGNAT without starving carrier neighbors;
-          // broad IP ceiling blocks UA-rotating floods from a single origin.
+          // Per address, for everybody behind it; those with one same browser and language get a share, so that one program
+          // cannot use up what the others need; and the networks of one IPv6 contract, together. The way in has its own:
+          // a person makes about eight of these calls to get in, and 5,000 can come through one carrier in ten minutes.
+          const [kind, limit] = relay ? ['relay-', 360] as const : isWayIn(pathname) ? ['in-', ANON_WAY_IN_PER_MIN] as const : ['', ANON_PER_MIN] as const;
+          const site = siteOf(clientIp);
           rateLimitRes =
-            applyRateLimit((relay ? 'relay-dev:' : 'dev:') + cgnatKey, relay ? 60 : 150) ??
-            (cgnatKey !== clientIp
-              ? applyRateLimit((relay ? 'relay-ip:' : 'ip:') + clientIp, relay ? 360 : 900)
-              : null) ??
-            // The networks of one IPv6 contract, together.
-            (siteOf(clientIp) ? applyRateLimit((relay ? 'relay-site:' : 'site:') + siteOf(clientIp), (relay ? 360 : 900) * SITE_SHARE) : null);
+            (cgnatKey !== clientIp ? applyRateLimit(`${kind}dev:${cgnatKey}`, Math.floor(limit * GROUP_SHARE)) : null) ??
+            applyRateLimit(`${kind}ip:${clientIp}`, limit) ??
+            (site ? applyRateLimit(`${kind}site:${site}`, limit * SITE_SHARE) : null);
         }
         if (rateLimitRes) return rateLimitRes;
 
@@ -535,7 +541,8 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
           relay
         ) {
           const distKey = earlySession ? `${pathname}:${earlySession}` : `${pathname}:${cgnatKey}`;
-          const distLimit = pathname.startsWith('/api/siwe/') ? 30 : relay ? 600 : 180;
+          // Signed in, one account; before that, everybody on the address with the same browser.
+          const distLimit = earlySession ? (pathname.startsWith('/api/siwe/') ? 30 : relay ? 600 : 180) : Math.floor((relay ? 360 : 1200) * GROUP_SHARE);
           const distRes = await checkUpstashEdgeLimit(distKey, distLimit, 60);
           if (!distRes.ok) {
             return NextResponse.json(

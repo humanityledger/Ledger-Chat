@@ -25,8 +25,17 @@ import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 export const HUMAN_GATE_TTL_SEC = 180;
 export const HUMAN_GATE_RECEIPT_TTL_SEC = 300;
 export const HUMAN_GATE_COOKIE = 'hl_human_gate';
-export const HG_DIFFICULTY = 12;
-export const HG_DIFFICULTY_BURST = 15;
+/**
+ * The work of one attempt, in leading zero bits: each one doubles it. It grows with how many the same address asked in the
+ * last minute, so a crowd still gets in and a program pays for being many. Measured on 25 Dec 2026 with the processor slowed
+ * six times, as a cheap phone: 14 takes 0.5 s, 15 takes 0.9 s, 16 takes 1.9 s (one in twenty, 5.6 s), while the person moves.
+ */
+export const HG_DIFFICULTY = 14;
+export const HG_DIFFICULTY_BUSY = 15;
+export const HG_DIFFICULTY_CROWD = 16;
+export const difficultyFor = (before: number): number => (before < 20 ? HG_DIFFICULTY : before < 200 ? HG_DIFFICULTY_BUSY : HG_DIFFICULTY_CROWD);
+/** The least a sealed challenge ever had: one given just before a deploy is still good after it. */
+const HG_DIFFICULTY_LEAST = 12;
 const CLOCK_SLACK_MS = 1500;
 
 function key(label: string): Buffer {
@@ -57,8 +66,8 @@ interface ReceiptPayload { id: string; iat: number; mode: HumanGateMode }
 const MODES: readonly HumanGateMode[] = ['orbit', 'accessible-rhythm'];
 export const isMode = (m: unknown): m is HumanGateMode => MODES.includes(m as HumanGateMode);
 
-export function issueChallenge(mode: HumanGateMode, burst = false, now = Date.now()): { token: string; payload: ChallengePayload } {
-  const payload: ChallengePayload = { id: randomBytes(16).toString('hex'), iat: now, difficulty: burst ? HG_DIFFICULTY_BURST : HG_DIFFICULTY, seedHex: randomBytes(32).toString('hex'), mode };
+export function issueChallenge(mode: HumanGateMode, difficulty = HG_DIFFICULTY, now = Date.now()): { token: string; payload: ChallengePayload } {
+  const payload: ChallengePayload = { id: randomBytes(16).toString('hex'), iat: now, difficulty, seedHex: randomBytes(32).toString('hex'), mode };
   return { token: seal(CHAL, payload), payload };
 }
 
@@ -66,7 +75,7 @@ export function openChallenge(token: unknown, now = Date.now()): ChallengePayloa
   const p = open<ChallengePayload>(CHAL, token);
   if (!p || !/^[0-9a-f]{32}$/.test(p.id) || !/^[0-9a-f]{64}$/.test(p.seedHex) || !isMode(p.mode)) return null;
   if (!Number.isFinite(p.iat) || now - p.iat > HUMAN_GATE_TTL_SEC * 1000 || p.iat - now > 60_000) return null;
-  if (!Number.isInteger(p.difficulty) || p.difficulty < HG_DIFFICULTY || p.difficulty > 24) return null;
+  if (!Number.isInteger(p.difficulty) || p.difficulty < HG_DIFFICULTY_LEAST || p.difficulty > 24) return null;
   return p;
 }
 
@@ -74,6 +83,12 @@ export function openChallenge(token: unknown, now = Date.now()): ChallengePayloa
 export function checkPow(seedHex: string, nonce: unknown, difficulty: number): boolean {
   if (typeof nonce !== 'string' || !/^[0-9]{1,12}$/.test(nonce)) return false;
   return leadingZeroBits(createHash('sha256').update(`${seedHex}:${nonce}`).digest()) >= difficulty;
+}
+
+/** The challenge of ours that a submission answers with its work done, or null. Before anything else is looked at. */
+export function workOf(sub: { challengeToken?: unknown; powNonce?: unknown } | null, now = Date.now()): string | null {
+  const c = openChallenge(sub?.challengeToken, now);
+  return c && checkPow(c.seedHex, sub?.powNonce, c.difficulty) ? c.id : null;
 }
 
 /* ── single use: memory + Redis ─────────────────────────────────────────── */
@@ -91,7 +106,7 @@ export const consumeGateReceiptLocally = (id: string, now = Date.now()) => consu
 type RedisLike = { set: (...a: any[]) => Promise<unknown> } | null;
 async function redisOnce(redis: RedisLike, k: string, ttl: number): Promise<boolean> {
   if (!redis) return true;
-  try { return (await redis.set(k, '1', 'EX', ttl, 'NX')) !== null; } catch { return true; } // memory registry still holds
+  try { const { redisOnceWithin } = await import('@/lib/redis/client'); return (await redisOnceWithin(() => redis.set(k, '1', 'EX', ttl, 'NX'), 1_000)) !== null; } catch { return true; } // memory registry still holds
 }
 async function defaultRedis(): Promise<RedisLike> {
   try { const { getRedisClient } = await import('@/lib/redis'); return (await getRedisClient()) as unknown as RedisLike; } catch { return null; }

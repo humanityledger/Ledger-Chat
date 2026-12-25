@@ -8,7 +8,7 @@ import {
 } from '@/lib/g8/humanGateMath';
 import {
   issueChallenge, openChallenge, checkPow, verifyHumanGateSubmission, openReceipt, consumeHumanGateReceipt,
-  humanGateRequiredFor, HUMAN_GATE_TTL_SEC, HUMAN_GATE_RECEIPT_TTL_SEC, HG_DIFFICULTY,
+  humanGateRequiredFor, HUMAN_GATE_TTL_SEC, HUMAN_GATE_RECEIPT_TTL_SEC, HG_DIFFICULTY, difficultyFor,
 } from '@/lib/g8/humanGate';
 import { humanGateEnabled } from '@/lib/g8/humanGateClient';
 
@@ -109,7 +109,7 @@ describe('HumanGate math', () => {
 describe('HumanGate server', () => {
   it('seals challenges: tamper, expiry and a missing secret all fail closed', () => {
     const t0 = 1_800_000_000_000;
-    const { token, payload } = issueChallenge('orbit', false, t0);
+    const { token, payload } = issueChallenge('orbit', undefined, t0);
     expect(openChallenge(token, t0 + 1000)).toEqual(payload);
     expect(payload.difficulty).toBe(HG_DIFFICULTY);
     expect(openChallenge(token.slice(0, -2) + 'xx', t0)).toBeNull();
@@ -117,7 +117,7 @@ describe('HumanGate server', () => {
     const forged = Buffer.from(JSON.stringify({ ...payload, difficulty: 12, seedHex: 'b'.repeat(64) })).toString('base64url');
     expect(openChallenge(`${forged}.${sig}`, t0)).toBeNull();
     expect(openChallenge(`${body}.${sig}`, t0 + HUMAN_GATE_TTL_SEC * 1000 + 1)).toBeNull();
-    expect(issueChallenge('accessible-rhythm', true, t0).payload.difficulty).toBe(15);
+    expect(issueChallenge('accessible-rhythm', difficultyFor(5000), t0).payload.difficulty).toBe(16);
     const saved = process.env.JWT_SECRET; delete process.env.JWT_SECRET;
     try { let threw = false; try { issueChallenge('orbit'); } catch { threw = true; } expect(threw).toBe(true); } finally { process.env.JWT_SECRET = saved; }
   });
@@ -132,7 +132,7 @@ describe('HumanGate server', () => {
 
   it('full attempt: accepts once, then replay, PoW, events and clock are enforced', async () => {
     const t0 = Date.now();
-    const mk = () => { const c = issueChallenge('orbit', false, t0); return { c, sub: { challengeToken: c.token, mode: 'orbit', powNonce: solve(c.payload.seedHex, c.payload.difficulty), samples: human(c.payload.seedHex), trustedRatio: 1 } }; };
+    const mk = () => { const c = issueChallenge('orbit', undefined, t0); return { c, sub: { challengeToken: c.token, mode: 'orbit', powNonce: solve(c.payload.seedHex, c.payload.difficulty), samples: human(c.payload.seedHex), trustedRatio: 1 } }; };
     const { sub } = mk();
     const ok = await verifyHumanGateSubmission(sub, { now: t0 + 4000, redis: null });
     expect(ok.ok).toBe(true);
@@ -148,16 +148,16 @@ describe('HumanGate server', () => {
 
   it('keyboard mode end to end', async () => {
     const t0 = Date.now();
-    const c = issueChallenge('accessible-rhythm', false, t0);
+    const c = issueChallenge('accessible-rhythm', undefined, t0);
     const pulses = rhythmPulses(c.payload.seedHex);
-    const r = await verifyHumanGateSubmission({ challengeToken: c.token, mode: 'accessible-rhythm', powNonce: solve(c.payload.seedHex, 12), presses: pulses.map((v, i) => v + [230, 310, 205, 280][i]), trustedRatio: 1 }, { now: t0 + pulses[3] + 2000, redis: null });
+    const r = await verifyHumanGateSubmission({ challengeToken: c.token, mode: 'accessible-rhythm', powNonce: solve(c.payload.seedHex, c.payload.difficulty), presses: pulses.map((v, i) => v + [230, 310, 205, 280][i]), trustedRatio: 1 }, { now: t0 + pulses[3] + 2000, redis: null });
     expect(r.ok).toBe(true);
   });
 
   it('receipts are sealed, expire and are single use', async () => {
     const t0 = Date.now();
-    const c = issueChallenge('orbit', false, t0);
-    const r = await verifyHumanGateSubmission({ challengeToken: c.token, mode: 'orbit', powNonce: solve(c.payload.seedHex, 12), samples: human(c.payload.seedHex), trustedRatio: 1 }, { now: t0 + 4000, redis: null });
+    const c = issueChallenge('orbit', undefined, t0);
+    const r = await verifyHumanGateSubmission({ challengeToken: c.token, mode: 'orbit', powNonce: solve(c.payload.seedHex, c.payload.difficulty), samples: human(c.payload.seedHex), trustedRatio: 1 }, { now: t0 + 4000, redis: null });
     if (!r.ok) throw new Error('attempt failed: ' + r.reason);
     const rc = openReceipt(r.receipt, t0 + 5000)!;
     expect(rc.mode).toBe('orbit');
@@ -191,15 +191,16 @@ describe('HumanGate server', () => {
     expect(block).not.toMatch(/'\/api\/g8\/'/);
   });
 
-  it('wiring: routes rate-limit by getClientIP; siwe/verify consumes the receipt before minting', () => {
+  it('wiring: routes have limits that hold a crowd; siwe/verify consumes the receipt before minting', () => {
     const docker = read('Dockerfile');
     for (const v of ['NEXT_PUBLIC_HUMAN_GATE', 'NEXT_PUBLIC_PASSKEY_ACCOUNTS', 'NEXT_PUBLIC_L2_RAILS']) expect(docker).toMatch(new RegExp(`^ARG ${v}$`, 'm'));
     for (const f of ['app/api/g8/humangate/challenge/route.ts', 'app/api/g8/humangate/verify/route.ts']) {
       const src = read(f);
-      expect(src).toMatch(/checkRateLimit\(getClientIP\(req\)/);
+      expect(src).toMatch(/signInL(oad|imited)\(req, /);
       expect(src).not.toMatch(/x-forwarded-for/);
     }
     const v = read('app/api/siwe/verify/route.ts');
+    expect(v.indexOf('consumeHumanGateReceipt(gateReceipt)')).toBeLessThan(v.indexOf('prisma.user.upsert('));
     expect(v.indexOf('consumeHumanGateReceipt(gateReceipt)') > 0 && v.indexOf('consumeHumanGateReceipt(gateReceipt)') < v.indexOf('mintJWT(')).toBe(true);
     expect(read('components/connect/HumanGateCard.tsx')).toMatch(/walletCells\(/);
     expect(read('components/connect/HumanGateCard.tsx')).not.toMatch(/turnstile|hcaptcha|recaptcha|google/i);

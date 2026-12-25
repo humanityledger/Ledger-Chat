@@ -36,7 +36,7 @@ async function signIn(body: (m: string, s: string) => object, cookies: string[] 
 
 async function receipt(): Promise<string> {
   const t0 = Date.now();
-  const c = issueChallenge('orbit', false, t0);
+  const c = issueChallenge('orbit', undefined, t0);
   const seed = c.payload.seedHex, p = pathParams(seed), r = seededRandom(seed.slice(2) + 'ff');
   let nonce = 0; while (leadingZeroBits(createHash('sha256').update(`${seed}:${nonce}`).digest()) < c.payload.difficulty) nonce++;
   const g = () => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r());

@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   if (!(req.headers.get('content-type') || '').toLowerCase().startsWith('application/json')) {
     return NextResponse.json({ error: 'Send JSON.' }, { status: 415, headers: NO_STORE });
   }
-  const rl = await checkRateLimit(who, { max: 5, windowSec: 3600, prefix: 'rl:cusdc-beta-redeem' });
+  const rl = await checkRateLimit(who, { max: 5, windowSec: 3600, prefix: 'rl:cusdc-beta-redeem', countRefused: true });
   if (!rl.allowed) return NextResponse.json({ error: 'Too many attempts. Try again in an hour.' }, { status: 429, headers: NO_STORE });
   let body: { code?: unknown; notice?: unknown; noticeVersion?: unknown; reserved?: unknown };
   try {

@@ -98,6 +98,9 @@ const REDIS_URL = getSanitizedRedisUrl();
 
 const IS_BUILDING = process.env.NEXT_PHASE === 'phase-production-build' || process.env.npm_lifecycle_event === 'build' || process.env.NODE_ENV === 'test' || process.argv.join(' ').includes('next build') || (process.argv.some(arg => arg.endsWith('next') || arg.endsWith('next.js')) && process.argv.includes('build'));
 
+/** It never gives up: until 25 Dec 2026 it did after ten tries, and a Redis away for a minute stayed away until the next deploy. */
+const keepTrying = (times: number): number => Math.min(times * 500, 5_000);
+
 /**
  * Elite-grade Redis Factory
  */
@@ -130,10 +133,7 @@ export function createRedisClient(config: { name?: string; isSubscriber?: boolea
             }
             return false;
         },
-        retryStrategy(times: number) {
-            if (times > 10) return null;
-            return Math.min(times * 1000, 5000);
-        },
+        retryStrategy: keepTrying,
         ...config
     });
     client.on('error', (err: any) => {
@@ -163,10 +163,8 @@ try {
                 }
                 return false;
             },
-            retryStrategy(times: number) {
-                if (times > 10) return null;
-                return Math.min(times * 1000, 5000);
-            }
+            // No commandTimeout here: duplicate() copies the options, and the queue of Stripe waits on its copy for longer than any.
+            retryStrategy: keepTrying,
         });
 
         redisClient.on('error', (err: any) => {
@@ -246,6 +244,23 @@ async function inTime<T, F>(run: () => Promise<T>, ms: number, late: F, kind: 'r
         slowUntil = 0;
         return r as T;
     } finally { clearTimeout(timer); if (probe) trying = false; }
+}
+
+/** One call to Redis that answers in time or throws; while Redis is silent it throws at once. For what has a second way. */
+export async function redisWithin<T>(run: () => Promise<T>, ms: number): Promise<T> {
+    const LATE = Symbol('late');
+    const r = await inTime<T, typeof LATE>(run, ms, LATE, 'read');
+    if (r === LATE) throw new Error('Redis did not answer in time');
+    return r as T;
+}
+
+/** The same, but it always asks, also while Redis is slow: for a mark that is good once ("SET … NX"), which another instance reads. */
+export async function redisOnceWithin<T>(run: () => Promise<T>, ms: number): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const sent = run();
+    try {
+        return await Promise.race([sent, new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error('Redis did not answer in time')), ms); })]);
+    } catch (e) { sent.catch(() => undefined); throw e; } finally { clearTimeout(timer); }
 }
 
 /**

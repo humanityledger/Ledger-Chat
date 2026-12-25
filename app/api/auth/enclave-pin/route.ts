@@ -157,8 +157,8 @@ function issueClearanceToken(userId: string, ts: number): string {
  */
 async function pinAttemptGate(userId: string): Promise<NextResponse | null> {
   try {
-    const burst = await checkRateLimit(userId, { max: MAX_ATTEMPTS, windowSec: ATTEMPT_WINDOW_MS / 1000, prefix: 'rl:pin' });
-    const daily = await checkRateLimit(userId, { max: 40, windowSec: 24 * 3600, prefix: 'rl:pin-day' });
+    const burst = await checkRateLimit(userId, { max: MAX_ATTEMPTS, windowSec: ATTEMPT_WINDOW_MS / 1000, prefix: 'rl:pin', countRefused: true });
+    const daily = await checkRateLimit(userId, { max: 40, windowSec: 24 * 3600, prefix: 'rl:pin-day', countRefused: true });
     if (burst.allowed && daily.allowed) return null;
     const resetAt = daily.allowed ? burst.resetAt : daily.resetAt;
     const retryAfterMin = Math.max(1, Math.ceil((resetAt * 1000 - Date.now()) / 60000));
