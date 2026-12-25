@@ -90,7 +90,7 @@ export const terms: DocPage = {
     { t: "h2", text: "1. What the service is" },
     {
       t: "p",
-      text: "Ledger Chat is a messenger for verified people. Each account belongs to one person, verified once with ZKPassport, and is opened with a passkey kept on that person's own devices. It offers direct messages, communities, voice and video calls, public payments that you sign in a wallet you connect, and an experimental private payments wallet on Aztec. The [documentation](/docs/overview) describes each feature, including the ones that are not finished.",
+      text: "Ledger Chat is a messenger. Each account is opened with a passkey kept on that person's own devices. A person may verify once with ZKPassport to show the verified seal, and must do so before joining a payments beta or sending private payments. It offers direct messages, communities, voice and video calls, public payments that you sign in a wallet you connect, and an experimental private payments wallet on Aztec. The [documentation](/docs/overview) describes each feature, including the ones that are not finished. The Android app distributed on Google Play offers messages, calls and communities only: it has no wallet and no payments, so what these terms say about them applies to ledgerchat.org.",
     },
     {
       t: "p",
@@ -103,14 +103,14 @@ export const terms: DocPage = {
         "You must be at least 16 years old and able to enter into this agreement under the law where you live.",
         "You must not be located in, or ordinarily resident in, a country or region subject to comprehensive sanctions by the European Union or the United Nations, and you must not be named on a sanctions list of either.",
         "If you use the service for an organisation, you confirm that you can bind it to these terms.",
-        "You may hold only one account. You must verify with a passport or identity document that is genuinely yours, and you must not try to open a second account with another document.",
+        "You may hold only one account. If you verify, you must use a passport or identity document that is genuinely yours, and you must not try to verify a second account with another document. Opening several accounts to evade a block, a suspension or these terms is not allowed.",
       ],
     },
     { t: "h2", text: "3. Your account and your keys" },
     {
       t: "ul",
       items: [
-        "Your account is opened with a passkey created on your own device after you verify with ZKPassport. Accounts created before 29 November 2026 with an Ethereum wallet continue to be opened with that wallet. You are responsible for keeping your passkey, your devices and, where relevant, your wallet secure.",
+        "Your account is opened with a passkey created on your own device. Verifying with ZKPassport is needed for the verified seal, to join a payments beta and to send private payments. Accounts created before 29 November 2026 with an Ethereum wallet continue to be opened with that wallet. You are responsible for keeping your passkey, your devices and, where relevant, your wallet secure.",
         "We never hold your passkey, your account key, your private keys or a recovery phrase, and we cannot recover them. If you lose every device and your passkey, you may permanently lose access to your account and to anything it controls. Because each person may hold only one account, we may be unable to open a new account for you.",
         "The keys of your private payments wallet are derived in your browser from a signature by your account key. We never receive them.",
         "You are responsible for every transaction you approve. We cannot cancel or reverse it.",
@@ -206,7 +206,7 @@ export const privacy: DocPage = {
   blocks: [
     {
       t: "p",
-      text: `This policy explains how personal data is processed when you use ledgerchat.org and Ledger Chat. The controller of that data is **${LEGAL_ENTITY.name}**, who provides the service as a private individual under the name Ledger Chat. You can reach the controller at ${CONTACT}. Full details are in the [legal notice](/docs/legal-notice).`,
+      text: `This policy explains how personal data is processed when you use ledgerchat.org and Ledger Chat. The controller of that data is **${LEGAL_ENTITY.name}**, who provides the service as a private individual under the name Ledger Chat. You can reach the controller at ${CONTACT}. Full details are in the [legal notice](/docs/legal-notice). The Android app distributed on Google Play has no wallet and no payments: what this policy says about them applies to ledgerchat.org.`,
     },
     {
       t: "hint",
@@ -285,7 +285,7 @@ export const privacy: DocPage = {
         ["Your browser's push service (for example, Google or Apple)", "Delivering notifications, if you turn them on."],
         ["GIPHY", "GIF search. Our server passes your words without your account; the images load from GIPHY, which sees your IP address."],
         ["OpenStreetMap", "Drawing the map when a location is shown in a chat. It sees that place and your IP address."],
-        ["Anthropic", "Answering you in Ledger Agent, if you use it, with your own key and straight from your browser. We receive neither the question nor the answer, unless you report one."],
+        ["Anthropic", "Answering you in Ledger Chat Agent, if you use it, with your own key and straight from your browser. We receive neither the question nor the answer, unless you report one."],
         ["Blockchain RPC providers", "Reading balances and broadcasting the transactions you approve."],
         ["Aztec network nodes", "Receiving the private payment transactions your browser has already proven. They see that a transaction exists, not its amount or its parties."],
       ],
