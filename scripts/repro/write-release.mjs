@@ -27,6 +27,8 @@ try {
     about: 'What this build gives to a browser, and how to build it again: docs/ops/reproducible-builds.md',
     commit: COMMIT.test(commit) ? commit : null,
     node: process.version,
+    // Next.js numbers the modules of a page by their full path: another folder gives other files.
+    folder: process.cwd(),
     epoch,
     buildId: readFileSync(join('.next', 'BUILD_ID'), 'utf8').trim(),
     variables: values,
