@@ -1,0 +1,22 @@
+name: The site follows main
+# 25 Dec 2026: Railway stopped deploying when the GitHub organization changed its name, and nobody was told. Every two hours, reading
+# public data only. The server reads the failure and tells the operator once (lib/ops/github.ts).
+on:
+  schedule:
+    - cron: '53 */2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  behind:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Which version the site runs, and which one is on main
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SITE: ${{ vars.SITE_URL || 'https://ledgerchat.org' }}
+        run: node scripts/ops/behind.mjs "$SITE" "$GITHUB_REPOSITORY"
