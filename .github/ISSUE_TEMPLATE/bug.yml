@@ -1,0 +1,28 @@
+name: Something does not work
+description: A bug that you can describe
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include your address, an amount, a message or a key. If it lets someone read or take what is not theirs, report it in private instead.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it
+      description: The steps, one by one.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Version or commit, browser or Node, and system.
+      placeholder: 0.1.0, Chrome 159, Android 15
+    validations:
+      required: true
