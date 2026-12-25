@@ -184,6 +184,10 @@ describe('what it does not recognise is left alone', () => {
   it('a change to several databases at once', () => {
     expect(untouched(Buffer.concat([files.journal, Buffer.alloc(8), files.journal.subarray(0, 8)]))).toBe('left');
   });
+  it('files that answer later, as in browsers of before 2023', () => {
+    const later = (b: Uint8Array) => { const m = new Mem(b); m.getSize = (() => Promise.resolve(b.length)) as any; return m; };
+    for (const [d, j] of [[later(files.db), new Mem(files.journal)], [new Mem(files.db), later(files.journal)]]) { expect(undoCutChange(d, j)).toBe('left'); expect(d.log).toEqual([]); }
+  });
   it('a journal never put to use: the database stays as it is', () => {
     const j = Buffer.from(files.journal); j.fill(0, 0, 12);
     expect(untouched(j)).toBe('unused');

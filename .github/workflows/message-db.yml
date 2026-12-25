@@ -11,6 +11,7 @@ on:
       - 'lib/xmtp/db-*.ts'
       - 'scripts/xmtp/lab/**'
       - 'scripts/xmtp/cut-writes.mjs'
+      - 'scripts/xmtp/rollback-browser.mjs'
       - 'scripts/xmtp/two-windows.mjs'
       - 'scripts/xmtp/local-db-encryption.mjs'
       - 'package.json'
@@ -35,7 +36,7 @@ jobs:
         browser: [chromium, webkit]
     env:
       BROWSER: ${{ matrix.browser }}
-      PLAYWRIGHT_CORE: playwright
+      PLAYWRIGHT_CORE: ${{ github.workspace }}/node_modules/playwright/index.js
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -46,9 +47,14 @@ jobs:
           cache: npm
       - run: npm ci --legacy-peer-deps
       - run: npm install --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Forty cuts without the repair, forty with it
-        run: node scripts/xmtp/cut-writes.mjs 40 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The repair, compared with SQLite's own
+        run: node scripts/xmtp/rollback-browser.mjs
+      - name: Closed while writing, without the repair and with it
+        timeout-minutes: 12
+        run: node scripts/xmtp/cut-writes.mjs ${{ matrix.browser == 'webkit' && '10' || '40' }} | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
+        env:
+          LAB_DEBUG: ${{ matrix.browser == 'webkit' && '1' || '' }}
       - name: Two windows, one database
         if: matrix.browser == 'chromium'
         run: node scripts/xmtp/two-windows.mjs

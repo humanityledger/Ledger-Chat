@@ -170,7 +170,7 @@ Con el motor real, un navegador real y cortes al azar mientras se escribe sin pa
 
 Escribir sin parar hace el corte mucho más probable que en un uso normal; cuántas veces le ha pasado a alguien no se sabe.
 
-Ahora el mismo worker que comprueba que los ficheros están libres (`db-probe.worker.ts`), con todos abiertos y antes de que arranque el motor, deshace lo que quedó a medias (`lib/xmtp/db-rollback.ts`) igual que lo haría SQLite: devuelve las páginas anteriores, espera a que lleguen al disco y solo entonces retira el segundo fichero. Si se corta también ahí, la vez siguiente empieza de nuevo con el mismo resultado. Lo que no reconoce no lo toca. `test/unit/xmtp/db-rollback.test.ts` compara el resultado con el de SQLite, byte a byte.
+Ahora el mismo worker que comprueba que los ficheros están libres (`db-probe.worker.ts`), con todos abiertos y antes de que arranque el motor, deshace lo que quedó a medias (`lib/xmtp/db-rollback.ts`) igual que lo haría SQLite: devuelve las páginas anteriores, espera a que lleguen al disco y solo entonces retira el segundo fichero. Si se corta también ahí, la vez siguiente empieza de nuevo con el mismo resultado. Lo que no reconoce no lo toca. `test/unit/xmtp/db-rollback.test.ts` compara el resultado con el de SQLite, byte a byte, y `scripts/xmtp/rollback-browser.mjs` lo hace en Chromium y en el motor de Safari (`.github/workflows/message-db.yml`).
 
 - Quien ya tenía la base así, y no reinició el dispositivo, la recupera al abrir la versión nueva: el segundo fichero sigue donde estaba.
 - Queda escrito en el registro del dispositivo (`db_cut_change`: `undone`, `unused`, `left` o `failed`), en `/chat?debug=delivery`.

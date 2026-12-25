@@ -60,6 +60,8 @@ const u32 = (b: Uint8Array, at: number): number => new DataView(b.buffer, b.byte
  * for the caller, once this has returned. `base`: where the content starts in each file.
  */
 export function undoCutChange(db: SyncHandle, journal: SyncHandle, base = 0): Rollback {
+  // Browsers of before 2023 answered these with a promise. The engine does not work there, and this must not guess.
+  if (typeof journal.getSize() !== 'number' || typeof db.getSize() !== 'number') return 'left';
   const j = within(journal, base), d = within(db, base);
   const size = j.size();
   // SQLite writes the first bytes of the journal last, just before it touches the database.

@@ -137,18 +137,20 @@ export async function startLab() {
       const address = account.address.toLowerCase();
       accounts.set(address, account);
       const profile = await newProfile();
+      // A page that stops answering is an answer too: it says at which step, instead of waiting for ever.
+      const ask = (step, fn, arg) => Promise.race([p.page.evaluate(fn, arg), new Promise((_, no) => { setTimeout(() => no(new Error(`${kind}: no answer in 90 s to "${step}"`)), 90_000).unref(); })]);
       const p = {
         address, page: null,
         /** Opens the page again, as after closing the app. */
-        async reload() { await p.page?.close(); p.page = await profile.newPage(); await p.page.goto(origin); await p.page.waitForFunction(() => window.ready); return p; },
-        open: (dbPath) => p.page.evaluate(([a, d]) => lab.open(a, d), [address, dbPath]),
-        close: () => p.page.evaluate(() => lab.close()),
-        read: () => p.page.evaluate(() => lab.read()),
-        files: () => p.page.evaluate(() => lab.files()),
-        convert: (db, outputPath) => p.page.evaluate(([d, o]) => lab.convert(d, o), [db, outputPath]),
-        journals: () => p.page.evaluate(() => lab.journals()),
-        repair: () => p.page.evaluate(() => lab.repair()),
-        run: (fn, arg) => p.page.evaluate(fn, arg),
+        async reload() { await p.page?.close(); p.page = await profile.newPage(); if (process.env.LAB_DEBUG) { p.page.on('console', (m) => console.error('  page:', m.text().slice(0, 300))); p.page.on('pageerror', (e) => console.error('  page error:', e.message)); } await p.page.goto(origin); await p.page.waitForFunction(() => window.ready, null, { timeout: 60_000 }); return p; },
+        open: (dbPath) => ask('open the old SDK', ([a, d]) => lab.open(a, d), [address, dbPath]),
+        close: () => ask('close it', () => lab.close()),
+        read: () => ask('read the messages', () => lab.read()),
+        files: () => ask('look at the files', () => lab.files()),
+        convert: (db, outputPath) => ask('convert', ([d, o]) => lab.convert(d, o), [db, outputPath]),
+        journals: () => ask('look for journals', () => lab.journals()),
+        repair: () => ask('repair', () => lab.repair()),
+        run: (fn, arg) => ask('a step of the test', fn, arg),
         leave: () => profile.close(),
       };
       return p.reload();
