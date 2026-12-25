@@ -16,6 +16,8 @@ const KEYS_AND_STORAGE = [
   // The report that quotes the domain of the signature, and the tests that sign with it or try the former name.
   'docs/audit/INTERNAL_AUDIT_2026-11-18.md', 'test/portal/HLPortal.test.ts', 'test/unit/access/ethereum-wallet.test.ts',
   'test/unit/security/communities-audit-2026-12-16.test.ts',
+  // Holds the values that open an account and find what a device keeps, the former name in them included.
+  'test/unit/security/frozen-derivations.test.ts',
 ];
 
 /** History that must stay as it was: archived code, applied migrations, other packages, the L1 sources and the dated record of the names. */
