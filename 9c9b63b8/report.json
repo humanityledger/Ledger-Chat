@@ -10,7 +10,7 @@
     "viewport": "desktop",
     "finalUrl": "http://localhost:3100/connect",
     "errors": [
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MjM5NjVkZDAtYTZmNi00ZWE1LTgwODktYTcyYjIxYmZiZTM4' 'wasm-unsafe-eval' htt"
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MmU1NWJkMDAtNjdhMy00YmEzLWI3MWMtZDNlZjU3NjJmNDVj' 'wasm-unsafe-eval' htt"
     ]
   },
   {
@@ -18,8 +18,8 @@
     "viewport": "desktop",
     "finalUrl": "http://localhost:3100/connect?e2e=connect",
     "errors": [
-      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-NjJhMzMwZWEtZjMwMi00MjJkLTgzOTEtMjA4MTM5OTNjY2Nm' 'wasm-unsafe-eval' htt"
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-Mjg2N2NiNTUtYWI2OC00MjQzLTg2NzEtZWVjZjU0ZDlhZDg4' 'wasm-unsafe-eval' htt",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
     ]
   },
   {
@@ -51,9 +51,8 @@
     "viewport": "desktop",
     "finalUrl": "http://localhost:3100/connect?redirect=%2Fchat",
     "errors": [
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MGM1ZjVkMzMtM2NhMi00MmYwLTlkMTEtMGYyOTk2NTBjMjhi' 'wasm-unsafe-eval' htt",
       "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-YzFlMTYzOGEtYTczZC00MjYxLTlhOTAtYTQ0YTZjM2I4ZjA4' 'wasm-unsafe-eval' htt"
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-Y2U2ODVlNTUtNjI0Ni00NWE4LWJlNGUtNmUyMDRmNDllZDFj' 'wasm-unsafe-eval' htt"
     ]
   },
   {
@@ -74,7 +73,7 @@
     "finalUrl": "http://localhost:3100/connect?redirect=%2Fchat",
     "errors": [
       "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-NGFkOGM3NDEtMmEyOS00OWZkLWI1ZTItM2IwNmM3ZjZmMzMy' 'wasm-unsafe-eval' htt"
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-NWNmMjVmNGItOTU0Yi00MjU4LWE3ZjEtODg2ZGM3N2NmODA0' 'wasm-unsafe-eval' htt"
     ]
   },
   {
@@ -82,7 +81,7 @@
     "viewport": "desktop",
     "finalUrl": "http://localhost:3100/dashboard",
     "errors": [
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-ZTdmN2RlZTUtMGM5Ny00YjczLWIxNWEtODY1NTI4NGIwMDAw' 'wasm-unsafe-eval' htt"
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-NTgxNzQ5YjktMTEwOS00NTE2LWI2YjktNzBkNzdkMDc0OGRl' 'wasm-unsafe-eval' htt"
     ]
   },
   {
@@ -90,7 +89,7 @@
     "viewport": "desktop",
     "finalUrl": "http://localhost:3100/dashboard?example=1",
     "errors": [
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-ZTdiMDAwODAtZDExMS00Zjc5LWI1YTgtMjJmYTI5Mjc2ZTY3' 'wasm-unsafe-eval' htt"
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-YTQzZWFmOTAtYTMwYy00NWNlLWIxMjctODU5NmE3YjNmODE5' 'wasm-unsafe-eval' htt"
     ]
   },
   {
@@ -104,7 +103,7 @@
     "viewport": "mobile",
     "finalUrl": "http://localhost:3100/connect",
     "errors": [
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-YTEwYjg5ZjQtZjRiYi00YWI0LTlhMGItZWUxZTMxOWM0ZThi' 'wasm-unsafe-eval' htt"
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MjE1MGUzYzktYWVlNy00ZTc0LWE3NTMtOGYwYmNmNmVkMWMw' 'wasm-unsafe-eval' htt"
     ]
   },
   {
@@ -112,7 +111,7 @@
     "viewport": "mobile",
     "finalUrl": "http://localhost:3100/connect?e2e=connect",
     "errors": [
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-NWJhY2FhNGUtMzMyYy00ODFkLTljM2ItNGEzMWY5YzQ5NjU1' 'wasm-unsafe-eval' htt",
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-YTA2ZjRlMjEtNGY5Yy00Y2JkLWJjYzEtNzBlZjQ1MjQ0NWZj' 'wasm-unsafe-eval' htt",
       "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
     ]
   },
@@ -145,9 +144,9 @@
     "viewport": "mobile",
     "finalUrl": "http://localhost:3100/connect?redirect=%2Fchat",
     "errors": [
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MzQyNTE3YzMtODdmOS00Njc5LWE2ZTEtNDhmZTkzOTM2NTA4' 'wasm-unsafe-eval' htt",
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-N2E2NDI0NWQtMzNmZC00NDhlLWEwOWEtN2EwOGQ4NGYyMDE3' 'wasm-unsafe-eval' htt",
       "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MTlkZGEwN2MtMmQ0OC00NDJiLWI3OTEtMjk1MTAyYmUyZmYw' 'wasm-unsafe-eval' htt"
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-ZDk5YWRjNTUtODY2My00ZTMwLWJhZTgtMGI5ODEwZGQ1MzNi' 'wasm-unsafe-eval' htt"
     ]
   },
   {
@@ -168,7 +167,7 @@
     "finalUrl": "http://localhost:3100/connect?redirect=%2Fchat",
     "errors": [
       "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-NWZkY2I2ZTMtY2I3Ni00MDM1LWI1NjAtODM3NWM4OWE1ODhm' 'wasm-unsafe-eval' htt"
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-ZjhkMDRjMWItNGI3NC00ZTIxLWFiZjAtNTkxZjk3MjJhNTYx' 'wasm-unsafe-eval' htt"
     ]
   },
   {
@@ -176,7 +175,7 @@
     "viewport": "mobile",
     "finalUrl": "http://localhost:3100/dashboard",
     "errors": [
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-MGRmMjBlYTctZGZjYi00MjIwLWIzZGQtYTM3YzAwYjE0Y2Ew' 'wasm-unsafe-eval' htt"
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-Y2QwZGI0MDktOGMwZi00N2IzLWFiNDMtNGI5M2QwZjE0MzI0' 'wasm-unsafe-eval' htt"
     ]
   },
   {
@@ -184,7 +183,7 @@
     "viewport": "mobile",
     "finalUrl": "http://localhost:3100/dashboard?example=1",
     "errors": [
-      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-OGM1Yzc3ZDktYzVjOC00MTA5LWI1NTktZDVmZDkzMDI3MzFh' 'wasm-unsafe-eval' htt"
+      "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' 'nonce-OWIzZDMxZGQtYjQ1MS00Y2UxLTkxMDItOTY3MmU2OTlkOTI0' 'wasm-unsafe-eval' htt"
     ]
   },
   {
