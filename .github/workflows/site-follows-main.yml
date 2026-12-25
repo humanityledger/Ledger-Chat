@@ -1,6 +1,8 @@
 name: The site follows main
 # 25 Dec 2026: Railway stopped deploying when the GitHub organization changed its name, and nobody was told. Every two hours, reading
 # public data only. The server reads the failure and tells the operator once (lib/ops/github.ts).
+# It also asks the pages what post-deploy.yml asks after each deploy: that one waits for Railway to tell GitHub, and since the change
+# of name Railway deploys without telling.
 on:
   schedule:
     - cron: '53 */2 * * *'
@@ -20,3 +22,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           SITE: ${{ vars.SITE_URL || 'https://ledgerchat.org' }}
         run: node scripts/ops/behind.mjs "$SITE" "$GITHUB_REPOSITORY"
+      - name: The public pages are well
+        if: always()
+        env:
+          SITE: ${{ vars.SITE_URL || 'https://ledgerchat.org' }}
+        run: node scripts/ops/smoke.mjs "$SITE" || { sleep 60; node scripts/ops/smoke.mjs "$SITE"; }

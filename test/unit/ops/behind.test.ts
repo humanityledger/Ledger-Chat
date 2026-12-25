@@ -24,6 +24,8 @@ describe('the site and main', () => {
   it('runs by itself, so that the server hears of it', () => {
     const y = readFileSync('.github/workflows/site-follows-main.yml', 'utf8');
     expect(y).toMatch(/schedule:\s*\n\s*- cron: '53 \*\/2 \* \* \*'/); expect(y).toContain('scripts/ops/behind.mjs');
+    // Without a notice of Railway nobody looks at the pages after a deploy (post-deploy.yml), so this does.
+    expect(y).toMatch(/if: always\(\)[\s\S]*scripts\/ops\/smoke\.mjs/);
     expect(readFileSync('docs/runbooks/rollback.md', 'utf8')).toContain('The site does not follow main');
   });
 });
