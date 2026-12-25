@@ -58,6 +58,11 @@ describe('the texts of the Android app 1.0', () => {
     expect(messagingText('Hello')).toBe('Hello');
     expect(messagingText(7)).toBe(7);
   });
+  it('the invisible button of the wallet library, whose text is not ours, is not in the app and never takes the keyboard', () => {
+    const page = readFileSync('components/landing/ConnectPage.tsx', 'utf8');
+    expect(page.match(/<appkit-button/g)).toHaveLength(1);
+    expect(page).toMatch(/\{money && \(\s*<div aria-hidden="true" inert [^>]*>\s*\{[^}]*\}\s*<appkit-button \/>/);
+  });
   it('the title and the description of the chat page say nothing of it: they are the app\'s too', () => {
     const layout = readFileSync('app/layout.tsx', 'utf8');
     const said = [...layout.slice(layout.indexOf('export const metadata'), layout.indexOf('export const viewport')).matchAll(/\b(default|title|description): '([^']+)'/g)].map((m) => m[2]);
