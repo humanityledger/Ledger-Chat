@@ -4,7 +4,8 @@ const isExtension = process.env.EXT_BUILD === 'true';
 // Build floor (lib/aztec/value-mode.ts, 9 Dec 2026): one epoch per `next build`, inlined below as
 // NEXT_PUBLIC_BUILD_EPOCH into the client and the server. It lives in the environment so that build
 // workers that load this file again inherit the same value instead of taking their own Date.now().
-// Never set HL_BUILD_EPOCH by hand: a fixed value would make every later build look old.
+// Never set HL_BUILD_EPOCH by hand: a fixed value would make every later build look old. Only
+// scripts/repro/rebuild.mjs does, to build a release again and compare it: that build is never deployed.
 if (!/^\d{13}$/.test(process.env.HL_BUILD_EPOCH || '')) process.env.HL_BUILD_EPOCH = String(Date.now());
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -89,6 +90,8 @@ if (!process.env.MORALIS_API_KEY) {
 /** @type {import('next').NextConfig} */
 // Force deployment trigger [SOVEREIGN SYNC]: 2026-04-21T04:15:00Z
 const nextConfig = {
+    // Next.js picks a random name for each build. Building a release again (scripts/repro/rebuild.mjs) gives it the one it had.
+    generateBuildId: () => (/^[A-Za-z0-9_-]{8,64}$/.test(process.env.HL_BUILD_ID || '') ? process.env.HL_BUILD_ID : null),
     ...(process.env.IPFS_BUILD === 'true'
         ? { output: 'export' }
         : process.env.NEXT_OUTPUT_STANDALONE === 'true'

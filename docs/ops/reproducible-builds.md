@@ -1,40 +1,39 @@
-# Reproducible builds
+# Is the web that people run the one of this repository?
 
-Goal: anyone can build a given commit and get the same JavaScript that ledgerchat.org serves, so
-the code people read on GitHub is the code their browser runs. This is the first step: a way to
-compare two builds. It is not enforced in CI yet, and the site does not publish a manifest yet.
+A web page is given again every time it is opened. Whoever controls the server could give one person another program, and reading the code on GitHub would not show it. This is how somebody else can find out.
 
-## Compare two builds of one commit
+## What there is (25 December 2026)
 
-```sh
-git clone https://github.com/humanityledger/Ledger-Chat && cd Ledger-Chat
-git checkout <commit>
-npm ci --legacy-peer-deps
-npm run build
-node scripts/repro/hash-build.mjs .next > build-a.txt
+1. **Each build writes the list of what it gives to a browser**: `/.well-known/ledgerchat-release.json`, open to everybody. It has every file with its SHA-256, one number for all of them (the *root*), the commit, and the values that a build reads from outside. A value is published only when the browser already has it, or it is an on/off word; of any other, only its name.
+2. **Anybody can look**, with Node.js 22 and nothing else:
 
-# a second, clean build of the same commit (another folder, or another machine)
-rm -rf .next && npm run build
-node scripts/repro/hash-build.mjs .next > build-b.txt
+   ```sh
+   node scripts/repro/check-site.mjs https://ledgerchat.org
+   ```
 
-diff build-a.txt build-b.txt && echo "Same output"
-```
+   It downloads every file, compares it with the list, and looks in the public pages for a script that is not in it.
+3. **Anybody can build it again** and compare, which is the part that a server cannot fake:
 
-`hash-build.mjs` lists every file of the build with its SHA-256 and size, sorted by path. It
-replaces the build id (random unless the build sets one) with `BUILD_ID`, and leaves out the build
-cache, traces and server source maps, which carry timestamps and absolute paths.
+   ```sh
+   git clone https://github.com/humanityledger/Ledger-Chat && cd Ledger-Chat
+   git checkout <the commit that check-site.mjs prints>
+   npm ci --legacy-peer-deps
+   node scripts/repro/rebuild.mjs https://ledgerchat.org
+   ```
 
-## What can still differ today
+4. **GitHub does it every night** (workflow «Same build again»): it takes the commit of the site, only if it is of `main`, builds it and compares. The log of that run is written by GitHub and not by us. The same workflow builds a commit twice, in two computers and two folders, when the build or these programs change.
 
-- Environment variables read at build time (`NEXT_PUBLIC_*`): both builds need the same values.
-- The Node.js and npm versions: use the ones CI uses (Node 22).
-- `next.config` does not set `generateBuildId`, so the id differs between builds; the script
-  normalises it. Setting it to the commit hash is the next step, once the deployment is checked
-  with it.
+## What it does not catch
 
-## Next steps
+- **A lie to one person.** The checks ask from GitHub or from your computer. A server that recognises them can give them the good files and give you others. Run `check-site.mjs` from your own network, and compare the root with the one of the nightly run.
+- **What is written inside a page.** The scripts of the page itself change with each visit and are not in the list. The Content Security Policy of the server limits them, and it is the server that sends it.
+- **Files of other sites.** The page can load them only from the places of that policy.
+- **A bad commit.** Equal files say that the site runs this code, not that this code is right.
 
-1. Set the build id to the commit hash.
-2. Run two builds in CI on every release tag and fail on a difference.
-3. Publish the manifest of each release next to the release notes, and a page that compares it
-   with the files the site serves.
+An app that is installed, or a browser extension that knows the root, closes the first two. Neither exists yet.
+
+## When the two builds differ
+
+`rebuild.mjs` names the files. The usual reasons: another Node.js (the list says which one), or a value that the list does not show. `scripts/repro/hash-build.mjs` still compares the whole of two builds, server included.
+
+`HL_BUILD_ID` and `HL_BUILD_EPOCH` are only for building a release again. Never set them in a deploy.

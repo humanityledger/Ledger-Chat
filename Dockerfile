@@ -224,6 +224,11 @@ RUN node scripts/agent-installer.mjs
 # Step 2: Build Next.js application
 RUN npx next build
 
+# Step 2b: the list of what this build gives to a browser, so that anybody can build it again and compare
+# (docs/ops/reproducible-builds.md). After the build: the commit must not make Docker build again.
+ARG RAILWAY_GIT_COMMIT_SHA
+RUN node scripts/repro/write-release.mjs
+
 # Step 3: Remove build cache to keep final image compact
 RUN rm -rf .next/cache
 

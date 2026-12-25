@@ -1,0 +1,107 @@
+name: Same build again
+# Is the web that people run the one of this repository? (docs/ops/reproducible-builds.md)
+#   twice    a commit is built in two runners, in two folders, and the files have to be equal.
+#   site     every night: what ledgerchat.org gives is built again from its commit and compared.
+# The log of a run here is a witness that our server does not write.
+on:
+  pull_request:
+    paths: ['scripts/repro/**', 'next.config.js', '.github/workflows/same-build-again.yml']
+  schedule:
+    - cron: '41 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash # with pipefail: a program that fails before a pipe fails the step
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  first:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - name: Build, as any build
+        env:
+          NEXT_PUBLIC_ZK_MODE: testnet
+          NEXT_PUBLIC_APP_URL: https://ledgerchat.org
+        run: |
+          npm run build
+          node scripts/repro/write-release.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release
+          path: public/.well-known/ledgerchat-release.json
+      - name: The built server gives the files of its list
+        env:
+          JWT_SECRET: test_secret_key_minimum_32_characters_long_for_ci
+        run: |
+          npx next start -p 3100 > next.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3100/ >/dev/null && break; sleep 2; done
+          node scripts/repro/check-site.mjs http://localhost:3100 || { tail -30 next.log; exit 1; }
+  second:
+    needs: first
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          path: another/folder
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release
+          path: /tmp/release
+      - name: Build it again from its list, and compare
+        working-directory: another/folder
+        run: |
+          npm ci --legacy-peer-deps
+          node scripts/repro/rebuild.mjs /tmp/release/ledgerchat-release.json
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: rebuilt
+          path: |
+            another/folder/.next/rebuilt.json
+            another/folder/.next/static
+          include-hidden-files: true
+  site:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      SITE: ${{ vars.SITE_URL || 'https://ledgerchat.org' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+      - name: The site gives the files of its list
+        run: node scripts/repro/check-site.mjs "$SITE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The commit of the list, and only if it is of main
+        run: |
+          curl -sf "$SITE/.well-known/ledgerchat-release.json" -o /tmp/release.json
+          COMMIT=$(node -p "require('/tmp/release.json').commit || ''")
+          echo "$COMMIT" | grep -qE '^[0-9a-f]{40}$'
+          git merge-base --is-ancestor "$COMMIT" origin/main
+          git checkout -q "$COMMIT"
+      - name: Build it again, and compare
+        run: |
+          npm ci --legacy-peer-deps
+          node scripts/repro/rebuild.mjs /tmp/release.json | tail -5 | tee -a "$GITHUB_STEP_SUMMARY"
