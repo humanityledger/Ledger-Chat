@@ -22,8 +22,15 @@ const memoryEnds = new Map<string, ReturnType<typeof setTimeout>>();
 function endsIn(k: string, seconds: number | null): void {
     clearTimeout(memoryEnds.get(k)); memoryEnds.delete(k);
     if (!seconds || seconds <= 0) return;
-    const timer = setTimeout(() => { memoryStore.delete(k); memoryEnds.delete(k); }, seconds * 1000);
-    (timer as { unref?: () => void }).unref?.(); memoryEnds.set(k, timer);
+    const end = Date.now() + seconds * 1000;
+    // A timer holds 24.8 days at most, and one asked for longer rings at once: a longer life is waited for in stretches.
+    const wait = () => {
+        const left = end - Date.now();
+        if (left <= 0) { memoryStore.delete(k); memoryEnds.delete(k); return; }
+        const timer = setTimeout(wait, Math.min(left, 0x7fffffff));
+        (timer as { unref?: () => void }).unref?.(); memoryEnds.set(k, timer);
+    };
+    wait();
 }
 
 function createMockRedis(name?: string) {
