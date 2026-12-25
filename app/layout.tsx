@@ -67,17 +67,17 @@ export const metadata = {
   applicationName: 'Ledger Chat',
 
   // Every claim here must also be true in the documentation (CLAUDE.md §1).
-  description: 'Humanity Ledger builds Ledger Chat: a messenger where your Ethereum wallet is your account. Direct messages are encrypted on your device with MLS through XMTP, payments are signed in your own wallet, and private payments run on Aztec Network.',
+  description: 'Ledger Chat is a messenger where your Ethereum wallet is your account. Direct messages are encrypted on your device with MLS through XMTP, payments are signed in your own wallet, and private payments run on Aztec Network.',
 
   keywords: [
 
-    'Humanity Ledger', 'Ledger Chat', 'ledgerchat',
+    'Ledger Chat', 'ledgerchat',
     'wallet messenger', 'encrypted messaging', 'XMTP', 'MLS', 'Sign in with Ethereum',
     'Aztec', 'private payments', 'zero knowledge', 'ledgerchat'
 
   ],
 
-  authors: [{ name: 'Humanity Ledger', url: 'https://ledgerchat.org' }],
+  authors: [{ name: 'Ledger Chat', url: 'https://ledgerchat.org' }],
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
@@ -98,19 +98,19 @@ export const metadata = {
     statusBarStyle: 'default',
   },
 
-  creator: 'Humanity Ledger',
+  creator: 'Ledger Chat',
 
-  publisher: 'Humanity Ledger',
+  publisher: 'Ledger Chat',
 
   category: 'Technology',
 
   other: {
-    'copyright': 'Copyright 2024-2026 Humanity Ledger and its contributors. MIT OR Apache-2.0.',
-    'author': 'Humanity Ledger',
-    'owner': 'Humanity Ledger',
-    'reply-to': 'humanityledger@icloud.com',
-    'dc.creator': 'Humanity Ledger',
-    'dc.publisher': 'Humanity Ledger',
+    'copyright': 'Copyright 2024-2026 Ledger Chat and its contributors. MIT OR Apache-2.0.',
+    'author': 'Ledger Chat',
+    'owner': 'Ledger Chat',
+    'reply-to': 'help@ledgerchat.org',
+    'dc.creator': 'Ledger Chat',
+    'dc.publisher': 'Ledger Chat',
     'dc.rights': 'MIT OR Apache-2.0',
     'dc.language': 'en',
     'dc.subject': 'Encrypted messaging, wallet based identity, private payments',
@@ -158,7 +158,6 @@ export const metadata = {
 
     url: 'https://ledgerchat.org',
 
-    // Ledger Chat is the product; Humanity Ledger, the company that makes it, signs as creator and publisher.
     siteName: 'Ledger Chat',
 
     // The image is app/opengraph-image.tsx (the drawn card), which also serves X.
@@ -177,9 +176,9 @@ export const metadata = {
 
     description: 'A messenger where your wallet is your account. Encrypted direct messages, communities, calls and payments you sign yourself.',
 
-    site: '@humanityledger',
+    site: '@ledgerchatapp',
 
-    creator: '@humanityledger',
+    creator: '@ledgerchatapp',
 
   },
 
@@ -256,14 +255,14 @@ export default async function RootLayout({
       {
         "@type": "Organization",
         "@id": "https://ledgerchat.org/#organization",
-        "name": "Humanity Ledger",
-        "description": "Humanity Ledger builds Ledger Chat, a private messenger where your Ethereum wallet is your account. Direct messages are encrypted on your device with MLS through XMTP, and payments are signed in your own wallet.",
+        "name": "Ledger Chat",
+        "description": "Ledger Chat is a private messenger where your Ethereum wallet is your account. Direct messages are encrypted on your device with MLS through XMTP, and payments are signed in your own wallet.",
         "url": "https://ledgerchat.org",
-        "logo": "https://ledgerchat.org/logo-mark.png",
+        "logo": "https://ledgerchat.org/icon-512.png",
         "email": "contact@ledgerchat.org",
         "foundingDate": "2024",
         "sameAs": [
-          "https://es.linkedin.com/company/humanity-ledger",
+          "https://x.com/ledgerchatapp",
           "https://github.com/humanityledger/Ledger-Chat"
         ]
       },
@@ -271,7 +270,7 @@ export default async function RootLayout({
         "@type": "WebSite",
         "@id": "https://ledgerchat.org/#website",
         "url": "https://ledgerchat.org/",
-        "name": "Humanity Ledger",
+        "name": "Ledger Chat",
         "publisher": { "@id": "https://ledgerchat.org/#organization" },
         "inLanguage": "en"
       },
@@ -295,7 +294,7 @@ export default async function RootLayout({
       },
       {
         "@type": "SoftwareSourceCode",
-        "name": "Humanity Ledger source code",
+        "name": "Ledger Chat source code",
         "codeRepository": "https://github.com/humanityledger/Ledger-Chat",
         "programmingLanguage": ["TypeScript", "Noir", "Solidity"],
         "author": { "@id": "https://ledgerchat.org/#organization" },

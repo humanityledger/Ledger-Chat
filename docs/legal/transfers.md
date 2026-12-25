@@ -10,7 +10,7 @@
 
 ## Overview
 
-Humanity Ledger processes personal data of EEA/UK residents and transfers it to processors based in the United States. Per GDPR Chapter V, we rely on the **Standard Contractual Clauses (SCCs)** approved by the European Commission (Decision 2021/914).
+Ledger Chat processes personal data of EEA/UK residents and transfers it to processors based in the United States. Per GDPR Chapter V, we rely on the **Standard Contractual Clauses (SCCs)** approved by the European Commission (Decision 2021/914).
 
 ---
 

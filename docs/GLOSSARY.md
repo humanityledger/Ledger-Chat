@@ -1,6 +1,6 @@
 # Glosario Técnico Sin Jerga
 
-> Términos oficiales de arquitectura y criptografía de Humanity Ledger.
+> Términos oficiales de arquitectura y criptografía de Ledger Chat.
 
 Estado: vigente · Fecha: 19/11/2026 · Dueño: el operador · Fuente de verdad: este archivo (lo lee `scripts/docs/check-consistency.mjs`)
 
@@ -12,7 +12,7 @@ Se usan siempre igual en código, web, documentación y registros.
 | --- | --- | --- |
 | Aztec Network | La red de capa 2 de privacidad que liquida en Ethereum | «la blockchain de Aztec Labs» |
 | Alpha (Aztec Alpha) | La red principal de Aztec en fase alpha (v6.0.0), con valor real | «mainnet estable» |
-| HLC Test Token | El token de prueba de la alpha cerrada, sin valor monetario (PA-1) | «token de Ledger Chat», «moneda» |
+| Token de prueba | El token de prueba de la alpha cerrada, sin valor monetario (PA-1) | «token de Ledger Chat», «moneda» |
 | cUSDC (Clean USDC, de human.tech) | El activo previsto para pagos reales, emitido por human.tech con su puente Shield; apagado hasta cumplir `CUSDC_GATES` | «nuestro stablecoin» |
 | Fee Juice | AZTEC depositado en Aztec; solo paga comisiones de red y no se puede transferir | «gas gratis» |
 | Revisión interna de seguridad | La revisión de `docs/audit/INTERNAL_SECURITY_REVIEW_2026-11-18.md`; no es una auditoría | «auditado» |
@@ -28,10 +28,10 @@ Cada término tiene un uso permitido como mucho, escrito en `allow` (por ejemplo
 ```json{
   "rules": [
     {
-      "term": "Humanity Ledger Corp",
-      "pattern": "Humanity Ledger Corp(oration)?\\b|HUMANITY LEDGER CORP",
+      "term": "Ledger Corp",
+      "pattern": "Ledger (Chat )?Corp(oration)?\\b",
       "flags": "i",
-      "allow": "(named|name is|Name|nombre|se llama|called) [\\\"«]Humanity Ledger Corp"
+      "allow": "(named|name is|Name|nombre|se llama|called) [\\\"«][^\\\"»]*Ledger (Chat )?Corp"
     },
     {
       "term": "ledgeralert.corp",
@@ -102,14 +102,14 @@ Cada término tiene un uso permitido como mucho, escrito en `allow` (por ejemplo
       "allow": "\\b(not|never|no|nor|nothing|without|isn't|aren't|hasn't|haven't|un|none|withdrawn|removed|retired|refuses|nunca|sin|ningún|ninguna|ni)\\b"
     },
     {
-      "term": "HLC sale words",
-      "pattern": "HLC[^.\\n]{0,80}\\b(airdrop|presale|pre-sale|buyback|buy-back|staking|vesting|fair launch)|\\b(airdrop|presale|pre-sale|buyback|buy-back|fair launch)[^.\\n]{0,80}HLC",
+      "term": "token sale words",
+      "pattern": "\\b(our|own|Ledger Chat|test) tokens?\\b[^.\\n]{0,80}\\b(airdrop|presale|pre-sale|buyback|buy-back|staking|vesting|fair launch)|\\b(airdrop|presale|pre-sale|buyback|buy-back|fair launch)[^.\\n]{0,80}\\b(our|own|Ledger Chat|test) tokens?\\b",
       "flags": "i",
       "allow": "\\b(not|never|no|nor|nothing|without|isn't|aren't|hasn't|haven't|un|none|withdrawn|removed|retired|refuses|nunca|sin|ningún|ninguna|ni)\\b"
     },
     {
-      "term": "HLC burn",
-      "pattern": "HLC[^.\\n]{0,40}\\bburn|\\bburn[^.\\n]{0,40}HLC",
+      "term": "token burn",
+      "pattern": "\\b(our|own|Ledger Chat|test) tokens?\\b[^.\\n]{0,40}\\bburn|\\bburn[^.\\n]{0,40}\\b(our|own|Ledger Chat|test) tokens?\\b",
       "flags": "i",
       "allow": "\\b(not|never|no|nor|nothing|without|isn't|aren't|hasn't|haven't|un|none|withdrawn|removed|retired|refuses|nunca|sin|ningún|ninguna|ni)\\b"
     }
@@ -143,7 +143,7 @@ Cada término tiene un uso permitido como mucho, escrito en `allow` (por ejemplo
 Mecanismo que permite a los contratos inteligentes actuar como billeteras de usuarios, habilitando transacciones sin gas para el usuario final mediante patrocinadores (paymasters) y multifirma programable.
 
 ### Argon2id
-Algoritmo ganador del Password Hashing Competition (PHC), optimizado contra ataques con GPUs y ASICs mediante memoria intensiva y resistencia a ataques de canal lateral. Empleado en Humanity Ledger para el bloqueo de pantalla con PIN.
+Algoritmo ganador del Password Hashing Competition (PHC), optimizado contra ataques con GPUs y ASICs mediante memoria intensiva y resistencia a ataques de canal lateral. Empleado en Ledger Chat para el bloqueo de pantalla con PIN.
 
 ### Aztec Network
 Red de Capa 2 (L2) de privacidad sobre Ethereum que permite la ejecución de contratos inteligentes privados mediante pruebas de conocimiento cero (ZK-SNARKs UltraHonk) y un modelo de notas UTXO cifradas.

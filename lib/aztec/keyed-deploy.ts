@@ -1,7 +1,7 @@
 /**
  * lib/aztec/keyed-deploy.ts
  *
- * Keyed deployment of the Humanity Ledger Aztec contracts that hold private
+ * Keyed deployment of the Ledger Chat Aztec contracts that hold private
  * token balances (PrivateEscrow, PaymentStream). Master prompt task A.3.
  *
  * Why: claim/refund/withdraw spend token notes owned by the contract itself.
@@ -12,7 +12,7 @@
  * receive tokens but nobody can ever move them.
  *
  * Custody: the secret is shared with the parties of the escrow/stream, not
- * stored by Humanity Ledger. Anyone holding it can read the contract's notes
+ * stored by Ledger Chat. Anyone holding it can read the contract's notes
  * (privacy), but cannot spend them outside the contract's own rules: notes are
  * only nullified through the contract's functions.
  *

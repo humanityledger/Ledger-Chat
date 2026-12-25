@@ -25,7 +25,7 @@ global CLAIM_SECRET: Field = 0xc1a1;
 global AMOUNT: u128 = 20000;
 global FEE: u128 = 0;
 global NET: u128 = 20000;
-// OD-2: 100 HLC at 6 decimals, the same value as MAX_AMOUNT in main.nr.
+// OD-2: 100 tokens at 6 decimals, the same value as MAX_AMOUNT in main.nr.
 global MAX_AMOUNT: u128 = 100000000;
 global MINTED: u128 = 100000;
 global LOCK: u64 = 600;
@@ -342,7 +342,7 @@ unconstrained fn the_alpha_maximum_is_accepted_and_claimed_in_full() {
     assert(balance(s.env, s.token, s.escrow) == 0);
 }
 
-// Package 4: the exit at the maximum. A refund of 100 HLC after the deadline returns all of it, no fee.
+// Package 4: the exit at the maximum. A refund of 100 tokens after the deadline returns all of it, no fee.
 #[test]
 unconstrained fn the_alpha_maximum_is_refunded_in_full_without_fee() {
     let s = setup();

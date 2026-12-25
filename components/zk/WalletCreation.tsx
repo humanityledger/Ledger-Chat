@@ -3,7 +3,7 @@
 /**
  * components/zk/WalletCreation.tsx
  *
- * Opening the private wallet, in the same visual system as sending HLC: the
+ * Opening the private wallet, in the same visual system as sending money: the
  * sheet's type and buttons, and the status rows of PaymentProgress (the same
  * CSS module). One action at a time: one sentence for where it is, one list of
  * steps that moves with the wallet's real phase, one button when there is

@@ -90,14 +90,14 @@ function enforcePolicy(policy: AgreementPolicy | undefined, classId: string, tok
 
 const CLASS_REFUSED = 'This artifact is not the current agreement class.';
 const FEE_REFUSED = 'This amount is refused. The contract would not accept the fee.';
-const MAX_REFUSED = 'This amount is above the closed alpha maximum of 100 HLC per agreement.';
+const MAX_REFUSED = 'This amount is above the closed alpha maximum of 100 tokens per agreement.';
 
 /**
  * Gate for openEscrow and openStream, before any transaction is sent.
  * The class must be a current entry of deployments/aztec-testnet.json, so a
  * direct call cannot deploy an older artifact. An amount the contract would
  * refuse is refused here with the same arithmetic (contractQuote): above the
- * alpha maximum of 100 HLC (OD-2), for an escrow and for a stream total. The
+ * alpha maximum of 100 tokens (OD-2), for an escrow and for a stream total. The
  * alpha classes charge no protocol fee (OD-7). Then lib/protocol/agreement-gate.ts: on
  * Alpha nothing is deployed while deployments/aztec-mainnet.json has no audit;
  * a crate whose source is ahead of its artifact (pending recompile with the

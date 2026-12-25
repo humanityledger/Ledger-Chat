@@ -1,7 +1,7 @@
 /**
  * scripts/endurance-5h-marathon.ts
  *
- * Humanity Ledger — 5-Hour Continuous Protocol Endurance & Invariant Marathon
+ * Ledger Chat — 5-Hour Continuous Protocol Endurance & Invariant Marathon
  *
  * Runs continuous, high-throughput adversarial fuzzing, memory leak surveillance,
  * TreeKEM epoch ratcheting, and mathematical invariant verification across all protocol
@@ -189,7 +189,7 @@ function runMemoryHygieneEngine(batchSize = 200): void {
 async function run5HourMarathon(): Promise<void> {
   const targetHours = (durationSeconds / 3600).toFixed(2);
   logLine('==============================================================================');
-  logLine(`HUMANITY LEDGER — 5-HOUR PROTOCOL ENDURANCE & INVARIANT MARATHON (Target: ${targetHours}h)`);
+  logLine(`LEDGER CHAT — 5-HOUR PROTOCOL ENDURANCE & INVARIANT MARATHON (Target: ${targetHours}h)`);
   logLine('==============================================================================');
   logLine(`Start Time:       ${new Date(START_TIME).toISOString()}`);
   logLine(`Target End Time:  ${new Date(END_TIME).toISOString()}`);
@@ -225,7 +225,7 @@ async function run5HourMarathon(): Promise<void> {
 
       console.clear();
       console.log('==============================================================================');
-      console.log(` HUMANITY LEDGER — CONTINUOUS PROTOCOL ENDURANCE RUNNER [${progressPct}% COMPLETED]`);
+      console.log(` LEDGER CHAT — CONTINUOUS PROTOCOL ENDURANCE RUNNER [${progressPct}% COMPLETED]`);
       console.log('==============================================================================');
       console.log(` Elapsed Time:      ${formatDuration(elapsedSec)} / ${formatDuration(durationSeconds)}`);
       console.log(` Remaining Time:    ${formatDuration(remainingSec)}`);

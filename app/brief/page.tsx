@@ -3,7 +3,6 @@ import { BrandedQr } from '@/components/chat/profile/BrandedQr';
 import React from 'react';
 import { HLLogo } from '@/components/shared/HLLogo';
 import { EXTERNAL_LINKS } from '@/lib/constants/links';
-import { LEGAL_ENTITY } from '@/lib/constants/legalEntity';
 import { FEATURES_ROWS, HERO, NEXT, PAYMENT, VISIBILITY } from '@/lib/landing/chapters';
 import { labelOf, type ClaimLabel } from '@/lib/landing/claims';
 import { PrintButton } from './PrintButton';
@@ -102,7 +101,7 @@ export default async function BriefPage() {
         <footer className={s.bottom}>
           <div>
             <p className={s.fine}>{t("Built on XMTP, Aztec Network and Ethereum. Source code: {replace}. Our contracts have had an internal security review, not an external audit. Report vulnerabilities privately through GitHub.", { replace: EXTERNAL_LINKS.github.repo.replace('https://', '') })}</p>
-            <p className={s.fine} style={{ marginTop: '2mm' }}>{t("Ledger Chat, made by {tradingName}. Not a bank, broker or exchange; nothing here is financial advice. XMTP, Aztec and Ethereum are trademarks of their respective owners.", { tradingName: t(LEGAL_ENTITY.tradingName) })}</p>
+            <p className={s.fine} style={{ marginTop: '2mm' }}>{t("Ledger Chat. Not a bank, broker or exchange; nothing here is financial advice. XMTP, Aztec and Ethereum are trademarks of their respective owners.")}</p>
           </div>
           <div className={s.qr}>
             <BrandedQr value={SITE} title={t("QR code for ledgerchat.org")} style={{ width: "26mm", height: "26mm" }} />

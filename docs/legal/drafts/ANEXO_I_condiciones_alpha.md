@@ -13,11 +13,11 @@ Borrador para revisión y firma del abogado. Los corchetes son datos por complet
 • no eres nacional ni residente de un país al que la Unión Europea prohíba prestar servicios de criptoactivos [lista que fije el abogado];
 • usarás una wallet que controlas tú.
 La invitación es personal e intransferible.
-4. HLC, el token de prueba. Durante la alpha recibirás unidades de HLC, un token de prueba desplegado en la red Aztec Alpha.
-• HLC no tiene valor monetario ni de mercado y no da derecho a nada: ni a dinero, ni a bienes, ni a beneficios, ni a participar en ninguna sociedad.
+4. El token de prueba. Durante la alpha recibirás unidades de un token de prueba desplegado en la red Aztec Alpha.
+• El token de prueba no tiene valor monetario ni de mercado y no da derecho a nada: ni a dinero, ni a bienes, ni a beneficios, ni a participar en ninguna sociedad.
 • No se vende, no se compra y no se cambia. No se lanzará ni se admitirá a negociación. No intentes venderlo ni cambiarlo.
-• El Organizador conserva una clave de administrador que puede emitir más HLC. Por eso la cantidad que tengas no significa nada fuera de la prueba.
-• Al terminar la alpha, HLC deja de usarse en Ledger Chat.
+• El Organizador conserva una clave de administrador que puede emitir más unidades. Por eso la cantidad que tengas no significa nada fuera de la prueba.
+• Al terminar la alpha, el token de prueba deja de usarse en Ledger Chat.
 5. Fee Juice para comisiones. Para pagar las comisiones de la red Aztec, el Organizador podrá depositar en tu cuenta de Aztec una cantidad de Fee Juice (AZTEC depositado en Aztec). La cantidad prevista es [·].
 • El Fee Juice solo sirve para pagar comisiones de red. La red Aztec no permite enviarlo a otra cuenta ni cambiarlo.
 • Te lo entregamos como medio técnico para probar, no como pago ni premio.
@@ -38,8 +38,8 @@ La invitación es personal e intransferible.
 • No subir datos personales de otras personas sin derecho a hacerlo.
 8. Tus datos. El tratamiento de tus datos se explica en la política de privacidad de la alpha [enlace]. Para participar necesitamos tu nombre, tu correo y la dirección de tu wallet.
 9. Tus comentarios. Si nos envías ideas, informes o sugerencias, autorizas al Organizador a usarlos gratuitamente para mejorar Ledger Chat, sin obligación de usarlos y sin que pierdas tu autoría. Ledger Chat es software de código abierto (MIT o Apache-2.0). Si aportas código, se aplicará la licencia del repositorio.
-10. Duración y salida. Puedes dejar la alpha cuando quieras, sin explicación, escribiendo a [correo] o desde la app. El Organizador puede terminarla antes por motivos técnicos o de seguridad, avisándote. También puede excluirte si incumples estas condiciones. Al terminar, por cualquier causa, dejarás de recibir HLC y Fee Juice.
-11. Responsabilidad. La alpha es gratuita y experimental. El Organizador responde de los daños que cause por dolo o culpa grave y de los daños personales, y en los demás casos que la ley imponga. Fuera de ellos, y en la medida en que la ley lo permita, no responde de la pérdida de HLC, de Fee Juice, de mensajes o de datos de prueba debida a los riesgos de la cláusula 6. Si eres consumidor, nada de estas condiciones limita los derechos que te reconoce la ley.
+10. Duración y salida. Puedes dejar la alpha cuando quieras, sin explicación, escribiendo a [correo] o desde la app. El Organizador puede terminarla antes por motivos técnicos o de seguridad, avisándote. También puede excluirte si incumples estas condiciones. Al terminar, por cualquier causa, dejarás de recibir el token de prueba y Fee Juice.
+11. Responsabilidad. La alpha es gratuita y experimental. El Organizador responde de los daños que cause por dolo o culpa grave y de los daños personales, y en los demás casos que la ley imponga. Fuera de ellos, y en la medida en que la ley lo permita, no responde de la pérdida del token de prueba, de Fee Juice, de mensajes o de datos de prueba debida a los riesgos de la cláusula 6. Si eres consumidor, nada de estas condiciones limita los derechos que te reconoce la ley.
 12. Cambios. Si el Organizador cambia estas condiciones durante la alpha, te avisará con [7] días de antelación. Si no estás de acuerdo, podrás salir sin coste.
 13. Ley y tribunales. Se aplica la ley española. Si eres consumidor y resides en otro país de la Unión Europea, conservas la protección que te dan las normas imperativas de tu país y puedes acudir a los tribunales de tu domicilio.
 Aceptación (tres casillas separadas, ninguna marcada de antemano):

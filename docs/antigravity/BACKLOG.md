@@ -1,4 +1,4 @@
-﻿# Humanity Ledger — Backlog de 400 tareas para Antigravity
+﻿# Ledger Chat — Backlog de 400 tareas para Antigravity
 
 Generado el 20 de octubre de 2026 sobre el commit `0dae01b`. Estado inicial de todas: Pendiente.
 

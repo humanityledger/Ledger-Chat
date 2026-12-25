@@ -73,7 +73,7 @@ identity = await prisma.humanityIdentity.create({
 
 **Problem:** A user can sign a SIWE message for any `chainId`. The server accepts the signature and creates an identity regardless of which chain was used. If the system should only accept mainnet (chainId=1) or a specific chain, an attacker could authenticate with a testnet signature.
 
-**Policy question:** What chains should Humanity Ledger accept?
+**Policy question:** What chains should Ledger Chat accept?
 - If accepting any chain: document this as a policy decision
 - If requiring specific chains: add an allowlist
 

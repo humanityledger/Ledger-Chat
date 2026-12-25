@@ -9,7 +9,7 @@
 
 ## Summary
 
-Before enabling real (mainnet) token transfers on Humanity Ledger, an analysis under MiCA (Markets in Crypto Assets Regulation) and applicable AML (Anti-Money Laundering) regulations is required.
+Before enabling real (mainnet) token transfers on Ledger Chat, an analysis under MiCA (Markets in Crypto Assets Regulation) and applicable AML (Anti-Money Laundering) regulations is required.
 
 ---
 

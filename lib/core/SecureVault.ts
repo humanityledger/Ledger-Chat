@@ -1,5 +1,5 @@
 /**
- * Humanity Ledger Enterprise Core - SecureVault v2
+ * Ledger Chat Enterprise Core - SecureVault v2
  *
  * Abstraction layer for secure cryptographic key-value storage.
  *

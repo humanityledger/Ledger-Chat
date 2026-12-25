@@ -1,5 +1,5 @@
 // contracts/aztec/solvency_vault/src/main.nr
-// Humanity Ledger Protocol — SolvencyVault (Aztec v6.0.0 contract)
+// Ledger Chat — SolvencyVault (Aztec v6.0.0 contract)
 //
 // Status: experimental, class (d), our proposal (docs/ADR/006, option 4). TXE tests in src/test.nr. Never
 // deployed. No external audit: it does not go to Aztec Alpha (docs/ADR/005, docs/ADR/007).

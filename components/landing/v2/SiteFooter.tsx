@@ -19,10 +19,9 @@ import { useT } from '@/lib/i18n/client';
  * The fine print about the product's real stage stays, because the footer is
  * where careful readers look for exactly that.
  *
- * The credit says who makes Ledger Chat and what it is built on, and nothing
- * more: Humanity Ledger makes it (with a company form only once a company exists, see
- * lib/constants/legalEntity.ts), and it runs on Aztec Network, which does not
- * make, endorse or operate it. "Aztec Network" is a text link to
+ * The credit says what Ledger Chat is built on, and nothing more: Aztec Network,
+ * which does not make, endorse or operate it. Who provides the service is in the
+ * legal notice (lib/constants/legalEntity.ts). "Aztec Network" is a text link to
  * aztec.network, and its wordmark stands under the credit (components/brand/AztecWordmark.tsx).
  */
 
@@ -78,7 +77,6 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: "X", href: EXTERNAL_LINKS.x, external: true },
       { label: "GitHub", href: EXTERNAL_LINKS.github.org, external: true },
-      { label: "LinkedIn", href: EXTERNAL_LINKS.linkedin, external: true },
       { label: "Built on Aztec", href: EXTERNAL_LINKS.aztec, external: true },
       { label: "XMTP", href: EXTERNAL_LINKS.xmtp, external: true },
     ],
@@ -107,8 +105,6 @@ function FooterLinkItem({ link, className }: { link: FooterLink; className?: str
   );
 }
 
-/** Who makes Ledger Chat: the company once one is incorporated, the trading name until then. */
-const MAKER = LEGAL_ENTITY.kind === "company" ? LEGAL_ENTITY.name : LEGAL_ENTITY.tradingName;
 const ALPHA_LIVE = AZTEC_WALLET_CONFIG.network === "mainnet" && AZTEC_WALLET_CONFIG.alphaEnabled;
 
 /** `lead`: the closing line and its two buttons. Off where the page above already ends with them. */
@@ -158,7 +154,7 @@ export function SiteFooter({ lead = true }: { lead?: boolean }) {
       <div className={s.wrap}>
         <div className={s.bottom}>
           <p className={s.credit}>
-            {t("{0}, made by {MAKER}. Built on{value}{1}.", { 0: <span>{t("Ledger Chat")}</span>, MAKER, value: " ", 1: <a href={EXTERNAL_LINKS.aztec} target="_blank" rel="noopener noreferrer">
+            {t("{0}. Built on{value}{1}.", { 0: <span>{t("Ledger Chat")}</span>, value: " ", 1: <a href={EXTERNAL_LINKS.aztec} target="_blank" rel="noopener noreferrer">
               {t("Aztec Network")}
             </a> })}</p>
           <AztecWordmark width={104} className="mt-2 py-2" />

@@ -1,4 +1,4 @@
-# Humanity Ledger — Aztec PXE End-to-End Pipeline (A1)
+# Ledger Chat — Aztec PXE End-to-End Pipeline (A1)
 **Normative Reproducibility & Testnet Verification Guide**
 
 This guide documents the exact procedure to run the non-simulated, end-to-end Aztec Private Execution Environment (PXE) state transition pipeline on the Aztec public testnet. It fulfills Acceptance Criterion **A1** and Normative Task **T6** (`docs/PROTOCOL_SPEC.md`).
@@ -50,7 +50,7 @@ When executed with network connectivity to Aztec testnet, the pipeline creates r
 
 ```text
 =======================================================================
-Humanity Ledger — Normative PXE End-to-End State Transition (A1)
+Ledger Chat — Normative PXE End-to-End State Transition (A1)
 =======================================================================
 
 [Config] Aztec node: https://aztec-testnet.drpc.org

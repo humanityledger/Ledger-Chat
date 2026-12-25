@@ -45,8 +45,8 @@ const globalCommunities: InMemoryCommunity[] = globalOwner
   ? [
       {
         id: 'comm_default_general',
-        name: 'Humanity Ledger Global',
-        description: 'The global sovereign community for all Humanity Ledger participants.',
+        name: 'Ledger Chat Global',
+        description: 'The global sovereign community for all Ledger Chat participants.',
         isPrivate: false,
         ownerAddress: globalOwner,
         joinCode: 'HL-GLOBAL',

@@ -1,4 +1,4 @@
-# Humanity Ledger and Ledger Chat: Engineering State Report at Commit 783df711
+# Ledger Chat: Engineering State Report at Commit 783df711
 
 > **Correction (4 November 2026).** This post describes the state at commit `783df711` and several of its statements are not true. The current state is in [`docs/STATUS.md`](STATUS.md). In particular:
 > - No proof from the standalone Noir circuits is submitted to the Aztec testnet.
@@ -31,7 +31,7 @@ Every assertion in the sections that follow is traceable to a specific file in t
 
 ## Abstract
 
-Humanity Ledger is an open source cryptographic protocol that composes client local zero knowledge proof synthesis via the Aztec Private Execution Environment (PXE) with post compromise secure group messaging conforming to IETF RFC 9420 (Messaging Layer Security). The core architectural invariant is an untrusted relay assumption enforced at every layer: no backend server, relay node, sequencer, or network operator is ever granted access to private execution witnesses, Aztec spending keys, or plaintext communication state.
+Ledger Chat is an open source cryptographic protocol that composes client local zero knowledge proof synthesis via the Aztec Private Execution Environment (PXE) with post compromise secure group messaging conforming to IETF RFC 9420 (Messaging Layer Security). The core architectural invariant is an untrusted relay assumption enforced at every layer: no backend server, relay node, sequencer, or network operator is ever granted access to private execution witnesses, Aztec spending keys, or plaintext communication state.
 
 The protocol operates entirely within Aztec's programmable privacy model. Private state transitions are expressed as Noir circuits compiled to ACIR (Abstract Circuit Intermediate Representation) and proven by the Barretenberg UltraHonk backend inside a browser Web Worker. The resulting proofs are submitted to the Aztec testnet, where the sequencer verifies them against on chain anchored verification keys without ever observing private inputs. This is the defining property of Aztec that makes this protocol possible: privacy is not enforced by policy; it is enforced by arithmetic.
 
@@ -90,17 +90,17 @@ The trust boundary is absolute at the PXE layer. The sequencer and prover pool s
 
 ## 2. Aztec Protocol Integration: Key Technical Clarifications
 
-This section documents the precise interaction between Humanity Ledger and the Aztec protocol stack. These clarifications address the most common sources of architectural ambiguity when building applications on Aztec.
+This section documents the precise interaction between Ledger Chat and the Aztec protocol stack. These clarifications address the most common sources of architectural ambiguity when building applications on Aztec.
 
 ### 2.1 Note Model and Commitment Scheme
 
-Aztec private state is represented as notes: discrete, encrypted data structures appended to the Note Hash Tree. Humanity Ledger uses Aztec's native note model. Each note commitment is computed inside the Noir circuit using Poseidon2 over the BN254 scalar field, binding the value, the owner nullifier public key (Npk), and a random blinding factor. The note is encrypted for the recipient using ECDH over the Grumpkin curve, so only the holder of the corresponding incoming viewing key (Ivpk) can decrypt and discover the note locally inside the PXE.
+Aztec private state is represented as notes: discrete, encrypted data structures appended to the Note Hash Tree. Ledger Chat uses Aztec's native note model. Each note commitment is computed inside the Noir circuit using Poseidon2 over the BN254 scalar field, binding the value, the owner nullifier public key (Npk), and a random blinding factor. The note is encrypted for the recipient using ECDH over the Grumpkin curve, so only the holder of the corresponding incoming viewing key (Ivpk) can decrypt and discover the note locally inside the PXE.
 
 This is not a custom note scheme layered on top of Aztec. The protocol uses native note types with the standard NoteHash and NullifierKey abstractions provided by the Aztec framework. Any deviation from these abstractions would break PXE note discovery and is explicitly avoided.
 
 ### 2.2 Key Architecture
 
-Humanity Ledger accounts follow Aztec's multi key account model:
+Ledger Chat accounts follow Aztec's multi key account model:
 
 * **Nullifier key (nsk and Npk):** Authorizes nullifier generation. Never transmitted to any server, relay, or sequencer. Held exclusively in the PXE local key store.
 * **Incoming viewing key (ivsk and Ivpk):** Used by the PXE to scan note commitments and decrypt incoming notes via Grumpkin ECDH. Never transmitted outside the client.
@@ -262,7 +262,7 @@ No VK may transition from `PROPOSED` to `ACTIVE` in less than 14 days. This dela
 
 ## 5. Non Simulation Policy and PXE Pipeline
 
-A project that claims to integrate a proving system but substitutes synthetic proof objects in its test suite is not testing the proving system; it is testing mocks. In the context of Aztec client side proving architecture, this distinction matters acutely: the Barretenberg WASM prover has specific memory allocation behavior, proof generation timing characteristics, and serialization formats that mock objects do not reproduce. Humanity Ledger treats simulation as a protocol violation and enforces the following prohibition in CI on every run.
+A project that claims to integrate a proving system but substitutes synthetic proof objects in its test suite is not testing the proving system; it is testing mocks. In the context of Aztec client side proving architecture, this distinction matters acutely: the Barretenberg WASM prover has specific memory allocation behavior, proof generation timing characteristics, and serialization formats that mock objects do not reproduce. Ledger Chat treats simulation as a protocol violation and enforces the following prohibition in CI on every run.
 
 **Forbidden patterns (enforced by automated script on every CI run):**
 
@@ -460,7 +460,7 @@ npm run test:run
 ## 11. Monorepo Structure
 
 ```text
-Humanity Ledger monorepo at commit 783df711
+Ledger Chat monorepo at commit 783df711
   circuits/
     CONSTRAINT_COMPLETENESS.md  (Pre-audit constraint analysis and gap register)
     escrow/src/main.nr        (Private escrow release)
@@ -551,10 +551,10 @@ The following properties are not aspirational statements. They are design constr
 * **Canonical commit:** `783df711`
 * **Normative specification:** `docs/PROTOCOL_SPEC.md` (HLSPEC 2026.1)
 * **Technical review dossier:** `docs/AZTEC_FOUNDATION_DOSSIER.md`
-* **Engineering contact:** humanityledger@icloud.com
+* **Engineering contact:** help@ledgerchat.org
 
 All claims in this post are traceable to files in the repository above. Code level discussion is welcome in this thread.
 
 ***
 
-*Humanity Ledger | November 2026 | Protocol Standard HLSPEC 2026.1*
+*Ledger Chat | November 2026 | Protocol Standard HLSPEC 2026.1*

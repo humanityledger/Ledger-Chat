@@ -10,7 +10,7 @@ if (typeof self !== 'undefined' && (self.location.hostname === 'localhost' || se
   });
 }
 
-// public/sw.js — the one service worker for Humanity Ledger (scope "/").
+// public/sw.js — the one service worker for Ledger Chat (scope "/").
 //
 // Before: two different workers (sw.js and ledger-sw.js) were registered on
 // the same scope, so whichever registered last replaced the other. The push

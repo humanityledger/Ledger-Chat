@@ -2,7 +2,7 @@ import { safeToFixed, safeToLocaleString } from '@/lib/utils/number-format';
 
 /**
  * Telegram Bot Helper
- * Simplified bot for sending Humanity Ledgers
+ * Simplified bot for sending Ledger Chat messages
  * Setup: Talk to @BotFather on Telegram to get your bot token
  */
 
@@ -53,7 +53,7 @@ export async function sendTelegramMessage(message: TelegramMessage): Promise<boo
 }
 
 /**
- * Format Humanity Ledger for Telegram
+ * Format a Ledger Chat message for Telegram
  */
 export function formatHumanityLedgerTelegram(data: {
   address: string;
@@ -76,7 +76,7 @@ export function formatHumanityLedgerTelegram(data: {
   const typeTranslated = data.type === 'CONTRACT' ? 'Interaction' : 'Transfer';
 
   return `
-${emoji} <b>Humanity Ledger</b> | Base
+${emoji} <b>Ledger Chat</b> | Base
 
  <b>${formatMoney(data.amount)}</b>
 ${typeTranslated} of <b>${data.token}</b> successfully transferred

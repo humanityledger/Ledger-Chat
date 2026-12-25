@@ -1,7 +1,7 @@
 # P2-C.0 Final Security Assessment
 
 ## 1. Context
-This document captures the final security state of the Humanity Ledger identity architecture (P2) before scaling migration to other Mini-Apps. It addresses the residual risks identified in P2-B.1F, specifically around session revocation, distributed state, and UI component regression.
+This document captures the final security state of the Ledger Chat identity architecture (P2) before scaling migration to other Mini-Apps. It addresses the residual risks identified in P2-B.1F, specifically around session revocation, distributed state, and UI component regression.
 
 ## 2. Final Gate Status
 - **Revocation Architecture:** APPROVED (Option D: Hybrid Edge JWT + Authoritative Validation)

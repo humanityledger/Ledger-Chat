@@ -1,5 +1,5 @@
 // contracts/aztec/streams/src/main.nr
-// Humanity Ledger Protocol — PaymentStream (Aztec v6.0.0 Native Contract)
+// Ledger Chat — PaymentStream (Aztec v6.0.0 Native Contract)
 //
 // ══════════════════════════════════════════════════════════════════════════════
 // DESIGN: Continuous Payment Stream with Anchor-Block Accrual
@@ -187,7 +187,7 @@ pub contract PaymentStream {
 
     global TRANSFER_IN_PRIVATE_SELECTOR: FunctionSelector =
         FunctionSelector::from_signature("transfer_in_private((Field),(Field),u128,Field)");
-    // Closed alpha, wave 1 (operator decisions OD-2 and OD-7, Stefan Antonio Cirisanu,
+    // Closed alpha, wave 1 (operator decisions OD-2 and OD-7, the operator,
     // 18 November 2026, docs/alpha/OPERATOR_DECISIONS.md). Bytecode, not public storage.
     // No protocol fee: FEE_BPS is 0 (STREAM_MIN_FEE already was), so withdrawals and cancels pay
     // fee 0 and nothing goes to TREASURY. The D-1..D-5 baseline (FEE_BPS 50, share 10 %,
@@ -196,7 +196,7 @@ pub contract PaymentStream {
     global STREAM_MIN_FEE: u128 = 0;
     global MAX_FEE_SHARE_BPS: u128 = 1000;
     global TX_CAP: u128 = 5000000;
-    // Largest stream total, in base units of the token: 100 HLC (6 decimals). Immutable in the class.
+    // Largest stream total, in base units of the token: 100 tokens (6 decimals). Immutable in the class.
     global MAX_AMOUNT: u128 = 100000000;
     // Designated treasury, 17 November 2026. Not the 4-of-7 multisig. Bytecode, not storage.
     global TREASURY: AztecAddress = AztecAddress { inner: 0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed };

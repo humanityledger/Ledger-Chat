@@ -19,11 +19,11 @@ Nothing in the decision package of 16 November 2026 has been accepted or rejecte
 
 ## What already exists
 
-Production Ledger Chat runs on Aztec Alpha (Ethereum L1 chain 1) when the build has both `NEXT_PUBLIC_AZTEC_NETWORK=alpha` and `NEXT_PUBLIC_AZTEC_ALPHA_ENABLED=true`. The first private HLC payment from the app is L2 block 29012, transfer `0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5`, 0.10 HLC. A later send from the wallet screen is L2 block 29771. Both parties were accounts of the operator `0x1Ba9c5cC429Ac7B8742F58c0215D6D58c009f675`. Those runs are not R8.
+Production Ledger Chat runs on Aztec Alpha (Ethereum L1 chain 1) when the build has both `NEXT_PUBLIC_AZTEC_NETWORK=alpha` and `NEXT_PUBLIC_AZTEC_ALPHA_ENABLED=true`. The first private test-token payment from the app is L2 block 29012, transfer `0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5`, 0.10 test tokens. A later send from the wallet screen is L2 block 29771. Both parties were accounts of the operator `0x1Ba9c5cC429Ac7B8742F58c0215D6D58c009f675`. Those runs are not R8.
 
-HLC on Alpha is `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5`. The retired token `0x2cd0f377…e55d` is do-not-use. The recorded per-payment cap is 1000 HLC. Each account pays its own Fee Juice. `/api/aztec/sponsor` answers 410. Two old LedgerSponsor instances exist and nothing in the app calls them.
+The test token on Alpha is `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5`. The retired token `0x2cd0f377…e55d` is do-not-use. The recorded per-payment cap is 1000 test tokens. Each account pays its own Fee Juice. `/api/aztec/sponsor` answers 410. Two old LedgerSponsor instances exist and nothing in the app calls them.
 
-> **18 November 2026.** The closed-alpha classes replace the ones below (OD-2 and OD-7, `docs/alpha/OPERATOR_DECISIONS.md`). They charge no protocol fee and accept at most 100 HLC per agreement. PrivateEscrow is `0x165090de…f143` and PaymentStream is `0x0f2ba459…c1e3` (print-class-ids, run 44288052113); neither is deployed. The per-payment maximum is also 100 HLC in the client (`ALPHA_MAX_AMOUNT`), even though `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS` in Railway still says 1000 HLC; the operator lowers it to `100000000`.
+> **18 November 2026.** The closed-alpha classes replace the ones below (OD-2 and OD-7, `docs/alpha/OPERATOR_DECISIONS.md`). They charge no protocol fee and accept at most 100 test tokens per agreement. PrivateEscrow is `0x165090de…f143` and PaymentStream is `0x0f2ba459…c1e3` (print-class-ids, run 44288052113); neither is deployed. The per-payment maximum is also 100 test tokens in the client (`ALPHA_MAX_AMOUNT`), even though `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS` in Railway still says 1000 test tokens; the operator lowers it to `100000000`.
 
 The fee baseline (spec sections 6 and 8, 16 November 2026; since 18 November the base for after the alpha, option A) was in the escrow and stream source, with the designated treasury. Aztec 6.0.0 compiled it in CI on 17 November 2026 (run 44061471400). TXE from inside each crate: PrivateEscrow 19 passed, PaymentStream 29 passed. The classes were then (history, superseded):
 
@@ -38,7 +38,7 @@ Direct messages are XMTP v3 under MLS, RFC 9420. This repository does not implem
 
 ## What “complete on Alpha” means here
 
-A person who is not the operator can sign in, fund Fee Juice, deploy an Aztec account, exchange a direct message, and send a capped private HLC payment that the other person can read. The public fee payer is disclosed. The contracts in that path are externally audited, or the unaudited acknowledgement and the caps remain and are not described as removed. Agreements, if they are on Alpha at all, use the fee classes, a real treasury account, and the same audit rule. Communities are not described as end-to-end encrypted until R-17 is met. Legal pages do not contradict the network the app is on.
+A person who is not the operator can sign in, fund Fee Juice, deploy an Aztec account, exchange a direct message, and send a capped private test-token payment that the other person can read. The public fee payer is disclosed. The contracts in that path are externally audited, or the unaudited acknowledgement and the caps remain and are not described as removed. Agreements, if they are on Alpha at all, use the fee classes, a real treasury account, and the same audit rule. Communities are not described as end-to-end encrypted until R-17 is met. Legal pages do not contradict the network the app is on.
 
 That state is not the state of the repository today.
 
@@ -47,13 +47,13 @@ That state is not the state of the repository today.
 | ID | What is missing | Who closes it | Current fact |
 |---|---|---|---|
 | B1 | Treasury Aztec address of the 4-of-7 multisig | The operator | Open. On 17 November 2026 the operator designated `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed` (created on Alpha, L2 block 33001). It is in the source and the client. It is not the 4-of-7 multisig |
-| B2 | External audit of the fee classes, report under `deployments/aztec-mainnet.json` → `audit` | The operator engages an auditor | `audit` is null. Launch condition 1 of `docs/TOKENOMICS.md` is not met |
+| B2 | External audit of the fee classes, report under `deployments/aztec-mainnet.json` → `audit` | The operator engages an auditor | `audit` is null. Launch condition 1 of the withdrawn token model is not met |
 | B3 | Explicit acceptance to deploy the fee classes once B1 and B2 exist | The operator | Decision package row 6 is blocked. Do not deploy ahead of it |
 | B4 | Q1–Q10 left OPEN, or a written decision that marks a posture definitive | The operator, or a reply from Aztec Labs | All ten are OPEN. See the dossier table |
 | B5 | R8: Annex B of the dossier, two browsers, two accounts, neither the operator | The operator authorizes, then two people | Not run. No hash. Operator payments do not count |
 | B6 | R2 legal wording | The operator with counsel | Agents do not edit it |
 | B7 | `communityMls` for one named test community, only after `docs/communities/R17_ACCEPTANCE.md` | The operator names the community | Flag is false. Do not turn it on |
-| B8 | Launch conditions 2, 3, and 4 of `docs/TOKENOMICS.md` | Not engineering | Six months of fees, fixed supply in the multisig, MiCA filing. All not met |
+| B8 | Launch conditions 2, 3, and 4 of the withdrawn token model | Not engineering | Six months of fees, fixed supply in the multisig, MiCA filing. All not met |
 | B9 | TURN credentials if calls across networks must connect | The operator, Railway | `docs/CALLS.md`. `/api/calls/ice` can answer `source: none` |
 | B10 | `DATABASE_URL_UNPOOLED` direct URL | The operator, Railway | R9. Migrations work around it |
 
@@ -65,7 +65,7 @@ Do these only inside the blocker above them. Do not skip a blocker.
 
 2. **Agreements are not on Alpha.** Escrow, stream, and identity instances on testnet are keyed and are not Alpha instances. `docs/MAINNET_READINESS.md` R6 still says the nullifier recompile has not happened. That sentence is stale. The fee source is compiled. The absence on Alpha is not stale.
 
-3. **R8 is a procedure, not a patch.** Annex B in the dossier. Direct HLC transfer only. Amount 0.01 HLC. Do not raise the cap to make it pass. Do not use agreements in that run. Record the hash only after the two non-operator accounts have done it.
+3. **R8 is a procedure, not a patch.** Annex B in the dossier. Direct test-token transfer only. Amount 0.01 test tokens. Do not raise the cap to make it pass. Do not use agreements in that run. Record the hash only after the two non-operator accounts have done it.
 
 4. **Communities stay server-readable.** `docs/communities/R17_ACCEPTANCE.md` is the list. Today the settings panel does not import an XMTP client and does not call `createSecureGroup`. `removeGroupMember` is not called on expulsion. AC-03 is `describe.skip`. AC-01 has no real `pg_dump`. AC-04 is blocked. `CLM-MSG-COMMUNITY` stays aspirational. Completing this is not flipping the flag.
 
@@ -86,9 +86,9 @@ No browser pass of the production UI was made for this handoff. Do not report th
 Before any claim of a clean UI, exercise these surfaces in a browser, desktop and a phone width, and fix what breaks:
 
 - `/connect`, including the external-phone branch and the failure screen.
-- The private wallet: empty Fee Juice, bridge, account deploy, send 0.01 HLC, insufficient-fee copy in `components/zk/PaymentProgress.tsx`.
+- The private wallet: empty Fee Juice, bridge, account deploy, send 0.01 test tokens, insufficient-fee copy in `components/zk/PaymentProgress.tsx`.
 - A direct message thread and the payment card that hangs off it.
-- Settings (`components/chat/LedgerSettingsFull.tsx`): HLC, Fee Juice, local handle, and the line that does not assume TURN.
+- Settings (`components/chat/LedgerSettingsFull.tsx`): Fee Juice, local handle, and the line that does not assume TURN.
 - Community screens while `communityMls` is false: posts still readable as server state, with no copy that says they are end-to-end encrypted.
 - Agreement entry points: they must refuse Alpha deploy of the fee classes while the treasury is zero, and the refusal must be visible.
 
@@ -136,7 +136,7 @@ The operator states that a private transfer between two non-operator accounts su
 | Clear chat | `lib/chat/cleared-chats.ts`: one cut-off, no margin into the future. Checked by the cache load, the offline queue, the legacy `/api/chat/direct` read, stream replays, the stored history and the list line. A cut-off that cannot be stored is an error; nothing is removed |
 | Delete for me | Stored before it leaves the screen; a failed store keeps the message with an error. The list line becomes the previous visible message, or empty |
 | Communities | Opening one shows `components/communities/CommunityReader.tsx`: the posts, the sentence "People in this community can read what you write here. It is not a private conversation.", one large field and Send. Members, channels, apps, settings, analytics, governance and the treasury are behind **Manage** (the existing `CommunityView`). A failed post stays, marked "Not sent", with Try again and Remove. The list uses 18 px names, 16 px details, 48 px targets |
-| Wallet creation | `components/zk/WalletCreation.tsx` replaces the "Open your private wallet" block and the Fee Juice step with the status rows of the HLC send card (`PaymentProgress.module.css`): one sentence, steps that follow the wallet's real phase, one button. The unaudited box above it is unchanged. The wallet panel had `w-84`, which Tailwind 3 does not define; it is now full width on a phone and 420 px on a desktop |
+| Wallet creation | `components/zk/WalletCreation.tsx` replaces the "Open your private wallet" block and the Fee Juice step with the status rows of the test token send card (`PaymentProgress.module.css`): one sentence, steps that follow the wallet's real phase, one button. The unaudited box above it is unchanged. The wallet panel had `w-84`, which Tailwind 3 does not define; it is now full width on a phone and 420 px on a desktop |
 | Copy | Chat banner and invoice name the public fee payer. `/join` no longer says "end-to-end encrypted community". Settings does not assume a TURN relay |
 | Docs | README, `MAINNET_READINESS.md` R6, `FEE_CONTRACT_SPEC.md` status lines, dossier section 0 treasury lines |
 
@@ -147,7 +147,7 @@ The operator states that a private transfer between two non-operator accounts su
 | `/connect`, desktop | Built-in browser, production `ledgerchat.org` (build before this change) | Link-a-computer QR, sign-in alternative |
 | `/connect`, 390 px, phone user agent | Same | **Open in MetaMask** with `https://link.metamask.io/dapp/ledgerchat.org`; WalletConnect still offered. Nothing signed |
 | Communities list, one community, write, Cancel, Send, failed send, Try again, Manage | Chrome (Playwright), desktop 1280 px and 390 px, the real components bundled with mocked server answers and Tailwind built from their classes | No target under 48 px, no text under 7:1, no sideways scroll. Found and fixed: a refetch loop on every render; a failed post hidden under the field on a phone; a wrapped button label |
-| Wallet creation: idle, signing, keys, Fee Juice, account, error, blocked; and the HLC send card | Same harness, desktop and 390 px | No overflow or clipping; no Open button while working; the error marks the step that stopped |
+| Wallet creation: idle, signing, keys, Fee Juice, account, error, blocked; and the test token send card | Same harness, desktop and 390 px | No overflow or clipping; no Open button while working; the error marks the step that stopped |
 
 Not opened: anything behind a signed-in session on a build with these changes (the real wallet, a DM payment card, settings, the clear-chat and delete-for-me reload checks), the `/connect` failure screen, a physical phone. They need the deployed build and the operator's wallet.
 

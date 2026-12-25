@@ -33,7 +33,7 @@ const good = ['create', '--by', ADMIN, '--sanctions-list-date', '2026-11-19', '-
 
 // 1. The committed record has no distributor: no code.
 const r0 = run(...good);
-check('no distributor in the committed record: refused', !r0.ok && /No distributor of HLC/.test(r0.err));
+check('no distributor in the committed record: refused', !r0.ok && /No distributor of the test token/.test(r0.err));
 
 // 2. Runner-only placeholder, then every other refusal.
 const manifest = 'deployments/aztec-mainnet.json';

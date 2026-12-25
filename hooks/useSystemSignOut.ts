@@ -11,7 +11,7 @@ import { forgetThisBrowser } from '@/lib/push/this-browser';
 /**
  * [Cryptographic SYSTEM LOGOUT]
  * Secures the local session. Locks the wallet vault but PRESERVES the encrypted 
- * blob so the user can log in again with their Humanity Ledger password.
+ * blob so the user can log in again with their Ledger Chat password.
  */
 export function useSystemSignOut() {
     const { disconnect, disconnectAsync } = useDisconnect();

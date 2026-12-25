@@ -1,7 +1,7 @@
 /**
  * test/unit/aztec/native-contracts.test.ts
  *
- * Humanity Ledger Protocol — Aztec v6.0.0 Native Contract Verification Suite
+ * Ledger Chat Protocol — Aztec v6.0.0 Native Contract Verification Suite
  *
  * Asserts structural validity, UltraHonk compilation artifacts, cryptographic domain
  * separation, depth-32 Merkle mathematics, and security invariants across the 3 native

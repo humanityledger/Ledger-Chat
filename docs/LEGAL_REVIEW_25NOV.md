@@ -13,7 +13,7 @@ does today") is what these items fail. Each needs a human decision and wording.
 | 1 | "an experimental private payments wallet on the Aztec test network" | The wallet runs on **Aztec Alpha** (mainnet), with a cap per payment, since the first private payment on 14 November 2026 | `docs/STATUS.md` header; `deployments/aztec-mainnet.json` |
 | 3 | "the wallet address you sign in with, or the email address you verify" | Email sign in was removed; its routes answer 410 | `test/unit/auth/connect-wallet-only.test.ts`, `lib/security/retiredRoutes.ts` |
 | 4 | "Our contracts have not been reviewed by an independent auditor" | Still true. An external audit begins on 25 November 2026; no report yet | operator, 25 Nov 2026 |
-| 5 | Whole section: wallet on the **test network** only, tokens with **no monetary value** | On Alpha, members of the closed beta can hold **cUSDC, a dollar token issued by human.tech, with real value** and a cap per payment. HLC on Alpha is a test token with no monetary value (decision of 19 Nov 2026). The test network still exists | `lib/payments/private-asset.ts`, `lib/payments/assets.ts`, wallet banner "cUSDC, real value, capped" |
+| 5 | Whole section: wallet on the **test network** only, tokens with **no monetary value** | On Alpha, members of the closed beta can hold **cUSDC, a dollar token issued by human.tech, with real value** and a cap per payment. The first token on Alpha has no monetary value (decision of 19 Nov 2026). The test network still exists | `lib/payments/private-asset.ts`, `lib/payments/assets.ts`, wallet banner "cUSDC, real value, capped" |
 
 ## Privacy Policy (`/docs/privacy`)
 

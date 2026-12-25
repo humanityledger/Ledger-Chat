@@ -17,15 +17,15 @@ export const overview: DocPage = {
   href: "/docs/overview",
   label: "Overview",
   title: "Ledger Chat documentation",
-  summary: "What Humanity Ledger is, what Ledger Chat does today, and where to read more.",
-  keywords: ["intro", "introduction", "start", "what is", "about", "humanity ledger", "ledger chat", "begin", "zkpassport"],
+  summary: "What Ledger Chat is, what it does today, and where to read more.",
+  keywords: ["intro", "introduction", "start", "what is", "about", "ledger chat", "begin", "zkpassport"],
   updated: "2026-11-29",
   blocks: [
     {
       t: "p",
       text: OPEN
-        ? "Humanity Ledger builds private communication tools. **Ledger Chat** is the first of them: a messenger for direct conversations, communities, calls, articles and private payments, where no account needs a phone number, an email address or a password, and people who send money have proved with ZKPassport that they are one real person."
-        : "Humanity Ledger builds private communication tools for verified people. **Ledger Chat** is the first of them: a messenger for direct conversations, communities, calls, articles and private payments, where every account belongs to one real person and no account needs a phone number, an email address or a password.",
+        ? "**Ledger Chat** is a private messenger for direct conversations, communities, calls, articles and private payments, where no account needs a phone number, an email address or a password, and people who send money have proved with ZKPassport that they are one real person."
+        : "**Ledger Chat** is a private messenger for verified people: direct conversations, communities, calls, articles and private payments, where every account belongs to one real person and no account needs a phone number, an email address or a password.",
     },
     {
       t: "p",
@@ -313,7 +313,7 @@ export const pin: DocPage = {
     { t: "h2", text: "If you forget your PIN" },
     {
       t: "p",
-      text: "Wait for the lock to expire and try again carefully. If you cannot remember it, contact us at [humanityledger@icloud.com](mailto:humanityledger@icloud.com) from Ledger Chat or from the address you used with us before.",
+      text: "Wait for the lock to expire and try again carefully. If you cannot remember it, contact us at [help@ledgerchat.org](mailto:help@ledgerchat.org) from Ledger Chat or from the address you used with us before.",
     },
     {
       t: "hint",

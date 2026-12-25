@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import crypto from 'node:crypto';
 
 /**
- * Humanity Ledger — Side-Channel & Timing Attack Hardening Test Suite
+ * Ledger Chat — Side-Channel & Timing Attack Hardening Test Suite
  *
  * Verifies defensive cryptographic hardening against timing side-channel attacks,
  * padding oracles, cache profiling, rate-limiting bypasses, and memory address leaks:

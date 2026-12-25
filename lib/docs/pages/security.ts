@@ -209,13 +209,13 @@ export const bugBounty: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "If you believe you have found a security problem in Humanity Ledger or Ledger Chat, we want to hear about it before anyone else does.",
+      text: "If you believe you have found a security problem in Ledger Chat, we want to hear about it before anyone else does.",
     },
     { t: "h2", text: "How to report" },
     {
       t: "steps",
       items: [
-        { title: "Use a private channel", text: "Report through [GitHub private vulnerability reporting](https://github.com/humanityledger/Ledger-Chat/security/policy), or email [humanityledger@icloud.com](mailto:humanityledger@icloud.com). Please do not open a public issue." },
+        { title: "Use a private channel", text: "Report through [GitHub private vulnerability reporting](https://github.com/humanityledger/Ledger-Chat/security/policy), or email [help@ledgerchat.org](mailto:help@ledgerchat.org). Please do not open a public issue." },
         { title: "Tell us how to reproduce it", text: "The affected page or endpoint, the steps you took, what you expected and what happened. A short proof of concept helps." },
         { title: "Give us time to fix it", text: "Please keep the details private until a fix is released or until we have agreed a date with you." },
       ],

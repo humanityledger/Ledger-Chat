@@ -1,4 +1,4 @@
-# Humanity Ledger — Normative Architecture Update Report
+# Ledger Chat — Normative Architecture Update Report
 
 **Document Reference:** HL-NORM-2026.1  
 **Version:** 1.1  
@@ -9,7 +9,7 @@
 
 ## 1. Context and Diagnostic Baseline
 
-An independent external evaluation established the maturity state of Humanity Ledger as Pre-Alpha at the
+An independent external evaluation established the maturity state of Ledger Chat as Pre-Alpha at the
 time of assessment, identifying critical gaps between documented claims and verifiable implementation.
 The following table records the initial state and the normative state achieved at v1.0.
 
@@ -22,7 +22,7 @@ The following table records the initial state and the normative state achieved a
 | Formal Verification / Audits | Claimed (undemonstrated) | Reproducible dossier; 60,000-iteration property fuzz |
 | npm / UI Vulnerabilities | 83 advisories | 0 vulnerabilities (`npm audit` confirmed) |
 
-In response to the normative specification (*Humanity Ledger Protocol Complete Normative Maturity and
+In response to the normative specification (*Ledger Chat Protocol Complete Normative Maturity and
 Implementation Specification v1.0*), all 15 normative tasks (T1–T15) were executed, satisfying the
 seven acceptance criteria (A1–A7) and consolidating the Ephemeral Application Framework (EAF) sandbox
 architecture.
@@ -100,7 +100,7 @@ for EVM Cancun. The test suite demonstrates:
 
 ## 3. User Interface and EAF Sandbox Integration
 
-The Humanity Ledger user interface (Next.js 15, React 19, Tailwind CSS) is aligned with the security
+The Ledger Chat user interface (Next.js 15, React 19, Tailwind CSS) is aligned with the security
 invariants of the protocol specification.
 
 ### 3.1 Ephemeral Application Framework: Isolated Execution (T7 / P6 / A3)
@@ -167,6 +167,6 @@ All were resolved:
 | Dependency Audit (T11) | `npm audit` | 0 vulnerabilities |
 | Full Test Suite | `npm run test:run` | 1,338 passing (CI, 4 Nov 2026) |
 
-The Humanity Ledger protocol has achieved strict technical conformance with Normative Specification
+The Ledger Chat protocol has achieved strict technical conformance with Normative Specification
 Version 1.0, closing the gap between architectural design, low-level implementation, and user
 interface execution.

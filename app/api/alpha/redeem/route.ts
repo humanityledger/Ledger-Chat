@@ -27,7 +27,7 @@ const BAD = 'This invitation code does not work. Check it, or ask for a new one.
 export async function POST(req: NextRequest) {
   const who = (await getVerifiedCaller(req))?.toLowerCase() ?? null;
   if (!who || !/^0x[0-9a-f]{40}$/.test(who)) return NextResponse.json({ error: 'Sign in with your Ethereum wallet.' }, { status: 401, headers: NO_STORE });
-  // Package 3: no invitation is redeemed while nobody is recorded as the distributor of HLC.
+  // Package 3: no invitation is redeemed while nobody is recorded as the distributor of the test token.
   if (!distributionDecision((record as { closedAlpha?: ClosedAlphaEntry }).closedAlpha).ok) {
     return NextResponse.json({ error: 'The closed alpha is not open.' }, { status: 503, headers: NO_STORE });
   }

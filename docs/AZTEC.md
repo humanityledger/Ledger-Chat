@@ -2,7 +2,7 @@
 
 How Ledger Chat uses Aztec, what stays private, what does not, and where the integration departs from Aztec's own patterns. State on 23 December 2026. Evidence for every figure is in [`EVALUATION_DOSSIER.md`](EVALUATION_DOSSIER.md); the line-by-line check against the Aztec 6.0.0 migration notes is [`AZTEC_ALIGNMENT_AUDIT.md`](AZTEC_ALIGNMENT_AUDIT.md).
 
-Humanity Ledger is not affiliated with, endorsed by or audited by Aztec Labs or the Aztec Foundation.
+Ledger Chat is not affiliated with, endorsed by or audited by Aztec Labs or the Aztec Foundation.
 
 ## 1. Versions
 
@@ -33,7 +33,7 @@ The wallet loads a token on Alpha only if the class its instance runs, read from
 | ABI | Private send | Used by |
 |---|---|---|
 | aztec-standards AIP-20 Token 6.0.0 (class `0x2ff09399…68ea9f`) | `transfer_private_to_private(from, to, amount, nonce)` | cUSDC, issued by human.tech through its Shield bridge |
-| Reference `Token` of `noir-contracts.js` | `transfer(to, amount)` | HLC, a test token with no value, no longer listed on Alpha |
+| Reference `Token` of `noir-contracts.js` | `transfer(to, amount)` | A test token with no value, no longer listed on Alpha |
 
 Ledger Chat does not issue, hold or redeem cUSDC.
 

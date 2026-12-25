@@ -1,5 +1,5 @@
 // contracts/aztec/portal_token/src/main.nr
-// Humanity Ledger Protocol — PortalToken (Aztec v6.0.0 contract)
+// Ledger Chat — PortalToken (Aztec v6.0.0 contract)
 //
 // Status: experimental, UNCOMPILED in the session that wrote it (no Aztec toolchain there). The
 // "Aztec contracts" workflow compiles it and runs src/test.nr. Not audited. Not deployed anywhere.

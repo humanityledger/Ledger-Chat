@@ -1,6 +1,6 @@
 # G8 · ZKP-SP — Scoped Personhood for messaging, calls and blocks
 
-Status: **draft v1 (26 Nov 2026)** · Owner: Humanity Ledger · Licence: MIT OR Apache-2.0
+Status: **draft v1 (26 Nov 2026)** · Owner: Ledger Chat · Licence: MIT OR Apache-2.0
 Normative keywords: MUST, MUST NOT, SHOULD, MAY (RFC 2119).
 
 ## 0. One sentence

@@ -8,7 +8,7 @@ Reglas que siguen en vigor
 1.  Cero mock. Ninguna cifra, usuario, cita, cliente ni hash inventado. Las cifras en directo salen de GET /api/stats/live. Los datos de cadena salen de deployments/*.json y de lib/landing/content.ts.
 2.  Cifrado con su alcance exacto. Los mensajes directos van E2E con MLS a través de XMTP. Las publicaciones de comunidades las guarda el servidor (communityMls es false).
 3.  Sin auditoría externa. Se dice "internal security review". deployments/aztec-mainnet.json mantiene "audit": null.
-4.  Aztec Alpha es una red temprana. HLC no tiene valor monetario. El portal de Ethereum está escrito y probado, pero no desplegado: se presenta como "next". /api/aztec/sponsor sigue en 410.
+4.  Aztec Alpha es una red temprana. El token de prueba no tiene valor monetario. El portal de Ethereum está escrito y probado, pero no desplegado: se presenta como "next". /api/aztec/sponsor sigue en 410.
 5.  Archivos que no se tocan: lib/docs/pages/legal.ts, lib/docs/pages/protocol.ts, lib/aztec/, contratos y /api/studio/. Studio no aparece.
 6.  Git. Ramas claude/, PR por la API REST, sin fusionar, sin desplegar, sin firmar. Commits con Co-Authored-By y Claude-Session.
 7.  Marca.
@@ -121,7 +121,7 @@ No hay "escenas" y "secciones": todo es escena. Las ocho secciones de tarjetas s
     ◦ Al final, "What it protects. What not yet." con dos columnas en la misma gramática. Esta escena sustituye a protects.
 5.  Private payments on Aztec Network.
     ◦ La pantalla wallet o invoice del LivePhone. La cantidad y las partes se convierten en una nota privada.
-    ◦ Escrow y streams con sus topes reales (100 HLC por pago en la alpha, de docs/alpha/OPERATOR_DECISIONS.md).
+    ◦ Escrow y streams con sus topes reales (100 tokens de prueba por pago en la alpha, de docs/alpha/OPERATOR_DECISIONS.md).
     ◦ Logo de Aztec Network con el símbolo y el wordmark de public/brand/aztec/. Antes, comprueba que coinciden con el media kit oficial (https://aztec.network/media-kit); si no, sustitúyelos por los oficiales.
 6.  The first private payment.
     ◦ La línea de bloques 28.992 → 29.012 con los hashes de FIRST_PAYMENT, copiables y enlazados al explorador si existe NEXT_PUBLIC_AZTEC_EXPLORER.

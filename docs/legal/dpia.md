@@ -6,7 +6,7 @@ Estado: borrador interno, no vigente hasta la firma del abogado (OD-8) · Fecha:
 
 ## 1. Quién la hace y cuándo
 
-- **Responsable del tratamiento:** la persona que nombra el aviso legal, persona física, hasta que exista la S.L. (`lib/constants/legalEntity.ts`). «Humanity Ledger» es un nombre comercial, no una entidad.
+- **Responsable del tratamiento:** la persona que nombra el aviso legal, persona física, hasta que exista la S.L. (`lib/constants/legalEntity.ts`). «Ledger Chat» es un nombre comercial, no una entidad.
 - **Autor de este borrador:** preparado con Claude el 19/11/2026, pendiente de revisión por el abogado. No hay delegado de protección de datos: la ley no lo exige para este tamaño y actividad [verificar]. Hay un contacto de privacidad, el del aviso legal.
 
 ## 2. Por qué hace falta (art. 35 RGPD)

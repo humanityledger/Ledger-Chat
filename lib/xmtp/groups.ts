@@ -1,5 +1,5 @@
 /**
- * Humanity Ledger — Secure XMTP Group Chat Engine
+ * Ledger Chat — Secure XMTP Group Chat Engine
  *
  * SECURITY ARCHITECTURE:
  * ─────────────────────

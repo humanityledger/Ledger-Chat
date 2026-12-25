@@ -1,8 +1,8 @@
 /**
  * lib/protocol/read.ts — server only.
  *
- * Reads one snapshot for the protocol dashboard: the pinned Aztec Alpha node, the deployment
- * record and the recorded HLC token's public storage. Every read has a
+ * Reads one snapshot for the protocol dashboard: the pinned Aztec Alpha node and the deployment
+ * record. Every read has a
  * timeout and fails closed: a failed read becomes an error in the snapshot, which the dashboard
  * shows as "Not read". Nothing falls back to a default figure.
  *
@@ -10,8 +10,6 @@
  * public endpoint costs the node at most a few calls a minute however many people open it.
  */
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import mainnetRecord from '../../deployments/aztec-mainnet.json';
 import { AZTEC_NETWORKS } from '@/lib/aztec/sequencer/networks';
 import { identifyNode } from '@/lib/aztec/fees';
@@ -21,11 +19,8 @@ import { recordedCusdc } from '@/lib/beta/cusdc-beta';
 import {
   buildMetrics,
   canonicalJson,
-  fieldHex,
   HOW_TO_VERIFY,
-  parseField,
   parseSafeInt,
-  storageSlot,
   type ProtocolReportBody,
   type RecordedToken,
   type Snapshot,
@@ -135,36 +130,6 @@ function recordedBeta(raw: unknown): NonNullable<Snapshot['record']>['beta'] {
   };
 }
 
-/**
- * Storage slots of the standard Token contract, from the artifact the client itself trusts
- * (@aztec-labs/noir-contracts.js, pinned in package.json). Read from disk, not assumed.
- */
-let tokenSlots: { totalSupply: bigint; admin: bigint } | { error: string } | undefined;
-function readTokenSlots(): { totalSupply: bigint; admin: bigint } | { error: string } {
-  if (tokenSlots) return tokenSlots;
-  try {
-    const dir = join(process.cwd(), 'node_modules', '@aztec-labs', 'noir-contracts.js', 'artifacts');
-    const file = readdirSync(dir).find((f) => /^token_contract-Token\.json$/i.test(f));
-    if (!file) return (tokenSlots = { error: 'Token artifact not found on the server' });
-    const artifact = JSON.parse(readFileSync(join(dir, file), 'utf8'));
-    const totalSupply = storageSlot(artifact, 'Token', 'total_supply');
-    const admin = storageSlot(artifact, 'Token', 'admin');
-    if (totalSupply === undefined || admin === undefined) return (tokenSlots = { error: 'storage layout not found in the Token artifact' });
-    return (tokenSlots = { totalSupply, admin });
-  } catch {
-    return (tokenSlots = { error: 'Token artifact could not be read on the server' });
-  }
-}
-
-async function readPublicField(url: string, block: number, contract: string, slot: bigint): Promise<bigint | { error: string }> {
-  try {
-    const v = parseField(await jsonRpc(url, 'node_getPublicStorageAt', [block, contract, fieldHex(slot)]));
-    return v === undefined ? { error: 'the node answered a malformed value' } : v;
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : 'read failed' };
-  }
-}
-
 /** The node's latest block (node_getBlockNumber), or null when it does not answer in time. */
 export async function readBlockNumber(): Promise<number | null> {
   try {
@@ -218,37 +183,10 @@ export async function readSnapshot(): Promise<Snapshot> {
       }
     })();
 
-  // Token storage only from a node that matches the pins, at the block just read.
-  let token: Snapshot['token'];
-  const hlc = record?.tokens.find((t) => t.symbol === 'HLC');
-  if (hlc) {
-    if (!nodeResult.ok) {
-      token = { totalSupply: { error: 'the node did not answer' }, admin: { error: 'the node did not answer' } };
-    } else if (nodeResult.drift.length) {
-      token = { totalSupply: { error: 'the node differs from the pins' }, admin: { error: 'the node differs from the pins' } };
-    } else {
-      const slots = readTokenSlots();
-      if ('error' in slots) {
-        token = { totalSupply: { error: slots.error }, admin: { error: slots.error } };
-      } else {
-        const [totalSupply, admin] = await Promise.all([
-          readPublicField(url, nodeResult.blockNumber, hlc.address, slots.totalSupply),
-          readPublicField(url, nodeResult.blockNumber, hlc.address, slots.admin),
-        ]);
-        // total_supply is a u128: anything wider is not a supply and is refused.
-        token = {
-          totalSupply: typeof totalSupply === 'bigint' && totalSupply >= 2n ** 128n ? { error: 'value wider than u128' } : totalSupply,
-          admin,
-        };
-      }
-    }
-  }
-
   return {
     nodeHost,
     node: nodeResult,
     record,
-    token,
     pins: {
       l1ChainId: PINS.l1ChainId,
       rollup: PINS.l1.rollup,

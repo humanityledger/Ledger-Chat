@@ -27,7 +27,7 @@ export const FIRST_PAYMENT = {
   date: '14 November 2026',
   block: 29012,
   tx: '0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5',
-  amount: '0.10 HLC',
+  amount: '0.10 of a test token, since retired',
   token: '0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5',
   tokenBlock: 28992,
   tokenDecimals: 6,
@@ -43,7 +43,7 @@ export interface Milestone {
   label: string;
 }
 export const MILESTONES: Milestone[] = [
-  { date: FIRST_PAYMENT.date, block: FIRST_PAYMENT.tokenBlock, hash: FIRST_PAYMENT.token, label: 'HLC test token deployed on Aztec Alpha (since retired)' },
+  { date: FIRST_PAYMENT.date, block: FIRST_PAYMENT.tokenBlock, hash: FIRST_PAYMENT.token, label: 'Test token deployed on Aztec Alpha (since retired)' },
   { date: FIRST_PAYMENT.date, block: FIRST_PAYMENT.block, hash: FIRST_PAYMENT.tx, label: 'First private payment from Ledger Chat' },
 ];
 

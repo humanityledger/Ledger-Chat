@@ -30,7 +30,7 @@ describe('private wallet opening', () => {
     expect(d).toMatch(/step: Loading tokens/);
     expect(d).toMatch(/causes: Load failed \| boom/);
     expect(d.length).toBeLessThanOrEqual(2000);
-    expect(tokenIssuesMessage(['HLC: Load failed'])).toMatch(/^Your wallet is open, but HLC: Load failed\. .*tap Sync/);
+    expect(tokenIssuesMessage(['cUSDC: Load failed'])).toMatch(/^Your wallet is open, but cUSDC: Load failed\. .*tap Sync/);
     const panel = fs.readFileSync(path.resolve(__dirname, '../../../components/zk/ZkWalletPanel.tsx'), 'utf8');
     expect(panel).toMatch(/errorDetail=\{state\.errorDetail\}/);
     expect(panel).toMatch(/Copy details/);

@@ -1,4 +1,4 @@
-# Humanity Ledger — Hardening Branch Invariant CI
+# Ledger Chat — Hardening Branch Invariant CI
 # Runs on every push/PR to main and claude/sync-and-hardening
 # Enforces: all invariant tests, traceability, npm audit, no-simulation guard
 

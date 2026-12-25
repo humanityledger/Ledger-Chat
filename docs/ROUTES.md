@@ -1,4 +1,4 @@
-# Humanity Ledger — Routing Index
+# Ledger Chat — Routing Index
 *Rewritten: 2026-11-11 from `app/**/page.tsx`. The earlier index described routes of products that were removed (hub, terminal, portfolio, ledger, passport).*
 
 Ledger Chat is the only product. This list is regenerated from the files in `app/`; if a page is added or removed, update it in the same change.

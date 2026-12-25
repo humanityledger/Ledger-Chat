@@ -8,20 +8,20 @@ export const about: DocPage = {
   slug: "about",
   href: "/docs/about",
   label: "About",
-  title: "About Humanity Ledger",
+  title: "About Ledger Chat",
   summary: "Who we are, what we are building and how we work.",
-  keywords: ["about", "company", "team", "protocol", "mission", "humanity ledger", "ledger chat"],
+  keywords: ["about", "company", "team", "protocol", "mission", "ledger chat", "aztec network"],
   updated: "2026-11-29",
   blocks: [
     {
       t: "p",
       text: OPEN
-        ? "Humanity Ledger builds communication tools that people can use without handing over a phone number, and without trusting a company to keep their conversations private. Our first application is **Ledger Chat**: a messenger where every account is opened with a passkey on the person's own device, a ZKPassport proof adds the verified seal and is needed to send private payments, direct messages are encrypted on that device, and private payments run on Aztec."
-        : "Humanity Ledger builds communication tools that people can use without handing over a phone number, and without trusting a company to keep their conversations private. Our first application is **Ledger Chat**: a messenger where every account belongs to one person verified with ZKPassport and is opened with a passkey on their own device, direct messages are encrypted on that device, and private payments run on Aztec.",
+        ? "**Ledger Chat** is a messenger that people can use without handing over a phone number, and without trusting a company to keep their conversations private. Every account is opened with a passkey on the person's own device, a ZKPassport proof adds the verified seal and is needed to send private payments, direct messages are encrypted on that device, and private payments run on [Aztec Network](https://aztec.network)."
+        : "**Ledger Chat** is a messenger that people can use without handing over a phone number, and without trusting a company to keep their conversations private. Every account belongs to one person verified with ZKPassport and is opened with a passkey on their own device, direct messages are encrypted on that device, and private payments run on [Aztec Network](https://aztec.network).",
     },
     {
       t: "p",
-      text: "Humanity Ledger is an independent decentralized communication and identity protocol. It is not yet incorporated as a company; the [legal notice](/docs/legal-notice) gives the details. It is not affiliated with Humanity Protocol or with Ledger SAS.",
+      text: "Ledger Chat is an independent decentralized communication and identity protocol. It is not yet incorporated as a company; the [legal notice](/docs/legal-notice) gives the details. It is not affiliated with Humanity Protocol or with Ledger SAS.",
     },
     { t: "h2", text: "What we build" },
     {
@@ -49,7 +49,7 @@ export const about: DocPage = {
         { term: "We publish our findings", text: "Security problems we find are listed on the [audits page](/docs/audits), including the ones that are still open." },
         { term: "You hold the keys", text: "We never take custody of funds or of keys that can move them." },
         { term: "No advertising", text: "We do not sell data and we do not show ads." },
-        { term: "Open source", text: "The code is published on [GitHub](https://github.com/humanityledger/Ledger-Chat) under MIT OR Apache-2.0, at your option, so anyone can check what it does, reuse it and build on it. The names Humanity Ledger and Ledger Chat and their logos are not part of that licence. See [Content and copyright](/docs/content-policy)." },
+        { term: "Open source", text: "The code is published on [GitHub](https://github.com/humanityledger/Ledger-Chat) under MIT OR Apache-2.0, at your option, so anyone can check what it does, reuse it and build on it. The name Ledger Chat and its logos are not part of that licence. See [Content and copyright](/docs/content-policy)." },
       ],
     },
     { t: "h2", text: "Leadership" },
@@ -61,7 +61,7 @@ export const about: DocPage = {
     {
       t: "cards",
       items: [
-        { title: "LinkedIn", text: "Company news and hiring.", href: "https://es.linkedin.com/company/humanity-ledger", icon: "linkedin", external: true },
+        { title: "X", text: "News about Ledger Chat. @ledgerchatapp", href: "https://x.com/ledgerchatapp", icon: "message", external: true },
         { title: "GitHub", text: "Source code, issues and releases.", href: "https://github.com/humanityledger/Ledger-Chat", icon: "github", external: true },
         { title: "Contact", text: "Questions, press and partnerships.", href: "/docs/contact", icon: "mail" },
         { title: "Blog", text: "How the product works and why.", href: "/docs/blog", icon: "book" },
@@ -83,7 +83,7 @@ export const contact: DocPage = {
       t: "cards",
       items: [
         { title: "Help with Ledger Chat", text: "Using the app, your account or a device. help@ledgerchat.org", href: "mailto:help@ledgerchat.org", icon: "mail", external: true },
-        { title: "General questions", text: "Account help, partnerships and press. humanityledger@icloud.com", href: "mailto:humanityledger@icloud.com", icon: "mail", external: true },
+        { title: "General questions", text: "Account help, partnerships and press. help@ledgerchat.org", href: "mailto:help@ledgerchat.org", icon: "mail", external: true },
         { title: "Report a bug", text: "Something is not working as it should. help@ledgerchat.org", href: "mailto:help@ledgerchat.org", icon: "bug", external: true },
         { title: "Report a vulnerability", text: "A security problem. Please report it privately.", href: "/docs/bug-bounty", icon: "shield" },
         { title: "Privacy requests", text: "Access, correction or deletion of your data.", href: "/docs/privacy", icon: "file" },

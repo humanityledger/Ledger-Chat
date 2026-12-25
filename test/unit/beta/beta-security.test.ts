@@ -103,9 +103,9 @@ describe('cUSDC for everyone', () => {
     // The closed beta is active, but the public switch stays off.
     expect((record as { cusdcBeta: { enabled: boolean } }).cusdcBeta.enabled).toBe(true);
   });
-  it('replaces HLC in the token list and turns the closed beta off', () => {
+  it('leaves retired tokens out of the token list and turns the closed beta off', () => {
     const cfg = fs.readFileSync('lib/aztec/wallet/config.ts', 'utf8');
-    expect(cfg).toMatch(/NETWORK === 'mainnet' \? CONFIGURED_TOKENS\.filter\(\(t\) => !isTestToken\(t\.symbol\)\) : CONFIGURED_TOKENS/);
+    expect(cfg).toMatch(/NETWORK === 'mainnet' \? CONFIGURED_TOKENS\.filter\(\(t\) => !isRetiredToken\(t\.address\)\) : CONFIGURED_TOKENS/);
     expect(cfg).toMatch(/CUSDC_PUBLIC \? LISTED_TOKENS : withoutGatedTokens\(LISTED_TOKENS\)/);
     expect(cfg).toMatch(/NETWORK === 'mainnet' && !CUSDC_PUBLIC \? CONFIGURED_TOKENS\.filter/);
     // "Live" only when the public switch is on; otherwise a label that does not say live.

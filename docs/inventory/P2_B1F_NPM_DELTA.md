@@ -18,6 +18,6 @@ The new vulnerability (the +1 delta) is a **Moderate** transitive vulnerability 
 
 ## Conclusion
 
-The transition from 176 to 177 does not represent a degradation in the security posture of the Humanity Ledger platform. It reflects standard ecosystem churn in non-production transitive graphs.
+The transition from 176 to 177 does not represent a degradation in the security posture of the Ledger Chat platform. It reflects standard ecosystem churn in non-production transitive graphs.
 
 **Dependency Risk for Current Runtime: ACCEPTABLE FOR CURRENT QA SCOPE.**

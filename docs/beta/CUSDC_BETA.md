@@ -30,7 +30,7 @@ The operator decided on 22 November 2026 to run this beta before the legal and c
 | `legal` | Written legal note: non-custodial software, not a CASP for cUSDC payments | Not met | Deferred by the operator |
 | `entity` | The operating company exists; its terms and privacy policy cover real payments | Not met | Deferred by the operator |
 | `onchain` | The cUSDC address confirmed on the Aztec v6 node by the read-only preflight | Not met | **Required** (`verifiedOnChain`) |
-| `alpha` | Closed alpha with HLC finished within its targets | Not met | Deferred by the operator |
+| `alpha` | Closed alpha with the test token finished within its targets | Not met | Deferred by the operator |
 | `operator` | The operator signs the switch-on, with a cap per payment | Not met | **Required in part**: The operator switches the beta on, and a cap is required |
 | `issuerWrittenClassification` | Written answer from human.tech: MiCA classification, issuer, 1:1 redemption | Not met | Deferred by the operator |
 | `legalNoteNotCasp` | Counsel: the integration does not make the company a CASP or a payment service provider | Not met | Deferred by the operator |
@@ -160,7 +160,7 @@ Errors are shown in plain words (`humanError` in `lib/aztec/wallet/client.ts`): 
 The Payments tab opens with "What works today":
 
 - **Public tips:** ETH, USDC or USDT on Ethereum mainnet, from the person's Ethereum wallet. Public on the blockchain.
-- **Private payments:** on Aztec Alpha in HLC, a test token with no monetary value; the network fee is Fee Juice.
+- **Private payments:** on Aztec Alpha in a test token with no monetary value; the network fee is Fee Juice.
 - **cUSDC private payments:** the closed beta, with the person's own state (invitation only with places left, member, notice to confirm, revoked, full, not open) and a link to `/beta`.
 
 ## First real transfer between two beta wallets (the operator)
@@ -209,14 +209,14 @@ What no code here can promise: the beta controls what Ledger Chat shows and send
 
 ## cUSDC for everyone (operator switch)
 
-`cusdcPublic.enabled` in `deployments/aztec-mainnet.json` (off) replaces HLC with cUSDC for everyone in the private wallet (`lib/payments/cusdc-public.ts`). It does not mark any of the nine gates as met; they stay a factual record. The wallet lists cUSDC for everyone only when, together:
+`cusdcPublic.enabled` in `deployments/aztec-mainnet.json` (off) replaces the test token with cUSDC for everyone in the private wallet (`lib/payments/cusdc-public.ts`). It does not mark any of the nine gates as met; they stay a factual record. The wallet lists cUSDC for everyone only when, together:
 
 1. `cusdcPublic.enabled` is `true` (a pull request by the operator);
 2. `plannedTokens[cUSDC].verifiedOnChain` is `true` after the preflight;
 3. the `CUSDC` slot in `NEXT_PUBLIC_AZTEC_TOKENS` is that address, symbol `cUSDC`, 6 decimals;
 4. a cUSDC cap is set in `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS`.
 
-Then HLC disappears from the token list, the closed beta stops applying (no invitation needed), the landing row for USDC reads "Live", with the cap stated, and the wallet texts name cUSDC. Exits-only mode, the cap, the 100 token ceiling, G7 and the risk acknowledgement still apply to every payment. Escrows and streams stay closed to cUSDC until an external audit. Before switching it on, update the landing pages that still describe HLC, and keep in mind that the gates listed above (legal note, company, sanctions policy, insurance) are still open.
+Then the test token disappears from the token list, the closed beta stops applying (no invitation needed), the landing row for USDC reads "Live", with the cap stated, and the wallet texts name cUSDC. Exits-only mode, the cap, the 100 token ceiling, G7 and the risk acknowledgement still apply to every payment. Escrows and streams stay closed to cUSDC until an external audit. Before switching it on, update the landing pages that still describe the test token, and keep in mind that the gates listed above (legal note, company, sanctions policy, insurance) are still open.
 
 ## Pausing and switching off
 

@@ -29,8 +29,8 @@ export const PAGES = {
   'h-settings': `${H}settings`, 'h-support': `${H}support`, 'h-appeal': `${H}support&category=appeal&community=cm_hola`, 'h-gifts': `${H}gifts`, 'h-payments': `${H}payments`, 'h-r8': `${H}r8`, 'h-glass': `${H}glass`, 'h-operator': `${H}operator`, 'h-connect': `${H}connect`,
   ...Object.fromEntries('incoming incomingvideo outgoing audio wallet preparing proving settled failed creating createfail pin onboarding picker stickers callstab updates composer meeting human devices phonelink identity offline chaterror boundary sending island-incoming island-outgoing island-active island-reconnecting island-proof island-prooffail island-received island-recording island-message island-missed island-session island-success island-error island-warning island-info island-loading'.split(' ').map((x) => [`b-${x}`, `${H}brand&scene=${x}`])),
 };
-/** Pictures, other people's marks and the logos of Ledger Chat and Humanity Ledger, which are the operator's: they have colours of their own. */
-const IGNORE = 'defs, [role="img"][aria-label="Ledger Chat"], [role="img"][aria-label="Humanity Ledger"], [style*="22.37%"], [data-harness-hues], img, canvas, video, iframe, picture, [data-brand-free], [class*="WalletGlyph"], [data-testid="gift-card"] svg, svg[data-token], nextjs-portal';
+/** Pictures, other people's marks and the logos of Ledger Chat, which are the operator's: they have colours of their own. */
+const IGNORE = 'defs, [role="img"][aria-label="Ledger Chat"], [style*="22.37%"], [data-harness-hues], img, canvas, video, iframe, picture, [data-brand-free], [class*="WalletGlyph"], [data-testid="gift-card"] svg, svg[data-token], nextjs-portal';
 const FACES = /geist|martel|archivo|^(text|display|code)$/i, DEVICE = /^(-apple-system|system-ui|ui-monospace|ui-sans-serif|monospace|sans-serif|serif|BlinkMacSystemFont|Arial|Times New Roman)/i;
 
 const near = (c) => { const [l, ch, h] = lch(c); return ch < 0.012 ? l > 0.985 || l < 0.02 ? 'pure' : 'grey' : `${Math.round(h / 20) * 20}°`; };

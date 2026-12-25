@@ -23,13 +23,13 @@ export const LEGAL_ENTITY = {
   /** "individual" until a company is incorporated. */
   kind: "individual" as "individual" | "company",
   /** Trading name used on the websites. */
-  tradingName: "Humanity Ledger",
+  tradingName: "Ledger Chat",
   /** NIF or NIE. Required by LSSI-CE art. 10 before public launch. */
   taxId: null as string | null,
   /** Postal address for legal notices. Required by LSSI-CE art. 10. */
   postalAddress: null as string | null,
   /** The one address that receives legal, privacy and security mail. */
-  email: "humanityledger@icloud.com",
+  email: "help@ledgerchat.org",
   country: "Spain",
   /** Data protection supervisory authority for the provider. */
   supervisoryAuthority: {
@@ -42,5 +42,5 @@ export const LEGAL_ENTITY = {
 /** Markdown link to the contact address, for use inside docs text. */
 export const LEGAL_EMAIL_LINK = `[${LEGAL_ENTITY.email}](mailto:${LEGAL_ENTITY.email})`;
 
-/** "Stefan Antonio Cirisanu, trading as Humanity Ledger" */
+/** The legal name, "trading as" the trading name. */
 export const PROVIDER_LINE = `${LEGAL_ENTITY.name}, trading as ${LEGAL_ENTITY.tradingName}`;

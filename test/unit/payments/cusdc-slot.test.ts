@@ -19,10 +19,10 @@ describe('cUSDC slot', () => {
   it('stays out while any gate is unmet, matched by symbol or by address', () => {
     expect(CUSDC_GATES.every((g) => g.met === false)).toBe(true);
     expect(cusdcReady()).toBe(false);
-    const hlc = tok('USDC', 'HLC');
-    expect(withoutGatedTokens([hlc, tok('CUSDC', 'cUSDC', CUSDC)])).toEqual([hlc]);
-    expect(withoutGatedTokens([hlc, tok('CUSDC', 'CUSDC2', CUSDC)])).toEqual([hlc]);
-    expect(withoutGatedTokens([hlc, tok('CUSDC', 'cUSDC')])).toEqual([hlc]);
+    const other = tok('USDC', 'TKN');
+    expect(withoutGatedTokens([other, tok('CUSDC', 'cUSDC', CUSDC)])).toEqual([other]);
+    expect(withoutGatedTokens([other, tok('CUSDC', 'CUSDC2', CUSDC)])).toEqual([other]);
+    expect(withoutGatedTokens([other, tok('CUSDC', 'cUSDC')])).toEqual([other]);
   });
   it('the config builds the slot only on Alpha and always through withoutGatedTokens', () => {
     const src = fs.readFileSync('lib/aztec/wallet/config.ts', 'utf8');
