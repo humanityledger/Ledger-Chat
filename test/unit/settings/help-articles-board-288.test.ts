@@ -127,5 +127,11 @@ describe('Help articles (288): the screen', () => {
     const shots = read('scripts/ui/screenshots.mjs');
     expect(shots).toContain("'guides'");
     expect(shots).toContain('harness-settings-help-article-390x844.png');
+    // Every section that opens inside Settings has its picture, and nothing that is only a link is looked for: "help" became one, and
+    // the run waited for it for ten seconds and took no picture, for days (25 Dec 2026).
+    const list = settings.slice(settings.indexOf('const SETTINGS_SECTIONS'), settings.indexOf('/** The sections this edition has'));
+    const inside = [...list.matchAll(/\{ id: '([a-z]+)'[^\n]*/g)].filter((m) => !m[0].includes('href:')).map((m) => m[1]).sort();
+    const taken = [...shots.match(/const SETTINGS_SECTIONS = \[([^\]]*)\]/)![1].matchAll(/'([a-z]+)'/g)].map((m) => m[1]).sort();
+    expect(inside.length).toBeGreaterThan(9); expect(taken).toEqual(inside);
   });
 });
