@@ -105,16 +105,16 @@ El SDK 5.2 calcula el inbox con `nonce` 1 y el SDK 8 con 0. Para `0xd8da…6045`
 Un segundo lector falla con `ConsumerOwned`, aunque mire otro grupo. Hoy conviven `streamAllMessages` (`lib/xmtp/client.ts`) y `group.stream()` (`CommunityReader.tsx`).
 
 **T3 · Las listas se cortan en 100. [guía]**
-`messages()` y `list()` devuelven 100 elementos por defecto y 1000 como máximo. El código actual las llama sin límite en varios sitios. Sin paginar, desaparecerían chats y mensajes sin ningún error. Conversaciones: `beforeId`. Mensajes: `messageHistoryPage(options, before, after)` **[tipos]**.
+`messages()` y `list()` devuelven 100 elementos por defecto y 1000 como máximo (confirmado en el código del SDK el 25-dic). El código actual las llama sin límite en varios sitios. Sin paginar, desaparecerían chats y mensajes sin ningún error. Conversaciones: `beforeId`. Mensajes: `messageHistoryPage(options, before, after)` **[tipos]**. **Ojo:** esas páginas solo traen lo publicado y no lo dicen. Un mensaje pendiente de enviar solo sale con `messages({ deliveryStatus: 'unpublished' })` **[medido, 25-dic]**.
 
 **T4 · Los grupos no pasan de una red a otra. [guía]**
 `CommunityChannel.xmtpGroupId` apunta a grupos de la red de Labs. Cada canal cifrado necesita un grupo nuevo, y los dos identificadores deben convivir mientras exista marcha atrás.
 
 **T5 · Las carteras de contrato no podrían entrar. [código]**
-`config.toml` no tiene `[chains]`. La app reconoce carteras de contrato en siete redes: 1, 8453, 10, 42161, 137, 59144 y 324 (`lib/xmtp/wallet-kind.ts`). Sin su RPC, el backend responde `UNAVAILABLE` **[guía]**.
+`config.toml` solo tiene Ethereum en `[chains]` (el 24-dic no tenía ninguna). La app reconoce carteras de contrato en siete redes: 1, 8453, 10, 42161, 137, 59144 y 324 (`lib/xmtp/wallet-kind.ts`). Sin su RPC, el backend responde `UNAVAILABLE` **[guía]**.
 
 **T6 · `members()` ya no trae los dispositivos. [tipos]**
-`scanMemberInstallations` (`lib/communities/mls.ts`) depende de `installationIds`. En el SDK 8 están en `group.membershipCapabilities()`. El binario contiene la cadena «Adding missing installations»: puede que lo haga solo **[sin verificar]**.
+`scanMemberInstallations` (`lib/communities/mls.ts`) depende de `installationIds`. En el SDK 8 están en `group.membershipCapabilities()`. El SDK 8 añade por su cuenta los dispositivos que faltan, en una tarea que repite como mucho cada 30 minutos (`SYNC_UPDATE_INSTALLATIONS_INTERVAL_NS`) **[código del SDK, 25-dic]**. Falta medir si basta para un dispositivo recién añadido.
 
 **T7 · Cambiar el dominio del backend crearía una base de datos nueva a todo el mundo.** Resuelto en F0: el nombre sale del identificador del servidor. Además, el cliente se cierra si contesta un servidor con otro nombre.
 
@@ -138,6 +138,12 @@ Con `PublishedButUnconfirmed` hay que sincronizar. Reenviar duplica.
 
 **T13 · En el SDK 8 hay propiedades donde se espera un método. [tipos]**
 `client.conversations`, `inboxId`, `installationId`, `serverConfiguration`, `conversation.id`, `kind`, `createdAt` y `topic` son propiedades. Un SDK inventado en las pruebas no lo detecta: comprueba siempre la forma contra los tipos reales, como `asV8Client` en `lib/xmtp/v8/dm.ts`.
+
+**T14 · Si la app se cierra mientras escribe, la base puede no volver a abrirse. [medido, 25-dic]**
+Le pasa al SDK 5.2.0 y también al 8.0.0 (`database disk image is malformed`), y el conversor del historial rechaza esa base. Lo arregla `lib/xmtp/db-rollback.ts`, que se ejecuta antes de arrancar cualquiera de los dos motores (`docs/sync/HOW_SYNC_WORKS.md`, apartado 11). La migración del historial tiene que pasar por ahí antes.
+
+**T15 · Los dos SDK guardan en el mismo sitio. [medido, 25-dic]**
+Usan los mismos ficheros privados del navegador (`.opfs-libxmtp-metadata`), cada uno con su nombre dentro. No pueden estar abiertos a la vez: el segundo contesta `StorageBusy`. La app cierra el antiguo **antes** de abrir el nuevo, y el cerrojo de una sola ventana (`lib/xmtp/db-lock.ts`) vale para los dos.
 
 ---
 
@@ -296,7 +302,10 @@ Cada fila con su prueba de dos instalaciones:
 - [ ] agentes (`packages/ledgerchat-agent`), con el mismo `nonce`.
 
 ### F6 · Historial
+**Demostrado el 25-dic-2026** con una base real del SDK 5.2.0, en un navegador real y cargándola en nuestro propio servidor en el laboratorio (`scripts/xmtp/history-migration.mjs`, 27 de 27; `docs/audit/XMTP_HISTORY_2026-12-25.md`): cada mensaje llega con el mismo identificador, conversación, autor, momento y texto, y el bloqueado sigue bloqueado. La guía de XMTP solo lo promete para el SDK 7 del navegador, pero el código del conversor acepta cualquier versión anterior.
+
 Orden exacto, y si un paso falla se para sin tocar el original:
+0. Deshaz la escritura cortada, si la hay (T14).
 1. Cierra el cliente antiguo y espera.
 2. `prepareMigrationArchive({ databasePath, archiveKey, outputPath })`, sin `databaseKey` (T8) y con una `archiveKey` nueva de 32 bytes que solo vive en memoria.
 3. `readMigrationArchive(outputPath)`, con tope de 100.000.000 bytes.
@@ -304,9 +313,15 @@ Orden exacto, y si un paso falla se para sin tocar el original:
 5. Compara el recuento con el informe: grupos, mensajes y consentimientos.
 6. Borra el archivo intermedio y la clave. **Conserva la base antigua** (D10).
 
-Pruebas obligatorias: base vacía, de 20.000 mensajes y de más de 100 MB; clave equivocada; app cerrada a mitad de cada paso; dos intentos seguidos; dispositivo sin espacio; y Safari en iPhone. Lo importado se marca como «conversación anterior», solo de lectura, con un botón para seguir en la nueva.
+**Lo que la prueba cambia en el diseño:**
+- **Cargar es lento y el cliente no atiende a nada más mientras tanto.** Entre 15 y 28 ms por mensaje en un ordenador: 1.000 mensajes, unos 20 s; 10.000, más de tres minutos. En un móvil no se ha medido y será más. La app no puede hacerlo sin avisar: pregunta, enseña que está en ello y deja hacerlo más tarde. Se puede cortar y repetir: la segunda vez completa lo que falta, sin duplicar.
+- **Las conversaciones privadas se juntan solas.** Al volver a escribir a alguien, lo antiguo y lo nuevo salen en una sola conversación, con otro identificador. No hace falta marcarla como «anterior».
+- **Los grupos, no.** El antiguo queda en la lista, solo de lectura (`isActive: false`), y el nuevo es otro. Ahí sí hace falta decir cuál es cuál.
+- **No entra:** lo que tenga caducidad de XMTP (la app no la usa: sus mensajes que desaparecen van por dentro del texto, `__BURN_`, y **sí entran**, así que la app tiene que seguir ocultándolos), el chat con uno mismo (las Notas privadas de la app son locales), las claves y los ficheros adjuntos.
+- **Un mensaje pendiente de enviar** entra como pendiente en una conversación cerrada: no saldrá nunca. Hay que volver a enviarlo por la red nueva o decirlo.
 
-**Primera tarea de F6, antes de construir pantallas:** demostrar con una base real del SDK 5.2, creada en un navegador, que la conversión funciona. Si no funciona, avisa al operador ese mismo día: cambia lo que se puede prometer.
+Pruebas obligatorias que faltan: más de 100 MB; dispositivo sin espacio; Safari en iPhone y Chrome en Android, con su tiempo por mensaje.
+
 
 ### F7 · Lo que ve la gente
 - [ ] Cada espera dice qué pasa, cuánto lleva y qué se puede hacer. Ningún indicador gira sin límite.
@@ -537,7 +552,7 @@ F0.5 y F0 están en sus PR. Sigue por aquí:
 1. Lee las respuestas del operador a la Parte 5. Si faltan, trabaja con las recomendadas y márcalo.
 2. F1: escribe los comandos que tiene que ejecutar el operador y prepara la prueba en negativo.
 3. F2: `lib/xmtp/contract.ts` a partir de `scripts/xmtp/sdk-map.json`, en un PR por zona.
-4. Adelanta la primera tarea de F6, la conversión del historial. Es la que más puede cambiar el plan.
+4. ~~Adelanta la primera tarea de F6, la conversión del historial.~~ Hecho el 25-dic: funciona (F6).
 
 ## Fuentes
 
