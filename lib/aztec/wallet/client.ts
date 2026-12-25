@@ -577,7 +577,7 @@ class PrivateWallet {
       this.manager = manager;
       this.signingKey = new Fq(keys.signingKey);
       this.salt = new Fr(keys.salt);
-      // G7 v3 draft (lib/aztec/ivsk-challenge.ts): kept only when the flag is on, like the signing key.
+      // G7 v3 (lib/aztec/ivsk-challenge.ts): kept only when the build does that check, like the signing key.
       this.ivsk = IVSK_POP_ENABLED() ? await ivskFromSecret(new Fr(keys.secret)) : null;
       // Oxide (off unless lib/aztec/oxide/flag.ts allows it): the account's public keys and the one key a
       // spend shows to the enclave. Never the secret or the signing key.
@@ -1115,8 +1115,9 @@ class PrivateWallet {
   }
 
   /**
-   * G7 v3 draft: answer a peer's challenge with proof that this device holds the incoming viewing
-   * key of this address (lib/aztec/ivsk-challenge.ts). Off unless NEXT_PUBLIC_G7_IVSK_POP=on.
+   * G7 v3: answer a peer's challenge with proof that this device holds the incoming viewing key of
+   * this address (lib/aztec/ivsk-challenge.ts). Off unless NEXT_PUBLIC_G7_IVSK_POP is ask or on.
+   * Whether this person should get an answer at all is decided before (lib/payments/viewing-talk.ts).
    */
   async answerIvskChallenge(challenge: IvskChallenge, signerInboxId: string, recipientInboxId: string): Promise<string> {
     if (!IVSK_POP_ENABLED()) throw new Error('This check is not enabled in this build.');

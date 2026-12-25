@@ -118,9 +118,11 @@ try {
   const aliceGot = await within(alice.call('receive', b.inboxId, 300_000), 6 * 60_000, 'alice receive');
   const bobGot = await within(bob.call('receive', a.inboxId, 300_000), 6 * 60_000, 'bob receive');
   check("alice pinned bob's address as verified", aliceGot.results.some((r) => r.startsWith('pinned:verified') || r.startsWith('unchanged:verified')), aliceGot.results.join(' | '));
-  check("alice's fresh G7 check passes for bob's address", aliceGot.binding.verified === true && aliceGot.binding.address?.toLowerCase() === b.aztecAddress.toLowerCase(), aliceGot.binding.reason || '');
+  // This build also asks for G7 v3 (step 5b), so the proof of the address holds and the payment still waits.
+  const v2Holds = (g) => g.verified === true || (g.viewing === false && /has not shown yet/.test(g.reason || ''));
+  check("alice's fresh G7 check passes for bob's address", v2Holds(aliceGot.binding) && aliceGot.binding.address?.toLowerCase() === b.aztecAddress.toLowerCase(), aliceGot.binding.reason || '');
   check("bob pinned alice's address as verified", bobGot.results.some((r) => r.startsWith('pinned:verified') || r.startsWith('unchanged:verified')), bobGot.results.join(' | '));
-  check("bob's fresh G7 check passes for alice's address", bobGot.binding.verified === true && bobGot.binding.address?.toLowerCase() === a.aztecAddress.toLowerCase(), bobGot.binding.reason || '');
+  check("bob's fresh G7 check passes for alice's address", v2Holds(bobGot.binding) && bobGot.binding.address?.toLowerCase() === a.aztecAddress.toLowerCase(), bobGot.binding.reason || '');
 
   // 5. The same proof, reused the ways an attacker would.
   const r = await within(alice.call('refusals', b.inboxId, 'r8-other-inbox'), 3 * 60_000, 'refusals');
@@ -131,6 +133,17 @@ try {
   check('proof checked for another network refused', /another Aztec network/.test(r.otherNetwork), r.otherNetwork);
   check('proof with the address swapped refused', /do not produce this address/.test(r.addressSwapped), r.addressSwapped);
   check('proof with the signature flipped refused', /does not verify|could not be checked/.test(r.signatureFlipped), r.signatureFlipped);
+
+  // 5b. G7 v3: the other device shows that it holds the key that reads what is sent there.
+  const early = await within(alice.call('payNow', TOKEN, PAY, b.inboxId), 5 * 60_000, 'payNow');
+  check('v3: before the answer the payment is refused, and nothing is proven', early !== 'SENT' && /has not shown yet/.test(early), early);
+  for (const [asks, says, askInbox, sayInbox] of [[alice, bob, a.inboxId, b.inboxId], [bob, alice, b.inboxId, a.inboxId]]) {
+    const q = await within(asks.call('viewing', 'ask', sayInbox), 3 * 60_000, `${asks.who} asks`);
+    const r3 = await within(says.call('viewing', 'answer', askInbox), 4 * 60_000, `${says.who} answers`);
+    const got = await within(asks.call('viewing', 'check', sayInbox), 4 * 60_000, `${asks.who} checks`);
+    const now = await within(asks.call('binding', sayInbox), 60_000, `${asks.who} binding`);
+    check(`v3: ${says.who}'s device showed ${asks.who} that it can read what is sent to it`, q === 'asked' && r3 === 'yes' && got === 'yes' && now.verified === true && now.viewing === true, `${q}, ${r3}, ${got}`);
+  }
 
   // 6. The private payment, proved in Alice's page.
   const paid = await within(alice.call('pay', bob.account.address, b.inboxId, TOKEN, PAY), 20 * 60_000, 'pay');

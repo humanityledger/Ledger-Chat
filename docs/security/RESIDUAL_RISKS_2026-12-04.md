@@ -14,7 +14,7 @@ Every state below rests on evidence that can be re-run. **CLOSED** means the ris
 | RISK-06 | VK / artifact substitution | **CLOSED for what ships** | aztec-nr artifacts are pinned by SHA-256 (`lib/aztec/artifact-pins.ts`, `--check` in CI). The artifact fetched at run time is checked against its pin before use. The standalone circuits are retired |
 | RISK-07 | Hardhat blocked in a local sandbox | **CLOSED** | Contract tests run in CI (required check "Contract Tests (Hardhat)") |
 | RISK-08 | Node or network swapped during a session | **CLOSED on 4 Dec** | Each transaction re-reads the node identity before proving (`lib/aztec/wallet/integrity-guards.ts`) |
-| G7-POSSESSION | A peer announces an address built from someone else's viewing keys | **OPEN, draft fix** | `docs/aztec/G7_V3_IVSK_POSSESSION.md`: off, not on the payment path. Activation needs review, R8 and the operator |
+| G7-POSSESSION | A peer announces an address built from someone else's viewing keys | **OPEN, fix written and off** | `docs/aztec/G7_V3_IVSK_POSSESSION.md`: connected to payments on 25 Dec 2026, off. Activation needs review, R8 and the operator |
 | G7-R8 | Binding not yet run between two people | **OPEN** | Needs two people with `docs/alpha/R8_SESSION.md`. Nothing external blocks it |
 | PASSKEY-DEVICE | PRF passkey path not yet tried on a real authenticator | **OPEN** | Needs one real device (iOS, Android or a FIDO2 key with PRF) |
 | FEE-PAYER | Each account is the public fee payer on Alpha | **ACCEPTED, stated** | Disclosed before every payment (`lib/privacy/disclosure.ts`). Private FPC exists in code and is off |

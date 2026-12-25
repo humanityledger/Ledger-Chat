@@ -62,6 +62,7 @@
  * substituting its own address for the peer's.
  */
 import { z } from 'zod';
+import { IVSK_POP_ENABLED, IVSK_POP_REQUIRED, popContext } from './ivsk-challenge';
 
 const hex32 = z.string().regex(/^0x[0-9a-fA-F]{64}$/, 'expected a 32-byte hex value');
 
@@ -246,6 +247,13 @@ export type AnnouncementResult =
 const VERIFIED = (peerInboxId: string) => `verified:${peerInboxId}`;
 /** The v2 announcement whose proof was checked; re-verified before value moves (verifiedPeerBinding). */
 const PROOF = (peerInboxId: string) => `proof:${peerInboxId}`;
+/**
+ * G7 v3: for which address, people and network the peer's device answered the viewing-key challenge
+ * (viewing-talk.ts). The answer only convinces the device that asked, so what is kept is its result:
+ * whoever can write in this browser's storage can write it too. It is the v2 proof, checked again
+ * each time, that ties the address to the keys.
+ */
+const VIEWING = (peerInboxId: string) => `viewing:${peerInboxId}`;
 
 export function announcementFor(address: string): string {
   const a: AztecAddressAnnouncement = { type: 'hl.aztec_address', version: 1, address: address.toLowerCase() };
@@ -318,11 +326,58 @@ export async function peerBindingStatus(store: PeerBindingStore, peerInboxId: st
   return { address, verified: !!v && v.toLowerCase() === address.toLowerCase() };
 }
 
+type HeldProof = { ok: true; address: string; ann: AztecAddressAnnouncementV2 } | { ok: false; address?: string; reason: string };
+
+/** The stored v2 announcement of the pinned address, if it passes a fresh check now. Never throws. */
+export async function heldProof(
+  store: PeerBindingStore,
+  peerInboxId: string,
+  selfInboxId: string,
+  crypto: BindingCrypto,
+  net: BindingNetworkContext = {},
+): Promise<HeldProof> {
+  try {
+    const address = await store.get(peerInboxId);
+    if (!address) return { ok: false, reason: 'no Aztec address was shared in this chat' };
+    if (!selfInboxId) return { ok: false, address, reason: 'your own chat identity is not known yet' };
+    const ann = parseAnnouncement(await store.get(PROOF(peerInboxId)));
+    if (!ann || ann.version !== 2 || ann.address.toLowerCase() !== address.toLowerCase()) {
+      return { ok: false, address, reason: 'the address has no proof of control' };
+    }
+    const check = await verifyAddressProof(ann, { senderInboxId: peerInboxId, selfInboxId, ...net }, crypto);
+    return check.ok ? { ok: true, address, ann } : { ok: false, address, reason: check.reason };
+  } catch {
+    return { ok: false, reason: 'the proof could not be checked' };
+  }
+}
+
+/** What the challenge of G7 v3 is about, from a v2 announcement. Null when its proof names no network. */
+export function viewingContext(ann: AztecAddressAnnouncementV2): string | null {
+  const p = ann.proof;
+  return p.network ? popContext(ann.address, p.signerInboxId, p.recipientInboxId, p.network) : null;
+}
+
+/** The peer's device answered the challenge for `context` (viewing-talk.ts, after checkAnswer). */
+export async function rememberViewing(store: PeerBindingStore, peerInboxId: string, context: string): Promise<void> {
+  await store.set(VIEWING(peerInboxId), context);
+}
+
+/** Whether the peer's device answered the challenge for exactly this address, these people and this network. */
+export async function viewingShown(store: PeerBindingStore, peerInboxId: string, ann: AztecAddressAnnouncementV2): Promise<boolean> {
+  const context = viewingContext(ann);
+  return context !== null && (await store.get(VIEWING(peerInboxId))) === context;
+}
+
+/** Why value waits although the address has its proof (G7 v3, only when the build asks for it). */
+export const VIEWING_MISSING = 'their device has not shown yet that it can read what is sent to this address';
+
 /**
  * G7 status for moving value: true only if the stored v2 proof is for exactly
  * the pinned address and passes a fresh Schnorr + address recomputation now.
  * The cached `verified:` marker alone is never trusted (storage is writable).
- * Never throws.
+ * With NEXT_PUBLIC_G7_IVSK_POP=on it also takes the answer of G7 v3; it is
+ * decided here, so no screen can forget it. `viewing` is only there when the
+ * build does that check. Never throws.
  */
 export async function verifiedPeerBinding(
   store: PeerBindingStore,
@@ -330,20 +385,14 @@ export async function verifiedPeerBinding(
   selfInboxId: string,
   crypto: BindingCrypto,
   net: BindingNetworkContext = {},
-): Promise<{ address?: string; verified: boolean; reason?: string }> {
-  try {
-    const address = await store.get(peerInboxId);
-    if (!address) return { verified: false, reason: 'no Aztec address was shared in this chat' };
-    if (!selfInboxId) return { address, verified: false, reason: 'your own chat identity is not known yet' };
-    const ann = parseAnnouncement(await store.get(PROOF(peerInboxId)));
-    if (!ann || ann.version !== 2 || ann.address.toLowerCase() !== address.toLowerCase()) {
-      return { address, verified: false, reason: 'the address has no proof of control' };
-    }
-    const check = await verifyAddressProof(ann, { senderInboxId: peerInboxId, selfInboxId, ...net }, crypto);
-    return check.ok ? { address, verified: true } : { address, verified: false, reason: check.reason };
-  } catch {
-    return { verified: false, reason: 'the proof could not be checked' };
-  }
+): Promise<{ address?: string; verified: boolean; reason?: string; viewing?: boolean }> {
+  const held = await heldProof(store, peerInboxId, selfInboxId, crypto, net);
+  if (!held.ok) return { ...(held.address ? { address: held.address } : {}), verified: false, reason: held.reason };
+  if (!IVSK_POP_ENABLED()) return { address: held.address, verified: true };
+  const viewing = await viewingShown(store, peerInboxId, held.ann).catch(() => false);
+  return viewing || !IVSK_POP_REQUIRED()
+    ? { address: held.address, verified: true, viewing }
+    : { address: held.address, verified: false, viewing, reason: VIEWING_MISSING };
 }
 
 /**

@@ -1,0 +1,4 @@
+{
+ "{who}'s device has not shown yet that it can read what you send. It does so by itself when {who} opens their private wallet.": "{who} 的设备尚未证明它能读取你发送的内容。{who} 打开私密钱包后会自动完成。",
+ "{who}'s device also showed that it can read what you send to this address.": "{who} 的设备也已证明它能读取你发送到此地址的内容。"
+}

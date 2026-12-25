@@ -39,7 +39,7 @@ export async function addressAnnouncement(
  * action that removes it. Null when nothing blocks the payment.
  */
 export type PayBlocker = {
-  kind: 'checking' | 'noAddress' | 'unverified' | 'other' | 'amount' | 'fingerprint' | 'ack';
+  kind: 'checking' | 'noAddress' | 'unverified' | 'viewing' | 'other' | 'amount' | 'fingerprint' | 'ack';
   text: string;
   vars?: { who: string };
   action?: 'ask';
@@ -48,7 +48,7 @@ export type PayBlocker = {
 /** The first thing that keeps a private payment from going out, in the order a person meets them. */
 export function payBlocker(p: {
   who: string;
-  payee: { address?: string; verified: boolean } | null;
+  payee: { address?: string; verified: boolean; viewing?: boolean } | null;
   amount: string;
   amountProblem?: string | null;
   otherProblem?: string | null;
@@ -59,6 +59,8 @@ export function payBlocker(p: {
   const vars = { who: p.who };
   if (p.payee === null) return { kind: 'checking', text: 'Checking the saved address…' };
   if (!p.payee.address) return { kind: 'noAddress', action: 'ask', vars, text: '{who} has not shared an Aztec address in this chat yet.' };
+  // G7 v3: the address has its proof, and what is missing is their device. It answers by itself once their wallet is open.
+  if (!p.payee.verified && p.payee.viewing === false) return { kind: 'viewing', action: 'ask', vars, text: "{who}'s device has not shown yet that it can read what you send. It does so by itself when {who} opens their private wallet." };
   if (!p.payee.verified) return { kind: 'unverified', action: 'ask', vars, text: "{who}'s address has no proof yet. Ask them to share it again: payments need a verified address." };
   if (p.otherProblem) return { kind: 'other', text: p.otherProblem };
   if (!p.amount.trim()) return { kind: 'amount', text: 'Enter an amount.' };
@@ -70,5 +72,5 @@ export function payBlocker(p: {
 
 /** Which blockers the form says in its own line (the others already have a box of their own). */
 export function saysBlocker(b: PayBlocker | null): boolean {
-  return !!b && (b.kind === 'fingerprint' || b.kind === 'ack' || (b.kind === 'amount' && b.text === 'Enter an amount.'));
+  return !!b && (b.kind === 'viewing' || b.kind === 'fingerprint' || b.kind === 'ack' || (b.kind === 'amount' && b.text === 'Enter an amount.'));
 }
