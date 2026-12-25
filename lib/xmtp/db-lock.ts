@@ -102,7 +102,7 @@ export async function takeMessageDb(deps: DbLockDeps = {}): Promise<void> {
   let since = 0;
   for (;;) {
     let state = await probe();
-    if (state === 'unknown' && owed) state = 'unfinished';
+    if (owed && state !== 'free' && state !== 'busy') state = 'unfinished';
     if (state !== 'busy') owed = state === 'unfinished';
     if (state !== 'busy' && state !== 'unfinished') return;
     since = state === 'unfinished' ? since || Date.now() : 0;
