@@ -1,6 +1,6 @@
 # Propuesta legal: chatear sin documento (18-dic-2026)
 
-Borrador para el operador y su abogado (OD-8). **No cambia nada por sí mismo**: `lib/docs/pages/legal.ts` sigue igual hasta que se apruebe.
+**Estado (25-dic-2026):** los tres cambios están en `lib/docs/pages/legal.ts` desde que el operador fusiona el PR que los trae; hasta entonces no valen. Se añadió una frase, en los Términos y en la política: la app de Google Play no tiene wallet ni pagos. Las tres preguntas para el abogado siguen abiertas.
 
 Contexto: el 18-dic-2026 el operador decide encender `NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on` (con `NEXT_PUBLIC_HUMAN_GATE=1`). Una cuenta se abre con passkey y chatea sin ZKPassport. ZKPassport sigue siendo obligatorio para el sello verificado, para entrar en una beta de pagos y para enviar cUSDC. Ver `docs/design/CHAT_WITHOUT_DOCUMENT.md`.
 
