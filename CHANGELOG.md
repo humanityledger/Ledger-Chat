@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.126.0] - 2026-12-25
+
+### One version (25 December 2026)
+
+- `package.json`, the tag, this file and the notes of a release carry one number, and a test holds them together. How it
+  works, and what the earlier tags are: `docs/RELEASES.md`.
+- A tag prepares a draft release with its checksums and signed provenance.
+
 ### The front page of the repository (25 December 2026)
 
 - README rewritten: a cover for light and dark, the screens of the app, how it grows and what is not measured yet, what
@@ -548,7 +556,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - No dead ends on Alpha: the Fee Juice bridge is offered in the wallet panel when the account waits for Fee Juice, the Fee Juice balance is always shown with an Add button, a failed balance read never undoes an open wallet or a confirmed payment, and an unconfirmed transaction stays pending instead of failed.
 - Test-network wording removed from the in-app wallet, payment and agreement flow; the send forms show the token's symbol (#41, #42).
 
-## [1.0.0] - 2026-10-20
+## [1.0.0] - 2026-10-20 (never tagged)
 
 ### Security
 - **Immediate Containment (Block A)**: `requireWallet` session-only authentication, eradication of client spoofable headers (`x-web3-address`, `x-wallet-address`), eliminated `system_handshake` cookie across all backend handlers.

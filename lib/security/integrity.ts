@@ -77,7 +77,7 @@ export function getIntegrityManifest(env: Record<string, string | undefined> = p
     ...INTEGRITY_MANIFEST,
     build: {
       commit: /^[0-9a-f]{40}$/.test(c) ? c : null,
-      provenance: 'SLSA level 3 provenance (Sigstore) is attached to each GitHub release: .github/workflows/generator-generic-ossf-slsa3-publish.yml',
+      provenance: 'From v0.126.0 on, each GitHub release carries SLSA level 3 provenance (Sigstore): .github/workflows/release.yml',
     },
   };
 }

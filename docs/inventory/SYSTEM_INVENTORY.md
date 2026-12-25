@@ -340,7 +340,7 @@ Categories identified:
 | `security.yml` | push/PR/daily | npm audit (blocks on HIGH/CRITICAL), SBOM, SLSA provenance | YES — audit blocks |
 | `aztec-ci.yml` | push/PR to `aztec-integration-v1` | compile circuits, aztec sandbox | NOT on main |
 | `system-core.yml` | Unknown | Unknown | Unknown |
-| `generator-generic-ossf-slsa3-publish.yml` | release | SLSA provenance | YES |
+| `release.yml` | tag `v*` | SLSA provenance | YES |
 
 **FINDING: No automated test execution in `main` CI pipeline. TypeScript errors are non-blocking. Security audit runs separately. Aztec CI only runs on a separate branch.**
 
