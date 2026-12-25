@@ -228,3 +228,6 @@ android/local.properties
 *.jks
 *.aab
 *.apk
+
+# The list of a release: made after each build (scripts/repro/write-release.mjs)
+public/.well-known/ledgerchat-release.json
