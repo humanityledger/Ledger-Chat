@@ -1819,6 +1819,11 @@ export async function scanDmsForActivity(
       return isEphemeralSignal(txt) || /^__(VOTE|EDIT|REVOKE|PIN|UNPIN|CALL_ACK|CALL_CANDIDATE|CALL_HANGUP|CALL_DECLINE|CALL_BUSY)__/.test(txt);
     };
 
+    // "This device is mine too" and its like (__SIGNAL_…), after a message that nobody has read yet. The chat discards
+    // them, so a missed message behind one gave no preview and no unread mark (25 Dec 2026). Only for chats in the list:
+    // in the other branch, a conversation with nothing but signals must stay as it was, without a row of its own.
+    const isHiddenSignal = (m: any): boolean => typeof m?.content === 'string' && m.content.startsWith('__SIGNAL_');
+
     const entries: DmScanEntry[] = [];
     const CONCURRENCY = 6;
     let cursor = 0;
@@ -1862,11 +1867,11 @@ export async function scanDmsForActivity(
             let last: any = null;
             if (typeof dm.lastMessage === 'function') {
               const candidate = await dm.lastMessage().catch(() => null);
-              if (candidate && !isNonChatSignal(candidate)) last = candidate;
+              if (candidate && !isNonChatSignal(candidate) && !isHiddenSignal(candidate)) last = candidate;
             }
             if (!last && typeof dm.messages === 'function') {
               const recent: any[] = (await dm.messages({ limit: BigInt(15), direction: 1 } as any).catch(() => dm.messages({ limit: 15 }).catch(() => []))) || [];
-              const realMsgs = recent.filter((m: any) => !isNonChatSignal(m));
+              const realMsgs = recent.filter((m: any) => !isNonChatSignal(m) && !isHiddenSignal(m));
               if (realMsgs.length > 1) realMsgs.sort((a: any, b: any) => { try { const da = BigInt(a?.sentAtNs ?? 0), db = BigInt(b?.sentAtNs ?? 0); return da < db ? -1 : da > db ? 1 : 0; } catch { return 0; } });
               if (realMsgs.length > 0) last = realMsgs[realMsgs.length - 1];
             }

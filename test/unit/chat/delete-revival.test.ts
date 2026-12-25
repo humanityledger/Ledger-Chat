@@ -95,4 +95,19 @@ describe('scanDmsForActivity and forgetResolvedPeer', () => {
     expect(out).toHaveLength(1);
     expect(capturedOpts?.consentStates).toEqual([0, 1]);
   });
+
+  // 25 Dec 2026: the signal is newer than the message nobody has read. The chat discards it, so the message has to be found.
+  it('a missed message is found behind "this device is mine too", in a chat that is in the list', async () => {
+    const { scanDmsForActivity } = await import('@/lib/xmtp/client');
+    const at = (s: number) => BigInt(1_750_000_000 + s) * 1_000_000_000n;
+    const said = [
+      { id: 'm1', senderInboxId: 'alice-inbox', content: 'an important question', sentAtNs: at(1) },
+      { id: 'm2', senderInboxId: 'alice-inbox', content: '__SIGNAL_OWN_DEVICES__', sentAtNs: at(2) },
+      { id: 'm3', senderInboxId: 'alice-inbox', content: '__SIGNAL_SAME_PERSON_V1__{}', sentAtNs: at(3) },
+    ];
+    const dm = (messages: any[]) => ({ id: 'dm-alice', members: async () => [{ inboxId: 'me-inbox', accountAddresses: [ME] }, { inboxId: 'alice-inbox', accountAddresses: [ALICE] }], sync: async () => {}, lastMessage: async () => messages.at(-1), messages: async () => messages });
+    const scan = (messages: any[]) => scanDmsForActivity({ inboxId: 'me-inbox', accountAddress: ME, conversations: { sync: async () => {}, syncAll: async () => {}, listDms: async () => [dm(messages)] } } as any, ME, { visiblePeers: new Set([ALICE]), fullSync: true } as any);
+    expect((await scan(said)).map((e: any) => e.lastMessage?.content)).toEqual(['an important question']);
+    expect(await scan(said.slice(1))).toEqual([]); // nothing but signals: nothing to tell
+  });
 });

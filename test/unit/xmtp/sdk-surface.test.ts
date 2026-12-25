@@ -4,7 +4,7 @@
  * does the same in SDK 8, so that the move to our own backend does not forget it.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { readMap, surface, unmapped } from '@/scripts/xmtp/sdk-surface.mjs';
 
 const TYPES = readFileSync('node_modules/@xmtp/browser-sdk-v8/typescript-wasm/public-values.gen.d.ts', 'utf8');
@@ -31,5 +31,13 @@ describe('what the app uses of the XMTP SDK', () => {
     const calls = Object.values(map).flatMap((v) => [...v.matchAll(/\b(?:client|conversations|conversation|group|dm|preferences|Client)\.([a-zA-Z]+)\(/g)].map((m) => m[1]));
     expect(calls.length).toBeGreaterThan(25);
     for (const c of new Set(calls)) expect(TYPES, c).toMatch(new RegExp(`\\b${c}(<T>)?\\(`));
+  });
+
+  // The SDK never answers a call whose kind is a number (25 Dec 2026, scripts/xmtp/new-device.mjs).
+  it('the kind of an account is always said in words', () => {
+    const files = ['app', 'components', 'hooks', 'lib'].flatMap((d) => readdirSync(d, { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f)).map((f) => `${d}/${f}`));
+    expect(files.length).toBeGreaterThan(500);
+    const wrong = files.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/identifierKind:\s*([^,}\n]+)/g)].filter((m) => !/^(['"]Ethereum['"]|IdentifierKind;?|string;?|unknown;?)/.test(m[1].trim())).map((m) => `${f}: ${m[1].trim()}`));
+    expect(wrong).toEqual([]);
   });
 });

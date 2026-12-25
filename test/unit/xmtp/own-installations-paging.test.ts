@@ -4,13 +4,12 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  __resetOwnInstallationsForTests, bootstrapNewDevice, coverOwnInstallations,
+  __resetOwnInstallationsForTests, coverOwnInstallations,
   MAX_CONVERSATIONS, MAX_SIGNALS, SYNC_REQ_BACKOFF_MS, SYNC_REQ_MAX_TRIES,
 } from '@/lib/xmtp/own-installations';
 
 const mem = () => { const m = new Map<string, string>(); return { m, getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
 const twoDevices = { inboxState: async () => ({ installations: [{ id: 'aa' }, { id: 'bb' }] }) };
-const addr = (i: number) => '0x' + i.toString(16).padStart(40, '0');
 
 function dm(id: string, has: boolean) {
   const state = { inst: has ? ['aa', 'bb'] : ['aa'] };
@@ -23,55 +22,6 @@ function dm(id: string, has: boolean) {
 }
 
 beforeEach(() => __resetOwnInstallationsForTests());
-
-describe('bootstrap goes through every partner (D01)', () => {
-  it('350 partners: two runs open all of them, and done is written only after the last', async () => {
-    const peers = Array.from({ length: 350 }, (_, i) => addr(i + 1));
-    const opened = new Set<string>();
-    const client = {
-      installationId: 'bb',
-      findInboxIdByIdentifier: async ({ identifier }: { identifier: string }) => `inbox-${identifier}`,
-      conversations: {
-        getDmByInboxId: async (id: string) => (opened.has(id) ? { id } : null),
-        newDm: async (id: string) => { opened.add(id); return { send: async () => {} }; },
-        syncAll: async () => {},
-      },
-    };
-    const kv = mem();
-    expect(await bootstrapNewDevice(client, peers, kv, 200)).toBe(200);
-    expect(kv.getItem('hl.own-inst.boot.v1.bb')).toBeNull();
-    expect(await bootstrapNewDevice(client, peers, kv, 200)).toBe(150);
-    expect(opened.size).toBe(350);
-    expect(kv.getItem('hl.own-inst.boot.v1.bb')).toBe('done');
-    expect(await bootstrapNewDevice(client, peers, kv, 200)).toBe(0);
-  });
-
-  it('a page with a failure is tried again from the same place', async () => {
-    const peers = Array.from({ length: 5 }, (_, i) => addr(i + 1));
-    let fail = true;
-    const opened = new Set<string>();
-    const client = {
-      installationId: 'bb',
-      findInboxIdByIdentifier: async ({ identifier }: { identifier: string }) => {
-        if (identifier === addr(2) && fail) throw new Error('network');
-        return `inbox-${identifier}`;
-      },
-      conversations: {
-        getDmByInboxId: async (id: string) => (opened.has(id) ? { id } : null),
-        newDm: async (id: string) => { opened.add(id); return { send: async () => {} }; },
-        syncAll: async () => {},
-      },
-    };
-    const kv = mem();
-    await bootstrapNewDevice(client, peers, kv, 3);
-    expect(kv.getItem('hl.own-inst.boot.cursor.bb')).toBeNull();
-    fail = false;
-    await bootstrapNewDevice(client, peers, kv, 3);
-    await bootstrapNewDevice(client, peers, kv, 3);
-    expect(opened.size).toBe(5);
-    expect(kv.getItem('hl.own-inst.boot.v1.bb')).toBe('done');
-  });
-});
 
 describe('coverage goes through every conversation (D02)', () => {
   it('450 conversations, the last 50 missing the device: done only once they are covered', async () => {

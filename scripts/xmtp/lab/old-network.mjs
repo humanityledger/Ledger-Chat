@@ -100,7 +100,8 @@ export function oldNetwork() {
       return Buffer.alloc(0);
     },
     QueryWelcomeMessages: (b) => page(welcomes.get(one(b, 1).toString('hex')) ?? [], one(b, 2), (m) => {
-      const part = [number(1, m.id), number(2, m.at), bytes(3, one(m.body, 1)), bytes(4, one(m.body, 2)), bytes(5, one(m.body, 3)), number(6, one(m.body, 4) ?? 0n)];
+      const part = [number(1, m.id), number(2, m.at), bytes(3, one(m.body, 1)), bytes(4, one(m.body, 2)), ...(one(m.body, 3) ? [bytes(5, one(m.body, 3))] : []), // several devices at once: one invitation without this key, and a pointer to it for each
+      number(6, one(m.body, 4) ?? 0n)];
       const metadata = one(m.body, 7) ?? one(m.body, 5);
       if (m.kind === 1 && metadata) part.push(bytes(7, metadata));
       return bytes(m.kind, Buffer.concat(part));

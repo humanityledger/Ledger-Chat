@@ -26,9 +26,9 @@ const signer = (address) => ({ type: 'EOA', getIdentifier: () => ({ identifier: 
   signMessage: async (m) => { const hex = await (await fetch('/sign?a=' + address, { method: 'POST', body: m })).text(); return Uint8Array.from(hex.slice(2).match(/../g), (h) => parseInt(h, 16)); } });
 window.lab = {
   x,
-  /** The app's own options (lib/xmtp/client.ts), pointed at the lab. */
+  /** The app's own options (lib/xmtp/client.ts), pointed at the lab. Without the third address the SDK would call XMTP's own history server. */
   async open(address, dbPath) {
-    this.c = await x.Client.create(signer(address), { env: 'production', apiUrl: location.origin, codecs: [], loggingLevel: 'off', ...(dbPath ? { dbPath } : {}) });
+    this.c = await x.Client.create(signer(address), { env: 'production', apiUrl: location.origin, historySyncUrl: location.origin, codecs: [], loggingLevel: 'off', ...(dbPath ? { dbPath } : {}) });
     return { inbox: this.c.inboxId, installation: this.c.installationId };
   },
   async close() { this.c?.close(); this.c = undefined; await new Promise((r) => setTimeout(r, 400)); },
@@ -152,7 +152,7 @@ export async function startLab() {
     if (path.startsWith('/v8/')) return join(modules, 'browser-sdk-v8', path.slice(4));
     return '';
   };
-  const server = createServer((req, res) => {
+  const serve = (req, res) => {
     const url = new URL(req.url, 'http://lab');
     if (req.method === 'POST') {
       const parts = [];
@@ -175,9 +175,10 @@ export async function startLab() {
     const path = file(normalize(url.pathname));
     if (!path || !existsSync(path)) { res.writeHead(404).end(); return; }
     res.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream' }).end(readFileSync(path));
-  });
-  await new Promise((ok) => server.listen(0, 'localhost', ok));
-  const origin = `http://localhost:${server.address().port}`;
+  };
+  const servers = [];
+  const newAddress = async () => { const server = createServer(serve); servers.push(server); await new Promise((ok) => server.listen(0, 'localhost', ok)); return `http://localhost:${server.address().port}`; };
+  const origin = await newAddress();
   const own = await newNetwork({ root, jwksUrl: `${origin}/jwks` });
   const playwright = await import(process.env.PLAYWRIGHT_CORE ?? 'playwright-core').then((m) => m.default ?? m);
   // BROWSER=webkit: the engine of Safari. It gives private files only to a profile kept on disk, not to a passing one.
@@ -187,19 +188,23 @@ export async function startLab() {
 
   return {
     net, own, origin, browser, name: `${kind} ${browser.version()}`,
-    /** A new invented person: an account and an empty browser profile. */
-    async person() {
-      const account = privateKeyToAccount(generatePrivateKey());
+    /** A new invented person: an account and an empty browser profile. With the address of another: a second device of theirs. */
+    async person(same) {
+      const account = accounts.get(same) ?? privateKeyToAccount(generatePrivateKey());
       const address = account.address.toLowerCase();
       accounts.set(address, account);
       const profile = await newProfile();
-      await profile.addCookies([{ name: 'lab', value: address, url: origin }]);
+      // On a Mac the profiles of WebKit share their private files. There, each person has an address of their own, and so files of their own.
+      const home = kind === 'webkit' ? await newAddress() : origin;
+      // Nothing leaves this computer: a page that asks for anything else is refused, and the run says so.
+      await profile.route((url) => !['localhost', '127.0.0.1'].includes(url.hostname) && /^https?:$/.test(url.protocol), (route) => { console.error(`  refused: ${route.request().url()}`); return route.abort(); });
+      await profile.addCookies([{ name: 'lab', value: address, url: home }]);
       // A page that stops answering is an answer too: it says at which step, instead of waiting for ever.
       const ask = (step, fn, arg) => Promise.race([p.page.evaluate(fn, arg), new Promise((_, no) => { setTimeout(() => no(new Error(`${kind}: no answer in 90 s to "${step}"`)), 90_000).unref(); })]);
       const p = {
         address, page: null,
         /** Opens the page again, as after closing the app. */
-        async reload() { await p.page?.close(); p.page = await profile.newPage(); if (process.env.LAB_DEBUG) { p.page.on('console', (m) => console.error('  page:', m.text().slice(0, 300))); p.page.on('pageerror', (e) => console.error('  page error:', e.message)); } await p.page.goto(origin); await p.page.waitForFunction(() => window.ready, null, { timeout: 60_000 }); return p; },
+        async reload() { await p.page?.close(); p.page = await profile.newPage(); if (process.env.LAB_DEBUG) { p.page.on('console', (m) => console.error('  page:', m.text().slice(0, 300))); p.page.on('pageerror', (e) => console.error('  page error:', e.message)); } await p.page.goto(home); await p.page.waitForFunction(() => window.ready, null, { timeout: 60_000 }); return p; },
         open: (dbPath) => ask('open the old SDK', ([a, d]) => lab.open(a, d), [address, dbPath]),
         close: () => ask('close it', () => lab.close()),
         read: () => ask('read the messages', () => lab.read()),
@@ -217,6 +222,6 @@ export async function startLab() {
       };
       return p.reload();
     },
-    async stop() { await browser.close(); own?.stop(); server.close(); rmSync(out, { recursive: true, force: true }); },
+    async stop() { await browser.close(); own?.stop(); for (const server of servers) server.close(); rmSync(out, { recursive: true, force: true }); },
   };
 }

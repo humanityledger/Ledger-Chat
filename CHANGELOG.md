@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### A new device no longer waits for ever (25 December 2026)
+
+- Since 1 December the first step of a phone or computer added to an account did not end: it asked the message SDK about
+  each contact with a value it does not answer. What comes after (adding the person's other devices to each chat, asking
+  them for the earlier messages) could wait for ever. That step is gone: tested with the real SDK, every chat opens by
+  itself, also with the phone closed (`scripts/xmtp/new-device.mjs`).
+- A message received while the app was closed is announced even when a hidden signal between devices came after it.
+
 ### The app closed while it was saving a message (25 December 2026)
 
 - If the phone closed the app in the middle of writing a message, the chats could refuse to open on that device from
