@@ -12,10 +12,11 @@ Branch `claude/transparencia-nombres`. Page: `docs/security/NAME_TRANSPARENCY.md
 | The two real routes and the real browser code, over an in-memory Prisma | 9 of 9. With the keys empty: same answers as before, no row, nothing stored |
 | Real Postgres 16, the migration applied twice, three instances, 400 searches while names change hands | One log without gaps, the same root in the three. A run by hand with the SQL written out, because Prisma's engine cannot be downloaded in this environment |
 | Whole unit suite | The 8 files that fail on `main` in this environment (no Prisma client) fail here too; nothing else does |
-| ESLint, `check:patterns`, `check:copy`, `check:brand`, `.env.example`, types | No errors, and no type error that `main` does not have here |
+| ESLint, `check:patterns`, `check:copy`, `check:brand`, `.env.example` | No errors |
+| Types of the new files | No errors. The whole project is checked in CI |
 
 ## Not verified
 
-- With Prisma's own client: CI generates it. The types of the new table are checked there.
+- With Prisma's own client against a database: it cannot be generated here.
 - On a phone, in Safari or in production.
 - By anybody from outside.

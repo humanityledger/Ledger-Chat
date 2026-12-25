@@ -3,22 +3,34 @@
  * account has a username. Off until NAMES_LOG_KEY exists (32 bytes in hex, scripts/transparency/new-key.mjs).
  */
 import { prisma } from '@/lib/prisma';
-import { NameTransparency, type NameProof, type Opening, type Reader, type Row, type Store } from './service';
+import type { NameProof } from './proof';
+import { NameTransparency, type Opening, type Reader, type Row, type Store } from './service';
 
 /** One writer at a time, in every instance. The next free number after the locks of beta and alpha. */
 const LOCK = 72707380;
 
-type Db = Pick<typeof prisma, 'nameLogEntry' | 'chatUsername'>;
-const reader = (db: Db): Reader => ({
-  rows: async (from) => (await db.nameLogEntry.findMany({ where: { seq: { gte: from } }, orderBy: { seq: 'asc' }, select: { seq: true, nameIndex: true, version: true, holder: true, mapRoot: true, at: true } }))
+/** What this file uses of the database, and nothing more (as lib/beta/cusdc-beta-prisma.ts). */
+interface Entry { seq: number; nameIndex: string; version: number; holder: string; mapRoot: string; at: Date; walletAddress: string | null; opening: string | null }
+type Db = {
+  nameLogEntry: {
+    findMany<K extends keyof Entry>(a: { where: { seq: { gte: number } } | { nameIndex: string; version: { gte: number } }; orderBy: { seq: 'asc' } | { version: 'asc' }; select: Record<K, true> }): Promise<Pick<Entry, K>[]>;
+    create(a: { data: Entry }): Promise<unknown>;
+  };
+  chatUsername: { findUnique(a: { where: { username: string }; select: { walletAddress: true } }): Promise<{ walletAddress: string } | null> };
+  $executeRaw(q: TemplateStringsArray, ...v: unknown[]): Promise<unknown>;
+  $transaction<T>(work: (tx: Db) => Promise<T>, o: { timeout: number }): Promise<T>;
+};
+const db = prisma as unknown as Db;
+const reader = (d: Db): Reader => ({
+  rows: async (from) => (await d.nameLogEntry.findMany({ where: { seq: { gte: from } }, orderBy: { seq: 'asc' }, select: { seq: true, nameIndex: true, version: true, holder: true, mapRoot: true, at: true } }))
     .map((r): Row => ({ ...r, at: r.at.getTime() })),
-  openings: (nameIndex, from): Promise<Opening[]> => db.nameLogEntry.findMany({ where: { nameIndex, version: { gte: from } }, orderBy: { version: 'asc' }, select: { version: true, holder: true, walletAddress: true, opening: true } })
+  openings: (nameIndex, from): Promise<Opening[]> => d.nameLogEntry.findMany({ where: { nameIndex, version: { gte: from } }, orderBy: { version: 'asc' }, select: { version: true, holder: true, walletAddress: true, opening: true } })
     .then((all) => all.map(({ walletAddress, ...o }) => ({ ...o, address: walletAddress }))),
-  holderOf: async (username) => (await db.chatUsername.findUnique({ where: { username }, select: { walletAddress: true } }))?.walletAddress ?? null,
+  holderOf: async (username) => (await d.chatUsername.findUnique({ where: { username }, select: { walletAddress: true } }))?.walletAddress ?? null,
 });
 const store: Store = {
-  ...reader(prisma),
-  locked: (work) => prisma.$transaction(async (tx) => {
+  ...reader(db),
+  locked: (work) => db.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(${LOCK})`;
     return work({ ...reader(tx), add: async ({ at, ...row }, open) => { await tx.nameLogEntry.create({ data: { ...row, at: new Date(at), walletAddress: open.address, opening: open.opening } }); } });
   }, { timeout: 15_000 }),
