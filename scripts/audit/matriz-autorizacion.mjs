@@ -4,6 +4,8 @@
  *
  *   TARGET=http://localhost:3210 DATABASE_URL=postgresql://postgres@127.0.0.1:5544/hl node scripts/audit/matriz-autorizacion.mjs
  *
+ * With JWT_SECRET of that server when it asks for the human check before signing in, and its REDIS_URL so no limit hides an answer.
+ *
  * Against a LOCAL copy of the app only (it refuses any other host). Ana creates one object of each kind; every
  * route and method is then called by Bruno (a stranger), Eva (suspended) and nobody, with Ana's address and ids
  * in the path, the query and the body. Two checks that do not depend on the status code:
@@ -12,6 +14,7 @@
  * Exit code 1 when either fails, or when a control fails: Ana herself must see her marker.
  */
 import { execFileSync, execSync } from 'node:child_process';
+import { createHmac, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -25,7 +28,15 @@ for (const u of [TARGET, DB]) if (!['localhost', '127.0.0.1'].includes(URL.canPa
 const sql = (q) => execFileSync('psql', [DB, '-Atc', q], { encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
 
 let ip = 0;
-async function call(jar, url, { method = 'GET', body } = {}) {
+/** A 429 says nothing about who may do what: the limits are lifted and the call is made again. REDIS_URL is the test server's. */
+async function call(jar, url, o) {
+  const r = await once(jar, url, o);
+  if (r.status !== 429) return r;
+  if (['localhost', '127.0.0.1'].includes(URL.canParse(process.env.REDIS_URL ?? '') ? new URL(process.env.REDIS_URL).hostname : '')) execFileSync('redis-cli', ['-u', process.env.REDIS_URL, 'EVAL', "for _,k in ipairs(redis.call('KEYS','*rl:*')) do redis.call('DEL',k) end for _,k in ipairs(redis.call('KEYS','community-*')) do redis.call('DEL',k) end", '0'], { stdio: 'ignore' });
+  if (/Please try again later/.test(r.text)) await new Promise((k) => setTimeout(k, 61_000)); // the one of middleware.ts, kept by the process
+  return once(jar, url, o);
+}
+async function once(jar, url, { method = 'GET', body } = {}) {
   ip++;
   const r = await fetch(TARGET + url, {
     method, redirect: 'manual', signal: AbortSignal.timeout(15_000),
@@ -34,9 +45,16 @@ async function call(jar, url, { method = 'GET', body } = {}) {
   });
   return { status: r.status, text: await r.text(), cookies: r.headers.getSetCookie() };
 }
+/** The receipt of the human check, sealed with the JWT_SECRET of the test server, as scripts/ui/device-keys.mjs does. Empty without it. */
+function receipt() {
+  if (!process.env.JWT_SECRET) return [];
+  const body = Buffer.from(JSON.stringify({ id: randomBytes(16).toString('hex'), iat: Date.now(), mode: 'orbit' })).toString('base64url');
+  const key = createHmac('sha256', process.env.JWT_SECRET).update('hl/g8/humangate/rcpt/v1').digest();
+  return [['hl_human_gate', `${body}.${createHmac('sha256', key).update(body).digest('base64url')}`]];
+}
 async function person() {
   const account = privateKeyToAccount(generatePrivateKey());
-  const jar = new Map();
+  const jar = new Map(receipt());
   const keep = (r) => { for (const c of r.cookies) { const kv = c.split(';')[0]; const i = kv.indexOf('='); if (kv.slice(i + 1)) jar.set(kv.slice(0, i), kv.slice(i + 1)); else jar.delete(kv.slice(0, i)); } return r; };
   const n = keep(await call(jar, '/api/siwe/nonce')).text;
   const nonce = n.startsWith('{') ? JSON.parse(n).nonce : n;
