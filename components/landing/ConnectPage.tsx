@@ -80,6 +80,7 @@ import { setSelfLink } from "@/lib/link/channel";
 import { ONE_CLICK_AUTH } from "@/config/appkit";
 import { keepTicket } from '@/lib/same-person/document-check';
 import { useT } from '@/lib/i18n/client';
+import { serverWords } from '@/lib/i18n/server-words';
 import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 
 /** A signature request with no answer after this long is abandoned; a late answer is ignored. */
@@ -1057,7 +1058,7 @@ export default function ConnectPage() {
     });
     if (!res.ok) {
       if (res.status === 403 && res.detail === "human_gate") setGatePassed(false);
-      toast.error(res.error || t("We could not sign you in. Try again in a moment."));
+      toast.error(serverWords(res.error, t("We could not sign you in. Try again in a moment."), t));
       return false;
     }
     try {

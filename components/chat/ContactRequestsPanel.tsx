@@ -28,6 +28,7 @@ import { motion } from 'framer-motion';
 import { Bell, Check, Clock, Copy, Filter, Lock, Send, Shield, UserPlus, X, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
+import { serverWords } from '@/lib/i18n/server-words';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { acceptRequest, dismissRequest, listQuarantined, QUARANTINE_EVENT } from '@/lib/g8/quarantine';
@@ -211,7 +212,7 @@ export function ContactRequestsPanel({ myAddress, onClose, onAccepted, onInboxRe
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        toast.error(data.error || t('Failed to {action} request', { action }));
+        toast.error(serverWords(data.error, action === 'accept' ? t('The request could not be accepted. Try again.') : t('The request could not be deleted. Try again.'), t));
         return;
       }
       setRequests(prev => { const next = prev.filter(r => r.id !== request.id); onPendingCount?.(next.length); return next; });

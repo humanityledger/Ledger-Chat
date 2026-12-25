@@ -7,6 +7,7 @@ import { ContextMenu, useContextMenuTrigger, type MenuAt, type MenuItem } from '
 import { toast } from 'sonner';
 import { SectionLabel, EmptyState, PrimaryButton, SecondaryButton, SearchField, Sheet, tintFor } from './ui/kit';
 import { t, useLocale, useT } from '@/lib/i18n/client';
+import { serverWords } from '@/lib/i18n/server-words';
 import { CreateCommunitySheet } from '@/components/communities/CreateCommunitySheet';
 import { JoinRequestSentSheet, requestedCommunityName } from '@/components/communities/JoinRequestSentSheet';
 import { getOpenXmtpClient } from '@/lib/xmtp/client';
@@ -154,7 +155,7 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        toast.error(d?.error || t("Could not leave. Try again."));
+        toast.error(serverWords(d?.error, t("Could not leave. Try again."), t));
         return;
       }
       // Also leave the XMTP MLS group if the client is open.
@@ -184,7 +185,7 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        toast.error(d?.error || t("Could not delete. Try again."));
+        toast.error(serverWords(d?.error, t("Could not delete. Try again."), t));
         return;
       }
       toast.success(t("Community deleted."));
@@ -224,7 +225,7 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
         else toast.success(t("You joined the community"));
       } else {
         const d = await res.json().catch(() => ({}));
-        toast.error(d.error || t("That invite did not work"));
+        toast.error(serverWords(d.error, t("That invite did not work"), t));
       }
     } catch {
       toast.error(t("Could not reach the server. Try again."));

@@ -93,7 +93,7 @@ export function PinPrompt({
           onNeedsSetup?.();
         } else if (res.status === 429 || data?.blocked) {
           setPhase('blocked');
-          setMessage(data?.error || t("Too many attempts. Try again in a few minutes."));
+          setMessage(t("Too many attempts. Try again in a few minutes."));
         } else if (typeof data?.attemptsRemaining === 'number') {
           setPhase('wrong');
           setMessage(
@@ -103,7 +103,7 @@ export function PinPrompt({
           );
         } else {
           setPhase('wrong');
-          setMessage(data?.error || t("Incorrect PIN."));
+          setMessage(t("Incorrect PIN."));
         }
       } catch {
         digitsRef.current = '';
