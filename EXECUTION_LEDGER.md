@@ -1233,4 +1233,9 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - The former name of the project and its logo are gone from the site, the app, the emails, the workflows and the five languages; X is @ledgerchatapp; the credit reads "Ledger Chat. Built on Aztec Network."
 - The retired test token is gone by name from code, wallet tools, docs, tests and contracts. The wallet leaves it out by address (isRetiredToken), and the build check reports a variable that still names it.
 - Kept on purpose: key derivation and local databases, archived code, the Solidity sources, the provider's name in the legal pages.
-- Evidence: docs/audit/VERIFICATION_2026-12-25_ONE_NAME.md. Waiting for the operator: that help@ledgerchat.org receives mail, before merging.
+- Evidence: docs/audit/VERIFICATION_2026-12-25_ONE_NAME.md. The operator confirmed on 25 Dec 2026 that help@ledgerchat.org receives mail.
+
+## 25 Dec 2026 — G7 v3 connected, and what the operator reports (claude/g7-v3-conectado, claude/correo-y-ultimos-mensajes)
+- G7 v3 (#798): it was a draft that nothing called and that could not have worked with the keys of Aztec 6. Connected to the chat and to payments, off (`NEXT_PUBLIC_G7_IVSK_POP`). Evidence: docs/audit/VERIFICATION_2026-12-25_G7_V3.md. No review from outside the team.
+- Names log (off): when a chat opened it read its 60 oldest messages, not the last ones. Fixed, with a test of a long chat.
+- Reported by the operator, without archived evidence yet: payments with Oxide work, and two people who are not the operator paid each other. docs/alpha/R8_LEVEL2_RECORD.md still needs both transactions and both consents, so no public text changes.

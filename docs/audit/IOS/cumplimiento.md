@@ -26,7 +26,7 @@ Primera pasada: 15-dic-2026, sobre `main` 566b6a0, leyendo el código. Nada de e
 | Cifrado | Pendiente de F6 | Cuestionario de App Store Connect; Francia, T8. |
 | Edad | **Decisión** T9 | Términos: 16 años. Declared Age Range API donde la ley lo pida. |
 | Licencias | **Riesgo bajo, por confirmar en F1** | `licencias.md`. |
-| Soporte y contacto | **Hecho en la web** | `/support` lleva a `/docs/contact`, con `help@ledgerchat.org` (T13). Falta: comprobar que el buzón recibe correo y enlazarla dentro de la app (F6). |
+| Soporte y contacto | **Hecho en la web** | `/support` lleva a `/docs/contact`, con `help@ledgerchat.org` (T13). El buzón recibe correo (confirmado por el operador, 25-dic-2026). Falta: enlazarla dentro de la app (F6). |
 | DSA | **Decisión** | Con gestor. |
 | China (CallKit) | **Decisión** T7 | — |
 | Seguridad de la cuenta de Apple | **Pendiente** (el operador) | Verificación en dos pasos, roles mínimos, clave de API solo en el CI, renovación automática. |

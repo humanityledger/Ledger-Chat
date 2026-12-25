@@ -28,7 +28,7 @@ A text search does not see inside a picture, so 170 of them were read with Tesse
 ## For the operator and counsel (OD-8)
 - `lib/docs/pages/legal.ts` changes the trading name and the contact address, nothing else. The provider is still named, as LSSI-CE art. 10 and GDPR art. 13 require.
 - "Not affiliated with Aztec Labs / the Aztec Foundation" stays. Ownership by Aztec is not stated: no document in the repository supports it.
-- `help@ledgerchat.org` now receives legal, privacy, suspension and security mail. **Not verified: that the mailbox receives.** Test it before merging.
+- `help@ledgerchat.org` now receives legal, privacy, suspension and security mail. The operator confirmed on 25 December 2026, after the merge, that mail arrives there.
 
 ## Not changed, on purpose
 - The key derivation (`lib/aztec/keys/derive.ts`, `lib/aztec/wallet/keys.ts`, `passkey.ts`, `lib/portal/receivers.ts`, `lib/core/SecureVault.ts`) and the names of local databases: the former name is part of them. Changing it would leave people without their account or their data. `/docs/zero-knowledge` keeps the one sentence that says what is signed.

@@ -112,7 +112,7 @@ export async function chatOpened(client: any, inbox: string, now = Date.now()): 
   if (!namesAreChecked() || !them || !me || them === me) return false;
   const dm = (await client?.conversations?.getDmByInboxId?.(them).catch(() => null)) ?? null;
   if (!dm?.id) return false;
-  const last: any[] = (await dm.messages?.({ limit: 60n }).catch(() => [])) ?? [];
+  const last: any[] = (await dm.messages?.({ limit: 60n, direction: 1 }).catch(() => [])) ?? []; // 1: the newest. Without it, XMTP gives the oldest
   const by = (who: string) => last.filter((m) => String(m?.senderInboxId ?? '').toLowerCase() === who && typeof m?.content === 'string').map((m) => m.content as string);
   for (const text of by(them)) hearHead(them, text, now);
 
