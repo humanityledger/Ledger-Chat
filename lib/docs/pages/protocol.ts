@@ -9,13 +9,13 @@ export const architecture: DocPage = {
   href: "/docs/architecture",
   label: "Architecture",
   title: "Architecture overview",
-  summary: "The parts that make up Humanity Ledger, where each one runs, and what each one can see.",
+  summary: "The parts that make up Ledger Chat, where each one runs, and what each one can see.",
   keywords: ["architecture", "system", "design", "diagram", "stack", "infrastructure", "servers", "components", "trust", "boundary", "zkpassport", "redis"],
   updated: "2026-11-29",
   blocks: [
     {
       t: "p",
-      text: "Humanity Ledger is a web application that connects your device to a small set of our own services and to two open networks. The most useful way to understand it is to ask, for each part, what it holds and what it can read.",
+      text: "Ledger Chat is a web application that connects your device to a small set of our own services and to two open networks. The most useful way to understand it is to ask, for each part, what it holds and what it can read.",
     },
     { t: "figure", kind: "architecture", caption: "Your device talks to our servers for accounts and communities, to XMTP for messages, and to blockchains for payments you sign." },
     { t: "h2", text: "The parts" },
@@ -26,7 +26,7 @@ export const architecture: DocPage = {
       rows: [
         ["Your browser", "The Ledger Chat app, your message keys and your conversation history.", "Yes. This is where messages are encrypted and decrypted."],
         ["Your passkey and account key", "The key of your account, derived on your device after your passkey's biometric check, or held by your Ethereum wallet for accounts made before ZKPassport. It signs sign in messages and opens your private wallet.", "No. It is never given message content."],
-        ["Humanity Ledger servers", "Accounts, sessions, profiles, contacts, communities, two keyed fingerprints of each verified person with their verified name, the hash of a PIN if one is set, and the fallback relay.", "Only messages that took the fallback path, which are labelled."],
+        ["Ledger Chat servers", "Accounts, sessions, profiles, contacts, communities, two keyed fingerprints of each verified person with their verified name, the hash of a PIN if one is set, and the fallback relay.", "Only messages that took the fallback path, which are labelled."],
         ["XMTP network", "Encrypted messages waiting to be collected.", "No."],
         ["Ethereum and layer 2 networks", "Public payments you send from an Ethereum wallet you connect.", "No. Payments themselves are public."],
         ["Aztec network", "Private payment notes, on Aztec Alpha with a cap per payment and on the test network.", "No."],
@@ -156,7 +156,7 @@ export const zeroKnowledge: DocPage = {
       t: "hint",
       tone: "warning",
       title: "Aztec Alpha: real network, no audit, small amounts",
-      text: "The private payments wallet on ledgerchat.org runs on Aztec Alpha V6 (Tierra), settled on Ethereum mainnet, which Aztec itself describes as early, unaudited software where bugs, including critical ones, are expected. The wallet is built against Aztec 6.0.0; the public Alpha nodes report software version 6.1.0 on the same rollup and contracts. Private payments there are in cUSDC, a dollar token issued by human.tech, for members of the closed beta, with a cap per payment. HLC, the test token with no monetary value issued by Humanity Ledger and used for the first payments, is no longer listed on Alpha. No contract of ours has an external audit yet. Fees are paid in Fee Juice, which you bridge from Ethereum yourself or a contact pays for you through a fee link; Ledger Chat does not pay network fees for anyone. Escrows and payment streams are refused on Alpha. Use amounts you can afford to lose.",
+      text: "The private payments wallet on ledgerchat.org runs on Aztec Alpha V6 (Tierra), settled on Ethereum mainnet, which Aztec itself describes as early, unaudited software where bugs, including critical ones, are expected. The wallet is built against Aztec 6.0.0; the public Alpha nodes report software version 6.1.0 on the same rollup and contracts. Private payments there are in cUSDC, a dollar token issued by human.tech, for members of the closed beta, with a cap per payment. No contract of ours has an external audit yet. Fees are paid in Fee Juice, which you bridge from Ethereum yourself or a contact pays for you through a fee link; Ledger Chat does not pay network fees for anyone. Escrows and payment streams are refused on Alpha. Use amounts you can afford to lose.",
     },
     {
       t: "p",
@@ -242,7 +242,7 @@ export const zeroKnowledge: DocPage = {
         { label: "Private fee payment", state: "development", text: "Paying the network fee through the shared PrivateFPC recommended by the Aztec documentation, so the public fee payer is that contract and not your account. Written and off by default; not tried on Alpha yet. Ledger Chat runs no fee contract of its own." },
         { label: "Agreements (escrow and payment stream)", state: "partial", text: "In conversations on the Aztec test network. Contracts not independently audited. Two hardening changes to the contract source (a nullifier on each deposit and on each stream creation) are not compiled into the deployed contracts yet, so the app uses the previous versions until they are." },
         { label: "Pausing new payments", state: "partial", text: "We can switch the app to exits only: new payments and agreements are refused, while claiming, refunding, cancelling and withdrawing keep working. This stops our interface, not the contracts, which have no pause. A modified client can still call them." },
-        { label: "Aztec Alpha (mainnet)", state: "partial", text: "Production is built for Alpha. The first private payment settled there in block 29012, with the HLC test token, since retired. Since 23 November 2026 the wallet lists only cUSDC there, for the closed beta (first cUSDC transfer in block 46420). Fees in Fee Juice and per token caps are built; agreements are refused; there is no external audit yet." },
+        { label: "Aztec Alpha (mainnet)", state: "partial", text: "Production is built for Alpha. The first private payment settled there in block 29012, with a test token, since retired. Since 23 November 2026 the wallet lists only cUSDC there, for the closed beta (first cUSDC transfer in block 46420). Fees in Fee Juice and per token caps are built; agreements are refused; there is no external audit yet." },
       ],
     },
     { t: "h2", text: "Status of the Aztec network" },
@@ -257,7 +257,7 @@ export const whitepaper: DocPage = {
   slug: "whitepaper",
   href: "/docs/whitepaper",
   label: "Whitepaper",
-  title: "The Humanity Ledger platform paper",
+  title: "The Ledger Chat platform paper",
   summary: "A technical description of the platform: its design goals, each subsystem, the threat model and the open problems.",
   keywords: ["whitepaper", "paper", "yellow paper", "technical", "specification", "design", "threat model", "research", "zkpassport", "passkey", "personhood"],
   updated: "2026-12-07",
@@ -275,7 +275,7 @@ export const whitepaper: DocPage = {
     { t: "h2", text: "Abstract", id: "abstract" },
     {
       t: "p",
-      text: "Humanity Ledger is a communication platform in which each account belongs to one verified person. The account is opened with a passkey held on the person's own devices, and its uniqueness is shown once with a zero knowledge proof that ZKPassport makes from the chip of a passport or identity card. Ledger Chat, its first application, offers direct messages encrypted with MLS through the XMTP network, communities, WebRTC calls, public payments signed by a wallet the user connects, and private payments on Aztec. This paper describes each subsystem, states what each party can observe, and lists the properties the system does not yet provide.",
+      text: "Ledger Chat is a communication platform in which each account belongs to one verified person. The account is opened with a passkey held on the person's own devices, and its uniqueness is shown once with a zero knowledge proof that ZKPassport makes from the chip of a passport or identity card. It offers direct messages encrypted with MLS through the XMTP network, communities, WebRTC calls, public payments signed by a wallet the user connects, and private payments on Aztec. This paper describes each subsystem, states what each party can observe, and lists the properties the system does not yet provide.",
     },
     { t: "h2", text: "1. Design goals", id: "goals" },
     {
@@ -396,7 +396,7 @@ export const whitepaper: DocPage = {
     { t: "h2", text: "7. Private payments", id: "private-payments" },
     {
       t: "p",
-      text: "The private wallet runs on Aztec Alpha, the Aztec network that settles on Ethereum mainnet, with cUSDC, a dollar token issued by human.tech that runs the AIP-20 Token of aztec-standards 6.0.0, for members of the closed beta. HLC, the operator's test token with no monetary value on Aztec's standard token contract, carried the first payments and is no longer listed on Alpha. The client derives the secret of a Schnorr account contract from an EIP-712 signature by the user's account key (opened by a passkey through WebAuthn PRF, or held by an Ethereum wallet for older accounts) using HKDF-SHA256, so the same account key always recovers the same account and the server never holds a spending key. A Private eXecution Environment runs in the browser with encrypted storage, decrypts the user's notes and generates proofs on the device. Before any step that moves value the client rereads the node's identity (L1 chain, rollup version and address, Fee Juice portal and token) and refuses a node that differs from the pins compiled into the build.",
+      text: "The private wallet runs on Aztec Alpha, the Aztec network that settles on Ethereum mainnet, with cUSDC, a dollar token issued by human.tech that runs the AIP-20 Token of aztec-standards 6.0.0, for members of the closed beta. The client derives the secret of a Schnorr account contract from an EIP-712 signature by the user's account key (opened by a passkey through WebAuthn PRF, or held by an Ethereum wallet for older accounts) using HKDF-SHA256, so the same account key always recovers the same account and the server never holds a spending key. A Private eXecution Environment runs in the browser with encrypted storage, decrypts the user's notes and generates proofs on the device. Before any step that moves value the client rereads the node's identity (L1 chain, rollup version and address, Fee Juice portal and token) and refuses a node that differs from the pins compiled into the build.",
     },
     {
       t: "p",
@@ -481,13 +481,13 @@ export const ecosystem: DocPage = {
   href: "/docs/ecosystem",
   label: "Ecosystem and source",
   title: "Ecosystem and source code",
-  summary: "Every part of Humanity Ledger, how ready it is, and where its code lives.",
+  summary: "Every part of Ledger Chat, how ready it is, and where its code lives.",
   keywords: ["open source", "source code", "github", "ecosystem", "components", "status", "public goods", "map"],
   updated: "2026-11-29",
   blocks: [
     {
       t: "p",
-      text: "Humanity Ledger is one account, held by one verified person and opened by their passkey, and four groups of services built on it. The map shows each one and how ready it is today. The code of all of them is published, so anyone can check what it does.",
+      text: "Ledger Chat is one account, held by one verified person and opened by their passkey, and four groups of services built on it. The map shows each one and how ready it is today. The code of all of them is published, so anyone can check what it does.",
     },
     { t: "figure", kind: "ecosystem", caption: "The platform today. Live: in use. Experimental: works, with stated limits. In development: built, not yet switched on." },
     { t: "h2", text: "Where the code lives", id: "code" },
@@ -506,7 +506,7 @@ export const ecosystem: DocPage = {
     { t: "h2", text: "Licence", id: "licence" },
     {
       t: "p",
-      text: "The code is open source, dual-licensed MIT OR Apache-2.0 at your option: you may read, audit, modify and redistribute it. The names Humanity Ledger and Ledger Chat and their logos are not covered by the licence. See [Content and copyright](/docs/content-policy).",
+      text: "The code is open source, dual-licensed MIT OR Apache-2.0 at your option: you may read, audit, modify and redistribute it. The name Ledger Chat and its logos are not covered by the licence. See [Content and copyright](/docs/content-policy).",
     },
     { t: "h2", text: "How each part works", id: "design" },
     {

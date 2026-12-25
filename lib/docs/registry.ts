@@ -56,7 +56,7 @@ export const LEGACY_SLUGS: Record<string, string> = {
   transparency: "/docs/security-model",
   "aml-kyc": "/docs/terms",
   // Quantum Dots (QD) was a token design that never launched and is no
-  // longer part of Humanity Ledger. Old links land on the overview.
+  // longer part of Ledger Chat. Old links land on the overview.
   "quantum-dots": "/docs/overview",
   "qd-token": "/docs/overview",
   "legal": "/docs/legal-notice",

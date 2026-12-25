@@ -35,7 +35,7 @@ None of the options asks anyone to move funds, and none of them can move anyone'
 
 - The warning gives no timeline and no attack. A forged Aztec proof would affect every Aztec
   application, not only ours; our caps already bound each payment.
-- B and C1 are immediate and reversible; C2 needs a merge. C1 also stops HLC and every agreement.
+- B and C1 are immediate and reversible; C2 needs a merge. C1 also stops the test token and every agreement.
 - Whatever is chosen, members should hear it from us before they read about BN254 elsewhere.
 
 ## Questions to ask human.tech

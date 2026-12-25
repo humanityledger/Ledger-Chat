@@ -199,11 +199,11 @@
       "keyed": false,
       "status": "not-deployed",
       "tracksCurrentArtifact": false,
-      "note": "Superseded on 18 November 2026 by the closed-alpha class (operator decisions OD-2 and OD-7: no protocol fee, at most 100 HLC). Never deployed, no address. Kept as history; it is not a current class.",
+      "note": "Superseded on 18 November 2026 by the closed-alpha class (operator decisions OD-2 and OD-7: no protocol fee, at most 100 tokens). Never deployed, no address. Kept as history; it is not a current class.",
       "supersededBy": "0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f"
     },
     {
-      "name": "PrivateEscrow, closed alpha wave 1: no protocol fee, at most 100 HLC (not deployed)",
+      "name": "PrivateEscrow, closed alpha wave 1: no protocol fee, at most 100 tokens (not deployed)",
       "address": null,
       "classId": "0x165090de7e22e636ed3c392069f26895eca9600c5355d5766265b84d59c6f143",
       "artifact": "contracts/aztec/escrow/target/private_escrow-PrivateEscrow.json",
@@ -216,7 +216,7 @@
       "supersededBy": "0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f"
     },
     {
-      "name": "PrivateEscrow, closed alpha wave 1 after the 6 December 2026 review: no protocol fee, at most 100 HLC (not deployed)",
+      "name": "PrivateEscrow, closed alpha wave 1 after the 6 December 2026 review: no protocol fee, at most 100 tokens (not deployed)",
       "address": null,
       "classId": "0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f",
       "artifact": "contracts/aztec/escrow/target/private_escrow-PrivateEscrow.json",
@@ -260,11 +260,11 @@
       "keyed": false,
       "status": "not-deployed",
       "tracksCurrentArtifact": false,
-      "note": "Superseded on 18 November 2026 by the closed-alpha class (operator decisions OD-2 and OD-7: no protocol fee, at most 100 HLC). Never deployed, no address. Kept as history; it is not a current class.",
+      "note": "Superseded on 18 November 2026 by the closed-alpha class (operator decisions OD-2 and OD-7: no protocol fee, at most 100 tokens). Never deployed, no address. Kept as history; it is not a current class.",
       "supersededBy": "0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20"
     },
     {
-      "name": "PaymentStream, closed alpha wave 1: no protocol fee, at most 100 HLC (not deployed)",
+      "name": "PaymentStream, closed alpha wave 1: no protocol fee, at most 100 tokens (not deployed)",
       "address": null,
       "classId": "0x0f2ba459de8636b73e86365de0d9a8d775b3b82bc47f39333dd17deeef6fc1e3",
       "artifact": "contracts/aztec/streams/target/payment_stream-PaymentStream.json",
@@ -277,7 +277,7 @@
       "supersededBy": "0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20"
     },
     {
-      "name": "PaymentStream, closed alpha wave 1 after the 6 December 2026 review: no protocol fee, at most 100 HLC (not deployed)",
+      "name": "PaymentStream, closed alpha wave 1 after the 6 December 2026 review: no protocol fee, at most 100 tokens (not deployed)",
       "address": null,
       "classId": "0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20",
       "artifact": "contracts/aztec/streams/target/payment_stream-PaymentStream.json",

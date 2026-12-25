@@ -10,7 +10,7 @@ End-to-end encrypted direct messaging over **XMTP (MLS, RFC 9420)** paired with 
 
 | Flow | L2 Block | Transaction | Explorer |
 |---|---|---|---|
-| First private HLC payment (test token, operator accounts) | `29012` | `0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5` | [aztecscan](https://aztecscan.xyz/tx-effects/0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5) |
+| First private payment (test token, operator accounts) | `29012` | `0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5` | [aztecscan](https://aztecscan.xyz/tx-effects/0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5) |
 | First private cUSDC payment (beta, operator accounts) | `46420` | `0x2aab3a187a96f645d838abd3291331d859d421f28e36f29941e2921fbc212a13` | [aztecscan](https://aztecscan.xyz/tx-effects/0x2aab3a187a96f645d838abd3291331d859d421f28e36f29941e2921fbc212a13) |
 | Oxide pilot — private transfer of `0.2 DAI` | `82317` | `0x133648265c5b9ec280fb3716af42644a040ee526eee72e318ce806d6a146b25f` | [aztecscan](https://aztecscan.xyz/tx-effects/0x133648265c5b9ec280fb3716af42644a040ee526eee72e318ce806d6a146b25f) |
 | Oxide pilot — L1 withdrawal step 1 (`0.2 DAI`; L1 block `26,580,071`) | `82366` | `0x01084467daf25ff05aca14d52d4688557f8c03f404c3f6146a62f145e5aa25ce` | [aztecscan](https://aztecscan.xyz/tx-effects/0x01084467daf25ff05aca14d52d4688557f8c03f404c3f6146a62f145e5aa25ce) |

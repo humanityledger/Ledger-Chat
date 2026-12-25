@@ -11,7 +11,7 @@ Fair. That's why payments run only in a closed beta: invited members, a cap per 
 **2. "Is there a token? What's the catch?"**
 
 ```
-No token with value, and we don't hold user funds. Payments in the beta are in cUSDC, a dollar token issued by human.tech, which we don't issue, hold or redeem. HLC in our early records is a test token with no value. We charge no protocol fee.
+No token with value, and we don't hold user funds. Payments in the beta are in cUSDC, a dollar token issued by human.tech, which we don't issue, hold or redeem. The one in our early records is a test token with no value. We charge no protocol fee.
 ```
 
 **3. "Aztec Alpha itself says critical bugs are expected."**

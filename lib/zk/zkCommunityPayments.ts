@@ -4,7 +4,7 @@
  * Treasury management, subscription gates, tipping, creator revenue sharing,
  * bounties, and channel subscriptions. All private via Aztec Network notes.
  *
- * Humanity Ledger × Aztec Network / Harry Bridge (Hazbobo)
+ * Ledger Chat × Aztec Network / Harry Bridge (Hazbobo)
  */
 
 import { assertLocalSimulationAllowed } from '@/lib/features/zk';

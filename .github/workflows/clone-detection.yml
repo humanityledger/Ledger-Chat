@@ -1,12 +1,12 @@
-name: Clone Detection Monitor — Humanity Ledger
+name: Clone Detection Monitor — Ledger Chat
 # ============================================================
-# Copyright (c) 2024-2026 Humanity Ledger Protocol. All Rights Reserved.
-# Humanity Ledger — https://ledgerchat.org
+# Copyright (c) 2024-2026 Ledger Chat. All Rights Reserved.
+# Ledger Chat — https://ledgerchat.org
 #
 # This GitHub Action runs daily and:
-#  1. Searches GitHub for forks of the Humanity Ledger repository
+#  1. Searches GitHub for forks of the Ledger Chat repository
 #  2. Searches npm/web for packages using our unique identifiers
-#  4. Sends a daily summary email to Humanity Ledger Protocol
+#  4. Sends a daily summary email to Ledger Chat
 #
 # Schedule: Daily at 08:00 UTC (10:00 Madrid / Romania time)
 # ============================================================
@@ -81,8 +81,8 @@ jobs:
         run: |
           DATE=$(date -u "+%Y-%m-%d %H:%M UTC")
           cat > daily_clone_report.md << 'REPORT'
-          # 🛡️ Humanity Ledger — Daily Clone Detection Report
-          **Owner:** Humanity Ledger Protocol | legal@ledgerchat.org
+          # 🛡️ Ledger Chat — Daily Clone Detection Report
+          **Owner:** Ledger Chat | legal@ledgerchat.org
           **Date:** ${{ env.REPORT_DATE }}
 
           ---
@@ -115,7 +115,7 @@ jobs:
           4. Contact: legal@ledgerchat.org
 
           ---
-          *Copyright (c) 2024-2026 Humanity Ledger Protocol. All Rights Reserved.*
+          *Copyright (c) 2024-2026 Ledger Chat. All Rights Reserved.*
           REPORT
           
           echo "REPORT_DATE=$DATE" >> $GITHUB_ENV

@@ -152,7 +152,7 @@ export function buildIcs(m: MeetingInvite, withName?: string, now = Date.now()):
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Humanity Ledger//Ledger Chat//EN',
+    'PRODID:-//ledgerchat.org//Ledger Chat//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',

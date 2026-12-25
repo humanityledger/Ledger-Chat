@@ -75,7 +75,7 @@ export function AboutPanel() {
       <div className="flex flex-col items-center text-center gap-1 pt-2">
         <img decoding="async" src="/icon-192.png" alt="" width={64} height={64} className="rounded-[16px]" />
         <p className="ld-title !mt-2">Ledger Chat</p>
-        <p className="ld-small tabular-nums">{version ? `${version} · ` : ''}{t('by Humanity Ledger')}</p>
+        <p className="ld-small tabular-nums">{version ? `${version} · ` : ''}ledgerchat.org</p>
       </div>
       <BuiltOnAztec label={t('Built on')} align="center" width={104} />
       {/* The list tells every change to the web, payments included. */}
@@ -85,7 +85,7 @@ export function AboutPanel() {
       <LdCard>
         <Row icon={<FileText size={18} />} title={t('Terms')} href="/terms" />
         <Row icon={<Shield size={18} />} title={t('Privacy')} href="/privacy" />
-        <Row icon={<Code2 size={18} />} title={t('Source code')} subtitle="github.com/humanityledger" href={SOURCE_URL} />
+        <Row icon={<Code2 size={18} />} title={t('Source code')} subtitle="GitHub" href={SOURCE_URL} />
         <Row icon={<Scale size={18} />} title={t('Open source licences')} subtitle={t('Open source we use, and our own licence')} onClick={() => setLicenses(true)} />
         <Row icon={<Info size={18} />} title={t('External audit')} subtitle={t('None yet')} />
       </LdCard>

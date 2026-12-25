@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
 
   const exportData = {
     exportedAt: new Date().toISOString(),
-    dataController: 'Humanity Ledger',
+    dataController: 'Ledger Chat',
     subject: address,
     profile,
     communityMemberships,
@@ -85,7 +85,7 @@ export async function GET(req: NextRequest) {
     status: 200,
     headers: {
       'Content-Type': 'application/json',
-      'Content-Disposition': `attachment; filename="humanity-ledger-export-${Date.now()}.json"`,
+      'Content-Disposition': `attachment; filename="ledger-chat-export-${Date.now()}.json"`,
       'Cache-Control': 'no-store',
     },
   });

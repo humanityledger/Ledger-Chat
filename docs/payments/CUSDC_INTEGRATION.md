@@ -1,13 +1,13 @@
 # cUSDC: the planned asset for real payments
 
-**Status (19 November 2026): planned, off.** Decision PA-1 (`docs/alpha/OPERATOR_DECISIONS.md`). HLC stays the only
+**Status (19 November 2026): planned, off.** Decision PA-1 (`docs/alpha/OPERATOR_DECISIONS.md`). The test token stays the only
 asset in the closed alpha, as a test token with no monetary value. Nothing in this document is switched on.
 
 ## What cUSDC is
 
 - **Clean USDC**, issued on Aztec by human.tech through its Shield bridge. Humanity Ledger issues nothing and holds nothing.
 - Each cUSDC is backed 1:1 by USDC held in Shield's Token Portal contract on Ethereum. Withdrawing burns the cUSDC on Aztec and the portal releases the USDC on L1.
-- A standard Aztec token. Its only minter is a minter proxy with compliance checks. Ledger Chat's wallet handles it like HLC: same Token interface, private notes.
+- A standard Aztec token. Its only minter is a minter proxy with compliance checks. Ledger Chat's wallet handles it like the test token: same Token interface, private notes.
 - To bridge in private mode, the user passes identity, sanctions and PEP screening at the bridge (Proof of Clean Hands or Human Passport). Today the "clean" designation does not travel with the token.
 - Fees: 0.5% on deposits and withdrawals, taken by the portal, plus L1 gas.
 - Shield does not work in mobile browsers yet. Users bridge on desktop at shield.human.tech and then pay from any device in Ledger Chat.
@@ -42,7 +42,7 @@ Each step is a pull request on a `claude/` branch. The operator merges it. No ag
 5. **Caps:** a cap per payment in cUSDC in `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS`, signed by the operator (gate `operator`).
 6. **Fees:** optional. Use Shield's Bridged FPC so users can pay fees without bridging AZTEC. This is a separate decision, because Ledger Chat sponsors no fee today.
 7. **Words:** the wallet labels cUSDC "Issued by human.tech" and links to Shield to bridge in and out. The landing FAQ answer changes from "planned" to "available" only in this PR.
-8. **Gate `alpha`:** the HLC alpha has finished within the targets in `docs/alpha/TESTER_MISSIONS.md`.
+8. **Gate `alpha`:** the test token alpha has finished within the targets in `docs/alpha/TESTER_MISSIONS.md`.
 
 ## Gate 3 of the preliminary legal note (added 19/11/2026)
 
@@ -57,7 +57,7 @@ While any gate is unmet, the wallet drops cUSDC from its token list even if it i
 
 ## What stays true after the switch
 
-- HLC remains a test token. It is either kept as a "test mode" or removed from the wallet. It is never converted into anything.
+- The test token stays without value. It is either kept as a "test mode" or removed from the wallet. It is never converted into anything.
 - Ledger Chat never holds a user's key or funds. Every payment is signed in the user's own wallet.
 - `audit` stays `null` in the manifest until an external audit of Humanity Ledger's own contracts exists.
 

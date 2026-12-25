@@ -56,7 +56,7 @@ function Architecture() {
           </div>
           <Node
             icon={Server}
-            title="Humanity Ledger servers"
+            title="Ledger Chat servers"
             items={["Sign in and sessions", "Profiles and contacts", "Communities", "Fallback relay, readable"]}
           />
         </div>

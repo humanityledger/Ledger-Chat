@@ -30,8 +30,8 @@ describe('docs/GLOSSARY.md forbidden terms', () => {
     expect(caught('audited', 'Our contracts are audited by a top firm.')).toBe(true);
     expect(caught('audited', 'The contracts are not audited yet.')).toBe(false);
     expect(caught('partner', 'Ledger Chat is an Aztec partner.')).toBe(true);
-    expect(caught('HLC sale words', 'Join the HLC airdrop next week')).toBe(true);
-    expect(caught('HLC sale words', 'HLC is never sold or airdropped')).toBe(false);
+    expect(caught('token sale words', 'Join the airdrop of our token next week')).toBe(true);
+    expect(caught('token sale words', 'Our token is never sold: no airdrop')).toBe(false);
     expect(caught('Humanity Ledger Corp', "name: 'Humanity Ledger Corp.'")).toBe(true);
   });
 });

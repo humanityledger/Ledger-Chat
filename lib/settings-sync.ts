@@ -2,7 +2,7 @@ import type { UserSettings, PartialUserSettings } from './settings-validation';
 import { validateUserSettings, validatePartialSettings } from './settings-validation';
 
 // ============================================================================
-// Humanity Ledger.FI - SETTINGS SYNCHRONIZATION SERVICE
+// Ledger Chat - SETTINGS SYNCHRONIZATION SERVICE
 // ============================================================================
 
 interface SyncResult {

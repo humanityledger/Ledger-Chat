@@ -110,7 +110,7 @@ export function groupByDay(items: Activity[], now = Date.now(), locale?: string)
 }
 
 
-/** "12.5 HLC" for an activity entry, or '' when it moved no token. */
+/** "12.5 cUSDC" for an activity entry, or '' when it moved no token. */
 /** The symbol an activity moved, for its token mark (USDC and cUSDC show the USDC logo). */
 export function activitySymbol(a: Activity): string | null {
   if (!a.token) return a.symbol ?? null;
@@ -129,7 +129,7 @@ export function activityAmount(a: Activity): string {
     }
   }
   const t = AZTEC_WALLET_CONFIG.tokens.find((x) => x.key === a.token);
-  // C20: a token no longer configured (HLC) is shown with the decimals saved in its entry; without
+  // C20: a token no longer configured is shown with the decimals saved in its entry; without
   // them, no amount rather than one guessed with 18 decimals.
   const decimals = t?.decimals ?? a.decimals;
   if (decimals === undefined) return '';

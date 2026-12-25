@@ -1,5 +1,7 @@
 # Auditoría interna de Humanity Ledger / Ledger Chat — 18 de noviembre de 2026
 
+> Editado el 25 de diciembre de 2026: el nombre del token de prueba, ya retirado, se sustituyó por «token de prueba». Conclusiones, fechas, hashes y resultados quedan como estaban.
+
 > **History.** This document is kept as written. For the current state and scope, read [`docs/audit/START_HERE.md`](START_HERE.md) (24 November 2026).
 
 **Qué es este documento.** Una auditoría interna hecha por un modelo de lenguaje (Claude) sobre el monorepo `humanityledger/Humanity-Ledger`, rama `main` en `2707065` más las correcciones de esta misma rama. **No es una auditoría externa** y no sustituye la de una firma especializada (Trail of Bits, Spearbit, Cantina, OpenZeppelin, Zellic). Ningún texto del proyecto puede decir "auditado" por este documento.
@@ -21,7 +23,7 @@
 
 ## 1. Resumen ejecutivo
 
-**Estado real.** Ledger Chat funciona en Aztec Alpha (red principal, cadena L1 1) solo para pagos privados simples del token HLC, con un límite por pago. El token HLC se desplegó en el bloque L2 28992 y el primer pago privado entró en el bloque 29012, el 14 de noviembre de 2026; los pagos registrados son entre cuentas del propio operador. Los mensajes directos usan XMTP v3 (MLS). Cada cuenta paga sus propias comisiones de red: no hay patrocinio y `sponsoredFpc` es `null`. Escrow, streams, identidad y el portal L1 **no están desplegados en Alpha**. El cliente y los scripts se niegan a abrirlos allí mientras `audit` sea `null`. Ese bloqueo es correcto.
+**Estado real.** Ledger Chat funciona en Aztec Alpha (red principal, cadena L1 1) solo para pagos privados simples del token de prueba, con un límite por pago. El token de prueba se desplegó en el bloque L2 28992 y el primer pago privado entró en el bloque 29012, el 14 de noviembre de 2026; los pagos registrados son entre cuentas del propio operador. Los mensajes directos usan XMTP v3 (MLS). Cada cuenta paga sus propias comisiones de red: no hay patrocinio y `sponsoredFpc` es `null`. Escrow, streams, identidad y el portal L1 **no están desplegados en Alpha**. El cliente y los scripts se niegan a abrirlos allí mientras `audit` sea `null`. Ese bloqueo es correcto.
 
 **Riesgos críticos encontrados.**
 - **IA-03 (crítico, corregido).** Cualquiera podía actuar como cualquier wallet en `/api/chat/stories` sin sesión, enviando la cookie `system_handshake=0x<víctima>`. Desde ahí leía, publicaba y borraba stories en nombre de la víctima. Detrás del middleware, un token revocado llegaba al mismo atajo (rutas de administración de comunidades).
@@ -52,9 +54,9 @@
 - Mitigación existente: Alpha usa un mensaje distinto del de la red de pruebas. Hay passkeys en código, pero sin probar en un autenticador real, y la clave de firma se sigue derivando de la firma (`docs/ACCOUNT_MODEL.md` §4).
 - Recomendación: cuentas firmadas por passkey (WebAuthn/P-256) como camino por defecto en Alpha y la firma de Ethereum solo para recuperar; o una clave aleatoria generada en el dispositivo y cifrada por la firma, para que robar la firma sin el almacenamiento no baste. Necesita decisión de producto y migración de cuentas.
 
-**IA-07 — HLC sin límite de emisión y con administrador único.** *Abierto, acción del operador (P-07).*
+**IA-07 — el token de prueba sin límite de emisión y con administrador único.** *Abierto, acción del operador (P-07).*
 - Dónde: `deployments/aztec-mainnet.json` (`tokens[0].admin` = `0x1cf2…fe42`, artefacto `Token` estándar).
-- Qué pasa: el administrador puede emitir cualquier cantidad. En el monedero la ranura interna del token se llama `USDC`; el símbolo que se muestra es HLC y el registro dice que no tiene relación con USDC.
+- Qué pasa: el administrador puede emitir cualquier cantidad. En el monedero la ranura interna del token se llama `USDC`; el símbolo que se muestra es otro y el registro dice que no tiene relación con USDC.
 - Recomendación: antes de cualquier oferta pública, emisión final, retirada de todos los emisores y administrador inaccesible (P-07); además opinión legal MiCA (P-08) y sociedad constituida (P-09). Renombrar la ranura interna cuando se toque esa configuración.
 
 **IA-08 — Dependencias: 43 vulnerabilidades altas.** *Abierto.*
@@ -123,7 +125,7 @@
 
 | Afirmación (dónde) | Código | Tests | Despliegue real | Veredicto |
 |---|---|---|---|---|
-| Pagos privados en Aztec Alpha (`STATUS.md`) | `lib/aztec/wallet/` | e2e en la red de pruebas; preflight de mainnet | HLC en el bloque 28992; pagos en los bloques 29012 y 29771 y una cuenta nueva en 29921–29923, todo entre cuentas del operador | Coherente |
+| Pagos privados en Aztec Alpha (`STATUS.md`) | `lib/aztec/wallet/` | e2e en la red de pruebas; preflight de mainnet | El token de prueba en el bloque 28992; pagos en los bloques 29012 y 29771 y una cuenta nueva en 29921–29923, todo entre cuentas del operador | Coherente |
 | Cada cuenta paga sus comisiones; sin patrocinio | `/api/aztec/sponsor` retirado; `sponsoredFpc: null` | `deployments-registry.test.ts` | Igual | Coherente |
 | Mensajes directos E2EE (XMTP v3, MLS) | SDK de XMTP 5.2.0 | A2 "delegado"; no hay test que ejercite el MLS de la app | Producción | Coherente (delegado) |
 | Los mensajes no salen descifrados del dispositivo (implícito en E2EE) | Registro de clics de `ClientLayout` | Ninguno | Producción | **Incoherente hasta IA-02** |

@@ -11,13 +11,11 @@ import { useT } from '@/lib/i18n/client';
 /**
  * ChatCredit — the site footer's credit, set small for the bottom right of /chat.
  *
- * Same words and same rule as components/landing/v2/SiteFooter.tsx: Humanity Ledger makes Ledger
- * Chat; it is built on Aztec Network, which does not make, endorse or operate it. Aztec's wordmark stands
- * under the credit, at its own size (components/brand/AztecWordmark.tsx). The mark is /worldmap.png at 1024 px, drawn at 20 px, so it stays
- * sharp on 2x and 3x screens.
+ * Same words and same rule as components/landing/v2/SiteFooter.tsx: Ledger Chat is built on
+ * Aztec Network, which does not make, endorse or operate it. Aztec's wordmark stands
+ * under the credit, at its own size (components/brand/AztecWordmark.tsx). The mark is the logo of the
+ * app, drawn as vector.
  */
-
-const MAKER = LEGAL_ENTITY.kind === 'company' ? LEGAL_ENTITY.name : LEGAL_ENTITY.tradingName;
 
 export function ChatCredit({ align = 'start', className = '' }: { align?: 'start' | 'end'; className?: string }) {
   const t = useT();
@@ -27,7 +25,7 @@ export function ChatCredit({ align = 'start', className = '' }: { align?: 'start
     <footer className={`flex flex-col gap-2 ${end ? 'items-end text-right' : 'items-start'} ${className}`}>
       {money && <>
       <p className="m-0 text-[12.5px] leading-[1.5] text-[#4b4f3b]">
-        {t("{0}, made by {MAKER}. Built on{value}{1}.", { 0: <span className="font-semibold text-[#141900]">{t("Ledger Chat")}</span>, MAKER, value: ' ', 1: <a
+        {t("{0}. Built on{value}{1}.", { 0: <span className="font-semibold text-[#141900]">{t("Ledger Chat")}</span>, value: ' ', 1: <a
           href={EXTERNAL_LINKS.aztec}
           target="_blank"
           rel="noopener noreferrer"

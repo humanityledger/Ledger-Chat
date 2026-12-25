@@ -1,7 +1,7 @@
 /**
  * GetBlock WebSocket Ledger Engine  Registry-backed
  * Subscribes to all on-chain ERC-20 Transfer events above $LEDGER_THRESHOLD_USD
- * Feeds the LedgerPortfolio leaderboard and the live Humanity Ledger feed.
+ * Feeds the LedgerPortfolio leaderboard and the live Ledger Chat feed.
  * WSS pool: getblock-registry.ts (GB_ETH_WSS_*)
  */
 

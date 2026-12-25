@@ -1,7 +1,7 @@
 /**
  * Package 4: the closed-alpha classes recorded in deployments/aztec-mainnet.json are the classes of
  * the committed artifacts (which the "Aztec contracts" workflow recompiles with 6.0.0 and fails on
- * when stale), and both sources keep the alpha limits: 100 HLC maximum (OD-2), no fee (OD-7), no
+ * when stale), and both sources keep the alpha limits: 100 tokens maximum (OD-2), no fee (OD-7), no
  * owner or pause that could block an exit.
  */
 import { describe, it, expect } from 'vitest';
@@ -22,7 +22,7 @@ describe('closed alpha wave 1 classes', () => {
     for (const a of ARTIFACTS) ids.push((await getContractClassFromArtifact(loadContractArtifact(JSON.parse(fs.readFileSync(a, 'utf8'))))).id.toString());
     expect(mainnet.closedAlpha.classes).toEqual(ids);
   });
-  it('both sources: maximum 100 HLC (6 decimals), fee zero, no owner and no pause', () => {
+  it('both sources: maximum 100 tokens (6 decimals), fee zero, no owner and no pause', () => {
     for (const f of SOURCES) {
       const src = fs.readFileSync(f, 'utf8');
       expect(src).toMatch(/global MAX_AMOUNT: u128 = 100000000;/);

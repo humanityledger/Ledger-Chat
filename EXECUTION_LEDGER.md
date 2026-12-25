@@ -1219,3 +1219,9 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - #779: after each deploy, the pages Google requires are asked for from a closed country. #780: who sees what, complete; the binding policy only as a proposal.
 - Open for the operator: the policy says online status lasts minutes and the server keeps it 30 days (docs/legal/PROPOSAL_2026-12-25_PRIVACIDAD_Y_GOOGLE_PLAY.md §4.1); whether the United States opens with the chat only (GEOBLOCK_CHAT_ONLY_COUNTRIES, docs/play/README.md §2).
 - Not verified: a real phone.
+
+## 25 Dec 2026 — One name, and no retired token (claude/marca-ledger-chat)
+- The former name of the project and its logo are gone from the site, the app, the emails, the workflows and the five languages; X is @ledgerchatapp; the credit reads "Ledger Chat. Built on Aztec Network."
+- The retired test token is gone by name from code, wallet tools, docs, tests and contracts. The wallet leaves it out by address (isRetiredToken), and the build check reports a variable that still names it.
+- Kept on purpose: key derivation and local databases, dated reports with the former name of the project, the provider's name in the legal pages.
+- Evidence: docs/audit/VERIFICATION_2026-12-25_ONE_NAME.md. Waiting for the operator: that help@ledgerchat.org receives mail, before merging.

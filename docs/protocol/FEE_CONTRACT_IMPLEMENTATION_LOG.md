@@ -1,6 +1,6 @@
 # Fee Contract — Implementation Log
 
-> **Historical record.** The buyback-and-burn design quoted below was withdrawn on 19/11/2026 with the HLC token model (PA-1). HLC is a test token with no monetary value; no fee buys or burns it.
+> **Historical record.** The buyback-and-burn design quoted below was withdrawn on 19/11/2026 with the token model (PA-1). There is only a test token with no monetary value; no fee buys or burns it.
 
 **Documento:** `docs/protocol/FEE_CONTRACT_IMPLEMENTATION_LOG.md`
 **SPEC de referencia:** `docs/protocol/FEE_CONTRACT_SPEC.md` (única fuente de verdad)
@@ -28,21 +28,21 @@
 > The Fee Contract (working name: `HLFeeRouter`) is an aztec-nr contract that:
 >
 > 1. Accepts protocol fees from `PrivateEscrow` and `PaymentStream` deposits as private notes to the treasury.
-> 2. Accumulates fees and, once a threshold is reached, executes a buyback: purchases HLC on the open market over a 7-day TWAP window.
-> 3. Burns the purchased HLC.
+> 2. Accumulates fees and, once a threshold is reached, executes a buyback: purchases the test token on the open market over a 7-day TWAP window.
+> 3. Burns the purchased the test token.
 > 4. Enforces per-transaction and daily caps on the fee charged.
 > 5. Is pausable by the multisig owner with a mandatory timelock delay.
 >
-> This contract is **launch condition #1** for HLC distribution (`docs/TOKENOMICS.md`).
+> This contract is **launch condition #1** for distributing the token (model withdrawn).
 
 ### SPEC § 2 — Design decisions requiring approval (copia textual)
 
 > | # | Decision | Options | Default if not decided |
 > |---|---|---|---|
-> | D1 | Fee token | Fee Juice only, or HLC, or the transaction token (e.g., HLC in the escrow) | The escrow/stream token (most private) |
+> | D1 | Fee token | Fee Juice only, or the test token, or the transaction token (the one in the escrow) | The escrow/stream token (most private) |
 > | D2 | Buyback mechanism | On-chain TWAP contract, off-chain multisig action, or hybrid | Off-chain multisig action (simpler, audit scope smaller) |
 > | D3 | TWAP oracle | Aztec-native oracle (not available on Alpha today), Chainlink L1 oracle bridged via portal, or time-weighted average over internal records | Decision deferred until oracle landscape on Alpha is clear |
-> | D4 | Burn mechanism | Call `burn` on HLC contract (requires admin or burn role), or send to `0x000…dead` | Call `burn`; requires that `HLFeeRouter` holds a burn role |
+> | D4 | Burn mechanism | Call `burn` on the token contract (requires admin or burn role), or send to `0x000…dead` | Call `burn`; requires that `HLFeeRouter` holds a burn role |
 > | D5 | Cap granularity | Per-transaction cap only, or per-transaction + per-account daily cap + global daily cap | Per-transaction + global daily cap |
 > | D6 | Pause authority | 4-of-7 multisig directly, or multisig + timelock | Multisig + 48-hour timelock (consistent with treasury policy) |
 > | D7 | Fee extraction point | Inside `deposit` as a private note split, or as a separate `collectFee` step | Inside `deposit` (atomic; reveals no fee amount) |
@@ -77,15 +77,15 @@
 > fee = max(min_fee, ceil(amount × fee_bps / 10_000))
 > ```
 >
-> In bigint base units (6 decimals for HLC):
+> In bigint base units (6 decimals):
 > - `fee_bps` default: 30 (0.30 %)
-> - `min_fee` default: 1_000 (0.001 HLC)
-> - `tx_cap` default: 1_000_000 (1 HLC)
-> - `daily_cap` default: 100_000_000 (100 HLC)
+> - `min_fee` default: 1_000 (0.001 test tokens)
+> - `tx_cap` default: 1_000_000 (1 test token)
+> - `daily_cap` default: 100_000_000 (100 test tokens)
 >
 > These values are set at deployment and updatable by the multisig with a 48-hour timelock delay. They are readable from public storage at `/api/aztec/fee-params` once the contract is deployed.
 >
-> The fee is taken inside the private deposit as a private note split to the treasury, so it reveals no amount on-chain. The treasury publishes the weekly aggregate when it converts fees to HLC, which is the mechanism that makes protocol revenue verifiable without revealing any individual payment.
+> The fee is taken inside the private deposit as a private note split to the treasury, so it reveals no amount on-chain. The treasury publishes the weekly aggregate when it converts fees to the test token, which is the mechanism that makes protocol revenue verifiable without revealing any individual payment.
 
 ---
 
@@ -125,13 +125,13 @@ global TREASURY_PLACEHOLDER: AztecAddress = AztecAddress::from_field(0);
 global FEE_BPS_PLACEHOLDER: u32 = 30; // 0.30 % — PENDIENTE DE DECISIÓN
 
 // ⚠ PLACEHOLDER_PENDING_OPERATOR_DECISION — D1 no decidido
-global MIN_FEE_PLACEHOLDER: u128 = 1_000; // 0.001 HLC en base units — PENDIENTE DE DECISIÓN
+global MIN_FEE_PLACEHOLDER: u128 = 1_000; // 0.001 tokens de prueba en base units — PENDIENTE DE DECISIÓN
 
 // ⚠ PLACEHOLDER_PENDING_OPERATOR_DECISION — D5 no decidido
-global TX_CAP_PLACEHOLDER: u128 = 1_000_000; // 1 HLC — PENDIENTE DE DECISIÓN
+global TX_CAP_PLACEHOLDER: u128 = 1_000_000; // 1 token de prueba — PENDIENTE DE DECISIÓN
 
 // ⚠ PLACEHOLDER_PENDING_OPERATOR_DECISION — D5 no decidido
-global DAILY_CAP_PLACEHOLDER: u128 = 100_000_000; // 100 HLC — PENDIENTE DE DECISIÓN
+global DAILY_CAP_PLACEHOLDER: u128 = 100_000_000; // 100 tokens de prueba — PENDIENTE DE DECISIÓN
 
 // ⚠ PLACEHOLDER_PENDING_OPERATOR_DECISION — D4 no decidido
 // Burn mechanism: si D4 = send to 0x000...dead, usar esta constante.

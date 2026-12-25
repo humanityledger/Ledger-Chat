@@ -375,7 +375,7 @@ El archivo contiene:
 
 ### Declaración de alineación
 
-**Esta sesión no modificó ningún archivo de trabajo previo de Opus 5.5 ni de fases anteriores de Antigravity. No se implementó ningún código de contrato. No se tocaron contratos aztec-nr, lib/aztec/, L1, MLS, STATUS.md, README.md, TRACEABILITY_MATRIX.md, TOKENOMICS.md ni AZTEC_FOUNDATION_DOSSIER.md. Path A permanece 100 % intacto.**
+**Esta sesión no modificó ningún archivo de trabajo previo de Opus 5.5 ni de fases anteriores de Antigravity. No se implementó ningún código de contrato. No se tocaron contratos aztec-nr, lib/aztec/, L1, MLS, STATUS.md, README.md, TRACEABILITY_MATRIX.md, el modelo de token ni AZTEC_FOUNDATION_DOSSIER.md. Path A permanece 100 % intacto.**
 
 ---
 
@@ -519,7 +519,7 @@ Cambios aditivos. Notas, nullifiers, PXE y contratos aztec-nr intactos. Path A i
 | Swipe | `SwipeableConversationRow`: el deslizamiento se detiene en las acciones. Archive, Pin y Read solo corren al pulsarlas. La cápsula entra con una curva de 0,28 s, sin muelle. |
 | Studio | `/studio` no carga Ledger Studio. `/api/studio/*` responde 410 en el middleware. Un guardia en la captura del documento bloquea click, puntero y teclado en los accesos residuales y muestra un candado rojo. El botón de la estrella vive en `LedgerChatV2.tsx`, que no se editó: el click no llega a abrir el estudio. |
 | Pago | `PaymentProgress`: el fallo no llena el anillo al 100 %. El paso en el que se paró queda marcado. Si el error es de Fee Juice, el texto dice cómo añadirla. La ficha no corta la dirección ni el hash. |
-| Ajustes | El handle zk se describe como local. El token por defecto de propina pública se separa de HLC y Fee Juice. El historial ya no abre `/payments/history` (esa ruta no existe). Llamadas: el relay TURN no se afirma si no está configurado. Almacenamiento: el contador no incluye las notas del PXE. Privacidad: los pagos en Alpha no se describen como demo. |
+| Ajustes | El handle zk se describe como local. El token por defecto de propina pública se separa del token de prueba y Fee Juice. El historial ya no abre `/payments/history` (esa ruta no existe). Llamadas: el relay TURN no se afirma si no está configurado. Almacenamiento: el contador no incluye las notas del PXE. Privacidad: los pagos en Alpha no se describen como demo. |
 
 ### Qué no se tocó
 
@@ -550,7 +550,7 @@ Archivos protegidos no modificados: `contracts/aztec/`, `lib/aztec/`, `component
 
 ## Sesión 10 — 16 noviembre 2026 (procedimiento R8, sin ejecución)
 
-Solo documentación. Anexo B de `docs/AZTEC_FOUNDATION_DOSSIER.md`: procedimiento para un pago privado de 0.01 HLC en Aztec Alpha entre dos cuentas que no son la del operador. No se ejecutó. No hay hash ni bloque de R8. La fila de gaps del dossier apunta al anexo y sigue abierta.
+Solo documentación. Anexo B de `docs/AZTEC_FOUNDATION_DOSSIER.md`: procedimiento para un pago privado de 0.01 tokens de prueba en Aztec Alpha entre dos cuentas que no son la del operador. No se ejecutó. No hay hash ni bloque de R8. La fila de gaps del dossier apunta al anexo y sigue abierta.
 
 No se modificó código de firma, PXE ni contratos. Puntos 3, 4 y 5 no abiertos. `communityMls` no activado. Fee Contract no implementado. Archivos protegidos sin diff.
 
@@ -605,10 +605,10 @@ Solo propuestas, pendientes del operador. No se escribió Noir ni Solidity. No s
 | ID | Propuesta | Por qué |
 |---|---|---|
 | D1 | Fee de protocolo en el token privado del acuerdo. No en Fee Juice | En Alpha el Fee Juice es público. Un segundo token exigiría un precio |
-| D2 | Sin buyback ni burn dentro de la llamada. Porcentaje en circuito: 0 | Un nullifier no compra HLC. La política del 13 de noviembre sigue fuera de esta clase y no está implementada |
+| D2 | Sin buyback ni burn dentro de la llamada. Porcentaje en circuito: 0 | Un nullifier no compra el token de prueba. La política del 13 de noviembre sigue fuera de esta clase y no está implementada |
 | D3 | Sin oráculo. Unidades nativas | Un precio en una función privada es un dato público y se puede mover entre la prueba y la inclusión |
 | D4 | 100% a treasury, 0% quemado en la llamada | Una segunda nota a una dirección de burn no es un buyback. No hay dirección de treasury |
-| D5 | `FEE_BPS` 50, `MIN_FEE` 1000 en escrow, streams con `minFee` 0, `TX_CAP` 5_000_000 como rechazo, `DAILY_CAP` rechazado | 50 bps alinea el tope de fee con el cap de 1000 HLC ya registrado. Un clamp o un contador diario publican o rebajan el fee |
+| D5 | `FEE_BPS` 50, `MIN_FEE` 1000 en escrow, streams con `minFee` 0, `TX_CAP` 5_000_000 como rechazo, `DAILY_CAP` rechazado | 50 bps alinea el tope de fee con el cap de 1000 tokens de prueba ya registrado. Un clamp o un contador diario publican o rebajan el fee |
 | D6 | Sin pausa en el contrato Aztec. `Ownable2Step` solo en un futuro contrato L1 | Un flag de pausa en Aztec sería estado público de admin. No se escribió Solidity |
 | D7 | Cobro en la liquidación, no en el depósito. Reembolso sin fee | Es la misma recomendación que D-1 de la sección 6, y sigue sin confirmar |
 | Q1–Q10 | Posturas recomendadas en `docs/AZTEC_DECISIONS.md`. Estado OPEN | Mantienen notas y nullifiers de Aztec. No hay respuesta de Aztec Labs |
@@ -757,7 +757,7 @@ Al abrir una comunidad se ve `components/communities/CommunityReader.tsx`: los p
 
 ### Creación del wallet
 
-`components/zk/WalletCreation.tsx` sustituye el bloque "Open your private wallet" y el paso de Fee Juice por las filas de estado de la tarjeta de envío HLC (`PaymentProgress.module.css`): una frase, pasos que siguen la fase real, un botón. El aviso de no auditado de encima no cambia. El panel del wallet tenía `w-84`, clase que Tailwind 3 no define; ahora es ancho completo en móvil y 420 px en escritorio.
+`components/zk/WalletCreation.tsx` sustituye el bloque "Open your private wallet" y el paso de Fee Juice por las filas de estado de la tarjeta de envío del token de prueba (`PaymentProgress.module.css`): una frase, pasos que siguen la fase real, un botón. El aviso de no auditado de encima no cambia. El panel del wallet tenía `w-84`, clase que Tailwind 3 no define; ahora es ancho completo en móvil y 420 px en escritorio.
 
 ### Copy y docs
 
@@ -766,7 +766,7 @@ Banner del chat y factura nombran el fee payer público. `/join` ya no dice "end
 ### Pantallas abiertas
 
 - `/connect` en producción (build anterior a este cambio), navegador integrado: escritorio, y 390 px con agente móvil (**Open in MetaMask** con `https://link.metamask.io/dapp/ledgerchat.org`). No se firmó nada.
-- Comunidades (lista, abrir, leer, escribir, Cancel, Send, envío fallido, Try again, Manage) y creación del wallet (inicio, firma, claves, Fee Juice, cuenta, error, bloqueado) más la tarjeta de envío HLC: Chrome con Playwright a 1280 px y 390 px, con los componentes reales empaquetados, respuestas del servidor simuladas y Tailwind generado de sus clases. Ningún objetivo bajo 48 px, ningún texto bajo 7:1, sin desplazamiento lateral. Se encontró y corrigió un bucle de recarga en cada render, un post fallido oculto bajo el campo en móvil y una etiqueta de botón partida.
+- Comunidades (lista, abrir, leer, escribir, Cancel, Send, envío fallido, Try again, Manage) y creación del wallet (inicio, firma, claves, Fee Juice, cuenta, error, bloqueado) más la tarjeta de envío del token de prueba: Chrome con Playwright a 1280 px y 390 px, con los componentes reales empaquetados, respuestas del servidor simuladas y Tailwind generado de sus clases. Ningún objetivo bajo 48 px, ningún texto bajo 7:1, sin desplazamiento lateral. Se encontró y corrigió un bucle de recarga en cada render, un post fallido oculto bajo el campo en móvil y una etiqueta de botón partida.
 - No abiertas: todo lo que exige sesión iniciada sobre un build con estos cambios (wallet real, tarjeta de pago en un DM, ajustes, comprobación de borrar chat y borrar para mí con recarga), la pantalla de fallo de `/connect` y un teléfono físico.
 
 ### Tests
@@ -841,7 +841,7 @@ Prompts `docs/plan/prompts/05-gates-protocol.md` y `06-single-source-of-truth.md
 | PR | Paquete | Qué cambia |
 | --- | --- | --- |
 | #177 | Fases 0-1 | Mapa de integración, glosario con términos prohibidos, índice, nota jurídica y anexos como borradores |
-| #178 | 1 | `HLC_TOKEN_META`, despliegue solo de token para el operador, nombre comprobado por el preflight, runbook |
+| #178 | 1 | Metadatos del token de prueba, despliegue solo de token para el operador, nombre comprobado por el preflight, runbook |
 | #179 | 2 | Fuera «Humanity Ledger Corporation» y las rutas de API de pago sin uso |
 | #180 | 3 | `closedAlpha.distributor` obligatorio para códigos, canje y emisión |
 | #181 | 4 | Admisión: términos firmados con hash, sanciones y edad, borrado a 6 meses |
@@ -863,7 +863,7 @@ Prompt `docs/plan/prompts/07-protocolo-maduro.md`. One PR per package, stacked i
 | #192 | 0 (root cause) | `/` scrolls the document, not a nested `main` in a fixed body (merged) |
 | #193 | 0 | Scroll debug overlay; pixel, touch-flick and browser-bar checks |
 | #194 | 1 | Health: running commit, latest applied and expected migration |
-| — | 2 | HLC rehearsal dispatched on `main`, queued behind the CI backlog; nothing to record yet |
+| — | 2 | The test token rehearsal dispatched on `main`, queued behind the CI backlog; nothing to record yet |
 | #195 | 3 | Payment events, purge cron, terms procedure, invitation rehearsal, first-code checklist |
 | #196 | 4 | Wave 1 classes test, exit TXE tests, runbook order |
 | #197 | 5 | `FEE_PRIVACY`, FPC evaluation |

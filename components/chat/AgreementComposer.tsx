@@ -154,7 +154,7 @@ export function AgreementComposer({ dmPeerInboxId, selfInboxId, peerName, onClos
     if (!t || !amount.trim()) return null;
     try {
       const units = parseAmountText(amount, t.decimals);
-      // The alpha classes (OD-2, OD-7): no protocol fee, at most 100 HLC per agreement.
+      // The alpha classes (OD-2, OD-7): no protocol fee, at most 100 tokens per agreement.
       return { symbol: t.symbol, decimals: t.decimals, q: contractQuote(units, kind) };
     } catch {
       return null;

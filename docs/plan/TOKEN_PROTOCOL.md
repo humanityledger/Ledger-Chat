@@ -253,7 +253,7 @@ REGLA DE EFICIENCIA: Ejecuta un barrido paralelo de verificación de consistenci
 Objetivos obligatorios:
 1. [SSOT Total (`CON-01..11`)]:
    - Corrige `app/layout.tsx:292,321` (JSON-LD: red Aztec Alpha mainnet real + email unificado).
-   - Alinea `docs/ALPHA_COMPLETE_HANDOFF.md`, `docs/STATUS.md`, `docs/AZTEC_FOUNDATION_DOSSIER.md §0`, `deployments/aztec-mainnet.json` y `README.md` sobre comunidades MLS, cupos exactos (`closedAlpha: 50`, `cusdcBeta: 100`), HLC test token vs cUSDC y ausencia de auditoría externa hasta recibir informe (`H2`).
+   - Alinea `docs/ALPHA_COMPLETE_HANDOFF.md`, `docs/STATUS.md`, `docs/AZTEC_FOUNDATION_DOSSIER.md §0`, `deployments/aztec-mainnet.json` y `README.md` sobre comunidades MLS, cupos exactos (`closedAlpha: 50`, `cusdcBeta: 100`), token de prueba vs cUSDC y ausencia de auditoría externa hasta recibir informe (`H2`).
    - Actualiza `docs/antigravity/backlog.csv` generando estados auditables y reales vinculados a los commits y tests de las Sesiones 1–6 (cero `"Hecha"` sin verificación).
    - Construye/actualiza `scripts/verify-truth-consistency.ts` en CI para que falle si el JSON-LD, las marcas `"System Analytics"`/`"Humanity Ledger Foundation"`, cookies retiradas o rutas zombi regresan.
 2. [Legal/RGPD/Gates (`VI.1..VI.7`)]:

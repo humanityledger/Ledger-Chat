@@ -7,7 +7,7 @@ End-to-end encrypted messaging over XMTP (MLS, RFC 9420), with private payments 
 `Early access · closed cUSDC beta on Aztec Alpha, capped per payment · no external audit yet · status as of 23 December 2026`
 
 <p align="center">
-  <img src="../docs/readme/first-payment-record.jpg" width="900" alt="The first private payment from Ledger Chat on Aztec Alpha: L2 block 29,012, HLC deployed in block 28,992, confirmed by preflight run 43583640304">
+  <img src="../docs/readme/first-payment-record.jpg" width="900" alt="The first private payment from Ledger Chat on Aztec Alpha: L2 block 29,012, the test token deployed in block 28,992, confirmed by preflight run 43583640304">
 </p>
 
 This file is an evaluation dossier. It is written so that an engineer can decide in about fifteen minutes whether the project deserves a deeper review. Every value below is copied from a file in this repository; [`docs/readme/FACTS.md`](../docs/readme/FACTS.md) lists each one with its source file and line.
@@ -16,14 +16,14 @@ This file is an evaluation dossier. It is written so that an engineer can decide
 
 * There is no external audit, and no auditor is engaged. Until a report is published (in full, linked from [`/docs/audits`](https://ledgerchat.org/docs/audits)), nothing here is externally audited. On Aztec Alpha, payments from the app are capped per payment.
 * Aztec Alpha carries real value and is, in Aztec's own words as recorded in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json), live but early, with critical bugs expected.
-* Every private payment on Alpha **with an archived hash in this repository** went between accounts operated by the operator: four in HLC (14 November 2026), the first in cUSDC between two beta member accounts (23 November 2026, L2 block 46420, [`docs/beta/FIRST_CUSDC_TRANSFER.md`](../docs/beta/FIRST_CUSDC_TRANSFER.md)), and the 7 December 2026 Oxide pilot cycle (L2 blocks 82317 and 82366, [`docs/aztec/OXIDE_INTEGRATION.md`](aztec/OXIDE_INTEGRATION.md)). Independent two-person evidence (R8 Level 2) is tracked in [`docs/alpha/R8_LEVEL2_RECORD.md`](alpha/R8_LEVEL2_RECORD.md).
+* Every private payment on Alpha **with an archived hash in this repository** went between accounts operated by the operator: four in the test token (14 November 2026), the first in cUSDC between two beta member accounts (23 November 2026, L2 block 46420, [`docs/beta/FIRST_CUSDC_TRANSFER.md`](../docs/beta/FIRST_CUSDC_TRANSFER.md)), and the 7 December 2026 Oxide pilot cycle (L2 blocks 82317 and 82366, [`docs/aztec/OXIDE_INTEGRATION.md`](aztec/OXIDE_INTEGRATION.md)). Independent two-person evidence (R8 Level 2) is tracked in [`docs/alpha/R8_LEVEL2_RECORD.md`](alpha/R8_LEVEL2_RECORD.md).
 * Ledger Chat pays no network fees for anyone: each account pays its own, with Fee Juice it bridges or that a contact pays through a fee link. `/api/aztec/sponsor` answers 410. The account that pays a fee, and its Fee Juice balance, are public; the sender, recipient and amount of a private transfer are not.
 * The protocol fee exists in the escrow and stream source and is not deployed anywhere. Its treasury is the Aztec account `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed`, designated by the operator on 17 November 2026. It is not the 4-of-7 multisig of the launch conditions.
 * The Ethereum portal and receiver addresses (added 17 November 2026) are written and tested in CI and **deployed nowhere**. The wallet says so and moves no money through them.
 * Passkeys open the private wallet by unwrapping the same account root the Ethereum wallet signs. Whoever holds an enrolled passkey can spend, exactly like whoever holds the wallet.
 * Private communities created from 24 November 2026 keep their posts in an XMTP MLS group made by the creator's client; our server stores only the group id. Posts in communities created before are readable by our server and are not migrated; the app says so on the community screen.
 * Private payments on Alpha are in **cUSDC** (Clean USDC), a dollar token issued by human.tech through its Shield bridge, and only in a **closed technical beta** for at most 100 invited people, switched on from 23 November 2026 until 23 February 2027 ([`docs/beta/CUSDC_BETA.md`](../docs/beta/CUSDC_BETA.md)). Ledger Chat does not issue, hold or redeem cUSDC. The nine gates for offering cUSDC to everyone (`CUSDC_GATES` in [`lib/payments/assets.ts`](../lib/payments/assets.ts): legal note, operating company, issuer classification, sanctions policy, insurance and more) are all unmet; the operator decided on 22 November 2026 to run the beta before them.
-* HLC is a test token with no monetary value, issued by the operator only to test private payments. It is never sold or offered (decision PA-1), and since 23 November 2026 the wallet no longer lists it on Alpha.
+* It is a test token with no monetary value, issued by the operator only to test private payments. It is never sold or offered (decision PA-1), and since 23 November 2026 the wallet no longer lists it on Alpha.
 * Humanity Ledger is not affiliated with, endorsed by or audited by Aztec Labs, the Aztec Foundation, XMTP Labs or human.tech.
 
 ---
@@ -55,13 +55,13 @@ This file is an evaluation dossier. It is written so that an engineer can decide
 | Component | Network | State | Evidence |
 |---|---|---|---|
 | Direct messages | XMTP v3 | Real. MLS is provided by XMTP; we do not implement it | XMTP browser SDK 5.2.0, [`docs/STATUS.md`](../docs/STATUS.md) |
-| Private wallet: send, shield, unshield | Aztec Alpha and testnet | Real. Four private HLC transfers on Alpha (blocks 29012, 29771, 29895, 29923) and two in cUSDC (blocks 46295 and 46420) | [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json), [`docs/beta/FIRST_CUSDC_TRANSFER.md`](../docs/beta/FIRST_CUSDC_TRANSFER.md), [section 3](#3-private-payments-on-aztec-alpha) |
+| Private wallet: send, shield, unshield | Aztec Alpha and testnet | Real. Four private test-token transfers on Alpha (blocks 29012, 29771, 29895, 29923) and two in cUSDC (blocks 46295 and 46420) | [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json), [`docs/beta/FIRST_CUSDC_TRANSFER.md`](../docs/beta/FIRST_CUSDC_TRANSFER.md), [section 3](#3-private-payments-on-aztec-alpha) |
 | Closed cUSDC beta | Aztec Alpha | On since 23 Nov 2026, until 23 Feb 2027, at most 100 members with single-use invitation codes. cUSDC is listed only for members, asked again on the server before every payment, capped per payment, and stopped at once by exits-only mode. First transfer between two member accounts on 23 Nov 2026 | [`docs/beta/CUSDC_BETA.md`](../docs/beta/CUSDC_BETA.md), `cusdcBeta` in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json), `test/unit/beta/` |
 | cUSDC token contract in the wallet | Aztec Alpha | Real since 23 Nov 2026. cUSDC runs the AIP-20 Token of aztec-standards 6.0.0 (class `0x2ff09399…68ea9f`). The wallet loads it only after checking that class on the node against an artifact it holds | [`lib/aztec/standards-token.ts`](../lib/aztec/standards-token.ts), [`lib/aztec/token-dialect.ts`](../lib/aztec/token-dialect.ts), `test/unit/aztec/token-dialect.test.ts` |
 | Payments in the chat: requests, payment cards, notices, history | Client | Real. Incoming cUSDC is detected client-side via private balance deltas (`lib/aztec/wallet/history.ts`, A-06 mitigation, persisted across sign-out with `MAX_ACTIVITY = 2000`); sender and txHash are still unavailable until the upstream AIP-20 token emits a private transfer event. | [`lib/payments/`](../lib/payments/), [`components/chat/`](../components/chat/), [`components/settings/PaymentHistory.tsx`](../components/settings/PaymentHistory.tsx) |
 | Gas estimation for transfers and account creation | Aztec Alpha | Real since 14 Nov 2026: limits from a simulation, so an account holds about 15 AZTEC instead of about 42 | [`lib/aztec/fee-juice.ts`](../lib/aztec/fee-juice.ts) (`gasLimitsFromSimulation`, `budgetFeeFor`) |
 | New user with no AZTEC | Aztec Alpha | Real once: a contact paid Fee Juice through a fee link, the account was created and sent its first payment | `newUserFlow` in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json) |
-| HLC test token | Aztec Alpha | Deployed in block 28992; an earlier HLC is retired. No longer listed by the wallet on Alpha since 23 Nov 2026 | [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json), [`lib/aztec/wallet/config.ts`](../lib/aztec/wallet/config.ts) |
+| test token | Aztec Alpha | Deployed in block 28992; an earlier test token is retired. No longer listed by the wallet on Alpha since 23 Nov 2026 | [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json), [`lib/aztec/wallet/config.ts`](../lib/aztec/wallet/config.ts) |
 | G7 peer binding | Client | Real in unit tests. Since 17 Nov 2026 the proof names the Aztec network (scheme v2), and on Alpha a proof without a network is refused. Not yet run between two different people (R8) | [`lib/aztec/peer-binding.ts`](../lib/aztec/peer-binding.ts), `test/unit/aztec/peer-binding.test.ts`, `test/unit/aztec/peer-binding-network.test.ts` |
 | Passkeys for the private wallet | Client and backup | Real in code and unit tests since 17 Nov 2026 (WebAuthn PRF). Not yet tested on a real device | [`lib/aztec/wallet/passkey.ts`](../lib/aztec/wallet/passkey.ts), [`docs/ACCOUNT_MODEL.md`](../docs/ACCOUNT_MODEL.md), `test/unit/aztec/passkey.test.ts` |
 | Ethereum portal, receiver addresses, PortalToken | None | Written 17 Nov 2026. Hardhat suite and 11 TXE tests green in CI. Since 25 Nov 2026 the wallet completes a withdrawal itself: Outbox proof from the Aztec node and the Ethereum payout. A one-click deployment on Sepolia and the Aztec test network is in Actions. Not deployed on any network, not audited | [`contracts/portal/`](../contracts/portal/), [`contracts/aztec/portal_token/`](../contracts/aztec/portal_token/), [`docs/PORTAL.md`](../docs/PORTAL.md), [`docs/RECEIVER_ADDRESSES.md`](../docs/RECEIVER_ADDRESSES.md) |
@@ -143,15 +143,15 @@ Aztec Alpha is Aztec's network with real value, settled on Ethereum mainnet (cha
 
 | Step | Transaction | L2 block | Explorer |
 |---|---|---|---|
-| Deploy HLC | `0x1b1031703d15a1cd77507a241c8d3715fb6b80baf484fc9676ad968f3ae47d1c` | 28992 | [view](https://aztecscan.xyz/tx-effects/0x1b1031703d15a1cd77507a241c8d3715fb6b80baf484fc9676ad968f3ae47d1c) |
-| Issue 1 HLC to the sender's private balance (`mint_to_private`) | `0x1d90c138f482e08f2fe4d5cc28e5131a4811ab561e17e6994eab50113fd68940` | 29001 | [view](https://aztecscan.xyz/tx-effects/0x1d90c138f482e08f2fe4d5cc28e5131a4811ab561e17e6994eab50113fd68940) |
-| Private transfer of 0.10 HLC (R1, operator tool) | `0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5` | 29012 | [view](https://aztecscan.xyz/tx-effects/0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5) |
-| Private transfer of 0.9 HLC (regular wallet screen) | `0x0a333fc0b698454e51f28d8ee18dcf3174a21605479a40a67568d4295c6fcc94` | 29771 | [view](https://aztecscan.xyz/tx-effects/0x0a333fc0b698454e51f28d8ee18dcf3174a21605479a40a67568d4295c6fcc94) |
-| Issue 1 HLC | `0x2956a31a9e98199f5efe3c98419db639b61931348734bf4baa9f9d099a02d0f9` | 29893 | [view](https://aztecscan.xyz/tx-effects/0x2956a31a9e98199f5efe3c98419db639b61931348734bf4baa9f9d099a02d0f9) |
+| Deploy the test token | `0x1b1031703d15a1cd77507a241c8d3715fb6b80baf484fc9676ad968f3ae47d1c` | 28992 | [view](https://aztecscan.xyz/tx-effects/0x1b1031703d15a1cd77507a241c8d3715fb6b80baf484fc9676ad968f3ae47d1c) |
+| Issue 1 test token to the sender's private balance (`mint_to_private`) | `0x1d90c138f482e08f2fe4d5cc28e5131a4811ab561e17e6994eab50113fd68940` | 29001 | [view](https://aztecscan.xyz/tx-effects/0x1d90c138f482e08f2fe4d5cc28e5131a4811ab561e17e6994eab50113fd68940) |
+| Private transfer of 0.10 test tokens (R1, operator tool) | `0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5` | 29012 | [view](https://aztecscan.xyz/tx-effects/0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5) |
+| Private transfer of 0.9 test tokens (regular wallet screen) | `0x0a333fc0b698454e51f28d8ee18dcf3174a21605479a40a67568d4295c6fcc94` | 29771 | [view](https://aztecscan.xyz/tx-effects/0x0a333fc0b698454e51f28d8ee18dcf3174a21605479a40a67568d4295c6fcc94) |
+| Issue 1 test token | `0x2956a31a9e98199f5efe3c98419db639b61931348734bf4baa9f9d099a02d0f9` | 29893 | [view](https://aztecscan.xyz/tx-effects/0x2956a31a9e98199f5efe3c98419db639b61931348734bf4baa9f9d099a02d0f9) |
 | Private transfer, first with estimated gas limits | `0x2ccd3893dd2fc7e548ef75f04fc6ecbd6870b9db0c06d49875e6b39144cda6db` | 29895 | [view](https://aztecscan.xyz/tx-effects/0x2ccd3893dd2fc7e548ef75f04fc6ecbd6870b9db0c06d49875e6b39144cda6db) |
-| Private transfer of 0.01 HLC from an account created with a contact's deposit | `0x14a71087ff658c6d85d37e11a79b487f46aff73b0eea1b4252ece00ebf8bef49` | 29923 | [view](https://aztecscan.xyz/tx-effects/0x14a71087ff658c6d85d37e11a79b487f46aff73b0eea1b4252ece00ebf8bef49) |
+| Private transfer of 0.01 test tokens from an account created with a contact's deposit | `0x14a71087ff658c6d85d37e11a79b487f46aff73b0eea1b4252ece00ebf8bef49` | 29923 | [view](https://aztecscan.xyz/tx-effects/0x14a71087ff658c6d85d37e11a79b487f46aff73b0eea1b4252ece00ebf8bef49) |
 
-* **Sender** `0x1cf28fb5c786f5d7587c3a97790cef3d5e4dc453d485efd0b463cb1a8e81fe42` (admin of HLC). **Recipient** `0x2ce757e8fc073f67b9e9307ed255fa37ac69b05f6712af31517d6c1e79abb11a`. Both are accounts of the operator.
+* **Sender** `0x1cf28fb5c786f5d7587c3a97790cef3d5e4dc453d485efd0b463cb1a8e81fe42` (admin of the test token). **Recipient** `0x2ce757e8fc073f67b9e9307ed255fa37ac69b05f6712af31517d6c1e79abb11a`. Both are accounts of the operator.
 * The first three transactions were proved in Chrome on Windows with MetaMask and confirmed by the read-only workflow "Aztec mainnet preflight", run 43583640304. The later ones are confirmed on Aztecscan (status mined, revert code 0) and not yet by a preflight run.
 * **On chain**, a transfer shows note hashes, nullifiers and the public fee payment. It does not show the sender, the recipient or the amount.
 
@@ -167,7 +167,7 @@ Fees charged, read from Aztecscan; L2 gas derived from the fee at the day's mini
 |---|---|---|---|
 | Private transfer (operator tool) | 29012 | 1.256 AZTEC | 0.39M L2 gas |
 | Private transfer that also claimed a 47 AZTEC deposit | 29771 | 2.858 AZTEC | 0.88M L2 gas |
-| Issue HLC | 29893 | 1.657 AZTEC | 0.51M L2 gas |
+| Issue the test token | 29893 | 1.657 AZTEC | 0.51M L2 gas |
 | Private transfer with estimated gas limits | 29895 | 1.233 AZTEC | 0.38M L2 gas |
 | Account creation, claiming a contact's deposit | 29921 | 1.7989 AZTEC | 0.56M L2 gas |
 | Private transfer from that new account | 29923 | 1.307 AZTEC | 0.40M L2 gas |
@@ -193,7 +193,7 @@ The path a person with no AZTEC takes, run on 14 November 2026 between two accou
 | A contact pays 20 AZTEC of Fee Juice through the account's fee link (`/fees`) | L1 `0x8bb89e6c377f28e055e5d7ff8f5809ddaa60585e63783ab416796d598d022cbd`, block 26415154, to the pinned FeeJuicePortal `0x534361be805CA30Bdb6404eC5E6cDAFFB3E9f3b3` | 108,854 L1 gas |
 | "Check for fees" finds the deposit, searching the portal's logs in 9,000-block windows | Wallet screen | — |
 | The account is created, claiming the deposit | L2 block 29921 | 1.7989 AZTEC |
-| Its first private payment, 0.01 HLC | L2 block 29923 | 1.307 AZTEC |
+| Its first private payment, 0.01 test tokens | L2 block 29923 | 1.307 AZTEC |
 
 Record: `newUserFlow` in [`deployments/aztec-mainnet.json`](../deployments/aztec-mainnet.json) and [`docs/MAINNET_READINESS.md`](../docs/MAINNET_READINESS.md). The same path between two different people is R8.
 
@@ -210,9 +210,9 @@ the one that creates an account, is paid with the account's own Fee Juice: bridg
 through a fee link. No sponsor contract, route or client path remains in the code
 (`test/unit/aztec/no-sponsorship.test.ts`).
 
-### HLC (test token), active and retired
+### The two instances of the test token, both retired
 
-| | Active HLC | Retired HLC (do not use) |
+| | Second instance (14 November 2026) | First instance (11 November 2026) |
 |---|---|---|
 | Address | `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5` | `0x2cd0f3775d129210ecf2165e338e1b6b708f2243ac1b30feb0ac49875366e55d` |
 | Class ID (standard `Token`) | `0x067df4ddda0b0872ef604f47f3681d5e8c0de98280ac6b79963851c055ba91e0` | same class |
@@ -221,10 +221,10 @@ through a fee link. No sponsor contract, route or client path remains in the cod
 | Admin | `0x1cf28fb5c786f5d7587c3a97790cef3d5e4dc453d485efd0b463cb1a8e81fe42` | `0x01c7e18f1751ea94e3d63aad2d0b7221642ad299454f769103f0d32364ce549b` |
 | Why | Deployed from the Ledger Chat private wallet, universal deployment | Nobody holds the key of its admin account, so it can never be issued |
 
-Name "Humanity Ledger Corp.", symbol HLC, 6 decimals. That name suggests a company that does not exist, so a new instance named "HLC Test Token" is prepared ([`docs/alpha/HLC_REDEPLOY_RUNBOOK.md`](../docs/alpha/HLC_REDEPLOY_RUNBOOK.md)). The wallet keeps HLC in an internal slot named `USDC`; that name is never shown to users and HLC has no relation to USDC.
+Six decimals, no monetary value. Both instances are retired (`retiredTokens` in `deployments/aztec-mainnet.json`) and the wallet never lists them. Neither had any relation to USDC.
 
 
-Since 23 November 2026 the wallet no longer lists HLC, or any other test token, on Alpha ([`lib/aztec/wallet/config.ts`](../lib/aztec/wallet/config.ts), `LISTED_TOKENS`). The records above stay as the history of the first runs.
+Since 23 November 2026 the wallet no longer lists the test token, or any other test token, on Alpha ([`lib/aztec/wallet/config.ts`](../lib/aztec/wallet/config.ts), `LISTED_TOKENS`). The records above stay as the history of the first runs.
 
 ### cUSDC in the closed beta
 
@@ -243,7 +243,7 @@ cUSDC (Clean USDC) is a dollar token on Aztec issued by human.tech: its Shield b
 
 A member whose access is revoked keeps seeing their balance and can still move their own funds; only new payments are refused.
 
-**The contract cUSDC runs.** cUSDC is an instance of the AIP-20 Token of aztec-standards 6.0.0 (class `0x2ff0939914ff64bd3f7979926dbe8cf3332bc2fee55928bf3cc9ca802568ea9f`, read from the node), not of the reference Token of noir-contracts.js that HLC uses. On Alpha the wallet loads a token only if its instance runs a class computed from an artifact the wallet holds ([`lib/aztec/token-check.ts`](../lib/aztec/token-check.ts)). Since 23 November 2026:
+**The contract cUSDC runs.** cUSDC is an instance of the AIP-20 Token of aztec-standards 6.0.0 (class `0x2ff0939914ff64bd3f7979926dbe8cf3332bc2fee55928bf3cc9ca802568ea9f`, read from the node), not of the reference Token of noir-contracts.js that the test token uses. On Alpha the wallet loads a token only if its instance runs a class computed from an artifact the wallet holds ([`lib/aztec/token-check.ts`](../lib/aztec/token-check.ts)). Since 23 November 2026:
 
 * The wallet holds the published aztec-standards artifact with its debugging data removed; its bytecode and ABI are unchanged, and a test pins the class it computes ([`lib/aztec/standards-token.ts`](../lib/aztec/standards-token.ts)).
 * It speaks both token ABIs. A token is matched to one only when every function the wallet calls exists with the exact signature: `transfer_private_to_private`, `transfer_public_to_private` and `transfer_private_to_public` for aztec-standards, and `transfer`, `transfer_to_private` and `transfer_to_public` for the reference Token ([`lib/aztec/token-dialect.ts`](../lib/aztec/token-dialect.ts)).
@@ -381,7 +381,7 @@ Three agreement contracts and the portal token, written against `aztec-nr` v6.0.
 | `PortalToken` | The Aztec side of the Ethereum portal (section 6): claims an L1 deposit into a private balance with the depositor's secret, burns a private balance into an L2 to L1 withdrawal message. No public balance or supply, no admin | 11 (17 Nov 2026) | Not deployed |
 | `IdentityCredential` | Depth-32 Poseidon2 membership, committed sanction lists, one `SingleUseClaim` per scope, issuer rotation in two steps | 20 (run 43646090307, 14 Nov 2026) | `0x1be813182640bfe08c2dea56bc3f96a7192b380a8dadc8210fc27ae0867e6c06` |
 
-* **Protocol fee.** Spec sections 6 and 8 ([`docs/protocol/FEE_CONTRACT_SPEC.md`](../docs/protocol/FEE_CONTRACT_SPEC.md)): 0.5%, escrow minimum 1,000 base units, at most 10% of the amount, a fee above 5 HLC refused, paid in the agreement's token to `TREASURY`. No owner, pause, oracle, buyback or daily cap. The two class IDs above were compiled with `TREASURY` as the zero placeholder. The source now names the designated treasury; until the "Aztec contracts" workflow recompiles it, TXE passes and the new class IDs are recorded, the app refuses to open an agreement with these classes. The earlier testnet instances are pre-fee classes and are kept as records only.
+* **Protocol fee.** Spec sections 6 and 8 ([`docs/protocol/FEE_CONTRACT_SPEC.md`](../docs/protocol/FEE_CONTRACT_SPEC.md)): 0.5%, escrow minimum 1,000 base units, at most 10% of the amount, a fee above 5 test tokens refused, paid in the agreement's token to `TREASURY`. No owner, pause, oracle, buyback or daily cap. The two class IDs above were compiled with `TREASURY` as the zero placeholder. The source now names the designated treasury; until the "Aztec contracts" workflow recompiles it, TXE passes and the new class IDs are recorded, the app refuses to open an agreement with these classes. The earlier testnet instances are pre-fee classes and are kept as records only.
 
 * **Keyed deployment.** Escrow and stream balances are token notes owned by the contract, so each agreement gets its own instance, deployed with public keys derived from a secret only its two parties hold ([`lib/aztec/keyed-deploy.ts`](../lib/aztec/keyed-deploy.ts)).
 * **End to end on testnet.** Keyed escrow (claim, and refund after the deadline) and stream (withdrawal bounded by accrual) ran in workflow "Aztec escrow e2e (testnet)", run 41881180186. The stored-terms views ran in run 42030688268. Every instance and transaction is in [`docs/AZTEC_TESTNET_DEPLOYMENTS.md`](../docs/AZTEC_TESTNET_DEPLOYMENTS.md) and [`deployments/aztec-testnet.json`](../deployments/aztec-testnet.json), checked daily against the node.
@@ -420,12 +420,12 @@ Each value is copied from its source; [`docs/readme/FACTS.md`](../docs/readme/FA
 | Class ID, `PrivateEscrow` (keyed v3, testnet end-to-end run, reference) | `0x1fc9702de2946be7308126990f4cf3b8a3fbe9a4c53dc072d9ccb95bf9f04b5e` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
 | Class ID, `PaymentStream` (keyed v4, testnet end-to-end run, reference) | `0x1fd6afbe0bffe6a7cb675927dedc0aed886a46bf7c6d58edc32854af073701f2` | `docs/AZTEC_TESTNET_DEPLOYMENTS.md` |
 | Class ID, `IdentityCredential` (current, not deployed) | `0x098739f8f9e36b85194938ac33d038fb941f91017613f559422a2a31d6ee3846` (6 December 2026 review; the deployed testnet instance is the previous class `0x1be813182640bfe08c2dea56bc3f96a7192b380a8dadc8210fc27ae0867e6c06`) | `deployments/aztec-testnet.json` |
-| Class ID, HLC (standard `Token`) | `0x067df4ddda0b0872ef604f47f3681d5e8c0de98280ac6b79963851c055ba91e0` | `deployments/aztec-mainnet.json` |
-| HLC, active | `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5`, block 28992 | `deployments/aztec-mainnet.json` |
-| HLC, retired | `0x2cd0f3775d129210ecf2165e338e1b6b708f2243ac1b30feb0ac49875366e55d`, block 24544 | `deployments/aztec-mainnet.json` |
-| Issue 1 HLC | `0x1d90c138f482e08f2fe4d5cc28e5131a4811ab561e17e6994eab50113fd68940`, block 29001 | `deployments/aztec-mainnet.json` |
-| Private transfer 0.10 HLC | `0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5`, block 29012 | `deployments/aztec-mainnet.json` |
-| Private transfer 0.9 HLC | `0x0a333fc0b698454e51f28d8ee18dcf3174a21605479a40a67568d4295c6fcc94`, block 29771 | `deployments/aztec-mainnet.json` |
+| Class ID, the test token (standard `Token`) | `0x067df4ddda0b0872ef604f47f3681d5e8c0de98280ac6b79963851c055ba91e0` | `deployments/aztec-mainnet.json` |
+| Test token, second instance | `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5`, block 28992 | `deployments/aztec-mainnet.json` |
+| Test token, first instance | `0x2cd0f3775d129210ecf2165e338e1b6b708f2243ac1b30feb0ac49875366e55d`, block 24544 | `deployments/aztec-mainnet.json` |
+| Issue 1 test token | `0x1d90c138f482e08f2fe4d5cc28e5131a4811ab561e17e6994eab50113fd68940`, block 29001 | `deployments/aztec-mainnet.json` |
+| Private transfer 0.10 test tokens | `0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5`, block 29012 | `deployments/aztec-mainnet.json` |
+| Private transfer 0.9 test tokens | `0x0a333fc0b698454e51f28d8ee18dcf3174a21605479a40a67568d4295c6fcc94`, block 29771 | `deployments/aztec-mainnet.json` |
 | Mainnet preflight | run 43583640304 | `deployments/aztec-mainnet.json` |
 | G7 binding scheme | `hl/aztec-binding/v2` (v1 read on the test network only) | `lib/aztec/peer-binding.ts` |
 | G7 network tag | `aztec:<l1ChainId>:<rollupVersion>` | `lib/aztec/peer-binding.ts` |
@@ -461,8 +461,8 @@ The TXE counts are read from the log of the "Aztec contracts" run named in the t
 ## 12. Explicit non-claims
 
 1. **No external audit.** No auditor is engaged. Payments on Alpha are capped. No claim of audited security is made. The protocol fee contracts are not deployed, and are refused on Alpha until an audit exists.
-2. **Not adoption.** Every private payment on Alpha recorded here, in HLC and in cUSDC, went between accounts operated by the operator.
-3. **HLC is not money.** It is issued by the operator, uncapped and unbacked, and no longer listed on Alpha.
+2. **Not adoption.** Every private payment on Alpha recorded here, in the test token and in cUSDC, went between accounts operated by the operator.
+3. **The test token is not money.** It is issued by the operator, uncapped and unbacked, and no longer listed on Alpha.
 4. **Post-quantum protection for key exchange only.** The connection to ledgerchat.org (X25519MLKEM768) and XMTP Welcome messages (X-Wing) are hybrid; BN254, secp256k1, Grumpkin and Curve25519 elsewhere are classical (/docs/post-quantum).
 5. **No traffic-analysis protection.** MLS protects content, not IP addresses, sizes or timing; on Alpha the fee payer of each transaction is public.
 6. **No formal verification.** Tests and fuzzing are not machine-checked proofs.
@@ -563,7 +563,7 @@ Each question names the code it concerns and what we do today. We ask only what 
 | 9 | G7 proves control of the signing key, not of the address's privacy keys | Is there a supported way to prove control of an address's privacy keys (or to derive the address so that it implies it) without revealing them? | `lib/aztec/peer-binding.ts` | Signing key proof; limit documented |
 | 10 | A recipient may open the wallet long after a payment | Is note discovery for a recipient who was offline guaranteed without extra tagging by the sender in 6.0.0, and for how long? | `lib/aztec/wallet/client.ts` | Rely on the PXE's note discovery |
 
-| 11 | cUSDC runs the AIP-20 Token of aztec-standards; HLC runs the reference Token of noir-contracts.js. Their ABIs differ, and a wallet must trust a token's class before calling it | Is there, or will there be, a canonical list of token classes (with artifacts) that wallets can trust on Alpha, and is AIP-20 the interface apps should target from now on? | `lib/aztec/token-check.ts`, `lib/aztec/token-dialect.ts` | Two artifacts held by the client; a token is loaded only when its class matches one and every function called exists with the exact signature |
+| 11 | cUSDC runs the AIP-20 Token of aztec-standards; the test token runs the reference Token of noir-contracts.js. Their ABIs differ, and a wallet must trust a token's class before calling it | Is there, or will there be, a canonical list of token classes (with artifacts) that wallets can trust on Alpha, and is AIP-20 the interface apps should target from now on? | `lib/aztec/token-check.ts`, `lib/aztec/token-dialect.ts` | Two artifacts held by the client; a token is loaded only when its class matches one and every function called exists with the exact signature |
 | 12 | A payment from a wallet that is not yet a known sender (for example NULO) is not found until its address is registered | What is the recommended way for a wallet to discover notes from a sender it has not registered: the `HandshakeRegistry` of `@aztec-labs/standard-contracts` 6.0.0, or something else? | `lib/aztec/wallet/client.ts` (`registerChatPeers`, `addSender`) | Chat contacts verified by G7 are registered as senders automatically; any other sender is added by hand under Receive |
 | 13 | The aztec-standards Token emits no private event on a private-to-private transfer | How should a wallet build a history of received payments (amount and sender) for AIP-20 tokens? | `lib/aztec/wallet/client.ts` (`loadActivity`), `lib/aztec/wallet/history.ts`, `lib/payments/paid-requests.ts` | Client-side balance-delta detection (`history.ts`, no sender/txHash); requests stay "announced" until upstream event or probable-match confirmation |
 
@@ -582,9 +582,9 @@ In order, from [`docs/MAINNET_READINESS.md`](../docs/MAINNET_READINESS.md):
 | R3 | TURN relay for calls across networks: keys set in Railway on 14 November; **a call between two different networks still to be confirmed** |
 | R4 | Onboarding for accounts with no Fee Juice: **done without sponsorship**. Gas estimation lowered the Fee Juice an account must hold from about 42 to about 15 AZTEC; a contact can pay it through a fee link (run once, section 3). Ledger Chat sponsors no fee, by product decision (15 Nov 2026) |
 | R5 | A dollar-denominated token: **in a closed technical beta** since 23 November 2026: cUSDC for at most 100 invited people until 23 February 2027. First transfer between two member accounts (both the operator's) on 23 November 2026, L2 block 46420. Offering it to everyone waits on the nine `CUSDC_GATES`, all unmet |
-| R6 | Escrow and streams on Alpha: **closed alpha, wave 1, decided 18 Nov 2026** (`docs/alpha/OPERATOR_DECISIONS.md`): at most 20 testers, HLC only, no protocol fee, at most 100 HLC per agreement, unaudited by written decision (OD-10). Classes recompiled in CI. Not deployed: the invitation gate, monitoring and a testnet rehearsal come first, and the operator signs each deployment |
+| R6 | Escrow and streams on Alpha: **closed alpha, wave 1, decided 18 Nov 2026** (`docs/alpha/OPERATOR_DECISIONS.md`): at most 20 testers, the test token only, no protocol fee, at most 100 test tokens per agreement, unaudited by written decision (OD-10). Classes recompiled in CI. Not deployed: the invitation gate, monitoring and a testnet rehearsal come first, and the operator signs each deployment |
 | R7 | External audit: **not started**, no auditor is engaged |
-| R8 | G7 and a payment between two different people (Level 2): **awaiting archived hashes** in [`docs/alpha/R8_LEVEL2_RECORD.md`](alpha/R8_LEVEL2_RECORD.md). Operator-to-operator paths have archived hashes in HLC, cUSDC and Oxide |
+| R8 | G7 and a payment between two different people (Level 2): **awaiting archived hashes** in [`docs/alpha/R8_LEVEL2_RECORD.md`](alpha/R8_LEVEL2_RECORD.md). Operator-to-operator paths have archived hashes in the test token, cUSDC and Oxide |
 | M3 | Private fee payment, so a payment, a claim or a withdrawal no longer names the account as fee payer: **written, off by default** since 24 Nov 2026, through the shared PrivateFPC recommended by the Aztec documentation (npm `@alejoamiras/private-fee-juice`, no operator), switch `NEXT_PUBLIC_AZTEC_PRIVATE_FEES=on`. Not tried on Alpha yet ([`docs/PRIVATE_FEES.md`](../docs/PRIVATE_FEES.md)). Never an FPC of ours, which would make us a custodian. Ledger Chat still sponsors no fee |
 | M2 | Ethereum portal and receiver addresses: **written and tested, not deployed**. The wallet's own L1 payout step is done (25 Nov 2026) and the test-network deployment is one workflow. Before mainnet: R7, a two-account run on Sepolia, a multisig admin |
 | R9 | Direct database URL for migrations: the pre-deploy settles migrations that cannot run on `0_init` (#99); `DATABASE_URL_UNPOOLED` must point at Postgres, not PgBouncer: **to be confirmed in the deploy log** |

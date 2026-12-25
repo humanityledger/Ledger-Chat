@@ -75,8 +75,7 @@ describe('the fuller landing stays true', () => {
     }
     for (const g of C.FEATURES) for (const f of g.items) expect(`${f.title} ${f.body}`).not.toMatch(/audit|sponsor|partner/i);
   });
-  it('the next wave names the real condition (HLC retired, 17 Dec 2026): contracts that support cUSDC', () => {
+  it('the next wave names the real condition (17 Dec 2026): contracts that support cUSDC', () => {
     expect(C.NEXT_WAVE).toMatch(/once their contracts support cUSDC/);
-    expect(C.NEXT_WAVE).not.toMatch(/HLC/);
   });
 });

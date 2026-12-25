@@ -33,7 +33,7 @@ The wallet loads a token on Alpha only if the class its instance runs, read from
 | ABI | Private send | Used by |
 |---|---|---|
 | aztec-standards AIP-20 Token 6.0.0 (class `0x2ff09399…68ea9f`) | `transfer_private_to_private(from, to, amount, nonce)` | cUSDC, issued by human.tech through its Shield bridge |
-| Reference `Token` of `noir-contracts.js` | `transfer(to, amount)` | HLC, a test token with no value, no longer listed on Alpha |
+| Reference `Token` of `noir-contracts.js` | `transfer(to, amount)` | A test token with no value, no longer listed on Alpha |
 
 Ledger Chat does not issue, hold or redeem cUSDC.
 

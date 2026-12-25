@@ -66,7 +66,7 @@ Cada fila tiene su evidencia en el repositorio. Ninguna está resuelta todavía.
 
 | # | Hallazgo | Evidencia en el código | Norma | Qué hacer |
 |---|---|---|---|---|
-| 1 | **La app incluye una wallet cripto y el operador es una persona física.** | `lib/constants/legalEntity.ts`: `name: "El operador"`, `taxId: null`, `postalAddress: null`. Wallet privada en Aztec (`lib/aztec/wallet`), HLC de prueba y cUSDC previsto (`lib/payments/assets.ts`). | Apple 3.1.5(i): las wallets solo las ofrecen desarrolladores inscritos como organización. Google: la cuenta de organización es obligatoria para wallets de software y exchanges. | Decisión D1. Con wallet, solo como S.L. con D-U-N-S. |
+| 1 | **La app incluye una wallet cripto y el operador es una persona física.** | `lib/constants/legalEntity.ts`: `name: "El operador"`, `taxId: null`, `postalAddress: null`. Wallet privada en Aztec (`lib/aztec/wallet`), token de prueba y cUSDC previsto (`lib/payments/assets.ts`). | Apple 3.1.5(i): las wallets solo las ofrecen desarrolladores inscritos como organización. Google: la cuenta de organización es obligatoria para wallets de software y exchanges. | Decisión D1. Con wallet, solo como S.L. con D-U-N-S. |
 | 2 | **La entrada exige verificar el pasaporte (ZKPassport).** | `PERSONHOOD_REQUIRED`; `lib/docs/pages/legal.ts` (tabla de datos: nombres, fecha de nacimiento y nacionalidad en la prueba). | Apple 5.1.1(ix): las apps que piden información sensible del usuario las debe enviar una entidad legal, no un desarrollador individual. | Lo mismo que el 1: con persona física, Apple es un riesgo alto aunque se quite la wallet. |
 | 3 | **No se puede borrar la cuenta.** | «Delete all data» (`components/chat/LedgerSettingsFull.tsx`) solo borra este dispositivo. `/api/user/nuke` está retirado (`lib/security/retiredRoutes.ts`). Los términos dicen «pídenos que borremos tu cuenta». Pantalla 020 del catálogo, «Función nueva». | Apple 5.1.1(v): borrado de la cuenta dentro de la app, no solo desactivarla. Google: camino dentro de la app y enlace web, y borrar los datos asociados. | B1, P0. |
 | 4 | **No hay app nativa.** | `@capacitor/core` ^7, `@capacitor/ios` y `@capacitor/android` ^7.6.9, pero `@capacitor/cli` 8.7.1 (versiones mezcladas). Sin `capacitor.config.*`, sin `ios/` ni `android/`. | Apple 4.2: la app tiene que ser más que una web reempaquetada. Una vista web que solo carga una URL remota es un motivo de rechazo frecuente para apps hechas con Capacitor. | B2, P0. Alinear versiones y aportar funciones nativas reales. |
@@ -236,7 +236,7 @@ Cada hallazgo va a `docs/audit/VERIFICACION_TOTAL/hallazgos.md` con: archivo y l
 
 **B6. Acceso para la revisión (D2).**
 - Cuenta de demostración que entra sin pasaporte del revisor y enseña todo: chats con una segunda cuenta de demo, comunidades, historias, llamadas, ajustes, denunciar, bloquear y borrar la cuenta.
-- **Wallet:** con HLC de prueba, sin valor, y sin ninguna transacción hecha por la sesión de Claude.
+- **Wallet:** con token de prueba, sin valor, y sin ninguna transacción hecha por la sesión de Claude.
 - El borrado de la cuenta de demo no debe dejar la revisión sin cuenta: una segunda cuenta de reserva, y notas de revisión que lo expliquen.
 
 **B7. Metadatos coherentes.**
@@ -294,7 +294,7 @@ Cada hallazgo va a `docs/audit/VERIFICACION_TOTAL/hallazgos.md` con: archivo y l
   - la cuenta de demostración y su reserva;
   - cómo probar denunciar, bloquear y borrar;
   - por qué se verifica a las personas y qué se guarda (nada del documento);
-  - que la wallet no custodia fondos y que HLC no tiene valor;
+  - que la wallet no custodia fondos y que el token de prueba no tiene valor;
   - que no se vende nada dentro de la app.
 - DSA, cifrado, edad y etiquetas de privacidad completos antes de enviar.
 

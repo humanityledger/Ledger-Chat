@@ -12,7 +12,7 @@ Se usan siempre igual en código, web, documentación y registros.
 | --- | --- | --- |
 | Aztec Network | La red de capa 2 de privacidad que liquida en Ethereum | «la blockchain de Aztec Labs» |
 | Alpha (Aztec Alpha) | La red principal de Aztec en fase alpha (v6.0.0), con valor real | «mainnet estable» |
-| HLC Test Token | El token de prueba de la alpha cerrada, sin valor monetario (PA-1) | «token de Ledger Chat», «moneda» |
+| Token de prueba | El token de prueba de la alpha cerrada, sin valor monetario (PA-1) | «token de Ledger Chat», «moneda» |
 | cUSDC (Clean USDC, de human.tech) | El activo previsto para pagos reales, emitido por human.tech con su puente Shield; apagado hasta cumplir `CUSDC_GATES` | «nuestro stablecoin» |
 | Fee Juice | AZTEC depositado en Aztec; solo paga comisiones de red y no se puede transferir | «gas gratis» |
 | Revisión interna de seguridad | La revisión de `docs/audit/INTERNAL_SECURITY_REVIEW_2026-11-18.md`; no es una auditoría | «auditado» |
@@ -102,14 +102,14 @@ Cada término tiene un uso permitido como mucho, escrito en `allow` (por ejemplo
       "allow": "\\b(not|never|no|nor|nothing|without|isn't|aren't|hasn't|haven't|un|none|withdrawn|removed|retired|refuses|nunca|sin|ningún|ninguna|ni)\\b"
     },
     {
-      "term": "HLC sale words",
-      "pattern": "HLC[^.\\n]{0,80}\\b(airdrop|presale|pre-sale|buyback|buy-back|staking|vesting|fair launch)|\\b(airdrop|presale|pre-sale|buyback|buy-back|fair launch)[^.\\n]{0,80}HLC",
+      "term": "token sale words",
+      "pattern": "\\b(our|own|Ledger Chat|test) tokens?\\b[^.\\n]{0,80}\\b(airdrop|presale|pre-sale|buyback|buy-back|staking|vesting|fair launch)|\\b(airdrop|presale|pre-sale|buyback|buy-back|fair launch)[^.\\n]{0,80}\\b(our|own|Ledger Chat|test) tokens?\\b",
       "flags": "i",
       "allow": "\\b(not|never|no|nor|nothing|without|isn't|aren't|hasn't|haven't|un|none|withdrawn|removed|retired|refuses|nunca|sin|ningún|ninguna|ni)\\b"
     },
     {
-      "term": "HLC burn",
-      "pattern": "HLC[^.\\n]{0,40}\\bburn|\\bburn[^.\\n]{0,40}HLC",
+      "term": "token burn",
+      "pattern": "\\b(our|own|Ledger Chat|test) tokens?\\b[^.\\n]{0,40}\\bburn|\\bburn[^.\\n]{0,40}\\b(our|own|Ledger Chat|test) tokens?\\b",
       "flags": "i",
       "allow": "\\b(not|never|no|nor|nothing|without|isn't|aren't|hasn't|haven't|un|none|withdrawn|removed|retired|refuses|nunca|sin|ningún|ninguna|ni)\\b"
     }

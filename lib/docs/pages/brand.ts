@@ -5,7 +5,7 @@ export const brand: DocPage = {
   href: "/docs/brand",
   label: "Brand & Design",
   title: "Brand & Design System",
-  summary: "How Ledger Chat looks and why: paper, ink and one lime, two typefaces, and the logos of Ledger Chat and Humanity Ledger.",
+  summary: "How Ledger Chat looks and why: paper, ink and one lime, two typefaces, and the logo of Ledger Chat.",
   keywords: ["brand", "typography", "design system", "colors", "logo", "ledger chat logo", "app icon", "dialogue", "favicon", "identity", "screenshots", "press kit", "aztec logo", "live activities", "dynamic island", "ui guidelines"],
   updated: "2026-12-23",
   blocks: [
@@ -135,48 +135,6 @@ export const brand: DocPage = {
         ["`/icon-maskable-192.png`, `/icon-maskable-512.png`", "192, 512", "Android adaptive icons (circle and squircle masks)"],
         ["`/favicon.svg`, `/favicon.ico`, `/favicon-32x32.png`, `/favicon-16x16.png`", "16 to 48", "Browser tabs and bookmarks"],
         ["`/brand/ledger-chat/logo/`", "Vector and 1024", "Press, presentations and other printed or published material"],
-      ],
-    },
-    { t: "h2", text: "Humanity Ledger mark", id: "company-mark" },
-    {
-      t: "p",
-      text: "Humanity Ledger, the company that makes Ledger Chat, keeps its own mark: a black world map in a white disc. It appears where the company signs, such as \"made by Humanity Ledger\" and the footer, never as the icon of the app.",
-    },
-    {
-      t: "defs",
-      items: [
-        {
-          term: "Clear Space",
-          text: "The mark must always be surrounded by clear space equal to at least 50% of the mark's height on all four sides. No text or graphic element may encroach on this boundary.",
-        },
-        {
-          term: "Minimum Render Dimensions",
-          text: "Digital displays: 24px height. Print publications: 8mm height. Below these sizes the map inside the mark is no longer legible.",
-        },
-        {
-          term: "Unacceptable Variations",
-          text: "Do not rotate, skew, recolor, or add gradients, shadows or outlines. The map stays black inside its white disc on every background; only the wordmark changes, ink (#15171C) on light and white on dark.",
-        },
-      ],
-    },
-    {
-      t: "gallery",
-      columns: 2,
-      items: [
-        {
-          src: "/brand/humanity-ledger/humanity-ledger-logo-light.png",
-          width: 2104,
-          height: 640,
-          alt: "Humanity Ledger logo, dark wordmark on white",
-          caption: "Humanity Ledger logo for light backgrounds.",
-        },
-        {
-          src: "/brand/humanity-ledger/humanity-ledger-logo-dark.png",
-          width: 2104,
-          height: 640,
-          alt: "Humanity Ledger logo, white wordmark on near black",
-          caption: "Humanity Ledger logo for dark backgrounds.",
-        },
       ],
     },
     { t: "h2", text: "Ledger Chat screens", id: "screens" },

@@ -17,7 +17,7 @@ use aztec::{
 global TOTAL: u128 = 100;
 global RATE: u128 = 1;
 global MINTED: u128 = 1000;
-// OD-2: 100 HLC at 6 decimals, the same value as MAX_AMOUNT in main.nr. OD-7: no protocol fee.
+// OD-2: 100 tokens at 6 decimals, the same value as MAX_AMOUNT in main.nr. OD-7: no protocol fee.
 global MAX_AMOUNT: u128 = 100000000;
 
 struct Setup {

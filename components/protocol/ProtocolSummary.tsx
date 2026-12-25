@@ -15,8 +15,7 @@ import { useT } from '@/lib/i18n/client';
  * is a metric from that report, and a row the report does not carry says "Not read".
  *
  * Four short groups, in the order a person asks: is the network up, what am I paying in, what has
- * been checked, what stays private. The payment token is cUSDC (human.tech); HLC, a test token that
- * is no longer listed in the wallet on Alpha, stays on /protocol only.
+ * been checked, what stays private. The payment token is cUSDC (human.tech).
  */
 const GROUPS: { title: string; rows: { id: string; label: string }[] }[] = [
   {

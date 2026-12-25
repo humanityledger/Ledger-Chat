@@ -11,7 +11,8 @@
  * deployments/aztec-mainnet.json (the record the preflight verifies on the node):
  *   - NEXT_PUBLIC_AZTEC_TOKENS is a JSON object keyed by wallet slot (USDC, DAI,
  *     ETH), and every entry is a recorded token with the same address, symbol
- *     and decimals;
+ *     and decimals; an address in retiredTokens is reported and the wallet does
+ *     not list it (isRetiredToken, lib/payments/assets.ts);
  *   - every key of NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS is the 32-byte address of a
  *     recorded and configured token, with a positive decimal cap;
  *   - L1 chain 1, Alpha enabled on purpose, an explorer set; a recorded token
@@ -19,7 +20,7 @@
  *
  * Mode (AZTEC_ALPHA_CONFIG_CHECK): "strict" exits 1 on any error, so a wrong
  * build never replaces the running one; the Dockerfile sets it by default since
- * the preflight confirmed HLC (11 November 2026). "warn" (the default when the
+ * the first preflight of a token (11 November 2026). "warn" (the default when the
  * script is run by hand) prints the same problems and exits 0. Nothing here is
  * secret: every value checked is public (NEXT_PUBLIC_*) and is printed as such.
  */
@@ -64,6 +65,7 @@ export function checkAlphaConfig(env, registry) {
   const byAddress = new Map(recorded.map((t) => [String(t.address).toLowerCase(), t]));
   const planned = Array.isArray(registry?.plannedTokens) ? registry.plannedTokens : [];
   const plannedByAddress = new Map(planned.map((t) => [String(t.address).toLowerCase(), t]));
+  const retired = new Set((Array.isArray(registry?.retiredTokens) ? registry.retiredTokens : []).map((t) => String(t.address).toLowerCase()));
   for (const t of recorded) {
     if (!t.deployBlock || t.status === 'pending-preflight') {
       warnings.push(`${t.symbol} (${t.address}) is recorded but not yet confirmed by the preflight (deployBlock ${t.deployBlock}, classId ${t.classId})`);
@@ -90,6 +92,7 @@ export function checkAlphaConfig(env, registry) {
           configured.add(addr);
           continue;
         }
+        if (retired.has(addr)) { warnings.push(`NEXT_PUBLIC_AZTEC_TOKENS.${slot} (${t.address}) is a retired token: the wallet does not list it. Remove it from the variable`); continue; }
         const rec = byAddress.get(addr);
         if (!rec) { errors.push(`NEXT_PUBLIC_AZTEC_TOKENS.${slot} (${t.address}) is not recorded in deployments/aztec-mainnet.json`); continue; }
         if (rec.key !== slot) errors.push(`NEXT_PUBLIC_AZTEC_TOKENS.${slot}: recorded under slot ${rec.key}`);
@@ -108,7 +111,8 @@ export function checkAlphaConfig(env, registry) {
     } else {
       for (const [addr, v] of Object.entries(caps)) {
         if (!HEX32.test(addr)) { errors.push(`NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS: key "${addr}" is not a 32-byte token address (0x + 64 hex)`); continue; }
-        if (!byAddress.has(addr.toLowerCase()) && !plannedByAddress.has(addr.toLowerCase())) errors.push(`NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS: ${addr} is not a recorded token`);
+        if (retired.has(addr.toLowerCase())) warnings.push(`NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS: ${addr} is a retired token. Remove it from the variable`);
+        else if (!byAddress.has(addr.toLowerCase()) && !plannedByAddress.has(addr.toLowerCase())) errors.push(`NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS: ${addr} is not a recorded token`);
         else if (!configured.has(addr.toLowerCase())) warnings.push(`NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS: ${addr} is recorded but not in NEXT_PUBLIC_AZTEC_TOKENS`);
         if (typeof v !== 'string' || !/^[0-9]{1,39}$/.test(v) || BigInt(v) <= 0n) errors.push(`NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS[${addr}]: cap must be a positive decimal string in base units`);
       }

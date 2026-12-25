@@ -1,25 +1,25 @@
-Ledger Chat, by Humanity Ledger
-Copyright (c) 2024-2026 Humanity Ledger and its contributors
+Ledger Chat
+Copyright (c) 2024-2026 Ledger Chat and its contributors
 
 Licensed under MIT OR Apache-2.0, at your option. See LICENSE, LICENSE-MIT
 and LICENSE-APACHE.
 
 Website:  https://ledgerchat.org
 Source:   https://github.com/humanityledger/Ledger-Chat
-Contact:  humanityledger@icloud.com
+Contact:  help@ledgerchat.org
 
 --------------------------------------------------------------------------------
 Names and logos
 --------------------------------------------------------------------------------
 
-"Humanity Ledger" and "Ledger Chat", and their logos (public/logo-*.png,
-public/brand/ except public/brand/aztec/, the app icons and favicons), identify
-the project of Humanity Ledger. The code licences do not cover them.
+"Ledger Chat" and its logos (public/brand/ except public/brand/aztec/,
+the app icons and favicons) identify this project. The code
+licences do not cover them.
 
 You may fork, modify, run and redistribute the code under MIT or Apache-2.0,
 including commercially. If you deploy a modified version for other people,
 give it another name and logo, and do not present it as Ledger Chat or as
-operated by Humanity Ledger. Stating that your work is based on Ledger Chat is
+operated by us. Stating that your work is based on Ledger Chat is
 welcome.
 
 How the names may be used, and the dated record of their use: TRADEMARKS.md.
@@ -46,5 +46,5 @@ Animations. The origin of the Lottie files in public/lottie/ is not recorded
 in this repository. Treat them as third-party material until their source and
 licence are recorded here.
 
-Humanity Ledger is not affiliated with, endorsed by or audited by Aztec Labs,
+Ledger Chat is not affiliated with, endorsed by or audited by Aztec Labs,
 the Aztec Foundation, XMTP Labs or the wallet providers named above.

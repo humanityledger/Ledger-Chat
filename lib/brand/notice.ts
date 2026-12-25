@@ -15,5 +15,5 @@ export const INDEPENDENCE_NOTICE =
 
 export const INDEPENDENCE_QUESTION = {
   q: 'Is Ledger Chat made by the company behind Ledger hardware wallets?',
-  a: 'No. Ledger Chat is an independent open-source project by Humanity Ledger, with no connection to Ledger SAS or its products. We will never ask for your recovery phrase. If someone does in our name, do not answer, and tell us.',
+  a: 'No. Ledger Chat is an independent open-source project, with no connection to Ledger SAS or its products. We will never ask for your recovery phrase. If someone does in our name, do not answer, and tell us.',
 } as const;

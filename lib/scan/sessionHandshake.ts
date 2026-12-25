@@ -73,7 +73,7 @@ export async function completeSessionHandshake(
   // Codes that carry a bare P-256 key are refused: answering them would send the channel key under it alone.
   const uuid = sessionQrUuid(decodedText);
   if (!uuid) {
-    return { ok: false, message: 'Invalid QR code. Please scan the QR code displayed on the Humanity Ledger desktop site.' };
+    return { ok: false, message: 'Invalid QR code. Please scan the QR code displayed on the Ledger Chat desktop site.' };
   }
   const qr = new URL(decodedText.trim()).searchParams;
   const commit = qr.get('p') || '';
@@ -148,7 +148,7 @@ export async function completeSessionHandshake(
         const nonceRes = await fetch('/api/auth/nonce', { cache: 'no-store' });
         if (nonceRes.ok) {
           const { nonce } = await nonceRes.json();
-          const message = `Authenticate to Humanity Ledger.\n\nNonce: ${nonce}`;
+          const message = `Authenticate to Ledger Chat.\n\nNonce: ${nonce}`;
           
           let signature = '';
           try {

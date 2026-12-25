@@ -108,9 +108,9 @@ const appOrigin = typeof window !== 'undefined' && window.location.origin
 
 const metadata = {
     name: 'Ledger Chat',
-    description: 'Decentralized Encrypted Messenger on Humanity Ledger',
+    description: 'Encrypted messenger with private payments on Aztec Network',
     url: appOrigin,
-    icons: [`${appOrigin}/logo-mark.png`],
+    icons: [`${appOrigin}/icon-512.png`],
     // No `redirect`: it is for native apps (deep links back into an app). For a website, a wallet that
     // follows `redirect.universal` opens ledgerchat.org in a NEW browser tab, away from the tab waiting
     // for the approval. On iOS 17+ a wallet cannot return to the browser by itself; the visitor taps
@@ -152,7 +152,7 @@ const siweConfig = createSIWEConfig({
     domain: typeof window !== 'undefined' ? window.location.host : 'ledgerchat.org',
     uri: typeof window !== 'undefined' ? window.location.origin : 'https://ledgerchat.org',
     chains: [1, 10, 56, 137, 8453, 42161],
-    statement: 'Authenticate to Humanity Ledger'
+    statement: 'Authenticate to Ledger Chat'
   }),
   createMessage: ({ address, ...args }) => formatMessage(args, address),
   getNonce: async () => {

@@ -20,7 +20,7 @@ En la alpha cerrada, ningún contrato propio es actualizable. Un cambio de compo
 3. el registro anterior pasa a `retiredTokens` o a una lista `retired`, con el motivo y la fecha;
 4. un **aviso a los usuarios** en la app y en el changelog, con qué cambia y qué pasa con sus saldos o acuerdos abiertos.
 
-El token HLC es un `Token` estándar de `@aztec-labs/noir-contracts.js` y se rige igual: renombrarlo es una instancia nueva (`docs/alpha/HLC_REDEPLOY_RUNBOOK.md`).
+El token de prueba, ya retirado, era un `Token` estándar de `@aztec-labs/noir-contracts.js` y se regía igual: renombrarlo habría sido una instancia nueva.
 
 ## Consecuencias
 

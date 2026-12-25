@@ -2,7 +2,7 @@
 
 `Status: in design. Reference implementation v0.2.0, not deployed for users. Internal review only.`
 
-Ledger Relay is a small, stateless service that anyone can run: a company on its own domain, a community, or Humanity Ledger. It carries only what Ledger Chat cannot end-to-end encrypt away, and never plaintext:
+Ledger Relay is a small, stateless service that anyone can run: a company on its own domain, a community, or Ledger Chat. It carries only what Ledger Chat cannot end-to-end encrypt away, and never plaintext:
 
 | Capability | What it does | What the relay can see |
 |---|---|---|

@@ -34,7 +34,7 @@ const prisma = new PrismaClient();
 
 try {
   if (cmd === 'create') {
-    // Package 3: no code while nobody is recorded as the distributor of HLC.
+    // Package 3: no code while nobody is recorded as the distributor of the test token.
     const record = JSON.parse(readFileSync(new URL('../../deployments/aztec-mainnet.json', import.meta.url), 'utf8'));
     const problem = distributorProblem(record?.closedAlpha?.distributor ?? null);
     if (problem) throw new Error(problem);

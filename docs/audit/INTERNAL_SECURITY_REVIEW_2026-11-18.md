@@ -1,5 +1,7 @@
 # Internal security review — 18 November 2026 (Phase 0)
 
+> Edited on 25 December 2026: the name of the retired test token was replaced by "test token". Findings, dates, hashes and results are as they were.
+
 > **History.** This document is kept as written. For the current state and scope, read [`docs/audit/START_HERE.md`](START_HERE.md) (24 November 2026).
 
 **What this is.** This is an internal security review by the project's own engineering, with an AI coding agent. Nobody outside the project checked this work. It is not an audit. `deployments/aztec-mainnet.json` still has `"audit": null`, and the Alpha deploy gate (`lib/protocol/agreement-gate.ts`) still refuses agreement contracts on Alpha. That gate reads only `audit`. The new `internalReview` field just points to this report. §10 says what this review does not cover.
@@ -44,7 +46,7 @@ Deployment status comes from `deployments/*.json` and from the files that use ea
 | `portal_token` (PortalToken) | Aztec side of HLPortal: private claim, private transfer, withdraw to L1. | Not deployed. | Private balances (I1 with HLPortal). | None. |
 | `test_token` | TXE tests only. | — | — | — |
 
-HLC on Alpha (`0x1f49571a…24e5`) is Aztec's standard `Token` (`@aztec-labs/noir-contracts.js/Token`), not our code.
+The test token on Alpha (`0x1f49571a…24e5`) is Aztec's standard `Token` (`@aztec-labs/noir-contracts.js/Token`), not our code.
 
 ### 1.3 TypeScript value paths
 
@@ -397,7 +399,7 @@ if (clean.includes(',')) throw new Error('Use a dot for decimals, such as 1.5, w
 - Low: 6. IR-01 and IR-03 are fixed; IR-08, IR-10 and IR-13 are open; IR-11 is accepted design.
 - Info: 3 (IR-07, IR-09, IR-12).
 
-None of the open items affects HLC payments on Alpha. HLC is Aztec's standard Token, and none of our contracts is deployed there. So no incident note and no exits-only mode are needed.
+None of the open items affects test-token payments on Alpha. The test token is Aztec's standard Token, and none of our contracts is deployed there. So no incident note and no exits-only mode are needed.
 
 ---
 

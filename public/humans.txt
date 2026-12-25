@@ -1,11 +1,11 @@
 /* TEAM */
-Ledger Chat, by Humanity Ledger. Humanity Ledger is a trading name: https://ledgerchat.org/docs/legal-notice
-Contact: humanityledger@icloud.com
+Ledger Chat. Who provides it: https://ledgerchat.org/docs/legal-notice
+Contact: help@ledgerchat.org
 
 /* SITE */
 Messages: XMTP (MLS, RFC 9420)
-Private payments: Aztec 6.0.0 "Tierra", in a closed beta
+Built on Aztec Network. Private payments: Aztec 6.0.0 "Tierra", in a closed beta
 Made with: Next.js, React, Noir
 Design: https://ledgerchat.org/docs/brand
 Source: https://github.com/humanityledger/Ledger-Chat
-Last update: 2026/12/23
+Last update: 2026/12/25

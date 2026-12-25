@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
         // A "genesis airdrop" used to fire here: with PRIVATE_KEY and a token
         // contract configured, the server signed a mint of 500 QD to every new
         // account, paying gas from a hot key for anyone who made a wallet.
-        // Humanity Ledger has no token (QD retired 23 Oct 2026); removed.
+        // Ledger Chat has no token (QD retired 23 Oct 2026); removed.
         void newlyCreated;
 
         if (!user) {

@@ -37,7 +37,7 @@ If the server does not answer, or answers anything but "send", the payment does 
 | Files you attach (encrypted in the browser; the key travels inside the XMTP message) | Your IP address to the other side of a call, unless "Hide my IP address" is on |
 | The amount, toward our server: the beta checks send no amount | During the beta, our server is asked whether you may send and whether a contact's wallet address is a member; it learns that you checked that contact |
 
-Ledger Chat holds no user funds, issues no token with value and sponsors no network fees. HLC, which appears in early records, is a test token with no monetary value and is no longer listed by the wallet on Alpha.
+Ledger Chat holds no user funds, issues no token with value and sponsors no network fees. The test token of the first payments has no monetary value and is no longer listed by the wallet on Alpha.
 
 ## Known limits, stated plainly
 

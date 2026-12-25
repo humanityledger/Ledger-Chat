@@ -20,6 +20,6 @@ Pagos privados en Aztec
 Pagos anónimos, imposibles de rastrear
 Revisión interna de seguridad
 Auditado, seguro garantizado
-HLC, token de prueba sin valor
+El token de prueba sin valor
 Token de Ledger Chat, preventa, airdrop, listado
 Línea de atribución al pie: «Aztec y Ethereum son marcas de sus respectivos titulares.»

@@ -1,5 +1,5 @@
 {
-  "$comment": "Instances of our contracts on Aztec Alpha (mainnet, Ethereum L1 chain 1). contracts: empty, no escrow or stream of ours is deployed there, so agreements stay refused (lib/aztec/agreement-policy.ts). tokens: the operator's own token HLC (11 November 2026). Alpha runs real value and, in Aztec's words, is live but early, with critical bugs expected; our contracts have no external audit. An entry is added only with its transaction hash and block, after the read-only preflight (workflow \"Aztec mainnet preflight\") passes for the same artifacts. See docs/MAINNET_READINESS.md.",
+  "$comment": "Instances of our contracts on Aztec Alpha (mainnet, Ethereum L1 chain 1). contracts: empty, no escrow or stream of ours is deployed there, so agreements stay refused (lib/aztec/agreement-policy.ts). tokens: empty, the test token of the first payments is in retiredTokens. Alpha runs real value and, in Aztec's words, is live but early, with critical bugs expected; our contracts have no external audit. An entry is added only with its transaction hash and block, after the read-only preflight (workflow \"Aztec mainnet preflight\") passes for the same artifacts. See docs/MAINNET_READINESS.md.",
   "network": {
     "name": "Aztec Alpha (mainnet), v6.0.0 Tierra",
     "nodeUrl": "https://aztec-mainnet.drpc.org",
@@ -46,7 +46,7 @@
     "until": null,
     "scope": "value",
     "maxTesters": 50,
-    "$distributorComment": "Who distributes HLC to testers (MiCA art. 4(1)(a); preliminary legal note, A.2; decision D-3). null: nobody can create invitation codes, redeem them or issue HLC (lib/alpha/rules.mjs). The operator fills it in a PR of his own once counsel decides: { kind: 'company', legalName, taxId, registry } or { kind: 'natural-person', legalNote: { ref, signedBy, signedOn } }.",
+    "$distributorComment": "Who distributes the test token to testers (MiCA art. 4(1)(a); preliminary legal note, A.2; decision D-3). null: nobody can create invitation codes, redeem them or issue it (lib/alpha/rules.mjs). The operator fills it in a PR of his own once counsel decides: { kind: 'company', legalName, taxId, registry } or { kind: 'natural-person', legalNote: { ref, signedBy, signedOn } }.",
     "distributor": null,
     "classes": [
       "0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f",
@@ -54,7 +54,7 @@
     ]
   },
   "$cusdcBetaComment": "Closed technical beta of private cUSDC payments, at most 100 members (docs/beta/CUSDC_BETA.md, lib/beta/cusdc-beta.ts). A separate path from CUSDC_GATES, which stay unmet. A wallet sees cUSDC only when enabled is true, before until, plannedTokens cUSDC has verifiedOnChain true, a cUSDC cap is configured, and it is an active member who confirmed the current notice. The operator changes enabled and until in a PR.",
-  "$cusdcPublicComment": "cUSDC for everyone in the private wallet, replacing the HLC test token (lib/payments/cusdc-public.ts). Off by default; only the operator turns it on, in a pull request. It does not mark any of CUSDC_GATES as met: those stay a record of facts. The wallet lists cUSDC for everyone only when enabled is true, plannedTokens cUSDC has verifiedOnChain true, the CUSDC slot in NEXT_PUBLIC_AZTEC_TOKENS is that address with symbol cUSDC and 6 decimals, and a cUSDC cap is configured.",
+  "$cusdcPublicComment": "cUSDC for everyone in the private wallet, in place of the retired test token (lib/payments/cusdc-public.ts). Off by default; only the operator turns it on, in a pull request. It does not mark any of CUSDC_GATES as met: those stay a record of facts. The wallet lists cUSDC for everyone only when enabled is true, plannedTokens cUSDC has verifiedOnChain true, the CUSDC slot in NEXT_PUBLIC_AZTEC_TOKENS is that address with symbol cUSDC and 6 decimals, and a cUSDC cap is configured.",
   "cusdcPublic": {
     "enabled": false
   },
@@ -64,16 +64,13 @@
     "maxTesters": 100
   },
   "contracts": [],
-  "$tokensComment": "Private tokens the wallet may list on Alpha (NEXT_PUBLIC_AZTEC_TOKENS must match these: scripts/aztec/check-alpha-config.mjs). key is the wallet's internal slot, never shown to users; symbol is what users see. deployBlock 0 (status pending-preflight) means not yet confirmed: the preflight (test/live/aztec-mainnet-preflight.live.test.ts) reads the block of deployTx from the node and prints it, together with the instance's class ID; both are then written here. Nothing is invented. HLC is issued by Humanity Ledger, is not backed by and has no relation to USDC.",
-  "tokens": [
+  "$tokensComment": "Private tokens the wallet may list on Alpha (NEXT_PUBLIC_AZTEC_TOKENS must match these: scripts/aztec/check-alpha-config.mjs). key is the wallet's internal slot, never shown to users; symbol is what users see. deployBlock 0 (status pending-preflight) means not yet confirmed: the preflight (test/live/aztec-mainnet-preflight.live.test.ts) reads the block of deployTx from the node and prints it, together with the instance's class ID; both are then written here. Nothing is invented.",
+  "tokens": [],
+  "$retiredTokensComment": "Two instances of a test token without value, deployed by the operator for the first private payments and retired. Their name and symbol are left out by the operator's decision (25 December 2026); the address identifies each one on chain. The wallet never lists an address of this list, whatever NEXT_PUBLIC_AZTEC_TOKENS says (isRetiredToken, lib/payments/assets.ts).",
+  "retiredTokens": [
     {
-      "key": "USDC",
-      "symbol": "HLC",
-      "name": "Humanity Ledger Corp.",
       "role": "test",
       "monetaryValue": "none",
-      "renamePending": true,
-      "$renamePendingComment": "The on-chain name sets out a company that does not exist (preliminary legal note, 19/11/2026, A.4). The operator deploys a new instance named as HLC_TOKEN_META in lib/payments/assets.ts (docs/alpha/HLC_REDEPLOY_RUNBOOK.md); once the read-only preflight confirms it, this instance moves to retiredTokens and the new one replaces it here. Until then the preflight checks that the on-chain name equals the recorded name.",
       "decimals": 6,
       "address": "0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5",
       "admin": "0x1cf28fb5c786f5d7587c3a97790cef3d5e4dc453d485efd0b463cb1a8e81fe42",
@@ -82,16 +79,13 @@
       "deployTx": "0x1b1031703d15a1cd77507a241c8d3715fb6b80baf484fc9676ad968f3ae47d1c",
       "deployBlock": 28992,
       "deployedOn": "2026-11-14",
-      "status": "active",
-      "deployedBy": "Ledger Chat private wallet of 0x1Ba9c5cC429Ac7B8742F58c0215D6D58c009f675 (operator tool #r1, PR #91); universal deployment",
-      "confirmedBy": "Aztec mainnet preflight run 43583640304 (14 Nov 2026): deploy tx checkpointed in L2 block 28992, universal deployment (deployer zero), checkTokenInstance ok (Token)"
-    }
-  ],
-  "retiredTokens": [
+      "status": "do-not-use",
+      "confirmedBy": "Aztec mainnet preflight run 43583640304 (14 Nov 2026): deploy tx checkpointed in L2 block 28992, universal deployment (deployer zero), checkTokenInstance ok (Token)",
+      "retired": "2026-12-17: private payments are in cUSDC. Never list it in NEXT_PUBLIC_AZTEC_TOKENS."
+    },
     {
-      "key": "USDC",
-      "symbol": "HLC",
-      "name": "Humanity Ledger Corp.",
+      "role": "test",
+      "monetaryValue": "none",
       "decimals": 6,
       "address": "0x2cd0f3775d129210ecf2165e338e1b6b708f2243ac1b30feb0ac49875366e55d",
       "admin": "0x01c7e18f1751ea94e3d63aad2d0b7221642ad299454f769103f0d32364ce549b",
@@ -102,10 +96,10 @@
       "deployedOn": "2026-11-11",
       "status": "do-not-use",
       "confirmedBy": "Aztec mainnet preflight run 42990431384 (11 Nov 2026): deploy tx checkpointed in L2 block 24544, instance deployer = admin, checkTokenInstance ok (Token)",
-      "retired": "2026-11-14: no one holds the key of its admin account (0x01c7…549b), so it can never be issued. Replaced by the HLC below; never list it in NEXT_PUBLIC_AZTEC_TOKENS."
+      "retired": "2026-11-14: no one holds the key of its admin account (0x01c7…549b), so it can never be issued. Never list it in NEXT_PUBLIC_AZTEC_TOKENS."
     }
   ],
-  "$plannedTokensComment": "Recorded for later, never listed by the wallet (operator decision PA-1, 19 November 2026). cUSDC is Clean USDC, issued by human.tech through its Shield bridge, not by Humanity Ledger. The address was copied from Shield's contracts page on the date in readOn and is not yet confirmed on the node: verifiedOnChain stays false until the read-only preflight confirms it. It moves to tokens only in a pull request that meets every gate in lib/payments/assets.ts (CUSDC_GATES). HLC above is a test token with no monetary value.",
+  "$plannedTokensComment": "Recorded for later, never listed by the wallet (operator decision PA-1, 19 November 2026). cUSDC is Clean USDC, issued by human.tech through its Shield bridge, not by Ledger Chat. The address was copied from Shield's contracts page on the date in readOn and is not yet confirmed on the node: verifiedOnChain stays false until the read-only preflight confirms it. It moves to tokens only in a pull request that meets every gate in lib/payments/assets.ts (CUSDC_GATES).",
   "plannedTokens": [
     {
       "symbol": "cUSDC",
@@ -161,17 +155,17 @@
     "token": "0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5",
     "txs": [
       {
-        "step": "deploy HLC",
+        "step": "deploy the test token",
         "txHash": "0x1b1031703d15a1cd77507a241c8d3715fb6b80baf484fc9676ad968f3ae47d1c",
         "block": 28992
       },
       {
-        "step": "issue 1 HLC to the sender's private balance (mint_to_private)",
+        "step": "issue 1 test token to the sender's private balance (mint_to_private)",
         "txHash": "0x1d90c138f482e08f2fe4d5cc28e5131a4811ab561e17e6994eab50113fd68940",
         "block": 29001
       },
       {
-        "step": "private transfer of 0.10 HLC",
+        "step": "private transfer of 0.10 test tokens",
         "txHash": "0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5",
         "block": 29012
       }
@@ -185,7 +179,7 @@
     "from": "0x1cf28fb5c786f5d7587c3a97790cef3d5e4dc453d485efd0b463cb1a8e81fe42",
     "to": "0x2ce757e8fc073f67b9e9307ed255fa37ac69b05f6712af31517d6c1e79abb11a",
     "token": "0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5",
-    "amount": "0.9 HLC",
+    "amount": "0.9 test tokens",
     "txHash": "0x0a333fc0b698454e51f28d8ee18dcf3174a21605479a40a67568d4295c6fcc94",
     "block": 29771,
     "fee": "2.858 AZTEC, paid by the sender in Fee Juice (the same transaction claimed a 47 AZTEC Fee Juice deposit bridged from L1)",
@@ -210,7 +204,7 @@
       {
         "txHash": "0x2956a31a9e98199f5efe3c98419db639b61931348734bf4baa9f9d099a02d0f9",
         "block": 29893,
-        "what": "issue HLC to the issuer's private balance",
+        "what": "issue the test token to the issuer's private balance",
         "feeAztec": "1.657"
       },
       {
@@ -222,7 +216,7 @@
       {
         "txHash": "0x14a71087ff658c6d85d37e11a79b487f46aff73b0eea1b4252ece00ebf8bef49",
         "block": 29923,
-        "what": "private transfer of 0.01 HLC from an account created with a contact's deposit",
+        "what": "private transfer of 0.01 test tokens from an account created with a contact's deposit",
         "feeAztec": "1.307"
       }
     ]
@@ -244,7 +238,7 @@
     "firstPayment": {
       "txHash": "0x14a71087ff658c6d85d37e11a79b487f46aff73b0eea1b4252ece00ebf8bef49",
       "block": 29923,
-      "amount": "0.01 HLC",
+      "amount": "0.01 test tokens",
       "to": "0x1cf28fb5c786f5d7587c3a97790cef3d5e4dc453d485efd0b463cb1a8e81fe42",
       "feeAztec": "1.307",
       "onChain": "3 note hashes, 4 nullifiers, revert code 0, fee payer the new account, payment method Fee Juice"

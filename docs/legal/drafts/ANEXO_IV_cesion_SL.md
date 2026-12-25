@@ -16,7 +16,7 @@ Objeto, con inventario fechado:
 2.  Contribuciones de terceros. Lista de contribuyentes humanos del repositorio y de sus licencias de contribución. La cesión solo alcanza lo que es del cedente. El abogado debe pronunciarse sobre la titularidad del código generado con asistentes de IA [verificar].
 3.  Signos distintivos. Solicitudes o registros de marca, nombres comerciales y cuentas en redes sociales, con su lista.
 4.  Dominios. ledgerchat.org y [otros], con cambio de titular en el registrador.
-5.  Activos en cadena. Rol de administrador del contrato HLC en Aztec Alpha [dirección], que se rota a [dirección de la S.L.] mediante la transacción [hash]. No se ceden claves privadas: se rota el rol.
+5.  Activos en cadena. Rol de administrador del contrato del token de prueba en Aztec Alpha [dirección], que se rota a [dirección de la S.L.] mediante la transacción [hash]. No se ceden claves privadas: se rota el rol.
 6.  Ayuda NLnet. Propuesta 2027-01-04e. Solo se transmite si NLnet lo autoriza por escrito.
 7.  Documentación y know-how. Documentos de diseño, decisiones (OD-1 a OD-10, PA-1) y revisiones de seguridad.
 Garantías del cedente:

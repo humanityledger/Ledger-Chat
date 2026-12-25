@@ -59,23 +59,20 @@ import { BuiltOnAztec } from '@/components/brand/AztecWordmark';
 import { WalletCreation } from '@/components/zk/WalletCreation';
 import {
   Card, CardHead, CopyKV, Figure, FOCUS, IconButton, INK, INK_2, INK_3, KV, NetworkChip, Notice,
-  PrimaryButton, Segmented, Sheet as SheetFrame, TextButton, TokenMark, cleanAmount, shortHex, useHiddenAmounts,
+  Segmented, Sheet as SheetFrame, TextButton, TokenMark, shortHex, useHiddenAmounts,
 } from '@/components/zk/wallet/WalletUI';
 import { ActivityList, NotesCard, isInFlight } from '@/components/zk/wallet/WalletActivity';
 import { feeRunway } from '@/components/zk/wallet/walletLogic';
 import { useT } from '@/lib/i18n/client';
 
 export { feeRunway };
-import { ReceiveView, SendFlow, ShieldFlow, symbolOf } from '@/components/zk/wallet/WalletSheets';
+import { ReceiveView, SendFlow, ShieldFlow } from '@/components/zk/wallet/WalletSheets';
 import { WalletCard, WalletDock, materialClass } from '@/components/zk/wallet/WalletCard';
 import { WalletParticles, centreOf, emitWalletBurst } from '@/components/zk/wallet/WalletParticles';
 import { usePersonhoodIdentity } from '@/components/personhood/useIdentity';
 import { displayName } from '@/lib/personhood/identity-local';
-import { HLC_TOKEN_META, isTestToken, TEST_TOKEN_NOTE } from '@/lib/payments/assets';
 import { readPayerParam } from '@/lib/payments/payer-link';
 import { oxideAvailability } from '@/lib/aztec/oxide/flag';
-import { distributionDecision, type ClosedAlphaEntry } from '@/lib/alpha/gate';
-import mainnetRecord from '../../deployments/aztec-mainnet.json';
 
 // Oxide: nothing of it is loaded or shown unless lib/aztec/oxide/flag.ts allows it.
 const OXIDE_ON = AZTEC_WALLET_CONFIG.network === 'mainnet' && oxideAvailability().ok;
@@ -458,9 +455,6 @@ export function ZkWalletPanel({ address, onClose, className, initialSheet = null
                   {ready && <NemiDexPanel aztecAddress={state.aztecAddress} balances={state.balances} onRefresh={async () => { await wallet?.refresh(); }} />}
 
                   {AZTEC_WALLET_CONFIG.faucet && <Faucet disabled={state.busy} />}
-                  {ALPHA && ready && typeof window !== 'undefined' && window.location.hash === '#r1' && <FirstPayment disabled={state.busy} />}
-                  {ALPHA && ready && typeof window !== 'undefined' && window.location.hash === '#hlc-deploy' && <DeployHlcTestToken disabled={state.busy} />}
-                  {ALPHA && state.phase === 'ready' && <IssueTokens disabled={state.busy} />}
 
                   <p className="px-2 pb-2 text-center text-[13px] leading-relaxed" style={{ color: INK_3 }}>{tr("Proofs are made on this device and sent to {value}. Our server never sees your keys, your balances or who you pay.{value2}{0}", { value: ALPHA ? tr(networkLabel()) : tr("the Aztec test network"), value2: ' ', 0: <Link href="/docs/zero-knowledge" className="underline underline-offset-2 font-medium" style={{ color: INK }}>
                       {tr("How it works")}
@@ -559,7 +553,6 @@ function BalanceHero({
         aztecAddress={aztecAddress}
         holder={holder}
         verified={verified}
-        testNote={main && isTestToken(main.symbol) ? TEST_TOKEN_NOTE : null}
         onCardRef={onCardRef}
       />
 
@@ -595,9 +588,6 @@ function BalanceHero({
                 <TokenMark symbol={b.symbol} size={32} />
                 <span className="text-[15px] font-semibold min-w-0" style={{ color: INK }}>
                   {b.symbol}
-                  {isTestToken(b.symbol) && (
-                    <span className="block text-[12.5px] font-medium" style={{ color: INK_3 }}>{TEST_TOKEN_NOTE}</span>
-                  )}
                 </span>
               </span>
               <span className="text-right">
@@ -697,158 +687,6 @@ function ToolCard({ title, children }: { title: string; children: React.ReactNod
       </h3>
       {children}
     </Card>
-  );
-}
-
-function IssueTokens({ disabled }: { disabled: boolean }) {
-  const tr = useT();
-  const { wallet } = useAztecWallet('');
-  const keys = wallet?.issuableTokens() ?? [];
-  const [amount, setAmount] = useState('1');
-  const [busy, setBusy] = useState(false);
-  if (!wallet || keys.length === 0) return null;
-  const key = keys[0];
-  const sym = symbolOf(key);
-  // Package 3: on Alpha, nothing is issued for testers while no distributor of HLC is recorded.
-  const distribution = ALPHA ? distributionDecision((mainnetRecord as { closedAlpha?: ClosedAlphaEntry }).closedAlpha) : { ok: true as const };
-  const blocked = distribution.ok ? '' : distribution.reasons[0];
-  const decimals = AZTEC_WALLET_CONFIG.tokens.find((t) => t.key === key)?.decimals ?? 18;
-  const run = async () => {
-    setBusy(true);
-    const id = toast.loading(tr("Issuing {amount} {sym} to your private balance. The proof is made on this device.", { amount, sym }));
-    try {
-      await wallet.issue(key, amount);
-      toast.success(tr("{amount} {sym} issued to your private balance.", { amount, sym }), { id });
-    } catch (err) {
-      toast.error(tr(humanError(err)), { id });
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <ToolCard title={tr("Issue {sym}", { sym })}>
-      <p className="mt-1 text-[14px] leading-relaxed" style={{ color: INK_2 }}>{tr("This account is the issuer of {sym} on Aztec Alpha. Issued tokens go to your private balance. At most 1,000 {sym2} per issue; the fee is paid in Fee Juice.", { sym, sym2: sym })}</p>
-      <div className="mt-3 flex gap-2">
-        <input
-          inputMode="decimal"
-          value={amount}
-          onChange={(e) => setAmount(cleanAmount(e.target.value, decimals))}
-          className="min-h-[48px] flex-1 min-w-0 rounded-2xl border-2 border-[#e8e8e6] px-4 text-[16px] tabular-nums outline-none focus:border-[#141900]"
-          aria-label={tr("Amount of {sym} to issue", { sym })}
-          style={{ color: INK }}
-        />
-        <button
-          type="button"
-          disabled={disabled || busy || !amount || !!blocked}
-          onClick={run}
-          className={`min-h-[48px] px-5 rounded-2xl bg-[#141900] text-white text-[15px] font-semibold disabled:bg-[#e8e8e6] disabled:text-[#626554] ${FOCUS}`}
-        >
-          {busy ? tr("Issuing…") : tr("Issue")}
-        </button>
-      </div>
-      {blocked && (
-        <div className="mt-2">
-          <Notice tone="bad">{blocked}</Notice>
-        </div>
-      )}
-    </ToolCard>
-  );
-}
-
-/** Operator only (#hlc-deploy): deploys the HLC Test Token and nothing else. Runbook: docs/alpha/HLC_REDEPLOY_RUNBOOK.md. */
-function DeployHlcTestToken({ disabled }: { disabled: boolean }) {
-  const tr = useT();
-  const { wallet } = useAztecWallet('');
-  const [busy, setBusy] = useState(false);
-  const [res, setRes] = useState<{ token: string; txHash?: string; resumed?: boolean } | null>(null);
-  const [err, setErr] = useState('');
-  if (!wallet) return null;
-  const run = async () => {
-    setBusy(true);
-    setErr('');
-    try {
-      const r = await wallet.deployHlcTestToken(HLC_TOKEN_META, (info) => setRes((x) => ({ ...x, ...info })));
-      setRes({ token: r.token, txHash: r.deployTx, resumed: r.resumed });
-      toast.success(r.resumed ? tr("Already deployed from this device: nothing was sent.") : tr("HLC Test Token deployed. Give the hash to the preflight."));
-    } catch (e) {
-      setErr(humanError(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <ToolCard title={tr("Deploy HLC Test Token (operator)")}>
-      <p className="mt-1 text-[14px] leading-relaxed" style={{ color: INK_2 }}>{tr("Deploys a standard Token named {name}, symbol {symbol}, {decimals} decimals, with this account as admin. One transaction, paid in Fee Juice. It issues nothing. Then copy the hash for the read-only preflight.", { name: tr(HLC_TOKEN_META.name), symbol: tr(HLC_TOKEN_META.symbol), decimals: tr(HLC_TOKEN_META.decimals) })}</p>
-      <div className="mt-2">
-        <PrimaryButton disabled={disabled} busy={busy} onClick={run}>
-          {busy ? tr("Deploying…") : tr("Deploy {name}", { name: HLC_TOKEN_META.name })}
-        </PrimaryButton>
-      </div>
-      {res?.token && <CopyKV k="Token" v={res.token} />}
-      {res?.txHash && <CopyKV k="Deploy hash" v={res.txHash} />}
-      {err && (
-        <div className="mt-2">
-          <Notice tone="bad">{err}</Notice>
-        </div>
-      )}
-    </ToolCard>
-  );
-}
-
-function FirstPayment({ disabled }: { disabled: boolean }) {
-  const tr = useT();
-  const { wallet } = useAztecWallet('');
-  const [to, setTo] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [log, setLog] = useState<{ step: string; token?: string; txHash?: string }[]>([]);
-  const [err, setErr] = useState('');
-  if (!wallet) return null;
-  const run = async () => {
-    setBusy(true);
-    setErr('');
-    setLog([]);
-    try {
-      await wallet.firstPaymentWithNewToken(
-        { ...HLC_TOKEN_META, mint: '1', pay: '0.10', to: to.trim() },
-        (step, info) => setLog((l) => [...l, { step, ...info }]),
-      );
-      toast.success(tr("First private payment settled on Aztec Alpha."));
-    } catch (e) {
-      setErr(humanError(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const done = log.filter((l) => l.txHash);
-  const token = log.find((l) => l.token)?.token;
-  return (
-    <ToolCard title={tr("First private payment (operator)")}>
-      <p className="mt-1 text-[14px] leading-relaxed" style={{ color: INK_2 }}>
-        {tr("Creates HLC with this account as issuer, issues 1 HLC to your private balance and pays 0.10 HLC privately to the address below. Three transactions, each paid in Fee Juice. Keep this tab open until all three settle.")}
-      </p>
-      <input
-        value={to}
-        onChange={(e) => setTo(e.target.value)}
-        placeholder={tr("Recipient Aztec address (0x… 64 characters)")}
-        className="mt-3 min-h-[48px] w-full rounded-2xl border-2 border-[#e8e8e6] px-4 text-[13.5px] font-mono outline-none focus:border-[#141900]"
-        aria-label={tr("Recipient Aztec address")}
-        style={{ color: INK }}
-      />
-      <div className="mt-2">
-        <PrimaryButton disabled={disabled || to.trim().length !== 66} busy={busy} onClick={run}>
-          {busy ? tr("Working: {value}…", { value: log[log.length - 1]?.step ?? 'starting' }) : tr("Create HLC and pay 0.10")}
-        </PrimaryButton>
-      </div>
-      {token && <CopyKV k="Token" v={token} />}
-      {done.map((l) => (
-        <CopyKV key={l.step + l.txHash} k={l.step === 'deploy' ? 'Hash 0 (token)' : l.step === 'mint' ? 'Hash 1 (issue)' : 'Hash 2 (payment)'} v={l.txHash!} />
-      ))}
-      {err && (
-        <div className="mt-2">
-          <Notice tone="bad">{err}</Notice>
-        </div>
-      )}
-    </ToolCard>
   );
 }
 

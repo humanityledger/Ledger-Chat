@@ -20,7 +20,7 @@ Fase 1. Documentos (un PR)
 • Guarda los Anexos I a IV en docs/legal/drafts/, cada uno con esta cabecera: «BORRADOR. No vigente hasta la firma del abogado (OD-8)».
 • Guarda el prompt maestro en docs/plan/prompts/05-gates-protocol.md.
 • Crea docs/GLOSSARY.md con dos listas:
-    ◦ términos canónicos: Aztec Network, Alpha, HLC Test Token, cUSDC (Clean USDC, de human.tech), Fee Juice, revisión interna de seguridad, no custodial, alpha cerrada, tester;
+    ◦ términos canónicos: Aztec Network, Alpha, token de prueba, cUSDC (Clean USDC, de human.tech), Fee Juice, revisión interna de seguridad, no custodial, alpha cerrada, tester;
     ◦ términos prohibidos: la lista de la fase 0, con una excepción permitida por término si la hay. Por ejemplo, «burn» dentro de código Noir.
 • Crea docs/README.md como índice único de documentación, agrupado en decisiones, runbooks, legal, preparación de mainnet, ADR y prompts.
 • Cada documento lleva una cabecera de 4 líneas: estado, fecha, dueño y fuente de verdad.

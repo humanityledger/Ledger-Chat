@@ -5,7 +5,7 @@
  * read-only, with the storage slots taken from the artifact itself (never assumed). In the
  * Token of @aztec-labs/noir-contracts.js the three are PublicImmutable values set by the
  * constructor; name and symbol are FieldCompressedString (up to 31 bytes packed big-endian in
- * one field). The read-only preflight uses this to confirm what a deployed HLC is called.
+ * one field). The read-only preflight uses this to confirm what a deployed token is called.
  */
 import { storageSlot } from '../protocol/metrics';
 

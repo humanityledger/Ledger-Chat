@@ -88,7 +88,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   set by the beta status and redeem routes, checked by the middleware against the session wallet.
   Signed out goes to /connect; signed in without a pass goes to /beta.
 - Settings > Payments: Transaction history lists the private wallet's own activity and exports it
-  as CSV; HLC is no longer listed on Aztec Alpha and the texts name cUSDC.
+  as CSV; the test token is no longer listed on Aztec Alpha and the texts name cUSDC.
 - /beta: the capacity pill stays on one line ("99 of 100 left").
 - Landing: the low-resolution wall photo is no longer used; screens sit in the high-resolution
   photos, alternating; the file screen no longer squeezes its text.
@@ -110,7 +110,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   receive of that transaction, token and amount; a chat message alone never marks it paid.
 - Beta mutations accept JSON only. Escrows and streams refuse cUSDC while their contracts have no
   external audit. A direct payment on Alpha never exceeds 100 tokens, whatever the cap.
-- `cusdcPublic.enabled` (off) replaces HLC with cUSDC for everyone once the contract is confirmed,
+- `cusdcPublic.enabled` (off) replaces the test token with cUSDC for everyone once the contract is confirmed,
   the slot and its cap are configured. CUSDC_GATES are unchanged.
 - Private wallet: a clearer "How it works" card, the open card first, and no dashes in its texts.
 
@@ -125,7 +125,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Private payment form: a cUSDC payment stops before the proof when the recipient is not in the beta
   (`/api/beta/cusdc/member`) or the amount is above the private balance. A request whose payment
   failed opens again. Rate limits from the Aztec network have their own message.
-- Settings > Payments opens with "What works today": public tips, private HLC payments on Aztec
+- Settings > Payments opens with "What works today": public tips, private test-token payments on Aztec
   Alpha, and the closed cUSDC beta with the person's own state.
 - `docs/beta/CUSDC_BETA.md`: generating and assigning codes, the gate, the payment flow, the first
   real transfer between two beta wallets, limitations and external dependencies.
@@ -380,9 +380,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Closed alpha gates and one source of truth (19 November 2026)
 
-- HLC is a test token with no monetary value (PA-1). The token model is withdrawn, and the wallet labels HLC a test token. A new instance named "HLC Test Token" is prepared for the operator to deploy (`docs/alpha/HLC_REDEPLOY_RUNBOOK.md`). The read-only preflight checks the on-chain name.
+- The test token has no monetary value (PA-1), the wallet says so, and the token model is withdrawn. The read-only preflight checks the on-chain name.
 - No route claims "Humanity Ledger Corporation". The unused paid-API routes are removed.
-- HLC cannot be distributed until `closedAlpha.distributor` records who distributes it (MiCA art. 4(1)(a)).
+- The test token cannot be distributed until `closedAlpha.distributor` records who distributes it (MiCA art. 4(1)(a)).
 - Tester admission needs the signed terms (three boxes, hashed) and the operator's sanctions and age checks. These fields are deleted 6 months after the alpha.
 - Fee Juice grants to testers are recorded within a budget and checked on the network, with a CSV export for the tax adviser.
 - cUSDC has four more gates, and the wallet never lists it while any gate is unmet.
@@ -499,7 +499,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fee above `maxFeeShareBps` of the amount (finding T-5). Real only in tests: `test/unit/protocol/fees.test.ts`.
 - `docs/protocol/FEE_CONTRACT_SPEC.md`: where the fee is taken, the fee note, why the schedule is a compiled
   constant (class ID), test vectors, acceptance criteria and the decisions still open (D-1 to D-5).
-- `docs/TOKENOMICS.md` and `docs/MAINNET_READINESS.md`: next engineering and operator steps for launch condition 1.
+- `docs/MAINNET_READINESS.md`: next engineering and operator steps for launch condition 1.
 
 ### Launch audit (14 November 2026)
 - Calls: the Dockerfile now passes `NEXT_PUBLIC_PEERJS_HOST` / `_KEY` / `_PORT` / `_PATH` to the build. Before, the variables set on Railway never reached the bundle and every call used the public PeerJS cloud. Hanging up releases the camera and microphone before the hang-up message is sent.
@@ -512,11 +512,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Calls: `/api/calls/ice` reuses one set of Cloudflare TURN credentials per server instance for half their lifetime (concurrent requests share one upstream call) instead of asking Cloudflare on every call, and has its own rate limit (30 a minute per account or IP).
 
 ### Launch on Aztec Alpha
-- **14 November 2026: first private payment from Ledger Chat on Aztec Alpha.** 0.10 HLC, transfer `0x1eb2bb76…40a5`, checkpointed in L2 block 29012; HLC `0x1f49571a…24e5` deployed in block 28992; both confirmed by the mainnet preflight run 43583640304. STATUS, README, the protocol specification and the Aztec dossier no longer say "testnet only".
+- **14 November 2026: first private payment from Ledger Chat on Aztec Alpha.** 0.10 test tokens, transfer `0x1eb2bb76…40a5`, checkpointed in L2 block 29012; the test token `0x1f49571a…24e5` deployed in block 28992; both confirmed by the mainnet preflight run 43583640304. STATUS, README, the protocol specification and the Aztec dossier no longer say "testnet only".
 - NLnet proposal `2027-01-04e` submitted (€40,000, deliverables D-1 to D-5). Under review.
 - Landing page, still white (a Light / Dark switch in the hero offers dark, remembered per device): live-on-Alpha hero, the on-chain record, an interactive four-layer stack, a playground to try themes, wallpapers, bubbles and stickers, and where it runs today (web app on iPhone, Android and desktop; App Store and Google Play marked "Soon").
 - Phone mockups show the real themes, wallpapers and bubble styles, the sticker picker with a scene, and the verified Aztec address (G7) on the payment chat.
-- HLC launch conditions carry their next step (`LAUNCH_CONDITIONS[].next`, docs/TOKENOMICS.md); none of conditions 1 to 4 is met.
+- The launch conditions of the token model, since withdrawn, carry their next step (`LAUNCH_CONDITIONS[].next`); none of conditions 1 to 4 is met.
 
 ### Chat appearance and stickers
 - **Appearance studio** (Settings → Chat appearance, and Appearance inside a chat): one place with a live preview and three tabs. **40 colour themes** in six families (every pair contrast-tested to WCAG AA), **59 wallpapers** in six families (soft colours, gradients, mesh, patterns, doodles and illustrated scenes, all drawn on the device, nothing downloaded) and **14 bubble styles** (classic tail, soft, elevated, gradient, aurora, glow, glass, tinted…). A chat can keep its own wallpaper; on dark wallpapers the time under messages turns light.
@@ -530,14 +530,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Aztec Alpha (mainnet)
 - **Found 11 November 2026:** the Dockerfile declared no `ARG`, so Railway never passed `NEXT_PUBLIC_AZTEC_*` to `next build`. Every production build used the defaults (Aztec test network, no tokens), although the Alpha variables were set in Railway. The `ARG` lines are added; merging them is what switches production to Alpha.
 - `scripts/aztec/check-alpha-config.mjs` runs before `next build` and checks `NEXT_PUBLIC_AZTEC_TOKENS` and `NEXT_PUBLIC_AZTEC_AGREEMENT_CAPS` against `deployments/aztec-mainnet.json` (mode `strict` in the Dockerfile: a mismatch fails the build and the running deployment stays).
-- The operator's token HLC ("Humanity Ledger Corp.", 6 decimals) is recorded in `deployments/aztec-mainnet.json`. The mainnet preflight now reads each token's deploy transaction and block and runs `checkTokenInstance`; for HLC it confirmed L2 block 24544 and class `0x067df4dd…91e0`.
+- The operator's test token ("Humanity Ledger Corp.", 6 decimals) is recorded in `deployments/aztec-mainnet.json`. The mainnet preflight now reads each token's deploy transaction and block and runs `checkTokenInstance`; for the test token it confirmed L2 block 24544 and class `0x067df4dd…91e0`.
 - On Alpha the wallet opens with Fee Juice only; Shield, Unshield and Send appear once a token is configured (#40). The chat payment message names the token's symbol, never its internal slot (#40).
 - In-app texts name the network: agreement cards, the wallet's first-open note and empty activity, the stream panel, and the chat menus no longer say "Aztec test network" on Alpha.
 - Agreements stay off on Alpha: no escrow or stream class is deployed or recorded there.
 - **Private wallet storage fixed:** the PXE and wallet stores were opened in the same OPFS pool (`.aztec-kv`); with kv-store 6.0.0 the second open always failed (`pool ".aztec-kv" is already in use by another store instance`). Each store now has its own pool, and the sign-out wipe finds them again (#43).
 - The PIN pad no longer flashes before the chat when the PIN screen is off (#43).
 - No dead ends on Alpha: the Fee Juice bridge is offered in the wallet panel when the account waits for Fee Juice, the Fee Juice balance is always shown with an Add button, a failed balance read never undoes an open wallet or a confirmed payment, and an unconfirmed transaction stays pending instead of failed.
-- Test-network wording removed from the in-app wallet, payment and agreement flow; the send forms show the token's symbol (HLC) (#41, #42).
+- Test-network wording removed from the in-app wallet, payment and agreement flow; the send forms show the token's symbol (#41, #42).
 
 ## [1.0.0] - 2026-10-20
 

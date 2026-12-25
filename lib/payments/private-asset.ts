@@ -1,7 +1,7 @@
 /**
  * lib/payments/private-asset.ts: the token private payments use on Aztec Alpha, in words. cUSDC:
  * for members of the closed beta, or for everyone once the operator turns that on
- * (lib/payments/cusdc-public.ts). HLC, the test token, is no longer listed on Alpha.
+ * (lib/payments/cusdc-public.ts).
  */
 import { CUSDC_PUBLIC } from '@/lib/aztec/wallet/config';
 

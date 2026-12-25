@@ -37,7 +37,7 @@ describe('no company that does not exist (package 2)', () => {
 
   it('emails sign with the trading name and link the legal notice, which names the provider (23 Dec 2026)', () => {
     const html = letterHtml({ label: 'a', title: 'b', body: ['c'] });
-    expect(html).toContain('Humanity Ledger · <a href="https://ledgerchat.org/docs/legal-notice"');
+    expect(html).toContain('Ledger Chat · <a href="https://ledgerchat.org/docs/legal-notice"');
     expect(html).not.toMatch(/S\.L\.|Ltd|Inc\.|Foundation/);
     expect(fs.readFileSync('lib/email.ts', 'utf8')).toMatch(/html: letterHtml\(letter\)/);
   });

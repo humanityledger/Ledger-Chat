@@ -45,7 +45,7 @@
 - **Consecuencia:** Cero rigor criptográfico, riesgo de fraude y desinformación al usuario.
 - **Remediación (H-008 / I-017):**
   - Purga de claves `ledger_zk_*` en navegadores.
-  - Consulta estricta mediante el contrato de token real (`TokenContract` de `noir-contracts.js` para HLC y AIP-20 de `aztec-standards` para cUSDC, clase fijada) a través del PXE del cliente (`EmbeddedWallet`).
+  - Consulta estricta mediante el contrato de token real (`TokenContract` de `noir-contracts.js` para el token de prueba y AIP-20 de `aztec-standards` para cUSDC, clase fijada) a través del PXE del cliente (`EmbeddedWallet`).
 
 ---
 

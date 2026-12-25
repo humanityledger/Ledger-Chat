@@ -20,11 +20,11 @@ Humanity Ledger (Ledger Chat) is a messaging application with private payments o
 | Fact | Record |
 |---|---|
 | Network | Aztec Alpha, L1 chain 1. Client build requires `NEXT_PUBLIC_AZTEC_NETWORK=alpha` and `NEXT_PUBLIC_AZTEC_ALPHA_ENABLED=true` |
-| HLC | `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5`, deployed L2 block 28992. The earlier HLC `0x2cd0f377…e55d` is do-not-use |
-| First private payment from Ledger Chat | 14 November 2026. Transfer `0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5`, L2 block 29012, 0.10 HLC. Preflight run 43583640304. Sender and recipient were both operator accounts |
-| Later the same day | 0.9 HLC in block 29771; a new-account path in blocks 29921 and 29923. Still operator accounts |
+| Test token | `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5`, deployed L2 block 28992. The earlier test token `0x2cd0f377…e55d` is do-not-use |
+| First private payment from Ledger Chat | 14 November 2026. Transfer `0x1eb2bb76ae52d876e0ef8e107bf9de5b83ce9cb42850a1a1a938cae3c24040a5`, L2 block 29012, 0.10 test tokens. Preflight run 43583640304. Sender and recipient were both operator accounts |
+| Later the same day | 0.9 test tokens in block 29771; a new-account path in blocks 29921 and 29923. Still operator accounts |
 | What is public | The fee payer and the fee. Sender, recipient and amount of the private transfer are not visible |
-| Fees since 15 November 2026 | Each account pays its own Fee Juice (the user bridges it, or a contact bridges it through `/fees`). Ledger Chat sponsors nothing. `/api/aztec/sponsor` answers 410. The protocol fee is in the PrivateEscrow and PaymentStream source. Since 18 November 2026 the source runs it with a zero schedule for the closed alpha (no protocol fee, OD-7) and a maximum of 100 HLC per agreement (OD-2). The current classes, not deployed, are the entries with `tracksCurrentArtifact: true` in `deployments/aztec-testnet.json` (this file no longer repeats their ids). The treasury in the source is `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed`, designated by the operator on 17 November 2026 (created on Aztec Alpha, L2 block 33001). It is not the 4-of-7 multisig, and with no fee it receives nothing. There is no external audit. Two LedgerSponsor instances exist on Alpha and nothing in the app calls them (`docs/MAINNET_READINESS.md`) |
+| Fees since 15 November 2026 | Each account pays its own Fee Juice (the user bridges it, or a contact bridges it through `/fees`). Ledger Chat sponsors nothing. `/api/aztec/sponsor` answers 410. The protocol fee is in the PrivateEscrow and PaymentStream source. Since 18 November 2026 the source runs it with a zero schedule for the closed alpha (no protocol fee, OD-7) and a maximum of 100 test tokens per agreement (OD-2). The current classes, not deployed, are the entries with `tracksCurrentArtifact: true` in `deployments/aztec-testnet.json` (this file no longer repeats their ids). The treasury in the source is `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed`, designated by the operator on 17 November 2026 (created on Aztec Alpha, L2 block 33001). It is not the 4-of-7 multisig, and with no fee it receives nothing. There is no external audit. Two LedgerSponsor instances exist on Alpha and nothing in the app calls them (`docs/MAINNET_READINESS.md`) |
 
 ### Agreements, L1, communities
 
@@ -51,7 +51,7 @@ Provisional positions are in [`docs/AZTEC_DECISIONS.md`](AZTEC_DECISIONS.md). No
 
 ### Fee contract — Phase 0 only
 
-[`docs/protocol/FEE_CONTRACT_SPEC.md`](protocol/FEE_CONTRACT_SPEC.md) is the specification. On 16 November 2026 the operator authorized sections 6 and 8 as the baseline: fee on settlement in the agreement’s private token, no in-circuit buyback or oracle, 100% of the fee to a treasury address that does not exist yet, the D5 constants as written, no owner or pause on the Aztec class. That baseline is in the `PrivateEscrow` and `PaymentStream` source. Aztec 6.0.0 compiled it. TXE from inside each crate: escrow 19 passed, streams 29 passed. (Superseded, 18 November 2026: those classes, `0x1770…` and `0x2c22…`, were compiled with a zero treasury and are history in `deployments/aztec-testnet.json`. The source then carried the designated treasury from 17 November. Since 18 November it runs the closed-alpha zero schedule; D-1 to D-5 are the base for after the alpha, option A.) Nothing was deployed. A documentary skeleton remains [`docs/protocol/fee-router-skeleton/`](protocol/fee-router-skeleton/README.md). Launch condition 1 of `docs/TOKENOMICS.md` is unmet. There is no external audit. Q1–Q10 stay OPEN. R8 has not been run. `communityMls` stays false.
+[`docs/protocol/FEE_CONTRACT_SPEC.md`](protocol/FEE_CONTRACT_SPEC.md) is the specification. On 16 November 2026 the operator authorized sections 6 and 8 as the baseline: fee on settlement in the agreement’s private token, no in-circuit buyback or oracle, 100% of the fee to a treasury address that does not exist yet, the D5 constants as written, no owner or pause on the Aztec class. That baseline is in the `PrivateEscrow` and `PaymentStream` source. Aztec 6.0.0 compiled it. TXE from inside each crate: escrow 19 passed, streams 29 passed. (Superseded, 18 November 2026: those classes, `0x1770…` and `0x2c22…`, were compiled with a zero treasury and are history in `deployments/aztec-testnet.json`. The source then carried the designated treasury from 17 November. Since 18 November it runs the closed-alpha zero schedule; D-1 to D-5 are the base for after the alpha, option A.) Nothing was deployed. A documentary skeleton remains [`docs/protocol/fee-router-skeleton/`](protocol/fee-router-skeleton/README.md). Launch condition 1 of the withdrawn token model is unmet. There is no external audit. Q1–Q10 stay OPEN. R8 has not been run. `communityMls` stays false.
 
 ### Fee Contract — Alpha readiness (16 November 2026; status of 18 November in `docs/alpha/OPERATOR_DECISIONS.md`)
 
@@ -63,7 +63,7 @@ The fee baseline is in the source. It is not deployable on Alpha.
 | TXE | `aztec test` inside each crate, 16 November 2026 with the zero placeholder, and again on 17 November 2026 with the designated treasury ("Aztec contracts" run 44061471400): PrivateEscrow 19 passed, PaymentStream 29 passed, IdentityCredential 20 passed |
 | Class ids | The current ones are the entries of `deployments/aztec-testnet.json` with `tracksCurrentArtifact: true`, `status: not-deployed` and `address: null`, computed with `getContractClassFromArtifact` from the committed artifacts. On 17 November those were PrivateEscrow `0x2ade…04c6` and PaymentStream `0x0251…777b` (run 44063139479). PaymentStream became `0x07e2…cca7` on 18 November (IA-01, run 44199682089), and both change again with the closed-alpha classes (18 November). The zero-treasury classes `0x177021740d92d13f78e3f96a5bd3447eeb268cb6e9073e88832d14856b66e0ee` and `0x2c22f32674231c50fe77c970d5f604f9a5bd60f9dd800bd575c1f6f89eba1ae3` stay in the record with `tracksCurrentArtifact: false`; the client refuses them |
 | TREASURY | Current classes and source since 17 November 2026: `0x177395a38df8c95a572d3e7591240312b2fddbaf14d294d9e1443f3b0d55faed`, designated by the operator, created on Aztec Alpha in L2 block 33001, Fee Juice bridged from `0x1Ba9c5cC429Ac7B8742F58c0215D6D58c009f675`. It is not the 4-of-7 multisig. Nothing is held in `deployments/aztec-pending-recompile.json` |
-| External audit | None. `audit` is `null` in `deployments/aztec-mainnet.json`; the HLC token model and its launch conditions were withdrawn on 19/11/2026 (PA-1) |
+| External audit | None. `audit` is `null` in `deployments/aztec-mainnet.json`; the token model and its launch conditions were withdrawn on 19/11/2026 (PA-1) |
 | Alpha | Not deployable until both blockers below are resolved. Nothing in this section was sent on Alpha |
 
 Two blockers, both open:
@@ -79,7 +79,7 @@ These are recommendations aligned with Aztec Labs Path A. They are not decisions
 
 | Topic | Recommendation | Status |
 |---|---|---|
-| TREASURY | An Aztec account controlled by the 4-of-7 treasury multisig in launch condition 3 of `docs/TOKENOMICS.md`. Do not deploy until that account exists. Do not invent an address. Do not use the zero placeholder as a treasury | Pending acceptance by the operator |
+| TREASURY | An Aztec account controlled by the 4-of-7 treasury multisig in launch condition 3 of the withdrawn token model. Do not deploy until that account exists. Do not invent an address. Do not use the zero placeholder as a treasury | Pending acceptance by the operator |
 | External audit | Meet launch condition 1 before any deploy of this fee class on Alpha. Do not skip the external audit | Pending acceptance by the operator |
 | Q1–Q10 | Leave them OPEN until Aztec Labs answers or the operator writes an explicit decision. Do not close them unilaterally | Pending acceptance by the operator |
 | R8 | When the operator authorizes it, run Annex B with two accounts that are not the same operator account. Do that before treating the Alpha flow as fully validated | Pending acceptance by the operator |
@@ -94,7 +94,7 @@ Note, 17 November 2026: The operator designated `0x177395a38df8c95a572d3e7591240
 | # | Point | Action required of the operator | Current state |
 |---|---|---|---|
 | 1 | TREASURY address | Provide the Aztec address of the 4-of-7 multisig. Until that address exists, the contract is not deployed | Designated address `0x1773…faed` in the source since 17 Nov (not the multisig). Since 18 Nov the alpha charges no fee (OD-7), so it receives nothing; D-4 is decided again before any fee |
-| 2 | External audit (launch condition 1) | Authorize and complete an external audit before any deploy on Alpha | Not met. On 18 Nov 2026 the operator authorized in writing a closed alpha without external audit (OD-10): escrow and streams, HLC only, at most 20 testers and 100 HLC per agreement. The portal waits for an external review |
+| 2 | External audit (launch condition 1) | Authorize and complete an external audit before any deploy on Alpha | Not met. On 18 Nov 2026 the operator authorized in writing a closed alpha without external audit (OD-10): escrow and streams, the test token only, at most 20 testers and 100 test tokens per agreement. The portal waits for an external review |
 | 3 | Q1–Q10 | Confirm that they stay OPEN, or mark a specific posture as definitive | OPEN |
 | 4 | R8 execution | Authorize execution of the Annex B procedure with two distinct accounts, neither of them the operator account | Documented, not executed |
 | 5 | `communityMls` | Authorize activation only once the checklist in `docs/communities/R17_ACCEPTANCE.md` is met and a test community is named | `false` |
@@ -148,8 +148,8 @@ No row below is an Aztec decision. There is no transaction here between two peop
 | Swipe reveals actions and does not run them | `components/chat/SwipeableConversationRow.tsx` | `test/unit/chat/session8-guards.test.ts` (source check: no automatic archive or pin) |
 | Studio closed | `app/studio/page.tsx`, `middleware.ts` | Same file: the page does not import the studio; `/api/studio/` returns `STUDIO_LOCKED` |
 | Payment card: failed step and Fee Juice text | `components/zk/PaymentProgress.tsx` | Same file: `feeJuiceGuidance` for an insufficient-fee error. Not a live payment |
-| Settings copy (HLC, Fee Juice, local handle, TURN not assumed) | `components/chat/LedgerSettingsFull.tsx` | Reading the strings. No separate test |
-| Fee baseline compiled, class ids recorded, not deployed | `contracts/aztec/escrow`, `contracts/aztec/streams`, `deployments/aztec-testnet.json` | TXE 17 November 2026 with the designated treasury: escrow 19 passed, streams 29 passed. Classes then `0x2ade…04c6` and `0x0251…777b`; closed alpha of 18 Nov 2026 (no fee, at most 100 HLC): `0x165090de7e22e636ed3c392069f26895eca9600c5355d5766265b84d59c6f143` and `0x0f2ba459de8636b73e86365de0d9a8d775b3b82bc47f39333dd17deeef6fc1e3`; current since the 6 December 2026 review (same limits, M-3 note selection): `0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f` and `0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20`, status `not-deployed`, address null. Not an audit |
+| Settings copy (the test token, Fee Juice, local handle, TURN not assumed) | `components/chat/LedgerSettingsFull.tsx` | Reading the strings. No separate test |
+| Fee baseline compiled, class ids recorded, not deployed | `contracts/aztec/escrow`, `contracts/aztec/streams`, `deployments/aztec-testnet.json` | TXE 17 November 2026 with the designated treasury: escrow 19 passed, streams 29 passed. Classes then `0x2ade…04c6` and `0x0251…777b`; closed alpha of 18 Nov 2026 (no fee, at most 100 test tokens): `0x165090de7e22e636ed3c392069f26895eca9600c5355d5766265b84d59c6f143` and `0x0f2ba459de8636b73e86365de0d9a8d775b3b82bc47f39333dd17deeef6fc1e3`; current since the 6 December 2026 review (same limits, M-3 note selection): `0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f` and `0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20`, status `not-deployed`, address null. Not an audit |
 | R-17 stays off | `test/communities/r17-acceptance.test.ts` guard; `docs/communities/R17_ACCEPTANCE.md` checklist | The guard fails if `app/`, `components/` or `lib/` writes `communityMls` true. Schema default remains false |
 
 Commands that reproduce the rows which are unit tests:
@@ -160,7 +160,7 @@ npx vitest run test/unit/aztec/no-sponsorship.test.ts test/communities/r17-accep
 
 ### Annex B — Procedure for R8 (not run)
 
-This is the procedure for one private HLC payment on Aztec Alpha between two people who are not the operator. It was not executed. It contains no transaction hash and no L2 block for R8. Writing those in later does not close Q1–Q10 and does not confirm D-1–D-5.
+This is the procedure for one private test-token payment on Aztec Alpha between two people who are not the operator. It was not executed. It contains no transaction hash and no L2 block for R8. Writing those in later does not close Q1–Q10 and does not confirm D-1–D-5.
 
 The known operator account, which must not be either party, is `0x1Ba9c5cC429Ac7B8742F58c0215D6D58c009f675` (`docs/MAINNET_READINESS.md`, R1). Payments already recorded there (blocks 29012, 29771, 29921, 29923) are operator-to-operator and do not count.
 
@@ -170,7 +170,7 @@ The known operator account, which must not be either party, is `0x1Ba9c5cC429Ac7
 2. Two separate browsers or devices. Not two tabs of one profile: the private wallet store is per browser. A desktop profile and a phone, or two browser profiles, are enough.
 3. Production Ledger Chat built for Alpha: `NEXT_PUBLIC_AZTEC_NETWORK=alpha` and `NEXT_PUBLIC_AZTEC_ALPHA_ENABLED=true`. The screen says Aztec Alpha. If it says the test network, stop.
 4. Each account holds enough AZTEC on Ethereum mainnet to bridge Fee Juice. The wallet shows the minimum from the node before the first account deployment. Bridge at least that amount. A later private send is paid from the Fee Juice already on the Aztec account. The recipient needs their own Fee Juice to deploy their account and open the wallet. Ledger Chat does not sponsor this. `/api/aztec/sponsor` answers 410.
-5. HLC on Alpha is `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5`. Do not use the retired token `0x2cd0f377…e55d`. The sender needs a private HLC balance. The operator may issue a small amount to A’s Aztec address first. Archive that issuance hash on its own line. It is not the R8 payment, even if it is included in a block. The recorded Alpha per-payment cap for HLC is 1000 HLC (`docs/MAINNET_READINESS.md`). Send 0.01 HLC. If the wallet refuses the amount, stop and write down the refusal. Do not raise the cap for this run.
+5. The test token on Alpha is `0x1f49571a48699da4e70e1b7dbc5afcea5bb712f7b2cfaf432353e694851e24e5`. Do not use the retired token `0x2cd0f377…e55d`. The sender needs a private test-token balance. The operator may issue a small amount to A’s Aztec address first. Archive that issuance hash on its own line. It is not the R8 payment, even if it is included in a block. The recorded Alpha per-payment cap for the test token is 1000 test tokens (`docs/MAINNET_READINESS.md`). Send 0.01 test tokens. If the wallet refuses the amount, stop and write down the refusal. Do not raise the cap for this run.
 6. Agreements (escrow, streams) stay off. This run is a direct private transfer only.
 
 #### 2. Per account: SIWE, Aztec account, wallet, address
@@ -191,20 +191,20 @@ On Alpha a private payment is sent only to an address the client has verified (G
 3. Optional check, outside the chat: read the address aloud or on a second channel and compare it to the card. If a second address appears, the product keeps the first pin and warns. Do not send until the card for the address you intend says verified.
 4. If the send control stays disabled, stop. Forcing a payment around that check is out of this procedure.
 
-#### 4. Build and send the private HLC payment
+#### 4. Build and send the private test-token payment
 
 A pays B. B does not need to send a transaction for the payment itself.
 
-1. In the direct conversation, or in the private wallet’s send form, choose HLC, amount 0.01, recipient = B’s verified Aztec address.
-2. The fee is Fee Juice from A’s Aztec account. It is public: the fee payer and the fee amount are visible. The HLC amount and the two parties are not.
+1. In the direct conversation, or in the private wallet’s send form, choose the test token, amount 0.01, recipient = B’s verified Aztec address.
+2. The fee is Fee Juice from A’s Aztec account. It is public: the fee payer and the fee amount are visible. The test token amount and the two parties are not.
 3. The proof is made on A’s device (PXE, UltraHonk). Leave the tab open until the payment card leaves “Making the proof on this device”.
 4. Submit once. If it fails before a hash exists, use the failure rules below. Do not send a second payment “in case”.
 
 #### 5. After inclusion
 
 1. On A’s activity list, wait until the payment is settled, not pending. Copy the transaction hash and the L2 block number from that row. The hash is `0x` plus 64 hex characters. The block is the L2 block, not an Ethereum block. Open the same hash in the Aztec explorer and check that the two strings match character for character. Do not type the hash from memory.
-2. On that explorer transaction, confirm the body has note hashes, nullifiers, and a public fee payment. Do not expect the explorer to show 0.01 HLC, A’s Aztec address, or B’s Aztec address as the private parties. A nullifier is not an identity; record that nullifiers are present, and copy a nullifier only if the explorer shows it as part of this transaction.
-3. On B’s device, open the private wallet and sync. B’s private HLC balance increases by 0.01. That balance is read from B’s notes on that device. A screenshot of B’s balance is part of the evidence. The explorer will not show it.
+2. On that explorer transaction, confirm the body has note hashes, nullifiers, and a public fee payment. Do not expect the explorer to show 0.01 test tokens, A’s Aztec address, or B’s Aztec address as the private parties. A nullifier is not an identity; record that nullifiers are present, and copy a nullifier only if the explorer shows it as part of this transaction.
+3. On B’s device, open the private wallet and sync. B’s private test-token balance increases by 0.01. That balance is read from B’s notes on that device. A screenshot of B’s balance is part of the evidence. The explorer will not show it.
 4. If A is settled and B does not see the note, leave the wallet open and sync again before treating the payment as failed. Note discovery is the standard PXE sync (Q10 is still OPEN). Do not send the 0.01 again while the first transaction is pending or already settled.
 
 #### 6. What to archive
@@ -219,7 +219,7 @@ When a run actually happens, add one record. Do not invent it in advance.
 | Account-deployment hashes, if this session created the accounts | Activity list |
 | R8 transaction hash and L2 block | A’s settled activity row, same hash on the explorer |
 | Nullifiers | “Present” on that explorer transaction, plus the value only if it is shown there |
-| Recipient | Note that B’s wallet showed +0.01 HLC after sync, with a screenshot |
+| Recipient | Note that B’s wallet showed +0.01 test tokens after sync, with a screenshot |
 | Preflight | Optional. A later read-only “Aztec mainnet preflight” run id, if one has read this hash. This annex does not name a run |
 
 Suggested place to write that record later: `deployments/aztec-mainnet.json` under a new key `r8TwoPartyPayment`, and a short paragraph in `docs/MAINNET_READINESS.md` next to R8. Until that record exists, R8 stays open and this annex stays “not run”.
@@ -233,7 +233,7 @@ Leave this table empty until that run. Do not fill it from the operator payments
 | Ethereum address of B | |
 | Aztec address of A | |
 | Aztec address of B | |
-| HLC issuance hash, if any (not R8) | |
+| test-token issuance hash, if any (not R8) | |
 | Account-deployment hashes | |
 | R8 transaction hash | |
 | L2 block | |
@@ -247,9 +247,9 @@ Success, all of these:
 
 - A and B are two Ethereum accounts, neither the operator.
 - Both Aztec addresses were verified in the DM before the send.
-- One private transfer of 0.01 HLC is settled in an L2 block. Hash and block are written down from the chain, not from memory.
+- One private transfer of 0.01 test tokens is settled in an L2 block. Hash and block are written down from the chain, not from memory.
 - The explorer shows note hashes, nullifiers, and a public fee. It does not show the amount or the parties.
-- B’s own wallet shows the 0.01 HLC after sync.
+- B’s own wallet shows the 0.01 test tokens after sync.
 
 Failure, stop and record the reason. Do not retry blindly:
 
@@ -261,7 +261,7 @@ Failure, stop and record the reason. Do not retry blindly:
 | A hash exists and the row stays pending | Wait. Do not send again until the wallet says to check before sending again |
 | Settled on A, B’s balance unchanged after a full sync | Record the hash and block. Do not send a second payment. This is the open note-discovery case (Q10), not a second transfer |
 | The two Ethereum addresses are the operator, or they are the same account | The payment can be real and still does not close R8 |
-| The screen is not Alpha, or the token is not the HLC address in section 1 | Stop. Wrong network or retired token |
+| The screen is not Alpha, or the token is not the test token address in section 1 | Stop. Wrong network or retired token |
 
 ### Annex C — Automated test results, 16 November 2026
 
@@ -314,7 +314,7 @@ Same day. No production contract was added. No Alpha payment. Not an external au
 
 ## Estado de completitud — 16 noviembre 2026
 
-Nothing in this file is an external audit. The fee is in the escrow and stream source. TXE on 17 November 2026 passed with the designated treasury: PrivateEscrow 19, PaymentStream 29. The current class ids, not deployed, are the closed-alpha ones after the 6 December 2026 security review: PrivateEscrow `0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f`, PaymentStream `0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20` (no protocol fee, at most 100 HLC; they supersede `0x165090de7e22e636ed3c392069f26895eca9600c5355d5766265b84d59c6f143` and `0x0f2ba459de8636b73e86365de0d9a8d775b3b82bc47f39333dd17deeef6fc1e3` of 18 November 2026). Sections 6 and 8 are the fee base for after the alpha (option A). Q1–Q10 stay OPEN. R8 has no hash. `communityMls` stays false. TREASURY is the designated address above, not the 4-of-7.
+Nothing in this file is an external audit. The fee is in the escrow and stream source. TXE on 17 November 2026 passed with the designated treasury: PrivateEscrow 19, PaymentStream 29. The current class ids, not deployed, are the closed-alpha ones after the 6 December 2026 security review: PrivateEscrow `0x279d857a64b883b16116630336e1ec123dc803f2ee5477d3ba6755b04a76964f`, PaymentStream `0x0e171e5187af0944698412525be619cad53fc7f412b6dd69ee8959aede127d20` (no protocol fee, at most 100 test tokens; they supersede `0x165090de7e22e636ed3c392069f26895eca9600c5355d5766265b84d59c6f143` and `0x0f2ba459de8636b73e86365de0d9a8d775b3b82bc47f39333dd17deeef6fc1e3` of 18 November 2026). Sections 6 and 8 are the fee base for after the alpha (option A). Q1–Q10 stay OPEN. R8 has no hash. `communityMls` stays false. TREASURY is the designated address above, not the 4-of-7.
 
 | Bucket | What |
 |---|---|
