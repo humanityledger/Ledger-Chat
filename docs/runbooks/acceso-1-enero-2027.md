@@ -2,7 +2,7 @@
 
 A las 23:59:59 UTC del 31 de diciembre termina, sola, la entrada temporal con wallet de Ethereum. No hay que desplegar nada. Conviene **no fusionar nada desde las 18:00 UTC del 31 hasta esta comprobación**.
 
-**El chat no se cierra a nadie.** Desde el 18 de diciembre se chatea sin documento (`NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on`), y esa fecha no lo cambia. Lo que pasa a exigir ZKPassport es entrar en la beta de pagos (`/beta`); enviar cUSDC ya lo exigía. Ensayado el 25-12-2026 con el reloj movido y los interruptores de producción: [`VERIFICATION_2026-12-25_UNO_DE_ENERO.md`](../audit/VERIFICATION_2026-12-25_UNO_DE_ENERO.md).
+**El chat no se cierra a nadie.** Desde el 18 de diciembre se chatea sin documento (`NEXT_PUBLIC_CHAT_WITHOUT_DOCUMENT=on`), y esa fecha no lo cambia. Lo que pasa a exigir ZKPassport es entrar en la beta de pagos (`/beta`); enviar cUSDC ya lo exigía. Ensayado el 25-12-2026 con el reloj movido y los interruptores de producción: [el ensayo](../audit/VERIFICATION_2026-12-25_UNO_DE_ENERO.md).
 
 | Quién | El chat | La private wallet | `/beta` |
 |---|---|---|---|
