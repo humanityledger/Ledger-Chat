@@ -236,7 +236,7 @@ Cada fase se cierra con su salida demostrada. F1 puede ir en paralelo con F2 y F
 PR #738.
 
 ### F1 · Backend listo para gente
-- [ ] **Prueba en negativo contra el servicio real:** sin token, con token caducado, con otra audiencia y con la clave de pruebas, rechaza. Con uno válido, entra. Hasta que esto pase, no se avanza a F9.
+- [ ] **Prueba en negativo contra el servicio real:** sin token, con token caducado, con otra audiencia y con la clave de pruebas, rechaza. Con uno válido, entra. Hasta que esto pase, no se avanza a F9. El programa está hecho (25-dic): `scripts/xmtp/auth-probe.mjs`, o el workflow «XMTP door», que prueba los dos backends. **Falta ejecutarlo contra ellos**: desde la nube no son accesibles.
 - [ ] Comprueba desde fuera que cada servidor dice su nombre (T9): `fetchServerConfiguration`.
 - [ ] `[chains]` con las redes de O4. Primero el secreto y después el fichero: si falta la variable, el backend no arranca.
 - [ ] Imagen fijada por digest. Usa la versión del backend que XMTP recomiende para el SDK 8.0.0 ese día.

@@ -1,0 +1,32 @@
+name: XMTP door
+# Who does our XMTP backend refuse? Attack S1 of docs/plan/PROMPT_XMTP_PROPIO_2026-12-24.md, with scripts/xmtp/auth-probe.mjs.
+# It asks one read method with bad credentials and writes nothing. By hand, and every Monday.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'
+permissions:
+  contents: read
+jobs:
+  door:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: staging, backend: 'https://xmtp.ledgerchat.org', keys: 'https://ledgerchat.org/api/xmtp/jwks/staging', flag: '' }
+          - { name: production, backend: 'https://ledgerchat-xmtp.fly.dev', keys: 'https://ledgerchat.org/api/xmtp/jwks', flag: '--production' }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+      - name: Try every bad credential
+        shell: bash
+        env:
+          XMTP_CI_PRIVATE_JWK: ${{ secrets.XMTP_CI_PRIVATE_JWK }}
+        run: node scripts/xmtp/auth-probe.mjs "${{ matrix.backend }}" "${{ matrix.keys }}" ${{ matrix.flag }} | tee -a "$GITHUB_STEP_SUMMARY"
