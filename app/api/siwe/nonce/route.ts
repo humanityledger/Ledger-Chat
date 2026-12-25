@@ -2,6 +2,7 @@ import { generateNonce } from 'siwe';
 import { NextRequest, NextResponse } from 'next/server';
 import { signInLimited } from '@/lib/security/signInLimit';
 import { sealNonce, NONCE_TTL_SEC } from '@/lib/security/siweNonce';
+import { peekHumanGateCookie } from '@/lib/g8/humanGate';
 import { signInMode } from '@/lib/auth/signInKeyServer';
 import { SIGNIN_HEADER } from '@/lib/g8/signInKey';
 import { SIGN_IN_TIME_HEADER } from '@/lib/auth/signInTime';
@@ -9,8 +10,8 @@ import { SIGN_IN_TIME_HEADER } from '@/lib/auth/signInTime';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
-  // 30 nonces a minute per device, 1,200 per public address (carrier NAT: lib/security/signInLimit.ts).
-  const wait = await signInLimited(req, { prefix: 'rl:siwe_nonce', windowSec: 60, perClient: 30, perAddress: 1200 });
+  // 30 nonces a minute per person who passed the human check, 1,200 per public address (lib/security/signInLimit.ts).
+  const wait = await signInLimited(req, { prefix: 'rl:siwe_nonce', windowSec: 60, perClient: 30, perAddress: 1200, key: peekHumanGateCookie(req)?.id, sealed: true });
   if (wait) {
     return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': String(wait) } });
   }

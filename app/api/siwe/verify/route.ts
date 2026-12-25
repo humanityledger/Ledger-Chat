@@ -3,6 +3,7 @@ import { SiweMessage, SiweErrorType } from 'siwe';
 import { verifyMessage as viemVerifyMessage } from 'viem';
 import { prisma } from '@/lib/prisma';
 import { getRedisClient } from '@/lib/redis';
+import { redisOnceWithin } from '@/lib/redis/client';
 import { logger } from '@/lib/logger';
 import { openNonce, resolveSiweDomainForVerification, consumeNonceLocally, NONCE_TTL_SEC } from '@/lib/security/siweNonce';
 import { verifyContractWalletSiwe } from '@/lib/security/siweContractWallet';
@@ -42,8 +43,8 @@ function normalizeSignature(sig: string): string {
 
 export async function POST(req: NextRequest) {
   try {
-    // 30 attempts a minute per device, 1,200 per public address (carrier NAT: lib/security/signInLimit.ts).
-    const wait = await signInLimited(req, { prefix: 'rl:siwe_verify', windowSec: 60, perClient: 30, perAddress: 1200 });
+    // 30 attempts a minute per person who passed the human check, 1,200 per public address (lib/security/signInLimit.ts).
+    const wait = await signInLimited(req, { prefix: 'rl:siwe_verify', windowSec: 60, perClient: 30, perAddress: 1200, key: peekHumanGateCookie(req)?.id, sealed: true });
     if (wait) {
       return NextResponse.json(
         { ok: false, error: 'Too many sign-in attempts. Please wait and try again.' },
@@ -85,7 +86,7 @@ export async function POST(req: NextRequest) {
     //    every sign-in failed with "Nonce expired or already used".
     try {
       const redis = await getRedisClient();
-      const firstUse = await redis.set(`siwe:used:${nonce}`, '1', 'EX', NONCE_TTL_SEC, 'NX');
+      const firstUse = await redisOnceWithin(() => redis.set(`siwe:used:${nonce}`, '1', 'EX', NONCE_TTL_SEC, 'NX'), 1_000);
       if (firstUse === null) {
         logger.warn('[SIWE] Nonce replay detected in Redis');
         return NextResponse.json({ ok: false, error: 'Nonce expired or already used.' }, { status: 401 });
@@ -220,6 +221,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: down ? 'Sign-in is not available right now. Try again in a minute.' : 'This account signs in with its passkey and an up-to-date Ledger Chat. Reload the page and use your passkey.', detail: second.code }, { status: down ? 503 : 401 });
     }
 
+    // One check, one entry: the receipt is spent before anything is written.
+    if (gateReceipt && !(await consumeHumanGateReceipt(gateReceipt))) {
+      return NextResponse.json({ ok: false, error: 'Complete the human presence check first.', detail: 'human_gate' }, { status: 403 });
+    }
+
     // Upsert System User
     let user: any = null;
     try {
@@ -230,10 +236,6 @@ export async function POST(req: NextRequest) {
       });
     } catch (dbErr) {
       logger.warn({ dbErr }, '[SIWE] Database sync warning — continuing with authenticated cryptographic session');
-    }
-
-    if (gateReceipt && !(await consumeHumanGateReceipt(gateReceipt))) {
-      return NextResponse.json({ ok: false, error: 'Complete the human presence check first.', detail: 'human_gate' }, { status: 403 });
     }
 
     if (second?.remember) {

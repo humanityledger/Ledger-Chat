@@ -4,13 +4,13 @@
  *
  * - Who: only the signed-in account (requireWallet). Nobody can delete another account.
  * - Confirmation: the body must say { "confirm": "DELETE" }, typed by the person in the app.
- * - Abuse: 3 attempts an hour per account and per IP (getClientIP).
+ * - Abuse: 3 attempts an hour per account, and 120 per address (getClientIP).
  * - All or nothing: one database transaction. Then sessions, cookies and this account's Redis keys go.
  */
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { checkRateLimit, getClientIP, retryAfter } from '@/lib/security/rateLimiter';
 import { DELETE_CONFIRMATION, deleteAccountData, redisPatternsFor, resolveAccountIds } from '@/lib/account/deletion';
 import { clearSessionCookies, revokeAllSessions } from '@/lib/session';
 import { revokeWalletSessions } from '@/lib/security/sessionRevocation';
@@ -21,19 +21,20 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const LIMIT = { max: 3, windowSec: 3600, prefix: 'rl:account-delete' };
+/** Everybody behind one address: a mobile carrier's customers may all leave on the same day. */
+const ADDRESS_LIMIT = { ...LIMIT, max: 120 };
 
-function noStore(body: unknown, status: number) {
-  return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+function noStore(body: unknown, status: number, more: Record<string, string> = {}) {
+  return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store', ...more } });
 }
 
 export async function DELETE(req: Request) {
   const auth = await requireWallet(req);
   if (auth.errorResponse) return auth.errorResponse;
 
-  const ip = getClientIP(req);
-  for (const key of [`w:${auth.walletAddress}`, `ip:${ip}`]) {
-    const rl = await checkRateLimit(key, LIMIT);
-    if (!rl.allowed) return noStore({ error: 'Too many attempts. Try again later.', code: 'RATE_LIMITED' }, 429);
+  for (const [key, limit] of [[`w:${auth.walletAddress}`, LIMIT], [`ip:${getClientIP(req)}`, ADDRESS_LIMIT]] as const) {
+    const rl = await checkRateLimit(key, limit);
+    if (!rl.allowed) return noStore({ error: 'Too many attempts. Try again later.', code: 'RATE_LIMITED' }, 429, retryAfter(rl));
   }
 
   let body: { confirm?: unknown } = {};

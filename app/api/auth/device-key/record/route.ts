@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { signInLimited } from '@/lib/security/signInLimit';
+import { peekHumanGateCookie } from '@/lib/g8/humanGate';
 import { B64U_RE, CRED_RE } from '@/lib/auth/deviceKeyRelay';
 
 export const runtime = 'nodejs';
@@ -17,7 +18,8 @@ const MAX_PER_ACCOUNT = 10;
 const db = prisma as any;
 
 export async function GET(req: NextRequest) {
-  const wait = await signInLimited(req, { prefix: 'rl:devkey-record', windowSec: 600, perClient: 60, perAddress: 3000 });
+  // On the way in: every passkey that opens where this browser has no copy asks once.
+  const wait = await signInLimited(req, { prefix: 'rl:devkey-record', windowSec: 60, perClient: 60, perAddress: 1200, key: peekHumanGateCookie(req)?.id, sealed: true });
   if (wait) return NextResponse.json({ code: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, 'Retry-After': String(wait) } });
   const cred = req.nextUrl.searchParams.get('cred') || '';
   if (!CRED_RE.test(cred)) return NextResponse.json({ code: 'BAD_REQUEST' }, { status: 400, headers: NO_STORE });

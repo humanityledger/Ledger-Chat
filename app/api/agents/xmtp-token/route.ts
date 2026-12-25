@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   const keys = backendTokenKeys();
   const pepper = agentPepper();
   if (!keys || !pepper) return agentsOff();
-  const ipLimit = await checkRateLimit(getClientIP(req), { max: 60, windowSec: 600, prefix: 'rl:agent-token-ip' });
+  const ipLimit = await checkRateLimit(getClientIP(req), { max: 600, windowSec: 600, prefix: 'rl:agent-token-ip' });
   if (!ipLimit.allowed) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
   try {
     const agent = await authenticateAgent(await prismaAgentStore(), req.headers.get('authorization'), pepper);

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchPublicUrl, PublicFetchError } from '@/lib/security/publicFetch';
 import { validateUrlForFetch } from '@/lib/security/ssrfGuard';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { checkRateLimit, getClientIP, retryAfter } from '@/lib/security/rateLimiter';
+import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 
 /**
  * GET /api/link-preview?url=...
@@ -10,7 +11,7 @@ import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
  * That makes it a server-side fetch anyone on the internet can aim, so:
  *  - every hop goes through fetchPublicUrl (resolved IPs checked at connect
  *    time, redirects re-validated, ports 80/443, byte and time caps);
- *  - callers are limited per IP in Redis, so the server is not an open proxy;
+ *  - callers are limited, each account or else each address, in Redis, so the server is not an open proxy;
  *  - image and favicon URLs handed back to the browser must be http(s).
  */
 
@@ -67,9 +68,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: guard.reason || 'Blocked by SSRF guard' }, { status: 403 });
   }
 
-  const rl = await checkRateLimit(getClientIP(req), { max: 30, windowSec: 60, prefix: 'rl:link-preview' });
+  // Each account has its own; whoever is not signed in shares the one of their address.
+  const rl = await checkRateLimit((await getVerifiedCaller(req).catch(() => null)) ?? getClientIP(req), { max: 30, windowSec: 60, prefix: 'rl:link-preview' });
   if (!rl.allowed) {
-    return NextResponse.json({ error: 'Too many previews. Try again in a minute.' }, { status: 429 });
+    return NextResponse.json({ error: 'Too many previews. Try again in a minute.' }, { status: 429, headers: retryAfter(rl) });
   }
 
   const targetUrl = new URL(urlParam);
@@ -137,7 +139,7 @@ export async function GET(req: NextRequest) {
     },
     {
       headers: {
-        'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400',
+        'Cache-Control': 'private, max-age=3600',
       },
     }
   );

@@ -110,10 +110,12 @@ export function fnv1aHash(input: string): string {
   return (hash >>> 0).toString(36);
 }
 
+/** What everybody with one browser and language may take of what their address has. */
+export const GROUP_SHARE = 0.75;
+
 /**
- * Derive an Edge rate-limit client key combining IP with a compact device hint
- * (User-Agent + Accept-Language) when present so one abusive user on mobile CGNAT
- * hits their own tight bucket before exhausting the broader shared IP subnet ceiling.
+ * A key for those who share an address, a browser and a language. It is a crowd, not a device: every phone with Chrome on
+ * Android sends the same user agent (lib/security/signInLimit.ts). Give it GROUP_SHARE of the address's limit.
  */
 export function buildCgnatClientKey(
   clientIp: string,

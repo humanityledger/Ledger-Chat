@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
   }
   const pepper = process.env.ALPHA_INVITE_PEPPER || '';
   if (pepper.length < 32) return NextResponse.json({ error: 'The closed alpha is not open.' }, { status: 503, headers: NO_STORE });
-  const rl = await checkRateLimit(who, { max: 5, windowSec: 3600, prefix: 'rl:alpha-redeem' });
+  const rl = await checkRateLimit(who, { max: 5, windowSec: 3600, prefix: 'rl:alpha-redeem', countRefused: true });
   if (!rl.allowed) return NextResponse.json({ error: 'Too many attempts. Try again in an hour.' }, { status: 429, headers: NO_STORE });
   let body: { code?: unknown; accept?: unknown; termsSha256?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: BAD }, { status: 400, headers: NO_STORE }); }
