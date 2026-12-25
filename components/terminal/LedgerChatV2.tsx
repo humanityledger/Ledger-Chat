@@ -72,7 +72,7 @@ import { PadlockLoader } from '@/components/terminal/PadlockLoader';
 import { INIT_ERROR, initErrorKind } from '@/lib/chat/init-errors';
 import { HLLogo } from '@/components/shared/HLLogo';
 import { TuringShieldGate } from '@/components/auth/TuringShieldGate';
-import type { Client } from '@xmtp/browser-sdk';
+import type { ChatClient as Client } from '@/lib/xmtp/contract';
 import { useSettingsStore } from '@/lib/store/useSettingsStore';
 import { useWalletStore } from '@/lib/store/wallet-store';
 import { toast } from 'sonner';

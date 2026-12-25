@@ -21,7 +21,7 @@
  *    The data model (lib/sync/lww.ts) makes duplicates harmless.
  */
 
-import type { Client } from '@xmtp/browser-sdk';
+import type { ChatClient as Client } from '@/lib/xmtp/contract';
 
 export const SYNC_GROUP_NAME = 'hl.device-sync.v1';
 const SYNC_GROUP_DESCRIPTION = 'Keeps Ledger Chat in step across your own devices. Not a chat.';

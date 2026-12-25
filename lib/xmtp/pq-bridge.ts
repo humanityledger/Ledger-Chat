@@ -15,7 +15,7 @@
  * NEXT_PUBLIC_PQ_DM=1 lets people turn the layer on. With it off, nothing is ever sealed or
  * announced; reading still hides control messages and shows envelopes as "not available".
  */
-import type { Client } from '@xmtp/browser-sdk';
+import type { ChatClient as Client } from '@/lib/xmtp/contract';
 import { isPqMessage, PqConversation, unavailableText, type PqStatus } from '@/lib/crypto/pq-envelope/session';
 
 /** Read by its literal name so Next.js inlines it in the client bundle. */
