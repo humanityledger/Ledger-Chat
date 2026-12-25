@@ -260,7 +260,8 @@ for (const scheme of ['light', 'dark']) {
 }
 
 // Every Settings section from the settings harness (?e2e=settings), phone size, for 199–224.
-const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'help', 'guides', 'chat', 'notifications', 'calls', 'storage', 'payments', 'about'];
+// «Help» and «Support» are links to a page of their own, not sections: /status has its picture above.
+const SETTINGS_SECTIONS = ['profile', 'identity', 'security', 'privacy', 'agents', 'guides', 'chat', 'notifications', 'calls', 'storage', 'payments', 'about'];
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
   for (const id of SETTINGS_SECTIONS) {

@@ -62,9 +62,15 @@ async function pointCameraAt(png) {
   }
   writeFileSync(camera, Buffer.concat([Buffer.from(`YUV4MPEG2 W${side} H${side} F10:1 Ip A1:1 C420jpeg\n`), ...frames]));
 }
+const made = [];
 async function device(name, options, engine = browser) {
   const ctx = await engine.newContext({ locale: 'en-US', ignoreHTTPSErrors: true, ...options });
-  const page = await ctx.newPage(), cdp = engine === browser ? await ctx.newCDPSession(page) : null, outside = [];
+  const page = await ctx.newPage(), cdp = engine === browser ? await ctx.newCDPSession(page) : null, outside = [], said = [];
+  // For the day it fails: what the page wrote, and what our server refused it.
+  page.on('console', (m) => { if (['warning', 'error'].includes(m.type())) said.push(m.text().slice(0, 200)); });
+  page.on('pageerror', (e) => said.push(`threw ${String(e.message).slice(0, 200)}`));
+  page.on('response', (a) => { if (a.status() >= 400 && a.url().startsWith(`${base}/api/auth`)) said.push(`${a.status()} ${new URL(a.url()).pathname}`); });
+  page.on('requestfailed', (q) => { if (q.url().startsWith(`${base}/api/auth`)) said.push(`lost ${new URL(q.url()).pathname} ${q.failure()?.errorText ?? ''}`); });
   await cdp?.send('WebAuthn.enable');
   const authenticatorId = (await cdp?.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', ctap2Version: 'ctap2_1', transport: 'internal', hasResidentKey: true, hasUserVerification: true, hasPrf: true, isUserVerified: true, automaticPresenceSimulation: true } }))?.authenticatorId;
   const home = new URL(base).hostname;
@@ -80,11 +86,13 @@ async function device(name, options, engine = browser) {
     connect: async (hash = '') => { await d.human(); await page.goto(`${base}/connect?e2e=connect${hash}`, { waitUntil: 'load' }); },
     entered: () => page.waitForURL((u) => u.pathname === '/chat', { timeout: 30_000 }),
   };
+  made.push({ name, page, said });
   return d;
 }
 /** The second touch that some browsers ask for, or what comes without it. */
 const touch = (d, next) => Promise.race([d.page.getByRole('button', { name: 'One more touch: confirm with Face ID' }).click({ timeout: 30_000 }), next.first().waitFor({ timeout: 30_000 })]).catch(() => {});
 const code = (d) => d.page.getByLabel('Pairing code').first().innerText({ timeout: 30_000 });
+let safari = null;
 const PHONE = { ...devices['iPhone 13'], defaultBrowserType: undefined };
 
 try {
@@ -175,14 +183,11 @@ try {
   await phone.page.goto(`${base}/scan`, { waitUntil: 'load' });
   await linksIt(phone, laptop, 'the camera reads the QR');
 
-  const safari = process.env.SAFARI === 'chromium' ? await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] }) : await webkit.launch();
-  try {
+  safari = process.env.SAFARI === 'chromium' ? await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] }) : await webkit.launch();
+  {
     const read = async (png) => { for (const [w, soft] of [[480, 1.2], [640, 1.2], [720, 1.4], [900, 0.6], [560, 1]]) { const { data, info } = await sharp(png).resize(w, w).flatten({ background: '#fff' }).blur(soft).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); const c = (jsqr.default ?? jsqr)(new Uint8ClampedArray(data), info.width, info.height); if (c?.data) return new URL(c.data).search; } throw new Error('the QR cannot be read'); };
     // From here the phones open the link of the code, as when the phone's own camera reads it.
     const mac = await showsQr('a Mac with Safari', safari);
-    // The server signs the Mac in, and its answer is lost on the way back.
-    let lost = false;
-    await mac.page.route('**/api/auth/qr-hydrate', async (q) => { if (lost) return q.continue(); lost = true; await q.fetch(); return q.abort(); });
     // The phone is not signed in when it reads the code: it opens its account and goes on with that code.
     await phone.page.evaluate(() => localStorage.removeItem('system_session_v2'));
     await phone.ctx.clearCookies();
@@ -192,18 +197,26 @@ try {
     await phone.page.goto(`${phone.page.url()}&e2e=connect`, { waitUntil: 'load' });
     await phone.page.getByRole('button', { name: 'Open my account', exact: true }).first().click({ timeout: 30_000 });
     await linksIt(phone, mac, 'Safari opens what Chrome sealed');
-    check('and a lost answer did not turn that into a failure', lost);
     const iphone = await device('iphone', { ...PHONE, storageState: await phone.ctx.storageState() }, safari);
     const pc = await showsQr('another PC', browser);
+    // The server signs the PC in, and its answer is lost on the way back.
+    let lost = false;
+    await pc.page.route('**/api/auth/qr-hydrate', async (q) => { if (lost) return q.continue(); lost = true; await q.fetch(); return q.abort(); });
     await iphone.page.goto(`${base}/connect${await read(pc.qr)}`, { waitUntil: 'load' });
     await linksIt(iphone, pc, 'Chrome opens what Safari sealed');
-  } finally { await safari.close(); }
+    check('and a lost answer did not turn that into a failure', lost);
+  }
   const list = await phone.api('/api/auth/link?devices=1');
   check('the phone lists the three, to unlink them whenever it wants', list.body?.devices?.length === 3, JSON.stringify(list.body));
 } catch (e) {
   check(String(e?.message || e).split('\n')[0], false);
-  for (const c of browser.contexts()) for (const p of c.pages()) console.log('   ', p.url(), '|', (await p.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 220));
+  for (const { name, page, said } of made) {
+    console.log(`   ${name}:`, page.url(), '|', (await page.locator('body').innerText({ timeout: 3_000 }).catch(() => '')).replace(/\s+/g, ' ').slice(0, 260));
+    for (const line of said.slice(-14)) console.log('      ', line);
+    await page.screenshot({ path: `${out}/end-${name}.png` }).catch(() => {});
+  }
 }
+await safari?.close();
 await browser.close();
 front.close();
 process.exit(failed ? 1 : 0);
