@@ -55,5 +55,6 @@ export async function sendEnclaveResetEmail(email: string, otp: string): Promise
 /** An alert for the operator (lib/ops/watch.ts): counts and names of parts, nothing about anybody. */
 export async function sendOperatorAlert(to: string, msg: { title: string; body: string }): Promise<void> {
   const { error } = await resend.emails.send({ from: getSender('Ledger Chat'), to, subject: msg.title, text: `${msg.body}\n\nhttps://ledgerchat.org/status` });
-  if (error) throw new Error('The alert could not be sent');
+  // The name of the failure only: the service writes the address in its message.
+  if (error) throw new Error(`Resend answered ${String((error as { name?: string }).name ?? 'an error').replace(/[^\w -]/g, '').slice(0, 40)}`);
 }
