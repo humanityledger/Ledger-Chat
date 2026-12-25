@@ -149,6 +149,12 @@ export class NameTransparency {
     return proof;
   }
 
+  /** The log of size `to` starts with the one of size `from`. null when there never were such sizes. */
+  async consistency(from: number, to: number): Promise<string[] | null> {
+    await this.catchUp(this.store);
+    return from > 0 && from <= to && to <= this.log.size ? this.log.consistency(from, to) : null;
+  }
+
   private async steps(index: string, since: number, to: number, viewer: string): Promise<Step[]> {
     return (await this.store.openings(index, since + 1)).filter((o) => o.version <= to).map((o) =>
       o.opening && (o.address === viewer || o.address === null)

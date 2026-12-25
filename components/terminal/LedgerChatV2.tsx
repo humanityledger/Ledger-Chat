@@ -107,6 +107,8 @@ import { useBackLayer } from '@/hooks/useMobileBackStack';
 import { useCommunityWelcomer } from '@/hooks/useCommunityWelcomer';
 import { useOwnDevicesCoverage } from '@/hooks/useOwnDevicesCoverage';
 import { useOwnNameWatch } from '@/hooks/useOwnNameWatch';
+import { useNamesTalk } from '@/hooks/useNamesTalk';
+import { hearHead as hearNames } from '@/lib/transparency/gossip';
 import { countRender } from '@/lib/perf/render-count';
 import { useUserEvents } from '@/hooks/useUserEvents';
 import { pacedWhileLive, userEvents } from '@/lib/events/client';
@@ -1908,6 +1910,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // A new phone or computer of this person joins every conversation this device holds (1 Dec 2026).
   useOwnDevicesCoverage(client);
   useOwnNameWatch(address);
+  const namesTalk = useNamesTalk(client);
   // Phase 3 (NEXT_PUBLIC_EVENTS_SSE): one server event stream per tab replaces the background polls.
   useUserEvents(address, {
     settings: () => { if (address) pxeEngine.refresh(address, { force: true }).catch(() => {}); },
@@ -1959,10 +1962,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     void readPeerDevices(client, peer).then((d) => {
       if (!alive || !d) return;
       checkSamePerson(peer, d, lastSeenDevices(owner, peer));
+      namesTalk.opened(d.inboxId);
       if (observePeerDevices(owner, peer, d.inboxId, d.ids)) setDeviceChanges(deviceChangesFor(owner, peer));
     });
     return () => { alive = false; };
-  }, [activePeer, client, address, checkSamePerson]);
+  }, [activePeer, client, address, checkSamePerson, namesTalk]);
   useBackLayer(showWallpaperPicker, () => setShowWallpaperPicker(false), compactLayout);
   useBackLayer(showThemePicker, () => setShowThemePicker(false), compactLayout);
   useBackLayer(showBurnSheet, () => setShowBurnSheet(false), compactLayout);
@@ -7751,6 +7755,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             if (typeof content === 'string' && content.startsWith('__SIGNAL_')) {
               // "This device is mine too", or what a contact says of mine (lib/same-person).
               if (content.startsWith(SAME_PERSON_SIGNAL)) void hearSamePerson(client, address || '', msg.senderInboxId, content).catch(() => {});
+              // What a contact's device saw of the log of names (lib/transparency/gossip.ts).
+              else hearNames(String(msg.senderInboxId ?? ''), content);
               continue;
             }
 

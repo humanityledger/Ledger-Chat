@@ -57,3 +57,11 @@ export async function nameProof(username: string, viewer: string, asked: { from?
   const proof = await log.prove(username, viewer.toLowerCase(), { from: whole(asked.from), since: whole(asked.since) });
   return { address: proof.current?.address ?? null, proof };
 }
+
+/** For two people who compare what they saw (gossip.ts). undefined while the log is off, null for sizes it never had. */
+export async function namesConsistency(from: unknown, to: unknown): Promise<string[] | null | undefined> {
+  const log = names();
+  if (!log) return undefined;
+  const [a, b] = [whole(from), whole(to)];
+  return a && b ? log.consistency(a, b) : null;
+}

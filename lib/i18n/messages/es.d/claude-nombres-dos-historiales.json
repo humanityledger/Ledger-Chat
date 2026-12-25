@@ -1,0 +1,5 @@
+{
+ "The server of Ledger Chat showed you and one of your contacts two different histories of usernames. Both carry its signature and they cannot both be true. Do not trust a search by username: compare safety numbers.": "El servidor de Ledger Chat os enseñó a ti y a uno de tus contactos dos historiales distintos de los nombres de usuario. Los dos llevan su firma y no pueden ser verdad a la vez. No te fíes de una búsqueda por nombre: comparad los números de seguridad.",
+ "The server of Ledger Chat has not shown that you and one of your contacts see the same history of usernames. Until it does, compare safety numbers with the people you found by username.": "El servidor de Ledger Chat no ha demostrado que tú y uno de tus contactos veis el mismo historial de los nombres de usuario. Hasta que lo haga, compara los números de seguridad con las personas que encontraste por su nombre.",
+ "Copy the evidence": "Copiar la prueba"
+}

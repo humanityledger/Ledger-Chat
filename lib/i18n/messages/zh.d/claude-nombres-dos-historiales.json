@@ -1,0 +1,5 @@
+{
+ "The server of Ledger Chat showed you and one of your contacts two different histories of usernames. Both carry its signature and they cannot both be true. Do not trust a search by username: compare safety numbers.": "Ledger Chat 的服务器向您和您的一位联系人展示了两份不同的用户名历史。两份都有它的签名，但不可能同时为真。请不要相信按用户名搜索的结果：请核对安全码。",
+ "The server of Ledger Chat has not shown that you and one of your contacts see the same history of usernames. Until it does, compare safety numbers with the people you found by username.": "Ledger Chat 的服务器尚未证明您和您的一位联系人看到的是同一份用户名历史。在此之前，请与通过用户名找到的人核对安全码。",
+ "Copy the evidence": "复制证据"
+}
