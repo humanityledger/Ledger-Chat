@@ -16,7 +16,7 @@ export function betaStep(b: BetaStatus | null): BetaStep {
   if (!b) return 'unknown';
   if (b.access) return 'ok';
   if (!b.member) return 'not-member';
-  // The document comes before the notice: confirming it would change nothing.
+  // The notice is confirmed and only the document is missing: asking for the notice again would change nothing.
   if (b.accessReasons?.some((r) => r.includes('ZKPassport'))) return 'document';
   // An active member of an open beta without access is missing only the current notice (cusdcBetaDecision).
   if (b.active && b.open) return 'confirm';
