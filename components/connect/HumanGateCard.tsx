@@ -17,6 +17,7 @@ import {
   cellAt, evalTargetAt, pathParams, rhythmPulses, type HumanGateMode, type PathParams, type Sample,
 } from '@/lib/g8/humanGateMath';
 import { fetchChallenge, solvePow, submitAttempt, type Challenge } from '@/lib/g8/humanGateClient';
+import { checkIsOld, movementToSend } from '@/lib/g8/humanGateTrack';
 import s from './HumanGateCard.module.css';
 
 const BOARD = 220;
@@ -42,7 +43,7 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
     ch: Challenge; params: PathParams; cells: boolean[];
     pow: Promise<string>; abort: AbortController; t0: number; samples: Sample[]; untrusted: number; coalesced: number;
     pointer: { x: number; y: number } | null; prog: number; segStart: number | null; lastTs: number; raf: number;
-    presses: number[]; pulses: number[]; started: boolean; done: boolean; success: number;
+    presses: number[]; pulses: number[]; started: boolean; done: boolean; success: number; asked: number; toSend: Sample[] | null; nextLook: number;
   } | null>(null);
 
   const finish = useCallback(async () => {
@@ -52,10 +53,9 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
     setPhase('checking');
     try {
       const powNonce = await r.pow;
-      const from = Math.max(0, (r.segStart ?? 0) - 20);
       const ok = await submitAttempt({
         challenge: r.ch, powNonce, trustedRatio: r.untrusted ? 0 : 1, coalescedCount: r.coalesced,
-        ...(r.ch.mode === 'orbit' ? { samples: r.samples.slice(from).slice(-1800) } : { presses: r.presses }),
+        ...(r.ch.mode === 'orbit' ? { samples: r.toSend ?? [] } : { presses: r.presses }),
       });
       if (!ok) { setPhase('failed'); return; }
       r.success = performance.now();
@@ -77,7 +77,7 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
       run.current = {
         ch, params: pathParams(ch.seedHex), cells: walletCells('0x' + ch.seedHex.slice(0, 40)),
         pow, abort, t0: performance.now(), samples: [], untrusted: 0, coalesced: 0, pointer: null, prog: 0, segStart: null,
-        lastTs: performance.now(), raf: 0, presses: [], pulses: rhythmPulses(ch.seedHex), started: m === 'orbit', done: false, success: 0,
+        lastTs: performance.now(), raf: 0, presses: [], pulses: rhythmPulses(ch.seedHex), started: m === 'orbit', done: false, success: 0, asked: performance.now(), toSend: null, nextLook: 0,
       };
       setPhase(m === 'orbit' ? 'tracking' : 'ready');
     } catch { setPhase('unavailable'); }
@@ -120,13 +120,20 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
         if (on) { if (r.segStart === null) r.segStart = r.samples.length; r.prog = Math.min(HG_HOLD_MS, r.prog + dt); }
         else { r.prog = Math.max(0, r.prog - dt * 1.4); if (r.prog === 0) r.segStart = null; }
         const seg = r.segStart !== null ? r.samples.slice(r.segStart) : [];
-        if (r.prog >= HG_HOLD_MS && seg.length >= HG_MIN_SAMPLES && seg[seg.length - 1].tMs - seg[0].tMs >= HG_SUSTAIN_MS + 40) void finish();
-        const pr = Math.round((r.prog / HG_HOLD_MS) * 50) / 50;
+        if (now >= r.nextLook && r.prog >= HG_HOLD_MS && seg.length >= HG_MIN_SAMPLES && seg[seg.length - 1].tMs - seg[0].tMs >= HG_SUSTAIN_MS + 40) {
+          // Sent only when the server would say yes (lib/g8/humanGateTrack.ts); until then the light goes on. A slow phone looks less often.
+          r.toSend = movementToSend(r.params, r.samples, r.segStart ?? 0);
+          r.nextLook = performance.now() + Math.max(120, (performance.now() - now) * 8);
+          if (r.toSend) void finish();
+        }
+        const pr = Math.round(Math.min(r.toSend ? 1 : 0.94, r.prog / HG_HOLD_MS) * 50) / 50;
         if (pr !== lastProgress) { lastProgress = pr; setProgress(pr); }
       }
       if (r) r.lastTs = now;
+      // Nobody has started and the server is about to forget this check: a new one, before they try with it.
+      if (r && !r.done && r.prog === 0 && (phase === 'tracking' ? r.ch.mode === 'orbit' : phase === 'ready') && checkIsOld(now - r.asked, r.ch.ttlSec)) { void start(r.ch.mode); return; }
 
-      const k = phase === 'passed' ? 1 : (r?.prog ?? 0) / HG_HOLD_MS;
+      const k = phase === 'passed' ? 1 : Math.min(r?.toSend ? 1 : 0.94, (r?.prog ?? 0) / HG_HOLD_MS);
       const center = { x: 0.5, y: 0.5 };
       for (let i = 0; i < 100; i++) {
         const cx = (i % HG_SIDE + 0.5) / HG_SIDE, cy = (Math.floor(i / HG_SIDE) + 0.5) / HG_SIDE;
@@ -170,7 +177,7 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [phase, lit, finish]);
+  }, [phase, lit, finish, start]);
 
   /* ── pointer input (orbit) ─────────────────────────────────────────────── */
   const onPointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
