@@ -138,6 +138,23 @@ describe('a window that opened by itself, from a notification', () => {
     at('/docs');
     expect([moneyInApp(), insideApp(), sessionStorage.getItem('hl:edition')]).toEqual([false, false, null]);
   });
+  it('the app in that country opens only its own pages, and still does when the address no longer says so', () => {
+    document.documentElement.setAttribute('data-chat-only', '');
+    at('/chat?source=twa');
+    expect([moneyInApp(), insideApp(), sessionStorage.getItem('hl:edition')]).toEqual([false, true, 'messaging']);
+    at('/docs/payments');
+    expect([moneyInApp(), insideApp()]).toEqual([false, true]);
+  });
+  it('a window opened there by a notification: the app when it is installed, and the site without its money when it is not', async () => {
+    document.documentElement.setAttribute('data-chat-only', '');
+    phone(APP); at('/chat');
+    expect([moneyInApp(), insideApp()]).toEqual([false, false]);
+    await new Promise((r) => setTimeout(r));
+    expect([moneyInApp(), insideApp(), sessionStorage.getItem('hl:edition')]).toEqual([false, true, 'messaging']);
+    sessionStorage.clear(); phone([]); at('/chat');
+    void insideApp(); await new Promise((r) => setTimeout(r));
+    expect([moneyInApp(), insideApp(), sessionStorage.getItem('hl:edition')]).toEqual([false, false, 'web']);
+  });
   it('signing in does not make the page forget which app it is', () => {
     expect(readFileSync('middleware.ts', 'utf8')).toMatch(/if \(\/\^twa\[a-z0-9-\]\{0,24\}\$\/\.test\(source\)\) signInUrl\.searchParams\.set\('source', source\);/);
   });

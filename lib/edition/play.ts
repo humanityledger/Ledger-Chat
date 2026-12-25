@@ -15,7 +15,9 @@
  *     that window is the web somebody installed from the browser, and it gets everything back. The installed web says
  *     ?source=pwa when it is opened from its icon, so whoever has both never loses sight of their money there.
  *   - In a country where the site opens the chat without its money (lib/security/geoPolicy.ts), the server marks the page and
- *     every tab is messaging. That is a browser, not the app: the rest of the site can still be read there.
+ *     every tab is messaging. In a browser the rest of the site can still be read there; in the app, only its pages, as in
+ *     any other country. Until 25 Dec 2026 the mark hid that the tab was the app: from the United States, where Google tries it,
+ *     it opened the pages about payments (production: a device of Google's test lab read /docs/payments).
  *
  * It is an edition, not a security control: it only takes away. What an account may do is decided by the server.
  */
@@ -25,15 +27,16 @@ const KEY = 'hl:edition';
 const APP_ID = 'org.ledgerchat.app';
 const APP_REFERRER = `android-app://${APP_ID}`;
 
-/** Decides from what the browser says. `stored` is what this tab was told before. */
-export function detectEdition(from: { search: string; referrer: string; stored: string | null; chatOnly?: boolean }): Edition {
-  if (from.chatOnly) return 'messaging';
+/** Whether this tab is the Android app, from what the browser says. `stored` is what this tab was told before. */
+export function openedByApp(from: { search: string; referrer: string; stored: string | null }): boolean {
   const source = new URLSearchParams(from.search).get('source') ?? '';
-  const app = from.referrer === APP_REFERRER || from.referrer.startsWith(`${APP_REFERRER}/`);
-  return source.startsWith('twa') || app || from.stored === 'messaging' ? 'messaging' : 'web';
+  return source.startsWith('twa') || from.referrer === APP_REFERRER || from.referrer.startsWith(`${APP_REFERRER}/`) || from.stored === 'messaging';
 }
+export const detectEdition = (from: Parameters<typeof openedByApp>[0] & { chatOnly?: boolean }): Edition => (from.chatOnly || openedByApp(from) ? 'messaging' : 'web');
 
 let known: Edition | null = null;
+/** This tab is the app, and not a browser in a country with the chat only. */
+let app = false;
 /** Chrome has not answered yet: nothing about money is drawn, and nobody is sent to another page. */
 let asking = false;
 const listeners = new Set<() => void>();
@@ -64,12 +67,14 @@ export function edition(): Edition {
   if (known) return known;
   let stored: string | null = null;
   try { stored = sessionStorage.getItem(KEY); } catch { /* storage closed: this page load still knows */ }
-  known = detectEdition({ search: window.location.search, referrer: document.referrer, stored, chatOnly: chatOnlyHere() });
-  if (known === 'messaging') { if (stored !== known && !chatOnlyHere()) keep(known); return known; }
+  const from = { search: window.location.search, referrer: document.referrer, stored };
+  app = openedByApp(from);
+  known = detectEdition({ ...from, chatOnly: chatOnlyHere() });
+  if (app) { if (stored !== 'messaging') keep('messaging'); return known; }
   if (!untold(stored)) return known;
   known = 'messaging';
   asking = true;
-  void appInstalled().then((yes) => { asking = false; known = yes ? 'messaging' : 'web'; keep(known); listeners.forEach((f) => f()); });
+  void appInstalled().then((yes) => { asking = false; app = yes; known = yes || chatOnlyHere() ? 'messaging' : 'web'; keep(yes ? 'messaging' : 'web'); listeners.forEach((f) => f()); });
   return known;
 }
 
@@ -77,7 +82,7 @@ export function edition(): Edition {
 export const moneyInApp = (): boolean => edition() === 'web';
 
 /** Inside the Android app, and not only without money: there, only its pages are opened. */
-export const insideApp = (): boolean => edition() === 'messaging' && !asking && !chatOnlyHere();
+export const insideApp = (): boolean => edition() === 'messaging' && !asking && app;
 
 /** For tests: forget what this tab was told. */
-export function forgetEditionForTests(): void { known = null; asking = false; }
+export function forgetEditionForTests(): void { known = null; app = false; asking = false; }
