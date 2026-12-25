@@ -5,10 +5,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
+import { messagingText } from '@/lib/edition/copy';
 import { SAID, serverWords } from '@/lib/i18n/server-words';
 
-const edition = vi.hoisted(() => ({ money: true }));
-vi.mock('@/components/edition/useMoneyInApp', () => ({ useMoneyInApp: () => edition.money }));
 vi.mock('@/components/settings/DeleteAccountSheet', () => ({
   DeletedAndKept: () => null,
   DeleteAccountSheet: ({ onDeleted }: { onDeleted: () => void }) => React.createElement('button', { type: 'button', 'data-testid': 'yes', onClick: onDeleted }, 'yes'),
@@ -46,16 +45,16 @@ describe('the server\'s words', () => {
 });
 
 describe('after deleting an account', () => {
-  it.each([[true, /private wallet.*not while the wallet holds funds/], [false, /copy of your chats\. To erase it/]] as const)('with money in the app %s, it says what may stay in the browser and where to go', async (money, says) => {
-    edition.money = money;
+  it('says what may stay in the browser and where to go', async () => {
     const { DeleteAccountPage } = await import('@/components/settings/DeleteAccountPage');
     const host = document.createElement('div'); document.body.append(host); const root = createRoot(host);
     await act(async () => root.render(React.createElement(DeleteAccountPage)));
     await act(async () => [...host.querySelectorAll('button')].at(-1)!.click());
     await act(async () => host.querySelector<HTMLElement>('[data-testid=yes]')!.click());
     expect(host.querySelector('[role=status]')?.textContent).toBe('Your account was deleted.');
-    expect(host.textContent).toMatch(says);
-    if (!money) expect(host.textContent).not.toMatch(/wallet|funds/i);
+    const stays = [...host.querySelectorAll('p')].map((p) => p.textContent!).find((x) => x.startsWith('This browser may still'))!;
+    expect(stays).toMatch(/private wallet.*not while the wallet holds funds/);
+    expect(messagingText(stays)).toBe('This browser may still hold a copy of your chats. To erase it, clear this site\'s data in the browser.');
     expect([...host.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['/connect', '/']);
     await act(async () => root.unmount()); host.remove();
   });

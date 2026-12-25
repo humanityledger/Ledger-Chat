@@ -2,14 +2,12 @@
 /** The public page /account/delete (design 020): how to delete an account, and the same sheet as Settings. */
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { useT } from '@/lib/i18n/client';
 import { LEGAL_ENTITY } from '@/lib/constants/legalEntity';
 import { DeleteAccountSheet, DeletedAndKept } from '@/components/settings/DeleteAccountSheet';
 
 export const DeleteAccountPage: React.FC = () => {
   const tr = useT();
-  const money = useMoneyInApp();
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
 
@@ -20,9 +18,7 @@ export const DeleteAccountPage: React.FC = () => {
         {done ? (
           <>
             <p className="text-[16px] text-[#292E17] leading-relaxed mb-4" role="status">{tr("Your account was deleted.")}</p>
-            <p className="text-[15px] text-[#626554] leading-relaxed mb-6">{money
-              ? tr("This browser may still hold a copy of your chats and, if you used it here, your private wallet. To erase the copy, clear this site's data in the browser, but not while the wallet holds funds.")
-              : tr("This browser may still hold a copy of your chats. To erase it, clear this site's data in the browser.")}</p>
+            <p className="text-[15px] text-[#626554] leading-relaxed mb-6">{tr("This browser may still hold a copy of your chats and, if you used it here, your private wallet. To erase the copy, clear this site's data in the browser, but not while the wallet holds funds.")}</p>
             <p className="text-[16px] flex flex-wrap gap-x-6 gap-y-2">
               <Link href="/connect" className="inline-flex items-center min-h-[44px] underline text-[#141900]">{tr("Create a new account")}</Link>
               <Link href="/" className="inline-flex items-center min-h-[44px] underline text-[#141900]">{tr("Go to the home page")}</Link>
