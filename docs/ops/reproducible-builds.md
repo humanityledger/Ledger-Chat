@@ -15,13 +15,15 @@ A web page is given again every time it is opened. Whoever controls the server c
 3. **Anybody can build it again** and compare, which is the part that a server cannot fake:
 
    ```sh
-   git clone https://github.com/humanityledger/Ledger-Chat && cd Ledger-Chat
+   git clone https://github.com/humanityledger/Ledger-Chat /app && cd /app
    git checkout <the commit that check-site.mjs prints>
    npm ci --legacy-peer-deps
    node scripts/repro/rebuild.mjs https://ledgerchat.org
    ```
 
-4. **GitHub does it every night** (workflow «Same build again»): it takes the commit of the site, only if it is of `main`, builds it and compares. The log of that run is written by GitHub and not by us. The same workflow builds a commit twice, in two computers and two folders, when the build or these programs change.
+   The folder matters: Next.js numbers the modules of each page by their full path. The list says which one, and `rebuild.mjs` stops in any other.
+
+4. **GitHub does it every night** (workflow «Same build again»): it takes the commit of the site, only if it is of `main`, builds it and compares. The log of that run is written by GitHub and not by us. The same workflow builds a commit twice, in two computers, when the build or these programs change.
 
 ## What it does not catch
 

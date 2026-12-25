@@ -3,7 +3,7 @@
  * (docs/ops/reproducible-builds.md). Shared by the three programs next to it. No dependency.
  *
  * The files: every file the browser is given to run or draw from the build (.next/static), and the scripts of
- * public/. The inputs: the commit, the version of Node.js, and the values that a build reads from outside.
+ * public/. The inputs: the commit, the version of Node.js, the folder, and the values that a build reads from outside.
  * With the same inputs, anybody gets the same files.
  */
 import { createHash } from 'node:crypto';
@@ -63,6 +63,7 @@ export const COMMIT = /^[0-9a-f]{40}$/;
 export function readRelease(value) {
   const r = value;
   const ok = r && r.v === 1 && (r.commit === null || COMMIT.test(r.commit)) && /^\d{13}$/.test(r.epoch) && /^[A-Za-z0-9_-]{8,64}$/.test(r.buildId)
+    && (r.folder === undefined || (typeof r.folder === 'string' && /^\/[A-Za-z0-9._/-]*$/.test(r.folder)))
     && typeof r.node === 'string' && r.variables && typeof r.variables === 'object' && Array.isArray(r.hidden) && r.files && typeof r.files === 'object'
     && Object.entries(r.files).every(([at, h]) => /^\/(?!\/)[^\s?#]+$/.test(at) && !at.split('/').includes('..') && /^[0-9a-f]{64}$/.test(h))
     && Object.entries(r.variables).every(([n, v]) => /^NEXT_PUBLIC_[A-Z0-9_]+$/.test(n) && typeof v === 'string');

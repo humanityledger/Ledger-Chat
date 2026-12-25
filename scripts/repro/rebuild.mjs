@@ -2,7 +2,7 @@
 /**
  * scripts/repro/rebuild.mjs: builds a release again from its source and compares it with what the site gives.
  *
- *   git clone https://github.com/humanityledger/Ledger-Chat && cd Ledger-Chat
+ *   git clone https://github.com/humanityledger/Ledger-Chat /app && cd /app      (the folder that check-site.mjs prints)
  *   git checkout <the commit that check-site.mjs prints> && npm ci --legacy-peer-deps
  *   node scripts/repro/rebuild.mjs https://ledgerchat.org        (or a file with the list)
  *
@@ -19,6 +19,8 @@ const release = readRelease(JSON.parse(text));
 const here = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 if (release.commit && here !== release.commit) { console.error(`The release is of ${release.commit} and this is ${here}. First: git checkout ${release.commit}`); process.exit(2); }
 if (execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' }).trim()) { console.error('There are changes here that are not of the release.'); process.exit(2); }
+if (release.folder && process.cwd() !== release.folder) { console.error(`The release was built in ${release.folder} and this is ${process.cwd()}. Next.js numbers modules by their path, so the repository has to be in that folder.`); process.exit(2); }
+if (!release.folder) console.log('note  the list does not say in which folder it was built: in another one the pages differ');
 if (process.version !== release.node) console.log(`note  built with Node.js ${release.node}, and this is ${process.version}`);
 if (release.hidden.length) console.log(`note  the list does not show these values, so files that use them will differ: ${release.hidden.join(', ')}`);
 

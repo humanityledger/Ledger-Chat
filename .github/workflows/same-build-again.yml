@@ -1,6 +1,6 @@
 name: Same build again
 # Is the web that people run the one of this repository? (docs/ops/reproducible-builds.md)
-#   twice    a commit is built in two runners, in two folders, and the files have to be equal.
+#   twice    a commit is built in two runners, in the same folder, and the files have to be equal.
 #   site     every night: what ledgerchat.org gives is built again from its commit and compared.
 # The log of a run here is a witness that our server does not write.
 on:
@@ -57,7 +57,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          path: another/folder
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
@@ -66,7 +65,6 @@ jobs:
           name: release
           path: /tmp/release
       - name: Build it again from its list, and compare
-        working-directory: another/folder
         run: |
           npm ci --legacy-peer-deps
           node scripts/repro/rebuild.mjs /tmp/release/ledgerchat-release.json
@@ -75,8 +73,8 @@ jobs:
         with:
           name: rebuilt
           path: |
-            another/folder/.next/rebuilt.json
-            another/folder/.next/static
+            .next/rebuilt.json
+            .next/static
           include-hidden-files: true
   site:
     if: github.event_name != 'pull_request'
@@ -100,8 +98,12 @@ jobs:
           COMMIT=$(node -p "require('/tmp/release.json').commit || ''")
           echo "$COMMIT" | grep -qE '^[0-9a-f]{40}$'
           git merge-base --is-ancestor "$COMMIT" origin/main
-          git checkout -q "$COMMIT"
+          # The Dockerfile builds in /app, and the folder decides the files. Only that one is taken from the site.
+          test "$(node -p "require('/tmp/release.json').folder || ''")" = /app
+          sudo install -d -o "$USER" /app
+          git worktree add -q /app "$COMMIT"
       - name: Build it again, and compare
+        working-directory: /app
         run: |
           npm ci --legacy-peer-deps
           node scripts/repro/rebuild.mjs /tmp/release.json | tail -5 | tee -a "$GITHUB_STEP_SUMMARY"
