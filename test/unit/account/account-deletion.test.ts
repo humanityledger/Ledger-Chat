@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { DELETE_CONFIRMATION, DELETED_MARK, PLAN, delegate, deleteAccountData, resolveAccountIds } from '@/lib/account/deletion';
 import { requestAccountDeletion } from '@/lib/account/request-deletion';
 import { isPersonhoodOpenPath } from '@/lib/personhood/config';
+import { readDictionary } from '@/lib/i18n/fragments';
 
 const W = '0x' + 'ab'.repeat(20);
 const ids = { wallet: W, userIds: ['user-1'], authUserIds: ['auth-1'] };
@@ -184,12 +185,19 @@ describe('the route and the screens', () => {
     const page = readFileSync('components/settings/DeleteAccountPage.tsx', 'utf8');
     expect(page).not.toMatch(/localStorage\.clear|sessionStorage\.clear/); // the private wallet stays on the device
   });
+  it('the public page says what goes and what stays before anybody presses the button (Google Play)', () => {
+    const page = readFileSync('components/settings/DeleteAccountPage.tsx', 'utf8');
+    expect(page.indexOf('<DeletedAndKept />')).toBeGreaterThan(0);
+    expect(page.indexOf('<DeletedAndKept />')).toBeLessThan(page.indexOf('{open ? ('));
+    const list = readFileSync('components/settings/DeleteAccountSheet.tsx', 'utf8');
+    for (const said of ['We delete your profile', 'We keep two keyed fingerprints', 'We also keep, without your address, the reports you filed', 'A suspension is kept too.']) expect(list).toContain(said);
+  });
   it('every sentence is in the four dictionaries', () => {
     const src = ['components/settings/DeleteAccountSheet.tsx', 'components/settings/DeleteAccountPage.tsx'].map((f) => readFileSync(f, 'utf8')).join('\n');
     const keys = [...src.matchAll(/tr\("((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
     expect(keys.length).toBeGreaterThan(15);
-    for (const l of ['es', 'ru', 'de', 'zh']) {
-      const d = JSON.parse(readFileSync(`lib/i18n/messages/${l}.json`, 'utf8'));
+    for (const l of ['es', 'ru', 'de', 'zh'] as const) {
+      const d = readDictionary(l);
       for (const k of keys) expect(d[k], `${l}: ${k}`).toBeTruthy();
     }
   });

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useT } from '@/lib/i18n/client';
 import { LEGAL_ENTITY } from '@/lib/constants/legalEntity';
-import { DeleteAccountSheet } from '@/components/settings/DeleteAccountSheet';
+import { DeleteAccountSheet, DeletedAndKept } from '@/components/settings/DeleteAccountSheet';
 
 export const DeleteAccountPage: React.FC = () => {
   const tr = useT();
@@ -22,6 +22,7 @@ export const DeleteAccountPage: React.FC = () => {
             <p className="text-[16px] text-[#292E17] leading-relaxed mb-4">
               {tr("In the app: Settings › Profile and devices › Delete account. Here: sign in to Ledger Chat in this browser, then come back to this page.")}
             </p>
+            <DeletedAndKept />
             <p className="text-[15px] text-[#626554] leading-relaxed mb-6">
               {tr("The Privacy Policy says what we delete and what we keep.")}{' '}
               <Link href="/docs/privacy" className="underline text-[#141900]">{tr("Privacy Policy")}</Link>
@@ -29,6 +30,7 @@ export const DeleteAccountPage: React.FC = () => {
             {open ? (
               <div className="lg-card rounded-3xl pt-6">
                 <DeleteAccountSheet
+                  showList={false}
                   onClose={() => setOpen(false)}
                   onDeleted={async () => {
                     // The server already ended the session. This page leaves the browser's storage alone: it

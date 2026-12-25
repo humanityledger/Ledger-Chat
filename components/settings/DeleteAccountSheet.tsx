@@ -11,11 +11,28 @@ import { useT } from '@/lib/i18n/client';
 import { DELETE_CONFIRMATION } from '@/lib/account/deletion';
 import { requestAccountDeletion } from '@/lib/account/request-deletion';
 
+/** What goes and what stays. The public page shows it before anybody presses anything: Google Play asks for that. */
+export const DeletedAndKept: React.FC = () => {
+  const tr = useT();
+  return (
+    <ul className="text-[14px] text-[#626554] mb-4 leading-relaxed list-disc pl-5 space-y-1.5">
+      <li>{tr("We delete your profile, settings, contacts, the people you blocked, your stories, your community posts, the messages our server holds for you and your key backups.")}</li>
+      <li>{tr("A community you own passes to its longest-serving admin or member. If you are alone in it, it is deleted.")}</li>
+      <li>{tr("We keep two keyed fingerprints of your passport check, so the same person cannot open a second account. They hold no name or document number.")}</li>
+      <li>{tr("We also keep, without your address, the reports you filed and your support tickets about abuse or a child at risk. A suspension is kept too.")}</li>
+      <li>{tr("We cannot delete messages already on other people's devices or on the XMTP network, or transactions on a blockchain.")}</li>
+      <li>{tr("Move any funds out of your private wallet first. We also delete the key backups that let another device open it.")}</li>
+    </ul>
+  );
+};
+
 export const DeleteAccountSheet: React.FC<{
   onClose: () => void;
   /** Runs only after the server deleted the account: wipe this device and sign out. */
   onDeleted: () => Promise<void>;
-}> = ({ onClose, onDeleted }) => {
+  /** False where the page already shows the list. */
+  showList?: boolean;
+}> = ({ onClose, onDeleted, showList = true }) => {
   const tr = useT();
   const [typed, setTyped] = useState('');
   const [working, setWorking] = useState(false);
@@ -49,13 +66,7 @@ export const DeleteAccountSheet: React.FC<{
           <p className="text-[13px] text-[#c0362c] font-semibold">{tr("This cannot be undone")}</p>
         </div>
       </div>
-      <ul className="text-[14px] text-[#626554] mb-4 leading-relaxed list-disc pl-5 space-y-1.5">
-        <li>{tr("We delete your profile, settings, contacts, the people you blocked, your stories, your community posts, the messages our server holds for you and your key backups.")}</li>
-        <li>{tr("A community you own passes to its longest-serving admin or member. If you are alone in it, it is deleted.")}</li>
-        <li>{tr("We keep two keyed fingerprints of your passport check, so the same person cannot open a second account. They hold no name or document number.")}</li>
-        <li>{tr("We cannot delete messages already on other people's devices or on the XMTP network, or transactions on a blockchain.")}</li>
-        <li>{tr("Move any funds out of your private wallet first. We also delete the key backups that let another device open it.")}</li>
-      </ul>
+      {showList && <DeletedAndKept />}
       <label className="block text-[13px] text-[#292E17] mb-2 font-semibold" htmlFor="delete-account-confirm">
         {tr("Type {0} to confirm:", { 0: <span className="font-semibold text-red-600">{tr("DELETE")}</span> })}
       </label>
