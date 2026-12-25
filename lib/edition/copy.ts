@@ -211,6 +211,8 @@ export const MESSAGING_TEXT: Readonly<Record<string, string>> = {
     "Signing proves this account is yours. It does nothing else.",
   "Add credit, from $5, and set a monthly limit there. It is separate from a Claude subscription, though the Max, Ultra and Team plans include some.":
     "Set a monthly limit there. Anthropic says on that page what it charges, and it is separate from a Claude subscription.",
+  "Try a shorter word, or a different one such as PIN, wallet or encryption.":
+    "Try a shorter word, or a different one such as privacy or cookies.",
 };
 
 export function messagingText(value: unknown): unknown {

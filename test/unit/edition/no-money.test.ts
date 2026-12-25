@@ -20,6 +20,7 @@ const PAGES = [
   'app/layout.tsx', 'app/error.tsx', 'app/not-found.tsx', 'app/global-error.tsx', 'app/chat/page.tsx', 'app/chat/error.tsx', 'app/connect/page.tsx',
   'app/communities/page.tsx', 'app/communities/[slug]/page.tsx', 'app/join/[code]/page.tsx', 'app/u/page.tsx', 'app/settings/page.tsx', 'app/support/page.tsx',
   'app/child-safety/page.tsx', 'app/account/delete/page.tsx', 'app/agent/page.tsx', 'app/agent/chat/page.tsx', 'app/agent/computer/page.tsx', 'app/open-elsewhere/page.tsx',
+  'app/docs/[slug]/page.tsx',
 ];
 /** Money screens: never drawn in this edition, so what they say does not matter. The second test checks that they are closed. */
 const FOLDERS = /^(components\/(zk|beta|gifts|landing(?!\/ConnectPage)|chat\/e2e|wallet-access)\/|lib\/(docs|aztec|i18n)\/)/;
@@ -81,5 +82,13 @@ describe('the money screens are closed where they are drawn', () => {
     expect(read('components/chat/list/ChatListChrome.tsx')).toContain("CHAT_FILTERS.filter(([id]) => money || id !== 'payments')");
     expect(read('components/chat/ChatCredit.tsx')).toMatch(/\{money && <>[\s\S]*AztecWordmark/);
     expect(read('components/chat/settings/ServerSeesPanel.tsx')).toMatch(/\{money && \(\s*<a\s+href="\/docs\/data-inventory"/);
+  });
+  it('around the legal pages: no site footer, no way into the rest of the documentation', () => {
+    const layout = read('components/docs/v2/DocsLayout.tsx');
+    expect(layout).toMatch(/<WebOnly>\s*<div className=\{`\$\{site\.site\} \$\{s\.siteFooter\}`\}>\s*<SiteFooter \/>/);
+    expect(layout).toMatch(/<WebOnly>\s*\{\(prev \|\| next\) && \(/);
+    const header = read('components/docs/v2/DocsHeader.tsx');
+    for (const [, href] of header.matchAll(/<Link href="(\/docs\/[^"]+)"/g)) expect(header).toMatch(new RegExp(`<WebOnly>\\s*<Link href="${href}"`));
+    expect(read('components/docs/v2/SearchDialog.tsx')).toContain('!insideApp() ? ix : ix.filter((e) => pageInMessaging(e.href.split("#")[0]))');
   });
 });
