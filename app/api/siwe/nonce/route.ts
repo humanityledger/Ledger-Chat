@@ -4,6 +4,7 @@ import { signInLimited } from '@/lib/security/signInLimit';
 import { sealNonce, NONCE_TTL_SEC } from '@/lib/security/siweNonce';
 import { signInMode } from '@/lib/auth/signInKeyServer';
 import { SIGNIN_HEADER } from '@/lib/g8/signInKey';
+import { SIGN_IN_TIME_HEADER } from '@/lib/auth/signInTime';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,7 @@ export async function GET(req: NextRequest) {
   }
 
   const nonce = generateNonce(); // Cryptographically secure nonce
+  const now = Date.now();
 
   // Single use is enforced at /api/siwe/verify (in memory, and in Redis with
   // SET NX on the nonce once it is used). Issuing needs no Redis write: the
@@ -25,7 +27,7 @@ export async function GET(req: NextRequest) {
     status: 200,
     // The app then signs with both keys (lib/g8/signInKey.ts). Taking this header away gains nothing: an account with a second
     // key is refused without it.
-    headers: { 'Content-Type': 'text/plain', ...(signInMode() === 'off' ? {} : { [SIGNIN_HEADER]: '1' }) },
+    headers: { 'Content-Type': 'text/plain', [SIGN_IN_TIME_HEADER]: new Date(now).toISOString(), ...(signInMode() === 'off' ? {} : { [SIGNIN_HEADER]: '1' }) },
   });
 
   // SameSite=None is required so the cookie survives the iOS Safari ↔ wallet
@@ -36,7 +38,7 @@ export async function GET(req: NextRequest) {
   // every mobile user. SameSite=None; Secure is the correct fix.
   // In development (HTTP) we fall back to Lax because Secure cannot be set.
   const isProd = process.env.NODE_ENV === 'production';
-  res.cookies.set('siwe-nonce', sealNonce(nonce), {
+  res.cookies.set('siwe-nonce', sealNonce(nonce, now), {
     httpOnly: true,
     secure: isProd,
     sameSite: isProd ? 'none' : 'lax',

@@ -21,6 +21,7 @@ import type { WebAuthnApi } from '@/lib/aztec/wallet/passkey';
 import { b64u, fromB64u, isDeviceRecord, localDeviceRecord, saveLocalDeviceRecord, unwrapRoot, type DeviceRecord } from '@/lib/g8/deviceKey';
 import { keyResource, SIGNIN_HEADER, signInKeyFromRoot, signInProof } from '@/lib/g8/signInKey';
 import { forgetPasskeyCredentials, passkeyCredentialsFor, rememberPasskeyCredential } from '@/lib/g8/passkeySession';
+import { signInTime } from '@/lib/auth/signInTime';
 
 export const PASSKEY_ACCOUNT_SCHEME = 'hl/g8/passkey-account/v1';
 const SECP256K1_N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
@@ -226,7 +227,7 @@ export async function siweWithAccount(account: PrivateKeyAccount, d: SiweDeps): 
   const nr = await d.fetch('/api/siwe/nonce', { cache: 'no-store', credentials: 'include' });
   if (!nr.ok) return { ok: false, status: nr.status };
   const nonce = (await nr.text()).trim();
-  const base = { domain: d.domain, address: account.address, uri: d.origin, nonce, issuedAt: (d.now?.() ?? new Date()).toISOString() };
+  const base = { domain: d.domain, address: account.address, uri: d.origin, nonce, issuedAt: signInTime(nr.headers, d.now?.()) };
   // The second signature, only when the server offers it (PQ_SIGNIN, off). If its library does not load the account signs as
   // always, and the server decides: it is no reason to leave somebody outside while keys are only being remembered.
   let message = d.buildMessage(base), pq: unknown = null;
