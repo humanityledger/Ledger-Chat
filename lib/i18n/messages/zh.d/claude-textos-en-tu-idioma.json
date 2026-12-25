@@ -1,0 +1,11 @@
+{
+  "Your account opens with a passkey on your device. ZKPassport adds the verified seal when you want it, and before you send money. Choose an @username so people can find you, or share a QR code. Your number, your email and your address book stay out of it.": "你的账户由设备上的通行密钥打开。ZKPassport 会在你需要时添加已验证标记，发送资金之前也需要它。选择一个 @username 让别人找到你，或分享二维码。你的号码、邮箱和通讯录都不参与。",
+  "No. A passkey on your device (Face ID or your fingerprint) opens your account and you can chat straight away. ZKPassport is needed only for the verified seal and to send money. Accounts made with a wallet before ZKPassport still sign in with it.": "不需要。设备上的通行密钥（Face ID 或指纹）即可打开账户，你可以马上开始聊天。只有获取已验证标记和发送资金时才需要 ZKPassport。在 ZKPassport 之前用钱包创建的账户仍用钱包登录。",
+  "Ledger Chat runs in any modern browser and installs as an app on iPhone, Android, Mac, Windows and Linux. A passkey is all you need to start; bring your passport or ID card once to get verified and send money.": "Ledger Chat 可在任何现代浏览器中运行，并可作为应用安装在 iPhone、Android、Mac、Windows 和 Linux 上。只需通行密钥即可开始；带一次护照或身份证，即可完成验证并发送资金。",
+  "Get verified with your passport, without handing it over": "用护照完成验证，无需交出护照",
+  "The verified seal, and sending money, start with one proof from ZKPassport. Your phone reads the chip of your passport or ID card and matches your face with its photo. Ledger Chat checks the proof and keeps two keyed fingerprints to refuse a second account, never the document.": "已验证标记和发送资金都从一次 ZKPassport 证明开始。你的手机读取护照或身份证芯片，并将你的面部与证件照片比对。Ledger Chat 检查证明，只保存两个加密指纹用于拒绝第二个账户，从不保存证件。",
+  "Your account shows the gold tick. Your verified identity card stays encrypted on your device, in Settings.": "你的账户会显示金色勾标。你的已验证身份卡片加密保存在你的设备上，位于“设置”中。",
+  "Security reviews": "安全审查",
+  "See you at ten.": "十点见。",
+  "Thank you for the call": "谢谢你的来电"
+}
