@@ -16,7 +16,7 @@ This is the entry point for anyone reviewing Ledger Chat. It is current as of 23
 **4 December 2026:** integrity pass. See the delta in `docs/STATUS.md` and the residual risks in `docs/security/RESIDUAL_RISKS_2026-12-04.md`. Changes for reviewers:
 - the value path fails closed on a network change, on an unpinned artifact and on unreadable limits;
 - supply-chain pins and real SLSA subjects;
-- the G7 v3 draft (off);
+- G7 v3 (connected, off);
 - NIST ACVP vectors for our ML-KEM-768, which protects no data.
 
 ## 1. What runs today
@@ -103,7 +103,7 @@ The read-only checks against Alpha are `aztec-mainnet-preflight.yml` and `aztec-
 | DOCS-500 | Availability | Fixed 25 Nov 2026 (#275): every `/docs` page returned 500 for about seven hours after the i18n merge | `test/unit/i18n/rsc-boundary.test.ts` |
 | XMTP-LABS-CLOSING | Dependency | XMTP announced on 22 Oct 2026 that the network hosted by XMTP Labs, which carries all our direct messages, shuts down in early 2027. Our own backend is planned in `docs/xmtp/SELF_HOSTED_MIGRATION.md`; backend authentication is in code and off | Plan, phases M0 to M7 |
 | G7-R8 | Test gap | The address binding has not been run between two different people | Unit tests only |
-| G7-POSSESSION | Design | v2 does not prove possession of the incoming viewing key; a v3 draft answers it, off (`docs/aztec/G7_V3_IVSK_POSSESSION.md`) | Not on the payment path |
+| G7-POSSESSION | Design | v2 does not prove possession of the incoming viewing key; v3 answers it, off (`docs/aztec/G7_V3_IVSK_POSSESSION.md`) | On the payment path only when the build sets `NEXT_PUBLIC_G7_IVSK_POP=on` |
 | PASSKEY-DEVICE | Test gap | The passkey path (WebAuthn PRF) has not been tested on a real device | Unit tests only |
 
 ## 5. Operator decisions that constrain the design

@@ -1,0 +1,4 @@
+{
+ "{who}'s device has not shown yet that it can read what you send. It does so by itself when {who} opens their private wallet.": "El dispositivo de {who} aún no ha demostrado que puede leer lo que le envías. Lo hace solo cuando {who} abre su cartera privada.",
+ "{who}'s device also showed that it can read what you send to this address.": "El dispositivo de {who} también demostró que puede leer lo que envías a esta dirección."
+}

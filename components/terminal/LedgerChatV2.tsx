@@ -109,6 +109,8 @@ import { useOwnDevicesCoverage } from '@/hooks/useOwnDevicesCoverage';
 import { useOwnNameWatch } from '@/hooks/useOwnNameWatch';
 import { useNamesTalk } from '@/hooks/useNamesTalk';
 import { hearHead as hearNames } from '@/lib/transparency/gossip';
+import { useViewingTalk } from '@/hooks/useViewingTalk';
+import { hearViewing } from '@/lib/payments/viewing-signals';
 import { countRender } from '@/lib/perf/render-count';
 import { useUserEvents } from '@/hooks/useUserEvents';
 import { pacedWhileLive, userEvents } from '@/lib/events/client';
@@ -1911,6 +1913,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useOwnDevicesCoverage(client);
   useOwnNameWatch(address);
   const namesTalk = useNamesTalk(client);
+  const viewingTalk = useViewingTalk(client); // G7 v3, off unless the build asks for it
   // Phase 3 (NEXT_PUBLIC_EVENTS_SSE): one server event stream per tab replaces the background polls.
   useUserEvents(address, {
     settings: () => { if (address) pxeEngine.refresh(address, { force: true }).catch(() => {}); },
@@ -1963,10 +1966,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       if (!alive || !d) return;
       checkSamePerson(peer, d, lastSeenDevices(owner, peer));
       namesTalk.opened(d.inboxId);
+      viewingTalk.opened(d.inboxId);
       if (observePeerDevices(owner, peer, d.inboxId, d.ids)) setDeviceChanges(deviceChangesFor(owner, peer));
     });
     return () => { alive = false; };
-  }, [activePeer, client, address, checkSamePerson, namesTalk]);
+  }, [activePeer, client, address, checkSamePerson, namesTalk, viewingTalk]);
   useBackLayer(showWallpaperPicker, () => setShowWallpaperPicker(false), compactLayout);
   useBackLayer(showThemePicker, () => setShowThemePicker(false), compactLayout);
   useBackLayer(showBurnSheet, () => setShowBurnSheet(false), compactLayout);
@@ -7750,6 +7754,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               continue;
             }
             
+            hearViewing(client, String(msg.senderInboxId ?? ''), content);
             // A person's device adding their new device to this chat (lib/xmtp/own-installations.ts,
             // OWN_DEVICE_SIGNAL): data for the SDK, never a message, never a notification.
             if (typeof content === 'string' && content.startsWith('__SIGNAL_')) {

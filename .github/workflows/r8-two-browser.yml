@@ -21,6 +21,8 @@ on:
       - 'scripts/ui/r8-two-browser.mjs'
       - 'lib/payments/direct-private.ts'
       - 'lib/aztec/peer-binding.ts'
+      - 'lib/payments/viewing-talk.ts'
+      - 'lib/aztec/ivsk-challenge.ts'
       - '.github/workflows/r8-two-browser.yml'
 
 permissions:
@@ -58,6 +60,8 @@ jobs:
           NEXT_PUBLIC_ZK_MODE: testnet
           NEXT_PUBLIC_AZTEC_NETWORK: testnet
           NEXT_PUBLIC_XMTP_ENV: dev
+          # G7 v3 is off in production; here it is required, so that the run shows it before anybody turns it on.
+          NEXT_PUBLIC_G7_IVSK_POP: 'on'
       - name: Playwright (Chromium)
         run: npm install --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
       - name: Two browsers, two accounts, G7 over a real DM, one private payment

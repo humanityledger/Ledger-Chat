@@ -72,7 +72,7 @@ export const PAYEE_CHANGED = 'This person shared a different Aztec address since
 export interface DirectPaymentDeps {
   nodeInfo(): Promise<{ l1ChainId: number | bigint | string }>;
   /** Pinned address and fresh G7 status (verifiedPeerBinding). */
-  binding(dmPeerInboxId: string, selfInboxId: string): Promise<{ address?: string; verified: boolean }>;
+  binding(dmPeerInboxId: string, selfInboxId: string): Promise<{ address?: string; verified: boolean; viewing?: boolean; reason?: string }>;
   /** PrivateWallet.send; opts.publicFeePayerConfirmed applies to this send only (A-9). */
   send(token: TokenKey, amount: string, to: string, opts: PublicFeeOption): Promise<any>;
   config?: Pick<typeof AZTEC_WALLET_CONFIG, 'network' | 'alphaEnabled' | 'agreementCaps'>;
@@ -106,6 +106,8 @@ export async function sendDirectPrivatePayment(r: DirectPaymentRequest, deps?: D
   if (r.confirmedPayee !== undefined && r.confirmedPayee.toLowerCase() !== binding.address.toLowerCase()) {
     throw new Error(PAYEE_CHANGED);
   }
+  // G7 v3, only when the build asks for it: said by its name, or the person would share the address again for nothing.
+  if (!binding.verified && binding.viewing === false && binding.reason) throw new Error(sentence(binding.reason));
   const pre = checkAgreementContext({
     nodeNetwork: network,
     buildNetwork: cfg.network,

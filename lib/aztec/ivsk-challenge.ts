@@ -19,15 +19,19 @@
  * has prime order (cofactor 1), so "on the curve and not the identity" is the whole point check.
  *
  * Limits, said plainly: BigInt arithmetic is not constant-time (local timing only; the scalar never
- * leaves the device); this is a draft behind NEXT_PUBLIC_G7_IVSK_POP, off, not wired to payments,
- * and not reviewed outside the team.
+ * leaves the device); it is off unless NEXT_PUBLIC_G7_IVSK_POP says otherwise, and it has not been
+ * reviewed outside the team. lib/payments/viewing-talk.ts carries it in the chat and
+ * lib/aztec/peer-binding.ts (verifiedPeerBinding) holds payments back without it when it is 'on'.
  */
 import { GRUMPKIN_GENERATOR, GRUMPKIN_P, isOnGrumpkin } from './grumpkin';
 
 export const IVSK_POP_SCHEME = 'hl/ivsk-pop/v1';
 /** Grumpkin group order = BN254 base field modulus. */
 export const GRUMPKIN_N = BigInt('21888242871839275222246405745257275088696311157297823662689037894645226208583');
+/** The longest life a challenge may have when it arrives. */
 export const IVSK_POP_TTL_MS = 10 * 60 * 1000;
+/** The life it is given: half, so two clocks up to five minutes apart still understand each other. */
+export const IVSK_POP_LIFE_MS = IVSK_POP_TTL_MS / 2;
 
 export type Pt = { x: bigint; y: bigint } | null; // null = identity
 
@@ -112,7 +116,7 @@ export function makeChallenge(context: string, now = Date.now()): { challenge: I
       context,
       ephemeral: { x: hex32(E.x), y: hex32(E.y) },
       nonce: '0x' + Array.from(nonce, (x) => x.toString(16).padStart(2, '0')).join(''),
-      expiresAt: now + IVSK_POP_TTL_MS,
+      expiresAt: now + IVSK_POP_LIFE_MS,
     },
   };
 }
@@ -143,4 +147,6 @@ export async function checkAnswer(ch: IvskChallenge, secret: bigint, ivpk: { x: 
   return diff === 0;
 }
 
-export const IVSK_POP_ENABLED = () => process.env.NEXT_PUBLIC_G7_IVSK_POP === 'on';
+/** 'ask': devices challenge each other and nothing waits for it. 'on': value waits for it too. Anything else: off. */
+export const IVSK_POP_REQUIRED = () => process.env.NEXT_PUBLIC_G7_IVSK_POP === 'on';
+export const IVSK_POP_ENABLED = () => IVSK_POP_REQUIRED() || process.env.NEXT_PUBLIC_G7_IVSK_POP === 'ask';

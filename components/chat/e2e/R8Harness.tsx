@@ -10,6 +10,8 @@
  *   - its own private wallet (PrivateWallet.connect): PXE in the page, account deployed on testnet;
  *   - G7 scheme v2: aztecAddressProof, the announcement sent in the DM, recordPeerAnnouncement on
  *     receipt (as AgreementCard does) and verifiedPeerBinding before value moves;
+ *   - G7 v3 (viewing-talk.ts), in builds with NEXT_PUBLIC_G7_IVSK_POP=on: the hidden question and
+ *     answer in the same DM, without which the payment is refused;
  *   - the payment through sendDirectPrivatePayment (the composer's path: fresh G7 check, then
  *     PrivateWallet.send, proven in the page), and directPaymentMessage in the DM;
  *   - the receiver's sync (registerChatPeers, refresh) and its balance;
@@ -31,6 +33,8 @@ import {
   verifyAddressProof,
   type AztecAddressAnnouncementV2,
 } from '@/lib/aztec/peer-binding';
+import { ask, opened } from '@/lib/payments/viewing-talk';
+import { ANSWER_SIGNAL } from '@/lib/payments/viewing-signals';
 import { directPaymentMessage, sendDirectPrivatePayment } from '@/lib/payments/direct-private';
 import { createSecureGroup, removeGroupMember } from '@/lib/xmtp/groups';
 import { postToGroup, readGroupPosts } from '@/lib/communities/mls';
@@ -45,11 +49,16 @@ declare global {
   }
 }
 
+type Binding = { address?: string; verified: boolean; reason?: string; viewing?: boolean };
+
 export interface R8Api {
   start(evm: string): Promise<{ inboxId: string; aztecAddress: string; network: string | undefined }>;
   fund(token: TokenKey, amount: string): Promise<{ faucetTx?: string; shieldTx?: string }>;
   share(peerEvm: string, peerInboxId: string): Promise<{ messageId?: string; announcement: string }>;
-  receive(peerInboxId: string, timeoutMs?: number): Promise<{ results: string[]; binding: { address?: string; verified: boolean; reason?: string }; texts: string[] }>;
+  receive(peerInboxId: string, timeoutMs?: number): Promise<{ results: string[]; binding: Binding; texts: string[] }>;
+  binding(peerInboxId: string): Promise<Binding>;
+  viewing(step: 'ask' | 'answer' | 'check', peerInboxId: string, timeoutMs?: number): Promise<string>;
+  payNow(token: TokenKey, amount: string, peerInboxId: string): Promise<string>;
   refusals(peerInboxId: string, otherInboxId: string): Promise<Record<string, string>>;
   payUnverified(token: TokenKey, amount: string, strangerInboxId: string): Promise<string>;
   pay(peerEvm: string, peerInboxId: string, token: TokenKey, amount: string): Promise<{ txHash: string; payee: string }>;
@@ -177,6 +186,39 @@ export default function R8Harness() {
         const flipped = { ...ann, proof: { ...ann.proof, signature: sig.slice(0, -1) + (sig.endsWith('0') ? '1' : '0') } };
         out.signatureFlipped = reason(await verifyAddressProof(flipped, { senderInboxId: peerInboxId, selfInboxId, ...net }, crypto));
         return out;
+      },
+
+      async viewing(step, peerInboxId, timeoutMs = 120_000) {
+        // G7 v3 as the chat does it: one side asks, the other hears it when the chat opens, and answers by itself.
+        const dm = await waitFor(() => dmWith(peerInboxId), timeoutMs);
+        if (step === 'ask') {
+          const said = await ask(xmtp, peerInboxId, true);
+          say(`G7 v3 question: ${said}`);
+          return said;
+        }
+        const mine = step === 'answer';
+        const done = await waitFor(async () => {
+          await dm.sync();
+          await opened(xmtp, peerInboxId);
+          if (!mine) return (await verifiedPeerBinding(store, peerInboxId, selfInboxId, await sdkBindingCrypto(), wallet.bindingContext())).viewing || undefined;
+          const msgs: any[] = await dm.messages();
+          return msgs.some((m) => String(m.senderInboxId) === selfInboxId && typeof m.content === 'string' && m.content.startsWith(ANSWER_SIGNAL)) || undefined;
+        }, timeoutMs, 3_000);
+        say(`G7 v3 ${step}: ${done ? 'yes' : 'no'}`);
+        return done ? 'yes' : 'no';
+      },
+
+      async binding(peerInboxId) {
+        return verifiedPeerBinding(store, peerInboxId, selfInboxId, await sdkBindingCrypto(), wallet.bindingContext());
+      },
+
+      async payNow(token, amount, peerInboxId) {
+        try {
+          await sendDirectPrivatePayment({ token, amount, dmPeerInboxId: peerInboxId, selfInboxId });
+          return 'SENT';
+        } catch (e) {
+          return errText(e);
+        }
       },
 
       async payUnverified(token, amount, strangerInboxId) {

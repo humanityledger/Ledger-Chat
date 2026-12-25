@@ -24,6 +24,7 @@ import { getPrivateWallet, humanError, type WalletSnapshot } from '@/lib/aztec/w
 import { AZTEC_WALLET_CONFIG, NO_PRIVATE_TOKENS_MESSAGE, networkLabel, tokenConfig, type TokenConfig, type TokenKey } from '@/lib/aztec/wallet/config';
 import { usePrivateTokens } from '@/hooks/usePrivateTokens';
 import { PEER_BINDING_EVENT, payBlocker, saysBlocker } from '@/lib/payments/address-share';
+import { VIEWING_WANTED_EVENT } from '@/lib/payments/viewing-signals';
 import { buildPaymentMessage } from '@/lib/payments/payment-message';
 import { rememberPaidRequest } from '@/lib/payments/paid-requests';
 import { balanceProblem, recipientProblem } from '@/lib/payments/send-checks';
@@ -128,7 +129,7 @@ export const ZkMoneyModal: React.FC<ZkMoneyModalProps> = ({ isOpen, onClose, myA
 
 function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerAddress, balances, feeJuice, prefill, onClose, onPaid, onAskAddress }: { tokens: readonly TokenConfig[]; dmPeerInboxId: string; selfInboxId: string; peerName?: string; peerAddress?: string; balances?: WalletSnapshot['balances']; feeJuice?: WalletSnapshot['feeJuice']; prefill?: PayPrefill; onClose: () => void; onPaid: (txHash: string, token: TokenKey) => void; onAskAddress?: ZkMoneyModalProps['onAskAddress'] }) {
   const tr = useT();
-  const [payee, setPayee] = useState<{ address?: string; verified: boolean } | null>(null);
+  const [payee, setPayee] = useState<{ address?: string; verified: boolean; viewing?: boolean } | null>(null);
   // Read on every render: cUSDC is listed for beta members once their membership is known (walletLogic.effectiveToken).
   const [chosen, setToken] = useState<TokenKey | null>(prefill?.token ?? null);
   const token = effectiveToken(chosen, tokens, balances ?? [], 'private', (tokens[0]?.key ?? 'CUSDC') as TokenKey);
@@ -164,6 +165,15 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
       live = false;
     };
   }, [dmPeerInboxId, selfInboxId, bindingRev]);
+  // G7 v3 (hooks/useViewingTalk.ts): their device is asked while this form is open; undefined when the build does not ask.
+  const unseen = payee?.viewing === false;
+  useEffect(() => {
+    if (!unseen) return;
+    const ask = () => { window.dispatchEvent(new CustomEvent(VIEWING_WANTED_EVENT, { detail: { peerInboxId: dmPeerInboxId } })); };
+    ask();
+    const again = setInterval(ask, 60_000); // a question that still waits is not sent twice (viewing-talk.ts)
+    return () => clearInterval(again);
+  }, [unseen, dmPeerInboxId]);
   const [asked, setAsked] = useState<'no' | 'asking' | 'asked' | 'failed'>('no');
   const ask = async () => {
     if (!onAskAddress || asked === 'asking') return;
@@ -290,6 +300,7 @@ function DirectPaymentForm({ tokens, dmPeerInboxId, selfInboxId, peerName, peerA
             )}
           </div>
           <p className="text-[12px] text-[#626554] leading-tight">{tr("Verification confirms control of the signing key. For large amounts, always confirm this fingerprint directly with {who}.", { who })}</p>
+          {payee.viewing && <p className="text-[12px] text-[#3d6b00] leading-tight" data-testid="viewing-shown">{tr("{who}'s device also showed that it can read what you send to this address.", { who })}</p>}
           <label className="flex items-start gap-2 pt-1 cursor-pointer select-none">
             <input
               type="checkbox"

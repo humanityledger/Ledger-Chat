@@ -131,7 +131,8 @@
   "your wallet",
   "{value}No MetaMask on this phone? {0}.",
   "{who} has not shared an Aztec address in this chat yet.",
-  "{who}'s address has no proof yet. Ask them to share it again: payments need a verified address."
+  "{who}'s address has no proof yet. Ask them to share it again: payments need a verified address.",
+  "{who}'s device has not shown yet that it can read what you send. It does so by itself when {who} opens their private wallet."
  ],
  "wallet account": [
   "Accept the request in {wallet}",

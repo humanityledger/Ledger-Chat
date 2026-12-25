@@ -22,7 +22,7 @@ const SKIP = new Set(['node_modules', '.next', '.git', 'archive', 'legacy']);
 
 /** Purpose of the variables an operator must get right. */
 const PURPOSE = {
-  NEXT_PUBLIC_G7_IVSK_POP: 'G7 v3 draft, proof of possession of the incoming viewing key (docs/aztec/G7_V3_IVSK_POSSESSION.md). Leave unset: off until reviewed.',
+  NEXT_PUBLIC_G7_IVSK_POP: 'G7 v3, proof that a contact can read what is sent to their address (docs/aztec/G7_V3_IVSK_POSSESSION.md). Unset: off. "ask": the devices check it and no payment waits. "on": a payment waits for it. Off until reviewed.',
   PERSONHOOD_ID_SECRET: 'G8 Level 2 (ZKPassport): HMAC key, at least 32 random characters, for the document and person fingerprints that keep one account per person. Server only, secret. Never rotate it in place: every fingerprint would change.',
   NEXT_PUBLIC_PASSKEY_BACKUP_DOMAIN: 'Second domain, owned by the operator, for backup passkeys (docs/design/BACKUP_DOMAIN.md), such as example.org. Empty: off. Fixed at build time. Once a person has a backup passkey, never change it: their passkey works only on that domain.',
   GEOBLOCK_CHAT_ONLY_COUNTRIES: 'Countries of GEOBLOCK_RESTRICTED_COUNTRIES where the chat opens without its money: "US". Every page and API about money still answers 451 there. Empty: they stay closed.',

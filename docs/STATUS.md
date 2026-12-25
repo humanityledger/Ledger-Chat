@@ -40,7 +40,7 @@ Value path:
 
 Guard: `test/unit/security/value-path-fail-closed.test.ts`.
 
-G7 v3 draft, proof of possession of the incoming viewing key: written, off, and not on the payment path (`docs/aztec/G7_V3_IVSK_POSSESSION.md`).
+G7 v3, proof that a contact can read what is sent to their address: connected to the chat and to payments, and off (`docs/aztec/G7_V3_IVSK_POSSESSION.md`). Not reviewed outside the team.
 
 Post-quantum:
 - our ML-KEM-768 matches every ML-KEM-768 vector in NIST ACVP;
