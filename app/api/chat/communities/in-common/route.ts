@@ -11,7 +11,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { countByCommunity } from '@/lib/communities/member-counts';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { IN_COMMON_MAX, IN_COMMON_RATE, IN_COMMON_SCAN, inCommonList, peerParam, sharedIds } from '@/lib/communities/in-common';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   if (auth.errorResponse) return auth.errorResponse;
   const caller = auth.walletAddress.toLowerCase();
 
-  const rl = await checkRateLimit(`${caller}:${getClientIP(req)}`, IN_COMMON_RATE);
+  const rl = await checkRateLimit(caller, IN_COMMON_RATE);
   if (!rl.allowed) return fail(429, 'RATE_LIMITED');
 
   const peer = peerParam(req.nextUrl.searchParams.get('with'), caller);

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { readJson } from '@/lib/security/readJson';
 import { MAX_SETTINGS_BYTES, settingsTooLarge, splitSettings } from '@/lib/account/settings-write';
 
@@ -159,7 +159,6 @@ async function handleUpdate(req: any) {
                         resource: 'User',
                         // Which settings changed, not their values: the row already holds those.
                         metadata: { keys: Object.keys({ ...split.columns, ...extData }).slice(0, 100).map((k) => k.slice(0, 64)) },
-                        ipAddress: getClientIP(req),
                     }
                 });
             } catch { /* audit log non-critical */ }

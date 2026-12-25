@@ -40,6 +40,7 @@ import { isPersonhoodAppPage, isPersonhoodOpenPath, personhoodEnforced, personho
 import { verifyPersonhoodPass } from './lib/personhood/pass';
 import { ETHEREUM_WALLET_PAGE, isEthereumAccessPath } from './lib/access/ethereum-wallet';
 import { documentNeededFor } from './lib/access/chat-without-document';
+import { SITE_SHARE, clientAddress, networkOf, siteOf } from './lib/security/clientAddress';
 import { BoundedEdgeRateLimiter, buildCgnatClientKey, checkUpstashEdgeLimit } from './lib/security/edgeRateLimit';
 import { edgeCountry, geoClosed } from './lib/security/geoPolicy';
 import { backupDomain, backupSiteOpen, isBackupHost, onPrimary, relatedOrigins, WEBAUTHN_WELL_KNOWN } from './lib/auth/site-domains';
@@ -428,9 +429,7 @@ export function buildCsp(nonce: string, isDev = process.env.NODE_ENV === 'develo
 }
 
 function limitPing(req: NextRequest): NextResponse | null {
-  const forwardedFor = req.headers.get('x-forwarded-for') || '';
-  const hops = forwardedFor.split(',').map(h => h.trim()).filter(Boolean);
-  const clientIp = hops.length > 0 ? hops[hops.length - 1] : ((req as any).ip || '127.0.0.1');
+  const clientIp = networkOf(clientAddress(req.headers) || '127.0.0.1');
   const isDev = process.env.NODE_ENV === 'development';
   const isLocalhost = clientIp === '127.0.0.1' || clientIp === '::1' || clientIp === 'localhost';
   if (isDev && isLocalhost) return null;
@@ -482,11 +481,8 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
 
   // 1. Edge Rate Limiting for ALL API Routes
   if (pathname.startsWith('/api/')) {
-    // T-12: Use the LAST hop of X-Forwarded-For (the Railway proxy IP closest to us).
-    // Using the first hop is easy to spoof by injecting fake IPs. Last hop = trusted.
-    const forwardedFor = req.headers.get('x-forwarded-for') || '';
-    const hops = forwardedFor.split(',').map(h => h.trim()).filter(Boolean);
-    const clientIp = hops.length > 0 ? hops[hops.length - 1] : ((req as any).ip || '127.0.0.1');
+    // The network of the person, never what the client wrote (lib/security/clientAddress.ts).
+    const clientIp = networkOf(clientAddress(req.headers) || '127.0.0.1');
     // Retired routes answer 410 before anything else runs (lib/security/retiredRoutes.ts).
     if (isRetiredApiRoute(pathname)) {
       return NextResponse.json({ error: 'Gone', message: 'This endpoint has been retired.' }, { status: 410 });
@@ -524,7 +520,9 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
             applyRateLimit((relay ? 'relay-dev:' : 'dev:') + cgnatKey, relay ? 60 : 150) ??
             (cgnatKey !== clientIp
               ? applyRateLimit((relay ? 'relay-ip:' : 'ip:') + clientIp, relay ? 360 : 900)
-              : null);
+              : null) ??
+            // The networks of one IPv6 contract, together.
+            (siteOf(clientIp) ? applyRateLimit((relay ? 'relay-site:' : 'site:') + siteOf(clientIp), (relay ? 360 : 900) * SITE_SHARE) : null);
         }
         if (rateLimitRes) return rateLimitRes;
 

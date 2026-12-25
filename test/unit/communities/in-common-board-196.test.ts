@@ -149,7 +149,7 @@ describe('GET /api/chat/communities/in-common (196)', () => {
       { id: 'c4', name: 'Lectores de Vallecas', membersCount: 86 },
     ] });
     expect(JSON.stringify(r.body)).not.toMatch(/SECRET1|g1|Not mine|Removed one|0xee/);
-    expect(h.rateKey).toBe(`${ME}:203.0.113.9`);
+    expect(h.rateKey).toBe(ME);
   });
 
   it('the caller is the session, never a header: a forged address changes nothing (IDOR)', async () => {
@@ -189,10 +189,10 @@ describe('GET /api/chat/communities/in-common (196)', () => {
     expect(r.body).toEqual({ communities: [] });
   });
 
-  it('the source uses the session, the IP limiter and selects only what it returns', () => {
+  it('the source uses the session, a limit per account and selects only what it returns', () => {
     const src = read('app/api/chat/communities/in-common/route.ts');
     expect(src).toContain('const auth = await requireWallet(req);');
-    expect(src).toContain('checkRateLimit(`${caller}:${getClientIP(req)}`, IN_COMMON_RATE)');
+    expect(src).toContain('checkRateLimit(caller, IN_COMMON_RATE)');
     expect(src).not.toMatch(/x-web3-address|x-wallet-address|x-forwarded-for|headers\.get|as any/);
     expect(src).not.toMatch(/joinCode|xmtpGroupId|walletAddress: true|\.create\(|\.update\(|\.delete\(/);
     expect(IN_COMMON_RATE.windowSec).toBe(60);

@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { isMutuallyBlocked, normalizePeer } from '@/lib/chat/blockFirewall';
 import { FREE, giftsConfig } from '@/lib/gifts/config';
 import { FreeGiftError, freeNumbers, freeOf, giveFree, historyOfFree, lookFree, passFree, showFree, type FreeDb } from '@/lib/gifts/free';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { requireWallet } from '@/lib/security/requireWallet';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
   const auth = await requireWallet(req); if (auth.errorResponse) return auth.errorResponse;
   if (!on()) return say({ error: 'OFF' }, 503);
   const me = auth.walletAddress.toLowerCase(), q = req.nextUrl.searchParams;
-  if (!(await checkRateLimit(`${me}:${getClientIP(req)}`, { max: 240, windowSec: 60, prefix: 'rl:gifts-look' })).allowed) return say({ error: 'BUSY' }, 429);
+  if (!(await checkRateLimit(me, { max: 240, windowSec: 60, prefix: 'rl:gifts-look' })).allowed) return say({ error: 'BUSY' }, 429);
   try {
     if (q.has('ids')) return say({ gifts: await lookFree(db, me, (q.get('ids') ?? '').split(',').slice(0, 200)) });
     if (q.has('of')) { const of = normalizePeer(q.get('of')); return of ? say(await freeOf(db, me, of, Math.min(10_000, Number(q.get('from')) || 0), Number(q.get('count')) || 60)) : say({ error: 'CHANGED' }, 400); }

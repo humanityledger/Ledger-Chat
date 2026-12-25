@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { isMutuallyBlocked } from '@/lib/chat/blockFirewall';
 import { decodeInvite, verifyInvite } from '@/lib/g8/invite';
 import { invitedBy, redeemInvite } from '@/lib/g8/server';
@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const auth = await requireWallet(req);
   if (auth.errorResponse) return auth.errorResponse;
-  const rl = await checkRateLimit(`${auth.walletAddress}:${getClientIP(req)}`, { max: 10, windowSec: 60, prefix: 'rl:g8-invite' });
+  const rl = await checkRateLimit(auth.walletAddress, { max: 10, windowSec: 60, prefix: 'rl:g8-invite' });
   if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   const inv = decodeInvite(String((await req.json().catch(() => null))?.token ?? ''));
   if (!inv) return NextResponse.json({ error: 'Invalid invite' }, { status: 400 });

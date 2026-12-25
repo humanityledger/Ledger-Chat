@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { listBlindBlocks, normFingerprint, setBlindBlock } from '@/lib/g8/server';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
 async function change(req: NextRequest, on: boolean) {
   const auth = await requireWallet(req);
   if (auth.errorResponse) return auth.errorResponse;
-  const rl = await checkRateLimit(`${auth.walletAddress}:${getClientIP(req)}`, { max: 60, windowSec: 60, prefix: 'rl:g8-blocks' });
+  const rl = await checkRateLimit(auth.walletAddress, { max: 60, windowSec: 60, prefix: 'rl:g8-blocks' });
   if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   const fp = normFingerprint((await req.json().catch(() => null))?.fingerprint);
   if (!fp) return NextResponse.json({ error: 'Invalid fingerprint' }, { status: 400 });

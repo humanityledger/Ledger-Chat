@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { getRedisClient } from '@/lib/redis';
 import { logger } from '@/lib/logger';
+import { clientAddress, networkOf } from '@/lib/security/clientAddress';
 
 /**
  * Redis sliding-window rate limiter.
@@ -129,15 +130,11 @@ export const RATE_LIMITS = {
 } as const;
 
 /**
- * Extract client IP from request (works behind Railway proxy).
- *
- * The FIRST X-Forwarded-For entry is whatever the client sent, so keying a
- * limit on it lets anyone reset their limit by sending a new header. The
- * LAST entry is the one our own proxy appended. Same rule as middleware.ts.
+ * The network a request comes from, to key a limit on: an IPv4 address, or a whole IPv6 /64. Same rule as middleware.ts
+ * (lib/security/clientAddress.ts, which says why it is not the last value of X-Forwarded-For).
  */
 export function getClientIP(req: NextRequest | Request): string {
-  const hops = (req.headers.get('x-forwarded-for') || '').split(',').map(h => h.trim()).filter(Boolean);
-  return hops[hops.length - 1] || req.headers.get('x-real-ip') || 'unknown';
+  return networkOf(clientAddress(req.headers));
 }
 
 /**

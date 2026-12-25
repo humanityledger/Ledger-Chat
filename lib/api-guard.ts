@@ -6,6 +6,7 @@ import { safeRedisGet, safeRedisSet, redisClient } from './redis/client';
 import { timingSafeEqual } from 'crypto';
 import { safeJsonParse } from '@/lib/utils/json';
 import { getClientIP } from '@/lib/security/rateLimiter';
+import { clientAddress } from '@/lib/security/clientAddress';
 import { ipInWhitelist } from '@/lib/security/webhookTarget';
 
 /** HMAC-SHA256 hex signature: exactly 64 hex characters. */
@@ -135,7 +136,7 @@ export async function validateApiKey(req: NextRequest): Promise<ApiKeyValidation
   subscription.enforcedWindowDays = limit.windowDays;
 
   //  IP Whitelisting (Elite/Pro) 
-  const clientIp = getClientIP(req);
+  const clientIp = clientAddress(req.headers) || 'unknown'; // whole: getClientIP groups IPv6 by network
   if (subscription.ipWhitelist && subscription.ipWhitelist.length > 0) {
     if (!ipInWhitelist(clientIp, subscription.ipWhitelist)) {
       return {

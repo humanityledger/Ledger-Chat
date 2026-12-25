@@ -74,7 +74,7 @@ describe('G8 verifier (fail-closed)', () => {
     for (const r of ['app/api/g8/challenge/route.ts', 'app/api/g8/invite/route.ts', 'app/api/g8/blocks/route.ts']) {
       const s = read(r);
       expect(s).toMatch(/requireWallet\(req\)/);
-      expect(s).toMatch(/getClientIP\(req\)/);
+      expect(s).toMatch(/checkRateLimit\(auth\.walletAddress, /);
     }
     expect(read('app/api/g8/invite/route.ts')).toMatch(/already used/);
     expect(read('app/api/g8/challenge/route.ts')).toMatch(/isMutuallyBlocked/);

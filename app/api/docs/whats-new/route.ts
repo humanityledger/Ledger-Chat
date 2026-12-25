@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
-import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { normalizeLocale } from '@/lib/i18n/locales';
 import { docsTranslatorFor } from '@/lib/docs/i18n-server';
 import { whatsNew } from '@/lib/docs/whats-new';
@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest) {
   const auth = await requireWallet(req);
   if (auth.errorResponse) return auth.errorResponse;
-  const rl = await checkRateLimit(`${auth.walletAddress}:${getClientIP(req)}`, { max: 30, windowSec: 60, prefix: 'rl:whats-new' });
+  const rl = await checkRateLimit(auth.walletAddress, { max: 30, windowSec: 60, prefix: 'rl:whats-new' });
   if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   const locale = normalizeLocale(req.nextUrl.searchParams.get('locale')) ?? 'en';
   const tr = await docsTranslatorFor(locale);
