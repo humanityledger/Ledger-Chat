@@ -9,7 +9,10 @@ Branch `claude/web-verificable`. Page: `docs/ops/reproducible-builds.md`.
 | `test/unit/repro/release.test.ts`: a local site that changes a script, takes one away, adds one of its own or of another site, changes its list, or has none | Each one is found, except the site that changes its files and its list together, which needs the root of an independent build; that is a test too |
 | A value set by mistake (`NEXT_PUBLIC_…=sk_live_…`) | Its name is listed, never its value |
 | The address of the list, without a session and from a country where the app is closed | Open |
-| Two builds in two computers and two folders, and the built server against its list | Workflow «Same build again» of the pull request |
+| The built server against its list | Passes in CI (run 51695742759) |
+| Two builds in two computers **and two folders** | **They differ**: 44 of the 908 files, nearly all of them pages of `app/` (same run). #784 and #790 were merged before this finished |
+| Why | Next.js numbers the modules of a page by their full path. A small app with the same Next.js (15.5.29) gives equal files twice in one folder, and others in another folder |
+| Two builds in two computers and the same folder | Workflow «Same build again» of `claude/misma-carpeta` |
 
 ## Not verified
 

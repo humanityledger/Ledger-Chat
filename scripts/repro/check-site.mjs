@@ -25,7 +25,7 @@ const answer = await get(RELEASE_PATH);
 if (answer.status !== 200) { console.error(`FAIL  ${origin} publishes no list of its release (${answer.status})`); process.exit(2); }
 let release;
 try { release = readRelease(await answer.json()); } catch (e) { console.error(`FAIL  ${e.message}`); process.exit(2); }
-console.log(`release ${release.root}\ncommit  ${release.commit ?? 'unknown'}\nbuilt   ${new Date(Number(release.epoch)).toISOString()} with Node.js ${release.node}`);
+console.log(`release ${release.root}\ncommit  ${release.commit ?? 'unknown'}\nbuilt   ${new Date(Number(release.epoch)).toISOString()} with Node.js ${release.node}${release.folder ? ` in ${release.folder}` : ''}`);
 if (expected && expected !== release.root) problems.push(`the root is not the expected one (${expected})`);
 if (release.hidden.length) console.log(`note    values that the list does not show: ${release.hidden.join(', ')}`);
 

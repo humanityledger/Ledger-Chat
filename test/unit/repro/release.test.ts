@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -39,6 +39,7 @@ describe('the list of a release', () => {
     const { release } = await write();
     expect(Object.keys(release.files)).toEqual(['/_next/static/aBcDeFgHiJkLmNoP/_buildManifest.js', '/_next/static/chunks/main-1.js', '/_next/static/css/a.css', '/sw.js']);
     expect(release).toMatchObject({ v: 1, commit: COMMIT, epoch: '1798160000000', buildId: 'aBcDeFgHiJkLmNoP', node: process.version, hidden: [] });
+    expect(release.folder).toMatch(/release-\w+$/); // where it was built
     expect(release.root).toBe(sha256(Object.entries(release.files).map(([at, h]) => `${h}  ${at}\n`).join('')));
     expect(readRelease(release).root).toBe(release.root);
   });
@@ -63,7 +64,7 @@ describe('the list of a release', () => {
     const files = { ...release.files, '/sw.js': '0'.repeat(64) };
     expect(() => readRelease({ ...release, files })).toThrow('own root');
     for (const at of ['//evil.example/x.js', '/../x.js', '/a?b', 'x.js']) expect(() => readRelease({ ...release, files: { [at]: '0'.repeat(64) }, root: releaseRoot({ [at]: '0'.repeat(64) }) })).toThrow('not a release');
-    for (const bad of [null, {}, { ...release, v: 2 }, { ...release, commit: 'main' }, { ...release, variables: { PATH: '/tmp' } }]) expect(() => readRelease(bad)).toThrow();
+    for (const bad of [null, {}, { ...release, v: 2 }, { ...release, commit: 'main' }, { ...release, folder: '/app; rm -rf /' }, { ...release, folder: 'app' }, { ...release, variables: { PATH: '/tmp' } }]) expect(() => readRelease(bad)).toThrow();
     expect(compare({ a: '1', b: '2' }, { b: '3', c: '4' })).toEqual(['different  b', 'extra      c', 'missing    a']);
   });
 
@@ -72,6 +73,18 @@ describe('the list of a release', () => {
     const res = await middleware(new NextRequest(`https://ledgerchat.org${RELEASE_PATH}`, { headers: { 'cf-ipcountry': 'US' } }), {} as never);
     expect(res?.status).toBe(200);
     expect(res?.headers.get('location')).toBeNull();
+  });
+});
+
+describe('building it again', () => {
+  it('stops in another folder, where the files could not be the same', async () => {
+    const { release } = await write();
+    const git = (...a: string[]) => execFileSync('git', a, { cwd: dir, env: { PATH: process.env.PATH!, HOME: dir, GIT_AUTHOR_NAME: 'x', GIT_AUTHOR_EMAIL: 'x@x', GIT_COMMITTER_NAME: 'x', GIT_COMMITTER_EMAIL: 'x@x' } }).toString().trim();
+    git('init', '-q'); git('add', 'public/sw.js'); git('commit', '-qm', 'x');
+    const list = join(dir, 'list.json');
+    const rebuild = async (change: object) => { writeFileSync(list, JSON.stringify({ ...release, commit: git('rev-parse', 'HEAD'), ...change })); return run('rebuild.mjs', [list], dir); };
+    expect(await rebuild({ folder: '/app' })).toMatchObject({ code: 2, out: expect.stringContaining('The release was built in /app') });
+    expect(await rebuild({ commit: COMMIT })).toMatchObject({ code: 2, out: expect.stringContaining('git checkout') });
   });
 });
 
