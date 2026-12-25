@@ -56,15 +56,16 @@ export function ProfileHeaderCard({ address, name, photo, onOpenProfile, onOpenS
     // Design 199: the person at the top of Settings, a plain card (ld-card): photo, verified name with
     // the gold tick, @username; the QR code stays one tap away on the right.
     <div className="ld-card flex items-center gap-2 pl-4 pr-2 py-3">
-      <button type="button" onClick={onOpenProfile} className={`flex-1 min-w-0 flex items-center gap-3.5 text-left rounded-xl ${FOCUS}`} aria-label={tr("Open your profile")}>
+      <button type="button" onClick={onOpenProfile} className={`flex-1 min-w-0 flex flex-wrap items-center gap-x-3.5 gap-y-2 text-left rounded-xl ${FOCUS}`}>
         <PeerAvatar address={address} name={name} photo={photo} size={56} />
-        <span className="min-w-0">
+        <span className="min-w-0 flex-1 basis-24">
           <VerifiedName address={address} fallback={name} tickSize={17} className="ld-title" />
           <span className="block ld-meta [overflow-wrap:anywhere]">
             {!loaded ? ' ' : username ? `@${username}` : tr("Choose a username")}
           </span>
           <span className="block ld-small tabular-nums">{shortAddr(address)}</span>
         </span>
+        <span className="sr-only">{tr("Open your profile")}</span>
       </button>
       <button
         type="button"

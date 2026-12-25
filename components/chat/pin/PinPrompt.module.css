@@ -37,6 +37,11 @@
   background: var(--hl-bg);
 }
 
+/* Less height than the pad needs (a phone held sideways, large text): it scrolls. Before, 7, 8, 9 and 0 could not be reached. */
+.screen,
+.overlay { grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 259px) { .screen, .overlay { padding: 12px 8px; } .overlay .card { padding: 20px 12px; } .wrap .dots { gap: 10px; } .wrap .pad { gap: 10px 12px; } }
+
 .overlay {
   position: fixed;
   inset: 0;
@@ -241,6 +246,20 @@
 
 .primaryLink {
   color: var(--ld-on-ink);
+}
+
+/* A phone held sideways: what is asked on the left and the whole pad on the right, with nothing to scroll. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen, .overlay { padding: 8px 16px; }
+  .card { width: min(600px, 100%); }
+  .overlay .card { padding: 14px 24px; }
+  .card:has(.pad) { display: grid; grid-template-columns: minmax(0, 1fr) 248px; column-gap: 28px; justify-items: center; align-content: center; }
+  .card:has(.pad) > * { grid-column: 1; }
+  .card:has(.pad) > .pad { grid-column: 2; grid-row: 1 / span 6; align-self: center; margin-top: 0; gap: 8px 16px; }
+  .key { height: 52px; }
+  .icon { width: 40px; height: 40px; margin-bottom: 8px; }
+  .dots { margin: 14px 0 6px; }
+  .footer { margin-top: 6px; }
 }
 
 .hiddenInput {

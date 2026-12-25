@@ -54,7 +54,7 @@ export function ConversationHeader(p: ConversationHeaderProps) {
         <button type="button" onClick={p.onBack} className="icon-btn min-[900px]:hidden w-9 h-9 rounded-full hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-ink)]" aria-label={tr("Back to chats")}>
           <ChevronLeft size={22} strokeWidth={1.9} />
         </button>
-        <button type="button" onClick={p.onOpenContactInfo} className="flex items-center gap-3 min-w-0 rounded-xl px-1.5 py-1 hover:bg-[var(--ld-subtle)] transition-colors text-left" aria-label={p.group ? tr("Group info for {name}", { name: p.displayName }) : tr("Contact info for {getDisplayName}", { getDisplayName: p.displayName })}>
+        <button type="button" onClick={p.onOpenContactInfo} className="flex items-center gap-3 min-w-0 rounded-xl px-1.5 py-1 hover:bg-[var(--ld-subtle)] transition-colors text-left">
           <div className="relative shrink-0 flex items-center justify-center leading-none">
             {p.avatar}
           </div>
@@ -71,20 +71,23 @@ export function ConversationHeader(p: ConversationHeaderProps) {
             </span>
             <PresenceLine typing={p.typing} online={p.online} idle={p.idle} />
           </div>
+          {/* The name is what is on the button, and then what it opens: "tap Ana" works by voice (WCAG 2.5.3). */}
+          <span className="sr-only">{p.group ? tr("Group info") : tr("Contact info")}</span>
         </button>
       </div>
 
-      {/* Voice and video in bordered squares, then Pay; round icons on phones. */}
+      {/* Voice and video in bordered squares, then Pay; round icons on phones. Who it is comes first: with large text (Chrome on Android
+          makes the page narrower) Verify stays in the menu and in the contact's sheet, and, larger still, so do the two calls. */}
       <div className="flex items-center gap-0.5 md:gap-2 shrink-0">
         {/* Verify: compare the safety number with this person (lib/chat/verified-contacts.ts). */}
-        {!p.group && <button type="button" onClick={p.onVerify} className="icon-btn h-10 md:h-[42px] px-2.5 md:px-3 rounded-full lg-orb hover:bg-[var(--ld-subtle)] inline-flex items-center gap-1.5 text-[var(--ld-ink)] text-[13.5px] font-semibold transition-colors" title={tr("Verify encryption")} aria-label={tr("Verify encryption with this person")} data-testid="verify-button">
+        {!p.group && <button type="button" onClick={p.onVerify} className="icon-btn max-[339px]:hidden h-10 md:h-[42px] px-2.5 md:px-3 rounded-full lg-orb hover:bg-[var(--ld-subtle)] inline-flex items-center gap-1.5 text-[var(--ld-ink)] text-[13.5px] font-semibold transition-colors" title={tr("Verify encryption")} aria-label={tr("Verify encryption with this person")} data-testid="verify-button">
           <ShieldCheck size={18} strokeWidth={1.8} className={p.verifiedE2E ? 'ld-mark-ok' : ''} />
           <span className="hidden sm:inline">{p.verifiedE2E ? tr("Verified") : tr("Verify")}</span>
         </button>}
-        <button type="button" onClick={p.onVoiceCall} className="icon-btn w-10 h-10 md:w-[42px] md:h-[42px] rounded-full lg-orb hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-ink)] transition-colors" title={tr("Voice call")} aria-label={tr("Voice call")}>
+        <button type="button" onClick={p.onVoiceCall} className="icon-btn max-[259px]:hidden w-10 h-10 md:w-[42px] md:h-[42px] rounded-full lg-orb hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-ink)] transition-colors" title={tr("Voice call")} aria-label={tr("Voice call")}>
           <Phone size={19} strokeWidth={1.8} />
         </button>
-        <button type="button" onClick={p.onVideoCall} className="icon-btn w-10 h-10 md:w-[42px] md:h-[42px] rounded-full lg-orb hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-ink)] transition-colors" title={tr("Video call")} aria-label={tr("Video call")}>
+        <button type="button" onClick={p.onVideoCall} className="icon-btn max-[279px]:hidden w-10 h-10 md:w-[42px] md:h-[42px] rounded-full lg-orb hover:bg-[var(--ld-subtle)] flex items-center justify-center text-[var(--ld-ink)] transition-colors" title={tr("Video call")} aria-label={tr("Video call")}>
           <Video size={20} strokeWidth={1.8} />
         </button>
         {p.pay && (

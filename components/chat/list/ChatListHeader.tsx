@@ -77,7 +77,6 @@ export function ChatListMobileBar(p: {
         type="button"
         className={`flex items-center gap-2.5 min-w-0 flex-1 rounded-xl -ml-1 px-1 py-1 hover:bg-[#f2ede4] transition-colors text-left ${FOCUS}`}
         onClick={p.onProfile}
-        aria-label={tr("Your profile and settings")}
         title={p.addressTitle}
       >
         {p.avatar}
@@ -89,6 +88,7 @@ export function ChatListMobileBar(p: {
           </span>
           <span className="text-[12px] text-[#626554] truncate leading-tight mt-0.5 tabular-nums">{p.subtitle}</span>
         </span>
+        <span className="sr-only">{tr("Your profile and settings")}</span>
       </button>
       <div className="flex items-center gap-0.5 shrink-0">
         <button
