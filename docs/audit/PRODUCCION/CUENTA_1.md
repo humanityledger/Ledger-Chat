@@ -12,7 +12,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | M0 · Verdad del día uno | Hecho, falta la respuesta del operador | Plan corregido (`docs/plan/PROMPT_XMTP_PROPIO_2026-12-24.md`: T3, T5, T6, T14, T15 y F6). XMTP no ha publicado nada después de 8.0.0 | Decisiones O1 a O8 |
 | M1 · La red propia, lista para gente | Se puede probar entera sin tocar la publicada | El servidor real arranca en el laboratorio con nuestra configuración (`scripts/xmtp/lab/new-network.mjs`) | Medir lo que ocupa un mensaje en la base y la carga con 100, 500 y 1.000 aparatos |
 | M1 · «XMTP door» | Nunca se ha lanzado | 0 ejecuciones en GitHub | El operador: Actions → «XMTP door» → Run workflow |
-| M2 · Un solo sitio que habla con la red | Sin empezar | | `lib/xmtp/contract.ts` a partir de `scripts/xmtp/sdk-map.json`, sin cambiar nada de lo que hace |
+| M2 · Un solo sitio que habla con la red | Sin empezar | C1-004 lo habría visto el compilador: hoy casi todo pasa como `any` | `lib/xmtp/contract.ts` a partir de `scripts/xmtp/sdk-map.json`, sin cambiar nada de lo que hace |
 | M6 · Historial, primer punto | **Hecho: se puede** | `docs/audit/XMTP_HISTORY_2026-12-25.md`, 27 de 27 | Tiempo por mensaje en un teléfono; más de 100 MB; sin espacio |
 | C1 · Matriz A | Sin empezar | Abajo | Texto, foto y nota de voz, situaciones 1 a 6 |
 
@@ -21,6 +21,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | Id | Gravedad | Qué ve la persona | Estado | Propuesta | Test |
 |---|---|---|---|---|---|
 | C1-001 | Bloqueante | El móvil cierra la app mientras guarda un mensaje y los chats no vuelven a abrirse en ese dispositivo, aunque siguen ahí | Arreglado, pendiente de fusionar | #835 | `test/unit/xmtp/db-rollback.test.ts`, `scripts/xmtp/cut-writes.mjs`, `scripts/xmtp/rollback-browser.mjs` |
+| C1-004 | Alto | Un aparato nuevo no abría por sí solo los chats con los contactos y podía quedarse en «Preparando tus chats», desde el 1 de diciembre | Arreglado, pendiente de fusionar | #842 | `scripts/xmtp/new-device.mjs`, `test/unit/xmtp/own-installations.test.ts` |
 | C1-002 | Alto | Al cargar un historial largo en la red nueva, el chat no contesta hasta que termina: unos 20 s por cada 1.000 mensajes en un ordenador | Abierto, de XMTP. La app tiene que avisar y dejar hacerlo después | F6 del plan | `scripts/xmtp/history-migration.mjs` |
 | C1-003 | Medio | Un mensaje que estaba sin enviar el día del cambio no saldría nunca | Abierto. Se resuelve en M6 | | |
 
@@ -76,6 +77,10 @@ Situaciones: **1** Los dos con la app abierta · **2** Quien recibe la tiene cer
 - Lanzar «XMTP door» en GitHub.
 - Un iPhone y un Android para medir el tiempo de carga del historial.
 
+## Aprendido
+
+- **Un SDK inventado en las pruebas tapa los fallos de verdad.** C1-001 y C1-004 llevaban semanas con todas las pruebas en verde. Todo lo que dependa de la red se comprueba también en `scripts/xmtp/lab`, con el SDK real.
+
 ## Intentado y no cae
 
 - Convertir el historial con el SDK antiguo abierto, con otro nombre, con otra clave, dos veces, sin red y cortando a mitad: los ficheros antiguos no cambian nunca.
@@ -87,6 +92,7 @@ Situaciones: **1** Los dos con la app abierta · **2** Quien recibe la tiene cer
 npm install --no-save playwright-core
 CHROMIUM=/ruta/a/chrome node scripts/xmtp/cut-writes.mjs 40
 CHROMIUM=/ruta/a/chrome node scripts/xmtp/rollback-browser.mjs
+CHROMIUM=/ruta/a/chrome node scripts/xmtp/new-device.mjs
 # Con la red propia: PostgreSQL 17 y el servidor (imagen oficial, o compilado de github.com/xmtp/libxmtp)
 LAB_XMTP_DATABASE=postgresql://… LAB_XMTP_IMAGE=ghcr.io/xmtp/backend:8.0.0-rc5 node scripts/xmtp/history-migration.mjs 2000
 ```
