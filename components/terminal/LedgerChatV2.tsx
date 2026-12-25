@@ -7755,8 +7755,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             if (typeof content === 'string' && content.startsWith('__SIGNAL_')) {
               // "This device is mine too", or what a contact says of mine (lib/same-person).
               if (content.startsWith(SAME_PERSON_SIGNAL)) void hearSamePerson(client, address || '', msg.senderInboxId, content).catch(() => {});
-              // What a contact's device saw of the log of names (lib/transparency/gossip.ts).
-              else hearNames(String(msg.senderInboxId ?? ''), content);
+              else hearNames(String(msg.senderInboxId ?? ''), content); // lib/transparency/gossip.ts
               continue;
             }
 

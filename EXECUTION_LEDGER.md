@@ -1219,3 +1219,12 @@ Precedence applied: repository invariants > V2 > V1 (V1 items that broke an inva
 - #779: after each deploy, the pages Google requires are asked for from a closed country. #780: who sees what, complete; the binding policy only as a proposal.
 - Open for the operator: the policy says online status lasts minutes and the server keeps it 30 days (docs/legal/PROPOSAL_2026-12-25_PRIVACIDAD_Y_GOOGLE_PLAY.md §4.1); whether the United States opens with the chat only (GEOBLOCK_CHAT_ONLY_COUNTRIES, docs/play/README.md §2).
 - Not verified: a real phone.
+
+## 25 Dec 2026 — What the server cannot do in silence (#784, #785, #786, #787, #788, #789, #790)
+- Names (#785, #789): a log that only grows says who has each username, the device checks it before it opens a chat, and two contacts compare what they saw inside their own chat. Off until NAMES_LOG_KEY and then NEXT_PUBLIC_NAMES_LOG_KEY exist: docs/security/NAME_TRANSPARENCY.md. New table NameLogEntry.
+- The web can be built again and compared (#784, #790): /.well-known/ledgerchat-release.json, scripts/repro, workflow «Same build again». Merged before its two builds had been compared: until a run of that workflow is green, equal builds are not verified.
+- SolvencyVault (#786): ADR 006, option 4. 21 TXE tests in CI. Not deployed anywhere, not used by the chat.
+- XMTP F1 (#787): scripts/xmtp/auth-probe.mjs and the workflow «XMTP door». Not run against our backends yet.
+- Proof times (#788): the published ones were estimates for retired circuits and are gone. Nothing is measured on a phone.
+- Evidence: docs/audit/VERIFICATION_2026-12-25_NAMES.md, _SAME_BUILD.md, _SOLVENCY_VAULT.md. No outside review of any of it.
+- #789 left own-installations.test.ts red in main: only nearby suites had been run. Fixed in #792.
