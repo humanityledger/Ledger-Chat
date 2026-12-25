@@ -156,7 +156,7 @@ export const terms: DocPage = {
     { t: "h2", text: "9. Our software and our name" },
     {
       t: "p",
-      text: "The source code of the service is published in our [GitHub repository](https://github.com/humanityledger/Ledger-Chat) so that anyone can read what it does. It is **open source**, dual-licensed under the MIT License or the Apache License 2.0, at your option, as set out in the repository's `LICENSE` file. The licence does not cover the name Ledger Chat or our logos, which may not be used for another product (see the repository's `NOTICE` file). Software by others that we use keeps its own licence.",
+      text: "The source code of the service is published in our [GitHub repository](https://github.com/ledgerchatapp/Ledger-Chat) so that anyone can read what it does. It is **open source**, dual-licensed under the MIT License or the Apache License 2.0, at your option, as set out in the repository's `LICENSE` file. The licence does not cover the name Ledger Chat or our logos, which may not be used for another product (see the repository's `NOTICE` file). Software by others that we use keeps its own licence.",
     },
     { t: "h2", text: "10. Services we do not control" },
     {
@@ -432,7 +432,7 @@ export const contentPolicy: DocPage = {
     { t: "h2", text: "Our own software and names" },
     {
       t: "p",
-      text: `The Ledger Chat source code is published on [GitHub](https://github.com/humanityledger/Ledger-Chat) so that anyone can check what it does. It is **open source**. Copyright belongs to ${LEGAL_ENTITY.name} and the Ledger Chat contributors, and the code is dual-licensed under the MIT License or the Apache License 2.0, at your option, as set out in the repository's \`LICENSE\` file. The licence does not cover the name Ledger Chat or our logos, which may not be used for another product (see the repository's \`NOTICE\` file). Libraries written by others keep their own licences.`,
+      text: `The Ledger Chat source code is published on [GitHub](https://github.com/ledgerchatapp/Ledger-Chat) so that anyone can check what it does. It is **open source**. Copyright belongs to ${LEGAL_ENTITY.name} and the Ledger Chat contributors, and the code is dual-licensed under the MIT License or the Apache License 2.0, at your option, as set out in the repository's \`LICENSE\` file. The licence does not cover the name Ledger Chat or our logos, which may not be used for another product (see the repository's \`NOTICE\` file). Libraries written by others keep their own licences.`,
     },
     {
       t: "p",

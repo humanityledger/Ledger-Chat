@@ -8,7 +8,7 @@ Ledger Chat: private messaging with private conditional payments, on XMTP and Az
 
 ## Applicant
 
-The operator, trading as Ledger Chat (an individual, not a company), Spain. GitHub organisation: `humanityledger`. Contact: help@ledgerchat.org.
+The operator, trading as Ledger Chat (an individual, not a company), Spain. GitHub organisation: `ledgerchatapp` (until 25 December 2026, `humanityledger`). Contact: help@ledgerchat.org.
 
 ## Requested amount
 

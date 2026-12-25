@@ -18,7 +18,7 @@
 **Delta 18 December 2026 (chat first).** In production since that day: anyone can open an account with a passkey and chat, call and join communities. ZKPassport is asked for the verified seal, to join a payments beta and to send cUSDC (`docs/design/CHAT_WITHOUT_DOCUMENT.md`).
 
 **Delta 21 December 2026 (coherence pass & Aztec Apps pack).**
-- Canonical GitHub slug unified to `humanityledger/Ledger-Chat`; `docs/CLAUDE_OPUS_MASTER_PROMPT.md` marked obsolete in `docs/audit/START_HERE.md` §7; conference docs (`demo-script.md`, `corrections.md`, `talk-1h-deck.md`, `rehearsal-notes.md`) updated to remove false audit-readiness phrasing, align BN254 with the 6 Dec 2026 Ethereum Foundation warning, and mark k6 50k as unverified target.
+- Canonical GitHub slug unified to `ledgerchatapp/Ledger-Chat`; `docs/CLAUDE_OPUS_MASTER_PROMPT.md` marked obsolete in `docs/audit/START_HERE.md` §7; conference docs (`demo-script.md`, `corrections.md`, `talk-1h-deck.md`, `rehearsal-notes.md`) updated to remove false audit-readiness phrasing, align BN254 with the 6 Dec 2026 Ethereum Foundation warning, and mark k6 50k as unverified target.
 - `scripts/check-forbidden-copy.mjs` strengthened against false Spanish/English audit-readiness phrases.
 - Oxide pilot (`oxide.stage: "spike"`, 7 Dec 2026 full mainnet cycle in L2 blocks `82317`/`82366`), R6 Option B (`ethereumExitsOnly` after `2026-12-31T23:59:59Z`), Activity persistence (`MAX_ACTIVITY = 2000`) + A-06 balance-delta detection, and XMTP staging `8.0.0-rc5` reflected across `README.md`, `TRUST.md`, `START_HERE.md`, and `EVALUATION_DOSSIER.md`.
 - R8 Level 2 template prepared at [`docs/alpha/R8_LEVEL2_RECORD.md`](alpha/R8_LEVEL2_RECORD.md) (no hash fabricated; awaits the operator's archived hashes & consent).

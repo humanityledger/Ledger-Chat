@@ -33,9 +33,9 @@ If private payments inside messaging are something you want to exist, the most u
 **First comment:**
 
 ```
-Code: https://github.com/humanityledger/Ledger-Chat
+Code: https://github.com/ledgerchatapp/Ledger-Chat
 Beta requests: https://ledgerchat.org/beta
-How it works and what is public: https://github.com/humanityledger/Ledger-Chat/blob/main/docs/TRUST.md
+How it works and what is public: https://github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/TRUST.md
 ```
 
 ## Medium (English)

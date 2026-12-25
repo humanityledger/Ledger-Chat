@@ -21,7 +21,7 @@
  * share one scale, and kept as WebP.
  */
 (async () => {
-  const SCREENS = 'https://raw.githubusercontent.com/humanityledger/ledger-chat/main/scripts/landing/devices-src/';
+  const SCREENS = 'https://raw.githubusercontent.com/ledgerchatapp/ledger-chat/main/scripts/landing/devices-src/';
   const T = 4;
   const Q = 0.9;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -44,7 +44,7 @@ M(221, ('Accesibilidad', None), C(R('text', 'Tamaño del texto', 'Normal', href=
   N('help', 'Si algo no funciona con lector de pantalla o con teclado, cuéntanoslo. Soporte y denuncias'))
 M(222, ('Uso de datos', 'Este mes'), C(RS('Archivos y fotos', '1,1 GB'), RS('Llamadas', '380 MB')), C(T('Ahorro de datos', 'Las videollamadas empiezan a 360p y 15 imágenes por segundo', False)), N('lock', 'Las cifras se cuentan en este dispositivo y no se envían. Los mensajes y la wallet no se cuentan aquí.'))
 M(223, ('Sobre Ledger Chat', None), f'<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 0">{LOGO.replace("width=\"32\" height=\"32\"", "width=\"72\" height=\"72\"")}<p class="t1s" style="font-size: 17px">Ledger Chat</p><p class="t3">[VERSIÓN] · de Ledger Chat</p></div>',
-  C(R('file', 'Términos'), R('shield', 'Privacidad'), R('code', 'Código fuente', 'github.com/humanityledger'), R('file', 'Licencias de código abierto', href='D224.dc.html'), R('alert', 'Auditoría externa', 'Todavía no hay ninguna', right='', href=None)))
+  C(R('file', 'Términos'), R('shield', 'Privacidad'), R('code', 'Código fuente', 'github.com/ledgerchatapp'), R('file', 'Licencias de código abierto', href='D224.dc.html'), R('alert', 'Auditoría externa', 'Todavía no hay ninguna', right='', href=None)))
 M(224, ('Licencias', 'Código abierto que usamos'), searchbox('q', 'Buscar', True), C(*[RS(n, l) for n, l in [('@xmtp/browser-sdk', 'MIT'), ('@aztec-labs/aztec.js', 'No declarada'), ('next', 'MIT'), ('react', 'MIT'), ('lucide-react', 'ISC')]]), TXT('Cada paquete con la licencia que declara en package-lock.json. Debajo, la licencia de Ledger Chat: MIT o Apache-2.0.', 't3'))
 
 # ── Apariencia

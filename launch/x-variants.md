@@ -41,7 +41,7 @@ Ledger Chat does all three on Aztec. Open source 🧵
 ```
 How do you make sure a payment sent from a chat reaches the person in the chat, and not someone who swapped the address in between?
 
-We bind the XMTP inbox to the Aztec address with a Schnorr signature over Grumpkin, check it, and pin it. Spec: https://github.com/humanityledger/Ledger-Chat/blob/main/docs/aztec/G7_BINDING_SPEC.md
+We bind the XMTP inbox to the Aztec address with a Schnorr signature over Grumpkin, check it, and pin it. Spec: https://github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/aztec/G7_BINDING_SPEC.md
 ```
 
 **2. What's on chain** · image: `payment-progress-strip.jpg`
@@ -61,7 +61,7 @@ Our repo has a script that fails CI if the README, the docs or the UI claim some
 
 It blocks wording like "audited" or "production circuits", which our own early drafts used and we withdrew.
 
-https://github.com/humanityledger/Ledger-Chat
+https://github.com/ledgerchatapp/Ledger-Chat
 ```
 
 **4. Fees** · image: none
@@ -83,5 +83,5 @@ Ledger Chat, where it stands:
 … no external audit yet
 … escrow and streams on testnet only
 
-https://github.com/humanityledger/Ledger-Chat
+https://github.com/ledgerchatapp/Ledger-Chat
 ```

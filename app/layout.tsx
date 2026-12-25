@@ -263,7 +263,7 @@ export default async function RootLayout({
         "foundingDate": "2024",
         "sameAs": [
           "https://x.com/ledgerchatapp",
-          "https://github.com/humanityledger/Ledger-Chat"
+          "https://github.com/ledgerchatapp/Ledger-Chat"
         ]
       },
       {
@@ -295,7 +295,7 @@ export default async function RootLayout({
       {
         "@type": "SoftwareSourceCode",
         "name": "Ledger Chat source code",
-        "codeRepository": "https://github.com/humanityledger/Ledger-Chat",
+        "codeRepository": "https://github.com/ledgerchatapp/Ledger-Chat",
         "programmingLanguage": ["TypeScript", "Noir", "Solidity"],
         "author": { "@id": "https://ledgerchat.org/#organization" },
         "copyrightHolder": { "@id": "https://ledgerchat.org/#organization" },

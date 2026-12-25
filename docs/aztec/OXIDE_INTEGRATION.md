@@ -117,7 +117,7 @@ checks every signature, and that Aztec already knows the enclave's registration,
 
 ### The live check of 7 December 2026
 
-[Run 47817339171](https://github.com/humanityledger/Ledger-Chat/actions/runs/47817339171) of
+[Run 47817339171](https://github.com/ledgerchatapp/Ledger-Chat/actions/runs/47817339171) of
 `.github/workflows/oxide-live.yml` at commit `4c143699`, 12:16 UTC, three tests of three. It uses
 throwaway accounts, no secrets and no funds, and repeats every Tuesday.
 
@@ -136,7 +136,7 @@ production build: the private wallet's own storage, simulator and prover, the br
 enclaves, and then the wallet's Oxide card with a balance read from Aztec (`components/chat/e2e/OxideHarness.tsx`,
 only in test builds).
 
-[Run 47823975671](https://github.com/humanityledger/Ledger-Chat/actions/runs/47823975671) at `6f61e8a8`, 7 December
+[Run 47823975671](https://github.com/ledgerchatapp/Ledger-Chat/actions/runs/47823975671) at `6f61e8a8`, 7 December
 2026, both jobs green. In Chromium: both notes signed by `0x04ffc6ad…625e` and checked on the page, proved in
 49.5 s on the CI machine without cross-origin isolation, `isValidTx` **valid** (fee check skipped), nothing sent, the
 card showing the balance of zero that it read. CORS: the enclaves allow any origin and our header.
@@ -172,7 +172,7 @@ showed on screen. `oxide.firstOperation` is the payment.
 | Rollup version | `2070860440` | Oxide `docs/supported-assets.md`; equals ours |
 | DAI cap | 5,166 DAI per transaction and per note | Oxide `docs/supported-assets.md` |
 
-`oxide.pins.verifiedOnChain` is `true` since the pilot: [run 47852835306](https://github.com/humanityledger/Ledger-Chat/actions/runs/47852835306)
+`oxide.pins.verifiedOnChain` is `true` since the pilot: [run 47852835306](https://github.com/ledgerchatapp/Ledger-Chat/actions/runs/47852835306)
 read the registry's code hash, the portal's values and a live enclave on 7 December 2026, and simulated a deposit on the
 real portal (its message is the one our token looks for; 149,874 gas).
 

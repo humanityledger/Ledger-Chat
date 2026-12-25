@@ -29,7 +29,7 @@ On chain, every private transfer hides sender, recipient, and amount; the public
 
 ## How a Reviewer Tests in Under 60 Seconds
 
-1. **Read-only verification (zero setup):** clone `https://github.com/humanityledger/Ledger-Chat`, run:
+1. **Read-only verification (zero setup):** clone `https://github.com/ledgerchatapp/Ledger-Chat`, run:
    ```bash
    node scripts/check-forbidden-copy.mjs
    node scripts/aztec/vendor-oxide.mjs --check

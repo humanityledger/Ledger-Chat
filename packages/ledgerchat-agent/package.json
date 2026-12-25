@@ -43,7 +43,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/humanityledger/ledgerchat-agent.git"
+    "url": "git+https://github.com/ledgerchatapp/ledgerchat-agent.git"
   },
   "license": "(MIT OR Apache-2.0)",
   "overrides": {

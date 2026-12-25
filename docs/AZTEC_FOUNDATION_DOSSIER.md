@@ -1,7 +1,7 @@
 # Ledger Chat — Technical Dossier for the Aztec Ecosystem
 
 **Date:** 16 November 2026. Sections 1–7 are the review of 4 November 2026 and stay as the historical record. Where they conflict with section 0, section 0 is the state to use.
-**Repository:** [github.com/humanityledger/Ledger-Chat](https://github.com/humanityledger/Ledger-Chat)
+**Repository:** [github.com/ledgerchatapp/Ledger-Chat](https://github.com/ledgerchatapp/Ledger-Chat)
 **LinkedIn:** [linkedin.com/company/humanity-ledger](https://www.linkedin.com/company/humanity-ledger)
 **Reference commit named for this package:** `6bec13b9` (public state reviewed 15–16 November 2026).
 **Status:** Live on Aztec Alpha (Ethereum mainnet, L1 chain 1) since the first private payment on 14 November 2026 (L2 block 29012). No external audit. Not affiliated with the Aztec Foundation.
@@ -498,5 +498,5 @@ Our direction is the aztec-nr contracts of section 2.1, so that note ownership a
 ## 7. Contact
 
 The operator · `help@ledgerchat.org`
-Repository: https://github.com/humanityledger/Ledger-Chat
+Repository: https://github.com/ledgerchatapp/Ledger-Chat
 LinkedIn: https://www.linkedin.com/company/humanity-ledger

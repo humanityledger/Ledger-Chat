@@ -49,7 +49,7 @@ export const about: DocPage = {
         { term: "We publish our findings", text: "Security problems we find are listed on the [audits page](/docs/audits), including the ones that are still open." },
         { term: "You hold the keys", text: "We never take custody of funds or of keys that can move them." },
         { term: "No advertising", text: "We do not sell data and we do not show ads." },
-        { term: "Open source", text: "The code is published on [GitHub](https://github.com/humanityledger/Ledger-Chat) under MIT OR Apache-2.0, at your option, so anyone can check what it does, reuse it and build on it. The name Ledger Chat and its logos are not part of that licence. See [Content and copyright](/docs/content-policy)." },
+        { term: "Open source", text: "The code is published on [GitHub](https://github.com/ledgerchatapp/Ledger-Chat) under MIT OR Apache-2.0, at your option, so anyone can check what it does, reuse it and build on it. The name Ledger Chat and its logos are not part of that licence. See [Content and copyright](/docs/content-policy)." },
       ],
     },
     { t: "h2", text: "Leadership" },
@@ -62,7 +62,7 @@ export const about: DocPage = {
       t: "cards",
       items: [
         { title: "X", text: "News about Ledger Chat. @ledgerchatapp", href: "https://x.com/ledgerchatapp", icon: "message", external: true },
-        { title: "GitHub", text: "Source code, issues and releases.", href: "https://github.com/humanityledger/Ledger-Chat", icon: "github", external: true },
+        { title: "GitHub", text: "Source code, issues and releases.", href: "https://github.com/ledgerchatapp/Ledger-Chat", icon: "github", external: true },
         { title: "Contact", text: "Questions, press and partnerships.", href: "/docs/contact", icon: "mail" },
         { title: "Blog", text: "How the product works and why.", href: "/docs/blog", icon: "book" },
       ],

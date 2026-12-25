@@ -14,10 +14,10 @@
 
 export const EXTERNAL_LINKS = {
   github: {
-    org: "https://github.com/humanityledger",
-    repo: "https://github.com/humanityledger/Ledger-Chat",
-    security: "https://github.com/humanityledger/Ledger-Chat/security/policy",
-    releases: "https://github.com/humanityledger/Ledger-Chat/releases",
+    org: "https://github.com/ledgerchatapp",
+    repo: "https://github.com/ledgerchatapp/Ledger-Chat",
+    security: "https://github.com/ledgerchatapp/Ledger-Chat/security/policy",
+    releases: "https://github.com/ledgerchatapp/Ledger-Chat/releases",
   },
   x: "https://x.com/ledgerchatapp",
   aztec: "https://aztec.network",

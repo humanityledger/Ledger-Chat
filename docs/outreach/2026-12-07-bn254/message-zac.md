@@ -10,14 +10,14 @@ ledgerchat.org/docs/bn254?utm_source=aztec&utm_campaign=bn254
 
 We want to be among the first apps after zk.money to adopt Oxide, and to document the integration in
 the open so other teams can follow. We already read the SDK and the enclave code
-(github.com/humanityledger/Ledger-Chat/blob/main/docs/aztec/OXIDE_INTEGRATION.md). Three things would
+(github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/aztec/OXIDE_INTEGRATION.md). Three things would
 unblock us:
 
 1. The official Oxide release and pins to integrate against, and the licence of the TypeScript packages.
 2. Whether the master nullifier hiding key sent to the enclave exposes anything beyond the token it signs for.
 3. ZKPassport's plan for its proofs over BN254 (we rely on them for one person, one account).
 
-Our full list is here: github.com/humanityledger/Ledger-Chat/blob/main/docs/aztec/ASKS_FOR_AZTEC_LABS_2026-12.md (§8).
+Our full list is here: github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/aztec/ASKS_FOR_AZTEC_LABS_2026-12.md (§8).
 Would someone on the Oxide team review our integration before we switch it on?
 
 ## ES (para el operador, no para enviar)

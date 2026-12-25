@@ -96,7 +96,7 @@ Reviews and issues are very welcome.
 **11/**
 
 ```
-Code: https://github.com/humanityledger/Ledger-Chat
+Code: https://github.com/ledgerchatapp/Ledger-Chat
 Beta requests: https://ledgerchat.org/beta
 
 If you want private payments inside messaging to exist, a ⭐ on the repo is how other engineers find it.
@@ -107,5 +107,5 @@ If you want private payments inside messaging to exist, a ⭐ on the repo is how
 **Reply to your own post 1, five minutes after posting** (keeps the link out of the first post, where it lowers reach):
 
 ```
-Repo, for anyone who wants to read the code first: https://github.com/humanityledger/Ledger-Chat
+Repo, for anyone who wants to read the code first: https://github.com/ledgerchatapp/Ledger-Chat
 ```

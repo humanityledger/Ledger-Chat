@@ -547,7 +547,7 @@ The following properties are not aspirational statements. They are design constr
 
 ## Repository and Contact
 
-* **Repository:** https://github.com/humanityledger
+* **Repository:** https://github.com/ledgerchatapp
 * **Canonical commit:** `783df711`
 * **Normative specification:** `docs/PROTOCOL_SPEC.md` (HLSPEC 2026.1)
 * **Technical review dossier:** `docs/AZTEC_FOUNDATION_DOSSIER.md`

@@ -9,7 +9,7 @@ one is tagged.
 | Statement | Evidence |
 |---|---|
 | Built into the private wallet, switched off | #455; `NEXT_PUBLIC_OXIDE` empty, `oxide.stage` is `evaluating` |
-| A live enclave signed, the browser proved, the node found it valid | [Run 47823975671](https://github.com/humanityledger/Ledger-Chat/actions/runs/47823975671), job "Oxide in Chromium" (fee check skipped) |
+| A live enclave signed, the browser proved, the node found it valid | [Run 47823975671](https://github.com/ledgerchatapp/Ledger-Chat/actions/runs/47823975671), job "Oxide in Chromium" (fee check skipped) |
 | Zero amount, not sent | Same run: "nothing was sent to Aztec" |
 | What the enclave sees | `docs/aztec/OXIDE_INTEGRATION.md` §2 |
 
@@ -30,7 +30,7 @@ Why: the Ethereum Foundation's BN254 warning is about the proofs private payment
 What the enclave sees: who sends, who receives and how much. Our wallet says so before your first payment. The dollars are DAI. No outside audit of our integration yet.
 
 Check it yourself. The code is public, and so is the test run, live enclave included:
-github.com/humanityledger/Ledger-Chat/actions/runs/47823975671
+github.com/ledgerchatapp/Ledger-Chat/actions/runs/47823975671
 
 ## ES
 
@@ -49,4 +49,4 @@ Por qué: el aviso de la Ethereum Foundation sobre BN254 trata de las pruebas en
 Qué ve el enclave: quién envía, quién recibe y cuánto. La billetera lo dice antes de tu primer pago. Los dólares son DAI. Nuestra integración aún no tiene auditoría externa.
 
 Compruébalo. El código es público, y la ejecución de la prueba también, con el enclave real:
-github.com/humanityledger/Ledger-Chat/actions/runs/47823975671
+github.com/ledgerchatapp/Ledger-Chat/actions/runs/47823975671

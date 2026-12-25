@@ -2,7 +2,7 @@
 
 > **MANDATORY 3-STEP ACTION FOR THE OPERATOR:**
 > 1. Open [thread #8702](https://forum.aztec.network/t/ledger-chat-messaging-and-private-payments-on-aztec-network/8702) and **EDIT the first post** to **delete the "Peer Review" line** naming `@zac-williamson`, `@koenmtb1`, `@spalladino`, and `@jaosef`.
-> 2. Confirm this PR/branch changes are live on `ledgerchat.org` and `github.com/humanityledger/Ledger-Chat`.
+> 2. Confirm this PR/branch changes are live on `ledgerchat.org` and `github.com/ledgerchatapp/Ledger-Chat`.
 > 3. Post the text below as **Update VI** (same day).
 
 ---
@@ -21,9 +21,9 @@ Earlier versions of our docs also stated that an external audit had started. Non
 - **Mainnet Oxide pilot cycle (7 December 2026, `oxide.stage: "spike"`, off for general users):** `0.5821 DAI` deposited, `0.2 DAI` private payment (L2 block `82,317`, `0x13364826…b25f`), `0.2 DAI` withdrawn (L2 block `82,366`, `0x01084467…25ce`, Ethereum block `26,580,071`). We added client-side AWS Nitro attestation verification (CBOR/X.509/ES384/`PCR0`) and enclave signature checks *before* proving.
 - **Public layer-by-layer BN254 assessment:** `https://ledgerchat.org/docs/bn254?utm_source=forum&utm_campaign=bn254`
 - **Evaluator guide & open specs:**
-  - Oxide browser kit: `https://github.com/humanityledger/Ledger-Chat/blob/main/docs/ecosystem/OXIDE_BROWSER_VERIFY_KIT.md`
-  - G7 binding spec (`hl/aztec-binding/v2`): `https://github.com/humanityledger/Ledger-Chat/blob/main/docs/aztec/G7_BINDING_SPEC.md`
-  - External review package: `https://github.com/humanityledger/Ledger-Chat/blob/main/docs/audit/EXTERNAL_REVIEW_PACKAGE.md`
+  - Oxide browser kit: `https://github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/ecosystem/OXIDE_BROWSER_VERIFY_KIT.md`
+  - G7 binding spec (`hl/aztec-binding/v2`): `https://github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/aztec/G7_BINDING_SPEC.md`
+  - External review package: `https://github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/audit/EXTERNAL_REVIEW_PACKAGE.md`
 
 **Three concrete questions for Aztec Labs / ecosystem engineers**
 

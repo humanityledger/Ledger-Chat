@@ -17,7 +17,7 @@ import { Wakeups } from './Wakeups';
 import s from './lab.module.css';
 
 const LETTERS = 'ABCDE';
-const PAPER = 'https://github.com/humanityledger/Ledger-Chat/blob/main/docs/research/BLIND_MAILBOXES.md';
+const PAPER = 'https://github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/research/BLIND_MAILBOXES.md';
 const percent = (x: number) => `${Math.round(x * 100)}%`;
 
 function Demo() {

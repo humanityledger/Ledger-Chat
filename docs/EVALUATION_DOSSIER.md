@@ -506,7 +506,7 @@ Screenshots: `ledgerchat.org` on 14 November 2026 (phone), and components render
 Requires Node 22.22.2 or later; nargo 1.0.0 for the circuits; the Aztec 6.0.0 toolchain for the aztec-nr contracts.
 
 ```bash
-git clone https://github.com/humanityledger/Ledger-Chat.git
+git clone https://github.com/ledgerchatapp/Ledger-Chat.git
 cd Ledger-Chat
 npm ci
 

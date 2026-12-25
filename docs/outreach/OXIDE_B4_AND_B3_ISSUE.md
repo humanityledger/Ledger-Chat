@@ -27,4 +27,4 @@ We vendored the minimal TypeScript client files from `aztec-labs-eng/zkmoney-pub
 ## Reference Notes
 
 Full write-up (including our client-side CBOR/X.509/ES384/PCR0 check and pre-prove signature verification):
-`https://github.com/humanityledger/Ledger-Chat/blob/main/docs/aztec/OXIDE_INTEGRATION.md`
+`https://github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/aztec/OXIDE_INTEGRATION.md`

@@ -29,7 +29,7 @@ import {
 } from '@/lib/relay/relay-choice';
 
 /** How to run a relay: relay/README.md in the public repository. */
-export const RELAY_HOWTO_URL = 'https://github.com/humanityledger/Ledger-Chat/blob/main/relay/README.md';
+export const RELAY_HOWTO_URL = 'https://github.com/ledgerchatapp/Ledger-Chat/blob/main/relay/README.md';
 
 type Storage2 = Pick<Storage, 'getItem' | 'setItem'>;
 

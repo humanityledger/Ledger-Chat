@@ -428,7 +428,7 @@ export const devices: DocPage = {
     {
       t: "hint",
       tone: "warning",
-      text: "Only download Ledger Chat from this website or from our [GitHub releases](https://github.com/humanityledger/Ledger-Chat/releases). We do not distribute it anywhere else.",
+      text: "Only download Ledger Chat from this website or from our [GitHub releases](https://github.com/ledgerchatapp/Ledger-Chat/releases). We do not distribute it anywhere else.",
     },
   ],
 };

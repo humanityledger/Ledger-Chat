@@ -27,7 +27,7 @@ cannot say more than the code does.
 - Our own Ethereum portal (not deployed) now also requires a second, independent check of
   withdrawals, or proofs that do not rely on BN254, before it can be offered on mainnet.
 - We read Oxide's SDK and enclave code and wrote up how it would fit our Schnorr accounts and what
-  the enclave sees: [OXIDE_INTEGRATION.md](https://github.com/humanityledger/Ledger-Chat/blob/main/docs/aztec/OXIDE_INTEGRATION.md).
+  the enclave sees: [OXIDE_INTEGRATION.md](https://github.com/ledgerchatapp/Ledger-Chat/blob/main/docs/aztec/OXIDE_INTEGRATION.md).
 
 ## Questions for the community and Aztec Labs
 
@@ -39,4 +39,4 @@ cannot say more than the code does.
 4. What is ZKPassport's plan for proofs that do not rely on BN254, and could an app verify an
    independent check next to the proof?
 
-Everything we change is in the open: github.com/humanityledger/Ledger-Chat.
+Everything we change is in the open: github.com/ledgerchatapp/Ledger-Chat.

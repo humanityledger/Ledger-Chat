@@ -2,7 +2,7 @@
 
 ## (A) Completed by Engineering Pass (Verify in `docs/audit/VERIFICATION_2026-12-21.md`)
 
-- [x] Canonical GitHub URL unified to `https://github.com/humanityledger/Ledger-Chat` across README, docs, launch kit, and security page (+ i18n).
+- [x] Canonical GitHub URL unified to `https://github.com/ledgerchatapp/Ledger-Chat` across README, docs, launch kit, and security page (+ i18n).
 - [x] Conference scripts (`demo-script.md`, `corrections.md`, `talk-1h-deck.md`, `rehearsal-notes.md`) purged of false audit claims, BN254 `"128 bits"`, and unverified k6 50k claims.
 - [x] `scripts/check-forbidden-copy.mjs` strengthened against false Spanish/English audit-readiness phrases.
 - [x] `docs/CLAUDE_OPUS_MASTER_PROMPT.md` moved to obsolete history in `docs/audit/START_HERE.md` §7.
