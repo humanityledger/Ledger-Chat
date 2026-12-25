@@ -174,6 +174,12 @@ describe('a change that the last closing cut in half', () => {
     a.releaseMessageDb();
     await a.takeMessageDb({ locks, probe: async () => 'unknown' }); // paid: back to the rule for browsers that cannot say
   });
+  it('when the person starts again without those files, nothing is owed any more', async () => {
+    const a = await win();
+    await expect(a.takeMessageDb({ locks: null, probe: async () => 'unfinished', waitMs: 0 })).rejects.toMatchObject({ unfinished: true });
+    a.messageDbWiped();
+    await a.takeMessageDb({ locks: null, probe: async () => 'unknown', waitMs: 0 });
+  });
   it('it says so in seconds, before the screen would blame the connection', async () => {
     vi.useFakeTimers();
     const a = await win(), t = Date.now(); let failed = 0;

@@ -53,6 +53,7 @@ import { callDurationSeconds, callRecordStatus, monotonicMs, wasAnswered } from 
 import { diag, short } from '@/lib/xmtp/diag';
 import { reportDelivery } from '@/lib/xmtp/client';
 import { OTHER_TAB_NOTICE, PAUSED_TAB_PATH, watchTabLease } from '@/lib/xmtp/tab-presence';
+import { messageDbWiped } from '@/lib/xmtp/db-lock';
 import { getXMTPClient, peerRegistration, sendMessage, getMessages, destroyXMTPClient, nsToDate, discoverNewPeers, scanDmsForActivity, scanGroupsForActivity, forgetResolvedPeer, streamMessages, streamGroupCreations, streamDmCreations, resolveSenderAddress, extractPeerAddress, revokeXMTPInstallations, syncOfflineQueue, installPublishFlushListeners, flushPendingPublishes, recentDmMessages, recentDmMessagesFull, getOpenXmtpClient, publishWaiting, waitsToPublish } from '@/lib/xmtp/client';
 import { classifyStreamConversation, isGroupConversation, isXmtpConversationId, loadCachedCommunityGroupIds, saveCachedCommunityGroupIds } from '@/lib/xmtp/group-routing';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
@@ -9779,18 +9780,30 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           } catch(e) {}
           // The XMTP database itself lives in the origin's private file system: removed too, so the
           // next start makes a new one with a new key instead of failing to open the old one.
+          // True when they are gone: the files can be busy for a moment, and then nothing has been solved.
           const wipeOpfs = async () => {
+            let gone = true;
             try {
               const root: any = await (navigator as any).storage?.getDirectory?.();
-              if (!root?.entries) return;
+              if (!root?.entries) return gone;
               for await (const [name] of root.entries()) {
-                if (/xmtp/i.test(String(name))) { try { await root.removeEntry(name, { recursive: true }); } catch {} }
+                if (!/xmtp/i.test(String(name))) continue;
+                for (let i = 0; ; i++) {
+                  try { await root.removeEntry(name, { recursive: true }); break; }
+                  catch { if (i >= 10) { gone = false; break; } await new Promise((ok) => setTimeout(ok, 500)); }
+                }
               }
             } catch {}
+            return gone;
           };
-          setHoldRetry(false); setMendTries(0);
-          setInitError('');
-          void wipeOpfs().finally(() => setTimeout(() => initClient(), 300));
+          // The files first and the next start after: the other way round, the start can take them back halfway.
+          setHoldRetry(true);
+          void wipeOpfs().then((gone) => {
+            if (gone) { messageDbWiped(); setMendTries(0); }
+            setHoldRetry(false);
+            setInitError('');
+            setTimeout(() => initClient(), 300);
+          });
         }}
         onReconnect={() => { void openAppKit(); }}
         onRefreshSession={async () => {

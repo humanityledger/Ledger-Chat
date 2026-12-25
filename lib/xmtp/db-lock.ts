@@ -80,6 +80,8 @@ export function releaseMessageDb(): void {
   release = null;
   r?.();
 }
+/** The person chose to start again and the files are gone: nothing is owed any more. */
+export function messageDbWiped(): void { owed = false; }
 export const holdsMessageDb = (): boolean => release !== null;
 
 /** Resolves once this window alone can open the database; rejects with XmtpDbBusyError if it cannot in time. */

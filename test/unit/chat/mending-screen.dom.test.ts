@@ -4,6 +4,7 @@
  * what the person sees. Never "open in another tab", never a wipe with one tap, and always a way out in the end.
  */
 import React, { act, createElement as h } from 'react';
+import { readFileSync } from 'node:fs';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INIT_ERROR } from '@/lib/chat/init-errors';
@@ -43,5 +44,11 @@ describe('the screen while a half-written change waits', () => {
     s.tap('Start again without these messages');
     s.tap('Clear this device and retry');
     expect(s.onClearAndRetry).toHaveBeenCalledOnce();
+  });
+  it('clearing ends before the next start begins: a start halfway would take the files back', () => {
+    const chat = readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
+    const clear = chat.slice(chat.indexOf('onClearAndRetry={'), chat.indexOf('onReconnect={'));
+    expect(clear).toMatch(/setHoldRetry\(true\);\s*void wipeOpfs\(\)\.then\(\(gone\) => \{[\s\S]*messageDbWiped\(\)[\s\S]*setHoldRetry\(false\);[\s\S]*setInitError\(''\);[\s\S]*initClient\(\)/);
+    expect(clear.indexOf("setInitError('')")).toBeGreaterThan(clear.indexOf('void wipeOpfs()'));
   });
 });

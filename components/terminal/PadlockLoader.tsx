@@ -281,7 +281,7 @@ export function PadlockLoader({
             </div>
             {mending && canStartAgain && asking ? (
               <>
-                <p className={s.errorText}>{tr("This removes the messages kept in this browser, for every account used in it, and cannot be undone. The people you wrote to and your other devices keep theirs.")}</p>
+                <p className={s.errorText}>{tr("This deletes the message database of this browser, for every account used in it, and cannot be undone. The people you wrote to and your other devices keep their messages.")}</p>
                 <div className={s.actions}>
                   <button type="button" className={s.secondary} onClick={onClearAndRetry}>{tr("Clear this device and retry")}</button>
                   <button type="button" className={s.quiet} onClick={() => setAsking(false)}>{tr("Cancel")}</button>
