@@ -1004,6 +1004,8 @@ export default function ConnectPage() {
   // ZKPassport check left half way (its panel is folded under "Other ways in").
   const [accountHere, setAccountHere] = useState(false);
   const [signinMiss, setSigninMiss] = useState(false);
+  /** Creating the account ended without one: the window was closed, or the phone has nothing to lock it with. */
+  const [createMiss, setCreateMiss] = useState(false);
   const [zkPending, setZkPending] = useState(false);
   useEffect(() => { setAccountHere(anyPasskeyAccountHere()); setZkPending(zkResumePending()); }, []);
   // The passkey opened another account than this person's (claim 409): shown above "Add this device".
@@ -1107,6 +1109,7 @@ export default function ConnectPage() {
     if (expected !== undefined) expectedAccount.current = expected ? expected.toLowerCase() : null;
     setPasskeyBusy(true);
     setSigninMiss(false);
+    setCreateMiss(false);
     try {
       const { pk, g8 } = pkMods.current ?? (await loadPasskeyMods());
       const api = pk.browserWebAuthn();
@@ -1160,6 +1163,8 @@ export default function ConnectPage() {
         setNoPasskeyHere(true);
         return;
       }
+      // The message of a toast is gone in seconds, and a phone without a screen lock fails the same way every time: say it, and leave it said.
+      if (chatWithoutDocument() && mode === "create" && !pendingCred.current && /NotAllowed|Abort|CANCELLED|NotSupported/.test(m)) { setCreateMiss(true); return; }
       toast.error(/DEVICE_RECORD_UNAVAILABLE/.test(msg)
         ? t("Ledger Chat could not be reached to open the key of this passkey. Check your connection and try again.")
         : /DEVICE_RECORD/.test(msg)
@@ -1251,6 +1256,7 @@ export default function ConnectPage() {
         onStartOver={() => { pendingCred.current = null; setSecondTouch(false); }}
         accountHere={accountHere}
         signinMiss={signinMiss}
+        createMiss={createMiss}
         waysOpen={noPasskeyHere || zkPending}
         backupSite={typeof window !== "undefined" && isBackupHost(window.location.hostname)}
         humanGate={<HumanGateCard onPassed={() => setGatePassed(true)} />}
