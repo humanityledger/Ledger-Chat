@@ -37,6 +37,8 @@ Legend: **Server** = our Next.js app, its Postgres, Redis and R2 storage on Rail
 | Reports | The operator: what is reported, its account or community, the reason, and the text or details only when the person adds them. | `app/api/moderation/report/route.ts`, `lib/moderation/report-reasons.ts` |
 | Devices that get notifications | The server keeps the address that the browser's push service gives to each one. | `lib/push/devices.ts` |
 | Delivery problems | The server writes the kind of problem and the browser family to its log, without the account or the message, and counts them by hour. | `app/api/chat/delivery-report/route.ts`, `app/api/chat/sync-report/route.ts` |
+| That a setting was changed | The server writes a row for each change (table `AuditLog`): the account, which setting and not its value, the time, **and the IP address**. It has no end date. Deleting the account erases the account and the address from it. | `app/api/user/settings/route.ts`, `lib/account/deletion.ts` |
+| Visits | The server adds one to a number per day and time zone each time the chat loads. No account, no IP address, no identifier. | `app/api/stats/visit/route.ts`, `lib/stats/useVisitBeacon.ts` |
 | Questions and answers of Ledger Chat Agent | Anthropic, with the person's own key, straight from the browser. The page cannot talk to our server; a reported answer goes to Support only when the person sends it. | `lib/assistant/config.ts`, `lib/assistant/report.ts` |
 
 What each account deletion does with every table is in `lib/account/deletion.ts`; how long each thing lasts, in `lib/ops/retention.ts`.
