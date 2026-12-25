@@ -184,7 +184,9 @@ describe('a person’s devices in every conversation', () => {
     const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
     expect(chat).toContain('useOwnDevicesCoverage(client);');
     expect(chat).toContain("content.startsWith('__SIGNAL_') ||");
-    expect(chat).toMatch(/if \(typeof content === 'string' && content\.startsWith\('__SIGNAL_'\)\) \{[\s\S]{0,400}?continue;\s*\n/);
+    // The whole block, up to the brace that closes it, however many signals it learns to read: it never shows one as a message.
+    const signals = chat.match(/^( *)if \(typeof content === 'string' && content\.startsWith\('__SIGNAL_'\)\) \{\n([\s\S]*?)^\1\}/m)?.[2] ?? '';
+    expect(signals.trimEnd().endsWith('continue;')).toBe(true);
     expect(chat).toMatch(/Date\.now\(\) - syncStartedAt < 180_000/);
   });
 });
