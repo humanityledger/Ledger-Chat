@@ -122,7 +122,7 @@ This section documents the closure of all items mandated by the "Humanity Ledger
 | `docs/AUDIT_SCOPE.md` | External audit scope for Spearbit/Zellic/OpenZeppelin | ✅ DONE |
 | `docs/INCIDENT_RESPONSE.md` | Incident playbook: 4 scenarios with 60-min SLA | ✅ DONE |
 | `docs/VK_MONITORING.md` | VK lifecycle, 60s detectability, client hash assertion | ✅ DONE |
-| `docs/PROOF_BENCHMARKS.md` | p50/p95 for escrow/streams/identity circuits | ✅ DONE |
+| `docs/PROOF_BENCHMARKS.md` | p50/p95 for escrow/streams/identity circuits | ❌ Withdrawn on 25 December 2026: they were estimates for circuits that are retired |
 | `docs/LOAD_TEST_PLAN.md` | k6 load test plan, 10k→50k milestone path | ✅ DONE |
 | `docs/OBSERVABILITY.md` | Full metrics list with Prometheus labels and alert thresholds | ✅ DONE |
 | `docs/DEPLOYMENT_TOPOLOGY.md` | Architecture, degradation modes, DR table | ✅ DONE |
