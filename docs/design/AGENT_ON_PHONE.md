@@ -1,11 +1,11 @@
-# Ledger Agent on the phone: Claude with the person's own key, and no computer
+# Ledger Chat Agent on the phone: Claude with the person's own key, and no computer
 
 24 December 2026. **Built, off by default.** `NEXT_PUBLIC_AGENT_CHAT` decides, at build time: `pilot` shows it in the app only to the accounts of `AGENT_PILOT_ACCOUNTS`, `1` to everyone. With anything else `/agent/chat` is a 404 and nothing leads to it. In a pilot the page opens for anyone who has its address: it holds nothing of ours, and each person brings their own key. The agent of `docs/design/AGENT_BRIDGE.md`, which works on a computer, is a different thing and does not change.
 
 ## 1. What a person gets
 
-- **From a message:** hold it, "Ask Ledger Agent", and explain it, translate it, answer it or ask if it is a scam. A draft goes back to the message box with one press. The person sends it, or does not.
-- **From the list of chats:** a row under Private Notes. Also Settings → Ledger Agent, which holds the agent of the computer too.
+- **From a message:** hold it, "Ask Ledger Chat Agent", and explain it, translate it, answer it or ask if it is a scam. A draft goes back to the message box with one press. The person sends it, or does not.
+- **From the list of chats:** a row under Private Notes. Also Settings → Ledger Chat Agent, which holds the agent of the computer too.
 - **A photo or a PDF:** a letter, a contract, an invoice. Taken there, or received in a chat: the chat opens it, because it has its key, and hands the agent the picture.
 - **The messages before the one picked,** up to ten, if the person adds them. They are shown first, whole, and go without names.
 - **A date** for their calendar, with a reminder; **an e-mail** that opens in their mail app; **something to remember** about them. The answer proposes, the card says exactly what it holds, and nothing happens until they press.
@@ -60,7 +60,7 @@ Refused on purpose: the sign-in of a Claude subscription, which Anthropic does n
 ## 5. Before turning it on
 
 1. A real question with a real key, on an iPhone and on an Android phone. The steps are in `docs/audit/VERIFICATION_2026-12-24_AGENT_ON_PHONE.md`.
-2. The privacy policy (OD-8, for counsel; `lib/docs/pages/legal.ts` is not touched). Proposal: *"If you choose to use Ledger Agent with your own Anthropic key, what you send to it goes from your device straight to Anthropic, PBC, under your agreement with them. It does not pass through our servers and we do not receive a copy."*
+2. The privacy policy (OD-8, for counsel; `lib/docs/pages/legal.ts` is not touched). Proposal: *"If you choose to use Ledger Chat Agent with your own Anthropic key, what you send to it goes from your device straight to Anthropic, PBC, under your agreement with them. It does not pass through our servers and we do not receive a copy."*
 3. In the App Store, rule 5.1.2(i) asks to say which company gets the data and to ask first. The first screen does both.
 4. Build variable `NEXT_PUBLIC_AGENT_CHAT`: first `pilot`, with the operator's address in `AGENT_PILOT_ACCOUNTS`; then `1`. To turn it off, empty it and build again; what people saved stays on their devices until they erase it.
 

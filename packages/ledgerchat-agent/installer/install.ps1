@@ -1,8 +1,8 @@
-# Ledger Agent for Windows. In PowerShell:  irm @@ORIGIN@@/agent/install.ps1 | iex
+# Ledger Chat Agent for Windows. In PowerShell:  irm @@ORIGIN@@/agent/install.ps1 | iex
 #
 # Installs, for this user only and without administrator rights:
 #   %LOCALAPPDATA%\LedgerChatAgent   the agent @@VERSION@@ and its own Node.js @@NODE@@ (yours, if any, is not touched)
-#   an icon called "Ledger Agent"    on the desktop and in the Start menu
+#   an icon called "Ledger Chat Agent"    on the desktop and in the Start menu
 # Everything it downloads is checked before it is used: Node.js (nodejs.org) and the agent (@@ORIGIN@@) against
 # the SHA-256 below, each library (registry.npmjs.org) against the agent's lock file.
 # To remove it, delete those. What it saves about you is in %USERPROFILE%\.ledgerchat-agent.
@@ -43,7 +43,7 @@ function Install-LedgerAgent {
   New-Item -ItemType Directory -Force -Path $versions, $tmp | Out-Null
   try {
     if (-not (Test-Path -LiteralPath (Join-Path $here 'ready'))) {
-      Write-Host (Pick 'Descargando Ledger Agent. Son unos 250 MB: puede tardar unos minutos.' 'Se descarc\u0103 Ledger Agent. Sunt aproximativ 250 MB: poate dura c\u00e2teva minute.' 'Downloading Ledger Agent. It is about 250 MB: it can take a few minutes.')
+      Write-Host (Pick 'Descargando Ledger Chat Agent. Son unos 250 MB: puede tardar unos minutos.' 'Se descarc\u0103 Ledger Chat Agent. Sunt aproximativ 250 MB: poate dura c\u00e2teva minute.' 'Downloading Ledger Chat Agent. It is about 250 MB: it can take a few minutes.')
       Get-Checked "$origin/agent/ledgerchat-agent.tar" "$tmp\agent.tar" $tarSha
       Get-Checked "https://nodejs.org/dist/v@@NODE@@/$nodeName.zip" "$tmp\node.zip" $nodeSha
       $new = Join-Path $tmp 'new'; $app = Join-Path $new 'app'
@@ -71,15 +71,16 @@ function Install-LedgerAgent {
     $shell = New-Object -ComObject WScript.Shell
     foreach ($folder in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
       if (-not $folder) { continue }
-      $link = $shell.CreateShortcut((Join-Path $folder 'Ledger Agent.lnk'))
+      $link = $shell.CreateShortcut((Join-Path $folder 'Ledger Chat Agent.lnk'))
       $link.TargetPath = $cmd; $link.Arguments = 'start'; $link.WorkingDirectory = $env:USERPROFILE
       $link.IconLocation = Join-Path $here 'app\installer\icon.ico'
       $link.Save()
+      Remove-Item -Force -LiteralPath (Join-Path $folder 'Ledger Agent.lnk') -ErrorAction SilentlyContinue # its name until 3.3.0
     }
   } finally {
     Remove-Item -Recurse -Force -LiteralPath $tmp -ErrorAction SilentlyContinue
   }
-  Write-Host (Pick 'Instalado. La pr\u00f3xima vez, \u00e1brelo con el icono Ledger Agent del escritorio.' 'Instalat. Data viitoare, deschide-l cu pictograma Ledger Agent de pe desktop.' 'Installed. Next time, open it with the Ledger Agent icon on the desktop.')
+  Write-Host (Pick 'Instalado. La pr\u00f3xima vez, \u00e1brelo con el icono Ledger Chat Agent del escritorio.' 'Instalat. Data viitoare, deschide-l cu pictograma Ledger Chat Agent de pe desktop.' 'Installed. Next time, open it with the Ledger Chat Agent icon on the desktop.')
   if (-not $env:LEDGERCHAT_NO_START) { & $cmd start }
 }
 

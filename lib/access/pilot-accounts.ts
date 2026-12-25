@@ -1,4 +1,4 @@
-/** lib/access/pilot-accounts.ts: reads a list of pilot accounts from a server variable. Used by Oxide and by Ledger Agent. */
+/** lib/access/pilot-accounts.ts: reads a list of pilot accounts from a server variable. Used by Oxide and by Ledger Chat Agent. */
 const ADDRESS = /^0x[0-9a-f]{40}$/;
 
 /** Read strictly: one malformed entry empties the list, so a typo never opens it to someone else. At most 10. */

@@ -9,7 +9,7 @@
  * person turns it on, the technical data they see first (components/support/ProblemReport.tsx). /support?category=bug
  * opens it.
  *
- * Report an answer of Ledger Agent (24 Dec 2026): /support?category=abuse&from=agent opens the form with the
+ * Report an answer of Ledger Chat Agent (24 Dec 2026): /support?category=abuse&from=agent opens the form with the
  * answer already in it (lib/assistant/report.ts). The person sees it before anything is sent.
  *
  * Visibility (§6): one column up to 640 px (Frame: safe areas, sticky top bar), long text wraps, the
@@ -89,8 +89,8 @@ export function SupportCenter() {
     if (!fromAgent || taken.current) return;
     taken.current = true;
     const answer = takeForReport();
-    setSubject(t('An answer from Ledger Agent'));
-    if (answer) setBody(`${t('What is wrong with it:')} \n\n${t('What Ledger Agent answered:')}\n${answer}`);
+    setSubject(t('An answer from Ledger Chat Agent'));
+    if (answer) setBody(`${t('What is wrong with it:')} \n\n${t('What Ledger Chat Agent answered:')}\n${answer}`);
   }, [fromAgent, t]);
   // Read on this device each time the form opens: nothing is sent until the person turns it on and sends.
   useEffect(() => { if (view === 'problem') setDiagnostics(collectDiagnostics({ buildEpoch: process.env.NEXT_PUBLIC_BUILD_EPOCH })); }, [view]);

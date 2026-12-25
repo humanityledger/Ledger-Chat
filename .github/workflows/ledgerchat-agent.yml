@@ -56,7 +56,7 @@ jobs:
           for i in 1 2; do curl -fsSL http://127.0.0.1:8099/agent/install.sh | sh; done
           test "$(env -i HOME="$HOME" "$HOME/.local/bin/ledgerchat-agent" --version)" = "$(node -p 'require("./packages/ledgerchat-agent/package.json").version')"
           "$HOME/.local/bin/ledgerchat-agent" check-install
-          if [ "$RUNNER_OS" = macOS ]; then test -x "$HOME/Applications/Ledger Agent.command"; else test -f "$HOME/.local/share/applications/ledgerchat-agent.desktop"; fi
+          if [ "$RUNNER_OS" = macOS ]; then test -x "$HOME/Applications/Ledger Chat Agent.command"; else test -f "$HOME/.local/share/applications/ledgerchat-agent.desktop"; fi
           test "$(ls "$HOME/.local/share/ledgerchat-agent")" = versions
       - name: Install (Windows PowerShell 5.1, as people have it)
         if: runner.os == 'Windows'
@@ -72,7 +72,7 @@ jobs:
           $v = & $cmd --version
           if ($v -ne (Get-Content packages/ledgerchat-agent/package.json -Raw | ConvertFrom-Json).version) { throw "version: $v" }
           & $cmd check-install; if ($LASTEXITCODE) { throw 'check-install' }
-          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Ledger Agent.lnk'))
+          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Ledger Chat Agent.lnk'))
           if ($lnk.TargetPath -ne $cmd -or $lnk.Arguments -ne 'start') { throw "icon: $($lnk.TargetPath) $($lnk.Arguments)" }
           if (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'LedgerChatAgent') -Filter 'tmp-*') { throw 'left its temporary folder' }
           Stop-Process $web.Id

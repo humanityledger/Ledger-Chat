@@ -573,7 +573,7 @@ const nextConfig = {
                     { key: 'Content-Type', value: 'text/javascript; charset=utf-8' },
                 ]
             },
-            // The installer of Ledger Agent: read as text by the terminal, and always the one of this deploy (its checksum is inside).
+            // The installer of Ledger Chat Agent: read as text by the terminal, and always the one of this deploy (its checksum is inside).
             {
                 source: '/agent/install.:ext(sh|ps1)',
                 headers: [

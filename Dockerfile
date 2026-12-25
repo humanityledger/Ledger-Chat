@@ -219,7 +219,7 @@ RUN npx prisma generate
 # Step 1b: the open source licences shown in Settings › About (design 224), from package-lock.json
 RUN node scripts/oss-licenses.mjs
 
-# Step 1c: the installer of Ledger Agent for the computer (public/agent), from packages/ledgerchat-agent
+# Step 1c: the installer of Ledger Chat Agent for the computer (public/agent), from packages/ledgerchat-agent
 RUN node scripts/agent-installer.mjs
 
 # Step 2: Build Next.js application

@@ -6,7 +6,7 @@ Reescrito el 24-12-2026 leyendo el código y la configuración. La versión ante
  Navegador ──────────────► red de XMTP Labs ............ los mensajes, cifrados. No pasan por nosotros
      │      ├────────────► nodo de Aztec Alpha .......... saldos y pagos privados
      │      ├────────────► el otro dispositivo o TURN ... las llamadas
-     │      └────────────► api.anthropic.com ............ Ledger Agent, con la clave de cada persona
+     │      └────────────► api.anthropic.com ............ Ledger Chat Agent, con la clave de cada persona
      ▼
  ledgerchat.org · Railway ........ una instancia de Next.js (dos durante un despliegue)
      ├── PgBouncer ► Postgres ... cuentas, contactos, comunidades, ajustes

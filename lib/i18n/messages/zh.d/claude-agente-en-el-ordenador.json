@@ -8,15 +8,15 @@
   "Open a terminal.": "打开终端。",
   "Paste this line and press Enter:": "粘贴这一行并按 Enter：",
   "Scan the QR it shows with your phone and approve. Then choose the folder it may look at.": "用手机扫描显示的二维码并批准。然后选择它可以查看的文件夹。",
-  "Next time, open it with the Ledger Agent icon.": "下次用 Ledger Agent 图标打开即可。",
+  "Next time, open it with the Ledger Chat Agent icon.": "下次用 Ledger Chat Agent 图标打开即可。",
   "It downloads about 250 MB and needs no administrator. If Claude Code is missing, it offers to install it: that takes a paid Claude plan or an Anthropic Console account.": "下载约 250 MB，不需要管理员权限。如果没有 Claude Code，它会提出安装：这需要 Claude 付费方案或 Anthropic Console 账户。",
   "Never paste in a terminal a line that someone sends you. Copy it only from ledgerchat.org.": "不要把别人发给你的命令粘贴到终端。只从 ledgerchat.org 复制。",
-  "Ledger Agent on your computer shows a QR and a code. Scan the QR with your phone, or type the code here.": "电脑上的 Ledger Agent 会显示二维码和代码。用手机扫描二维码，或在这里输入代码。",
-  "That code does not exist, was already used or has expired. Open Ledger Agent on the computer again to get a new one.": "该代码不存在、已被使用或已过期。请在电脑上重新打开 Ledger Agent 获取新代码。",
-  "Approve only if you opened Ledger Agent yourself, on your own computer, just now.": "只有你刚刚亲自在自己的电脑上打开了 Ledger Agent，才批准。",
+  "Ledger Chat Agent on your computer shows a QR and a code. Scan the QR with your phone, or type the code here.": "电脑上的 Ledger Chat Agent 会显示二维码和代码。用手机扫描二维码，或在这里输入代码。",
+  "That code does not exist, was already used or has expired. Open Ledger Chat Agent on the computer again to get a new one.": "该代码不存在、已被使用或已过期。请在电脑上重新打开 Ledger Chat Agent 获取新代码。",
+  "Approve only if you opened Ledger Chat Agent yourself, on your own computer, just now.": "只有你刚刚亲自在自己的电脑上打开了 Ledger Chat Agent，才批准。",
   "That is not an agent address. Run \"ledgerchat-agent init\" and paste the address it prints.": "这不是智能体地址。运行“ledgerchat-agent init”，然后粘贴它显示的地址。",
   "Give tasks to Claude on your computer": "给你电脑上的 Claude 分配任务",
   "Claude Code can also work on your computer, with tasks you send it from a chat.": "Claude Code 也可以在你的电脑上工作，任务由你从聊天中发送。",
   "Put it on your computer": "安装到你的电脑",
-  "Ledger Agent": "Ledger Agent"
+  "Ledger Chat Agent": "Ledger Chat Agent"
 }

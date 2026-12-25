@@ -42,7 +42,7 @@ El salto de la primera no era una fuga: Node pide memoria al sistema mientras le
 | Entrar, cartera | 0,2 a 0,3 % | 6 |
 | Laboratorio | 1,2 % | 0 |
 | Estado | 1,0 % | 10 |
-| Ledger Agent | 0,0 % | 0 |
+| Ledger Chat Agent | 0,0 % | 0 |
 
 Ninguna gasta batería mientras está abierta. El chat por dentro no se pudo medir sin una cuenta: su tope de peticiones lo vigila `test/unit/scale/polling-budget.test.ts`.
 

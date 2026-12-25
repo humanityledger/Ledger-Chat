@@ -94,7 +94,7 @@ const PUBLIC_PATHS = new Set([
   '/lab',        // Laboratory of the blind mailboxes (app/lab): no account, no API; the two servers run inside the page
   '/lab/opengraph-image', // its preview image (app/lab/opengraph-image.tsx)
   AGENT_CHAT_PATH, // Claude with the person's own key (app/agent/chat): no session, no API of ours, 404 unless the build turns it on
-  // Ledger Agent on the computer (docs/design/AGENT_BRIDGE.md §6): opened and downloaded where nobody is signed in yet.
+  // Ledger Chat Agent on the computer (docs/design/AGENT_BRIDGE.md §6): opened and downloaded where nobody is signed in yet.
   '/agent/computer', '/agent/install.sh', '/agent/install.ps1', '/agent/ledgerchat-agent.tar', '/agent/version.json',
   '/dashboard',  // Dashboard (app/dashboard): a public shell; the data is computed in the visitor's browser
   '/opengraph-image', // Social preview image of the landing (app/opengraph-image.tsx)

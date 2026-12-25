@@ -19,7 +19,7 @@
 | TURN | Llamadas difíciles | Algunas fallan | **No** | No aplica | Coste |
 | Resend | Correos | No llegan | **No** | No aplica | 100 al día en el plan gratuito |
 | Avisos del navegador | Notificaciones | No llegan | Solo en `/status` | No aplica | — |
-| Anthropic | Ledger Agent | El agente lo dice | No hace falta | No aplica | La paga cada persona |
+| Anthropic | Ledger Chat Agent | El agente lo dice | No hace falta | No aplica | La paga cada persona |
 | GitHub | Código y comprobaciones | No se despliega | Sí, en media hora (`lib/ops/github.ts`) | Copias de trabajo | — |
 | La web corre lo que hay en `main` | «2 horas» (GitHub lo retrasa cuando va cargado) | `site-follows-main.yml` | Cuando se fusione su PR |
 | Dominio y certificado | La dirección | **Nadie llega** | Un mes antes, cada lunes | — | Operador |

@@ -119,7 +119,7 @@ export function loadConfig(realEnv = process.env, { requireOwner = true, urls = 
   cfg.profile = cfg.projects[0].profile;
   if (requireOwner) {
     cfg.owner = parseAddress(env.LEDGERCHAT_OWNER, 'LEDGERCHAT_OWNER');
-    if (!/^lca_[A-Za-z0-9_-]{32,128}$/.test(cfg.agentKey)) throw new ConfigError('LEDGERCHAT_AGENT_KEY is missing or malformed. Link the agent in Ledger Chat (Settings → Ledger Agent) to get one, or run "ledgerchat-agent setup".');
+    if (!/^lca_[A-Za-z0-9_-]{32,128}$/.test(cfg.agentKey)) throw new ConfigError('LEDGERCHAT_AGENT_KEY is missing or malformed. Link the agent in Ledger Chat (Settings → Ledger Chat Agent) to get one, or run "ledgerchat-agent setup".');
   }
   return cfg;
 }

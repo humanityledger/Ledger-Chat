@@ -10,7 +10,7 @@
 
 **Delta 22 December 2026 (communities, agent, wallet, Overlap).**
 - Public communities are open to everyone and are not end-to-end encrypted: our server stores their posts, and the app says so before you create one and inside each one. Private communities stay in MLS groups.
-- An AI agent is linked with a code or a QR and approved on the phone (`ledgerchat-agent` 3.3.0). It installs from `ledgerchat.org/agent/computer`, without npm.
+- An AI agent is linked with a code or a QR and approved on the phone (`ledgerchat-agent` 3.3.1). It installs from `ledgerchat.org/agent/computer`, without npm.
 - Internal wallet review (`docs/audit/WALLET_2026-12-22.md`): the cap per payment on every screen, a check of who signed, limited payer links, and the server key derivation deleted. It is not an external audit.
 - 309 retired API handlers were deleted, and every remaining route is tested without a session.
 - Overlap, a free game, at `/play` (`docs/launch/OVERLAP.md`).

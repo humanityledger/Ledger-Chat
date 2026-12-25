@@ -1,5 +1,5 @@
 /**
- * Ledger Agent on the computer: the files of scripts/agent-installer.mjs, the line the app shows, and that a computer that is not
+ * Ledger Chat Agent on the computer: the files of scripts/agent-installer.mjs, the line the app shows, and that a computer that is not
  * signed in can open and download them. The installers run whole, on Windows, macOS and Linux, in .github/workflows/ledgerchat-agent.yml.
  */
 import { createHash } from 'node:crypto';

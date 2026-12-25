@@ -1,6 +1,6 @@
 'use client';
 /**
- * lib/assistant/pilot.ts: who sees the ways into Ledger Agent (the row in the list, the menu of a message, Settings).
+ * lib/assistant/pilot.ts: who sees the ways into Ledger Chat Agent (the row in the list, the menu of a message, Settings).
  *
  * "1": everyone. "pilot": the accounts of AGENT_PILOT_ACCOUNTS, on all their devices. It decides what the app shows and
  * guards nothing: in a pilot the page itself opens for anyone who has its address, and works with their own key.

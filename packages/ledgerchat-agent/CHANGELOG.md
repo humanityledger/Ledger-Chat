@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.3.1 (2026-12-25)
+
+Changed
+- Its name is Ledger Chat Agent, in the terminal, in the installer and on the icon. The installer takes away the icon with the old name. The command, the folders and the settings are the same.
+
 ## 3.3.0 (2026-12-24)
 
 It installs with one line from ledgerchat.org, with no npm and no Node.js, and opens with an icon.

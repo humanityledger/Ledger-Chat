@@ -1,10 +1,10 @@
 #!/bin/sh
-# Ledger Agent for macOS and Linux:  curl -fsSL @@ORIGIN@@/agent/install.sh | sh
+# Ledger Chat Agent for macOS and Linux:  curl -fsSL @@ORIGIN@@/agent/install.sh | sh
 #
 # Installs, for this user only and without administrator rights:
 #   ~/.local/share/ledgerchat-agent   the agent @@VERSION@@ and its own Node.js @@NODE@@ (yours, if any, is not touched)
 #   ~/.local/bin/ledgerchat-agent     the command
-#   an icon called "Ledger Agent"     ~/Applications on macOS, the applications menu on Linux
+#   an icon called "Ledger Chat Agent"     ~/Applications on macOS, the applications menu on Linux
 # Everything it downloads is checked before it is used: Node.js (nodejs.org) and the agent (@@ORIGIN@@) against
 # the SHA-256 below, each library (registry.npmjs.org) against the agent's lock file.
 # To remove it, delete those three. What it saves about you is in ~/.ledgerchat-agent.
@@ -48,7 +48,7 @@ main() {
   trap 'exit 1' INT TERM HUP
 
   if [ ! -f "$here/ready" ]; then
-    say 'Descargando Ledger Agent. Son unos 250 MB: puede tardar unos minutos.' 'Se descarcă Ledger Agent. Sunt aproximativ 250 MB: poate dura câteva minute.' 'Downloading Ledger Agent. It is about 250 MB: it can take a few minutes.'
+    say 'Descargando Ledger Chat Agent. Son unos 250 MB: puede tardar unos minutos.' 'Se descarcă Ledger Chat Agent. Sunt aproximativ 250 MB: poate dura câteva minute.' 'Downloading Ledger Chat Agent. It is about 250 MB: it can take a few minutes.'
     get "$ORIGIN/agent/ledgerchat-agent.tar" "$tmp/agent.tar" "$TAR_SHA"
     get "https://nodejs.org/dist/v$NODE/node-v$NODE-$plat.tar.gz" "$tmp/node.tar.gz" "$node_sha"
     mkdir "$tmp/new" "$tmp/new/node" "$tmp/new/app"
@@ -74,14 +74,15 @@ END
 
   if [ "$os" = darwin ]; then
     mkdir -p "$HOME/Applications"
-    printf '#!/bin/sh\nexec "$HOME/.local/bin/ledgerchat-agent" start\n' > "$HOME/Applications/Ledger Agent.command"
-    chmod 755 "$HOME/Applications/Ledger Agent.command"
+    printf '#!/bin/sh\nexec "$HOME/.local/bin/ledgerchat-agent" start\n' > "$HOME/Applications/Ledger Chat Agent.command"
+    chmod 755 "$HOME/Applications/Ledger Chat Agent.command"
+    rm -f "$HOME/Applications/Ledger Agent.command" # its name until 3.3.0
   else
     apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
     mkdir -p "$apps"
-    printf '[Desktop Entry]\nType=Application\nName=Ledger Agent\nExec="%s" start\nIcon=%s\nTerminal=true\nCategories=Network;\n' "$HOME/.local/bin/ledgerchat-agent" "$here/app/installer/icon.png" > "$apps/ledgerchat-agent.desktop"
+    printf '[Desktop Entry]\nType=Application\nName=Ledger Chat Agent\nExec="%s" start\nIcon=%s\nTerminal=true\nCategories=Network;\n' "$HOME/.local/bin/ledgerchat-agent" "$here/app/installer/icon.png" > "$apps/ledgerchat-agent.desktop"
   fi
-  say 'Instalado. La próxima vez, ábrelo con el icono «Ledger Agent».' 'Instalat. Data viitoare, deschide-l cu pictograma „Ledger Agent”.' 'Installed. Next time, open it with the "Ledger Agent" icon.'
+  say 'Instalado. La próxima vez, ábrelo con el icono «Ledger Chat Agent».' 'Instalat. Data viitoare, deschide-l cu pictograma „Ledger Chat Agent”.' 'Installed. Next time, open it with the "Ledger Chat Agent" icon.'
 
   rm -rf "$tmp"
   # The script arrives through a pipe, so the questions need the terminal itself.

@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
 /**
- * GET /api/agents/pilot: whether the signed-in account sees Ledger Agent while NEXT_PUBLIC_AGENT_CHAT is "pilot"
+ * GET /api/agents/pilot: whether the signed-in account sees Ledger Chat Agent while NEXT_PUBLIC_AGENT_CHAT is "pilot"
  * (lib/assistant/pilot.ts). Its own account only. The list is on the server, so it is in no public file.
  */
 export async function GET(req: NextRequest) {

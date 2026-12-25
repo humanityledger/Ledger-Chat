@@ -9,7 +9,7 @@
   | Rules | `lib/agents/{keys,service,store,protocol,linked-agents}.ts` |
   | Routes | `app/api/agents/**` |
   | Middleware exemption | `isCookielessAgentPath` |
-  | UI | Settings → Ledger Agent; agent cards in `MessageBubble` |
+  | UI | Settings → Ledger Chat Agent; agent cards in `MessageBubble` |
   | Tests | `test/unit/agents/` |
 
 - **Off until the operator sets `AGENT_KEY_PEPPER`** (32+ characters) and the self-hosted XMTP backend keys.
@@ -69,7 +69,7 @@ At most 5 active links per owner.
 - **Label:** a DM whose peer address is an active `AgentLink` of the signed-in owner shows the label "Agent · {name}". It **never** shows the verified gold tick. That tick comes only from a ZKPassport binding, and agents have none.
 - **Consent:** DMs from the owner's own linked agents are allowed automatically. Any other agent-like address is an ordinary unknown contact and goes to requests.
 - **Rendering:** messages render as plain text, with no auto-executed links. The message starts with `[{name}]`, which the agent adds itself.
-- **Settings → Ledger Agent:** link (paste address, name), list (address, name, last used), revoke. The key is shown once with a copy button and the text "Ledger Chat will not show this again."
+- **Settings → Ledger Chat Agent:** link (paste address, name), list (address, name, last used), revoke. The key is shown once with a copy button and the text "Ledger Chat will not show this again."
 
 ## 4. Tests (Ledger Chat repo)
 

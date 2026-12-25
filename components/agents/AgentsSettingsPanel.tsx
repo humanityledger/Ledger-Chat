@@ -1,6 +1,6 @@
 'use client';
 /**
- * Settings > Ledger Agent (docs/design/AGENT_BRIDGE.md §3): link an agent, see when each was last used,
+ * Settings > Ledger Chat Agent (docs/design/AGENT_BRIDGE.md §3): link an agent, see when each was last used,
  * revoke one. The agent key is shown once, right after linking, and never again.
  */
 import React, { useState } from 'react';
@@ -73,7 +73,7 @@ export function AgentsSettingsPanel() {
   return (
     <div className="w-full space-y-5" data-testid="agents-settings">
       <div className="lg-card rounded-[20px] border border-[#e8e8e6] bg-white p-5 space-y-2">
-        <p className="flex items-center gap-2 text-[15px] font-semibold text-[#141900]"><Bot size={18} strokeWidth={2} aria-hidden="true" />Ledger Agent</p>
+        <p className="flex items-center gap-2 text-[15px] font-semibold text-[#141900]"><Bot size={18} strokeWidth={2} aria-hidden="true" />Ledger Chat Agent</p>
         <p className="text-[14px] leading-relaxed text-[#4b4f3b]">{t('A linked agent, such as Claude Code on your computer, can message you here and ask before risky steps. It has its own identity, sees only your chat with it, and cannot send money or act as you.')}</p>
       </div>
 
@@ -82,7 +82,7 @@ export function AgentsSettingsPanel() {
           <p className="text-[15px] font-semibold text-[#141900]">{t('Ask on this device')}</p>
           <p className="text-[14px] leading-relaxed text-[#4b4f3b]">{t('Claude answers here with your own Anthropic key, with no computer. Your questions go straight to Anthropic, not through Ledger Chat.')}</p>
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load: that page has its own policy (middleware.ts) */}
-          <a href={AGENT_CHAT_PATH} className="lg-ink inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#141900] text-[14px] font-semibold text-white" data-testid="open-agent-chat">{t('Open Ledger Agent')}</a>
+          <a href={AGENT_CHAT_PATH} className="lg-ink inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#141900] text-[14px] font-semibold text-white" data-testid="open-agent-chat">{t('Open Ledger Chat Agent')}</a>
         </div>
       )}
 
