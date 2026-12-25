@@ -126,6 +126,19 @@
   white-space: nowrap;
 }
 
+/* The mark stays, with its name for a screen reader: beside a long «Open app» there is no room for both. */
+@media (max-width: 340px) {
+  .brandName {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .brandName:lang(ru) {
+    display: none;
+  }
+}
+
 .brandDivider {
   width: 1px;
   height: 18px;
