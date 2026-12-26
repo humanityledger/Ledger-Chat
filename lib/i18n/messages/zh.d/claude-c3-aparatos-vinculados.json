@@ -1,0 +1,6 @@
+{
+ "{deviceLabel} asked for something that Ledger Chat does not sign, so it was refused. If you do not know why, unlink it in Settings → Linked devices.": "{deviceLabel} 请求了 Ledger Chat 不会签名的内容，因此已被拒绝。如果你不清楚原因，请在“设置 → 已关联的设备”中解除关联。",
+ "Sign other devices out of your chats": "将其他设备移出你的聊天",
+ "Your computer asks to remove other devices of yours from your encrypted chats. How many: {n}. Your account can have ten at a time. If you did not ask for this on your computer, decline it.": "你的电脑请求将你的其他设备从加密聊天中移除。数量：{n}。你的账户最多可同时使用十台设备。如果这不是你在电脑上发起的，请拒绝。",
+ "This phone is one of them: its chats would close.": "此手机是其中之一：它的聊天将被关闭。"
+}

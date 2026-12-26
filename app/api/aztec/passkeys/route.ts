@@ -14,6 +14,7 @@ import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { rateLimit } from '@/lib/security/premium-security';
 import { MAX_PASSKEYS, PasskeyRecordSchema } from '@/lib/aztec/wallet/passkey';
+import { retryIn } from '@/lib/security/retryAfter';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,14 +26,16 @@ async function caller(req: NextRequest): Promise<string | null> {
   return a && /^0x[0-9a-f]{40}$/.test(a) ? a : null;
 }
 
-function limited(who: string) {
-  return !rateLimit(`aztec-passkeys:${who}`).allowed;
+function limited(who: string): NextResponse | null {
+  const rl = rateLimit(`aztec-passkeys:${who}`);
+  return rl.allowed ? null : NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: retryIn(rl.resetIn / 1000) });
 }
 
 export async function GET(req: NextRequest) {
   const who = await caller(req);
   if (!who) return NextResponse.json({ error: 'Sign in with your Ethereum wallet.' }, { status: 401 });
-  if (limited(who)) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
+  const busy = limited(who);
+  if (busy) return busy;
   const network = req.nextUrl.searchParams.get('network') ?? '';
   if (!NETWORKS.has(network)) return NextResponse.json({ error: 'Unknown network.' }, { status: 400 });
   const rows = await prisma.aztecPasskeyRecord.findMany({
@@ -54,7 +57,8 @@ export async function GET(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   const who = await caller(req);
   if (!who) return NextResponse.json({ error: 'Sign in with your Ethereum wallet.' }, { status: 401 });
-  if (limited(who)) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
+  const busy = limited(who);
+  if (busy) return busy;
   let body: unknown;
   try {
     body = await req.json();
@@ -86,7 +90,8 @@ export async function PUT(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const who = await caller(req);
   if (!who) return NextResponse.json({ error: 'Sign in with your Ethereum wallet.' }, { status: 401 });
-  if (limited(who)) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
+  const busy = limited(who);
+  if (busy) return busy;
   const id = req.nextUrl.searchParams.get('credentialId') ?? '';
   if (!CREDENTIAL_ID.test(id)) return NextResponse.json({ error: 'Invalid credential id.' }, { status: 400 });
   const { count } = await prisma.aztecPasskeyRecord.deleteMany({ where: { credentialId: id, walletAddress: who } });

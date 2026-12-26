@@ -172,7 +172,7 @@ export const RELEASES: Release[] = [
       { kind: "fixed", text: "For a few hours after the first release, the ZKPassport check answered every proof with an error. The server now loads the library correctly." },
       { kind: "fixed", text: "An owner or administrator can restore a community channel whose encrypted group no device can reach any more." },
       { kind: "fixed", text: "The chat list is always ordered by the latest message." },
-      { kind: "security", text: "Sign in limits count per device instead of per network address, so people who share a mobile network can no longer lock each other out." },
+      { kind: "security", text: "Sign in limits leave room for many people behind one network address, and count each person apart once the human check is done, so people who share a mobile network no longer lock each other out." },
       { kind: "security", text: "In communities a role acts only on members ranked below it: administrators can no longer demote or remove each other." },
       { kind: "improved", text: "New versions are deployed without interrupting the service: the new version starts before the old one stops." },
     ],

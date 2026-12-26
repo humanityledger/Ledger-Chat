@@ -18,6 +18,8 @@ import { useWalletWindow } from '@/lib/wallet/walletWindow';
 import { ExternalLink, Laptop, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { getPeers, getSelfLink, hasPeers, open as openSealed, PEERS_CHANGED_EVENT, removePeer, seal, SIGN_PURPOSE, type SignPayload } from '@/lib/link/channel';
+import { knownAsk, type KnownAsk } from '@/lib/link/known-asks';
+import { walletTypedData } from '@/lib/aztec/wallet/config';
 import { registerApprover, tellApproval } from '@/lib/link/approval-flow';
 import { noteHistoryConsent } from '@/lib/sync/history-consent';
 import { TopSheet } from '@/components/link/TopSheet';
@@ -25,8 +27,9 @@ import { LdSwitch } from '@/components/ledger-ds';
 import { detectConnectedMobileWallet, isMobileDevice, openMobileWalletApp } from '@/lib/wallet/mobileWallet';
 import { safeNativeWalletLink } from '@/lib/auth/wallet-links';
 import { isPasskeySession, signTypedDataWithPasskey, signWithPasskey } from '@/lib/g8/passkeyAccount';
-import { approvedIn, noteApproved } from '@/lib/same-person/service';
+import { approvedIn, currentIds, noteApproved } from '@/lib/same-person/service';
 import { useT } from '@/lib/i18n/client';
+import { serverWords } from '@/lib/i18n/server-words';
 
 interface Pending { id: string; deviceId: string; deviceLabel: string; kind: 'xmtp' | 'aztec'; ciphertext: string; iv: string; createdAt: number }
 
@@ -43,17 +46,21 @@ const WALLET_WAIT_MS = 150_000;
 
 export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
   const tr = useT();
+  const say = useRef(tr);
+  say.current = tr;
   const { address, isConnected, connector } = useAccount();
   const { signMessageAsync } = useSignMessage();
   const { signTypedDataAsync } = useSignTypedData();
   const { open: openAppKit } = useWalletWindow();
-  const [current, setCurrent] = useState<{ req: Pending; payload: SignPayload } | null>(null);
+  const [current, setCurrent] = useState<{ req: Pending; payload: SignPayload; ask: KnownAsk } | null>(null);
   const [busy, setBusy] = useState(false);
   // The wallet path: a request is out to the wallet app and we wait for its answer (18 Dec 2026).
   const [walletWait, setWalletWait] = useState(false);
   const attempt = useRef(0);
   const seen = useRef(new Set<string>());
   const linkingUntil = useRef(0);
+  const onScreen = useRef(false); // known at once, and not at the next drawing: two looks can come back together
+  onScreen.current = !!current;
   const [linked, setLinked] = useState(() => hasPeers());
   // The earlier messages go to the computer being approved; the person can turn it off before approving.
   const [sendHistory, setSendHistory] = useState(true);
@@ -82,18 +89,24 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
         const { requests = [] } = (await r.json()) as { requests: Pending[] };
         const peers = getPeers();
         for (const req of requests) {
+          if (stop) return;
           if (seen.current.has(req.id)) continue;
           const peer = peers[req.deviceId];
           if (!peer) continue;
           seen.current.add(req.id);
           try {
             const payload = await openSealed<SignPayload>(peer.key, `req|${req.deviceId}|${req.kind}`, req.ciphertext, req.iv);
+            // Another account by now, or a question that is on the screen already: this one waits, and never takes its place under the finger.
+            if (stop || onScreen.current) { seen.current.delete(req.id); return; }
             if (payload.kind !== req.kind) throw new Error('kind mismatch');
+            const ask = knownAsk(payload, { owner: me, wallet: walletTypedData(), inbox: currentIds()?.inbox, device: currentIds()?.id });
+            if (!ask) { toast.error(say.current("{deviceLabel} asked for something that Ledger Chat does not sign, so it was refused. If you do not know why, unlink it in Settings → Linked devices.", { deviceLabel: req.deviceLabel }), { duration: 20_000 }); throw new Error('unknown request'); }
+            onScreen.current = true;
             setSendHistory(true);
-            setCurrent({ req, payload });
+            setCurrent({ req, payload, ask });
             return;
           } catch {
-            // Not sealed with this device's key: refuse it.
+            // Not sealed with this device's key, or not one of the things a computer can ask for: refuse it.
             await fetch('/api/auth/link', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'decline', id: req.id }) }).catch(() => {});
           }
         }
@@ -113,7 +126,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
     const onVis = () => { if (document.visibilityState === 'visible') tick(); };
     document.addEventListener('visibilitychange', onVis);
     return () => { stop = true; clearTimeout(t); window.removeEventListener(PEERS_CHANGED_EVENT, onPeers); document.removeEventListener('visibilitychange', onVis); };
-  }, [active, current]);
+  }, [active, current, me]);
 
   const post = (body: unknown) => fetch('/api/auth/link', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
@@ -136,7 +149,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
   const took = async (r: Response): Promise<boolean> => {
     if (r.ok || r.status === 409) return true;
     if (r.status === 410) { toast(tr("That request ran out of time. Try again on your computer.")); setCurrent(null); return false; }
-    throw new Error((await r.json().catch(() => ({})))?.error || tr("The answer could not be sent. Check your connection and tap Approve again."));
+    throw new Error(serverWords((await r.json().catch(() => ({})))?.error, tr("The answer could not be sent. Check your connection and tap Approve again."), tr));
   };
 
   /** Stop waiting for the wallet without declining: Approve can be tapped again. */
@@ -148,7 +161,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
 
   const approve = useCallback(async () => {
     if (!current || busy) return;
-    const { req, payload } = current;
+    const { req, payload, ask } = current;
     const peer = getPeers()[req.deviceId];
     if (!peer) { setCurrent(null); return; }
     // 29 Nov 2026: accounts opened with ZKPassport have no wallet: the passkey of this phone signs,
@@ -159,14 +172,14 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
       try {
         const signature = payload.kind === 'xmtp'
           ? await signWithPasskey(me, payload.message)
-          : await signTypedDataWithPasskey(me, payload.typedData as any);
+          : await signTypedDataWithPasskey(me, (ask.what === 'wallet' ? ask.typedData : null) as any);
         const sealed = await seal(peer.key, `ans|${req.id}|${req.kind}`, { signature });
         keepHistoryChoice(payload);
         const r = await post({ action: 'answer', id: req.id, ...sealed });
         if (!(await took(r))) return;
         if (payload.kind === 'xmtp') noteApproved(me, payload.message); // the contacts are told that it is you (lib/same-person)
         toast.success(tr("Approved on {deviceLabel}.", { deviceLabel: req.deviceLabel }));
-        tellApproval({ deviceId: req.deviceId, kind: payload.kind, ok: true, history: payload.kind === 'xmtp' && sendHistory });
+        tellApproval({ deviceId: req.deviceId, kind: payload.kind, ok: true, history: ask.what === 'chats' && sendHistory });
         setCurrent(null);
       } catch (e: any) {
         const m = String(e?.message || '');
@@ -197,7 +210,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
       // so the sheet also shows an "Open <wallet>" link the person taps themselves (a real tap always works).
       const pending = payload.kind === 'xmtp'
         ? signMessageAsync({ message: payload.message })
-        : signTypedDataAsync(payload.typedData as any);
+        : signTypedDataAsync((ask.what === 'wallet' ? ask.typedData : null) as any);
       const injected = typeof window !== 'undefined' && !!(window as any).ethereum;
       if (isMobileDevice() && !injected) setTimeout(() => openMobileWalletApp(connector?.name), 150);
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -210,7 +223,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
       if (!(await took(r))) return;
       if (payload.kind === 'xmtp') noteApproved(me, payload.message);
       toast.success(tr("Approved on {deviceLabel}.", { deviceLabel: req.deviceLabel }));
-      tellApproval({ deviceId: req.deviceId, kind: payload.kind, ok: true, history: payload.kind === 'xmtp' && sendHistory });
+      tellApproval({ deviceId: req.deviceId, kind: payload.kind, ok: true, history: ask.what === 'chats' && sendHistory });
       setCurrent(null);
     } catch (e: any) {
       if (mine !== attempt.current) return;
@@ -224,7 +237,10 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
   }, [current, busy, isConnected, address, me, signMessageAsync, signTypedDataAsync, connector, decline, openAppKit, tr, keepHistoryChoice, sendHistory]);
 
   if (!current) return null;
-  const purpose = SIGN_PURPOSE[current.req.kind];
+  const { ask } = current;
+  const purpose = ask.what === 'remove'
+    ? { title: 'Sign other devices out of your chats', body: 'Your computer asks to remove other devices of yours from your encrypted chats. How many: {n}. Your account can have ten at a time. If you did not ask for this on your computer, decline it.' }
+    : SIGN_PURPOSE[current.req.kind];
   const passkey = isPasskeySession(me);
   // The wallet this account signs with, and a link that opens it (an app scheme only, lib/auth/wallet-links).
   const walletApp = passkey ? null : detectConnectedMobileWallet(connector?.name);
@@ -259,13 +275,14 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
           </div>
         ) : (
           <>
-            <p className="mt-3 text-[14px] leading-[1.55] text-[#4b4f3b]">{tr(purpose.body)}</p>
+            <p className="mt-3 text-[14px] leading-[1.55] text-[#4b4f3b]">{tr(purpose.body, { n: ask.what === 'remove' ? ask.devices : 0 })}</p>
+            {ask.what === 'remove' && ask.thisPhone ? <p className="mt-2 text-[14px] font-medium leading-[1.55] text-[#141900]">{tr('This phone is one of them: its chats would close.')}</p> : null}
             {passkey ? null : (
               <p className="mt-3 rounded-xl bg-[#f9f3ea] px-3 py-2.5 text-[13px] leading-[1.5] text-[#292e17]">
                 {tr("Your account signs with {wallet}. After you tap Approve, open {wallet}, accept the signature request and come back here.", { wallet: walletName })}
               </p>
             )}
-            {current.req.kind === 'xmtp' ? (
+            {ask.what === 'chats' ? (
               <div className="mt-4 flex items-center gap-3 rounded-2xl border border-[#e8e8e6] px-4 py-3" data-testid="link-send-history">
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14px] font-medium text-[#141900]">{tr("Send my earlier messages too")}</span>

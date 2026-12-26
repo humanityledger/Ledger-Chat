@@ -29,6 +29,7 @@ import { getSession } from '@/lib/session';
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { retryIn } from '@/lib/security/retryAfter';
 
 export const dynamic = 'force-dynamic';
 
@@ -206,7 +207,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   // 2. Rate limit
   if (!checkRegistryRateLimit(userId)) {
-    return NextResponse.json({ error: 'Rate limit exceeded.' }, { status: 429 });
+    return NextResponse.json({ error: 'Rate limit exceeded.' }, { status: 429, headers: retryIn(60) });
   }
 
   // 3. Parse body

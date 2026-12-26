@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { normalizeLocale } from '@/lib/i18n/locales';
 import { docsTranslatorFor } from '@/lib/docs/i18n-server';
 import { whatsNew } from '@/lib/docs/whats-new';
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
   const auth = await requireWallet(req);
   if (auth.errorResponse) return auth.errorResponse;
   const rl = await checkRateLimit(auth.walletAddress, { max: 30, windowSec: 60, prefix: 'rl:whats-new' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: retryAfter(rl) });
   const locale = normalizeLocale(req.nextUrl.searchParams.get('locale')) ?? 'en';
   const tr = await docsTranslatorFor(locale);
   return NextResponse.json(

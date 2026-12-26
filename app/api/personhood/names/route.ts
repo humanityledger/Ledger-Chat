@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { verifiedNames } from '@/lib/personhood/store';
 
 export const runtime = 'nodejs';
@@ -18,7 +19,7 @@ export async function GET(req: NextRequest) {
   const me = await resolveVerifiedCaller(req);
   if (!me) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
   const rl = await checkRateLimit(me, { max: 120, windowSec: 60, prefix: 'rl:ph-names' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: retryAfter(rl) });
   const list = String(req.nextUrl.searchParams.get('a') || '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => /^0x[0-9a-f]{40}$/.test(s)).slice(0, 200);
   const rows = await verifiedNames(list);
   const names: Record<string, string> = {};

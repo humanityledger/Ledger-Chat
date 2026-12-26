@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { createRedisClient } from '@/lib/redis/client';
+import { createRedisClient, redisOnceWithin } from '@/lib/redis/client';
 import { safeJsonParse } from '@/lib/utils/json';
 import crypto from 'crypto';
 
@@ -82,15 +82,15 @@ export async function POST(req: Request) {
                     timestamp: new Date().toISOString()
                 };
 
-                await redis.publish('ledger_alerts_stream', JSON.stringify(streamPayload));
+                await redisOnceWithin(() => redis.publish('ledger_alerts_stream', JSON.stringify(streamPayload)), 500);
                 
                 // Keep the last 100 cached for late-joiners
                 const cacheKey = 'latest_ledger_alerts';
-                const cachedRaw = await redis.get(cacheKey);
+                const cachedRaw = await redisOnceWithin<string | null>(() => redis.get(cacheKey), 500);
                 let cachedAlerts = safeJsonParse(cachedRaw, [], 'LEDGER_WEBHOOK') as any[];
                 cachedAlerts.unshift(streamPayload);
                 if (cachedAlerts.length > 100) cachedAlerts = cachedAlerts.slice(0, 100);
-                await redis.set(cacheKey, JSON.stringify(cachedAlerts), 'EX', 86400); // 24h
+                await redisOnceWithin(() => redis.set(cacheKey, JSON.stringify(cachedAlerts), 'EX', 86400), 500); // 24h
                 
                 console.log(`[LEDGER WEBHOOK] Processed TX: ${txHash} -> $${usdValue.toLocaleString()}`);
             }

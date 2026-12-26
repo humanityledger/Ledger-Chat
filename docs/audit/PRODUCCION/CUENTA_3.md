@@ -2,7 +2,7 @@
 
 Que cada persona, en cada teléfono, pueda usarla.
 
-Último commit de `main` revisado: `d29c542` · 25 de diciembre de 2026.
+Último commit de `main` revisado: `a7b8088` · 26 de diciembre de 2026.
 Revisión interna. No sustituye a una auditoría externa.
 
 ## Por dónde voy
@@ -11,6 +11,8 @@ Revisión interna. No sustituye a una auditoría externa.
 |---|---|---|---|
 | A0 · El 1 de enero | Hecho en navegador, cinco situaciones | `docs/audit/VERIFICATION_2026-12-25_UNO_DE_ENERO.md`, #834 | El 1 de enero: pasar la hoja y cerrar P13 |
 | A0 · Textos con la fecha | Hecho | `test/unit/access/after-the-date-chat-open.dom.test.ts` | |
+| Bloque A · La comprobación humana saturada | Hecho en navegador, cinco idiomas a 320 px | #858 ya estaba; `test/unit/connect/crowd.dom.test.ts` | Tras publicar, mirar en Railway que tras un `http_status=429` de `/api/g8/humangate/*` llega un 200 |
+| Bloque A · Un solo `main` | Hecho, en la rama `claude/c3-un-solo-principal`, sin abrir | 28 páginas en dos tamaños: una región principal y «Saltar al contenido» llega a ella | Abrir el PR cuando se fusione uno de los míos |
 | A1 · Seguridad de los datos | Tabla hecha. Cinco filas no coinciden | `docs/play/SEGURIDAD_DE_LOS_DATOS.md` | Cambiar las filas en la consola (el operador) y quitar la IP (cuenta 2) |
 | A1 · Enlaces de Google | 5 abiertos hoy, 3 vistos en el buscador, 2 sin abrir | `docs/play/README.md` §8 | Los dos que faltan |
 | A1 · Palabras de dinero en la app | 91 pantallas en cinco idiomas: solo en Términos y Privacidad, en dos avisos contra fraudes y en el nombre de un emoji | Guion en el laboratorio | Repetir tras cada cambio de texto; faltan avisos y vistas previas de enlaces |
@@ -43,6 +45,8 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-011 | Alto | Con 300 kbps, 55 segundos mirando un círculo sin una palabra | Arreglado, en `main`: 4,4 s | #840 | `test/unit/connect/first-minutes.dom.test.ts` |
 | C3-012 | Medio | Entrar descarga unos 4 MB, y 1,4 MB de código llegan antes de poder tocar nada. La pieza mayor es la biblioteca de wallets (385 KB), que la app de Android no usa | Abierto. No es un cambio pequeño: 29 archivos usan esa biblioteca y su proveedor envuelve toda la app (`config/appkit.tsx`) | Primero, que `useSystemAccount` no la necesite cuando se entra con llave | |
 | C3-013 | Medio | Si no se crea la llave, un mensaje que desaparece y nada sobre qué falta | Arreglado, en `main` | #840 | El mismo de C3-011 |
+| C3-031 | Alto | Con mucha gente entrando a la vez, la comprobación decía «revisa tu conexión» y se paraba. A quien revisa para Google le decía que su código no valía | Arreglado, pendiente de fusionar | Rama `claude/c3-mucha-gente` | `test/unit/connect/crowd.dom.test.ts` |
+| C3-032 | Medio | «Saltar al contenido principal» no llevaba a ningún sitio en todas las páginas menos dos, y 25 páginas tenían una región principal dentro de otra | Arreglado, sin abrir | Rama `claude/c3-un-solo-principal` | `test/unit/ui/one-main.dom.test.ts` |
 | C3-014 | Bajo | En cuatro cabeceras, lo que se ve y lo que oye un lector de pantalla no coinciden: quien usa la voz no puede pulsar por el nombre que lee | Arreglado, en `main` | #851 | `test/unit/chat/names-heard.test.ts` |
 | C3-015 | Alto | La portada en ruso sale cortada en un móvil de 360 px, y el título de la política de privacidad en ruso y alemán | Arreglado, en `main` | #837 | `scripts/ui/text-fits.mjs`, `test/unit/design/long-words.test.ts` |
 | C3-016 | Medio | «Voice message» y «Photo» en inglés en la lista de chats, los avisos y las respuestas; el estado del mensaje, en inglés para un lector de pantalla | Arreglado, en `main` | #838 | `test/unit/i18n/preview-words.dom.test.ts` |
@@ -59,6 +63,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-027 | Medio | Al entrar, al unirse a una comunidad y al responder a una solicitud se lee la frase inglesa del servidor («Internal server error») | Arreglado, en `main`, menos tres sitios de la cuenta 1 | #852 | `test/unit/i18n/server-words.dom.test.ts` |
 | C3-028 | Bajo | Al 200 %, la tarjeta de identidad verificada pone el nombre a una letra por línea | Abierto: es una superficie protegida, lo decide el operador | | |
 | C3-029 | Bajo | Cinco nombres del panel de emojis («Skin tone», «Category navigation»…) en inglés, solo para un lector de pantalla | Abierto: la biblioteca no deja cambiarlos | | |
+| C3-030 | Bloqueante | En privado | Arreglado, pendiente de fusionar. Zona de las cuentas 1 y 2: entra por la excepción de lo bloqueante | Rama `claude/c3-aparatos-vinculados` | `test/unit/link/known-asks.test.ts`, `test/unit/link/approver-asks.dom.test.ts` |
 
 ## Matrices
 
@@ -100,10 +105,12 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 - C3-022, cinco textos que son falsos para quien no se ha verificado: `components/terminal/PadlockLoader.tsx:282` («Verified with ZKPassport»; propongo «Opens with your passkey»), `components/link/LinkedDevicesPanel.tsx:148`, `LinkComputerScanner.tsx:251`, `PhoneLinkQr.tsx:124` y `PhoneLinkScreen.tsx:34` (basta quitar «verified with ZKPassport»).
 - C3-017: que la pantalla «We could not open your channel» no enseñe el error interno. Está en `components/terminal/`.
 - C3-027, tres sitios que enseñan la frase del servidor tal cual: `LedgerChatV2.tsx:781` y `:2698`, y `components/communities/MemberSheet.tsx:92`. Con #852, basta `serverWords(d?.error, t('…'), t)`.
+- C3-030 toca `components/link/LinkedDeviceApprover.tsx` y añade `lib/link/known-asks.ts`. El teléfono contesta solo a las tres peticiones que conoce, palabra por palabra. **Antes de pasar a SDK 8**, si cambia el texto que se firma, ese archivo tiene que aprender el nuevo; si no, no se podrá vincular ningún ordenador.
 - La pantalla del cambio de red que me pedís: la hago en cuanto estén el texto y los datos de M7.
 
 ## Pido a la cuenta 2
 
+- `lib/security/signInLimit.ts:46`: en `/api/g8/humangate/verify`, si se rechaza por la dirección, la marca de esa comprobación (`c`, una por minuto) ya está puesta. Al repetir la misma respuesta pasado el `Retry-After`, choca con su propia marca y espera 60 s más. Que la marca se quite, o no se ponga, cuando el rechazo es por la dirección. Prueba que debe pasar: con la dirección llena, un 429 con `Retry-After: 1`, y la misma respuesta un segundo después de vaciarse contesta 200. Hoy la página lo esquiva pidiendo una comprobación nueva, y la persona tiene que seguir la luz otra vez.
 - C3-006: quitar `ipAddress` de `app/api/user/settings/route.ts:155` y borrar las que ya hay. Prueba que debe pasar: tras un `PUT`, ninguna fila de `AuditLog` tiene IP. Con cientos de miles de personas, esa tabla crece una fila por cada ajuste y no tiene regla de borrado en `lib/ops/retention.ts`.
 - `system_handshake` y `wallet-auth` (`app/api/siwe/verify/route.ts:293` y `:294`): quitarlas. Llevan la dirección y las leen los guiones.
 - C3-007: nuestro servidor de señal para las llamadas, y `NEXT_PUBLIC_PEERJS_HOST` puesto.

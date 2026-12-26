@@ -35,6 +35,9 @@ export const HG_MIN_TRAVEL = 0.22;
 export const HG_TELEPORT_DIST = 120 / 220;
 export const HG_TELEPORT_MS = 8;
 
+/** Where the work of an attempt gives up (lib/g8/humanGatePow.ts). */
+export const HG_POW_MAX_ATTEMPTS = 50_000_000;
+
 export type HumanGateMode = 'orbit' | 'accessible-rhythm';
 
 export interface Sample { tMs: number; x: number; y: number }

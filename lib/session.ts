@@ -2,10 +2,14 @@ import { SignJWT, jwtVerify, JWTPayload } from 'jose';
 import { cookies } from 'next/headers';
 import crypto from 'crypto';
 import { getRedisClient } from '@/lib/redis';
+import { redisOnceWithin } from '@/lib/redis/client';
 import { logger } from '@/lib/logger';
 import { verifyJWT } from '@/lib/jwt';
 import { isSessionTokenRevoked } from '@/lib/security/sessionRevocation';
-import { scanDelete, scanKeys } from '@/lib/redis/scan';
+import { scanKeys } from '@/lib/redis/scan';
+
+/** Nobody waits longer than this for Redis here (docs/runbooks/redis.md). */
+const REDIS_WAIT_MS = 1_000;
 
 let cachedSessionSecretRaw: string | null = null;
 let cachedSessionSecretBytes: Uint8Array | null = null;
@@ -104,7 +108,7 @@ export async function createRefreshToken(
     try {
         const redis = await getRedisClient();
         const tokenId = crypto.createHash('sha256').update(token).digest('hex');
-        await redis.setex(`refresh:${fid}:${tokenId}`, SESSION_CONFIG.REFRESH_TOKEN_DURATION, userId);
+        await redisOnceWithin(() => redis.setex(`refresh:${fid}:${tokenId}`, SESSION_CONFIG.REFRESH_TOKEN_DURATION, userId), REDIS_WAIT_MS);
     } catch (err) {
         logger.warn({ err }, 'Redis unavailable for refresh token tracking — continuing');
     }
@@ -113,50 +117,22 @@ export async function createRefreshToken(
 }
 
 /**
- * Rotate refresh token with reuse detection (B-009).
- * If a previously used refresh token is presented, the entire family is revoked.
- */
-export async function rotateRefreshToken(oldRefreshToken: string): Promise<{ accessToken: string; refreshToken: string } | null> {
-    const payload = await verifyToken(oldRefreshToken);
-    if (!payload || payload.type !== 'refresh' || !payload.familyId) return null;
-
-    const { userId, email, fingerprint, familyId } = payload;
-    const tokenId = crypto.createHash('sha256').update(oldRefreshToken).digest('hex');
-
-    try {
-        const redis = await getRedisClient();
-        const key = `refresh:${familyId}:${tokenId}`;
-        const exists = await redis.get(key);
-
-        if (!exists) {
-            // REUSE DETECTED: Revoke all tokens in this family (B-009)
-            logger.warn({ familyId, userId }, 'Refresh token reuse detected — revoking family');
-            await scanDelete(redis as any, `refresh:${familyId}:*`);
-            return null;
-        }
-
-        // Delete used token and generate new pair
-        await redis.del(key);
-    } catch {
-        // Fall back if Redis unavailable
-    }
-
-    const newAccess = await createAccessToken(userId, email, fingerprint || '', familyId);
-    const newRefresh = await createRefreshToken(userId, email, fingerprint || '', familyId);
-    return { accessToken: newAccess, refreshToken: newRefresh };
-}
-
-/**
- * Revoke all sessions on all devices for a user (B-010).
+ * Forgets the refresh tokens of an account (B-010). Ending the sessions themselves is revokeWalletSessions
+ * (lib/security/sessionRevocation.ts); this only cleans up, so it has a limit: whoever is deleting their account does not
+ * wait for it, and what is left ends by itself after thirty days.
  */
 export async function revokeAllSessions(userId: string): Promise<void> {
     try {
         const redis = await getRedisClient();
-        const keys = await scanKeys(redis as any, `refresh:*`, 50_000);
-        for (const k of keys) {
-            const owner = await redis.get(k);
-            if (owner === userId) await redis.del(k);
-        }
+        await redisOnceWithin(async () => {
+            const keys = await scanKeys(redis as any, `refresh:*`, 50_000);
+            for (let i = 0; i < keys.length; i += 500) {
+                const some = keys.slice(i, i + 500);
+                const owners: Array<string | null> = await redis.mget(...some);
+                const mine = some.filter((_, n) => owners[n] === userId);
+                if (mine.length > 0) await Promise.all(mine.map((k) => redis.del(k)));
+            }
+        }, REDIS_WAIT_MS);
     } catch (err) {
         logger.error({ err, userId }, 'Error revoking all sessions in Redis');
     }

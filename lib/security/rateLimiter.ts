@@ -4,6 +4,7 @@ import { getRedisClient } from '@/lib/redis';
 import { redisWithin } from '@/lib/redis/client';
 import { logger } from '@/lib/logger';
 import { clientAddress, networkOf } from '@/lib/security/clientAddress';
+import { retryAfter } from '@/lib/security/retryAfter';
 
 /**
  * Sliding-window limits: one sorted set of times per key, in Redis, shared by every instance.
@@ -68,11 +69,6 @@ export async function checkRateLimit(
     }
     return localLimit(redisKey, opts.max, windowMs, now, opts.countRefused === true);
   }
-}
-
-/** The header of a 429: how many seconds until the next one fits. */
-export function retryAfter(r: { resetAt: number }): { 'Retry-After': string } {
-  return { 'Retry-After': String(Math.max(1, r.resetAt - Math.floor(Date.now() / 1000))) };
 }
 
 let warnedNoRedis = false;
