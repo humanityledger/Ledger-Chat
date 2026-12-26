@@ -72,6 +72,11 @@ try {
 } catch (e) {
   // The whole of what the driver waited for, and what is under the pointer: with 300 letters it could not be told why (26 Dec 2026).
   check('flow completed', false, String(e?.message || e).slice(0, 3000));
+  console.log(await Promise.race([new Promise((ok) => setTimeout(ok, 15000, 'the page does not answer')), lastPage?.evaluate(async () => {
+    const b = [...document.querySelectorAll('[data-testid="oxide-card"] button')].find((x) => /Add DAI/.test(x.textContent)), r = b?.getBoundingClientRect(), over = r && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    let frames = 0; const from = performance.now(); while (performance.now() - from < 2000) { await new Promise((ok) => requestAnimationFrame(ok)); frames += 1; }
+    return JSON.stringify({ button: r, disabled: b?.disabled, over: over?.outerHTML?.slice(0, 300), frames, screen: [innerWidth, innerHeight, scrollY] });
+  }).catch((x) => String(x))]));
   await lastPage?.screenshot({ path: path.join(out, 'when-it-failed.png') }).catch(() => {});
 } finally {
   await browser.close();
