@@ -8,6 +8,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { backendTokenKeys, issueBackendCredential } from '@/lib/xmtp/backend-token';
 import { agentPepper } from '@/lib/agents/keys';
 import { agentSubjectInput, authenticateAgent } from '@/lib/agents/service';
@@ -21,11 +22,11 @@ export async function POST(req: NextRequest) {
   const pepper = agentPepper();
   if (!keys || !pepper) return agentsOff();
   const ipLimit = await checkRateLimit(getClientIP(req), { max: 600, windowSec: 600, prefix: 'rl:agent-token-ip' });
-  if (!ipLimit.allowed) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
+  if (!ipLimit.allowed) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(ipLimit) } });
   try {
     const agent = await authenticateAgent(await prismaAgentStore(), req.headers.get('authorization'), pepper);
     const rl = await checkRateLimit(agent.id, { max: 30, windowSec: 600, prefix: 'rl:agent-token' });
-    if (!rl.allowed) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
+    if (!rl.allowed) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(rl) } });
     const credential = await issueBackendCredential(agentSubjectInput(agent.agentAddress), keys);
     return NextResponse.json(credential, { headers: NO_STORE });
   } catch (e) {

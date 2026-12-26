@@ -31,7 +31,7 @@ export function PhoneLinkScreen({ invite, busy, onRoot, onCancel, onScanAgain }:
         <div className={s.screenCard}>
           <AddThisDevice invite={invite} busy={busy} onRoot={onRoot} onScanAgain={onScanAgain} />
         </div>
-        <p className={s.screenFoot}>{t('This device gets its own passkey. It opens the same account, verified with ZKPassport, and keeps working when your other device is off.')}</p>
+        <p className={s.screenFoot}>{t('This device gets its own passkey. It opens the same account and keeps working when your other device is off.')}</p>
       </div>
     </div>
   );

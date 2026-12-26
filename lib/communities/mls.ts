@@ -29,6 +29,7 @@ import {
   sendGroupMessage,
 } from '@/lib/xmtp/groups';
 
+import { knownWords } from '@/lib/i18n/server-words';
 import { membersComplete, reconcileMembers, serverMembers, type CommunityLike } from './mls-membership';
 import { absorbHistory, buildCapsuleChunks, encodeHistoryRequest, takeSlot, type RawGroupMsg } from './mls-history-backfill';
 export { isMlsCommunity, membersComplete, mlsGroupOf, reconcileMembers, serverMembers, type CommunityLike } from './mls-membership';
@@ -603,5 +604,5 @@ export async function restoreChannelGroup(opts: {
   if (patch?.status === 409 && typeof pd?.xmtpGroupId === 'string' && pd.xmtpGroupId) {
     return { ok: true, groupId: pd.xmtpGroupId, restored: false };
   }
-  return { ok: false, error: typeof pd?.error === 'string' ? pd.error : 'The channel could not be restored. Try again.' };
+  return { ok: false, error: knownWords(pd?.error) ?? 'The channel could not be restored. Try again.' };
 }

@@ -383,6 +383,7 @@
     "@vitest/coverage-v8": "^5.0.5",
     "concurrently": "^9.2.1",
     "fake-indexeddb": "6.2.5",
+    "fast-check": "3.23.2",
     "puppeteer": "^25.16.0",
     "terser-webpack-plugin": "5.6.1",
     "typescript": "5.5",

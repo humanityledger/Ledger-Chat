@@ -10,6 +10,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { isR2Enabled, presignObjectGet } from '@/lib/storage/chat-attachment-store';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   if (!ID_RE.test(id || '')) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
   const limit = await checkRateLimit(caller, { max: 240, windowSec: 60, prefix: 'status-media-get' });
-  if (!limit.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  if (!limit.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: retryAfter(limit) });
 
   try {
     if (isR2Enabled()) {

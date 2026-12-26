@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { agentPepper } from '@/lib/agents/keys';
 import { linkAgent, listAgents } from '@/lib/agents/service';
 import { prismaAgentStore } from '@/lib/agents/store';
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
   const auth = await requireWallet(req);
   if (auth.errorResponse) return auth.errorResponse;
   const rl = await checkRateLimit(auth.walletAddress.toLowerCase(), { max: 10, windowSec: 3600, prefix: 'rl:agents-link' });
-  if (!rl.allowed) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
+  if (!rl.allowed) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(rl) } });
   let body: { address?: unknown; name?: unknown } = {};
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'BAD_REQUEST' }, { status: 400, headers: NO_STORE }); }
   try {

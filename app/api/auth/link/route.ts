@@ -7,6 +7,7 @@ import {
 import { QR_UUID_RE, qrEphKey, readKey } from '@/lib/security/qrLogin';
 import { revokeFingerprint } from '@/lib/security/sessionRevocation';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter, retryIn } from '@/lib/security/retryAfter';
 import { expireSessionCookies } from '@/lib/security/sessionCookies';
 import { personhoodRequired } from '@/lib/personhood/config';
 import { chatWithoutDocument } from '@/lib/access/chat-without-document';
@@ -33,7 +34,7 @@ export const dynamic = 'force-dynamic';
 const B64_RE = /^[A-Za-z0-9+/=_-]{8,60000}$/;
 const KINDS: SignKind[] = ['xmtp', 'aztec'];
 const noStore = { headers: { 'Cache-Control': 'no-store' } };
-const json = (status: number, body: unknown) => NextResponse.json(body, { status, ...noStore });
+const json = (status: number, body: unknown, headers: Record<string, string> = {}) => NextResponse.json(body, { status, headers: { ...noStore.headers, ...headers } });
 
 export async function GET(req: NextRequest) {
   const me = await callerSession(req);
@@ -103,13 +104,13 @@ export async function POST(req: NextRequest) {
     if (!me.deviceId) return json(403, { error: 'Only a linked computer asks the phone to sign.' });
     if (!(await touchDevice(me.wallet, me.deviceId))) return json(401, { error: 'UNLINKED' });
     const rl = await checkRateLimit(`${me.wallet}:${me.deviceId}`, { max: 20, windowSec: 600, prefix: 'rl:link-req' });
-    if (!rl.allowed) return json(429, { error: 'Too many signing requests. Wait a few minutes.' });
+    if (!rl.allowed) return json(429, { error: 'Too many signing requests. Wait a few minutes.' }, retryAfter(rl));
     const { kind, ciphertext, iv } = body;
     if (!KINDS.includes(kind) || typeof ciphertext !== 'string' || !B64_RE.test(ciphertext) || typeof iv !== 'string' || !B64_RE.test(iv)) {
       return json(400, { error: 'Invalid request' });
     }
     const r = await createRequest(me.wallet, { deviceId: me.deviceId, kind, ciphertext, iv });
-    if (r === 'TOO_MANY') return json(429, { error: 'Your phone already has requests waiting. Answer them first.' });
+    if (r === 'TOO_MANY') return json(429, { error: 'Your phone already has requests waiting. Answer them first.' }, retryIn(60));
     if (!r) return json(503, { error: 'Linked devices are unavailable right now. Try again in a minute.' });
     return json(200, { id: r.id });
   }

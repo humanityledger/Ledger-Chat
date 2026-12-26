@@ -12,11 +12,12 @@ import { countByCommunity } from '@/lib/communities/member-counts';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { IN_COMMON_MAX, IN_COMMON_RATE, IN_COMMON_SCAN, inCommonList, peerParam, sharedIds } from '@/lib/communities/in-common';
 
 export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
-const fail = (status: number, error: string) => NextResponse.json({ error }, { status, headers: NO_STORE });
+const fail = (status: number, error: string, headers: Record<string, string> = {}) => NextResponse.json({ error }, { status, headers: { ...NO_STORE, ...headers } });
 
 export async function GET(req: NextRequest) {
   const auth = await requireWallet(req);
@@ -24,7 +25,7 @@ export async function GET(req: NextRequest) {
   const caller = auth.walletAddress.toLowerCase();
 
   const rl = await checkRateLimit(caller, IN_COMMON_RATE);
-  if (!rl.allowed) return fail(429, 'RATE_LIMITED');
+  if (!rl.allowed) return fail(429, 'RATE_LIMITED', retryAfter(rl));
 
   const peer = peerParam(req.nextUrl.searchParams.get('with'), caller);
   if (!peer) return fail(400, 'BAD_REQUEST');

@@ -45,6 +45,7 @@ import {
 } from '@/lib/communities/settings';
 import { resolveInboxIdToAddress } from '@/lib/xmtp/client';
 import { useT } from '@/lib/i18n/client';
+import { serverWords } from '@/lib/i18n/server-words';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { useVerifiedName } from '@/lib/personhood/verified-names';
 import { UserAvatar } from '@/components/chat/UserAvatar';
@@ -192,7 +193,7 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
           ? t('You are signed out. Sign in again, then open this community.')
           : res.status === 404
             ? t('This community is not available on this account.')
-            : t(typeof d?.error === 'string' && d.error.length < 160 ? d.error : 'This community could not be loaded. Check your connection and try again.');
+            : serverWords(d?.error, t('This community could not be loaded. Check your connection and try again.'), t);
         setNote({ kind: 'error', text });
         setLoad('error');
         return;
@@ -255,10 +256,10 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
       const data = await res.json().catch(() => ({}));
       return { ok: res.ok, data };
     } catch {
-      return { ok: false, data: { error: 'This device could not reach the server. Check your connection and try again.' } };
+      return { ok: false, data: { unreachable: true } };
     }
   };
-  const fail = (d: any, fallback: string) => setNote({ kind: 'error', text: t(typeof d?.error === 'string' && d.error.length < 160 ? d.error : fallback) });
+  const fail = (d: any, fallback: string) => setNote({ kind: 'error', text: d?.unreachable ? t('This device could not reach the server. Check your connection and try again.') : serverWords(d?.error, t(fallback), t) });
 
   const title = t(view === 'rows' ? 'Manage' : visibleRows.find((r) => r.view === view)?.label ?? 'Manage');
   const wide = !!community && view === 'analytics' && isAdmin;
@@ -590,7 +591,7 @@ function PinnedPosts({ communityId, base, f, headers, me, nameFor, allowed }: {
         body: JSON.stringify({ action: pin ? 'PIN_MESSAGE' : 'UNPIN_MESSAGE', communityId, messageId: id }),
       });
       const d = await res.json().catch(() => ({}));
-      if (!res.ok || !d?.ok) setError(typeof d?.error === 'string' ? d.error : pin ? t("The post was not pinned. Try again.") : t("The post was not unpinned. Try again."));
+      if (!res.ok || !d?.ok) setError(serverWords(d?.error, pin ? t("The post was not pinned. Try again.") : t("The post was not unpinned. Try again."), t));
     } catch {
       setError(t("This device could not reach the server. Check your connection and try again."));
     }
@@ -781,7 +782,7 @@ function Members({ base, f, headers, me, nameFor, rank, owner, mls, perms, onCha
     try {
       const res = await f(`${base}/members`, { method, headers, credentials: 'include', body: JSON.stringify(body) });
       const d = await res.json().catch(() => ({}));
-      if (!res.ok) setError(t(typeof d?.error === 'string' && d.error.length < 160 ? d.error : failText));
+      if (!res.ok) setError(serverWords(d?.error, t(failText), t));
       else { changed = true; setOk(t(doneText)); }
     } catch {
       setError(t("This device could not reach the server. Check your connection and try again."));
