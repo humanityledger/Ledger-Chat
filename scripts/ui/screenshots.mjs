@@ -393,6 +393,8 @@ const COMMUNITY_VIEWS = [
   ['harness-community-member', '/chat?e2e=communities&view=member'],
   ['harness-community-reader', '/chat?e2e=communities&view=reader'],
   ['harness-community-invites', '/chat?e2e=communities&view=invites'],
+  // Design 135: Manage › Rules (a pinned post of the owner), with the editor.
+  ['harness-community-rules', '/chat?e2e=communities&view=rules'],
 ];
 for (const scheme of ['light', 'dark']) {
   for (const [vpName, viewport] of HARNESS_VIEWPORTS) {
