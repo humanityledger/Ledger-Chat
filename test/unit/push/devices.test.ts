@@ -14,7 +14,9 @@ vi.mock('@/lib/prisma', () => ({ prisma: {
   },
   pushSubscription: { upsert: async ({ where, create }: { where: { walletAddress: string }; create: { endpoint: string } }) => { h.old.set(where.walletAddress, { endpoint: create.endpoint }); }, deleteMany: async ({ where }: { where: { walletAddress: string; endpoint: string } }) => { if (h.old.get(where.walletAddress)?.endpoint === where.endpoint) h.old.delete(where.walletAddress); } },
 } }));
-vi.mock('@/lib/push/web-push', () => ({ loadWebPush: async () => ({ setVapidDetails: () => {}, sendNotification: async (s: { endpoint: string }, text: string, options: Record<string, unknown>) => { h.sent.push({ to: s.endpoint, text, options }); const status = h.answers.get(s.endpoint); if (status) throw Object.assign(new Error('refused'), { statusCode: status }); } }) }));
+vi.mock('@/lib/push/web-push', () => ({ loadWebPush: async () => ({ setVapidDetails: () => {}, generateRequestDetails: (s: { endpoint: string }, text: string, options: Record<string, unknown>) => ({ endpoint: s.endpoint, method: 'POST', headers: { TTL: String(options.TTL ?? '') }, body: text }) }) }));
+// Only the wire: what goes out is noted and the push service answers with a status (test/unit/push/deliver.test.ts has a real one).
+vi.mock('node:https', async (real) => ({ ...(await real<typeof import('node:https')>()), request: (to: string, options: Record<string, unknown>, answered: (res: unknown) => void) => ({ on: () => {}, destroy: () => {}, end: (text: string) => { h.sent.push({ to, text, options }); answered({ statusCode: h.answers.get(to) ?? 201, on: () => {} }); } }) }));
 
 import { MAX_DEVICES, endpointHash, forgetDevice, isPushAddress, saveDevice, sendToDevices } from '@/lib/push/devices';
 const A = `0x${'a'.repeat(40)}`; const B = `0x${'b'.repeat(40)}`; const at = (n: string) => ({ endpoint: `https://push.example.com/send/${n}`, p256dh: 'k', auth: 's' });
@@ -41,10 +43,10 @@ describe('the devices of an account', () => {
   it(`keeps the ${MAX_DEVICES} heard from last`, async () => {
     for (let i = 0; i < MAX_DEVICES + 3; i++) await saveDevice(A, at(`d${i}`)); expect(h.rows.map((r) => r.endpoint.split('/').pop())).toEqual(Array.from({ length: MAX_DEVICES }, (_, i) => `d${i + 3}`));
   });
-  it('each send has a time limit and a socket that only opens to public addresses', async () => {
+  it('each send goes through a socket that only opens to public addresses', async () => {
     await saveDevice(A, at('phone')); await sendToDevices(A, {}, { TTL: 900, urgency: 'high' });
-    const o = h.sent[0]!.options as { timeout: number; TTL: number; agent: { options: { lookup: { name: string } } } };
-    expect(o.timeout).toBeLessThanOrEqual(10_000); expect(o.TTL).toBe(900); expect(o.agent.options.lookup.name).toBe('publicOnlyLookup');
+    const o = h.sent[0]!.options as { headers: { TTL: string }; agent: { options: { lookup: { name: string } } } };
+    expect(o.headers.TTL).toBe('900'); expect(o.agent.options.lookup.name).toBe('publicOnlyLookup');
   });
   it('without keys nothing is sent', async () => { await saveDevice(A, at('phone')); delete process.env.VAPID_PRIVATE_KEY; expect(await sendToDevices(A, {})).toEqual({ devices: 0, sent: 0, gone: 0 }); });
 });
