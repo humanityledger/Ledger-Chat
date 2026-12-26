@@ -1,0 +1,4 @@
+/* A border, not a style. Next.js joins small style files that load one after another, even when one of them belongs to the landing: the
+   landing then downloads the styles of the sign-in (3.4 KB, 26 Dec 2026). It never joins a global file like this one to a file that
+   other pages use. Imported between the identity card, which the landing shows, and PersonhoodVerify.module.css. */
+:root { --hl-connect-own-file: 1; }
