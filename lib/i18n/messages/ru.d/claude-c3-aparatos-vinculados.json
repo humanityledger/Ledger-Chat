@@ -1,0 +1,6 @@
+{
+ "{deviceLabel} asked for something that Ledger Chat does not sign, so it was refused. If you do not know why, unlink it in Settings → Linked devices.": "{deviceLabel}: запрошено то, что Ledger Chat не подписывает, поэтому запрос отклонён. Если вы не знаете почему, отвяжите это устройство: Настройки → Привязанные устройства.",
+ "Sign other devices out of your chats": "Отключить другие устройства от ваших чатов",
+ "Your computer asks to remove other devices of yours from your encrypted chats. How many: {n}. Your account can have ten at a time. If you did not ask for this on your computer, decline it.": "Ваш компьютер просит удалить другие ваши устройства из зашифрованных чатов. Сколько: {n}. У аккаунта может быть десять устройств одновременно. Если вы не запрашивали это на компьютере, отклоните запрос.",
+ "This phone is one of them: its chats would close.": "Этот телефон — одно из них: чаты на нём закроются."
+}
