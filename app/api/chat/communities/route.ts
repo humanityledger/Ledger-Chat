@@ -7,6 +7,7 @@ import { creationCounts, decideFor, checkSurge } from '@/lib/moderation/raidStor
 import { logAction } from '@/lib/moderation/store';
 import { refuseIfSuspended, refuseIfCommunityLocked } from '@/lib/moderation/gates';
 import { isPersistableXmtpGroupId } from '@/lib/xmtp/groupId';
+import { refuseGroupInUse } from '@/lib/communities/group-ids';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { randomBytes } from 'crypto';
@@ -178,6 +179,9 @@ export async function POST(req: NextRequest) {
         { status: 409 },
       );
     }
+
+    const inUse = mlsGroupId ? await refuseGroupInUse(mlsGroupId) : null;
+    if (inUse) return inUse;
 
     // Waves of abusive public communities (lib/moderation/raid.ts): a daily limit per person, and a public
     // community that gives reason for doubt (review switch, surge, new account, words) is created but
@@ -426,6 +430,8 @@ export async function PATCH(req: NextRequest) {
             { status: 400 },
           );
         }
+        const inUse = mls ? await refuseGroupInUse(xmtpGroupId) : null;
+        if (inUse) return inUse;
         // Audit C-13: a name, a price and a currency that the database can hold, and a ceiling.
         const channelName = clean(name, 40);
         const p = channelPrice(price);
@@ -488,6 +494,8 @@ export async function PATCH(req: NextRequest) {
         if (community?.communityMls !== true) return NextResponse.json({ error: 'This community does not use encrypted groups.' }, { status: 400 });
         const current = await (prisma as any).communityChannel.findFirst({ where: { id: channelId, communityId }, select: { xmtpGroupId: true } });
         if (!current) return NextResponse.json({ error: 'Channel not found' }, { status: 404 });
+        const inUse = await refuseGroupInUse(xmtpGroupId);
+        if (inUse) return inUse;
         const expected = typeof expectedXmtpGroupId === 'string' && expectedXmtpGroupId ? expectedXmtpGroupId : null;
         const swapped = await (prisma as any).communityChannel.updateMany({
           where: { id: channelId, communityId, xmtpGroupId: expected },

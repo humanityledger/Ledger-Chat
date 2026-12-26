@@ -23,7 +23,7 @@ describe('a channel nobody open can let people into', () => {
       const told = vi.fn();
       await run(who, told);
       expect(told, who).toHaveBeenCalledTimes(times);
-      if (times) expect(told).toHaveBeenCalledWith({ id: 'c1', name: 'Vecinos' });
+      if (times) expect(told).toHaveBeenCalledWith({ id: 'c1', name: 'Vecinos', apart: false });
     }
   });
   it('any device inside that answered means it is not locked', () => {

@@ -241,6 +241,7 @@ describe('MLS membership and linked-device installation sync', () => {
     const addMembers = vi.fn(async () => {});
     const group: any = {
       id: GID,
+      isSuperAdmin: async (i: string) => i.toLowerCase() === 'inbox-a', // the owner made the group
       sync: async () => {},
       members: async () => [
         { inboxId: 'INBOX-A', installationIds: ['0xinst1'], accountIdentifiers: [{ identifier: ADDR_A }] },
@@ -290,6 +291,7 @@ describe('MLS membership and linked-device installation sync', () => {
     let firstBatch = true;
     const group: any = {
       id: GID,
+      isSuperAdmin: async (i: string) => i.toLowerCase() === 'inbox-a', // the owner made the group
       sync: async () => {},
       members: async () => [{ inboxId: 'inbox-a', installationIds: ['i1'], accountIdentifiers: [{ identifier: ADDR_A }] }],
       addMembersByIdentifiers: async (ids: { identifier: string }[]) => {

@@ -33,7 +33,7 @@ import { textFace } from '@/lib/ui/canvasFont';
 import { communityInviteUrl } from '@/lib/ui/format';
 import { authorLabel, postText, MLS_VISIBILITY_SENTENCE, VISIBILITY_SENTENCE, type ReaderPost } from './CommunityReader';
 import { createChannelGroup, groupMemberAddresses, isMlsCommunity, mlsGroupOf, readGroupPosts, postToGroup, serverMembers, syncGroupMembers } from '@/lib/communities/mls';
-import { restoreChannel } from '@/lib/communities/mls';
+import { restoreChannel, restoreChannelGroup } from '@/lib/communities/mls';
 import { isOpenCommunity, OPEN_MODERATION_SETTINGS, OPEN_STAYS_OPEN, OPEN_VISIBILITY_SENTENCE } from '@/lib/communities/open';
 import { toast } from 'sonner';
 import { Download, Lock, Share2 } from 'lucide-react';
@@ -409,6 +409,7 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
               community={community}
               xmtpClient={xmtpClient}
               me={me}
+              onReplaced={fetchCommunity}
               onOpen={onOpenChannel}
               onAdd={async (n, step) => {
                 // An MLS community: the channel is an XMTP group, created here with every member;
@@ -1253,11 +1254,13 @@ export function channelNameProblem(slug: string, existing: readonly string[]): s
 }
 
 /** One channel's encrypted group against the server's member list: "X / Y members", with a repair button. */
-function ChannelSync({ groupId, community, xmtpClient, me }: { groupId: string; community: any; xmtpClient: any; me: string }) {
+function ChannelSync({ groupId, community, xmtpClient, me, onReplaced }: { groupId: string; community: any; xmtpClient: any; me: string; onReplaced: () => Promise<unknown> }) {
   const t = useT();
   const expected = useMemo(() => serverMembers(community).length, [community]);
   const [inGroup, setInGroup] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  // The group answers, but the owner of the community does not run it: nobody can come in or go out (lib/communities/own-channel.ts).
+  const [apart, setApart] = useState(false);
   const count = useCallback(async () => {
     const list = await groupMemberAddresses(xmtpClient, groupId).catch(() => null);
     setInGroup(list ? list.length : null);
@@ -1276,6 +1279,11 @@ function ChannelSync({ groupId, community, xmtpClient, me }: { groupId: string; 
     try {
       const r = await restoreChannel(xmtpClient, groupId, community, me, isAdmin);
       await count();
+      setApart(r.apart === true);
+      if (r.reachable === false) {
+        if (!r.apart) toast.error(t('The encrypted group could not be updated now. It is retried when the community opens.'));
+        return;
+      }
       toast.success(r.added || r.removed
         ? t('Encrypted group updated: {added} added, {removed} removed.', { added: r.added, removed: r.removed })
         : t('Channel restored. Every member and device that can be reached has access.'));
@@ -1284,6 +1292,17 @@ function ChannelSync({ groupId, community, xmtpClient, me }: { groupId: string; 
     } finally {
       setBusy(false);
     }
+  };
+  const replace = async () => {
+    setBusy(true);
+    try {
+      const made = await restoreChannelGroup({ client: xmtpClient, communityId: String(community?.id ?? ''), oldGroupId: groupId, me, headers: {}, replace: true });
+      if (!made.ok) { toast.error(t(made.error)); return; } // its own sentences, or one of the server's that a person can read
+      if (!made.restored && made.groupId === groupId) { toast.error(t('The encrypted group could not be updated now. It is retried when the community opens.')); return; }
+      setApart(false);
+      if (made.restored) toast.success(t('The channel was restored. Every member can post again.'));
+      await onReplaced();
+    } finally { setBusy(false); }
   };
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -1295,11 +1314,20 @@ function ChannelSync({ groupId, community, xmtpClient, me }: { groupId: string; 
           {busy ? t('Restoring…') : inGroup < expected ? t('Sync members') : t('Restore channel')}
         </button>
       )}
+      {apart && isAdmin && (
+        <div className="basis-full" data-testid="channel-apart">
+          <p className="text-[15px] leading-snug" style={{ color: INK_SOFT }}>{t('You can recreate this channel: every member is added to a new encrypted channel at once. Posts of the old one stay on the devices that still have it.')}</p>
+          <button type="button" disabled={busy} className={`${btn} lg-pill mt-2 min-h-[44px] text-[16px]`} style={{ color: INK }} onClick={() => { void replace(); }}>
+            {busy ? t('Recreating…') : t('Recreate the encrypted channel')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
 
-function Channels({ channels, mls, community, xmtpClient, me, onOpen, onAdd, onDelete }: {
+function Channels({ channels, mls, community, xmtpClient, me, onOpen, onAdd, onDelete, onReplaced }: {
+  onReplaced: () => Promise<unknown>;
   channels: any[];
   mls: boolean;
   community: any;
@@ -1341,7 +1369,7 @@ function Channels({ channels, mls, community, xmtpClient, me, onOpen, onAdd, onD
                 <button type="button" className={secondary} style={{ color: DANGER, borderColor: DANGER }} onClick={() => setConfirm(c.id)}>{t("Delete")}</button>
               )}
             </div>
-            {mls && xmtpClient && c.xmtpGroupId && <ChannelSync groupId={c.xmtpGroupId} community={community} xmtpClient={xmtpClient} me={me} />}
+            {mls && xmtpClient && c.xmtpGroupId && <ChannelSync groupId={c.xmtpGroupId} community={community} xmtpClient={xmtpClient} me={me} onReplaced={onReplaced} />}
             {confirm === c.id && (
               <div className="flex flex-col gap-2">
                 <p className="text-[16px] leading-snug" style={{ color: INK }}>{t(mls ? 'Delete {name}? It disappears from the community for everyone. Posts already sent stay on the devices that received them.' : 'Delete {name}? Its posts are deleted for everyone.', { name: c.name })}</p>

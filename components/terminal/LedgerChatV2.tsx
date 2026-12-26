@@ -1912,7 +1912,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     toast.warning(tr("Nobody can enter {name}", { name: c.name || tr("Community") }), {
       id: `locked-${c.id}`,
       duration: 20_000,
-      description: tr("No open device holds its encrypted channel, so people who join see nothing. Open it to recreate the channel."),
+      description: c.apart
+        ? tr("People who join see nothing, because the owner of the community does not run its encrypted channel. Open it and, in Manage, Channels, sync or restore the channel.")
+        : tr("No open device holds its encrypted channel, so people who join see nothing. Open it to recreate the channel."),
       action: { label: tr("Open"), onClick: () => { setSidebarTab('communities'); setActivePeer(null); setActiveCommunity(c.id); } },
     });
   });
