@@ -6,7 +6,7 @@
 import { HARNESS_ME } from './chatFixtures';
 import { encodePoll } from '@/lib/communities/media-index';
 
-export const HARNESS_COMMUNITY_VIEWS = ['create', 'create-channels', 'channels', 'request-sent', 'manage', 'members', 'member', 'reader', 'open', 'open-privacy', 'invites'] as const;
+export const HARNESS_COMMUNITY_VIEWS = ['create', 'create-channels', 'channels', 'request-sent', 'manage', 'members', 'member', 'reader', 'open', 'open-privacy', 'invites', 'rules'] as const;
 export type HarnessCommunityView = (typeof HARNESS_COMMUNITY_VIEWS)[number];
 
 export function harnessCommunityView(raw: string | null): HarnessCommunityView {
@@ -101,6 +101,22 @@ export const openFixtureFetch: typeof fetch = async (input, init) => {
   } else if (url.endsWith(`/communities/${OPEN_FIXTURE.id}`)) body = { community: OPEN_FIXTURE };
   else if (url.endsWith('/members')) body = { members: FIXTURE_MEMBERS, requests: [] };
   return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+};
+
+/**
+ * Design 135 (wave 96): the open community with its rules, a post of the owner pinned in the main
+ * channel (lib/communities/rules.ts). Invented rules, as on the board.
+ */
+const RULES_POST = {
+  id: 'harness-rules', authorAddress: HARNESS_ME, createdAt: '2026-12-02T10:00:00.000Z', pinnedAt: '2026-12-02T10:00:30.000Z',
+  content: 'Community rules\n• Respeto: nada de insultos ni ataques personales.\n• Sin spam ni enlaces de inversión.\n• Las ofertas de trabajo, en su canal.\n• Lo que se habla aquí no se publica fuera sin permiso.',
+};
+export const rulesFixtureFetch: typeof fetch = async (input, init) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  if ((init?.method ?? 'GET').toUpperCase() === 'GET' && /\/posts\?pinned=1$/.test(url)) {
+    return new Response(JSON.stringify({ posts: [RULES_POST] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
+  return openFixtureFetch(input, init);
 };
 
 /**

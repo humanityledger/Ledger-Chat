@@ -27,7 +27,7 @@ import { MemberSheet } from '@/components/communities/MemberSheet';
 import { ReceivedInvitesSheet } from '@/components/communities/ReceivedInvitesSheet';
 import { setPeerProfile } from '@/lib/chat/peerProfiles';
 import { HARNESS_ME } from './chatFixtures';
-import { FIXTURE_COMMUNITY, FIXTURE_COMMUNITY_NAME, FIXTURE_MEMBER_ADDRESS, FIXTURE_MEMBERS, FIXTURE_RECEIVED_INVITES, fixtureFetch, harnessCommunityView, openFixtureFetch, OPEN_FIXTURE_ID } from './communityFixtures';
+import { FIXTURE_COMMUNITY, FIXTURE_COMMUNITY_NAME, FIXTURE_MEMBER_ADDRESS, FIXTURE_MEMBERS, FIXTURE_RECEIVED_INVITES, fixtureFetch, harnessCommunityView, openFixtureFetch, OPEN_FIXTURE_ID, rulesFixtureFetch } from './communityFixtures';
 
 const noop = () => undefined;
 
@@ -54,6 +54,12 @@ export default function CommunitiesHarness() {
       {view === 'open-privacy' && (
         <div className="mx-auto w-full max-w-[720px] flex-1 min-h-0 flex flex-col">
           <CommunityManage communityId={OPEN_FIXTURE_ID} myAddress={HARNESS_ME} onBack={noop} onGone={noop} fetchImpl={openFixtureFetch} initialView="privacy" onOpenChannel={noop} />
+        </div>
+      )}
+      {view === 'rules' && (
+        // Design 135: Manage › Rules of the open community, read by its owner (the editor shows too).
+        <div className="mx-auto w-full max-w-[720px] flex-1 min-h-0 flex flex-col">
+          <CommunityManage communityId={OPEN_FIXTURE_ID} myAddress={HARNESS_ME} onBack={noop} onGone={noop} fetchImpl={rulesFixtureFetch} initialView="rules" onOpenChannel={noop} />
         </div>
       )}
       {view === 'member' && (

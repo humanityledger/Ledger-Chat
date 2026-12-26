@@ -71,6 +71,8 @@ export const SLOW_MODE_HELP = 'How long each member waits between two posts. The
 /** One line under each row of Manage. */
 export const ROW_HELP: Record<string, string> = {
   pinned: 'Important posts kept at the top for everyone.',
+  // Design 135 (wave 96): the rules, a pinned post of the owner or an admin (lib/communities/rules.ts).
+  rules: 'What this community asks of everyone who writes here.',
   members: 'Who is in, their roles, and requests to join.',
   invite: 'The link and QR code that bring people in.',
   profile: 'What people see before and after they join.',

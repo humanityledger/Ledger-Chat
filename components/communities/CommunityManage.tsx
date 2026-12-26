@@ -52,6 +52,7 @@ import { UserAvatar } from '@/components/chat/UserAvatar';
 import { ConfirmDialog } from '@/components/chat/ui/ConfirmDialog';
 import { LdIcon, LdNote, LdSection, LdSegmented } from '@/components/ledger-ds';
 import { ModerationBanner } from './ModerationBanner';
+import { CommunityRulesView } from './CommunityRules';
 import { ReportMessageSheet } from '@/components/chat/ReportMessageSheet';
 import { ROLE_ABILITIES, ROLE_LABEL, roleMay, staffCount, type CommunityRole } from '@/lib/communities/roles';
 
@@ -63,7 +64,7 @@ const INK_SOFT = '#4b4f3b'; // 10.4:1
 const DANGER = '#a82e25'; // 8.0:1
 
 export type ManageView =
-  | 'rows' | 'pinned' | 'members' | 'invite' | 'profile' | 'channels' | 'permissions'
+  | 'rows' | 'pinned' | 'rules' | 'members' | 'invite' | 'profile' | 'channels' | 'permissions'
   | 'moderation' | 'privacy' | 'analytics' | 'report' | 'leave' | 'delete';
 
 export interface ManageRow {
@@ -221,9 +222,11 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
   const perms = effectivePermissions(community?.permissions);
   // Members may edit name and description when the community allows it (changeInfo).
   const canEditInfo = isAdmin || (!!rank && perms.changeInfo);
-  const visibleRows = canEditInfo && !isAdmin
+  const withInfo = canEditInfo && !isAdmin
     ? [...rows.slice(0, 3), { view: 'profile' as const, label: 'Name and description' }, ...rows.slice(3)]
     : rows;
+  // Design 135 (wave 96): «Rules», for every member, after «Pinned posts» (the rules are a pinned post).
+  const visibleRows = [withInfo[0], { view: 'rules' as const, label: 'Rules' }, ...withInfo.slice(1)];
 
   // Design 120: an admin sees on the Members row how many requests to join wait (the same read as Invite).
   const [pending, setPending] = useState(0);
@@ -364,6 +367,10 @@ export function CommunityManage({ communityId, myAddress, nameFor, onBack, onGon
             mls
               ? <MlsPinnedPosts community={community} xmtpClient={xmtpClient} me={me} nameFor={nameFor} allowed={mayPinFor(perms, rank)} />
               : <PinnedPosts communityId={communityId} base={base} f={f} headers={headers} me={me} nameFor={nameFor} allowed={mayPinFor(perms, rank)} />
+          )}
+
+          {community && view === 'rules' && (
+            <CommunityRulesView community={community} communityId={communityId} base={base} f={f} headers={headers} me={me} rank={rank} xmtpClient={xmtpClient} onDone={() => setView('rows')} />
           )}
 
           {community && view === 'members' && (

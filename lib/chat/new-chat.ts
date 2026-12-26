@@ -52,7 +52,8 @@ export function filterNewChatContacts(
     const v = verifiedName(key);
     const verified = typeof v === 'string' && v.trim().length > 0;
     const saved = String(c.name || '').trim();
-    const name = verified ? (v as string).trim() : saved;
+    // A «name» that is only an address counts as no name: it sorts after the named contacts.
+    const name = verified ? (v as string).trim() : /^0x[0-9a-f]/i.test(saved) ? '' : saved;
     if (q) {
       // The verified name, the name you saved and the address all count.
       const hay = [name, saved, key].map(foldForMatch);

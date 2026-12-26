@@ -1,7 +1,7 @@
 # Ficha 135: normas de la comunidad
 
 ```
-Estado: Propuesta
+Estado: Aprobada por el operador (26-12-2026), forma B: «135 Normas (cifradas)» (docs/plan/DECISIONES_2026-12-26.md)
 Pantallas: 135 (y la fila «Normas» de la columna derecha de 125)
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
