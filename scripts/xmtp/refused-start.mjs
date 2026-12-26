@@ -88,7 +88,8 @@ try {
   const code = await app();
   const p = await lab.person(), q = await lab.person();
   const one = p.page, two = await one.context().newPage();
-  await two.goto(lab.origin); await two.waitForFunction(() => window.ready);
+  // The same address as the first: in WebKit each person of the lab has their own, and another address has other files.
+  await two.goto(one.url()); await two.waitForFunction(() => window.ready);
   for (const page of [one, two]) await start(page, code);
   // The second account already has its messages in this browser.
   const had = await one.evaluate(async (b) => { const c = await app.getXMTPClient(wallet(b)); app.destroyXMTPClient(b); await new Promise((r) => setTimeout(r, 500)); return c.installationId; }, q.address);

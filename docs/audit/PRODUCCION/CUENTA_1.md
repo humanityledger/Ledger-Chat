@@ -88,6 +88,7 @@ Situaciones: **1** Los dos con la app abierta · **2** Quien recibe la tiene cer
 ## Pido a la cuenta 2
 
 - En `app/api/chat/delivery-report/route.ts`, añade `db_cut_change` a los tipos que se aceptan. Hoy solo queda en el dispositivo, y así se sabría a cuánta gente le pasaba C1-001.
+- `test/unit/security/bounded-answers.test.ts` exige menos de 50 ms, y en un ordenador lento de GitHub tarda entre 57 y 62: a veces sale en rojo sin que nada esté mal. Mejor comparar con un texto diez veces más corto que con un reloj.
 
 ## Pido a la cuenta 3
 
