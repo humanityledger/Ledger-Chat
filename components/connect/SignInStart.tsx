@@ -1,12 +1,19 @@
 'use client';
 import React from 'react';
 import Link from 'next/link';
-import { KeyRound } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { INDEPENDENCE_NOTICE } from '@/lib/brand/notice';
 import s from './ConnectView.module.css';
 
 export type SignInMode = 'create' | 'signin';
+
+/** `key-round` of Lucide. Drawn here because this is in the first bytes of the page, and the library brings its machinery along. */
+const Key = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+    <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+  </svg>
+);
 
 /**
  * The two buttons of the sign-in. Drawn twice with the same code: by the server, as the first thing the page shows
@@ -26,7 +33,7 @@ export function SignInStart({ accountHere, busy, secondTouch, onChoose, onStartO
       <p className={s.subtitle}>{t('With Face ID, your fingerprint or your screen lock. No phone number and no document.')}</p>
       <div className={s.start} data-testid="chat-first">
         <button type="button" className={s.zkPrimary} onClick={() => onChoose?.(secondTouch ? 'create' : first.mode)} disabled={busy}>
-          <KeyRound size={18} strokeWidth={1.9} aria-hidden="true" />
+          <Key />
           {secondTouch ? t('One more touch: confirm with Face ID') : first.label}
         </button>
         {secondTouch ? (

@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { LanguageSelect } from '@/components/i18n/LanguageSelect';
 import { HLLogo } from '@/components/shared/HLLogo';
 import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { chatWithoutDocument } from '@/lib/access/chat-without-document';
@@ -56,7 +55,7 @@ export function ConnectFirst({ signedIn = false }: { signedIn?: boolean }) {
           </div>
         </div>
         <p className={s.panelFoot}>{t('Signing in is free. Nothing is written to the blockchain.')}</p>
-        <div className="mt-3 flex justify-center"><LanguageSelect /></div>
+        <div className="mt-3 h-9" aria-hidden="true" />
       </main>
       {money && <aside className={s.about} aria-hidden="true" />}
     </div>
