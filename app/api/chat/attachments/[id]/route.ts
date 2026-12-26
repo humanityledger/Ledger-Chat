@@ -13,6 +13,7 @@ import { NextResponse } from 'next/server';
 
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { getChatAttachment, isR2Enabled, presignObjectGet } from '@/lib/storage/chat-attachment-store';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
 
   // Rate limit allows high-speed chunked downloading of large files up to 32 GB (up to 3000 chunks/min)
   const limit = await checkRateLimit(caller, { max: 3000, windowSec: 60, prefix: 'chat-att-get' });
-  if (!limit.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  if (!limit.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: retryAfter(limit) });
 
   try {
     const forceProxy = new URL(req.url).searchParams.get('proxy') === '1';

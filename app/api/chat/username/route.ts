@@ -16,6 +16,7 @@ import { randomBytes } from 'node:crypto';
 import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { canonicalUsername, newLinkToken, usernameProblem, usernameSuggestions, USERNAME_PROBLEM_TEXT } from '@/lib/chat/usernames';
 import { guardUsernameStore } from '@/lib/chat/usernameRouteGuard';
 import { personhoodEnforced } from '@/lib/personhood/config';
@@ -59,7 +60,7 @@ async function handlePUT(req: NextRequest) {
     return NextResponse.json({ error: 'Verify with ZKPassport to choose a username.', code: 'VERIFY_FIRST' }, { status: 403 });
   }
   const rl = await checkRateLimit(who, { max: 10, windowSec: 3600, prefix: 'rl:username-set' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many changes. Try again in an hour.' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many changes. Try again in an hour.' }, { status: 429, headers: retryAfter(rl) });
   const { body, refused } = await readJson<{ username?: unknown }>(req, { maxBytes: 4_096 });
   if (refused) return refused;
   const raw = typeof body.username === 'string' ? body.username.slice(0, 64) : '';
@@ -98,7 +99,7 @@ async function handlePOST(req: NextRequest) {
   if (refused) return refused;
   if (body.action !== 'reset-link') return NextResponse.json({ error: 'Unknown action.' }, { status: 400 });
   const rl = await checkRateLimit(who, { max: 10, windowSec: 3600, prefix: 'rl:username-link' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many resets. Try again in an hour.' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many resets. Try again in an hour.' }, { status: 429, headers: retryAfter(rl) });
   const current = await prisma.chatUsername.findUnique({ where: { walletAddress: who } });
   if (!current) return NextResponse.json({ error: 'Choose a username first.' }, { status: 404 });
   const row = await prisma.chatUsername.update({ where: { walletAddress: who }, data: { linkToken: token() } });

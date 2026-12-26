@@ -8,6 +8,7 @@ import { safeRedisGet, safeRedisSet } from '@/lib/redis/client';
 import { assertFetchableUrl, fetchPublicUrl } from '@/lib/security/publicFetch';
 import { enqueueOnionDelivery } from '@/lib/chat/onionQueue';
 import { getClientIP } from '@/lib/security/rateLimiter';
+import { retryIn } from '@/lib/security/retryAfter';
 /**
  * POST /api/chat/onion/relay
  *
@@ -209,7 +210,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!checkRateLimit(ipKey)) {
     return NextResponse.json(
       { error: 'Rate limit exceeded.' },
-      { status: 429 },
+      { status: 429, headers: retryIn(60) },
     );
   }
 

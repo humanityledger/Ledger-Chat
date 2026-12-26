@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { callerSession } from '@/lib/auth/linkedSession';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { answer, B64U_RE, DEVKEY_ENC_RE, readRequest, XCT_RE } from '@/lib/auth/deviceKeyRelay';
 
 export const runtime = 'nodejs';
@@ -19,7 +20,7 @@ export async function POST(req: NextRequest) {
   if (!caller) return NextResponse.json({ ok: false, code: 'NO_SESSION' }, { status: 401, headers: NO_STORE });
   if (caller.deviceId) return NextResponse.json({ ok: false, code: 'LINKED_DEVICE' }, { status: 403, headers: NO_STORE });
   const rl = await checkRateLimit(caller.wallet, { max: 20, windowSec: 600, prefix: 'rl:devkey-approve' });
-  if (!rl.allowed) return NextResponse.json({ ok: false, code: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
+  if (!rl.allowed) return NextResponse.json({ ok: false, code: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(rl) } });
 
   const body = await req.json().catch(() => null);
   const r = await readRequest(typeof body?.id === 'string' ? body.id : '');

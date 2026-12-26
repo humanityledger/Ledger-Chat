@@ -12,6 +12,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { canonicalUsername, usernameProblem } from '@/lib/chat/usernames';
 import { guardUsernameStore } from '@/lib/chat/usernameRouteGuard';
 import { nameProof } from '@/lib/transparency/names';
@@ -22,7 +23,7 @@ async function handleGET(req: NextRequest) {
   const who = (await getVerifiedCaller(req))?.toLowerCase();
   if (!who) return NextResponse.json({ error: 'Sign in first.' }, { status: 401 });
   const rl = await checkRateLimit(who, { max: 30, windowSec: 60, prefix: 'rl:username-lookup' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many searches. Wait a minute.' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many searches. Wait a minute.' }, { status: 429, headers: retryAfter(rl) });
   const raw = (req.nextUrl.searchParams.get('u') ?? '').slice(0, 64);
   const problem = usernameProblem(raw);
   // A name that could never be saved (reserved included) cannot belong to anyone.

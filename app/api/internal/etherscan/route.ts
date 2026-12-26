@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +23,7 @@ export async function GET(req: Request) {
   if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const rl = await checkRateLimit(caller, { max: 60, windowSec: 60, prefix: 'rl:etherscan' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: retryAfter(rl) });
 
   const apiKey = process.env.ETHERSCAN_API_KEY || '';
   if (!apiKey) return NextResponse.json({ error: 'Etherscan API key not configured' }, { status: 503 });

@@ -17,6 +17,7 @@ import {
 import { canRecreate, legacyPostsClosed, serverStoredCreationAllowed } from '@/lib/communities/legacy';
 import { isOpenCommunity, OPEN_CODE, OPEN_STAYS_OPEN, openCreationAllowed } from '@/lib/communities/open';
 import { readJson } from '@/lib/security/readJson';
+import { retryIn } from '@/lib/security/retryAfter';
 
 export const dynamic = 'force-dynamic';
 
@@ -183,7 +184,7 @@ export async function POST(req: NextRequest) {
     // waits for review, out of Discover. Private communities are never in Discover.
     const wantsPublic = body?.isPrivate === false;
     const limit = creationLimit(await creationCounts(caller), wantsPublic);
-    if (limit) return NextResponse.json(limit, { status: 429 });
+    if (limit) return NextResponse.json(limit, { status: 429, headers: retryIn(3600) });
     const face = wantsPublic ? await decideFor(caller, { name, description }) : null;
     const review = face?.status === 'PENDING_REVIEW'
       ? { moderationStatus: 'PENDING_REVIEW', moderationReason: face.reasonText, moderatedAt: new Date() }

@@ -1,4 +1,4 @@
-import { redisClient } from '../redis/client';
+import { redisClient, redisWithin, safeRedisDel } from '../redis/client';
 import { NODE_TIERS, PlanTier } from '../node_infrastructure/tiers';
 
 /** Safely coerce string to PlanTier, defaulting to FREE. */
@@ -48,7 +48,7 @@ export class RedisRateLimiter {
     `;
 
     try {
-        const count = await redisClient.eval(luaScript, 1, key, windowSeconds) as number;
+        const count = await redisWithin<number>(() => redisClient.eval(luaScript, 1, key, windowSeconds), 500);
         const remaining = Math.max(0, limit - count);
 
         if (count > limit) {
@@ -65,7 +65,7 @@ export class RedisRateLimiter {
 
   static async reset(apiKeyId: string) {
     if (!redisClient) return;
-    await redisClient.del(`${this.PREFIX}${apiKeyId}`);
+    await safeRedisDel(`${this.PREFIX}${apiKeyId}`);
   }
 }
 

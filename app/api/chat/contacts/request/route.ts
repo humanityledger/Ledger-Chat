@@ -12,6 +12,7 @@ import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { isMutuallyBlocked, blockedCounterparties } from '@/lib/chat/blockFirewall';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter, retryIn } from '@/lib/security/retryAfter';
 import { safeRedisDel } from '@/lib/redis/client';
 import { publishUserEvent } from '@/lib/events/publish';
 import { inboxCacheKey } from '@/lib/notifications/inbox';
@@ -49,7 +50,7 @@ export async function POST(req: NextRequest) {
     }
     const rl = await checkRateLimit(caller, { max: 30, windowSec: 3600, prefix: 'rl:contact-req' });
     if (!rl.allowed) {
-      return NextResponse.json({ error: 'Too many contact requests. Try again later.' }, { status: 429 });
+      return NextResponse.json({ error: 'Too many contact requests. Try again later.' }, { status: 429, headers: retryAfter(rl) });
     }
 
     if (to === caller) {
@@ -83,7 +84,7 @@ export async function POST(req: NextRequest) {
       // Was rejected — allow re-send after 24h
       const hoursSinceRejection = (Date.now() - new Date(existingRequest.updatedAt).getTime()) / 3_600_000;
       if (hoursSinceRejection < 24) {
-        return NextResponse.json({ error: 'Request was declined. You can try again after 24 hours.' }, { status: 429 });
+        return NextResponse.json({ error: 'Request was declined. You can try again after 24 hours.' }, { status: 429, headers: retryIn((24 - hoursSinceRejection) * 3600) });
       }
       // Update back to PENDING
       await prisma.chatContactRequest.update({

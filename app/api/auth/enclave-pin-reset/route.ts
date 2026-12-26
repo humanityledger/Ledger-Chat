@@ -46,6 +46,7 @@ import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/session';
 import { sendEnclaveResetEmail } from '@/lib/email';
 import { getClientIP } from '@/lib/security/rateLimiter';
+import { retryIn } from '@/lib/security/retryAfter';
 import crypto from 'crypto';
 import { readJson } from '@/lib/security/readJson';
 
@@ -243,7 +244,7 @@ export async function POST(req: NextRequest) {
       // [S4] IP-level rate limit
       const ip = getClientIp(req);
       if (!checkIpLimit(ip)) {
-        return NextResponse.json({ error: 'Too many requests from this network. Try again later.' }, { status: 429 });
+        return NextResponse.json({ error: 'Too many requests from this network. Try again later.' }, { status: 429, headers: retryIn(3600) });
       }
 
       // [S5] Per-user cooldown (DB-persisted — survives server restarts)
@@ -251,7 +252,7 @@ export async function POST(req: NextRequest) {
         const elapsed = now - user.otpLastSentAt.getTime();
         if (elapsed < SEND_COOLDOWN_MS) {
           const wait = Math.ceil((SEND_COOLDOWN_MS - elapsed) / 1000);
-          return NextResponse.json({ error: `Please wait ${wait}s before requesting a new code.` }, { status: 429 });
+          return NextResponse.json({ error: `Please wait ${wait}s before requesting a new code.` }, { status: 429, headers: retryIn(wait) });
         }
       }
 
@@ -261,7 +262,7 @@ export async function POST(req: NextRequest) {
         ? user.otpSentCount
         : 0;
       if (recentCount >= MAX_SEND_PER_HOUR) {
-        return NextResponse.json({ error: 'Too many reset requests. Please try again in 1 hour.' }, { status: 429 });
+        return NextResponse.json({ error: 'Too many reset requests. Please try again in 1 hour.' }, { status: 429, headers: retryIn(3600) });
       }
 
       // [S7] Generate & store OTP
@@ -300,7 +301,7 @@ export async function POST(req: NextRequest) {
             // [S11] Pre-check
       if (!hasOtp) {
         await new Promise(r => setTimeout(r, 200 + crypto.randomInt(0, 100)));
-        return NextResponse.json({ error: 'No reset code found. Please request a new one.', invalidated: true }, { status: 429 });
+        return NextResponse.json({ error: 'No reset code found. Please request a new one.', invalidated: true }, { status: 429, headers: retryIn(SEND_COOLDOWN_MS / 1000) });
       }
 
       // [S12] Expiry check
@@ -319,7 +320,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({
           error: 'Too many incorrect attempts. Your code has been invalidated. Request a new one.',
           invalidated: true,
-        }, { status: 429 });
+        }, { status: 429, headers: retryIn(SEND_COOLDOWN_MS / 1000) });
       }
 
       // [S14] Constant-time HMAC compare

@@ -1,6 +1,7 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { readJson } from '@/lib/security/readJson';
 import { pushConfigured, sendToDevices } from '@/lib/push/devices';
 import { storeUnavailable } from '@/lib/api/store-unavailable';
@@ -26,7 +27,7 @@ export async function POST(req: NextRequest) {
   const caller = auth.walletAddress.toLowerCase();
 
   const rl = await checkRateLimit(caller, { max: 60, windowSec: 600, prefix: 'rl:push-self' });
-  if (!rl.allowed) return NextResponse.json({ skipped: true, reason: 'rate_limited' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ skipped: true, reason: 'rate_limited' }, { status: 429, headers: retryAfter(rl) });
 
   const { body: payload, refused } = await readJson<any>(req, { allowEmpty: true });
   if (refused) return refused;
