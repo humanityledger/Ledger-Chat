@@ -13,6 +13,10 @@
  * connection is up. What happens when the agreement does not come is written in one place, `giveUp`:
  * the call goes on as calls always did (DTLS-SRTP) and nothing on the screen says otherwise. The call is
  * ended for one reason only: proof that the device on the other side is not the one of that person.
+ *
+ * Nor is a call left without sound because a browser says it seals and does not (`goBack`): whoever sees that what
+ * arrives does not open, or does not go through the worker, says so, and both go on without this. That word travels on
+ * the connection whose certificate was checked, so only the two of them can say it.
  */
 import { FLAG_MEDIA, calleeAgree, callerAgree, callerStart, encodeAnswerSeal, encodeOfferSeal, newCallId, readSealMessage, writeSealMessage, type CallKeys, type OfferSeal, type SealMessage } from './agreement';
 import type { FrameSealer } from './frames';
@@ -26,6 +30,10 @@ export const HOLD_MS = 1_500;
 export const ANSWER_CHECK_MS = 4_000;
 /** An older app speaks first about its microphone. A new one may seem to: the two messages can change places on the way. */
 export const OLD_APP_MS = 250;
+/** On a call that is already running, how long the worker has to be seen working before the other side is told to seal. */
+export const WORKS_MS = 2_500;
+/** How long sound can arrive at the page before the worker has seen any of it. */
+export const UNSEEN_MS = 2_500;
 
 export type SealStatus =
   /** Nothing agreed: an older app on the other side, or not yet. */
@@ -40,7 +48,16 @@ export interface SealEvents {
   /** Proof that somebody else is on the other side. The call must end. */
   refused: (why: string) => void;
 }
-type Sealer = Pick<FrameSealer, 'attach' | 'keys' | 'mode' | 'strict' | 'close' | 'onSealed' | 'onTrouble'>;
+type Sealer = Pick<FrameSealer, 'attach' | 'keys' | 'mode' | 'strict' | 'saw' | 'give' | 'letGo' | 'close' | 'onSealed' | 'onShut' | 'onTrouble'>;
+
+/** Packets of sound and picture that have reached the page on `conn`. Null: it cannot be known. */
+async function arrived(conn: any): Promise<number | null> {
+  try {
+    let n = 0; const all = await conn.peerConnection.getStats();
+    all.forEach((r: any) => { if (r.type === 'inbound-rtp') n += r.packetsReceived ?? 0; });
+    return n;
+  } catch { return null; }
+}
 
 export class CallSeal {
   status: SealStatus = 'open';
@@ -74,7 +91,7 @@ export class CallSeal {
     private pair: HybridKeyPair | null,
     private on: SealEvents,
   ) {
-    if (sealer) { sealer.onSealed = () => this.confirmedByMedia(); sealer.onTrouble = (what) => console.warn('[Call] seal:', what); }
+    if (sealer) { sealer.onSealed = () => this.confirmedByMedia(); sealer.onShut = (kind) => this.goBack(`${kind} that does not open`); sealer.onTrouble = (what) => console.warn('[Call] seal:', what); }
   }
 
   // ── Starting ───────────────────────────────────────────────────────────────
@@ -95,7 +112,7 @@ export class CallSeal {
       if (media) await sealer!.keys(keys.fromCallee, keys.fromCaller);
       s.keys = keys; s.message = message;
       return s;
-    } catch (e) { s.end(); throw e; }
+    } catch (e) { sealer?.letGo(); s.end(); throw e; }
   }
 
   /** The last field of the offer, and of the answer, in the chat. */
@@ -142,6 +159,7 @@ export class CallSeal {
       if (!this.checked(conn)) return;
       void this.verified(conn);
       this.fromTheSame(conn);
+      this.watch(conn);
       if (this.announced.length) this.later(ANSWER_CHECK_MS, () => this.compareWithAnswer());
       if (this.mode === 'wait' && !this.holding) { this.holding = true; this.later(HOLD_MS, () => this.giveUp()); }
     };
@@ -152,7 +170,16 @@ export class CallSeal {
   /** The channel of `conn` can be written to. This goes before anything else is said on it. */
   opened(conn: any): void {
     if (this.over || !this.checked(conn)) return;
-    if (this.role === 'callee' && this.message && this.status === 'open' && !this.unable) this.say(conn, this.message);
+    if (this.role !== 'callee' || !this.message || this.status !== 'open' || this.unable) return;
+    // The seal was put on a call that was already running: is it really in the way of the sound?
+    if (this.sealer && this.mode === 'clear' && !this.sealer.saw(conn.peerConnection, 'send')) { this.whenItWorks(conn); return; }
+    this.say(conn, this.message);
+  }
+  private whenItWorks(conn: any, waited = 0): void {
+    if (this.status !== 'open' || this.unable || !this.wired.has(conn)) return;
+    if (this.sealer!.saw(conn.peerConnection, 'send')) { this.opened(conn); return; }
+    if (waited >= WORKS_MS) { this.goBack('nothing goes through the worker'); return; }
+    this.later(100, () => this.whenItWorks(conn, waited + 100));
   }
 
   /** A text that arrived on the channel. True when it was for us. */
@@ -165,6 +192,7 @@ export class CallSeal {
     }
     if (this.over) return true;
     if (m === null || m.call !== this.callId) return true; // broken, or of another call: it proves nothing
+    if (m.t === 'seal-off') { if (this.wired.has(conn)) this.goBack('the other side cannot', false); return true; }
     if (this.unable) return true;
     if (m.t === 'seal' && this.role === 'caller') {
       // Two devices of that person can answer. The proof of one says nothing of the connection of the other.
@@ -233,6 +261,31 @@ export class CallSeal {
     if (media) this.sealer?.strict();
     this.setMode(media ? 'seal' : 'clear');
     this.become(media ? 'sealed' : 'confirmed');
+    if (media) for (const c of this.wired) this.watch(c);
+  }
+
+  /**
+   * On a sealed call: sound that arrives at the page and never at the worker is noise to whoever listens. The worker can
+   * take most of a second to be given its first frame (Chrome 143, which keeps them for it), so it is not judged before `UNSEEN_MS`.
+   */
+  private watch(conn: any, waited = 0, before?: number): void {
+    if (this.status !== 'sealed' || !this.sealer || !this.wired.has(conn) || this.sealer.saw(conn.peerConnection, 'recv')) return;
+    void arrived(conn).then((n) => {
+      if (this.over || n === null || this.sealer?.saw(conn.peerConnection, 'recv')) return;
+      const flowing = before !== undefined && n > before;
+      if (flowing && waited >= UNSEEN_MS && n - before! >= 20) { this.goBack('what arrives does not go through the worker'); return; }
+      this.later(flowing || before === undefined ? 500 : 2_000, () => this.watch(conn, flowing ? waited + 500 : 0, flowing ? before : n));
+    });
+  }
+
+  /** The seal does not work in one of the two browsers: the call goes on as calls did before, and the screen says no more than that. */
+  private goBack(why: string, tell = true): void {
+    if (this.over || !this.sealer || this.unable) return;
+    this.unable = true;
+    console.warn('[Call] the call goes on without the seal:', why);
+    if (tell) for (const c of this.wired) this.say(c, { t: 'seal-off', call: this.callId });
+    this.setMode('clear'); this.sealer.give();
+    if (this.pinned) { this.status = 'confirmed'; this.on.status('confirmed'); } // the certificate is theirs, with or without the seal
   }
 
   /** A sealed frame from the caller opened: they have the keys, whether or not their last message arrived. */

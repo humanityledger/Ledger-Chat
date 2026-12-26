@@ -73,11 +73,12 @@ export function decodeAnswerSeal(text: unknown): { flags: number; fingerprint: U
 }
 
 // ── What travels on the connection ───────────────────────────────────────────
-export type SealMessage = { t: 'seal'; call: string; flags: number; enc: Uint8Array; box: Uint8Array; mac: Uint8Array } | { t: 'seal-ok'; call: string; mac: Uint8Array };
+export type SealMessage = { t: 'seal'; call: string; flags: number; enc: Uint8Array; box: Uint8Array; mac: Uint8Array } | { t: 'seal-ok'; call: string; mac: Uint8Array } | { t: 'seal-off'; call: string };
 const BOX_BYTES = 12 + 32 + 16;
 const MAX_TEXT = 4096;
 
 export function writeSealMessage(m: SealMessage): string {
+  if (m.t === 'seal-off') return JSON.stringify({ hl: 1, t: 'seal-off', call: m.call });
   return JSON.stringify(m.t === 'seal'
     ? { hl: 1, t: 'seal', call: m.call, f: m.flags, enc: toB64u(m.enc), box: toB64u(m.box), mac: toB64u(m.mac) }
     : { hl: 1, t: 'seal-ok', call: m.call, mac: toB64u(m.mac) });
@@ -87,7 +88,8 @@ export function readSealMessage(text: unknown): SealMessage | null | false {
   if (typeof text !== 'string' || text.length > MAX_TEXT) return false;
   let m: any;
   try { m = JSON.parse(text); } catch { return false; }
-  if (!m || typeof m !== 'object' || (m.t !== 'seal' && m.t !== 'seal-ok')) return false;
+  if (!m || typeof m !== 'object' || (m.t !== 'seal' && m.t !== 'seal-ok' && m.t !== 'seal-off')) return false;
+  if (m.t === 'seal-off') return m.hl === 1 && typeof m.call === 'string' ? { t: 'seal-off', call: m.call } : null;
   const mac = fromB64u(m.mac, 32);
   if (m.hl !== 1 || typeof m.call !== 'string' || !mac) return null;
   if (m.t === 'seal-ok') return { t: 'seal-ok', call: m.call, mac };

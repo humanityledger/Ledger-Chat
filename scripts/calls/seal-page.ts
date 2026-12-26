@@ -28,25 +28,34 @@ const only = (sdp: string, codec: string) => sealableVideo(sdp).split(/(?=^m=)/m
 
 const read = async (pc: RTCPeerConnection) => { const o = { frames: 0, packets: 0, energy: 0, codec: '' }; const all = await pc.getStats(); all.forEach((r: any) => { if (r.type !== 'inbound-rtp') return; if (r.kind === 'video') { o.frames += r.framesDecoded ?? 0; o.codec = (all as any).get(r.codecId)?.mimeType ?? o.codec; } else { o.packets += r.packetsReceived ?? 0; o.energy += r.totalAudioEnergy ?? 0; } }); return o; };
 
-/** One call. `break`: the side that receives is given other keys, which is what anyone else has. */
-async function call(codec: string, wrongKeys: boolean) {
+/**
+ * One call. `wrongKeys`: the side that receives is given other keys, which is what anyone else has. `late`: they already talk
+ * when the seal is put on at one side. Some browsers leave it out then, and the call has to go on without it.
+ */
+async function call(codec: string, wrongKeys: boolean, late = false) {
   const [ia, ib] = [await newCallIdentity(), await newCallIdentity()]; if (!ia || !ib) return { error: 'no identity' };
   const [sa, sb] = [await FrameSealer.start(worker), await FrameSealer.start(worker)]; if (!sa || !sb) return { error: 'no worker' };
   if (wrongKeys) { const real = sb.keys.bind(sb); sb.keys = (x, y) => real(x, Uint8Array.from(y, (v) => v ^ 1)); }
   const said: string[] = []; const on = (who: string) => ({ status: (s: string) => { said.push(`${who} ${s}`); }, refused: (w: string) => { said.push(`${who} refused: ${w}`); } });
   const a = await CallSeal.startCaller(ia, sa, on('caller')); const b = await CallSeal.startCallee(a.callId, decodeOfferSeal(a.offerField())!, ib, sb, on('callee'));
+  if (wrongKeys) sb.onShut = () => {}; // someone else has no way to say that they cannot open it
   const pa = new RTCPeerConnection({ certificates: [ia.certificate], bundlePolicy: 'max-bundle' }); const pb = new RTCPeerConnection({ certificates: [ib.certificate], bundlePolicy: 'max-bundle' });
   pa.onicecandidate = (e) => { void pb.addIceCandidate(e.candidate ?? undefined).catch(() => {}); }; pb.onicecandidate = (e) => { void pa.addIceCandidate(e.candidate ?? undefined).catch(() => {}); };
   const ca: any = { peerConnection: pa, on() {}, close: () => pa.close() }; const cb: any = { peerConnection: pb, on() {}, close: () => pb.close() };
   const join = (c: any, seal: CallSeal, dc: RTCDataChannel) => { c.dataChannel = dc; dc.onmessage = (e) => seal.heard(c, e.data); const open = () => seal.opened(c); if (dc.readyState === 'open') open(); else dc.onopen = open; };
-  for (const [pc, st] of [[pa, await media()], [pb, await media()]] as const) for (const t of st.getTracks()) pc.addTrack(t, st);
-  join(ca, a, pa.createDataChannel('c')); pb.ondatachannel = (e) => join(cb, b, e.channel);
+  const [ma, mb] = [await media(), await media()]; let channel: RTCDataChannel | null = null;
+  for (const t of ma.getTracks()) pa.addTrack(t, ma);
+  join(ca, a, pa.createDataChannel('c')); pb.ondatachannel = (e) => { channel = e.channel; if (!late) join(cb, b, e.channel); };
   const el = document.createElement('video'); el.volume = 0.05; el.autoplay = true; el.playsInline = true; document.body.append(el); pb.ontrack = (e) => { el.srcObject = e.streams[0]; void el.play().catch(() => {}); };
   const el2 = document.createElement('video'); el2.volume = 0.05; el2.autoplay = true; el2.playsInline = true; document.body.append(el2); pa.ontrack = (e) => { el2.srcObject = e.streams[0]; void el2.play().catch(() => {}); };
-  a.wire(ca); const o = await pa.createOffer(); await pa.setLocalDescription({ type: 'offer', sdp: only(o.sdp!, codec) }); await pb.setRemoteDescription(pa.localDescription!);
-  b.wire(cb); const r = await pb.createAnswer(); await pb.setLocalDescription({ type: 'answer', sdp: only(r.sdp!, codec) }); await pa.setRemoteDescription(pb.localDescription!);
-  const t0 = performance.now(); while (said.filter((x) => /sealed/.test(x)).length < 2 && performance.now() - t0 < 12_000) await wait(20);
-  const agreedMs = Math.round(performance.now() - t0); await wait(wrongKeys ? 5000 : 2500); /* past the moment in which frames on their way are taken */ const [a1, b1] = [await read(pa), await read(pb)]; await wait(3000); const [a2, b2] = [await read(pa), await read(pb)];
+  a.wire(ca); // in the same breath as addTrack, like the app
+  for (const t of mb.getTracks()) pb.addTrack(t, mb);
+  if (!late) b.wire(cb);
+  const o = await pa.createOffer(); await pa.setLocalDescription({ type: 'offer', sdp: only(o.sdp!, codec) }); await pb.setRemoteDescription(pa.localDescription!);
+  const r = await pb.createAnswer(); await pb.setLocalDescription({ type: 'answer', sdp: only(r.sdp!, codec) }); await pa.setRemoteDescription(pb.localDescription!);
+  if (late) { while (!channel) await wait(20); await wait(1500); b.wire(cb, { running: true }); join(cb, b, channel); }
+  const t0 = performance.now(); while (!(late && said.some((x) => /confirmed/.test(x))) && said.filter((x) => /sealed/.test(x)).length < 2 && performance.now() - t0 < 12_000) await wait(20);
+  const agreedMs = Math.round(performance.now() - t0); await wait(wrongKeys || late ? 5000 : 2500); /* past the moment in which frames on their way are taken */ const [a1, b1] = [await read(pa), await read(pb)]; await wait(3000); const [a2, b2] = [await read(pa), await read(pb)];
   const out = { codec: b2.codec, agreedMs, said, state: pa.connectionState, toCallee: { frames: b2.frames - b1.frames, packets: b2.packets - b1.packets, energy: b2.energy - b1.energy }, toCaller: { frames: a2.frames - a1.frames, packets: a2.packets - a1.packets, energy: a2.energy - a1.energy } };
   a.end(); b.end(); pa.close(); pb.close(); return out;
 }

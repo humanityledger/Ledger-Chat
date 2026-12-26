@@ -81,7 +81,8 @@ the day a large quantum computer exists. `lib/calls/seal` closes both between tw
 | Someone answers for them and passes for an older app | It ends when the signed answer of the person arrives and names another certificate, some 4 s later. Until then that someone hears the caller |
 | The other app is older, or its browser cannot do it | It goes on as before, on DTLS-SRTP. The call settings do not say otherwise |
 | Safari or Firefox on either side | Who is there is confirmed; the second encryption is not used until it has been tested on real devices |
-| The offer arrives after answering | The call starts as before and is sealed when the offer comes |
+| The offer arrives after answering | The worker that seals is in the call from the start and lets everything through; it seals when the offer comes. Put on later, some browsers leave it out (Chrome 143 to 158) |
+| A browser says it seals and does not | Whoever sees that what arrives does not open, or does not go through the worker, says so within some 3.5 s. Both go on without the second encryption, with sound, and the settings only say that the device is confirmed |
 | The network changes, or a camera or a screen is added | The new connection is sealed from its first frame. A connection with another certificate is not answered |
 
 The microphone and the camera are held back until both have the keys (about one round trip), and for 1.5 s at

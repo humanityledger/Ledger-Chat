@@ -30,6 +30,14 @@ El ataque se probó solo en el laboratorio, y su código no está en el reposito
 - Con 60 kbps de subida, la voz pierde lo mismo que sin sellar (4 %).
 - 31 llamadas seguidas sin atascos. La memoria no crece si va también la propuesta #877: sin ella crece igual que en la app publicada.
 
+## Lo que falló al publicarlo
+
+La primera versión se publicó con dos comprobaciones de GitHub en rojo, y tenían razón. En Chrome 143 a 158, la llamada se quedaba sin sonido a los pocos segundos si se contestaba antes de que llegara el mensaje, o si las dos personas se llamaban a la vez. El banco de aquí usaba Chrome 159, donde no pasa.
+
+La causa: esas versiones aceptan que se ponga el cifrado en una llamada en marcha, y luego no lo usan. Ahora se pone siempre desde el principio. Y si algún navegador hiciera algo parecido, los dos lados lo notan y siguen sin el segundo cifrado, pero con sonido.
+
+Desde entonces el banco se pasa también en Chrome 143 y 158.
+
 ## Cuánto cuesta
 
 | | Este ordenador | Seis veces más lento, como un móvil modesto |
