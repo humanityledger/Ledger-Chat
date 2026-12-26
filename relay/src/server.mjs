@@ -82,6 +82,10 @@ export function createRelay(config, deps = {}) {
   const push = caps.push ? new PushRegistry(config.push, deps.fetchImpl, deps.clock) : null;
   const hub = caps.signalling ? new PeerHub(config.signalling, deps.clock) : null;
   const limiter = new RateLimiter(240, deps.clock);
+  // Joining the call signalling has its own, wider limit. A mobile operator puts thousands of people behind one
+  // address, and after a restart they all come back in the same minute: 120 of them fitted (26 Dec 2026). The places
+  // one address can hold are bounded in PeerHub.
+  const joins = new RateLimiter(6_000, deps.clock);
   /** @type {Record<string, number>} */
   const counters = {};
   const count = (/** @type {string} */ k) => { counters[k] = (counters[k] ?? 0) + 1; };
@@ -290,7 +294,7 @@ export function createRelay(config, deps = {}) {
   /** @type {NodeJS.Timeout[]} */
   const timers = [];
   if (hub) timers.push(setInterval(() => hub.tick(), 1000));
-  timers.push(setInterval(() => limiter.sweep(), 60_000));
+  timers.push(setInterval(() => { limiter.sweep(); joins.sweep(); }, 60_000));
   if (blobs) timers.push(setInterval(() => void blobs.sweep().catch(() => {}), 10 * 60_000));
   if (push) timers.push(setInterval(() => void push.sweep().catch(() => {}), 60 * 60_000));
   for (const t of timers) t.unref();
@@ -315,13 +319,15 @@ export function createRelay(config, deps = {}) {
       if (url.pathname !== '/peerjs/peerjs') return socket.destroy();
       const origin = String(req.headers.origin ?? '');
       if (origin && !config.allowedOrigins.includes(origin)) return socket.destroy();
-      if (!limiter.take(`${clientKey(req)}:ws`, 2)) return socket.destroy();
+      const from = clientKey(req);
+      if (!joins.take(from)) return socket.destroy();
       wss.handleUpgrade(req, socket, head, (ws) => {
         const id = url.searchParams.get('id') ?? '';
-        const ok = hub.connect(ws, { key: url.searchParams.get('key'), id, token: url.searchParams.get('token') });
+        const ok = hub.connect(ws, { key: url.searchParams.get('key'), id, token: url.searchParams.get('token') }, from);
         count(ok ? 'peer_open' : 'peer_refused');
         if (!ok) return;
-        ws.on('message', (data) => hub.message(id, data.toString()));
+        ws.on('message', (data) => hub.message(id, data.toString(), ws));
+        ws.on('pong', () => hub.alive(id, ws));
         ws.on('close', () => hub.disconnect(id, ws));
         ws.on('error', () => hub.disconnect(id, ws));
       });

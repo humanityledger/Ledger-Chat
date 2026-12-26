@@ -17,9 +17,9 @@
  *   v2 (T2): call id and the sender's creation time, so a signal published late can be told apart
  *     __CALL_<TYPE>__:v2:<callId>:<createdAtMs>[:<peerId>[:<kind>]]
  *
- * Only the legacy shape is sent for now: clients already installed compare decline and hang-up by
- * exact equality, so a new shape goes out only once every supported client reads it (see the plan in
- * docs/audit). Reading all three first is what makes that switch safe.
+ * Since 26 Dec 2026 offers, answers, declines and hang-ups are sent with the call id at the end: every
+ * client reads that shape since 18 Dec (lib/calls/call-ids.ts says what it is for). An end signal carries
+ * the id only when the offer of that call had one.
  *
  * Pure: no React, no XMTP.
  */
@@ -122,6 +122,12 @@ export function parseCallSignal(content: unknown): ParsedCallSignal | null {
   if (rest.length === 1 && CALL_ID.test(rest[0])) return { type, callId: rest[0], version: 'callid' };
   return null;
 }
+
+// ── What we send ─────────────────────────────────────────────────────────────
+const tail = (callId: string | undefined) => (callId && CALL_ID.test(callId) ? `:${callId}` : '');
+export const callOfferText = (o: { peerId: string; kind: CallMedia; callId?: string }) => `__CALL_OFFER__:${o.peerId}:${o.kind}${tail(o.callId)}`;
+export const callAnswerText = (o: { peerId: string; callId?: string }) => `__CALL_ANSWER__:${o.peerId}${tail(o.callId)}`;
+export const callEndText = (type: 'hangup' | 'decline', callId?: string) => `__CALL_${type === 'hangup' ? 'HANGUP' : 'DECLINE'}__${tail(callId)}`;
 
 /** Shorthands for the readers that only need the type. */
 export const isDeclineSignal = (content: unknown) => parseCallSignal(content)?.type === 'decline';

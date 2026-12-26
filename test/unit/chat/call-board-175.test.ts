@@ -140,7 +140,7 @@ describe('call waiting (175): the chat', () => {
     const drop = chat.slice(chat.indexOf('dropWaitingCallRef.current = (how) => {'), chat.indexOf('const ringWaitingCall = '));
     expect(drop).toMatch(/if \(how === 'missed'\) noteBusyDialRef\.current\(w\.connection\)/);
     const decline = chat.slice(chat.indexOf('const declineWaitingCall = '), chat.indexOf('const ringWaitingCallRef = '));
-    expect(decline).toMatch(/'__CALL_DECLINE__', \{ to: w\.call\.peer \}/);
+    expect(decline).toMatch(/callEndText\('decline', callIdOf\(w\.connection\)\), \{ to: w\.call\.peer \}/);
     expect(decline).toMatch(/status: 'declined'/);
   });
 

@@ -222,7 +222,9 @@ export function IncomingCallScreen({
   const once = (fn: () => void) => () => {
     if (busy) return;
     setBusy(true);
-    fn();
+    // Answering can stop half way with the phone still ringing (no relay to hide the address, a microphone refused):
+    // the buttons come back. They stayed grey, and the call could not even be declined (26 Dec 2026).
+    void Promise.resolve(fn() as unknown).catch(() => {}).then(() => setBusy(false));
   };
   const answerRef = React.useRef<HTMLButtonElement>(null);
   // Keyboard users land on Answer (Enter answers); on touch screens nothing is focused, so no ring.

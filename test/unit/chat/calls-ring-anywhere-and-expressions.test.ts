@@ -16,7 +16,7 @@ describe('a call rings whatever chat is open', () => {
     expect(chat).toMatch(/peerAddress=\{callPeer\}/);
   });
   it('takes the PeerJS caller hint only when it matches the id the call came from', () => {
-    expect(chat).toMatch(/metadata: \{ callType: type, from: \(address \|\| ''\)\.toLowerCase\(\) \}/);
+    expect(chat).toMatch(/metadata: \{ callType: type, from: \(address \|\| ''\)\.toLowerCase\(\), callId \}/);
     expect(chat).toMatch(/connection\.peer === baseId \|\| String\(connection\.peer\)\.startsWith\(`\$\{baseId\}-r`\)/);
   });
   it('accepts an offer from a device whose clock is ahead', () => {
@@ -42,7 +42,7 @@ describe('hanging up ends both sides in every state', () => {
   });
   it('the other device also hears it straight over PeerJS', () => {
     expect(chat).toMatch(/peer\.on\('connection', \(dc: any\) => \{[\s\S]{0,300}kind !== 'hangup' && kind !== 'decline'/);
-    expect(chat).toMatch(/const endCall = useCallback\(async \(\) => \{[\s\S]{0,700}sendDirectHangupRef\.current\(\);/);
+    expect(chat).toMatch(/const endCall = useCallback\(async \(\) => \{[\s\S]{0,800}sendDirectHangupRef\.current\(\);/);
     expect(chat).toMatch(/const declineCall = useCallback\(async \(\) => \{\s*sendDirectHangupRef\.current\('decline'\);/);
   });
 });

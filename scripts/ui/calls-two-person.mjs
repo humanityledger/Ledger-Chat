@@ -22,10 +22,14 @@ import { PeerHub } from '../../relay/src/signalling.mjs';
 import { PROFILES, slowLink } from './slow-link.mjs';
 
 const base = process.argv[2] || 'http://localhost:3100';
+/** ANA=<url> or BRUNO=<url>: that person uses the app served there, for example an older version. */
+const home = { ana: process.env.ANA || base, bruno: process.env.BRUNO || base };
 const out = process.argv[3] || 'calls-two-person';
 const DELAY = Number(process.env.DELAY || 40);
 const kinds = (process.env.KINDS || 'video,audio').split(',');
 const only = (process.env.ONLY || '').split(',').filter(Boolean);
+/** TIMES=10 plays each situation ten times. CPU=6 makes both people's processor six times slower, like a modest phone. APART=80: ms between the taps of two people who do the same at once. */
+const TIMES = Number(process.env.TIMES || 1); const CPU = Number(process.env.CPU || 1); const APART = Number(process.env.APART || 0);
 fs.mkdirSync(out, { recursive: true });
 
 // ── The relay ────────────────────────────────────────────────────────────────
@@ -49,17 +53,21 @@ const road = { ana: await slowLink({ host: ip, port: TURN_PORT + 2, to: TURN_POR
 const roadPort = { ana: TURN_PORT + 2, bruno: TURN_PORT + 3 };
 
 // ── Two people ───────────────────────────────────────────────────────────────
-const sockets = {};
+const sockets = {}; const lines = {}; const names = {}; let server = null;
+/** Every message sent with `mail` on. */
+const posts = [];
 const PEOPLE = { ana: '0x' + 'a1'.repeat(20), bruno: '0x' + 'b2'.repeat(20) };
 const other = (n) => (n === 'ana' ? 'bruno' : 'ana');
 /** How long the server takes to say whether the other person can be called (/api/calls/preflight). */
 let preflightMs = 0;
+/** The signalling server lets nobody in while this is shut. */
+const gate = { shut: false };
 /** The socket to the signalling server stays open and carries nothing, until the page opens another. */
 const deaf = new Set();
 const later = (f) => (DELAY ? setTimeout(f, DELAY) : f());
 
-/** Runs in the page before the app: signed in, PIN passed, and a messaging client that never delivers. */
-function person(address) {
+/** Runs in the page before the app: signed in, PIN passed, and a messaging client that never delivers (unless `mail`). */
+function person({ address, friend, mail }) {
   try {
     localStorage.setItem('system_session_v2', JSON.stringify({ wallet: address, exp: Date.now() + 9e9 }));
     sessionStorage.setItem('system_wallet_addr', address);
@@ -84,10 +92,24 @@ function person(address) {
   }
   const never = () => new Promise(() => {});
   const stream = { [Symbol.asyncIterator]: () => ({ next: never, return: async () => ({ done: true }) }), return: async () => {}, end: async () => {} };
-  const api = (answer) => new Proxy({}, { get: (_, k) => (k === 'then' ? undefined : /stream/i.test(String(k)) ? async () => stream : answer(String(k)))});
+  // With `mail`, what one person sends reaches the other (and their own stream) through the bench.
+  const inboxOf = (a) => 'inbox' + a.slice(2, 10); const waiting = []; let wake = () => {};
+  window.__deliver = (m) => { waiting.push(m); wake(); };
+  const live = { [Symbol.asyncIterator]: () => ({ next: async () => { while (!waiting.length) await new Promise((r) => { wake = r; }); return { value: waiting.shift(), done: false }; }, return: async () => ({ done: true }) }), return: async () => {}, end: async () => {} };
+  const kept = [];
+  const dm = {
+    id: 'd'.repeat(32), conversationType: 'dm', metadata: { conversationType: 'dm', creatorInboxId: inboxOf(address) }, createdAtNs: 1n,
+    peerInboxId: async () => inboxOf(friend), consentState: async () => 1, updateConsentState: async () => {}, sync: async () => {}, isActive: async () => true,
+    members: async () => [address, friend].map((a) => ({ inboxId: inboxOf(a), installationIds: ['one'], accountIdentifiers: [{ identifier: a, identifierKind: 'Ethereum' }], permissionLevel: 0, consentState: 1 })),
+    messages: async () => [...kept], lastMessage: async () => kept.at(-1),
+    sendOptimistic: async (t) => { const m = { id: [...crypto.getRandomValues(new Uint8Array(32))].map((x) => x.toString(16).padStart(2, '0')).join(''), content: t, senderInboxId: inboxOf(address), conversationId: 'd'.repeat(32), sentAtMs: Date.now() }; window.__post(m); return m.id; },
+    publishMessages: async () => {}, send: async (t) => dm.sendOptimistic(t), sendText: async (t) => dm.sendOptimistic(t),
+  };
+  window.__arrive = (m) => { const full = { ...m, sentAtNs: BigInt(m.sentAtMs) * 1000000n, contentType: { authorityId: 'xmtp.org', typeId: 'text', versionMajor: 1, versionMinor: 0 }, deliveryStatus: 'published', kind: 'application', conversation: dm }; kept.push(full); window.__deliver(full); };
+  const api = (answer) => new Proxy({}, { get: (_, k) => (k === 'then' ? undefined : /stream/i.test(String(k)) && !mail ? async () => stream : answer(String(k)))});
   const base = {
     inboxId: 'inbox' + address.slice(2, 10), installationId: 'one', accountIdentifier: { identifier: address, identifierKind: 'Ethereum' },
-    conversations: api((k) => (/^list/.test(k) ? async () => [] : /dm/i.test(k) ? async () => { throw new Error('two-person bench: no messages'); } : async () => undefined)),
+    conversations: mail ? api((k) => (/^list(Dms)?$/.test(k) ? async () => [dm] : /^list/.test(k) ? async () => [] : /^stream(AllMessages|AllDmMessages)$/.test(k) ? async () => live : /stream/i.test(k) ? async () => stream : /dm|ConversationById/i.test(k) ? async () => dm : async () => undefined)) : api((k) => (/^list/.test(k) ? async () => [] : /dm/i.test(k) ? async () => { throw new Error('two-person bench: no messages'); } : async () => undefined)),
     preferences: api(() => async () => []),
   };
   window.__benchClient = new Proxy(base, { get: (t, k) => (k in t ? t[k] : k === 'then' ? undefined : async () => undefined) });
@@ -108,8 +130,8 @@ function watch() {
   read();
 }
 
-async function open() {
-  const hub = new PeerHub({ key: 'peerjs', expireMs: 5000, aliveMs: 60000, maxClients: 100 });
+async function open(mail = 0) {
+  const hub = (server = new PeerHub({ key: 'peerjs', expireMs: 5000, aliveMs: 60000, maxClients: 100 }));
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || undefined,
     args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream=fps=15', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-gpu', '--mute-audio'],
@@ -117,9 +139,10 @@ async function open() {
   const pages = {}; const errors = [];
   for (const [name, address] of Object.entries(PEOPLE)) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-US', isMobile: true, hasTouch: true, permissions: ['microphone', 'camera'] });
-    await ctx.addCookies([{ name: 'system_handshake', value: address, url: base }]);
-    await ctx.addInitScript(person, address);
-    await ctx.route((u) => u.protocol.startsWith('http') && !u.href.startsWith(base), (r) => r.abort());
+    await ctx.addCookies([{ name: 'system_handshake', value: address, url: home[name] }]);
+    if (mail) await ctx.exposeFunction('__post', (m) => { posts.push({ from: name, ...m }); for (const to of Object.keys(PEOPLE)) setTimeout(() => void pages[to]?.evaluate((x) => window.__arrive(x), m).catch(() => {}), to === name ? 5 : mail); });
+    await ctx.addInitScript(person, { address, friend: PEOPLE[other(name)], mail });
+    await ctx.route((u) => u.protocol.startsWith('http') && !u.href.startsWith(home[name]), (r) => r.abort());
     await ctx.route('**/api/**', async (r) => {
       const u = new URL(r.request().url()).pathname;
       const json = u.startsWith('/api/auth/session') ? { user: { address, walletAddress: address, isZkVerified: true }, authenticated: true, address, walletAddress: address }
@@ -139,24 +162,30 @@ async function open() {
     });
     await ctx.routeWebSocket(/\/peerjs/, (ws) => {
       const q = Object.fromEntries(new URL(ws.url()).searchParams);
-      const socket = { send: (d) => later(() => { if (deaf.has(socket)) return; try { ws.send(d); } catch { /* left */ } }), close: (code, reason) => ws.close({ code, reason }) };
+      const socket = { send: (d) => later(() => { if (deaf.has(socket)) return; try { ws.send(d); } catch { /* left */ } }), close: (code, reason) => later(() => ws.close({ code, reason })) }; // after what was said before it
+      if (gate.shut) return ws.close({ code: 1001 });
       if (!hub.connect(socket, q)) return;
-      sockets[name] = socket;
+      sockets[name] = socket; lines[name] = ws; names[name] = q.id;
       ws.onMessage((m) => later(() => { if (!deaf.has(socket)) hub.message(q.id, String(m)); }));
       ws.onClose(() => hub.disconnect(q.id, socket));
     });
     const page = (pages[name] = await ctx.newPage());
     page.on('pageerror', (e) => errors.push(`${name}: ${String(e).slice(0, 200)}`));
-    await page.goto(`${base}/chat?to=${PEOPLE[other(name)]}`, { timeout: 280000, waitUntil: 'domcontentloaded' });
+    await page.goto(`${home[name]}/chat?to=${PEOPLE[other(name)]}`, { timeout: 280000, waitUntil: 'domcontentloaded' });
   }
-  for (const page of Object.values(pages)) {
+  for (const page of Object.values(pages)) await settled(page);
+  if (CPU > 1) for (const page of Object.values(pages)) await (page.__cdp ||= await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: CPU });
+  return { browser, pages, errors };
+}
+/** The chat is open and can call. */
+async function settled(page) {
+  {
     await page.getByRole('button', { name: 'Voice call', exact: true }).first().waitFor({ timeout: 180000 });
     await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' });
     await page.getByRole('button', { name: /using Ledger Chat/i }).first().click({ timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(600);
     await page.evaluate(watch);
   }
-  return { browser, pages, errors };
 }
 
 // ── What a person does and sees ──────────────────────────────────────────────
@@ -386,6 +415,93 @@ const CASES = {
   },
 };
 
+/** These are played with messages that arrive, this many ms after they are sent. */
+const MAIL = { 'the server was lost before the call': 400, 'the server was lost before the answer': 400, 'the message comes after the tap on Answer': 2500,
+  'declined before the message arrives': 2500, 'they hang up and you call back': 1500, 'you hang up and call again': 1500, 'both call at the same time': 1200,
+  'they load the page again and call once more': 400, 'another device of theirs has the id': 400 };
+Object.assign(CASES, {
+  // Everyone loses the signalling server when it restarts, and comes back in their own time. A call does not wait for that.
+  'the server was lost before the call': async ({ ana, bruno }, kind) => {
+    gate.shut = true; for (const n of ['ana', 'bruno']) await lines[n].close({ code: 1006 }).catch(() => lines[n].close());
+    await ana.waitForTimeout(700); gate.shut = false;
+    const t = Date.now(); await dial(ana, kind); await until(bruno, /<incoming>/, 12000); const rang = Date.now() - t;
+    await answer(bruno); await until(ana, /<call-screen>.*TIME/); await until(bruno, /<call-screen>.*TIME/);
+    return { ok: rang < 6000, why: `rang after ${rang} ms, talking after ${Date.now() - t}` };
+  },
+  'the server was lost before the answer': async ({ ana, bruno }, kind) => {
+    gate.shut = true; await lines.bruno.close({ code: 1006 }).catch(() => lines.bruno.close()); await bruno.waitForTimeout(700); gate.shut = false;
+    const t = Date.now(); await dial(ana, kind); await until(bruno, /<incoming>/, 12000); await answer(bruno);
+    await until(ana, /<call-screen>.*TIME/); await until(bruno, /<call-screen>.*TIME/);
+    return { ok: true, why: `talking after ${Date.now() - t} ms` };
+  },
+  // What belongs to one call must not touch the next: messages arrive later than the direct ring and the direct hang-up.
+  'declined before the message arrives': async ({ ana, bruno }, kind) => {
+    await ringing(ana, bruno, kind); await bruno.waitForTimeout(300);
+    const t = Date.now(); await bruno.locator('[data-kind="incoming"]').getByRole('button', { name: 'Decline', exact: true }).first().click();
+    await until(bruno, /^\(no call\)$|<call-summary>/, 4000); const quiet = Date.now(); await bruno.waitForTimeout(5000);
+    const again = (await since(bruno, quiet)).filter((x) => /<incoming>/.test(x[1])).length;
+    return { ok: again === 0, why: `declined in ${quiet - t} ms; rang again ${again} times` };
+  },
+  'they hang up and you call back': async ({ ana, bruno }, kind) => {
+    await connected(ana, bruno, kind); await ana.waitForTimeout(2500); await press(bruno, 'End call'); await until(ana, OVER, 4000); await until(bruno, OVER, 4000); await tidyFast({ ana, bruno });
+    await connected(ana, bruno, kind); const t = Date.now(); await ana.waitForTimeout(4500);
+    const a = await last(ana); const b = await last(bruno); const over = [...await since(ana, t), ...await since(bruno, t)].filter((x) => OVER.test(x[1])).length;
+    return { ok: over === 0 && [a, b].every((x) => /<call-screen>.*TIME/.test(x)), why: over ? 'the hang-up of the first call ended the second' : 'the second call stays up' };
+  },
+  'you hang up and call again': async ({ ana, bruno }, kind) => {
+    await connected(ana, bruno, kind); await ana.waitForTimeout(2500); await press(ana, 'End call'); await until(ana, OVER, 4000); await until(bruno, OVER, 4000); await tidyFast({ ana, bruno });
+    await connected(ana, bruno, kind); const t = Date.now(); await ana.waitForTimeout(4500);
+    const a = await last(ana); const b = await last(bruno); const over = [...await since(ana, t), ...await since(bruno, t)].filter((x) => OVER.test(x[1])).length;
+    return { ok: over === 0 && [a, b].every((x) => /<call-screen>.*TIME/.test(x)), why: over ? 'the hang-up of the first call ended the second' : 'the second call stays up' };
+  },
+  'both call at the same time': async ({ ana, bruno }, kind) => {
+    await Promise.all([dial(ana, kind), bruno.waitForTimeout(APART).then(() => dial(bruno, kind))]);
+    await until(ana, /<call-screen>.*TIME/); await until(bruno, /<call-screen>.*TIME/); await ana.waitForTimeout(4000);
+    const got = [await arrives(ana), await arrives(bruno)]; const up = [await last(ana), await last(bruno)].every((x) => /<call-screen>.*TIME/.test(x));
+    const end = await bothEnd(await press(ana, 'End call'), ana, bruno, 1500);
+    return { ok: up && got.every((g) => g.packets > 40 && g.energy > 0) && end.ok, why: `one call, ${up ? 'and it stays up' : 'and it fell'}; the end: ${end.why}` };
+  },
+  // The second finger was already on its way when the call left the screen: what is under it must not call them again.
+  'both hang up at the same time': async ({ ana, bruno }, kind) => {
+    const said = [];
+    let row = null; // the key that calls back, in the last call the chat shows
+    for (const [wait, where] of [[40, 'its red key'], [250, 'the picture'], [60, 'what is now a call in the chat'], [300, 'what is now a call in the chat']]) {
+      await connected(ana, bruno, kind); await showControls(bruno); await bruno.mouse.move(190, 420);
+      const r = await bruno.locator('[data-testid="call-screen"] button[aria-label="End call"]').first().boundingBox(); const t = Date.now();
+      await Promise.all([press(ana, 'End call'), (async () => { while (/<call-screen>/.test(await last(bruno)) && Date.now() - t < 3000) await bruno.waitForTimeout(5); await bruno.waitForTimeout(wait); const at = where === 'its red key' ? r : where === 'the picture' || !row ? { x: 190, y: 330, width: 0, height: 0 } : row; await finger(bruno, at.x + at.width / 2, at.y + at.height / 2, 0); })()]);
+      await ana.waitForTimeout(2500); const after = [...(await since(ana, t)), ...(await since(bruno, t))].filter((x) => /<(outgoing|incoming)>/.test(x[1])).length;
+      said.push(`${wait} ms after, on ${where}${row ? '' : ' (none seen)'}: ${after ? 'CALLED AGAIN' : 'nothing'}`); await tidyFast({ ana, bruno });
+      row = await bruno.locator('button[aria-label="Call back"], button[aria-label="Video call back"]').last().boundingBox({ timeout: 2000 }).catch(() => null);
+      if (after) return { ok: false, why: said.join('; '), fresh: true };
+    }
+    return { ok: true, why: said.join('; ') };
+  },
+  // No goodbye arrives from a page that was loaded again: the phone rings for a call that nobody is in any more.
+  'they load the page again and call once more': async ({ ana, bruno }, kind) => {
+    await ringing(ana, bruno, kind); await bruno.waitForTimeout(700);
+    await ana.goto('about:blank'); await ana.goto(`${home.ana}/chat?to=${PEOPLE.bruno}`, { waitUntil: 'domcontentloaded' }); await settled(ana); await dial(ana, kind); await ana.waitForTimeout(2500); await answer(bruno);
+    await until(ana, /<call-screen>.*TIME/); await until(bruno, /<call-screen>.*TIME/); await ana.waitForTimeout(1500); let picture = 'not looked at';
+    if (kind === 'audio') { await press(ana, 'Turn camera on', true); await ana.waitForTimeout(5000); picture = (await arrives(bruno)).frames; }
+    const end = await bothEnd(await press(ana, 'End call'), ana, bruno, 1500);
+    return { ok: end.ok && (picture === 'not looked at' || picture > 3), why: `talking; pictures after turning the camera on: ${picture}; the end: ${end.why}`, fresh: true };
+  },
+  // Their other device holds the plain id at the signalling server, so this one rings by message and has to take another id to answer.
+  'another device of theirs has the id': async ({ ana, bruno }, kind) => {
+    const id = names.bruno; gate.shut = true; await lines.bruno.close({ code: 1006 }).catch(() => lines.bruno.close()); await bruno.waitForTimeout(400);
+    server.forget(id); server.connect({ send: () => {}, close: () => {} }, { key: 'peerjs', id, token: 'the-other-device' }); gate.shut = false;
+    const t = Date.now(); await dial(ana, kind); await until(bruno, /<incoming>/, 12000); await answer(bruno);
+    try { await until(ana, /<call-screen>.*TIME/, 15000); await until(bruno, /<call-screen>.*TIME/); } finally { server.forget(id); }
+    return { ok: true, why: `talking after ${Date.now() - t} ms`, fresh: true };
+  },
+  // The direct ring comes first; the microphone takes its time, and the signed offer arrives in the middle.
+  'the message comes after the tap on Answer': async ({ ana, bruno }, kind) => {
+    await bruno.evaluate(() => { const real = navigator.mediaDevices.getUserMedia; navigator.mediaDevices.getUserMedia = async (c) => { await new Promise((r) => setTimeout(r, 4000)); return real(c); }; });
+    await ringing(ana, bruno, kind); await answer(bruno);
+    await until(ana, /<call-screen>.*TIME/, 15000); await until(bruno, /<call-screen>.*TIME/, 15000);
+    return { ok: true, why: 'one tap was enough', fresh: true };
+  },
+});
+
 /** Ends whatever is left of a call and closes its sheets. */
 async function tidy(pages) {
   for (const p of Object.values(pages)) {
@@ -394,21 +510,26 @@ async function tidy(pages) {
   }
 }
 
-let bench = await open();
+/** Closes the sheets of a call that ended, without waiting. */
+async function tidyFast(pages) { for (const p of Object.values(pages)) for (let i = 0; i < 4 && (await last(p)) !== '(no call)'; i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(120); } }
+
+let bench = await open(); let mailNow = 0;
 const results = []; const errors = [];
-for (const kind of kinds) for (const [name, run] of Object.entries(CASES)) {
+for (const kind of kinds) for (const [name, run] of Object.entries(CASES).flatMap((c) => Array(TIMES).fill(c))) {
   if (only.length && !only.some((o) => name.replaceAll(' ', '-').includes(o))) continue;
   let r;
+  if (mailNow !== (MAIL[name] ?? 0)) { errors.push(...bench.errors); await bench.browser.close(); mailNow = MAIL[name] ?? 0; bench = await open(mailNow); }
   try { await tidy(bench.pages); r = await run(bench.pages, kind); } catch (e) { r = { ok: false, why: String(e).split('\n')[0].slice(0, 300), fresh: true }; }
   if (!r) continue;
   if (!r.ok) for (const [n, p] of Object.entries(bench.pages)) {
     const file = `${kind}-${name.replaceAll(' ', '-')}-${n}`;
     await p.screenshot({ path: path.join(out, file + '.png') }).catch(() => {});
-    fs.writeFileSync(path.join(out, file + '.json'), JSON.stringify(await since(p, 0).catch(() => []), null, 1));
+    const rows = await since(p, 0).catch(() => []); fs.writeFileSync(path.join(out, file + '.json'), JSON.stringify(rows, null, 1));
+    console.log(rows.slice(-10).map((x) => `     ${n} ${x[0] % 1e7} ${x[1].slice(0, 110)}`).join('\n'));
   }
   results.push({ kind, name, ok: r.ok, why: r.why });
   console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${kind}: ${name} — ${r.why}`);
-  if (r.fresh) { errors.push(...bench.errors); await bench.browser.close(); bench = await open(); }
+  if (r.fresh) { errors.push(...bench.errors); await bench.browser.close(); bench = await open(mailNow); }
 }
 errors.push(...bench.errors);
 const failed = results.filter((r) => !r.ok).length;

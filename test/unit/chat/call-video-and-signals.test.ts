@@ -26,16 +26,16 @@ describe('video calls', () => {
 
 describe('call signals reach the person being called', () => {
   it('sends the offer to the call target, not to the chat that was open', () => {
-    expect(src).toMatch(/executeSend\(`__CALL_OFFER__:\$\{myStablePeerId\}:\$\{type\}`, \{ to: targetPeer \}\)/);
+    expect(src).toMatch(/executeSend\(callOfferText\(\{ peerId: myStablePeerId, kind: type, callId \}\), \{ to: targetPeer \}\)/);
     // L23 (18 Dec 2026): a call signal without a recipient is refused before the open chat is used.
     expect(src).toMatch(/const executeSend = async \(content: string, opts: \{ to\?: string \} = \{\}\): Promise<boolean> => \{[\s\S]{0,500}if \(isCallSig && !opts\.to\) \{[\s\S]{0,200}const activePeer = opts\.to \|\| activePeerState;/);
   });
   it('answer, decline and hang up go to the person in the call', () => {
-    for (const sig of ['__CALL_HANGUP__', '__CALL_DECLINE__']) {
-      const plain = new RegExp(`executeSend(?:Ref\\.current\\??)?\\('${sig}'\\)`);
-      expect(src).not.toMatch(plain);
-    }
-    expect(src).toMatch(/__CALL_ANSWER__:\$\{myStableId\}`, \{ to: callPeerAddrRef\.current \|\| undefined \}/);
+    const sent = src.match(/executeSend(?:Ref\.current(?:\?\.)?)?\((?:callEndText|callAnswerText)\([^;]*;/g) ?? [];
+    expect(sent.length).toBeGreaterThanOrEqual(9);
+    for (const line of sent) expect(line).toMatch(/\{ to(?:: [\w.]+(?: \|\| undefined)?)? \}/);
+    // Every end carries the name of its call (lib/calls/call-ids.ts): none is written by hand any more.
+    expect(src).not.toMatch(/\('__CALL_(?:HANGUP|DECLINE)__'/);
   });
   it('the Calls tab starts voice calls as audio', () => {
     expect(src).toMatch(/handleStartCall\(type === 'video' \? 'video' : 'audio', addr\)/);

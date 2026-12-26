@@ -23,7 +23,8 @@ describe('B34, B35: a signal from an earlier call never touches this one', () =>
     expect(signalBelongsToCall(began, 0)).toBe(true); // no call on record: the older rules decide
   });
   it('the stream checks it before a hang-up ends a call or an answer silences a ring', () => {
-    expect(ui).toContain('signalBelongsToCall(sentAtNs, callBeganAtRef.current, SIGNAL_SKEW_CROSS_DEVICE_MS)) {');
+    expect(ui).toContain('signalBelongsToCall(sentAtNs, callBeganAtRef.current, SIGNAL_SKEW_CROSS_DEVICE_MS)');
+    expect(ui).toMatch(/fromCallPeer && !earlier && age > -120000/); // by its name first (lib/calls/call-ids.ts)
     expect(ui).toContain('signalBelongsToCall(sentAtNs, callBeganAtRef.current, isCallerRef.current ? SIGNAL_SKEW_CROSS_DEVICE_MS : SIGNAL_SKEW_SAME_CLOCK_MS)');
   });
 });
@@ -105,12 +106,14 @@ describe('B01-B10: starting and answering', () => {
     expect(branch).not.toContain("setCallState('active')");
   });
   it('B07, B08, B33', () => {
-    expect(start).toContain("executeSendRef.current?.('__CALL_HANGUP__', { to: targetPeer })");
+    expect(start).toContain("executeSendRef.current?.(callEndText('hangup', callIdRef.current), { to: targetPeer })");
     expect(answer).toContain('const myStableId = myPeerIdRef.current || derivePeerId(address!);');
     expect(start).not.toContain('tr("Ringing")');
   });
   it('B09: a ring that started from PeerJS is logged when missed', () => {
-    expect(ui).toMatch(/B09: logged like a ring that started from the XMTP offer\.[\s\S]{0,200}saveCallRecord\(address, \{ peerAddress: missedPeer/);
+    // Every ring ends in the same place (26 Dec 2026): from PeerJS, from the offer, and a call that was waiting.
+    expect(ui.match(/ringForRef\.current\((OFFER_FRESH_MS|ringWindowMs\(callAge\)|Math\.max\(1_000, WAITING_RING_MS)/g)).toHaveLength(5);
+    expect(ui).toMatch(/ringForRef\.current = \(ms\) => \{[\s\S]{0,400}saveCallRecord\(address, \{ peerAddress: who, type: kind, direction: 'incoming', status: 'missed'/);
   });
 });
 
