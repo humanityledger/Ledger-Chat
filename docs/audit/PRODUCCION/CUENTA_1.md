@@ -12,7 +12,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | M0 · Verdad del día uno | Hecho, falta la respuesta del operador | Plan corregido (`docs/plan/PROMPT_XMTP_PROPIO_2026-12-24.md`: T3, T5, T6, T14, T15 y F6). XMTP no ha publicado nada después de 8.0.0 | Decisiones O1 a O8 |
 | M1 · La red propia, lista para gente | Se puede probar entera sin tocar la publicada. Medido lo que ocupa (abajo) | El servidor real arranca en el laboratorio con nuestra configuración (`scripts/xmtp/lab/new-network.mjs`) | La carga con 100, 500 y 1.000 aparatos, y qué borra de verdad la retención |
 | M1 · «XMTP door» | Nunca se ha lanzado | 0 ejecuciones en GitHub | El operador: Actions → «XMTP door» → Run workflow |
-| M2 · Un solo sitio que habla con la red | Empezado: el contrato y su regla (#845) | C1-004 lo habría visto el compilador: hoy casi todo pasa como `any` | Quitar los `client: any`, zona a zona, empezando por `lib/xmtp/own-installations.ts` |
+| M2 · Un solo sitio que habla con la red | El contrato y su regla (#845). Sin `any`: `lib/xmtp/own-installations.ts` | C1-004 lo habría visto el compilador: hoy casi todo pasa como `any` | Lo mismo en `lib/sync/device-sync-service.ts` y `hooks/useOwnDevicesCoverage.ts`, que ya dicen qué pasan |
 | M6 · Historial, primer punto | **Hecho: se puede** | `docs/audit/XMTP_HISTORY_2026-12-25.md`, 27 de 27 | Tiempo por mensaje en un teléfono; más de 100 MB; sin espacio |
 | C1 · Matriz A | Texto: 1.000 mensajes con cortes, dos personas y tres aparatos, y 250 en un grupo, sin perder ninguno | `scripts/xmtp/every-message.mjs` | Los tipos con fichero (fotos, voz, ficheros grandes) |
 
