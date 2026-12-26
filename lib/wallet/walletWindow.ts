@@ -14,24 +14,45 @@ import { activePasskeyAccount } from '@/lib/g8/passkeySession';
 import { isPageWithoutWallet } from '@/lib/routing/publicPages';
 
 export type WalletWindow = { open: (options?: never) => Promise<unknown> };
-let start: (() => WalletWindow | null) | null = null;
-export const registerWalletLibrary = (f: () => WalletWindow | null): void => { start = f; };
+let start: (() => Promise<WalletWindow | null>) | null = null;
+export const registerWalletLibrary = (f: () => Promise<WalletWindow | null>): void => { start = f; };
 
 /** A wallet connected in this browser: wagmi keeps which one in a cookie (config/appkit.tsx), and only the library can bring it back. */
 const walletUsedHere = (): boolean => /(?:^|;\s*)wagmi\.recentConnectorId="?[^";]/.test(document.cookie);
 
+/**
+ * A wallet connected here through the library, or a person on the way back from the wallet's own app, which the page may not have survived.
+ * Not any trace of the library: it writes some as soon as it starts, also for somebody who has no wallet.
+ */
+const walletOnItsWay = (): boolean => {
+  try { return localStorage.getItem('@appkit/connection_status') === 'connected' || localStorage.getItem('WALLETCONNECT_DEEPLINK_CHOICE') !== null; } catch { return false; }
+};
+
 /** Whether this page starts the library by itself. Never on the server: it draws nothing with it. */
 export function walletLibraryNeeded(pathname: string | null | undefined): boolean {
   if (typeof window === 'undefined' || isPageWithoutWallet(pathname) || !moneyInApp()) return false;
+  // Who opens the sign-in has not said that they have a wallet: Reown hears of them when they ask for its window (26 Dec 2026), or when
+  // they came to sign in with one (?wallet=1, components/landing/ConnectPage.tsx).
+  if (pathname === '/connect') return new URLSearchParams(window.location.search).get('wallet') === '1' || walletUsedHere() || walletOnItsWay();
   return !activePasskeyAccount() || walletUsedHere();
 }
 
-/** Starts the library if nothing has, for a screen that uses its own hook, which fails without it (the private wallet's Oxide card). */
-export const startWalletLibraryNow = (): void => { start?.(); };
+/** Tells a person who asked for the window that it is coming, or that it did not come (components/providers/WalletWindowNotice.tsx). */
+export type WindowWait = 'coming' | 'here' | 'failed';
+let tell: (now: WindowWait) => void = () => {};
+export const onWalletWindowWait = (f: (now: WindowWait) => void): (() => void) => { tell = f; return () => { if (tell === f) tell = () => {}; }; };
+const SAY_AFTER_MS = 600;
 
 /** Opens the wallet window, starting the library first if nothing has. */
 export async function openWalletWindow(options?: { view: string }): Promise<void> {
-  await start?.()?.open(options as never);
+  if (!start) return;
+  const slow = setTimeout(() => tell('coming'), SAY_AFTER_MS);
+  try {
+    const w = await start();
+    if (!w) throw new Error('the wallet window did not start');
+    await w.open(options as never);
+    tell('here');
+  } catch (e) { tell('failed'); console.warn('[AppKit]', e); } finally { clearTimeout(slow); }
 }
 const api = { open: openWalletWindow };
 export const useWalletWindow = (): typeof api => api;

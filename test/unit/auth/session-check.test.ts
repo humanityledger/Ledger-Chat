@@ -66,7 +66,7 @@ describe('/connect never redirects on local hints alone', () => {
 });
 
 describe('AppKit configuration', () => {
-  const cfg = fs.readFileSync(path.resolve(__dirname, '../../../config/appkit.tsx'), 'utf8');
+  const cfg = fs.readFileSync(path.resolve(__dirname, '../../../config/appkit-window.ts'), 'utf8');
   it('adds no second WalletConnect connector next to AppKit', () => {
     expect(cfg).not.toMatch(/walletConnect\(\{/);
   });
