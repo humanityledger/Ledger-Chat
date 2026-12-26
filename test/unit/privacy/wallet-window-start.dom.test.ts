@@ -30,6 +30,18 @@ describe('the wallet window', () => {
     h.createWindow.mockReturnValue({ open }); await Promise.all([m.openWalletWindow(), m.openWalletWindow()]);
     expect(h.createWindow).toHaveBeenCalledTimes(2); expect(open).toHaveBeenCalledTimes(2);
   });
+  it('the private wallet starts it at once, and nobody starts it again', async () => {
+    const open = vi.fn(async () => undefined); h.createWindow.mockReturnValue({ open });
+    const { startWalletLibraryWith } = await import('@/config/appkit'); const m = await import('@/lib/wallet/walletWindow');
+    startWalletLibraryWith(h.createWindow); expect(h.createWindow).toHaveBeenCalledTimes(1);
+    startWalletLibraryWith(h.createWindow); await m.openWalletWindow(); expect(h.createWindow).toHaveBeenCalledTimes(1); expect(open).toHaveBeenCalledTimes(1);
+  });
+  it('at once also while somebody else is downloading it', async () => {
+    h.createWindow.mockReturnValue({ open: async () => {} });
+    const { startWalletLibraryWith } = await import('@/config/appkit'); const m = await import('@/lib/wallet/walletWindow');
+    const asked = m.openWalletWindow(); startWalletLibraryWith(h.createWindow); expect(h.createWindow).toHaveBeenCalledTimes(1);
+    await asked; expect(h.createWindow).toHaveBeenCalledTimes(1);
+  });
   it('and the person reads it', async () => {
     const m = await import('@/lib/wallet/walletWindow'); const { WalletWindowNotice } = await import('@/components/providers/WalletWindowNotice');
     await draw(React.createElement(WalletWindowNotice)); m.registerWalletLibrary(async () => null); await m.openWalletWindow();

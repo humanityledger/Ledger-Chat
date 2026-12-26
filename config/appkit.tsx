@@ -160,6 +160,8 @@ function isPhoneBrowserWithoutWallet(): boolean {
 export const ONE_CLICK_AUTH = process.env.NEXT_PUBLIC_ONE_CLICK_AUTH === 'true' && isPhoneBrowserWithoutWallet();
 
 let starting: Promise<WalletWindow | null> | null = null;
+let made: WalletWindow | null = null;
+const makeOnce = (create: () => WalletWindow): WalletWindow => (made ??= create());
 
 /**
  * Opens the wallet library, once. It contacts Reown as soon as it starts, so only what connects a wallet starts it
@@ -169,10 +171,14 @@ let starting: Promise<WalletWindow | null> | null = null;
  */
 function startWalletLibrary(): Promise<WalletWindow | null> {
     return starting ??= retryImport(() => import('./appkit-window'))
-        .then(({ createWindow }) => createWindow())
+        .then(({ createWindow }) => makeOnce(createWindow))
         .catch((e) => { starting = null; console.warn('[AppKit] The wallet window did not load:', e); return null; });
 }
 registerWalletLibrary(startWalletLibrary);
+/** The same start, once, for a screen that has the window in hand already: it is there when this returns (components/zk/PrivateWalletPanel.tsx). */
+export function startWalletLibraryWith(createWindow: () => WalletWindow): void {
+    try { starting = Promise.resolve(makeOnce(createWindow)); } catch (e) { console.warn('[AppKit] The wallet window did not start:', e); }
+}
 
 
 export function Web3ModalProvider({ children, cookies }: { children: ReactNode; cookies: string | null }) {
