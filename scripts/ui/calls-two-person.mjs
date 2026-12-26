@@ -170,6 +170,7 @@ async function open(mail = 0) {
       ws.onClose(() => hub.disconnect(q.id, socket));
     });
     const page = (pages[name] = await ctx.newPage());
+    page.__said = []; page.on('console', (m) => { if (m.type() === 'warning' && m.text().startsWith('[Call]')) page.__said.push([Date.now(), m.text().slice(0, 160)]); });
     page.on('pageerror', (e) => errors.push(`${name}: ${String(e).slice(0, 200)}`));
     await page.goto(`${home[name]}/chat?to=${PEOPLE[other(name)]}`, { timeout: 280000, waitUntil: 'domcontentloaded' });
   }
@@ -582,7 +583,7 @@ for (const kind of kinds) for (const [name, run] of Object.entries(CASES).flatMa
     const file = `${kind}-${name.replaceAll(' ', '-')}-${n}`;
     await p.screenshot({ path: path.join(out, file + '.png') }).catch(() => {});
     const rows = await since(p, 0).catch(() => []); fs.writeFileSync(path.join(out, file + '.json'), JSON.stringify(rows, null, 1));
-    console.log(rows.slice(-10).map((x) => `     ${n} ${x[0] % 1e7} ${x[1].slice(0, 110)}`).join('\n'));
+    console.log([...rows.slice(-10), ...p.__said.slice(-5)].sort((a, b) => a[0] - b[0]).map((x) => `     ${n} ${x[0] % 1e7} ${x[1].slice(0, 110)}`).join('\n'));
   }
   results.push({ kind, name, ok: r.ok, why: r.why });
   console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${kind}: ${name} — ${r.why}`);

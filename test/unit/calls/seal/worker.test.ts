@@ -48,6 +48,13 @@ describe('the worker of a sealed call', () => {
     const w = await worker(); const ear = w.stream({ side: 'recv', kind: 'audio' }); w.tell({ op: 'keys', n: 1, send: rnd(64), recv: rnd(64) }); w.tell({ op: 'strict' });
     now += 3_900; ear.put(voice()); await settle(() => ear.out.length === 1); now += 200; ear.put(voice()); await settle(() => ear.out.length > 1); expect(ear.out.length).toBe(1);
   }, 10_000);
+  it('it says what goes through it, and says in time that what arrives does not open; then it lets it through', async () => {
+    const w = await worker(); const ear = w.stream({ side: 'recv', pc: 2, kind: 'audio' }); w.tell({ op: 'keys', n: 1, send: rnd(64), recv: rnd(64) }); w.tell({ op: 'strict' });
+    ear.put(voice()); await settle(() => ear.out.length === 1); expect(w.said).toContainEqual({ op: 'flow', pc: 2, side: 'recv' });
+    now += 3_100; for (let i = 0; i < 24; i++) ear.put(voice()); await settle(() => ear.out.length === 25); expect(w.said.some((m) => m.op === 'shut')).toBe(false);
+    ear.put(voice()); await settle(() => w.said.some((m) => m.op === 'shut')); expect(w.said.filter((m) => m.op === 'shut')).toEqual([{ op: 'shut', kind: 'audio' }]);
+    w.tell({ op: 'give' }); now += 60_000; ear.put(voice()); await settle(() => ear.out.length === 27); expect(ear.out.length, 'nobody is left without sound').toBe(27);
+  }, 10_000);
   it('without its key a stream that should be sealed sends nothing', async () => {
     const w = await worker(); const mic = w.stream({ side: 'send', kid: 0, kind: 'audio' }); w.tell({ op: 'mode', mode: 'seal' }); mic.put(voice()); await settle(() => mic.out.length > 0); expect(mic.out.length).toBe(0);
   }, 10_000);

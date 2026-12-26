@@ -495,7 +495,7 @@ import { OFFER_COMING_MS, useCallSeal } from '@/components/chat/call/useCallSeal
 import { EndedCalls, newCallId, newerCallRings } from '@/lib/calls/call-ids';
 import { afterWait, destroyPeerOnPurpose, destroyedOnPurpose, peerInitRetryDelay, peerNeedsRebuild, reinitOnError, SIGNALLING_PING_MS, signallingRetryMs, wantedIcePolicy, type IcePolicy } from '@/lib/calls/peer-lifecycle';
 import { CALL_END_SIGNAL_MAX_AGE_MS, CALL_ID, SIGNAL_SCAN_WINDOW, callAnswerText, callEndText, callOfferText, callSignalBucket, CALL_OFFER_LIMIT, CALL_REACTION_LIMIT, isCallSignalText, isEndSignal, parseCallSignal, signalAgeMs } from '@/lib/calls/signals';
-import { callVideo, CALL_AUDIO, tuneSenders, iceConfigFor, pickPeerServer, relayIsBack, RELAY_RETURN_MS } from '@/lib/calls/media';
+import { callVideo, tuneSenders, iceConfigFor, pickPeerServer, relayIsBack, RELAY_RETURN_MS } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
 import { moveStored } from '@/lib/chat/moved-message';
 import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, callQualityFromStats, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute, type LossCounters } from '@/lib/calls/metrics';
@@ -3663,7 +3663,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             try { screenInRef.current?.close(); } catch {}
             screenInRef.current = connection;
             connection.answer(undefined, callSeal.sdp());
-            callSeal.current.current?.wire(connection, { screen: true });
+            if (callSeal.current.current) callSeal.current.current.wire(connection, { screen: true }); else callSeal.dress(connection, true);
             connection.on('stream', (st: MediaStream) => {
               if (screenInRef.current !== connection) return;
               setRemoteScreen(st);
@@ -4164,7 +4164,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const resumingRef = useRef<Map<any, number>>(new Map());
   wireCallRef.current = (conn: any, opts: { resume?: boolean } = {}) => {
     trackPath(conn);
-    callSeal.current.current?.wire(conn);
+    if (callSeal.current.current) callSeal.current.current.wire(conn); else callSeal.dress(conn);
     const began = callBeganAtRef.current; // the call this connection belongs to
     if (opts.resume) {
       resumingRef.current.set(conn, Date.now());
@@ -4286,16 +4286,17 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       const still = () => callNoRef.current === call && callStateRef.current === 'calling' && activeConnectionRef.current === own && !!localStreamRef.current;
       if (!still()) return;
       if (callSeal.stranger(callPeerAddrRef.current, theirs) && !(await callSeal.accounted(callPeerAddrRef.current, theirs))) { try { theirs.close(); } catch {} return; }
-      if (!still()) return;
+      const sealed = await callSeal.callee(callPeerAddrRef.current, theirs);
+      if (!still()) { sealed?.end(); return; }
       if (own) overRef.current.add(own); // its end is not the end of the call
       isCallerRef.current = false;
       if (theirId) { callAliasRef.current = callIdRef.current; callIdRef.current = theirId; }
-      callSeal.begin(null);
+      callSeal.begin(sealed);
       theirs.answer(localStreamRef.current, callSeal.sdp());
       setActiveConnection(theirs);
       wireCallRef.current(theirs);
       try { own?.close(); } catch {}
-      sayAnswered(theirId); // it is sealed with their offer: in setActiveConnection if it is here, and if not when it comes
+      sayAnswered(theirId, sealed?.answerField()); // if their offer is not here yet, it is sealed when it comes (setActiveConnection)
     };
     if (theirId && !glareKeepsMine(myPeerIdRef.current, String(theirs.peer))) { void takeTheirs(); return; }
     // Ours is the one. If it never reached them, theirs is still here.
@@ -4735,10 +4736,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const sealLateRef = useRef<(from: string, waited?: boolean) => void>(() => {});
   /** The call whose name is being waited for. */
   const unnamedRef = useRef(0);
+  const sealingLateRef = useRef(false);
   sealLateRef.current = (from, waited) => {
     const conn = activeConnectionRef.current; const call = callNoRef.current;
     // 'calling' too: both called at once and we took their dial.
-    const running = () => callStateRef.current !== 'idle' && callStateRef.current !== 'ringing' && !isCallerRef.current && callNoRef.current === call && activeConnectionRef.current === conn && !callSeal.current.current;
+    const running = () => callStateRef.current !== 'idle' && callStateRef.current !== 'ringing' && !isCallerRef.current && callNoRef.current === call && !callSeal.current.current;
     if (!conn || callPeerAddrRef.current?.toLowerCase() !== from || !running()) return;
     const named = callSeal.isSigned(from, conn);
     if (!named && !waited) {
@@ -4749,16 +4751,19 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       setTimeout(() => { if (callNoRef.current === call) { unnamedRef.current = 0; sealLateRef.current(from, true); } }, OFFER_COMING_MS);
       return;
     }
-    void callSeal.callee(from, named ? conn : null).then((s) => {
+    if (sealingLateRef.current) return; // the offer and the connection both ask for it: once
+    sealingLateRef.current = true;
+    void callSeal.callee(from, named ? conn : null, true).then((s) => {
       if (!s) return;
       if (!running()) { s.end(); return; }
+      const conn = activeConnectionRef.current; // it may have moved to a new network meanwhile
       if (callIdRef.current !== s.callId) { callAliasRef.current = callIdRef.current; callIdRef.current = s.callId; }
       callSeal.begin(s);
       s.main(conn);
       s.wire(conn, { running: callStateRef.current === 'active' });
       if (conn.dataChannel?.readyState === 'open') s.opened(conn);
       sayAnswered(s.callId, s.answerField());
-    });
+    }).finally(() => { sealingLateRef.current = false; });
   };
 
   // ─── A connection to the signalling server, now ──────────────────────────────
@@ -5935,7 +5940,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       try { (track as any).contentHint = 'detail'; } catch {}
       const conn = livePeer.call(activeConnectionRef.current?.peer || main.peer, stream, { metadata: { kind: 'screen' }, ...callSeal.sdp() });
       if (!conn) throw new Error('No connection');
-      callSeal.current.current?.wire(conn, { screen: true });
+      if (callSeal.current.current) callSeal.current.current.wire(conn, { screen: true }); else callSeal.dress(conn, true);
       screenOutRef.current = { conn, stream };
       // "Stop sharing" in the browser's own bar ends it too.
       track.onended = () => { if (screenOutRef.current?.conn === conn) stopScreenShareRef.current(); };

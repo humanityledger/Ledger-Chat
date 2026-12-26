@@ -38,13 +38,19 @@ export function useCallSeal(account: string | null | undefined, identity: () => 
   const refused = useRef(onRefused); refused.current = onRefused;
   const current = useRef<CallSeal | null>(null);
   const offers = useRef(new Map<string, Offer[]>());
+  /**
+   * A worker for a call that is answered before its offer comes: it is in the way of the sound from the start, letting
+   * it through, because some browsers leave out one that is put on later. The seal takes it when the offer arrives.
+   */
+  const spare = useRef<FrameSealer | null>(null);
 
   return { status, ...useMemo(() => {
     /** `make`, or null if it fails or takes too long; one that comes too late is closed. */
-    const soon = async (make: () => Promise<CallSeal | null>): Promise<CallSeal | null> => {
+    const soon = async (make: () => Promise<CallSeal | null>, running = false): Promise<CallSeal | null> => {
       if (!sealOn(who.current)) return null;
       let late = false;
       const made = make().catch((e) => { console.warn('[Call] no seal for this call:', String((e as Error)?.message ?? e).slice(0, 120)); return null; });
+      if (running) return made; // nobody waits for it, and its worker is already in the call
       void made.then((s) => { if (late) s?.end(); });
       return Promise.race([made, new Promise<null>((r) => setTimeout(() => { late = true; r(null); }, READY_MS))]);
     };
@@ -67,7 +73,17 @@ export function useCallSeal(account: string | null | undefined, identity: () => 
       const theirs = fresh(from);
       return !!theirs[0]?.certificate && !theirs.some((o) => sameBytes(o.certificate, shownFingerprint(conn)));
     };
-    const sealer = () => (canSealHere() ? FrameSealer.start() : Promise.resolve(null));
+    const sealer = async (running = false) => {
+      const s = spare.current; spare.current = null;
+      if (s && !running) s.mode('wait');
+      return s ?? (canSealHere() ? FrameSealer.start() : null);
+    };
+    const keepSpare = async () => {
+      if (spare.current || !canSealHere()) return;
+      const s = await FrameSealer.start();
+      if (spare.current) { s?.close(); return; }
+      s?.mode('clear'); spare.current = s;
+    };
     /** What a session says counts only while it is the one of the call in progress. */
     const events = () => {
       let mine: CallSeal | null = null;
@@ -116,16 +132,19 @@ export function useCallSeal(account: string | null | undefined, identity: () => 
         const one: Offer = { callId: sig.callId ?? '', peerId: sig.peerId, seal: sig.seal ?? null, certificate: sig.seal ? offerFingerprint(sig.seal) : null, at: sentAtMs, read: now };
         offers.current.set(person, [one, ...had].sort((a, b) => b.at - a.at).slice(0, KEEP_OFFERS));
       },
-      /** The seal of a call we are answering. `conn`: the connection that rang; null, their last offer. */
-      callee: (from: string | null | undefined, conn: any) => soon(async () => {
+      /** The seal of a call we are answering. `conn`: the connection that rang; null, their last offer. `running`: we already talk. */
+      callee: (from: string | null | undefined, conn: any, running = false) => soon(async () => {
         const o = offerOf(from, conn);
-        if (!o?.seal) return null;
+        // Its offer has not come: the last call of theirs, a minute ago, says nothing of this one. Nothing to keep if it came from an older app.
+        if (!o?.seal) { if (!running && !fresh(from).some((x) => !x.seal && x.callId === (conn?.metadata?.callId ?? ''))) await keepSpare(); return null; }
         const [me, [{ CallSeal: Seal }, { decodeOfferSeal }]] = await Promise.all([mine.current(), modules()]);
         const offer = decodeOfferSeal(o.seal);
         if (!me || !offer) return null;
         const e = events();
-        return e.own(await Seal.startCallee(o.callId, offer, me, offer.flags & 1 ? await sealer() : null, e.on));
-      }),
+        return e.own(await Seal.startCallee(o.callId, offer, me, offer.flags & 1 ? await sealer(running) : null, e.on));
+      }, running),
+      /** A new connection of a call that is not sealed (yet). In the same breath as the call that made it. */
+      dress: (conn: any, screen = false) => { if (!current.current) spare.current?.attach(conn?.peerConnection, screen); },
       /** From here on it is the seal of the call in progress. */
       begin: (s: CallSeal | null) => { if (current.current !== s) current.current?.end(); current.current = s; setStatus(s?.status ?? 'open'); },
       /**
@@ -138,9 +157,9 @@ export function useCallSeal(account: string | null | undefined, identity: () => 
         const [, { decodeAnswerSeal }] = await modules();
         if (current.current === s) s.noteAnswer(decodeAnswerSeal(sig.seal ?? ''), sig.peerId ?? '');
       },
-      end: () => { current.current?.end(); current.current = null; setStatus('open'); },
+      end: () => { current.current?.end(); current.current = null; spare.current?.close(); spare.current = null; setStatus('open'); },
       /** The options of every connection of a call. */
-      sdp: () => ({ sdpTransform: (sdp: string) => { const tuned = tuneOpusSdp(sdp); return current.current?.media ? sealableVideo(tuned) : tuned; } }),
+      sdp: () => ({ sdpTransform: (sdp: string) => { const tuned = tuneOpusSdp(sdp); return current.current?.media || spare.current ? sealableVideo(tuned) : tuned; } }),
     };
   }, []) };
 }

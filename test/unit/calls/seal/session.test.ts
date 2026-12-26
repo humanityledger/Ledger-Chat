@@ -1,6 +1,6 @@
 /** The life of a sealed call, with two sides joined by a channel, and someone in the middle. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANSWER_CHECK_MS, CallSeal, HOLD_MS, OLD_APP_MS } from '@/lib/calls/seal/session';
+import { ANSWER_CHECK_MS, CallSeal, HOLD_MS, OLD_APP_MS, WORKS_MS } from '@/lib/calls/seal/session';
 import { decodeAnswerSeal, decodeOfferSeal } from '@/lib/calls/seal/agreement';
 
 const fp = () => crypto.getRandomValues(new Uint8Array(32));
@@ -10,7 +10,7 @@ function link(seenByA: Uint8Array, seenByB: Uint8Array) {
   const make = (seen: Uint8Array) => ({ peerConnection: new Pc(seen), closed: false, close() { this.closed = true; }, on() {}, options: {}, dataChannel: { readyState: 'open', out: [] as string[], send(t: string) { this.out.push(t); } } });
   return { a: make(seenByA), b: make(seenByB) };
 }
-const sealer = () => { const s = { can: true, log: [] as string[], got: null as any, onSealed: () => {}, onTrouble: () => {}, attach: () => { s.log.push('attach'); return s.can; }, keys: async (send: Uint8Array, recv: Uint8Array) => { s.got = { send: [...send], recv: [...recv] }; s.log.push('keys'); }, mode: (m: string) => { s.log.push(m); }, strict: () => { s.log.push('strict'); }, close: () => { s.log.push('close'); } }; return s; };
+const sealer = () => { const s = { can: true, passes: true, log: [] as string[], got: null as any, onSealed: () => {}, onShut: (_: string) => {}, onTrouble: () => {}, saw: () => s.passes, give: () => { s.log.push('give'); }, letGo: () => { s.log.push('let go'); }, attach: () => { s.log.push('attach'); return s.can; }, keys: async (send: Uint8Array, recv: Uint8Array) => { s.got = { send: [...send], recv: [...recv] }; s.log.push('keys'); }, mode: (m: string) => { s.log.push(m); }, strict: () => { s.log.push('strict'); }, close: () => { s.log.push('close'); } }; return s; };
 const side = () => { const seen = { status: [] as string[], refused: [] as string[] }; return { seen, on: { status: (s: string) => { seen.status.push(s); }, refused: (w: string) => { seen.refused.push(w); } } }; };
 /** Until `done`, or 60 ms with nothing expected: the keys are made by the real WebCrypto, in its own time. */
 const settle = async (done?: () => boolean) => { const end = performance.now() + (done ? 5_000 : 60); while (performance.now() < end && !done?.()) await new Promise((r) => setImmediate(r)); };
@@ -131,7 +131,7 @@ describe('a sealed call', () => {
   });
   it('an offer with broken keys leaves no worker behind', async () => {
     const c = await two(); const bad = decodeOfferSeal(c.a.offerField())!; bad.pub.fill(9); const s = sealer();
-    await expect(CallSeal.startCallee(c.a.callId, bad, { certificate: {} as any, fingerprint: fp() }, s as any, side().on as any)).rejects.toThrow(); expect(s.log).toEqual(['close']);
+    await expect(CallSeal.startCallee(c.a.callId, bad, { certificate: {} as any, fingerprint: fp() }, s as any, side().on as any)).rejects.toThrow(); expect(s.log).toEqual(['let go', 'close']);
   });
   it('the signed answer finds out a server that pretends the other app is old', async () => {
     const m = fp(); const c = await two({ aSees: m }); c.a.wire(c.l.a); c.l.a.peerConnection.up(); c.a.heard(c.l.a, '{"hl":1,"t":"state"}');
@@ -188,6 +188,28 @@ describe('a sealed call', () => {
     const c = await two({ aSees: fp() }); c.a.main(c.l.a); c.a.wire(c.l.a); c.l.a.peerConnection.up();
     c.a.noteAnswer(null, 'phone'); await vi.advanceTimersByTimeAsync(ANSWER_CHECK_MS); expect(c.A.refused).toEqual([]);
     c.a.noteAnswer(decodeAnswerSeal(c.b.answerField()), 'phone'); await vi.advanceTimersByTimeAsync(ANSWER_CHECK_MS); expect(c.A.refused).toHaveLength(1);
+  });
+  it('a browser that says it seals and does not: both go on without it, and the person is still confirmed', async () => {
+    const c = await two(); c.a.main(c.l.a); c.b.main(c.l.b); c.a.wire(c.l.a); c.b.wire(c.l.b); c.l.a.peerConnection.up(); c.l.b.peerConnection.up(); c.b.opened(c.l.b); await c.carry();
+    expect([c.a.status, c.b.status]).toEqual(['sealed', 'sealed']); c.sa!.onShut('audio');
+    for (const t of c.l.a.dataChannel.out.splice(0)) c.b.heard(c.l.b, t);
+    expect([c.a.status, c.b.status, c.A.refused, c.B.refused]).toEqual(['confirmed', 'confirmed', [], []]);
+    for (const s of [c.sa!, c.sb!]) expect(s.log.slice(-2)).toEqual(['clear', 'give']);
+    expect(c.l.b.dataChannel.out, 'and it is said once').toEqual([]);
+  });
+  it('sound that reaches the page and never the worker is noise: it is noticed, and a worker that is slow to start is not blamed', async () => {
+    const c = await two(); let n = 0; (c.l.a.peerConnection as any).getStats = async () => new Map([['x', { type: 'inbound-rtp', packetsReceived: n }]]);
+    c.sa!.passes = false; c.a.main(c.l.a); c.a.wire(c.l.a); c.b.wire(c.l.b); c.l.a.peerConnection.up(); c.l.b.peerConnection.up(); c.b.opened(c.l.b); await c.carry();
+    const pass = async (ms: number) => { for (let t = 0; t < ms; t += 500) { n += 25; await vi.advanceTimersByTimeAsync(500); await settle(); } };
+    await settle(); await pass(2000); expect(c.a.status).toBe('sealed'); await pass(1500); expect(c.a.status).toBe('confirmed');
+  });
+  it('put on a call that is running, the other side is told to seal only when it works here', async () => {
+    const c = await two(); c.sb!.passes = false; c.a.wire(c.l.a, { running: true }); c.b.main(c.l.b); c.b.wire(c.l.b, { running: true }); c.b.opened(c.l.b);
+    await vi.advanceTimersByTimeAsync(300); expect(c.l.b.dataChannel.out).toEqual([]);
+    c.sb!.passes = true; await vi.advanceTimersByTimeAsync(100); expect(c.l.b.dataChannel.out).toHaveLength(1); await c.carry(); expect([c.a.status, c.b.status]).toEqual(['sealed', 'sealed']);
+    const d = await two(); d.sb!.passes = false; d.a.wire(d.l.a, { running: true }); d.b.main(d.l.b); d.b.wire(d.l.b, { running: true }); d.b.opened(d.l.b); await vi.advanceTimersByTimeAsync(WORKS_MS + 200);
+    expect([d.b.status, d.sb!.log.at(-1), d.B.refused]).toEqual(['confirmed', 'give', []]); expect(d.l.b.dataChannel.out).toHaveLength(1);
+    d.a.heard(d.l.a, d.l.b.dataChannel.out[0]); expect([d.a.status, d.sa!.log.at(-1)]).toEqual(['open', 'give']); // she still waits for his signed answer
   });
   it('the end takes the keys with it', async () => {
     const c = await two(); c.a.wire(c.l.a); c.b.opened(c.l.b); await c.carry(); const offer = c.a.offerField();
