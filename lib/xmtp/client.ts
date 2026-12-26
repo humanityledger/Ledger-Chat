@@ -36,7 +36,8 @@ if (typeof window !== 'undefined' && !window.Buffer) {
 import { Client as LabsClient, type XmtpEnv } from '@xmtp/browser-sdk';
 import type { ChatClient as Client } from './contract';
 import { isSyncWaitError, redactXmtpError } from './syncErrors';
-import { probeMessageDb, releaseMessageDb, takeMessageDb, XmtpDbBusyError } from './db-lock';
+import { probeMessageDb, takeMessageDb, XmtpDbBusyError } from './db-lock';
+import { startClient, type Start } from './start-client';
 import { isControlKindOrType } from './message-kind';
 import { reportSyncCode } from '@/lib/sync/telemetry-report';
 import { dmHealth, findReadableDuplicate, forgetDmHealth, clearDmHealth, singleFlight, isEphemeralSignal } from './dm-health';
@@ -129,14 +130,12 @@ const markStream = (state: typeof messagingHealth.stream) => { messagingHealth.s
  */
 const liveClients = new Set<unknown>();
 export const openClientCount = (): number => liveClients.size;
+/** What each client holds of the database (db-lock.ts): when the last one lets go, another window may take it. */
+const holdOf = new WeakMap<object, () => void>();
 function closeClient(c: unknown): void {
   liveClients.delete(c);
   try { (c as any)?.close?.(); } catch { /* already closed */ }
-  letGoOfDb();
-}
-/** No client running and none starting: another window may take the database (db-lock.ts). */
-function letGoOfDb(): void {
-  if (!liveClients.size && !pendingCreates.size) releaseMessageDb();
+  holdOf.get(c as object)?.();
 }
 
 /** The XMTP client this tab is running, if any (one account per tab). */
@@ -433,7 +432,10 @@ type XmtpWalletSigner = {
  * is registered and reused.
  */
 const clientInFlight = new Map<string, Promise<Client>>();
-const pendingCreates = new Map<string, Promise<Client>>();
+const pendingCreates = new Map<string, Start<Client>>();
+/** The files are one set for the whole window: of two starts at once, the last one asked for goes on. */
+let lastStart = 0;
+const signedOut = () => new Error('Signed out while starting.');
 const clientGeneration = new Map<string, number>();
 
 export async function getXMTPClient(wagmiSigner: XmtpWalletSigner): Promise<Client> {
@@ -493,18 +495,22 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner):
 
   let client: Client;
   const createOnce = async (): Promise<Client> => {
+    let letGo = () => {};
     if (!pendingCreates.has(address)) {
       // The files belong to the whole window, not to one account: a client of another account goes first.
       for (const [other, c] of [...clientRegistry]) if (other !== address) { clientRegistry.delete(other); closeClient(c); }
+      // So does one that is still starting, waiting for its signature for one.
+      for (const [other, s] of [...pendingCreates]) { pendingCreates.delete(other); s.stop(signedOut()); }
+      const mine = ++lastStart;
       // Without this the engine starts empty, as a new device, and says nothing (db-lock.ts).
       const generation = clientGeneration.get(address) ?? 0;
       try {
-        await takeMessageDb();
+        letGo = await takeMessageDb();
       } catch (e) {
         reportDelivery('db_busy', e);
         throw e;
       }
-      if ((clientGeneration.get(address) ?? 0) !== generation) { letGoOfDb(); throw new Error('Signed out while starting.'); }
+      if ((clientGeneration.get(address) ?? 0) !== generation || mine !== lastStart) { letGo(); throw signedOut(); }
     }
     // Watchdog: 20 s of Client.create work (WASM load, network), not counting time spent waiting
     // for a signature — a WASM or network hang must never freeze the UI, a person signing must
@@ -524,13 +530,13 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner):
     createTimeout.catch(() => {});
     // A creation still running from an earlier attempt (its caller hit the watchdog) is waited
     // for, never doubled: its worker already holds this account's database.
-    let creation = pendingCreates.get(address);
+    let creation = pendingCreates.get(address)?.done;
     if (creation) {
       diag('client_create_resumed', {});
     } else {
-      const gen = clientGeneration.get(address) ?? 0;
       const dbPath = dbPathFor(String(XMTP_ENV), address, dbGeneration(address));
-      const started: Promise<Client> = LabsClient.create(signer as any, {
+      // A start that fails (a declined signature) must let go of the files, or the next try finds them taken (start-client.ts).
+      const started: Start<Client> = startClient(() => LabsClient.create(signer as any, {
         env: XMTP_ENV,
         codecs: [],
         ...(dbPath ? { dbPath } : {}),
@@ -538,23 +544,27 @@ async function createXMTPClient(address: string, wagmiSigner: XmtpWalletSigner):
         // The SDK logs every MLS step at "info": thousands of console lines per
         // session, each one work for the main thread. Warnings and errors only.
         loggingLevel: 'warn',
-      });
-      creation = started;
+      }));
       pendingCreates.set(address, started);
-      started.then(
+      const over = () => { if (pendingCreates.get(address) === started) pendingCreates.delete(address); };
+      creation = started.done.then(
         (c) => {
-          if (pendingCreates.get(address) === started) pendingCreates.delete(address);
-          if ((clientGeneration.get(address) ?? 0) !== gen) {
-            // Signed out while it was starting: this client must not keep the database open.
-            closeClient(c);
-            return;
-          }
+          holdOf.set(c, letGo);
+          over();
           // Finished after its caller gave up: registered, so the next call reuses it.
           if (!clientRegistry.has(address)) { clientRegistry.set(address, c); liveClients.add(c); }
-          else if (clientRegistry.get(address) !== c) closeClient(c); // never a second open client
+          return c;
         },
-        () => { if (pendingCreates.get(address) === started) pendingCreates.delete(address); letGoOfDb(); },
+        (e) => {
+          over();
+          letGo();
+          // It was signed, so the network may have registered this device although no answer came: another try is another
+          // signature and another of the account's ten devices. Whoever retries by itself must not (LedgerChatV2, initClient).
+          if (lastSignature && e && typeof e === 'object') e.afterSignature = true;
+          throw e;
+        },
       );
+      creation.catch(() => {}); // when its caller gave up, nobody else is listening
     }
     return await Promise.race([creation, createTimeout]).finally(() => clearInterval(watchdog)) as Client;
   };
@@ -686,9 +696,11 @@ export const xmtpEnvName = (): string => String(XMTP_ENV);
 export function destroyXMTPClient(address: string): void {
   const lower = address.toLowerCase();
   const running = clientRegistry.get(lower);
-  // A start-up still running is not adopted after sign-out (see createOnce).
+  // A start-up still running ends here: nobody is waiting for it, and it has the files.
   clientGeneration.set(lower, (clientGeneration.get(lower) ?? 0) + 1);
+  const starting = pendingCreates.get(lower);
   pendingCreates.delete(lower);
+  starting?.stop(signedOut());
   clientInFlight.delete(lower);
   dmOpenInFlight.clear();
   clearDmHealth();

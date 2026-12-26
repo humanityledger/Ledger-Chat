@@ -10,10 +10,13 @@ on:
   pull_request:
     paths:
       - 'lib/xmtp/db-*.ts'
+      - 'lib/xmtp/client.ts'
+      - 'lib/xmtp/start-client.ts'
       - 'scripts/xmtp/lab/**'
       - 'scripts/xmtp/cut-writes.mjs'
       - 'scripts/xmtp/rollback-browser.mjs'
       - 'scripts/xmtp/two-windows.mjs'
+      - 'scripts/xmtp/refused-start.mjs'
       - 'scripts/xmtp/new-device.mjs'
       - 'lib/xmtp/own-installations.ts'
       - 'scripts/xmtp/history-migration.mjs'
@@ -67,6 +70,9 @@ jobs:
       - name: Two windows, one database
         if: matrix.browser == 'chromium'
         run: node scripts/xmtp/two-windows.mjs
+      - name: The signature declined, and the network gone, on the first start
+        run: node scripts/xmtp/refused-start.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
       - name: A second device of the same person
         run: node scripts/xmtp/new-device.mjs | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash

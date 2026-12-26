@@ -45,7 +45,7 @@ describe('crypto format register', () => {
   });
   it('a reader refuses an unknown version instead of guessing', async () => {
     let msg = '';
-    try { await openArchive({ format: 'ledger-chat-archive', v: 2, kdf: 'PBKDF2-SHA256', iterations: 600000, salt: 'AA', iv: 'AA', ciphertext: 'AA' }, 'x'); } catch (e) { msg = (e as Error).message; }
-    expect(msg).not.toBe('');
+    try { await openArchive({ format: 'ledger-chat-archive', v: 3, kdf: 'Argon2id', m: 65536, t: 3, p: 1, salt: 'AA', iv: 'AA', ciphertext: 'AA' }, 'x'); } catch (e) { msg = (e as Error).message; }
+    expect(msg).toBe('This is not a Ledger Chat archive.');
   });
 });

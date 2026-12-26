@@ -2,7 +2,7 @@
 
 Mensajes: que no se pierda ni uno, y pasar a la red propia antes del 1 de febrero de 2027.
 
-Último commit de `main` revisado: `fd2080d` · 25 de diciembre de 2026.
+Último commit de `main` revisado: `a7b80888` · 26 de diciembre de 2026.
 Revisión interna. No sustituye a una auditoría externa.
 
 ## Por dónde voy
@@ -32,14 +32,17 @@ Con números **supuestos** (300.000 personas, 20 mensajes al día), 6,6 GB al d�
 | Id | Gravedad | Qué ve la persona | Estado | Propuesta | Test |
 |---|---|---|---|---|---|
 | C1-001 | Bloqueante | El móvil cierra la app mientras guarda un mensaje y los chats no vuelven a abrirse en ese dispositivo, aunque siguen ahí | Fusionado el 25-dic | #835 | `test/unit/xmtp/db-rollback.test.ts`, `scripts/xmtp/cut-writes.mjs`, `scripts/xmtp/rollback-browser.mjs` |
-| C1-005 | Alto | Si la reparación de C1-001 no podía terminar, el motor arrancaba igual y podía dañar la base sin avisar | Arreglado, pendiente de fusionar | #847 | `test/unit/xmtp/db-lock.test.ts`, `scripts/xmtp/rollback-browser.mjs` |
-| C1-004 | Alto | Un aparato nuevo se quedaba parado en su primer paso desde el 1 de diciembre, y detrás esperaban los demás: añadirlo a los chats y pedir los mensajes anteriores | Arreglado, pendiente de fusionar | #842 | `scripts/xmtp/new-device.mjs`, `test/unit/xmtp/own-installations.test.ts` |
-| C1-006 | Medio | Un mensaje recibido con la app cerrada podía no avisar si detrás llegaba una señal interna entre aparatos | Arreglado, pendiente de fusionar | #842 | `test/unit/chat/delete-revival.test.ts` |
-| C1-007 | Medio | Si el chat no llega a arrancar (por ejemplo, se rechaza la firma), los ficheros quedan ocupados unos 27 s, y «Volver a intentarlo» puede decir que hay otra ventana abierta | Abierto | | |
+| C1-005 | Alto | Si la reparación de C1-001 no podía terminar, el motor arrancaba igual y podía dañar la base sin avisar | Fusionado el 25-dic | #847 | `test/unit/xmtp/db-lock.test.ts`, `scripts/xmtp/rollback-browser.mjs` |
+| C1-004 | Alto | Un aparato nuevo se quedaba parado en su primer paso desde el 1 de diciembre, y detrás esperaban los demás: añadirlo a los chats y pedir los mensajes anteriores | Fusionado el 25-dic | #842 | `scripts/xmtp/new-device.mjs`, `test/unit/xmtp/own-installations.test.ts` |
+| C1-006 | Medio | Un mensaje recibido con la app cerrada podía no avisar si detrás llegaba una señal interna entre aparatos | Fusionado el 25-dic | #842 | `test/unit/chat/delete-revival.test.ts` |
+| C1-007 | Medio | Si el chat no llega a arrancar (por ejemplo, se rechaza la firma), los ficheros quedan ocupados unos 27 s, y «Volver a intentarlo» puede decir que hay otra ventana abierta | Fusionado el 26-dic | #869 | `test/unit/xmtp/start-client.test.ts`, `scripts/xmtp/refused-start.mjs` |
+| C1-009 | Medio | Dos arranques en la misma ventana (cambiar de cuenta deprisa, o salir y volver a entrar mientras cargaba) podían acabar con el chat vacío, como un aparato nuevo, en esa ventana o en una segunda. Lo encontró la segunda lectura de C1-007 | Fusionado el 26-dic | #869 | `test/unit/xmtp/db-lock.test.ts`, `scripts/xmtp/refused-start.mjs` |
+| C1-010 | Bajo | Con la red cayéndose justo después de firmar, el chat volvía a pedir la firma solo, y cada vez podía gastar uno de los diez dispositivos de la cuenta | Fusionado el 26-dic: vuelve a intentarlo la persona. La clave del aparato que se queda a medias la pierde el SDK, no la app | #869 | `test/unit/xmtp/db-lock.test.ts` |
 | C1-002 | Alto | Al cargar un historial largo en la red nueva, el chat no contesta hasta que termina: unos 20 s por cada 1.000 mensajes en un ordenador | Abierto, de XMTP. La app tiene que avisar y dejar hacerlo después | F6 del plan | `scripts/xmtp/history-migration.mjs` |
 | C1-003 | Medio | Un mensaje que estaba sin enviar el día del cambio no saldría nunca | Abierto. Se resuelve en M6 | | |
-| C1-008 | Medio | Al cerrar la ventana de la huella, el chat la pedía otra vez sin explicación, y al cerrarla de nuevo decía que algo había fallado | Arreglado, pendiente de fusionar | textos verdaderos | `test/unit/chat/true-words.dom.test.ts` |
-| C3-022, C3-017, C3-027 | Medio | «Verificada con ZKPassport» a quien no lo está; códigos internos al abrir el chat; frases del servidor en inglés. De los tres sitios pedidos salieron quince | Arreglado, pendiente de fusionar | textos verdaderos | El mismo, y `test/unit/i18n/server-words.dom.test.ts` |
+| C1-008 | Medio | Al cerrar la ventana de la huella, el chat la pedía otra vez sin explicación, y al cerrarla de nuevo decía que algo había fallado | Fusionado el 26-dic | #861 | `test/unit/chat/true-words.dom.test.ts` |
+| C3-022, C3-017, C3-027 | Medio | «Verificada con ZKPassport» a quien no lo está; códigos internos al abrir el chat; frases del servidor en inglés. De los tres sitios pedidos salieron quince | Fusionado el 26-dic | #861 | El mismo, y `test/unit/i18n/server-words.dom.test.ts` |
+| K5 | · | El fichero con la copia de los chats se cierra con Argon2id (64 MiB) en vez de PBKDF2: probar contraseñas en tarjetas gráficas sale mucho más caro. Tarda unos segundos (de 2 a 7, medido aquí) y la pantalla no se para. Los ficheros anteriores se abren. Y un fichero ajeno no puede pedir un trabajo sin fin | Arreglado, pendiente de fusionar | copia con Argon2id | `test/unit/backup/encrypted-archive.test.ts` |
 
 ## Matriz A
 
