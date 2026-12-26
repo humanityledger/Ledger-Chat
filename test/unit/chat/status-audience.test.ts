@@ -128,4 +128,3 @@ describe('the contacts of one account', () => {
     } finally { vi.useRealTimers(); }
   });
 });
-});
