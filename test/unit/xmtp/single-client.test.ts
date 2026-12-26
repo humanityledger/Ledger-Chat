@@ -9,7 +9,7 @@ import { vi } from 'vitest';
 const creates: Array<{ resolve: (c: unknown) => void; reject: (e: unknown) => void }> = [];
 const createSpy = vi.fn(() => new Promise((resolve, reject) => { creates.push({ resolve, reject }); }));
 
-vi.mock('@xmtp/browser-sdk', () => ({ Client: { create: createSpy, canMessage: async () => new Map() } }));
+vi.mock('@xmtp/browser-sdk', () => ({ Client: { create: createSpy }, Utils: class { async init() {} async getInboxIdForIdentifier() { return undefined; } close() {} } }));
 vi.mock('@/lib/xmtp/wallet-kind', () => ({
   detectWalletKind: async () => ({ type: 'EOA' }),
   isPlainEcdsa: () => true,

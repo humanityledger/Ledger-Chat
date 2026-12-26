@@ -19,7 +19,7 @@ vi.mock('ethers', async (real) => {
   class JsonRpcProvider { constructor(url: string) { asked(url); } getBalance = async () => 0n; }
   return { ...m, JsonRpcProvider, ethers: { ...m.ethers, JsonRpcProvider } };
 });
-vi.mock('@xmtp/browser-sdk', () => ({ Client: { create, canMessage: async () => new Map() } }));
+vi.mock('@xmtp/browser-sdk', () => ({ Client: { create }, Utils: class { async init() {} async getInboxIdForIdentifier() { return undefined; } close() {} } }));
 vi.mock('@/lib/xmtp/wallet-kind', () => ({ detectWalletKind: detect, isPlainEcdsa: () => true, SCW_CHAINS: [], COUNTERFACTUAL_DEFAULT_CHAIN: 8453 }));
 
 beforeEach(() => { vi.resetModules(); vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear(); document.cookie = 'wagmi.recentConnectorId=; path=/; max-age=0'; window.history.replaceState(null, '', '/chat'); });

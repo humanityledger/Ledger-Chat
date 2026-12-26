@@ -9,7 +9,7 @@ import fs from 'node:fs';
  * installation, which is outside every encrypted community until somebody lets it in.
  */
 const create = vi.fn(async (_signer: unknown, _options: Record<string, unknown>) => ({ inboxId: 'inbox', installationId: 'inst', conversations: {}, close: () => {} }));
-vi.mock('@xmtp/browser-sdk', () => ({ Client: { create, canMessage: async () => new Map() } }));
+vi.mock('@xmtp/browser-sdk', () => ({ Client: { create }, Utils: class { async init() {} async getInboxIdForIdentifier() { return undefined; } close() {} } }));
 vi.mock('@/lib/xmtp/wallet-kind', () => ({ detectWalletKind: async () => ({ type: 'EOA' }), isPlainEcdsa: () => true, SCW_CHAINS: [], COUNTERFACTUAL_DEFAULT_CHAIN: 8453 }));
 
 const ADDR = '0x' + 'd'.repeat(40);

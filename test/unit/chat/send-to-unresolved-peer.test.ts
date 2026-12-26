@@ -7,7 +7,8 @@ import { vi } from 'vitest';
  * Ethereum address. These chats now reach the same conversation.
  */
 vi.mock('@xmtp/browser-sdk', () => ({
-  Client: { canMessage: async () => new Map(), inboxStateFromInboxIds: async () => [] },
+  Client: {},
+  Utils: class { async init() {} async getInboxIdForIdentifier() { return undefined; } close() {} },
 }));
 
 const INBOX = '71e71fd9' + 'c'.repeat(52) + '8f34';

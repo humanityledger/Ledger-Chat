@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 
 vi.mock('@xmtp/browser-sdk', () => ({
-  Client: { canMessage: async () => new Map() },
+  Client: {},
+  Utils: class { async init() {} async getInboxIdForIdentifier() { return undefined; } close() {} },
 }));
 
 import { publishStateLine, reportPublishState } from '@/lib/xmtp/client';

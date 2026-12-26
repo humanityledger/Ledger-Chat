@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('@xmtp/browser-sdk', () => ({
-  Client: { canMessage: async (ids: { identifier: string }[]) => new Map(ids.map((i) => [i.identifier, true])) },
+  Client: {},
+  Utils: class { async init() {} async getInboxIdForIdentifier() { return 'inbox'; } close() {} },
 }));
 
 const ME = '0x1111111111111111111111111111111111111111';
