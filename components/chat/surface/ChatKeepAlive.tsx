@@ -15,9 +15,14 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useActivities } from '@/lib/activities/store';
 import dynamic from 'next/dynamic';
 import { retryImport } from '@/lib/errors/retry-import';
+import { ChatOpening } from '@/components/layout/ChatOpening';
 
 // Loaded only when the chat is actually mounted: other routes parse 0 bytes of the chat bundle.
-const ChatSurface = dynamic(() => retryImport(() => import('./ChatSurface')).then(m => ({ default: m.ChatSurface })), { ssr: false });
+const ChatSurface = dynamic(() => retryImport(() => import('./ChatSurface')).then(m => ({ default: m.ChatSurface })), {
+  ssr: false,
+  // In the server's own HTML, so the first thing painted is the list in still blocks and not an empty page.
+  loading: () => <ChatOpening />,
+});
 
 export function ChatKeepAlive() {
   const pathname = usePathname() ?? '/';
