@@ -88,7 +88,7 @@ describe('in the chat', () => {
     const first = start.indexOf('await ');
     expect(start.slice(first, first + 60)).toContain('await navigator.mediaDevices.getUserMedia(');
     expect(start.indexOf('setCallPreparing(prep)')).toBeLessThan(first);
-    expect(start).toMatch(/finally \{ prepared\(\); \}/);
+    expect(start).toMatch(/finally \{ prepared\(\);/);
   });
   it('cancelling before it is dialled sends nothing', () => {
     expect(between('const cancelPreparing = () => {', '\n  };')).not.toMatch(/executeSend|sendDirectHangup/);

@@ -57,6 +57,46 @@ Offers, answers, declines and hang-ups carry the id of their call, and `lib/call
 belongs to a finished call away from the next one: a declined call does not ring again when its message
 arrives, and a late hang-up does not end the call that came after it.
 
+### Who is on the other side, and the second encryption (26 Dec 2026)
+
+WebRTC encrypts every call (DTLS-SRTP), with certificates the two browsers make and the signalling server
+passes on. So whoever controls that server, or takes someone's id on it first, could put a certificate of
+their own. And its key exchange is an elliptic curve in most browsers: a recording made today could be opened
+the day a large quantum computer exists. `lib/calls/seal` closes both between two apps that have it:
+
+1. The offer, a chat message (end-to-end encrypted, signed by the device), carries the fingerprint of the
+   caller's certificate, 32 secret bytes, and public keys made for this call (P-256 and X-Wing, that is X25519
+   with ML-KEM-768).
+2. The person who answers replies on the connection itself, before anything else is said on it, with a second
+   secret sealed to those keys and a proof made with both. The caller checks it against the certificate it
+   really sees, and answers with its own proof.
+3. Then every frame of voice, picture and shared screen is sealed before the browser sends it and opened after
+   it arrives, in SFrame format (RFC 9605, AES-256-GCM), with a key for each stream and direction.
+
+| What happens | What the call does |
+|---|---|
+| The certificate or the proof is of someone else | It ends, and says why |
+| The signalling server changes the name of the call in the dial | The name is not signed, so it decides nothing. The certificate is compared with those in the offers that person signed in the last minute; their next offer is waited for 4 s, in case they loaded the page again, and then the call goes to the device that signed the last one |
+| Two of their devices answer | The first whose proof holds stays. The connection with the other is closed |
+| Someone answers for them and passes for an older app | It ends when the signed answer of the person arrives and names another certificate, some 4 s later. Until then that someone hears the caller |
+| The other app is older, or its browser cannot do it | It goes on as before, on DTLS-SRTP. The call settings do not say otherwise |
+| Safari or Firefox on either side | Who is there is confirmed; the second encryption is not used until it has been tested on real devices |
+| The offer arrives after answering | The call starts as before and is sealed when the offer comes |
+| The network changes, or a camera or a screen is added | The new connection is sealed from its first frame. A connection with another certificate is not answered |
+
+The microphone and the camera are held back until both have the keys (about one round trip), and for 1.5 s at
+most; what the other side sends in clear meanwhile is still heard. `NEXT_PUBLIC_CALL_SEAL=0` turns all of this off, `20%` leaves it for one in five accounts.
+
+What it does not do:
+
+- An older app cannot prove who it is. Someone who took its place, or who answers for a person that never does,
+  would be noticed only by what is missing: the call settings do not say the device is confirmed.
+- The proofs rest on the signatures of the chat, which are not post-quantum: they protect recordings made
+  today, not a call attacked by someone who already has a quantum computer.
+- The first bytes of each picture stay readable (its size, and whether it is a complete one), because the
+  browser needs them to cut it into packets (`lib/calls/seal/codec.ts`). So do the size and the time of each packet.
+- It has had no external review.
+
 ### Weak networks (3G, the edge of coverage)
 
 The browser lowers the picture by itself, and does it well down to a good 3G. Below that, each side
@@ -215,9 +255,8 @@ Measured on one machine with two processors (`scripts/load/signalling.mjs`, 26 D
 ## Known limits
 
 - PeerJS peer ids are derived from the account address and are not authenticated by the signalling
-  server: someone who registers another person's id first could receive a call meant for them
-  (the media stays encrypted, but to the wrong endpoint). Binding the DTLS fingerprint to the XMTP
-  identity would close this; it is not done yet.
+  server: someone who registers another person's id first can receive the direct ring meant for them. Between
+  two apps with `lib/calls/seal` that person is found out and the call ends; with an older app it is not.
 - Group calls are separate (community calls) and not covered here.
 - Phone and tablet browsers (iOS, most Android) have no screen capture for web pages: the share
   button is shown only where `getDisplayMedia` exists on a computer. On a Mac the browser itself needs

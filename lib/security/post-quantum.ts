@@ -52,7 +52,7 @@ export interface PqLayer {
   mitigation?: string;
 }
 
-export const PQ_INVENTORY_DATE = '2026-12-24';
+export const PQ_INVENTORY_DATE = '2026-12-26';
 
 export const PQ_LAYERS: PqLayer[] = [
   {
@@ -104,6 +104,15 @@ export const PQ_LAYERS: PqLayer[] = [
     today:
       'Your passkey gives a secret made with HMAC-SHA-256, which a quantum computer does not threaten. The account key derived from it signs with secp256k1, and the keys of the private wallet are derived from one of those signatures. Whoever could compute a secp256k1 private key from its signatures could sign in as you and open that wallet.',
     verified: '`lib/g8/passkeyAccount.ts` and `lib/aztec/wallet/keys.ts`. Our server never relies on the P-256 signature of a passkey: no route reads one.',
+  },
+  {
+    id: 'calls',
+    layer: 'Voice and video calls',
+    primitives: 'DTLS-SRTP; and SFrame with AES-256-GCM under keys from X25519, P-256 and ML-KEM-768',
+    status: 'classical-harvestable',
+    owner: 'Ledger Chat',
+    today: 'Between two recent apps on Chrome, Edge or Android, voice, picture and shared screen carry a second encryption with hybrid post-quantum keys made for that call. With Safari, Firefox or an older app on either side a call has only the browser\'s own encryption, so the layer as a whole is still counted as open to recording.',
+    verified: 'Official vectors of RFC 9605 for the format, and calls between two real Chrome browsers (`scripts/ui/calls-two-person.mjs`): without the key the picture does not open. Not yet on real phones.',
   },
   {
     id: 'aztec-notes',

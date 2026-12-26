@@ -19,6 +19,9 @@
  * opens for one key, one request and one purpose. Keys are used once and live in memory only.
  *
  * There is one format and no negotiation: nothing here accepts the old P-256-only messages.
+ *
+ * Third use, 26 Dec 2026: the two devices of a call (lib/calls/seal/agreement.ts), always together with a
+ * secret sent in their encrypted chat.
  */
 const P256 = { name: 'ECDH', namedCurve: 'P-256' } as const;
 const P256_PUB = 65;

@@ -15,11 +15,15 @@
  *     __CALL_OFFER__:<peerId>:<kind>:<callId>    __CALL_ANSWER__:<peerId>:<callId>
  *     __CALL_DECLINE__:<callId>                  __CALL_HANGUP__:<callId>
  *   v2 (T2): call id and the sender's creation time, so a signal published late can be told apart
- *     __CALL_<TYPE>__:v2:<callId>:<createdAtMs>[:<peerId>[:<kind>]]
+ *     __CALL_<TYPE>__:v2:<callId>:<createdAtMs>[:<peerId>[:<kind>]][:<seal>]
  *
  * Since 26 Dec 2026 offers, answers, declines and hang-ups are sent with the call id at the end: every
  * client reads that shape since 18 Dec (lib/calls/call-ids.ts says what it is for). An end signal carries
  * the id only when the offer of that call had one.
+ *
+ * An offer goes out as v2 when the call can be sealed: its last field says whose certificate to expect and
+ * how to agree on the keys (lib/calls/seal). Clients read v2 offers since 18 Dec too and ignore what follows
+ * the media word. The answer to such an offer is v2 as well.
  *
  * Pure: no React, no XMTP.
  */
@@ -37,6 +41,8 @@ export interface ParsedCallSignal {
   callId?: string;
   /** When the sender created the signal, by its own clock (v2 only). */
   createdAtMs?: number;
+  /** v2 offers and answers of a call that can be sealed: its last field, still written (lib/calls/seal/agreement.ts). */
+  seal?: string;
   /** The emoji of a reaction. */
   emoji?: string;
   /** Which shape it came in. */
@@ -60,6 +66,13 @@ export const PEER_ID = /^[A-Za-z0-9_-]{1,64}$/;
 /** Call ids: random, 8 to 64 url-safe characters. */
 export const CALL_ID = /^[A-Za-z0-9_-]{8,64}$/;
 const MEDIA = /^(audio|video)$/;
+const SEAL = /^[A-Za-z0-9_-]{40,2400}$/;
+/**
+ * The creation time of the offers and answers we send: none. A reader takes the earlier of this time and the
+ * network's, and this one comes from a phone whose clock may be minutes behind: its calls would arrive "old"
+ * and not ring. The year 2100 leaves the network's time, as in the legacy shape.
+ */
+const NO_CLOCK_MS = 4_102_444_800_000;
 
 /** True for any call signal (not the call-log lines the chat stores, '__CALL_LOG__…'). */
 export function isCallSignalText(content: unknown): content is string {
@@ -91,14 +104,14 @@ export function parseCallSignal(content: unknown): ParsedCallSignal | null {
     if (!callId || !CALL_ID.test(callId) || !Number.isFinite(createdAtMs) || createdAtMs <= 0) return null;
     const base: ParsedCallSignal = { type, callId, createdAtMs, version: 'v2' };
     if (type === 'offer') {
-      const [peerId, kind] = tail;
+      const [peerId, kind, seal] = tail;
       if (!peerId || !PEER_ID.test(peerId) || !kind || !MEDIA.test(kind)) return null;
-      return { ...base, peerId, kind: kind as CallMedia };
+      return { ...base, peerId, kind: kind as CallMedia, ...(seal && SEAL.test(seal) ? { seal } : {}) };
     }
     if (type === 'answer') {
-      const [peerId] = tail;
+      const [peerId, seal] = tail;
       if (!peerId || !PEER_ID.test(peerId)) return null;
-      return { ...base, peerId };
+      return { ...base, peerId, ...(seal && SEAL.test(seal) ? { seal } : {}) };
     }
     return tail.length === 0 ? base : null;
   }
@@ -125,8 +138,10 @@ export function parseCallSignal(content: unknown): ParsedCallSignal | null {
 
 // ── What we send ─────────────────────────────────────────────────────────────
 const tail = (callId: string | undefined) => (callId && CALL_ID.test(callId) ? `:${callId}` : '');
-export const callOfferText = (o: { peerId: string; kind: CallMedia; callId?: string }) => `__CALL_OFFER__:${o.peerId}:${o.kind}${tail(o.callId)}`;
-export const callAnswerText = (o: { peerId: string; callId?: string }) => `__CALL_ANSWER__:${o.peerId}${tail(o.callId)}`;
+export const callOfferText = (o: { peerId: string; kind: CallMedia; callId?: string; seal?: string }) =>
+  (o.callId && o.seal ? `__CALL_OFFER__:v2:${o.callId}:${NO_CLOCK_MS}:${o.peerId}:${o.kind}:${o.seal}` : `__CALL_OFFER__:${o.peerId}:${o.kind}${tail(o.callId)}`);
+export const callAnswerText = (o: { peerId: string; callId?: string; seal?: string }) =>
+  (o.callId && o.seal ? `__CALL_ANSWER__:v2:${o.callId}:${NO_CLOCK_MS}:${o.peerId}:${o.seal}` : `__CALL_ANSWER__:${o.peerId}${tail(o.callId)}`);
 export const callEndText = (type: 'hangup' | 'decline', callId?: string) => `__CALL_${type === 'hangup' ? 'HANGUP' : 'DECLINE'}__${tail(callId)}`;
 
 /** Shorthands for the readers that only need the type. */

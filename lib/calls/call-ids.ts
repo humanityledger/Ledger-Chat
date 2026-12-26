@@ -57,6 +57,9 @@ export class EndedCalls {
     return true;
   }
 
+  /** A call of this name was here, and it is over. */
+  isOver(callId: string | undefined): boolean { return !!callId && this.ids.has(callId); }
+
   /** An offer of a call that is already over here: it does not ring. */
   offerIsOver(o: { peer: string; callId?: string; now: number }): boolean {
     if (o.callId) return this.ids.has(o.callId);

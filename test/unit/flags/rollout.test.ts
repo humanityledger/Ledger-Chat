@@ -60,7 +60,7 @@ describe('rollout flags', () => {
   });
 
   it('buckets are pinned: changing the hash, the format or a salt would reshuffle people mid-rollout', () => {
-    expect(ROLLOUT_SALT).toEqual({ nativeHistory: 'xmtp-native-history-v1', eventsSse: 'events-sse-v1', callAdapt: 'call-adapt-v1' });
+    expect(ROLLOUT_SALT).toEqual({ nativeHistory: 'xmtp-native-history-v1', eventsSse: 'events-sse-v1', callAdapt: 'call-adapt-v1', callSeal: 'call-seal-v1' });
     const pinned: Array<[string, number, number]> = [['inbox-1', 83, 30], ['inbox-2', 2, 11], ['A1B2C3', 31, 16]];
     for (const [k, nh, sse] of pinned) {
       expect(rolloutBucket(k, ROLLOUT_SALT.nativeHistory), k).toBe(nh);
