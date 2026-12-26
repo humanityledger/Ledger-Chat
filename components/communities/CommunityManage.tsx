@@ -1298,6 +1298,7 @@ function ChannelSync({ groupId, community, xmtpClient, me, onReplaced }: { group
     try {
       const made = await restoreChannelGroup({ client: xmtpClient, communityId: String(community?.id ?? ''), oldGroupId: groupId, me, headers: {}, replace: true });
       if (!made.ok) { toast.error(t(made.error)); return; } // its own sentences, or one of the server's that a person can read
+      if (!made.restored && made.groupId === groupId) { toast.error(t('The encrypted group could not be updated now. It is retried when the community opens.')); return; }
       setApart(false);
       if (made.restored) toast.success(t('The channel was restored. Every member can post again.'));
       await onReplaced();

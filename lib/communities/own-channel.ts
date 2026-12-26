@@ -6,7 +6,7 @@
  * What counts is who runs the group: the owner of the community is in it, as its super admin (they made it) or as an admin (an
  * admin made it, and grantAdmins of lib/communities/mls.ts named them). Only a super admin can change those two lists. The name
  * and the description do not count, because any member can change them, and neither does being on a list without being in the
- * group, because someone taken out stays on it. Seen with the real engine: docs/audit/VERIFICATION_2026-12-26_SOLO_LO_APROBADO.md.
+ * group, because someone taken out stays on it. Seen with the real engine: docs/audit/VERIFICATION_2026-12-26_GRUPO_DE_LA_COMUNIDAD.md.
  *
  * Until the owner is named, the device that made a channel for a community knows it did, and goes on.
  */

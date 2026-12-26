@@ -116,6 +116,23 @@ describe('its own channel works as always', () => {
     g.sync = async () => {};
     expect(await restoreChannel(far.client, far.G, c, A(2), true)).toMatchObject({ reachable: false, apart: true });
   });
+  it('and a network that never answers is not a yes', async () => {
+    vi.useFakeTimers();
+    try {
+      const d = device([2, 3], { supers: [3] }), c = community(d.G, 2, [2, 3]);
+      ((await d.client.conversations.getConversationById(d.G)) as Record<string, unknown>).sync = () => new Promise(() => {});
+      const asked = restoreChannelGroup({ client: d.client, communityId: 'c1', oldGroupId: d.G, me: A(2), headers: {}, replace: true, fetchImpl: (async () => Response.json({ community: c })) as unknown as typeof fetch });
+      await vi.advanceTimersByTimeAsync(12_100);
+      expect(await asked).toEqual({ ok: true, groupId: d.G, restored: false });
+    } finally { vi.useRealTimers(); }
+  });
+  it.each([[true, 'has the group and may not touch it'], [false, 'does not have the group']])('an admin whose device lets nobody in hears it (%s: it %s)', async (has) => {
+    const d = device([2, 3], { supers: [3] }), c = community(d.G, 2, [2, 4]), told: unknown[] = [];
+    if (!has) d.client.conversations.getConversationById = async () => null;
+    const f = (async () => Response.json({ community: c })) as unknown as typeof fetch;
+    await syncCommunitiesMlsMembership(d.client, A(2), f, 0, true, new Set(['c1']), (x) => { told.push(x); });
+    expect(told).toEqual([{ id: 'c1', name: '', apart: has }]);
+  });
   it('a channel nobody can run is made again only when the person asks', async () => {
     const d = device([2, 3], { supers: [3] }), c = community(d.G, 2, [2, 3]);
     const f = (async (_u: string, init?: RequestInit) => Response.json(init?.method === 'PATCH' ? { ok: true } : { community: c })) as unknown as typeof fetch;

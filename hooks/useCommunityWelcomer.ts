@@ -31,7 +31,7 @@ const HIDDEN_EVERY_MS = 60_000;
 export const WAITING_EVERY_MS = 4_000;
 export const WAITING_HIDDEN_EVERY_MS = 20_000;
 
-export function useCommunityWelcomer(client: unknown, address: string | null | undefined, onLocked?: (c: { id: string; name: string }) => void): void {
+export function useCommunityWelcomer(client: unknown, address: string | null | undefined, onLocked?: (c: { id: string; name: string; apart?: boolean }) => void): void {
   const locked = useRef(onLocked);
   locked.current = onLocked;
   useEffect(() => {
@@ -44,7 +44,7 @@ export function useCommunityWelcomer(client: unknown, address: string | null | u
     let lastRun = 0;
     let someoneWaiting = false;
     const told = new Set<string>();
-    const outside = async (c: { id: string; name: string }) => {
+    const outside = async (c: { id: string; name: string; apart?: boolean }) => {
       if (stopped || told.has(c.id)) return;
       const res = await fetch(`/api/chat/communities/welcome-queue?communityId=${encodeURIComponent(c.id)}`, { credentials: 'include', cache: 'no-store' }).catch(() => null);
       const d = res?.ok ? await res.json().catch(() => null) : null;

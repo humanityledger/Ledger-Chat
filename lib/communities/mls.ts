@@ -441,8 +441,11 @@ export async function syncCommunitiesMlsMembership(
   force = false,
   /** Communities where someone is waiting for access (welcome-queue): send them a capsule too. */
   capsuleFor?: ReadonlySet<string>,
-  /** This account owns or administers a community where someone waits, and this device is outside every channel. */
-  onOutside?: (c: { id: string; name: string }) => void,
+  /**
+   * This account owns or administers a community where someone waits, and this device can let nobody into any channel: it is outside,
+   * or it is inside one that the owner does not run (`apart`), which is made again in Manage.
+   */
+  onOutside?: (c: { id: string; name: string; apart?: boolean }) => void,
 ): Promise<Set<string>> {
   const me = (myAddress || '').trim().toLowerCase();
   const cached = mlsKnownGroupIds.get(me) ?? new Set<string>();
@@ -507,7 +510,8 @@ export async function syncCommunitiesMlsMembership(
               }).catch(() => null);
               const said = Object.values(outcomes);
               if (isAdmin && said.length && said.every((o) => o === 'outside')) {
-                onOutside?.({ id: String(summary.id), name: typeof full.name === 'string' ? full.name : '' });
+                const here = await Promise.all(Object.keys(outcomes).map((gid) => resolveGroupForClient(client, gid).catch(() => null)));
+                onOutside?.({ id: String(summary.id), name: typeof full.name === 'string' ? full.name : '', apart: here.some(Boolean) });
               }
               for (const [gid, o] of Object.entries(outcomes)) {
                 if (o !== 'outside') await sendHistoryCapsule(client, me, String(summary.id), gid).catch(() => 0);
@@ -583,6 +587,7 @@ export type RestoreResult =
  * channel at it on the server with a compare-and-set on the old id. If another admin restored it
  * first, their group is returned. Posts of the old group stay on devices that still have it.
  */
+const RECREATE_ASK_MS = 12_000;
 export async function restoreChannelGroup(opts: {
   client: any;
   communityId: string;
@@ -603,7 +608,9 @@ export async function restoreChannelGroup(opts: {
   const full = d?.community ?? d;
   if (opts.replace) {
     // Only when it is certain, just after asking the network: the posts of a healthy channel must never be left behind.
-    const fresh = !!old && (await Promise.resolve(old.sync?.()).then(() => true, () => false));
+    // One operation of the group at a time, and no answer in time is the same as not knowing.
+    const asked = !!old && runGroupSerial(opts.oldGroupId, async () => { await old.sync?.(); return true; });
+    const fresh = !!asked && (await Promise.race([asked.catch(() => false), new Promise<false>((no) => setTimeout(() => no(false), RECREATE_ASK_MS))]));
     if (!fresh || (await channelState(old, full ?? {})) !== 'no') return { ok: true, groupId: opts.oldGroupId, restored: false };
   }
   const target = String(opts.oldGroupId).toLowerCase();

@@ -21,14 +21,16 @@ Por eso no cuentan ni el nombre, ni la descripción, ni la fecha del grupo.
 ## Evidencia
 - Pruebas nuevas: `own-group` y `group-in-use`. Cada condición nueva, quitada una a una (18): siempre cae una prueba, menos una defensa que no cambia el resultado.
 
-## Lo que encontraron dos vueltas de una segunda lectura, y quedó arreglado
+## Lo que encontraron tres vueltas de una segunda lectura, y quedó arreglado
 - La primera versión se fiaba del nombre y la descripción, y eso dejaba a un miembro evitar su expulsión.
 - El historial salía por otro camino sin hacer la pregunta.
 - La pantalla de gestión ofrecía rehacer un canal sano cuando el dispositivo no lo podía leer. Ahora hace falta un «no» seguro, recién preguntado a la red.
 - Un fallo de red al buscar a alguien quitaba al dueño de la lista de administradores.
+- El aviso a quien administra decía que nadie tenía el canal, y abrir la comunidad no ofrecía rehacerlo. Ahora dice lo que pasa y dónde se arregla.
+- Rehacer un canal esperaba a la red sin límite. Ahora, doce segundos.
 
 ## Lo que se nota
-Un canal cuyo dueño no lo lleva se queda como está: nadie entra ni sale hasta que un administrador lo rehace. Pasa si el dueño borró su cuenta y la comunidad pasó a un miembro que no era administrador. Las entradas anteriores se quedan en los dispositivos que las tienen.
+Un canal cuyo dueño no lo lleva se queda como está: nadie entra ni sale hasta que un administrador lo rehace. Pasa si el dueño borró su cuenta y la comunidad pasó a un miembro que no era administrador, o si un administrador creó el canal y no se llegó a nombrar al dueño. A quien administra se le avisa y se le dice dónde. Las entradas anteriores se quedan en los dispositivos que las tienen.
 
 ## No verificado
 - Dos teléfonos reales y la red de producción.
