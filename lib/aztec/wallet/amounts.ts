@@ -49,8 +49,8 @@ export function formatUnits(units: bigint, decimals: number, maxFraction = 6): s
 export function amountTextProblem(text: string): string | null {
   const t = text.trim();
   if (!t) return null;
-  if ((t.match(/[.,]/g) ?? []).length > 1) return 'Use one decimal point and no thousand separators, such as 1000.5.';
-  if (/^[1-9]\d{0,2}[.,]\d{3}$/.test(t)) return 'Write a thousand as 1000, and decimals with a point, such as 1.5.';
+  if ((t.match(/[.,]/g) ?? []).length > 1) return AMOUNT_SAYS.separators;
+  if (/^[1-9]\d{0,2}[.,]\d{3}$/.test(t)) return AMOUNT_SAYS.thousand;
   return null;
 }
 
@@ -59,4 +59,40 @@ export function parseAmountText(text: string, decimals: number): bigint {
   const unclear = amountTextProblem(text);
   if (unclear) throw new Error(unclear);
   return parseUnits(text.trim().replace(',', '.'), decimals);
+}
+
+/** Why typed text is not an amount, as the forms say it. test/unit/payments/typed-amount.test.ts checks that each one has its four translations. */
+export const AMOUNT_SAYS = {
+  separators: 'Use one decimal point and no thousand separators, such as 1000.5.',
+  thousand: 'Write a thousand as 1000, and decimals with a point, such as 1.5.',
+  form: 'Enter an amount such as 10 or 0.5.',
+  decimals: 'Too many decimals: {n} at most.',
+  large: 'That amount is too large.',
+} as const;
+
+export interface TypedAmount {
+  /** Base units to send, or null: there is nothing to send. */
+  units: bigint | null;
+  /** The same number with a point, for the button, the wallet's text and the message in the chat: never the text as it was typed. */
+  text: string;
+  /** Why not, to be shown under the field, with its values. Null too when nothing, or still a zero, is typed. */
+  problem: { says: string; vars?: { n: number } } | null;
+}
+
+/**
+ * What a person typed as an amount, read in one way by every form that signs with an Ethereum wallet (26 Dec 2026): the same rule as the
+ * private wallet's. Each had its own reader before, and "1,000" or "1.000", a thousand for half of the world, was one; viem's reader also
+ * rounds the decimals that a token does not have, so the amount signed was not the one on the screen.
+ */
+export function typedAmount(text: string, decimals: number): TypedAmount {
+  const typed = text.trim().replace(/[.,]$/, ''); // "1." is somebody still typing
+  const no = (says: string | null, vars?: { n: number }): TypedAmount => ({ units: null, text: typed, problem: says === null ? null : { says, ...(vars && { vars }) } });
+  if (!typed) return no(null);
+  const unclear = amountTextProblem(text); // with that last mark: "1,5," has two
+  if (unclear) return no(unclear);
+  const plain = typed.replace(',', '.');
+  if (!AMOUNT_RE.test(plain) || /^0\d/.test(plain)) return no(AMOUNT_SAYS.form);
+  if ((plain.split('.')[1] ?? '').length > decimals) return no(AMOUNT_SAYS.decimals, { n: decimals });
+  if (/^[0.]+$/.test(plain)) return no(null);
+  try { return { units: parseUnits(plain, decimals), text: plain, problem: null }; } catch { return no(AMOUNT_SAYS.large); }
 }

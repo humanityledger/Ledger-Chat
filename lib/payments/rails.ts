@@ -65,17 +65,6 @@ export function checkEvmSend(i: EvmSendInput): RailCheck & { maxNative?: bigint 
   return { ok: true };
 }
 
-/** Parses a decimal amount into base units; null when malformed. Never throws (no exponent, no sign). */
-export function parseAmount(text: string, decimals: number): bigint | null {
-  const t = text.trim();
-  const m = /^(\d+)(?:\.(\d*))?$/.exec(t);
-  if (!m) return null;
-  const frac = m[2] ?? '';
-  if (frac.length > decimals) return null;
-  const units = BigInt(m[1] + frac.padEnd(decimals, '0'));
-  return units;
-}
-
 // ─── Private rail (Aztec) ───────────────────────────────────────────────────
 
 export interface PrivateRailInput {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { checkEvmSend, checkPrivateRail, gasReserve, invoicePayee, parseAmount } from '@/lib/payments/rails';
+import { checkEvmSend, checkPrivateRail, gasReserve, invoicePayee } from '@/lib/payments/rails';
 
 const ME = '0x' + '11'.repeat(20);
 const YOU = '0x' + '22'.repeat(20);
@@ -29,13 +29,6 @@ describe('public rail (Ethereum)', () => {
     expect(checkEvmSend({ ...base, kind: 'native', amount: 1n, ethBalance: 10n ** 18n, walletChainId: 8453 })).toMatchObject({ ok: false });
     expect(checkEvmSend({ ...base, kind: 'native', amount: 1n, ethBalance: 10n ** 18n, recipient: '0x' + '0'.repeat(40) })).toMatchObject({ ok: false });
     expect(checkEvmSend({ ...base, kind: 'native', amount: 1n, ethBalance: 10n ** 18n, recipient: ME })).toMatchObject({ ok: false });
-  });
-
-  it('parses amounts without floats, exponents or signs', () => {
-    expect(parseAmount('1.5', 6)).toBe(1_500_000n);
-    expect(parseAmount('0.1', 18)).toBe(10n ** 17n);
-    expect(parseAmount('1.', 6)).toBe(1_000_000n);
-    for (const bad of ['1e3', '-1', '', '.', '1.2345678', 'abc']) expect(parseAmount(bad, 6)).toBeNull();
   });
 });
 

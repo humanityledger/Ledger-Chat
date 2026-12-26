@@ -25,7 +25,8 @@ import { AlertTriangle, ArrowRight, CheckCircle2, Clock, ExternalLink, Fuel, Loa
 import { useAccount, useBalance, useChainId, useDisconnect, usePublicClient, useReadContract, useSwitchChain, useWalletClient } from 'wagmi';
 import { useWalletWindow } from '@/lib/wallet/walletWindow';
 import { fundingLinks, selfFundLink } from '@/lib/aztec/fund-links';
-import { formatUnits, parseUnits } from 'viem';
+import { formatUnits } from 'viem';
+import { typedAmount } from '@/lib/aztec/wallet/amounts';
 import { toast } from 'sonner';
 
 import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
@@ -139,15 +140,7 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
     }
   }, [ready, state.aztecAddress]);
 
-  const units = useMemo(() => {
-    if (decimals === undefined || !/^\d+(\.\d+)?$/.test(amount.trim())) return null;
-    try {
-      const u = parseUnits(amount.trim(), decimals);
-      return u > 0n ? u : null;
-    } catch {
-      return null;
-    }
-  }, [amount, decimals]);
+  const typed = useMemo(() => (decimals === undefined ? null : typedAmount(amount, decimals)), [amount, decimals]), units = typed?.units ?? null;
 
   const held = typeof aztecUnits === 'bigint' ? aztecUnits : 0n;
   // Only a balance actually read says "too much": with no wallet connected there is nothing to compare.
@@ -273,11 +266,13 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
             autoComplete="off"
             placeholder="0.0"
             value={amount}
-            onChange={(e) => setAmount(e.target.value.replace(',', '.'))}
+            onChange={(e) => setAmount(e.target.value)}
+            aria-invalid={typed?.problem ? true : undefined}
             disabled={busy}
             className="flex-1 min-h-[44px] rounded-2xl bg-[#F9F3EA] border border-[#E8E8E6] px-4 text-[16px] font-mono tabular-nums text-[#141900] outline-none focus:border-[#141900]"
           />
         </div>
+        {typed?.problem && <p className="mt-1.5 text-[13px] text-[#C0362C]" role="alert">{t(typed.problem.says, typed.problem.vars)}</p>}
         {tooMuch && <p className="mt-1.5 text-[13px] text-[#C0362C]">{t("That is more AZTEC than your Ethereum wallet holds.")}</p>}
         {minWhole && state.phase === 'needs-fee-juice' && (
           <p className={`mt-1.5 text-[14px] leading-snug ${tooSmall ? 'text-[#C0362C]' : 'text-[#4b4f3b]'}`}>{t("Add at least {0} in one deposit: creating your account must be able to cover its maximum network fee. Only the gas used is charged; the rest stays as Fee Juice for your next payments. The Ethereum fee for the deposit is the same whatever the amount.", { 0: <strong>{t("{minWhole} AZTEC", { minWhole })}</strong> })}</p>
@@ -285,7 +280,7 @@ export function FeeJuiceStation({ userAddress }: { userAddress: string }) {
       </div>
 
       {!isConnected ? (
-        <AddAztecOptions minWhole={minWhole} amount={amount} onConnect={() => openWalletModal({ view: 'Connect' }).catch((e) => toast.error(t(humanError(e))))} onLook={lookQuietly} onRecover={recover} recovering={recovering} />
+        <AddAztecOptions minWhole={minWhole} amount={units && typed ? typed.text : ''} onConnect={() => openWalletModal({ view: 'Connect' }).catch((e) => toast.error(t(humanError(e))))} onLook={lookQuietly} onRecover={recover} recovering={recovering} />
       ) : wrongChain ? (
         <button
           type="button"
@@ -468,7 +463,7 @@ function AddAztecOptions({ minWhole, amount, onConnect, onLook, onRecover, recov
   const [linkError, setLinkError] = useState<string | null>(null);
   const [watching, setWatching] = useState(false);
   const [copied, setCopied] = useState(false);
-  const want = (amount.trim() && /^\d+(\.\d+)?$/.test(amount.trim()) ? amount.trim() : minWhole) ?? null;
+  const want = (amount || minWhole) ?? null;
   const phone = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') && !(window as any).ethereum;
 
   useEffect(() => {

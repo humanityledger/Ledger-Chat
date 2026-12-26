@@ -18,7 +18,8 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, ExternalLink, Fuel, Loader2 } from 'lucide-react';
 import { useAccount, useChainId, usePublicClient, useReadContract, useSwitchChain, useWalletClient } from 'wagmi';
 import { useWalletWindow } from '@/lib/wallet/walletWindow';
-import { formatUnits, parseUnits } from 'viem';
+import { formatUnits } from 'viem';
+import { typedAmount } from '@/lib/aztec/wallet/amounts';
 import { AZTEC_WALLET_CONFIG, networkLabel } from '@/lib/aztec/wallet/config';
 import { SPONSOR_SECRET_INDEX, humanError } from '@/lib/aztec/wallet/client';
 import { bridgeFeeJuice, ERC20_ABI, l1ClientsFromViem, pinnedFeeJuice, type BridgeStep } from '@/lib/aztec/fee-juice';
@@ -62,10 +63,7 @@ export function FeeSponsor() {
   const [error, setError] = useState<string | null>(null);
   const busyRef = useRef(false);
 
-  const units = useMemo(() => {
-    if (!/^\d+(\.\d+)?$/.test(amount.trim())) return null;
-    try { const u = parseUnits(amount.trim(), 18); return u > 0n ? u : null; } catch { return null; }
-  }, [amount]);
+  const typed = useMemo(() => typedAmount(amount, 18), [amount]), units = typed.units;
 
   const pay = useCallback(async () => {
     if (busyRef.current || !units || !ack || !publicClient || !walletClient) return;
@@ -118,8 +116,9 @@ export function FeeSponsor() {
       ) : (
         <>
           <label className="mt-5 block text-[13px] font-medium text-[#141900]" htmlFor="fee-amount">{t("Amount of AZTEC")}</label>
-          <input id="fee-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} disabled={busy}
+          <input id="fee-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} disabled={busy} aria-invalid={typed.problem ? true : undefined}
             className="mt-1.5 w-full h-11 px-3 rounded-xl border border-[#e8e8e6] text-[15px] outline-none focus:border-[#93958a]" />
+          {typed.problem && <p className="mt-1 text-[12.5px] text-[#c0362c]" role="alert">{t(typed.problem.says, typed.problem.vars)}</p>}
           {self && asked && <p className="mt-1 text-[12px] text-[#626554]">{t("At least {value} AZTEC: creating your account must be able to cover its network fee.", { value: asked })}</p>}
           {typeof held === 'bigint' && <p className="mt-1 text-[12px] text-[#626554]">{t("Your Ethereum wallet holds {formatUnits} AZTEC.", { formatUnits: formatUnits(held, 18) })}</p>}
           {typeof held === 'bigint' && !!units && units > held && <p className="mt-1 text-[12.5px] text-[#c0362c]">{t("That is more AZTEC than your Ethereum wallet holds.")}</p>}
@@ -134,7 +133,7 @@ export function FeeSponsor() {
             <button type="button" onClick={pay} disabled={!units || !ack || busy || (typeof held === 'bigint' && !!units && units > held)}
               className="lg-ink mt-5 w-full h-12 rounded-2xl bg-[#141900] text-white text-[14.5px] font-semibold disabled:opacity-40 flex items-center justify-center gap-2">
               {busy && <Loader2 size={16} className="animate-spin" />}
-              {busy ? t(STEP_TEXT[step!]) : self ? t("Add {value} AZTEC", { value: amount || '0' }) : t("Pay {value} AZTEC of fees", { value: amount || '0' })}
+              {busy ? t(STEP_TEXT[step!]) : self ? t("Add {value} AZTEC", { value: units ? typed.text : '0' }) : t("Pay {value} AZTEC of fees", { value: units ? typed.text : '0' })}
             </button>
           )}
         </>
