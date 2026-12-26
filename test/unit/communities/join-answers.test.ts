@@ -85,9 +85,9 @@ describe('the welcoming device says what it could do, per channel', () => {
     const added: string[][] = [];
     const group = {
       id: G, sync: async () => {}, consentState: async () => 1, isActive: async () => true,
-      members: async () => [{ inboxId: 'inbox-b', accountIdentifiers: [{ identifier: OTHER }], installationIds: ['01'] }],
+      members: async () => [{ inboxId: 'me', accountIdentifiers: [{ identifier: ME }], installationIds: ['00'] }, { inboxId: 'inbox-b', accountIdentifiers: [{ identifier: OTHER }], installationIds: ['01'] }],
       addMembers: async (ids: string[]) => { added.push(ids); },
-      isSuperAdmin: async () => false,
+      isSuperAdmin: async (i: string) => i === 'me',
     };
     const client = {
       inboxId: 'me',

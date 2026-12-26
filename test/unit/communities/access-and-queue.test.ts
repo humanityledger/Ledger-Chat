@@ -77,7 +77,7 @@ describe('a member adds everyone who waits in one commit', () => {
   const setup = (batchFails: boolean) => {
     const calls: string[][] = [];
     const group = {
-      id: 'g', members: async () => [{ accountIdentifiers: [{ identifier: A(1) }] }], sync: async () => {},
+      id: 'g', isSuperAdmin: async (i: string) => i === 'me', members: async () => [{ inboxId: 'me', accountIdentifiers: [{ identifier: A(1) }] }], sync: async () => {},
       addMembersByIdentifiers: async (l: { identifier: string }[]) => {
         calls.push(l.map((x) => x.identifier.toLowerCase()));
         if (l.length > 1 && batchFails) throw new Error('no inbox');

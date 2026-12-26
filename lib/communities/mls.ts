@@ -17,7 +17,8 @@
  * (app/api/chat/communities/route.ts POST). Existing communities are not migrated.
  */
 
-import { COMMUNITY_GROUP_MARK } from './group-marker';
+import { COMMUNITY_GROUP_MARK, isCommunityGroup } from './group-marker';
+import { channelState, inboxesOf, isOwnChannel, noteMade, noteOwner, ownerOf } from './own-channel';
 import { isSyncWaitError } from '@/lib/xmtp/syncErrors';
 import {
   addGroupMember,
@@ -231,9 +232,10 @@ async function addPeople(client: any, groupId: string, group: any, list: readonl
  * admins, so their apps can remove people too; before 27/11/2026 only the owner's app could, and a
  * person removed by another admin kept reading new posts until the owner opened the community.
  */
-export async function syncGroupMembers(client: any, groupId: string, c: CommunityLike, self: string): Promise<{ added: number; removed: number; reachable?: boolean } & Partial<Welcomed>> {
+export async function syncGroupMembers(client: any, groupId: string, c: CommunityLike, self: string): Promise<{ added: number; removed: number; reachable?: boolean; /** It is here, and it is not run by the owner of the community. */ apart?: boolean } & Partial<Welcomed>> {
   const group = await resolveGroupForClient(client, groupId);
   if (!group) return { added: 0, removed: 0, reachable: false };
+  noteOwner(c, groupId);
 
   await runGroupSerial(groupId, async () => {
     if (typeof group.consentState === 'function' && typeof group.updateConsentState === 'function') {
@@ -249,6 +251,8 @@ export async function syncGroupMembers(client: any, groupId: string, c: Communit
 
   const server = serverMembers(c);
   const plan = reconcileMembers(server, await groupMemberAddresses(client, groupId), self);
+  const state = await channelState(group, c);
+  if (state !== 'yes') return { added: 0, removed: 0, reachable: false, ...(state === 'no' ? { apart: true } : {}) };
   // Removing needs a complete list (membersComplete): a partial answer from the server must never
   // empty the group.
   const remove = membersComplete(c) ? plan.remove : [];
@@ -271,16 +275,22 @@ async function grantAdmins(client: any, group: any, c: CommunityLike): Promise<v
   const selfInbox: string = client?.inboxId ?? '';
   if (!selfInbox || !(await group.isSuperAdmin?.(selfInbox))) return;
   const wanted = new Set<string>();
-  for (const m of c.members ?? []) {
+  const inGroup: any[] = (await Promise.resolve(group.members?.()).catch(() => null)) ?? [];
+  // Somebody who could not be looked up is not somebody who stopped being an admin: then nobody is taken off the list.
+  let sure = true;
+  // The owner too, whatever their row says: it is how every other device knows the group (own-channel.ts).
+  for (const m of [...(c.members ?? []), { walletAddress: c.ownerAddress, role: 'ADMIN' }]) {
     const a = String(m?.walletAddress ?? '').toLowerCase();
     if (m?.role === 'ADMIN' && ADDR.test(a)) {
-      const inbox = await client.findInboxIdByIdentifier?.({ identifier: a, identifierKind: 'Ethereum' }).catch(() => undefined);
-      if (inbox) wanted.add(inbox);
+      const here = inboxesOf(inGroup, a);
+      const found: string[] = here.length ? here : [await Promise.resolve(client.findInboxIdByIdentifier?.({ identifier: a, identifierKind: 'Ethereum' })).catch(() => { sure = false; return undefined; })].filter(Boolean);
+      if (!found.length && a === String(c.ownerAddress ?? '').toLowerCase()) sure = false;
+      for (const inbox of found) wanted.add(inbox);
     }
   }
   const current: string[] = (await group.listAdmins?.()) ?? [];
   for (const inbox of wanted) if (!current.includes(inbox)) await group.addAdmin(inbox).catch(() => {});
-  for (const inbox of current) if (!wanted.has(inbox) && inbox !== selfInbox) await group.removeAdmin(inbox).catch(() => {});
+  if (sure) for (const inbox of current) if (!wanted.has(inbox) && inbox !== selfInbox) await group.removeAdmin(inbox).catch(() => {});
 }
 
 /** Non-admin members: add the server's members missing from the group, never remove anyone. */
@@ -291,8 +301,10 @@ export async function addMissingMembers(client: any, groupId: string, c: Communi
 async function addMissingMembersDetailed(client: any, groupId: string, c: CommunityLike, self: string): Promise<{ added: number; reachable: boolean } & Welcomed> {
   const group = await resolveGroupForClient(client, groupId);
   if (!group) return { added: 0, reachable: false, ...NONE };
+  noteOwner(c, groupId);
   const server = serverMembers(c);
   const plan = reconcileMembers(server, await groupMemberAddresses(client, groupId), self);
+  if (!(await isOwnChannel(group, c))) return { added: 0, reachable: false, ...NONE };
   const { added: n, failed } = await addPeople(client, groupId, group, plan.add);
   const w = await syncMemberInstallations(client, groupId, group, server).catch(() => NONE);
   if (n > 0) void sendHistoryCapsule(client, self, communityIdOf(c), groupId).catch(() => {});
@@ -347,6 +359,7 @@ export async function sendHistoryCapsule(
   forRid?: string,
 ): Promise<number> {
   if (!client || !groupId || !wallet) return 0;
+  if (!(await isOwnChannel(await resolveGroupForClient(client, groupId).catch(() => null), ownerOf(communityId, groupId)))) return 0;
   const slot = forRid ? `hl:hist:ans:${groupId}:${forRid}` : `hl:hist:cap:${groupId}`;
   if (!takeSlot(slot, forRid ? 24 * 3600_000 : 5 * 60_000)) return 0;
   const all = await readGroupRaw(client, groupId).catch(() => [] as RawGroupMsg[]);
@@ -373,10 +386,10 @@ export async function requestHistory(client: any, wallet: string, groupId: strin
  * add missing members (admins also remove), welcome every member's new devices, republish
  * anything pending in this epoch, sync, and send a history capsule.
  */
-export async function restoreChannel(client: any, groupId: string, c: CommunityLike, self: string, isAdmin: boolean): Promise<{ added: number; removed: number; capsules: number }> {
-  let added = 0, removed = 0;
-  if (isAdmin) ({ added, removed } = await syncGroupMembers(client, groupId, c, self));
-  else added = await addMissingMembers(client, groupId, c, self);
+export async function restoreChannel(client: any, groupId: string, c: CommunityLike, self: string, isAdmin: boolean): Promise<{ added: number; removed: number; capsules: number; reachable?: boolean; apart?: boolean }> {
+  const done: Awaited<ReturnType<typeof syncGroupMembers>> = isAdmin ? await syncGroupMembers(client, groupId, c, self) : { ...(await addMissingMembersDetailed(client, groupId, c, self)), removed: 0 };
+  const { added, removed } = done;
+  if (done.reachable === false) return { added, removed, capsules: 0, reachable: false, ...(done.apart ? { apart: true } : {}) };
   const group = await resolveGroupForClient(client, groupId, { patient: true });
   if (group) {
     await runGroupSerial(groupId, async () => {
@@ -460,23 +473,24 @@ export async function syncCommunitiesMlsMembership(
         const list: any[] = Array.isArray(listJson?.communities) ? listJson.communities : [];
         mlsOnes = list.filter((c) => c?.communityMls === true && c?.id && Array.isArray(c?.channels) && c.channels.some((ch: any) => ch?.xmtpGroupId));
       }
-      for (const summary of mlsOnes) {
-        for (const ch of summary.channels ?? []) {
-          if (typeof ch?.xmtpGroupId === 'string' && ch.xmtpGroupId.trim()) {
-            groupIds.add(ch.xmtpGroupId.trim().toLowerCase());
-          }
+      // Kept apart from the chats: only what is a channel, so a chat never leaves the list because a community names it.
+      const keepApart = async (c: any) => {
+        for (const ch of c?.channels ?? []) {
+          const gid = typeof ch?.xmtpGroupId === 'string' ? ch.xmtpGroupId.trim() : '';
+          if (!gid || groupIds.has(gid.toLowerCase())) continue;
+          const here = await Promise.resolve(client.conversations?.getConversationById?.(gid)).catch(() => null);
+          if (!here || isCommunityGroup(here) || (await isOwnChannel(here, c))) groupIds.add(gid.toLowerCase());
         }
+      };
+      for (const summary of mlsOnes) {
+        await keepApart(summary);
         try {
           const detRes = await fetchImpl(`/api/chat/communities/${encodeURIComponent(summary.id)}`, { credentials: 'include', headers, cache: 'no-store' });
           if (!detRes.ok) continue;
           const detJson = await detRes.json().catch(() => ({}));
           const full = detJson?.community ?? detJson;
           if (!full || full.communityMls !== true) continue;
-          for (const ch of full.channels ?? []) {
-            if (typeof ch?.xmtpGroupId === 'string' && ch.xmtpGroupId.trim()) {
-              groupIds.add(ch.xmtpGroupId.trim().toLowerCase());
-            }
-          }
+          await keepApart(full);
           const isOwner = String(full.ownerAddress || '').toLowerCase() === me;
           const mine = Array.isArray(full.members)
             ? full.members.find((m: any) => String(m?.walletAddress || '').toLowerCase() === me)
@@ -541,6 +555,7 @@ export async function createChannelGroup(client: any, c: CommunityLike, channelN
       try { await addGroupMember(client, groupId, a); } catch { /* not on XMTP yet; periodic sync welcomes them later */ }
     }
   }
+  noteMade(groupId, communityIdOf(c));
   const group = await resolveGroupForClient(client, groupId).catch(() => null);
   if (group) {
     await syncMemberInstallations(client, groupId, group, serverMembers(c)).catch(() => {});
@@ -560,6 +575,9 @@ export type RestoreResult =
  * nobody can post and nobody can add members: every member sees "This device has not received
  * access to the encrypted group yet".
  *
+ * Also a group that this device reaches and is not run by the community (own-channel.ts), only when the person
+ * asks for a new one (`replace`): nobody could come in or be taken out of it.
+ *
  * For the owner or an admin: checks the old group is still unreachable on this device after a full
  * sync, creates a new group with every server member (welcomes are sent at once), and points the
  * channel at it on the server with a compare-and-set on the old id. If another admin restored it
@@ -572,17 +590,22 @@ export async function restoreChannelGroup(opts: {
   me: string;
   headers: Record<string, string>;
   fetchImpl?: typeof fetch;
+  replace?: boolean;
 }): Promise<RestoreResult> {
   const f = opts.fetchImpl ?? fetch;
   const me = (opts.me || '').toLowerCase();
   if (!opts.client) return { ok: false, error: 'Encrypted messaging is not connected on this device yet. Try again in a moment.' };
-  if (await resolveGroupForClient(opts.client, opts.oldGroupId).catch(() => null)) {
-    return { ok: true, groupId: opts.oldGroupId, restored: false };
-  }
+  const old = await resolveGroupForClient(opts.client, opts.oldGroupId).catch(() => null);
+  if (old && !opts.replace) return { ok: true, groupId: opts.oldGroupId, restored: false };
   const res = await f(`/api/chat/communities/${encodeURIComponent(opts.communityId)}`, { credentials: 'include', headers: opts.headers, cache: 'no-store' }).catch(() => null);
   if (!res?.ok) return { ok: false, error: 'The community could not be loaded. Check your connection and try again.' };
   const d = await res.json().catch(() => ({}));
   const full = d?.community ?? d;
+  if (opts.replace) {
+    // Only when it is certain, just after asking the network: the posts of a healthy channel must never be left behind.
+    const fresh = !!old && (await Promise.resolve(old.sync?.()).then(() => true, () => false));
+    if (!fresh || (await channelState(old, full ?? {})) !== 'no') return { ok: true, groupId: opts.oldGroupId, restored: false };
+  }
   const target = String(opts.oldGroupId).toLowerCase();
   const channel = (Array.isArray(full?.channels) ? full.channels : []).find((ch: any) => String(ch?.xmtpGroupId || '').toLowerCase() === target);
   if (!channel?.id) return { ok: false, error: 'This channel changed on another device. Reload the community.' };
