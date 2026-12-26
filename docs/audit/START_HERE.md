@@ -63,7 +63,7 @@ Each claim comes with its evidence in `docs/EVALUATION_DOSSIER.md` §1.
 
 These are small and each has its own unit tests:
 - `lib/chat/message-authority.ts`: who may edit or delete a message;
-- `lib/backup/encrypted-archive.ts`: an archive sealed with a passphrase (PBKDF2-SHA256 at 600,000 iterations, AES-256-GCM) and bound to the wallet that made it;
+- `lib/backup/encrypted-archive.ts`: an archive sealed with a passphrase (Argon2id at 64 MiB and three passes, AES-256-GCM; files made before 26 December 2026, with PBKDF2-SHA256 at 600,000 iterations, still open) and bound to the wallet that made it;
 - `lib/chat/safety-glyphs.ts` and `lib/chat/verified-contacts.ts`: the safety number, taken from both inboxes and every installation on them;
 - `lib/communities/mls-membership.ts`: never removes members against an incomplete list;
 - `lib/xmtp/client.ts` (`routeFor`): a chat keyed by an XMTP inbox or conversation id sends to that DM instead of failing, and inbox ids resolve through the SDK 5 inbox state.

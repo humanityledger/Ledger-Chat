@@ -10,7 +10,7 @@ Escrita el 23 de diciembre de 2026 en la ola 70, sobre `main` en 9d1465a. Se rev
 
 ## 1. Hoy (comprobado con `git grep`)
 
-- **Copia de todo el historial** (031 y 032, `components/chat/settings/HistoryBackupSheet.tsx`): todos los chats y mensajes que guarda este navegador (`snapshotChatHistory`, `lib/chat/indexeddb.ts`), sellados con una frase (`lib/backup/encrypted-archive.ts`: PBKDF2-SHA256 con 600 000 iteraciones y AES-256-GCM) en un archivo `.lcarchive`. «Restaurar una copia» lo abre y suma, nunca borra; rechaza el archivo de otra cuenta.
+- **Copia de todo el historial** (031 y 032, `components/chat/settings/HistoryBackupSheet.tsx`): todos los chats y mensajes que guarda este navegador (`snapshotChatHistory`, `lib/chat/indexeddb.ts`), sellados con una frase (`lib/backup/encrypted-archive.ts`: Argon2id y AES-256-GCM desde el 26-dic-2026; antes, PBKDF2-SHA256 con 600 000 iteraciones) en un archivo `.lcarchive`. «Restaurar una copia» lo abre y suma, nunca borra; rechaza el archivo de otra cuenta.
 - **«Exportar chat»** en la ficha del chat (`components/chat/ContactInfoPanel.tsx`, `exportChat`): un `.txt` **sin cifrar** con los mensajes ya cargados en pantalla, no todo el chat.
 - `LedgerChatV2` tiene otra `exportChat` que no usa nadie; no se toca.
 - **No existe** exportar un solo chat entero ni cifrado. Los mensajes de un chat se guardan bajo `conversationId = dm-<chat>` (también los grupos, con su id).

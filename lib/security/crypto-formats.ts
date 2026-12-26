@@ -20,7 +20,7 @@ export interface CryptoFormat {
 }
 
 export const CRYPTO_FORMATS: CryptoFormat[] = [
-  { id: 'archive', file: 'lib/backup/encrypted-archive.ts', identifiers: ["ARCHIVE_FORMAT = 'ledger-chat-archive'", 'ARCHIVE_VERSION = 1', "kdf: 'PBKDF2-SHA256'"], algorithms: 'PBKDF2-SHA256 600,000 iterations, AES-256-GCM', stored: 'a file the person keeps', pq: 'symmetric (256-bit, wide margin)' },
+  { id: 'archive', file: 'lib/backup/encrypted-archive.ts', identifiers: ["ARCHIVE_FORMAT = 'ledger-chat-archive'", 'ARCHIVE_VERSION = 2', "kdf: 'Argon2id'", "kdf: 'PBKDF2-SHA256'"], algorithms: 'Argon2id (64 MiB, 3 passes), AES-256-GCM. Opens version 1: PBKDF2-SHA256, 600,000 iterations', stored: 'a file the person keeps', pq: 'symmetric (256-bit, wide margin)' },
   { id: 'attachment', file: 'lib/chat/remote-attachment.ts', identifiers: ["ATTACHMENT_SCHEME = 'aes-256-gcm-hkdf-sha256'", 'v: 1'], algorithms: 'AES-256-GCM, HKDF-SHA256, fresh secret per file; key inside the XMTP message', stored: 'ciphertext on Cloudflare R2', pq: 'inherits the carrier (MLS: X-Wing for group secrets)' },
   { id: 'passkey', file: 'lib/aztec/wallet/passkey.ts', identifiers: ["PASSKEY_SCHEME = 'hl/passkey-unlock/v1'"], algorithms: 'WebAuthn PRF, HKDF-SHA256, AES-256-GCM wrap of the account root', stored: 'device and /api/aztec/passkeys (ciphertext)', pq: 'symmetric (256-bit, wide margin)' },
   { id: 'device-add', file: 'lib/g8/deviceKey.ts', identifiers: ["DEVICE_ADD_SCHEME = 'hl/g8/device-add/v2'", 'v: 2'], algorithms: 'X-Wing and ECDH P-256, HKDF-SHA256, AES-256-GCM; pairing code PBKDF2-SHA256', stored: 'ciphertext on our server for fifteen minutes, handed over once', pq: 'hybrid (X-Wing and P-256)' },

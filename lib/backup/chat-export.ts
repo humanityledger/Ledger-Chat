@@ -3,7 +3,7 @@
  *
  * Ficha: docs/plan/fichas/216-exportar-un-chat.md. The messages of one chat that this device keeps
  * (lib/chat/indexeddb.ts, every page, not only what is on screen), sealed with a passphrase the
- * person chooses (lib/backup/encrypted-archive.ts: PBKDF2-SHA256, AES-256-GCM). The file has the
+ * person chooses (lib/backup/encrypted-archive.ts: Argon2id, AES-256-GCM). The file has the
  * same shape as the full history backup (design 031), so "Restore a backup" (design 032) opens it
  * and adds this chat to a device signed in to the same account. Nothing is uploaded.
  *
