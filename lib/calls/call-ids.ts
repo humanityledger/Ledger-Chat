@@ -47,8 +47,9 @@ export class EndedCalls {
   isOfEarlierCall(o: { sig: Pick<ParsedCallSignal, 'callId'> | null; messageId: string; peer: string; callIds: string[]; now: number }): boolean {
     const peer = o.peer.toLowerCase();
     if (o.sig?.callId) {
+      if (o.callIds.includes(o.sig.callId)) return false; // the one in progress, whatever was thought of it before
       if (this.ids.has(o.sig.callId)) { this.owedEnd.delete(peer); return true; }
-      return o.callIds.some(Boolean) && !o.callIds.includes(o.sig.callId);
+      return o.callIds.some(Boolean);
     }
     if (this.past.has(o.messageId)) return true;
     if (!take(this.owedEnd, peer, o.now)) return false;

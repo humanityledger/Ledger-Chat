@@ -31,6 +31,12 @@ describe('what belongs to an earlier call does not touch this one', () => {
     expect(e.offerIsOver({ peer: ANA, callId: 'first-call', now: 1500 })).toBe(true);
     expect(e.offerIsOver({ peer: ANA, callId: 'second-call', now: 1500 })).toBe(false);
   });
+  it('the call in progress is never an earlier one, even if another ring had taken its place for a moment', () => {
+    const e = new EndedCalls(); const id = 'the-call-that-came-back';
+    e.ended({ peer: null, callId: id, directly: false, now: 0 });
+    const heard = (callIds: string[]) => e.isOfEarlierCall({ sig: { callId: id }, messageId: 'm', peer: ANA, callIds, now: 1 });
+    expect([heard([id, '']), heard(['another-call', id]), heard(['another-call', ''])]).toEqual([false, false, true]);
+  });
   it('without names, a hang-up heard directly is owed one message, for a while', () => {
     const e = new EndedCalls(); const ask = (messageId: string, now: number) => e.isOfEarlierCall({ sig: end(), messageId, peer: ANA.toLowerCase(), callIds: ['', ''], now });
     expect(ask('m0', 0)).toBe(false);

@@ -111,7 +111,9 @@ describe('B01-B10: starting and answering', () => {
     expect(start).not.toContain('tr("Ringing")');
   });
   it('B09: a ring that started from PeerJS is logged when missed', () => {
-    expect(ui).toMatch(/B09: logged like a ring that started from the XMTP offer\.[\s\S]{0,200}saveCallRecord\(address, \{ peerAddress: missedPeer/);
+    // Every ring ends in the same place (26 Dec 2026): from PeerJS, from the offer, and a call that was waiting.
+    expect(ui.match(/ringForRef\.current\((OFFER_FRESH_MS|ringWindowMs\(callAge\)|Math\.max\(1_000, WAITING_RING_MS)/g)).toHaveLength(5);
+    expect(ui).toMatch(/ringForRef\.current = \(ms\) => \{[\s\S]{0,400}saveCallRecord\(address, \{ peerAddress: who, type: kind, direction: 'incoming', status: 'missed'/);
   });
 });
 
