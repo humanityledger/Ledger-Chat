@@ -4,8 +4,7 @@
  * The page is somebody else's, so reading it takes a time that grows with its length and never faster: one pass from start to
  * end, no regular expression over the text, and a tag or a title longer than MAX_TAG is not read (26 Dec 2026).
  */
-const MAX_TAG = 4_096;
-const MAX_TAGS = 400;
+const MAX_TAG = 16_384;
 
 export interface HtmlHead {
   /** By `property` or `name`, lower case. The first of each name counts. */
@@ -47,29 +46,34 @@ function attributes(html: string, from: number, end: number): Map<string, string
   return out;
 }
 
-/** Where the tag that starts at `from` ends (its `>` outside quotes), or -1 when it is not within MAX_TAG. */
+/**
+ * Where the tag that starts at `from` ends, or -1 when it is not within MAX_TAG. A quote only opens a value right after its
+ * equal sign: pages are full of loose ones (27", Don't), and one of those must not hide the rest of the page.
+ */
 function tagEnd(html: string, from: number): number {
   const limit = Math.min(html.length, from + MAX_TAG);
-  let quote = 0;
+  let quote = 0, last = 0;
   for (let i = from; i < limit; i++) {
     const c = html.charCodeAt(i);
     if (quote) { if (c === quote) quote = 0; }
-    else if (c === 34 || c === 39) quote = c;
+    else if ((c === 34 || c === 39) && last === 61) quote = c;
     else if (c === 62) return i;
+    if (!isSpace(c)) last = c;
   }
-  return -1;
+  // A value that is never closed: the tag ends where a reader would say.
+  const plain = quote ? html.indexOf('>', from) : -1;
+  return plain < limit ? plain : -1;
 }
 
 export function readHtmlHead(html: string): HtmlHead {
   const head: HtmlHead = { meta: new Map() };
-  let at = html.indexOf('<'), seen = 0;
-  while (at >= 0 && seen < MAX_TAGS) {
+  let at = html.indexOf('<');
+  while (at >= 0) {
     let n = at + 1;
     while (n < at + 9 && isLetter(html.charCodeAt(n))) n++;
     const name = html.slice(at + 1, n).toLowerCase();
     let next = at + 1;
     if (name === 'meta' || name === 'link' || name === 'title') {
-      seen++;
       const end = tagEnd(html, n);
       if (end < 0) next = at + MAX_TAG; // it does not end where a tag would: nothing in there is one of ours
       else if (name === 'title') {
@@ -79,8 +83,11 @@ export function readHtmlHead(html: string): HtmlHead {
       } else {
         const a = attributes(html, n, end);
         if (name === 'meta') {
-          const key = (a.get('property') ?? a.get('name'))?.trim().toLowerCase(), content = a.get('content');
-          if (key && content !== undefined && !head.meta.has(key)) head.meta.set(key, content);
+          const content = a.get('content');
+          for (const attr of ['property', 'name']) {
+            const key = a.get(attr)?.trim().toLowerCase();
+            if (key && content !== undefined && !head.meta.has(key)) head.meta.set(key, content);
+          }
         } else if (head.icon === undefined && /^(?:shortcut )?icon$/i.test((a.get('rel') ?? '').trim())) head.icon = a.get('href');
         next = end + 1;
       }

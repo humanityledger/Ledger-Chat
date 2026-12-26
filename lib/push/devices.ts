@@ -59,6 +59,8 @@ export function deliver(details: { endpoint: string; method: string; headers: Re
     const timer = setTimeout(() => req.destroy(Object.assign(new Error('The push service took too long'), { code: 'ETIMEDOUT' })), limitMs);
     timer.unref?.();
     req.on('error', (e) => { clearTimeout(timer); reject(e); });
+    // A line that ends without an answer and without an error (a 101, for one). After an answer this changes nothing.
+    req.on('close', () => { clearTimeout(timer); reject(Object.assign(new Error('The push service closed the line'), { code: 'ECONNRESET' })); });
     req.end(details.body ?? undefined);
   });
 }

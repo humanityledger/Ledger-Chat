@@ -24,6 +24,9 @@ const KINDS = new Set(['installation_revoked', 'installation_reconnected', 'mess
   'db_busy', 'db_in_memory', 'render_crash']);
 const BROWSERS = new Set(['chrome', 'safari', 'firefox', 'edge', 'other']);
 
+/** The start of a text without a word cut in half: half an id is not recognised as one, and would be written down. */
+const whole = (text: string, max: number): string => (text.length <= max ? text : text.slice(0, max).replace(/\S+$/, ''));
+
 export async function POST(req: NextRequest) {
   const auth = await requireWallet(req);
   if (auth.errorResponse) return new NextResponse(null, { status: 204 });
@@ -33,7 +36,7 @@ export async function POST(req: NextRequest) {
   if (refused) return refused;
   const kind = KINDS.has(body?.kind) ? body.kind : 'other';
   const browser = BROWSERS.has(body?.browser) ? body.browser : 'other';
-  const error = redactXmtpError(typeof body?.error === 'string' ? body.error.slice(0, 2_000) : 'unknown');
+  const error = redactXmtpError(typeof body?.error === 'string' ? whole(body.error, 2_000) : 'unknown');
   const env = body?.env === 'dev' || body?.env === 'local' ? body.env : 'production';
   if (env === 'production' && kind !== 'other') await bumpCounter('delivery', kind);
   console.warn(`[delivery] kind=${kind} browser=${browser}${body?.mobile ? '/mobile' : ''} xmtp=${env} error="${error.replace(/"/g, "'")}"`);

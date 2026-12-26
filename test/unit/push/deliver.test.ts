@@ -41,6 +41,11 @@ describe('one notification', () => {
     await expect(deliver(details, via, 200)).rejects.toMatchObject({ code: 'ETIMEDOUT' });
     expect(Date.now() - start).toBeLessThan(2_000);
   });
+  it('a service that changes the subject has not answered, and nobody waits for it', async () => {
+    const via = await service(() => undefined);
+    server!.on('connection', (socket) => socket.once('data', () => socket.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: x\r\n\r\n')));
+    await expect(deliver(details, via, 400)).rejects.toThrow();
+  }, 3_000);
   it('and for one that answers its status and then a letter now and then', async () => {
     let cut = false;
     const via = await service((res) => { res.on('close', () => { cut = true; }); res.writeHead(201); const t = setInterval(() => (cut ? clearInterval(t) : res.write('.')), 20); });
