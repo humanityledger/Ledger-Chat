@@ -39,7 +39,7 @@ export const AZTEC_ARTIFACT_PINS: readonly ArtifactPin[] = Object.freeze([
     contract: "SolvencyVault",
     crate: "solvency_vault",
     artifact: "contracts/aztec/solvency_vault/target/solvency_vault-SolvencyVault.json",
-    sha256: "fee593c909356369aea902f486a1668f0d9b0dbb39eb21e521dd79f73d5b970b",
+    sha256: "22d2aa928b968b3e4e69ab02e791dd69769c10b6a2f886b1a1801d6a15dbe50a",
     noirVersion: "1.0.0-rc.3",
   },
   {
