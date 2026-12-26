@@ -9,6 +9,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { DEFAULT_BETA_INBOX, applicationEmail, parseApplication } from '@/lib/beta/beta-application';
 import { prismaRequestStore } from '@/lib/beta/cusdc-beta-request-prisma';
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Send JSON.' }, { status: 415, headers: NO_STORE });
   }
   const rl = await checkRateLimit(getClientIP(req), { max: 5, windowSec: 3600, prefix: 'rl:beta-apply' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests from this network. Try again in an hour.' }, { status: 429, headers: NO_STORE });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests from this network. Try again in an hour.' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(rl) } });
   let body: unknown;
   try {
     body = await req.json();

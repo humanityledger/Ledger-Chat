@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { loadWordlist } from '@/lib/safety/secret-guard';
 import { validateReply, userCanSetStatus, isClosedForUser, MESSAGES_PER_HOUR, type TicketStatus } from '@/lib/support/policy';
 import { getTicket, markSeen, addMessage, setStatus, notifyOperator } from '@/lib/support/store';
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   const r = await own(req, ctx);
   if ('response' in r) return r.response;
   const rl = await checkRateLimit(r.caller, { max: MESSAGES_PER_HOUR, windowSec: 3600, prefix: 'rl:support-msg' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many messages. Try again in a while.', code: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many messages. Try again in a while.', code: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(rl) } });
   if (isClosedForUser(r.ticket.status as TicketStatus)) {
     return NextResponse.json({ error: 'This ticket is closed. Open a new one.', code: 'CLOSED' }, { status: 409, headers: NO_STORE });
   }

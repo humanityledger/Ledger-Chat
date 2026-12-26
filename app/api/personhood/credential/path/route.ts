@@ -14,6 +14,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { credentialPath } from '@/lib/personhood/credential';
 
 export const runtime = 'nodejs';
@@ -24,7 +25,7 @@ export async function GET(req: NextRequest) {
   const me = await resolveVerifiedCaller(req);
   if (!me) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
   const rl = await checkRateLimit(me, { max: 20, windowSec: 600, prefix: 'rl:ph-cred-path' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: retryAfter(rl) });
   const r = await credentialPath(me).catch(() => null);
   if (!r) return NextResponse.json({ error: 'UNAVAILABLE' }, { status: 503, headers: NO_STORE });
   if (!r.ok) return NextResponse.json({ error: r.code }, { status: r.code === 'NO_CREDENTIAL' ? 404 : 409, headers: NO_STORE });

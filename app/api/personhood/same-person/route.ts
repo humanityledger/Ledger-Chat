@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { backendTokenKeys } from '@/lib/xmtp/backend-token';
 import { signStatement, ticketIsOf } from '@/lib/same-person/document';
 import { personhoodDomain } from '@/lib/personhood/config';
@@ -15,7 +16,7 @@ import { personhoodDevMode } from '@/lib/personhood/verify';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'no-store' };
-const fail = (status: number, error: string) => NextResponse.json({ error }, { status, headers: NO_STORE });
+const fail = (status: number, error: string, headers: Record<string, string> = {}) => NextResponse.json({ error }, { status, headers: { ...NO_STORE, ...headers } });
 
 /**
  * GET: where proofs of "the same passport" are made and checked (lib/same-person/passport.ts): the one domain every ZKPassport
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
   if (!keys) return fail(503, 'NOT_CONFIGURED');
   const wallet = auth.walletAddress.toLowerCase();
   const rl = await checkRateLimit(wallet, { max: 10, windowSec: 600, prefix: 'rl:same-person' });
-  if (!rl.allowed) return fail(429, 'RATE_LIMITED');
+  if (!rl.allowed) return fail(429, 'RATE_LIMITED', retryAfter(rl));
   const raw = await req.text().catch(() => '');
   if (raw.length > 2000) return fail(400, 'BAD_REQUEST');
   let body: { ticket?: unknown; device?: unknown };

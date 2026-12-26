@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { backendTokenKeys, issueBackendCredential } from '@/lib/xmtp/backend-token';
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
   const auth = await requireWallet(req);
   if (auth.errorResponse) return auth.errorResponse;
   const rl = await checkRateLimit(auth.walletAddress.toLowerCase(), { max: 30, windowSec: 600, prefix: 'rl:xmtp-token' });
-  if (!rl.allowed) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
+  if (!rl.allowed) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(rl) } });
   const credential = await issueBackendCredential(auth.walletAddress, keys);
   return NextResponse.json(credential, { headers: NO_STORE });
 }

@@ -4,6 +4,7 @@ import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { prisma } from '@/lib/prisma';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { getWelcomeStore } from '@/lib/communities/welcome-queue-store';
 import { cleanReport, type ReporterRole } from '@/lib/communities/welcome-queue';
 import { communityAudience, publishUserEvent } from '@/lib/events/publish';
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
     const isReport = body?.report !== undefined;
     // Answers have their own budget, so a device that welcomes never uses up its own wait requests.
     const rl = await checkRateLimit(caller, isReport ? { max: 60, windowSec: 60, prefix: 'community-welcome-report' } : { max: 40, windowSec: 60, prefix: 'community-welcome' });
-    if (!rl.allowed) return NextResponse.json({ error: 'Too many requests. Wait a moment.', code: 'RATE_LIMITED' }, { status: 429 });
+    if (!rl.allowed) return NextResponse.json({ error: 'Too many requests. Wait a moment.', code: 'RATE_LIMITED' }, { status: 429, headers: retryAfter(rl) });
     const communityId = typeof body?.communityId === 'string' ? body.communityId : '';
     if (!ID.test(communityId)) return NextResponse.json({ error: 'Invalid community.' }, { status: 400 });
     const store = await getWelcomeStore();

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyMessage } from 'viem';
 import { prisma } from '@/lib/prisma';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { readJson } from '@/lib/security/readJson';
 
 /**
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
     }
 
     const rl = await checkRateLimit(session.userId, { max: 5, windowSec: 3600, prefix: 'rl:kyc-verify' });
-    if (!rl.allowed) return NextResponse.json({ error: 'Too many attempts' }, { status: 429 });
+    if (!rl.allowed) return NextResponse.json({ error: 'Too many attempts' }, { status: 429, headers: retryAfter(rl) });
 
     const { body, refused } = await readJson<any>(req, { allowEmpty: true });
     if (refused) return refused;

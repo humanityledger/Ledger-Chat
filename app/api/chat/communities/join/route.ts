@@ -6,6 +6,7 @@ import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { verifyCryptographicInvite } from '@/lib/crypto/CommunityInviteEngine';
 import { setOnce } from '@/lib/security/qrLogin';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter, retryIn } from '@/lib/security/retryAfter';
 import { addJoinRequest } from '@/lib/communities/join-requests';
 import { readJson } from '@/lib/security/readJson';
 
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
     // Join codes are short: a caller gets 20 attempts a minute, so guessing one is not practical.
     const rl = await checkRateLimit(caller, { max: 20, windowSec: 60, prefix: 'community-join' });
     if (!rl.allowed) {
-      return NextResponse.json({ error: 'Too many attempts to join. Wait a minute and try again.', code: 'RATE_LIMITED' }, { status: 429 });
+      return NextResponse.json({ error: 'Too many attempts to join. Wait a minute and try again.', code: 'RATE_LIMITED' }, { status: 429, headers: retryAfter(rl) });
     }
 
     const { body, refused } = await readJson<any>(req, { allowEmpty: true });
@@ -171,7 +172,7 @@ export async function POST(req: NextRequest) {
       const perms = await ((prisma as any).communityPermission?.findUnique?.({ where: { communityId: community.id }, select: { requireApproval: true } })?.catch?.(() => null) ?? null);
       if (perms?.requireApproval === true) {
         const ok = await addJoinRequest(community.id, member);
-        if (!ok) return NextResponse.json({ error: 'This community has too many pending requests. Try again later.', code: 'REQUESTS_FULL' }, { status: 429 });
+        if (!ok) return NextResponse.json({ error: 'This community has too many pending requests. Try again later.', code: 'REQUESTS_FULL' }, { status: 429, headers: retryIn(3600) });
         return NextResponse.json({ ok: true, status: 'PENDING_APPROVAL', community: { id: community.id, name: community.name } }, { status: 202 });
       }
     }

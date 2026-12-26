@@ -10,6 +10,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { betaCapacity, cusdcBetaEntry } from '@/lib/beta/cusdc-beta';
 import { BAD_CODE, redeemBetaInvite } from '@/lib/beta/cusdc-beta-store';
 import { prismaBetaStore } from '@/lib/beta/cusdc-beta-prisma';
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Send JSON.' }, { status: 415, headers: NO_STORE });
   }
   const rl = await checkRateLimit(who, { max: 5, windowSec: 3600, prefix: 'rl:cusdc-beta-redeem', countRefused: true });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many attempts. Try again in an hour.' }, { status: 429, headers: NO_STORE });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many attempts. Try again in an hour.' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(rl) } });
   let body: { code?: unknown; notice?: unknown; noticeVersion?: unknown; reserved?: unknown };
   try {
     body = await req.json();

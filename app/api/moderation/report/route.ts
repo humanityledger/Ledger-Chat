@@ -3,6 +3,7 @@ import { autoHideOnReports } from '@/lib/moderation/raidStore';
 import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { cleanEvidence, isCommunityId, REPORT_REASON_VALUES } from '@/lib/moderation/policy';
 import { storyQuoteKind } from '@/lib/chat/story-reply';
 import { createTicket, notifyOperator } from '@/lib/support/store';
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
 
     const rl = await checkRateLimit(reporterAddress, { max: 20, windowSec: 3600, prefix: 'rl:mod-report' });
     if (!rl.allowed) {
-      return NextResponse.json({ error: 'Too many reports. Try again later.' }, { status: 429 });
+      return NextResponse.json({ error: 'Too many reports. Try again later.' }, { status: 429, headers: retryAfter(rl) });
     }
 
     const { body, refused } = await readJson<any>(req, { allowEmpty: true, allowNul: true });

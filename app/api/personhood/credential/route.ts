@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { credentialFor, issueCredential } from '@/lib/personhood/credential';
 import { readJson } from '@/lib/security/readJson';
 
@@ -26,7 +27,7 @@ export async function POST(req: NextRequest) {
   const me = await resolveVerifiedCaller(req);
   if (!me) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
   const rl = await checkRateLimit(me, { max: 10, windowSec: 600, prefix: 'rl:ph-cred' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests.' }, { status: 429, headers: retryAfter(rl) });
   const { body, refused } = await readJson<any>(req, { allowEmpty: true });
   if (refused) return refused;
   const r = await issueCredential(me, (body as { commitment?: unknown })?.commitment);

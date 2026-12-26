@@ -1,5 +1,5 @@
 /** Browser side of G8 HumanGate: flag, challenge, proof of work, submission. No third parties. */
-import { leadingZeroBits, type HumanGateMode, type Sample } from '@/lib/g8/humanGateMath';
+import { HG_POW_MAX_ATTEMPTS, type HumanGateMode, type Sample } from '@/lib/g8/humanGateMath';
 
 // Literal process.env access so Next.js inlines it in the client bundle.
 export function humanGateEnabled(v: string | undefined = process.env.NEXT_PUBLIC_HUMAN_GATE): boolean {
@@ -14,13 +14,14 @@ export async function fetchChallenge(mode: HumanGateMode, f: typeof fetch = fetc
   return r.json();
 }
 
-async function powInline(seedHex: string, difficulty: number, signal?: AbortSignal): Promise<string> {
-  const enc = new TextEncoder();
-  for (let n = 0; n < 50_000_000; n++) {
+/** Without a worker, in short turns so the page still answers the finger. */
+export async function powInline(seedHex: string, difficulty: number, signal?: AbortSignal): Promise<string> {
+  const { tryPow } = await import('@/lib/g8/humanGatePow');
+  for (let from = 0; from < HG_POW_MAX_ATTEMPTS; from += 1024) {
     if (signal?.aborted) throw new Error('aborted');
-    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(`${seedHex}:${n}`)));
-    if (leadingZeroBits(h) >= difficulty) return String(n);
-    if ((n & 1023) === 1023) await new Promise(r => setTimeout(r, 0)); // keep the page responsive
+    const nonce = tryPow(seedHex, difficulty, from, 1024);
+    if (nonce !== null) return nonce;
+    await new Promise(r => setTimeout(r, 0));
   }
   throw new Error('exhausted');
 }
