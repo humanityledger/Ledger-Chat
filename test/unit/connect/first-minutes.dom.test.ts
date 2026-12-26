@@ -45,7 +45,7 @@ describe('a slow network', () => {
     const page = readFileSync('components/landing/ConnectPage.tsx', 'utf8');
     expect(page).toContain('const choosePasskey = (mode: "signin" | "create") => gated(() => void handlePasskey(mode));');
     expect(page).toContain('onPasskey={passkeyAccountsEnabled() ? choosePasskey : undefined}');
-    expect(page).toContain('onWays={needsGate && !e2eConnect ? () => gated(() => setWaysWanted(true)) : undefined}');
+    expect(page).toContain('onWays={needsGate ? () => gated(() => setWaysWanted(true)) : undefined}');
     expect(page).toContain('{linkInvite && !needsGate ? (');
     expect(page).toMatch(/const checkFirst = !!afterGate \|\| legacyWalletMode \|\| !chatWithoutDocument\(\) \|\| !passkeyAccountsEnabled\(\) \|\| zkPending \|\| !!linkInvite;/);
   });

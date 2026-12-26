@@ -1205,7 +1205,11 @@ export default function ConnectPage({ signedIn = false }: { signedIn?: boolean }
   }, [startQr]);
 
   /* ── Stage ────────────────────────────────────────────────────────────── */
-  const needsGate = humanGateEnabled() && !gatePassed;
+  // Test builds only (NEXT_PUBLIC_E2E_HARNESS, never set in production; the Dockerfile has no such ARG): /connect?e2e=connect
+  // shows the sign-in card without the human check, so scripts/ui/screenshots.mjs can shoot it. The server still asks
+  // for the check at sign-in; this only changes which card a test build draws.
+  const e2eConnect = process.env.NEXT_PUBLIC_E2E_HARNESS === "1" && mounted && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("e2e") === "connect";
+  const needsGate = humanGateEnabled() && !gatePassed && !e2eConnect;
   const gated = (run: () => void) => { setCheckDone(false); if (needsGate) setAfterGate(() => run); else run(); };
   const choosePasskey = (mode: "signin" | "create") => gated(() => void handlePasskey(mode));
   const passGate = () => {
@@ -1216,7 +1220,7 @@ export default function ConnectPage({ signedIn = false }: { signedIn?: boolean }
   // A button of the first screen pressed before this code had arrived (components/connect/ConnectFirst.tsx).
   const pressedEarly = useRef(choosePasskey);
   pressedEarly.current = choosePasskey;
-  useEffect(() => { const mode = takeFirstPress(); if (mode) pressedEarly.current(mode); }, []);
+  useEffect(() => { const mode = mounted ? takeFirstPress() : null; if (mode) pressedEarly.current(mode); }, [mounted]);
 
   if (!mounted) return <ConnectFirst signedIn={signedIn} />;
 
@@ -1226,13 +1230,9 @@ export default function ConnectPage({ signedIn = false }: { signedIn?: boolean }
   else if (effectiveIsConnected) stage = "signing";
   else if (legacyWalletMode && pendingWallet && isPending) stage = "connecting";
   else if (view === "qr") stage = "qr";
-  // Test builds only (NEXT_PUBLIC_E2E_HARNESS, never set in production; the Dockerfile has no such ARG): /connect?e2e=connect
-  // shows the sign-in card without the human check, so scripts/ui/screenshots.mjs can shoot it. The server still asks
-  // for the check at sign-in; this only changes which card a test build draws.
-  const e2eConnect = process.env.NEXT_PUBLIC_E2E_HARNESS === "1" && mounted && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("e2e") === "connect";
   // The check stays first where the next step is not one of the two buttons: a wallet, a ZKPassport check under way, a code of another device.
   const checkFirst = !!afterGate || legacyWalletMode || !chatWithoutDocument() || !passkeyAccountsEnabled() || zkPending || !!linkInvite;
-  if (((stage === "choose" && checkFirst) || (stage === "signing" && authStatus !== "verifying")) && needsGate && !e2eConnect) stage = "human_check";
+  if (((stage === "choose" && checkFirst) || (stage === "signing" && authStatus !== "verifying")) && needsGate) stage = "human_check";
 
   return (
     <>
@@ -1279,7 +1279,7 @@ export default function ConnectPage({ signedIn = false }: { signedIn?: boolean }
         signinMiss={signinMiss}
         createMiss={createMiss}
         waysOpen={noPasskeyHere || zkPending || waysWanted}
-        onWays={needsGate && !e2eConnect ? () => gated(() => setWaysWanted(true)) : undefined}
+        onWays={needsGate ? () => gated(() => setWaysWanted(true)) : undefined}
         checkDone={checkDone}
         backupSite={typeof window !== "undefined" && isBackupHost(window.location.hostname)}
         humanGate={<HumanGateCard onPassed={passGate} onBack={afterGate ? () => setAfterGate(null) : undefined} />}

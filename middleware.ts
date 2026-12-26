@@ -368,8 +368,14 @@ function signInFor(req: NextRequest, pathname: string): URL {
   return url;
 }
 
-/** Any cookie a session was ever kept in, valid or not: with one of them the page asks the server, as always. */
-const SESSION_COOKIES = ['hl_session', 'humanity_session', 'ledger_session', 'human_session', 'human.access-token', 'system_handshake'];
+/**
+ * Any cookie a session was ever kept in, valid or not: with one of them the page asks the server, as always. The names of
+ * lib/security/sessionCookies.ts, written again because that file brings the revocation store with it.
+ */
+const SESSION_COOKIES = [
+  'hl_session', 'hl_refresh', 'ledger_session', 'human_session', 'humanity_session', 'human.access-token', 'human.refresh-token', 'auth_token',
+  'next-auth.session-token', '__Secure-next-auth.session-token', 'human.session-token', 'system_handshake',
+];
 const mayHaveSession = (req: NextRequest): boolean => SESSION_COOKIES.some((name) => req.cookies.has(name));
 
 // ── Extract session JWT from cookies ─────────────────────────────────────────
