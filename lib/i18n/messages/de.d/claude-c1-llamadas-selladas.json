@@ -1,0 +1,7 @@
+{
+ "End-to-end, with post-quantum keys too": "Ende-zu-Ende, auch mit Post-Quanten-Schlüsseln",
+ "In transit, and your contact's device is confirmed": "Auf dem Transportweg, und das Gerät deines Kontakts ist bestätigt",
+ "The device on the other side is your contact's: it uses the certificate named in your encrypted chat.": "Das Gerät auf der anderen Seite gehört deinem Kontakt: Es verwendet das Zertifikat, das in eurem verschlüsselten Chat genannt wird.",
+ "Sound and picture carry a second encryption, with keys made for this call by X25519, P-256 and ML-KEM-768 together. Someone who recorded it today would have to break all three.": "Ton und Bild tragen eine zweite Verschlüsselung, mit Schlüsseln, die für diesen Anruf mit X25519, P-256 und ML-KEM-768 zugleich erzeugt wurden. Wer ihn heute aufzeichnet, müsste alle drei brechen.",
+ "The call was ended: the device that answered could not be confirmed as your contact's. Try again, or write to them.": "Der Anruf wurde beendet: Es ließ sich nicht bestätigen, dass das Gerät, das geantwortet hat, deinem Kontakt gehört. Versuche es erneut oder schreibe eine Nachricht."
+}

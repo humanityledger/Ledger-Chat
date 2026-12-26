@@ -6,7 +6,7 @@ const src = fs.readFileSync(path.join(process.cwd(), 'components/terminal/Ledger
 
 describe('video calls', () => {
   it('sets the active connection ref in the same tick as the state', () => {
-    expect(src).toMatch(/const setActiveConnection = \(conn: any\) => \{\s*activeConnectionRef\.current = conn;\s*setActiveConnectionState\(conn\);/);
+    expect(src).toMatch(/const setActiveConnection = \(conn: any\) => \{\s*activeConnectionRef\.current = conn;\s*(?:if \(conn\) callSeal[^\n]*\n\s*)?setActiveConnectionState\(conn\);/);
     expect(src).not.toMatch(/useEffect\(\(\) => \{ activeConnectionRef\.current = activeConnection; \}/);
   });
 
@@ -26,13 +26,13 @@ describe('video calls', () => {
 
 describe('call signals reach the person being called', () => {
   it('sends the offer to the call target, not to the chat that was open', () => {
-    expect(src).toMatch(/executeSend\(callOfferText\(\{ peerId: myStablePeerId, kind: type, callId \}\), \{ to: targetPeer \}\)/);
+    expect(src).toMatch(/executeSend\(callOfferText\(\{ peerId: myStablePeerId, kind: type, callId, seal: sealed\?\.offerField\(\) \}\), \{ to: targetPeer \}\)/);
     // L23 (18 Dec 2026): a call signal without a recipient is refused before the open chat is used.
     expect(src).toMatch(/const executeSend = async \(content: string, opts: \{ to\?: string \} = \{\}\): Promise<boolean> => \{[\s\S]{0,500}if \(isCallSig && !opts\.to\) \{[\s\S]{0,200}const activePeer = opts\.to \|\| activePeerState;/);
   });
   it('answer, decline and hang up go to the person in the call', () => {
     const sent = src.match(/executeSend(?:Ref\.current(?:\?\.)?)?\((?:callEndText|callAnswerText)\([^;]*;/g) ?? [];
-    expect(sent.length).toBeGreaterThanOrEqual(9);
+    expect(sent.length).toBeGreaterThanOrEqual(10);
     for (const line of sent) expect(line).toMatch(/\{ to(?:: [\w.]+(?: \|\| undefined)?)? \}/);
     // Every end carries the name of its call (lib/calls/call-ids.ts): none is written by hand any more.
     expect(src).not.toMatch(/\('__CALL_(?:HANGUP|DECLINE)__'/);

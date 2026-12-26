@@ -1,0 +1,7 @@
+{
+ "End-to-end, with post-quantum keys too": "Сквозное, в том числе с постквантовыми ключами",
+ "In transit, and your contact's device is confirmed": "При передаче, и устройство вашего контакта подтверждено",
+ "The device on the other side is your contact's: it uses the certificate named in your encrypted chat.": "Устройство на другой стороне принадлежит вашему контакту: оно использует сертификат, указанный в вашем зашифрованном чате.",
+ "Sound and picture carry a second encryption, with keys made for this call by X25519, P-256 and ML-KEM-768 together. Someone who recorded it today would have to break all three.": "Звук и изображение несут второе шифрование, ключи которого созданы для этого звонка с помощью X25519, P-256 и ML-KEM-768 одновременно. Тому, кто запишет его сегодня, придётся взломать все три.",
+ "The call was ended: the device that answered could not be confirmed as your contact's. Try again, or write to them.": "Звонок завершён: не удалось подтвердить, что ответившее устройство принадлежит вашему контакту. Попробуйте ещё раз или напишите ему."
+}

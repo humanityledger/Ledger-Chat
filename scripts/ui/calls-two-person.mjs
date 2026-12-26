@@ -418,7 +418,16 @@ const CASES = {
 /** These are played with messages that arrive, this many ms after they are sent. */
 const MAIL = { 'the server was lost before the call': 400, 'the server was lost before the answer': 400, 'the message comes after the tap on Answer': 2500,
   'declined before the message arrives': 2500, 'they hang up and you call back': 1500, 'you hang up and call again': 1500, 'both call at the same time': 1200,
+  'the call is sealed': 400, 'sealed, and the path is lost': 400, 'sealed, and voice becomes video': 400, 'sealed, and a shared screen': 400, 'sealed when the message comes late': 2500,
   'they load the page again and call once more': 400, 'another device of theirs has the id': 400 };
+/** What the call says of its own protection, in its settings. */
+const protection = async (p) => {
+  await choose(p, /Call settings/, false); const words = await p.locator('text=/End-to-end, with post-quantum keys too|your contact.s device is confirmed|How this call is protected/').first().innerText({ timeout: 5000 }).catch(() => 'nothing');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(500); return words;
+};
+const SEALED = /End-to-end, with post-quantum/;
+/** Takes the key away from the pictures (or the voice) that arrive at `p`: what someone else who has the call would get. */
+const withoutKey = (p, kind) => p.evaluate((k) => { for (const pc of window.__pcs) if (pc.connectionState === 'connected') for (const r of pc.getReceivers()) if (r.track.kind === k) r.transform = null; }, kind);
 Object.assign(CASES, {
   // Everyone loses the signalling server when it restarts, and comes back in their own time. A call does not wait for that.
   'the server was lost before the call': async ({ ana, bruno }, kind) => {
@@ -454,12 +463,57 @@ Object.assign(CASES, {
     const a = await last(ana); const b = await last(bruno); const over = [...await since(ana, t), ...await since(bruno, t)].filter((x) => OVER.test(x[1])).length;
     return { ok: over === 0 && [a, b].every((x) => /<call-screen>.*TIME/.test(x)), why: over ? 'the hang-up of the first call ended the second' : 'the second call stays up' };
   },
+  'the call is sealed': async ({ ana, bruno }, kind) => {
+    const t = Date.now(); await ringing(ana, bruno, kind); await bruno.waitForTimeout(900); const tap = Date.now(); await answer(bruno);
+    await until(ana, /<call-screen>.*TIME/); await listen(ana); await listen(bruno); const live = Date.now() - tap;
+    await ana.waitForTimeout(2500); const [x, y] = [await arrives(ana), await arrives(bruno)];
+    const says = [await protection(ana), await protection(bruno)];
+    const good = [x, y].every((g) => g.packets > 40 && g.energy > 0 && (kind !== 'video' || g.frames > 5));
+    let closed = true; let left = 'not looked at';
+    if (kind === 'video') { await withoutKey(bruno, 'video'); await bruno.waitForTimeout(1500); const z = await arrives(bruno, 2000); left = `${z.frames} pictures in 2 s without the key, ${y.frames} in 1.5 s with it`; closed = z.frames * 4 < y.frames; }
+    return { ok: good && says.every((w) => SEALED.test(w)) && closed, why: `talking ${live} ms after the tap (rang at ${tap - t}); ${says.join(' / ')}; ${left}`, fresh: true };
+  },
+  'sealed, and the path is lost': async ({ ana, bruno }, kind) => {
+    await connected(ana, bruno, kind); await ana.waitForTimeout(3000); await listen(ana); await listen(bruno); await losePath(); await ana.waitForTimeout(16000);
+    const a = await heard(ana); const b = await heard(bruno); const got = [await arrives(ana), await arrives(bruno)]; const says = [await protection(ana), await protection(bruno)];
+    return { ok: [a, b].every((g) => g.gap < 9000 && g.now < 1500) && got.every((g) => g.energy > 0 && (kind !== 'video' || g.frames > 3)) && says.every((w) => SEALED.test(w)), why: `without voice for ${a.gap} and ${b.gap} ms; pictures ${got.map((g) => g.frames)}; ${says.join(' / ')}` };
+  },
+  'sealed, and voice becomes video': async ({ ana, bruno }, kind) => {
+    if (kind !== 'audio') return null;
+    await connected(ana, bruno, kind); await ana.waitForTimeout(2000); await listen(ana); await listen(bruno);
+    await press(ana, 'Turn camera on', true); await ana.waitForTimeout(7000);
+    const a = await heard(ana); const b = await heard(bruno); const got = await arrives(bruno); const says = await protection(bruno);
+    return { ok: a.gap < 900 && b.gap < 900 && got.frames > 3 && got.energy > 0 && SEALED.test(says), why: `the longest silence, ${a.gap} and ${b.gap} ms; pictures arriving: ${got.frames}; ${says}` };
+  },
+  // A connection of its own. Phones cannot share their screen, so this one is a computer for a while, and its screen a drawing.
+  'sealed, and a shared screen': async ({ ana, bruno }, kind) => {
+    await connected(ana, bruno, kind); await ana.waitForTimeout(2000); await ana.setViewportSize({ width: 1280, height: 800 });
+    await ana.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 640; c.height = 360; const x = c.getContext('2d'); let n = 0;
+      setInterval(() => { x.fillStyle = `hsl(${(n += 7) % 360} 80% 50%)`; x.fillRect(0, 0, 640, 360); }, 50);
+      navigator.mediaDevices.getDisplayMedia = async () => c.captureStream(15);
+    });
+    await ana.waitForTimeout(600); await choose(ana, /Share screen/); await bruno.waitForTimeout(4000);
+    const pictures = () => bruno.evaluate(async () => {
+      const pc = window.__pcs.filter((x) => x.connectionState === 'connected').at(-1); const n = async () => { let f = 0; (await pc.getStats()).forEach((r) => { if (r.type === 'inbound-rtp' && r.kind === 'video') f += r.framesDecoded ?? 0; }); return f; };
+      const was = await n(); await new Promise((r) => setTimeout(r, 2000)); return { got: (await n()) - was, connections: window.__pcs.filter((x) => x.connectionState === 'connected').length };
+    });
+    const y = await pictures(); await bruno.evaluate(() => { for (const r of window.__pcs.filter((x) => x.connectionState === 'connected').at(-1).getReceivers()) r.transform = null; });
+    await bruno.waitForTimeout(1500); const z = await pictures(); const says = await protection(bruno);
+    return { ok: y.connections === 2 && y.got > 5 && z.got * 4 < y.got && SEALED.test(says), why: `pictures of the screen in 2 s: ${y.got}, and ${z.got} without the key; ${says}`, fresh: true };
+  },
+  // Answered before the message with the offer arrives: the call starts as before and is sealed when it comes.
+  'sealed when the message comes late': async ({ ana, bruno }, kind) => {
+    await connected(ana, bruno, kind); const first = await arrives(bruno, 500); await ana.waitForTimeout(6000);
+    const got = [await arrives(ana), await arrives(bruno)]; const says = [await protection(ana), await protection(bruno)];
+    return { ok: first.packets > 5 && got.every((g) => g.packets > 40 && g.energy > 0 && (kind !== 'video' || g.frames > 3)) && says.every((w) => SEALED.test(w)), why: `${says.join(' / ')}; pictures ${got.map((g) => g.frames)}` };
+  },
   'both call at the same time': async ({ ana, bruno }, kind) => {
     await Promise.all([dial(ana, kind), bruno.waitForTimeout(APART).then(() => dial(bruno, kind))]);
     await until(ana, /<call-screen>.*TIME/); await until(bruno, /<call-screen>.*TIME/); await ana.waitForTimeout(4000);
-    const got = [await arrives(ana), await arrives(bruno)]; const up = [await last(ana), await last(bruno)].every((x) => /<call-screen>.*TIME/.test(x));
+    const says = [await protection(ana), await protection(bruno)]; const got = [await arrives(ana), await arrives(bruno)]; const up = [await last(ana), await last(bruno)].every((x) => /<call-screen>.*TIME/.test(x));
     const end = await bothEnd(await press(ana, 'End call'), ana, bruno, 1500);
-    return { ok: up && got.every((g) => g.packets > 40 && g.energy > 0) && end.ok, why: `one call, ${up ? 'and it stays up' : 'and it fell'}; the end: ${end.why}` };
+    return { ok: up && got.every((g) => g.packets > 40 && g.energy > 0) && end.ok && says.every((w) => SEALED.test(w)), why: `one call, ${up ? 'and it stays up' : 'and it fell'}; ${says.join(' / ')}; the end: ${end.why}` };
   },
   // The second finger was already on its way when the call left the screen: what is under it must not call them again.
   'both hang up at the same time': async ({ ana, bruno }, kind) => {
@@ -513,13 +567,16 @@ async function tidy(pages) {
 /** Closes the sheets of a call that ended, without waiting. */
 async function tidyFast(pages) { for (const p of Object.values(pages)) for (let i = 0; i < 4 && (await last(p)) !== '(no call)'; i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(120); } }
 
-let bench = await open(); let mailNow = 0;
+/** MAIL_ALL=400: every other situation too with messages that arrive, and so with sealed calls. */
+const MAIL_ALL = Number(process.env.MAIL_ALL || 0);
+let mailNow = MAIL_ALL; let bench = await open(mailNow);
 const results = []; const errors = [];
 for (const kind of kinds) for (const [name, run] of Object.entries(CASES).flatMap((c) => Array(TIMES).fill(c))) {
   if (only.length && !only.some((o) => name.replaceAll(' ', '-').includes(o))) continue;
   let r;
-  if (mailNow !== (MAIL[name] ?? 0)) { errors.push(...bench.errors); await bench.browser.close(); mailNow = MAIL[name] ?? 0; bench = await open(mailNow); }
-  try { await tidy(bench.pages); r = await run(bench.pages, kind); } catch (e) { r = { ok: false, why: String(e).split('\n')[0].slice(0, 300), fresh: true }; }
+  if (mailNow !== (MAIL[name] ?? MAIL_ALL)) { errors.push(...bench.errors); await bench.browser.close(); mailNow = MAIL[name] ?? MAIL_ALL; bench = await open(mailNow); }
+  // PAUSE: what the last call said has arrived everywhere before the next one starts (for a version that mixes them up).
+  try { await tidy(bench.pages); await new Promise((ok) => setTimeout(ok, Number(process.env.PAUSE || 0))); r = await run(bench.pages, kind); } catch (e) { r = { ok: false, why: String(e).split('\n')[0].slice(0, 300), fresh: true }; }
   if (!r) continue;
   if (!r.ok) for (const [n, p] of Object.entries(bench.pages)) {
     const file = `${kind}-${name.replaceAll(' ', '-')}-${n}`;

@@ -68,6 +68,10 @@ export const BN254_BY_LAYER: Record<string, Bn254Assessment> = {
     exposure: 'not-exposed',
     meaning: 'Messages are signed with Ed25519, keys are updated with X25519 and content is sealed with a symmetric cipher. No BN254 is involved.',
   },
+  calls: {
+    exposure: 'not-exposed',
+    meaning: 'Calls use the certificates of the browser, X25519, P-256 and ML-KEM-768. No BN254 is involved.',
+  },
   'aztec-notes': {
     exposure: 'unknown',
     meaning: 'Private payment notes are encrypted with keys on Grumpkin, a curve built alongside BN254. The warning does not mention Grumpkin; we will say what Aztec says about it.',

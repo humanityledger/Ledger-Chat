@@ -107,7 +107,8 @@ describe('B01-B10: starting and answering', () => {
   });
   it('B07, B08, B33', () => {
     expect(start).toContain("executeSendRef.current?.(callEndText('hangup', callIdRef.current), { to: targetPeer })");
-    expect(answer).toContain('const myStableId = myPeerIdRef.current || derivePeerId(address!);');
+    expect(answer).toContain('sayAnswered(callIdRef.current, sealed?.answerField());');
+    expect(ui).toMatch(/const sayAnswered = [\s\S]{0,120}const peerId = myPeerIdRef\.current \|\| derivePeerId\(address!\);/);
     expect(start).not.toContain('tr("Ringing")');
   });
   it('B09: a ring that started from PeerJS is logged when missed', () => {

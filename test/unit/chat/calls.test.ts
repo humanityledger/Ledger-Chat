@@ -204,7 +204,7 @@ describe('call resume: network changes and voice → video', () => {
     expect(chat).toMatch(/if \(opts\.resume && activeConnectionRef\.current !== conn\) \{\s*if \(callStateRef\.current !== 'active'\) return;\s*adoptConnectionRef\.current\(conn\);/);
     expect(chat).toMatch(/if \(opts\.resume\) conn\.on\('close', whenUp\(conn\.peerConnection, take\)\); else take\(\);/);
     expect(chat).toMatch(/if \(isResumeMeta\(connection\.metadata\)\) \{\s*if \(ofAnotherCall\(connection\) \|\| !acceptResume\(/);
-    expect(chat).toMatch(/connection\.answer\(localStreamRef\.current!, CALL_SDP\);\s*wireCallRef\.current\(connection, \{ resume: true \}\);/);
+    expect(chat).toMatch(/connection\.answer\(localStreamRef\.current!, callSeal\.sdp\(\)\);\s*wireCallRef\.current\(connection, \{ resume: true \}\);/);
   });
 
   it('turning the camera on in a voice call upgrades it in place, and is undone if the other app cannot', () => {
@@ -261,16 +261,16 @@ describe('call screen and chat', () => {
   });
 
   it('tunes every offer and answer, and wires every call connection the same way', () => {
-    expect(chat).toMatch(/const CALL_SDP = \{ sdpTransform: \(sdp: string\) => tuneOpusSdp\(sdp\) \};/);
-    expect(chat.match(/\.answer\([^)]*CALL_SDP\)/g)?.length).toBeGreaterThanOrEqual(3);
-    expect(chat.match(/\.\.\.CALL_SDP/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(fs.readFileSync('components/chat/call/useCallSeal.ts', 'utf8')).toMatch(/sdp: \(\) => \(\{ sdpTransform: \(sdp: string\) => \{ const tuned = tuneOpusSdp\(sdp\);/);
+    expect(chat.match(/\.answer\([^)]*callSeal\.sdp\(\)\)/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(chat.match(/\.\.\.callSeal\.sdp\(\)/g)?.length).toBeGreaterThanOrEqual(3);
     expect(chat.match(/wireCallRef\.current\((outConn|pendingConn|conn|connection)\)/g)?.length).toBe(4);
     // Wave 53 (180): the same single request, from the call settings (same constraints by default).
     expect(chat).toMatch(/getUserMedia\(callStartConstraints\(type, startPrefs\)\)/);
   });
 
   it('accepts a shared screen only from the person in the call, and stops it with the call', () => {
-    expect(chat).toMatch(/connection\.metadata\?\.kind === 'screen'[\s\S]{0,200}const fromCall = !!current && \(connection\.peer === current\.peer \|\| connection\.peer === callRemoteIdRef\.current\);\s*if \(\(callStateRef\.current === 'active' \|\| callStateRef\.current === 'connecting'\) && fromCall\)/);
+    expect(chat).toMatch(/connection\.metadata\?\.kind === 'screen'[\s\S]{0,200}const fromCall = !!current && \(connection\.peer === current\.peer \|\| connection\.peer === callRemoteIdRef\.current\);\s*if \(\(callStateRef\.current === 'active' \|\| callStateRef\.current === 'connecting'\) && fromCall && !notTheirs\(connection\)\)/);
     expect(chat).toMatch(/livePeer\.call\(activeConnectionRef\.current\?\.peer \|\| main\.peer, stream, \{ metadata: \{ kind: 'screen' \}/);
     // 18 Dec 2026: the incoming-call alert, the call's start time and the ICE listeners go first (B17, B21, B34).
     expect(chat).toMatch(/const performEndCall = useCallback\(\(\) => \{\s*stopRingtone\(\);[\s\S]{0,250}?stopScreenShareRef\.current\(\);/);

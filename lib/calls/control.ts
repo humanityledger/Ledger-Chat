@@ -70,13 +70,14 @@ const listening = new WeakSet<object>();
  * how our microphone and camera are. The channel exists at once on the side that dials and only later on
  * the side that answers; PeerJS says it is open with the event "willCloseOnRemote" on both.
  */
-export function listenControl(conn: ControlConn | null | undefined, on: { message: (m: CallControl) => void; open?: () => void }): void {
+export function listenControl(conn: ControlConn | null | undefined, on: { message: (m: CallControl) => void; open?: () => void; text?: (t: unknown) => void }): void {
   if (!conn) return;
   const attach = () => {
     const dc = conn.dataChannel;
     if (!dc || listening.has(dc)) return;
     listening.add(dc);
     dc.addEventListener('message', (e) => {
+      on.text?.(e.data); // lib/calls/seal/session.ts reads its own messages here
       const m = parseControl(e.data);
       if (m) on.message(m);
     });

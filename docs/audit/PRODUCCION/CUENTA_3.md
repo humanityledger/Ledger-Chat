@@ -11,6 +11,7 @@ Revisión interna. No sustituye a una auditoría externa.
 |---|---|---|---|
 | A0 · El 1 de enero | Hecho en navegador, cinco situaciones | `docs/audit/VERIFICATION_2026-12-25_UNO_DE_ENERO.md`, #834 | El 1 de enero: pasar la hoja y cerrar P13 |
 | A0 · Textos con la fecha | Hecho | `test/unit/access/after-the-date-chat-open.dom.test.ts` | |
+| Bloque A · Abrir la app, medido | Botones a los 3,6 s con 300 kbps (objetivo: 5). Del toque al chat, 52 s, y 69 s hasta verlo dibujado (objetivo: 60) | `scripts/ui/opening.mjs`: app, servidor y llave de verdad, en tres condiciones | Bajar de 60 s: quedan 1,98 MB entre la entrada y el chat |
 | Bloque A · La comprobación humana saturada | Hecho en navegador, cinco idiomas a 320 px | #858 ya estaba; `test/unit/connect/crowd.dom.test.ts` | Tras publicar, mirar en Railway que tras un `http_status=429` de `/api/g8/humangate/*` llega un 200 |
 | Bloque A · Un solo `main` | Hecho, pendiente de fusionar | `scripts/ui/landmarks.mjs`: 22 páginas en dos tamaños, 44 de 44, con axe (WCAG 2.2 AA) | Repetirlo con la sesión abierta: comunidades, soporte y cartera |
 | A1 · Seguridad de los datos | Tabla hecha. Cinco filas no coinciden | `docs/play/SEGURIDAD_DE_LOS_DATOS.md` | Cambiar las filas en la consola (el operador) y quitar la IP (cuenta 2) |
@@ -45,10 +46,16 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-006 | Alto | Se guarda la IP con la cuenta en cada cambio de ajustes, sin fecha de borrado, y la política no lo dice | Abierto | Cuenta 2 | |
 | C3-007 | Alto | Al abrir el chat, el teléfono habla con un servicio público ajeno si no está puesto el nuestro | Abierto. Falta saber qué hay en Railway | Operador y cuenta 2 | |
 | C3-008 | Alto | El formulario dice que no se usa la ubicación; el país sale de la IP | Abierto: es una fila del formulario | Operador | |
+| C3-036 | Alto | La documentación decía en cinco idiomas que la copia de los mensajes en el navegador iba cifrada con una clave propia. No va cifrada | Corregido, pendiente de fusionar | Rama `claude/c3-copia-sin-cifrar` | `test/unit/security/local-copy-claims.test.ts` |
 | C3-009 | Medio | El formulario dice efímero de algo que se conserva (las huellas) | Abierto: es una fila del formulario | Operador | |
 | C3-010 | Medio | El contador de visitas por zona horaria no está en la política ni en el inventario | Abierto | Abogado | |
 | C3-011 | Alto | Con 300 kbps, 55 segundos mirando un círculo sin una palabra | Arreglado, en `main`: 4,4 s | #840 | `test/unit/connect/first-minutes.dom.test.ts` |
+claude/c3-entrada-ligera
 | C3-012 | Medio | Entrar descarga más de lo que hace falta. La pieza mayor era la ventana de las wallets (393 KB), y la segunda, `ethers` (209 KB), que solo usa quien guarda aquí una clave antigua. Las bajaba todo el mundo, también quien entra con llave | Las dos, solo para quien las pide: pendiente de fusionar. Y abrir la entrada ya no avisa a Reown | Rama `claude/c3-entrada-ligera` | `test/unit/privacy/chat-outside-servers.dom.test.ts` |
+
+| C3-012 | Medio | Entrar descarga unos 4 MB, y 1,4 MB de código llegan antes de poder tocar nada. La pieza mayor es la biblioteca de wallets (385 KB), que la app de Android no usa | Abierto. No es un cambio pequeño: 29 archivos usan esa biblioteca y su proveedor envuelve toda la app (`config/appkit.tsx`) | Primero, que `useSystemAccount` no la necesite cuando se entra con llave | |
+| C3-035 | Alto | Con 300 kbps, los botones de entrar se veían a los 3,6 s y no respondían hasta pasados otros 32: veinte toques seguidos sin ninguna señal. A quien ya tenía cuenta se le ofrecía primero crear otra | Arreglado, pendiente de fusionar | Rama `claude/c3-primer-toque` | `test/unit/connect/first-press.dom.test.ts` |
+main
 | C3-013 | Medio | Si no se crea la llave, un mensaje que desaparece y nada sobre qué falta | Arreglado, en `main` | #840 | El mismo de C3-011 |
 | C3-031 | Alto | Con mucha gente entrando a la vez, la comprobación decía «revisa tu conexión» y se paraba. A quien revisa para Google le decía que su código no valía | Arreglado, en `main` | #867 | `test/unit/connect/crowd.dom.test.ts` |
 | C3-032 | Medio | «Saltar al contenido principal» no llevaba a ningún sitio en todas las páginas menos dos, y 25 páginas tenían una región principal dentro de otra | Arreglado y fusionado | Rama `claude/c3-un-solo-principal` | `test/unit/ui/one-main.dom.test.ts` |
@@ -114,6 +121,7 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 - C3-027, tres sitios que enseñan la frase del servidor tal cual: `LedgerChatV2.tsx:781` y `:2698`, y `components/communities/MemberSheet.tsx:92`. Con #852, basta `serverWords(d?.error, t('…'), t)`.
 - C3-030 toca `components/link/LinkedDeviceApprover.tsx` y añade `lib/link/known-asks.ts`. El teléfono contesta solo a las tres peticiones que conoce, palabra por palabra. **Antes de pasar a SDK 8**, si cambia el texto que se firma, ese archivo tiene que aprender el nuevo; si no, no se podrá vincular ningún ordenador.
 - La pantalla del cambio de red que me pedís: la hago en cuanto estén el texto y los datos de M7.
+- C3-036, el aviso de «Sign out?» en `components/chat/LedgerSettingsFull.tsx`: dice «Your chats stay in your encrypted inbox», y en este aparato la copia no va cifrada. Propongo: «Your messages stay in this browser, not encrypted, so that they are here when you come back. On a computer you share, clear this site's data.» Y una propuesta: una casilla «Quitar también mis mensajes de este aparato». Hoy no hay forma de hacerlo desde la app, ni con «Eliminar todos los datos».
 
 ## Pido a la cuenta 2
 

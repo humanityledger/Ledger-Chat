@@ -332,7 +332,8 @@ export const dataInventory: DocPage = {
       t: "ul",
       items: [
         "Your private wallet keys, in a store encrypted with a key derived from a signature by your account key.",
-        "Your message history. You can export it as a file sealed with a passphrase from Settings, Data and backup.",
+        "Your message history. The browser keeps it without encrypting it: the lock of your device protects it. You can export it as a file sealed with a passphrase from Settings, Data and backup.",
+        "The record of your private payments: amounts, dates, the other accounts and the balance it starts from. This browser is the only place that has it, so signing out keeps it. It is not encrypted.",
         "Your passkey record. A copy is backed up on our server as ciphertext we cannot open.",
       ],
     },
