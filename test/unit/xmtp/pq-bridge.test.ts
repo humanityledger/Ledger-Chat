@@ -25,7 +25,7 @@ function makeClient(inbox: string, installation: string, peer: string) {
 }
 
 let seq = 0;
-const msg = (from: string, content: string) => ({ id: `m${++seq}`, conversationId: DM, senderInboxId: from, content, sentAtNs: BigInt(seq) });
+const msg = (from: string, content: string) => ({ id: `m${++seq}`, conversationId: DM, senderInboxId: from, content, sentAtNs: BigInt(seq) * 1_000_000n });
 
 async function load(flag: '1' | '0') {
   vi.resetModules();
@@ -49,8 +49,7 @@ describe('pq-bridge, layer on', () => {
     const ctlA = (await br.pqControlFor(ca, ca.dm))!;
     const ctlB = (await br.pqControlFor(cb, cb.dm))!;
     expect(await ctlA.status()).toEqual({ state: 'off' });
-    log.push(msg(A, (await ctlA.enable())!));
-    log.push(msg(B, (await ctlB.enable())!));
+    for (const [c, ctl, who] of [[ca, ctlA, A], [cb, ctlB, B]] as const) { const p = (await ctl.enable())!; log.push(msg(who, p)); await br.pqPosted(c, DM, p); }
     // Prekeys are hidden.
     expect(await deliver()).toEqual({ a: [], b: [] });
 
@@ -58,17 +57,18 @@ describe('pq-bridge, layer on', () => {
     expect(out.pre).toHaveLength(1);
     expect(out.content.startsWith('{"type":"hl.pq"')).toBe(true);
     expect(out.content).not.toContain('hola');
-    for (const p of out.pre) log.push(msg(A, p));
+    for (const p of out.pre) { log.push(msg(A, p)); await br.pqPosted(ca, DM, p); }
     const sent = msg(A, out.content);
     log.push(sent);
     await br.pqAfterSend(ca, DM, sent.id, out.plain);
 
-    const back = await br.pqOutgoing(cb, cb.dm, 'hola, A');
-    // B has no session of its own yet but reads A's: it only seals once it has processed it.
-    expect(back.content.startsWith('{"type":"hl.pq"')).toBe(false);
-    await deliver();
+    // B already has A's prekey, so B seals at once, on a session of B's own.
     const back2 = await br.pqOutgoing(cb, cb.dm, 'hola, A');
+
     expect(back2.content.startsWith('{"type":"hl.pq"')).toBe(true);
+    // Each device writes on a session of its own.
+    expect(back2.pre).toHaveLength(1);
+    for (const p of back2.pre) log.push(msg(B, p));
     log.push(msg(B, back2.content));
 
     const seen = await deliver();
@@ -80,6 +80,50 @@ describe('pq-bridge, layer on', () => {
     // A plain message from the other side is flagged once the layer was used.
     const plain = msg(B, 'sin capa');
     expect(await br.pqTransform(ca, plain)).toMatchObject({ content: 'sin capa', pqDowngrade: true });
+  });
+
+  it('two conversations underneath are one chat: nothing goes out without the layer when XMTP changes the one in use', async () => {
+    const br = await load('1');
+    const [C, D] = ['inbox-c-bridge-0001', 'inbox-d-bridge-0001'];
+    const [instC, instD] = ['cc'.repeat(32), 'dd'.repeat(32)];
+    const make = (inbox: string, installation: string, peer: string) => {
+      const dms = [DM, `${DM.slice(0, -1)}2`].map((id) => ({ id, peerInboxId: async () => peer }));
+      return {
+        inboxId: inbox, installationId: installation, dms,
+        preferences: { inboxStateFromInboxIds: async (ids: string[]) => ids.map((i) => ({ installations: [{ id: i === C ? instC : instD }] })) },
+        conversations: { getConversationById: async (id: string) => dms.find((d) => d.id === id) ?? null },
+      };
+    };
+    const [cc, cd] = [make(C, instC, D), make(D, instD, C)];
+    const log: ReturnType<typeof msg>[] = [];
+    const say = (from: string, dm: { id: string }, content: string) => { const m = { ...msg(from, content), conversationId: dm.id }; log.push(m); return m; };
+    say(C, cc.dms[0], 'before any of this');
+    for (const [who, c] of [[C, cc], [D, cd]] as const) { const p = (await (await br.pqControlFor(c, c.dms[0]))!.enable())!; say(who, c.dms[0], p); await br.pqPosted(c, c.dms[0].id, p); }
+    await br.pqTransformList(cc, log);
+    await br.pqTransformList(cd, log);
+    for (const [n, dm] of cc.dms.entries()) {
+      const out = await br.pqOutgoing(cc, dm, `en la ${n}`);
+      expect(out.content).not.toContain('en la');
+      for (const p of out.pre) { say(C, dm, p); await br.pqPosted(cc, dm.id, p); }
+      say(C, dm, out.content);
+    }
+    const seen = await br.pqTransformList(cd, log);
+    expect(seen.map((m) => m.content)).toEqual(['before any of this', 'en la 0', 'en la 1']);
+    // What was written before is not a step back; what comes without the layer afterwards is, also in the other one.
+    expect(seen.some((m) => (m as { pqDowngrade?: boolean }).pqDowngrade)).toBe(false);
+    expect(await br.pqTransform(cd, { ...msg(C, 'sin capa'), conversationId: cd.dms[1].id })).toMatchObject({ pqDowngrade: true });
+    // The same the first time that the app is opened again, before anything of the layer has been read.
+    const again = await load('1');
+    expect(await again.pqTransform(cd, { ...msg(C, 'sin capa'), conversationId: cd.dms[1].id })).toMatchObject({ pqDowngrade: true });
+  });
+
+  it('two sends at once do not make two layers with the same keys', async () => {
+    const br = await load('1');
+    const ca = makeClient('inbox-e-bridge-0001', 'ee'.repeat(32), B);
+    const [x, y] = await Promise.all([br.pqControlFor(ca, ca.dm), br.pqControlFor(ca, ca.dm)]);
+    const [p, q] = await Promise.all([x!.enable(), y!.enable()]);
+    expect(p).toContain('hl.pq_prekey');
+    expect(q).toBe(p);
   });
 
   it('the stream path shows its own envelope even before the id is known', async () => {
@@ -125,7 +169,12 @@ describe('wiring in lib/xmtp/client.ts', () => {
   it('seals only DMs and never signals, and remembers the plaintext under the real id', () => {
     expect(src).toMatch(/const pq = ephemeral \? \{ pre: \[\] as string\[\], content, plain: undefined \} : await pqOutgoing\(client, dm, content\);/);
     expect(src).toMatch(/sentId = await withTimeout<string>\(dm\.sendOptimistic\(pq\.content\)/);
-    expect(src).toMatch(/await pqAfterSend\(client, String\(dm\?\.id \?\? ''\), sentId, pq\.plain\);/);
+    expect(src).toMatch(/await pqAfterSend\(client, String\(dm\?\.id \?\? ''\), sentId, pq\.plain, pq\.content\);/);
+    // Told only once it is on the network: written down here is not enough (a DM that never publishes).
+    const [ready, out, told] = ['announced = [...pq.pre, pq.content];', 'await withTimeout(publishSerial(cacheKey, dm), PUBLISH_WAIT_MS', 'for (const a of announced) await pqPosted(client'].map((x) => src.indexOf(x));
+    expect(ready).toBeGreaterThan(0);
+    expect(out).toBeGreaterThan(ready);
+    expect(told).toBeGreaterThan(out);
     // The group branch returns before the DM path, so groups are never sealed.
     expect(src.indexOf('return sendGroupMessage(client')).toBeLessThan(src.indexOf('await pqOutgoing(client, dm, content)'));
   });

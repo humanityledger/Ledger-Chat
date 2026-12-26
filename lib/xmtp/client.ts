@@ -22,7 +22,7 @@
 
 
 import { holdReceipt, takeHeldReceipts } from '@/lib/xmtp/held-receipts';
-import { pqAfterSend, pqOutgoing, pqTransform, pqTransformList } from './pq-bridge';
+import { pqAfterSend, pqOutgoing, pqPosted, pqTransform, pqTransformList } from './pq-bridge';
 import { diag, short } from './diag';
 import { BoundedLRU } from '@/lib/core/BoundedLRU';
 import { isPasskeySession } from '@/lib/g8/passkeySession';
@@ -1005,6 +1005,8 @@ export async function sendMessage(
   // it again never creates a second copy.
   let dm: any = activeDmCache.get(cacheKey) ?? null;
   let sentId: string | undefined;
+  /** What the post-quantum layer has to give again if it did not get out (pq-bridge.ts). */
+  let announced: string[] = [];
 
   for (let i = 0; i < 4; i++) {
     try {
@@ -1036,13 +1038,15 @@ export async function sendMessage(
         // nothing is sent in clear.
         const pq = ephemeral ? { pre: [] as string[], content, plain: undefined } : await pqOutgoing(client, dm, content);
         for (const pre of pq.pre) await withTimeout<string>(dm.sendOptimistic(pre), 5000, 'prepare timeout');
+        announced = [...pq.pre, pq.content];
         sentId = await withTimeout<string>(dm.sendOptimistic(pq.content), 5000, 'prepare timeout');
-        await pqAfterSend(client, String(dm?.id ?? ''), sentId, pq.plain);
+        await pqAfterSend(client, String(dm?.id ?? ''), sentId, pq.plain, pq.content);
       }
       activeDmCache.set(cacheKey, dm);
       // Serialised per conversation (publishSerial). A timeout here only stops waiting: the
       // publish keeps running, and the next attempt queues behind it instead of racing it.
       await withTimeout(publishSerial(cacheKey, dm), PUBLISH_WAIT_MS, 'publish timeout');
+      for (const a of announced) await pqPosted(client, String(dm?.id ?? ''), a);
       diag('send_published', { conv: short(dm?.id), attempt: i + 1, signal: isSignal(content) });
       if (!isSignal(content)) reportDelivery('send_published', '');
       return sentId;
@@ -1868,8 +1872,9 @@ export async function scanDmsForActivity(
               : [];
             // Sort ascending (oldest→newest) before picking last so both direction:1 and chronological fallbacks work.
             if (msgs.length > 1) msgs.sort((a: any, b: any) => { try { const da = BigInt(a?.sentAtNs ?? 0), db = BigInt(b?.sentAtNs ?? 0); return da < db ? -1 : da > db ? 1 : 0; } catch { return 0; } });
-            const last = msgs.length > 0 ? msgs[msgs.length - 1] : null;
-            entries.push({ peerAddress: peerLower, dmId: dm.id || '', messages: msgs, lastMessage: last });
+            const shown = await pqTransformList(client, msgs);
+            const last = shown.length > 0 ? shown[shown.length - 1] : null;
+            entries.push({ peerAddress: peerLower, dmId: dm.id || '', messages: shown, lastMessage: last });
           } else {
             // Visible chat: sync it first so we never serve stale data from the local store,
             // then check lastMessage; if it is a receipt/typing signal (or empty), walk recent
@@ -1880,13 +1885,13 @@ export async function scanDmsForActivity(
             let last: any = null;
             if (typeof dm.lastMessage === 'function') {
               const candidate = await dm.lastMessage().catch(() => null);
-              if (candidate && !isNonChatSignal(candidate) && !isHiddenSignal(candidate)) last = candidate;
+              if (candidate && !isNonChatSignal(candidate) && !isHiddenSignal(candidate)) last = await pqTransform(client, candidate);
             }
             if (!last && typeof dm.messages === 'function') {
               const recent: any[] = (await dm.messages({ limit: BigInt(15), direction: 1 } as any).catch(() => dm.messages({ limit: 15 }).catch(() => []))) || [];
               const realMsgs = recent.filter((m: any) => !isNonChatSignal(m) && !isHiddenSignal(m));
               if (realMsgs.length > 1) realMsgs.sort((a: any, b: any) => { try { const da = BigInt(a?.sentAtNs ?? 0), db = BigInt(b?.sentAtNs ?? 0); return da < db ? -1 : da > db ? 1 : 0; } catch { return 0; } });
-              if (realMsgs.length > 0) last = realMsgs[realMsgs.length - 1];
+              last = (await pqTransformList(client, realMsgs)).at(-1) ?? null;
             }
             if (last) {
               entries.push({ peerAddress: peerLower, dmId: dm.id || '', messages: [], lastMessage: last });

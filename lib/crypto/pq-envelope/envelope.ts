@@ -2,10 +2,9 @@
  * lib/crypto/pq-envelope/envelope.ts: a post-quantum layer over the content of a DM, inside MLS
  * (PROMPT_PAGOS_SOLVENCIA_Y_POSTCUANTICO D.3; 17 Dec 2026).
  *
- * STATUS: not wired into the chat and protecting no data yet. xwing.ts passes the three official
- * draft-06 vectors; session.ts builds conversations on top of this file (F1 of
- * docs/plan/PROMPT_PUERTA_INTERNA_SIN_AUDITORIA.md). No external review is sought (ADR 007).
- * test/unit/crypto/pq-envelope.test.ts fails if anything outside tests imports this folder.
+ * STATUS (26 Dec 2026): wired to the chat (lib/xmtp/pq-bridge.ts) behind NEXT_PUBLIC_PQ_DM, which is off, so
+ * no message is sealed with it yet. session.ts builds conversations on top of this file (ADR 011). No external
+ * review is sought (ADR 007). test/unit/crypto/pq-envelope.test.ts keeps the list of who may import this folder.
  *
  * Keys
  *   K_pq   = HKDF-SHA256(ikm = ss || mlsSecret?, salt = transcriptHash, info = "hl.pq.v1")
@@ -33,7 +32,8 @@ import { utf8ToBytes } from '@noble/hashes/utils';
 
 export const ENVELOPE_TYPE = 'hl.pq';
 export const MAX_SKIP = 1000;
-export const MAX_SKIP_AGE_MS = 7 * 24 * 3600_000;
+/** As long as the network can still deliver what was skipped (90 days): the end of a long chat loads first. */
+export const MAX_SKIP_AGE_MS = 100 * 24 * 3600_000;
 /** Largest envelope read: the chat's own content limit plus base64 and framing. */
 export const MAX_ENVELOPE_BYTES = 128 * 1024;
 
@@ -87,10 +87,12 @@ function step(ck: Uint8Array): Step {
 export interface AdContext {
   conversation: string;
   epoch: number;
+  /** Which secret the message is under: the `check` of its session (session.ts), 32 bytes in base64. It goes in the envelope. */
+  check: string;
 }
 
 function adFor(ctx: AdContext, installationId: string, index: number): Uint8Array {
-  return concat(lp('hl.pq.v1'), lp(ctx.conversation), lp(installationId), lp(String(index)), lp(String(ctx.epoch)));
+  return concat(lp('hl.pq.v2'), lp(ctx.conversation), lp(installationId), lp(String(index)), lp(String(ctx.epoch)), lp(ctx.check));
 }
 
 async function aesGcm(mode: 'encrypt' | 'decrypt', key: Uint8Array, iv: Uint8Array, data: Uint8Array, ad: Uint8Array): Promise<Uint8Array> {
@@ -114,9 +116,10 @@ function fromB64(s: string): Uint8Array {
 
 export interface Envelope {
   type: typeof ENVELOPE_TYPE;
-  version: 1;
+  version: 2;
   from: string;
   epoch: number;
+  check: string;
   i: number;
   ct: string;
 }
@@ -139,13 +142,14 @@ export function parseEnvelope(content: unknown): Envelope | null {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
   const e = o as Record<string, unknown>;
   const keys = Object.keys(e).sort().join(',');
-  if (keys !== 'ct,epoch,from,i,type,version') return null;
-  if (e.type !== ENVELOPE_TYPE || e.version !== 1) return null;
+  if (keys !== 'check,ct,epoch,from,i,type,version') return null;
+  if (e.type !== ENVELOPE_TYPE || e.version !== 2) return null;
+  if (typeof e.check !== 'string' || e.check.length !== 44 || !BASE64.test(e.check)) return null;
   if (typeof e.from !== 'string' || !ID.test(e.from)) return null;
   if (!Number.isSafeInteger(e.epoch) || (e.epoch as number) < 0) return null;
   if (!Number.isSafeInteger(e.i) || (e.i as number) < 0) return null;
   if (typeof e.ct !== 'string' || e.ct.length < 24 || !BASE64.test(e.ct)) return null;
-  return { type: ENVELOPE_TYPE, version: 1, from: e.from, epoch: e.epoch as number, i: e.i as number, ct: e.ct };
+  return { type: ENVELOPE_TYPE, version: 2, from: e.from, epoch: e.epoch as number, check: e.check, i: e.i as number, ct: e.ct };
 }
 
 /** One installation's outgoing chain. Not shared between devices: each has its own installationId. */
@@ -186,7 +190,7 @@ export class SendingChain {
       this.index = i + 1;
       try {
         const ct = await aesGcm('encrypt', s.key, s.iv, plaintext, adFor(this.ctx, this.installationId, i));
-        const env: Envelope = { type: ENVELOPE_TYPE, version: 1, from: this.installationId, epoch: this.ctx.epoch, i, ct: toB64(ct) };
+        const env: Envelope = { type: ENVELOPE_TYPE, version: 2, from: this.installationId, epoch: this.ctx.epoch, check: this.ctx.check, i, ct: toB64(ct) };
         return JSON.stringify(env);
       } finally {
         s.key.fill(0);
@@ -281,7 +285,7 @@ export class ReceivingChain {
     const env = parseEnvelope(content);
     if (!env) return { ok: false, reason: 'malformed' };
     if (env.from !== this.installationId) return { ok: false, reason: 'wrong-sender' };
-    if (env.epoch !== this.ctx.epoch) return { ok: false, reason: 'wrong-epoch' };
+    if (env.epoch !== this.ctx.epoch || env.check !== this.ctx.check) return { ok: false, reason: 'wrong-epoch' };
     const now = this.clock();
     this.prune(now);
     const ad = adFor(this.ctx, this.installationId, env.i);

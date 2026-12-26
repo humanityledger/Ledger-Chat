@@ -39,6 +39,11 @@ export function mergeConversationRow(existing: Record<string, unknown> | undefin
   return merged;
 }
 
+/** The post-quantum layer keeps the text of what it opened (lib/chat/pq-store.ts): a deleted message goes from there too. */
+function forgetSealed(ids: string[]): void {
+  if (process.env.NEXT_PUBLIC_PQ_DM === '1') void import('./pq-store').then((m) => m.forgetPqTexts(ids)).catch(() => {});
+}
+
 export class ChatDatabase {
   private dbName = 'HumanityLedgerChatDB';
   // v2 (26 Nov 2026): compound index ['conversationId', 'sentAtNs'] so a thread page is read with a
@@ -165,6 +170,7 @@ export class ChatDatabase {
 
   async deleteMessages(ids: string[]): Promise<void> {
     if (!ids.length) return;
+    forgetSealed(ids);
     if (!this.db) await this.init();
     return new Promise((resolve, reject) => {
       const transaction = this.db!.transaction(['messages'], 'readwrite');
@@ -314,6 +320,7 @@ export class ChatDatabase {
         const request = index.getAllKeys(IDBKeyRange.only(conversationId.toLowerCase()));
         request.onsuccess = () => {
           const keys = request.result;
+          forgetSealed(keys.map(String));
           keys.forEach(k => store.delete(k));
         };
         transaction.oncomplete = () => resolve();
