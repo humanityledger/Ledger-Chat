@@ -34,7 +34,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useAccount, useChainId, useConfig, useConnect, useSignMessage } from "wagmi";
 import { CAIP25_HELP, isCaip25ScopeError, requestEvmOnlyAccounts, type Eip1193Like } from "@/lib/auth/metamask-scope";
-import { SiweMessage } from "siwe";
+import { signInMessage } from "@/lib/connect/sign-in-message";
 import { useWalletWindow } from "@/lib/wallet/walletWindow";
 import { allowAutoRedirect, clearLocalSessionMarkers, hasServerSession, serverSession } from "@/lib/auth/session-check";
 import { toast } from "sonner";
@@ -655,18 +655,15 @@ export default function ConnectPage({ signedIn = false }: { signedIn?: boolean }
         }
         const nonce = (await nonceRes.text()).trim();
 
-        const siwe = new SiweMessage({
+        const message = signInMessage({
           // The server checks the domain without the port.
           domain: window.location.hostname,
           address,
-          statement: "Sign in to Ledger Chat.",
           uri: window.location.origin,
-          version: "1",
           chainId: chainId ?? 1,
           nonce,
           issuedAt: signInTime(nonceRes.headers),
         });
-        const message = siwe.prepareMessage();
         setSignPreview(message);
 
         // On mobile (iOS / Android), when WalletConnect requests a signature:
@@ -1058,7 +1055,7 @@ export default function ConnectPage({ signedIn = false }: { signedIn?: boolean }
       fetch: window.fetch.bind(window),
       domain: window.location.hostname,
       origin: window.location.origin,
-      buildMessage: (f) => new SiweMessage({ ...f, statement: "Sign in to Ledger Chat.", version: "1", chainId: 1 }).prepareMessage(),
+      buildMessage: signInMessage,
       extraBody: humanGateEnabled() ? { humanGateRequired: true } : undefined,
     });
     if (!res.ok) {

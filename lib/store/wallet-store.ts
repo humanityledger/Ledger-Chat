@@ -1,11 +1,16 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { ethers } from 'ethers';
+import type { ethers } from 'ethers';
 import { toast } from 'sonner';
 import { getGbRpc, getGbWss } from '@/lib/blockchain/getblock-registry';
 import CryptoJS from 'crypto-js';
-import { TransactionManager } from '@/lib/tx-manager';
 import { sealSessionKey, unsealSessionKey, clearSessionKey } from '@/lib/wallet-persistence';
+
+/**
+ * ethers (209 KB) belongs to a wallet whose key is kept in this store, which nothing creates any more: whoever has one from before loads it
+ * when it is used. Until 26 Dec 2026 everybody downloaded it before the sign-in page answered.
+ */
+const loadEthers = async () => (await import('ethers')).ethers;
 
 // 100M-User Scalability & Cryptographic Grid Configuration
 export type NetworkId = 'ethereum' | 'polygon' | 'arbitrum' | 'optimism' | 'base' | 'avalanche' | 'bitcoin' | 'bsc' | 'zksync' | 'celo' | 'fantom' | 'linea' | 'scroll' | 'blast' | 'gnosis' | 'ronin' | 'kava' | 'mantle' | 'worldchain';
@@ -180,8 +185,8 @@ interface WalletState {
   passwordHash: string | null;
   encryptedVault: string | null;
   
-  createWallet: () => void;
-  importWallet: (privateKey: string, label?: string) => boolean;
+  createWallet: () => Promise<void>;
+  importWallet: (privateKey: string, label?: string) => Promise<boolean>;
   switchAccount: (address: string) => void;
   removeAccount: (address: string) => void;
   clearWallet: () => void; // Purges all accounts
@@ -419,8 +424,9 @@ export const useWalletStore = create<WalletState>()(
         get().updateBalance();
       },
 
-      createWallet: () => {
+      createWallet: async () => {
         try {
+          const ethers = await loadEthers();
           const wallet = ethers.Wallet.createRandom();
           const newAccount: WalletAccount = {
             address: wallet.address,
@@ -454,8 +460,9 @@ export const useWalletStore = create<WalletState>()(
         }
       },
 
-      importWallet: (pk: string, label?: string) => {
+      importWallet: async (pk: string, label?: string) => {
         try {
+          const ethers = await loadEthers();
           const formattedPk = pk.startsWith('0x') ? pk : `0x${pk}`;
           const wallet = new ethers.Wallet(formattedPk);
           
@@ -571,6 +578,7 @@ export const useWalletStore = create<WalletState>()(
 
         try {
           const networkData = NETWORKS[activeNetwork];
+          const ethers = await loadEthers();
           const provider = new ethers.JsonRpcProvider(networkData.rpc);
 
           let rawBalance = await provider.getBalance(address);
@@ -613,6 +621,7 @@ export const useWalletStore = create<WalletState>()(
       },
 
       sendTransaction: async (to: string, amount: string, gasPriority: 'low'|'medium'|'high' = 'medium') => {
+        const ethers = await loadEthers();
         const { privateKey, activeNetwork, activeProtocol, isLocked } = get();
         if (isLocked || !privateKey) {
           toast.error("READ-ONLY NODE ACTIVE", { description: "Cryptographic private key not found. Please initialize your Quantum Vault to sign transactions." });
@@ -680,6 +689,7 @@ export const useWalletStore = create<WalletState>()(
 
           toast.loading("Broadcasting Transaction...", { id: "tx-broadcast" });
           
+          const { TransactionManager } = await import('@/lib/tx-manager');
           const txManager = new TransactionManager(wallet);
           const safeNonce = await txManager.getSafeNextNonce();
           txParams.nonce = safeNonce;
@@ -704,6 +714,7 @@ export const useWalletStore = create<WalletState>()(
       },
 
       getConnectedWallet: async () => {
+          const ethers = await loadEthers(); // first: what comes back from here may have been locked meanwhile
           const { privateKey, activeNetwork, activeProtocol, isLocked } = get();
           if (isLocked || !privateKey) return null;
           const networkData = NETWORKS[activeNetwork];

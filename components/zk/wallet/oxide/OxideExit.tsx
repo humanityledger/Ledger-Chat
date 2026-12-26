@@ -7,7 +7,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { useAccount, useChainId, useSwitchChain, useWalletClient } from 'wagmi';
-import { useAppKit } from '@reown/appkit/react';
+import { useWalletWindow } from '@/lib/wallet/walletWindow';
 import type { WalletClient } from 'viem';
 import { useT } from '@/lib/i18n/client';
 import { isPrivateFeeUnavailable } from '@/lib/aztec/private-fees';
@@ -33,7 +33,7 @@ function useEthereumWallet(onError: (e: unknown) => void) {
   const chainId = useChainId();
   const { switchChainAsync } = useSwitchChain();
   const { data } = useWalletClient({ chainId: MAINNET });
-  const { open } = useAppKit();
+  const { open } = useWalletWindow();
   const signer = data as WalletClient | undefined;
   const missing = !isConnected ? (
     <PrimaryButton onClick={() => void open()}>{t('Connect an Ethereum wallet')}</PrimaryButton>

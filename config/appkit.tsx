@@ -4,22 +4,17 @@ import { CreateConnectorFn, WagmiProvider } from 'wagmi';
 import { AppKitNetwork, mainnet, base, arbitrum, polygon, optimism, bsc, linea, avalanche, zksync } from "@reown/appkit/networks";
 import { WagmiAdapter } from '@reown/appkit-adapter-wagmi';
 import { cookieToInitialState, createStorage, cookieStorage } from 'wagmi';
-import { createAppKit } from '@reown/appkit/react';
-import { createSIWEConfig, formatMessage } from '@reown/appkit-siwe';
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { injected } from 'wagmi/connectors';
-import { getAccount } from '@wagmi/core';
 import { usePathname } from 'next/navigation';
-import { activePasskeyAccount } from '@/lib/g8/passkeySession';
-import { guardWalletReports } from '@/lib/privacy/wallet-library';
+import { retryImport } from '@/lib/errors/retry-import';
 import { registerWalletLibrary, walletLibraryNeeded, type WalletWindow } from '@/lib/wallet/walletWindow';
 import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
-// SIWE Config will be defined below
 
 // 1. Get projectId  Falls back to real project ID so the app renders even without the env var.
 // Set NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID in Railway for clean env separation.
-const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID
+export const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID
     || process.env.NEXT_PUBLIC_WC_PROJECT_ID
     || '47cce4049225582027fdeeecb2868ead'; // same fallback as next.config.js; a UUID is not a Reown project id
 
@@ -40,7 +35,7 @@ const dedicatedBase = {
     }
 };
 
-const dedicatedMainnet = {
+export const dedicatedMainnet = {
     ...mainnet,
     rpcUrls: {
         ...mainnet.rpcUrls,
@@ -107,7 +102,7 @@ const appOrigin = typeof window !== 'undefined' && window.location.origin
     ? window.location.origin 
     : (process.env.NEXT_PUBLIC_APP_URL || 'https://ledgerchat.org');
 
-const metadata = {
+export const metadata = {
     name: 'Ledger Chat',
     description: 'Encrypted messenger with private payments on Aztec Network',
     url: appOrigin,
@@ -147,59 +142,6 @@ export const config = wagmiAdapter.wagmiConfig
 
 const queryClient = new QueryClient()
 
-//  1-Click Auth (SIWE) Configuration 
-const siweConfig = createSIWEConfig({
-  getMessageParams: async () => ({
-    domain: typeof window !== 'undefined' ? window.location.host : 'ledgerchat.org',
-    uri: typeof window !== 'undefined' ? window.location.origin : 'https://ledgerchat.org',
-    chains: [1, 10, 56, 137, 8453, 42161],
-    statement: 'Authenticate to Ledger Chat'
-  }),
-  createMessage: ({ address, ...args }) => formatMessage(args, address),
-  getNonce: async () => {
-    const res = await fetch('/api/siwe/nonce', { cache: 'no-store' });
-    if (!res.ok) throw new Error('Failed to fetch nonce');
-    return await res.text();
-  },
-  // A passkey account connects a wallet only to add AZTEC (lib/g8/passkeySession.ts): that is never a
-  // sign-in. Report the funding wallet as already signed so AppKit asks for no SIWE signature, never
-  // send its signature to the server, and never sign the account out when it disconnects.
-  getSession: async () => {
-    if (activePasskeyAccount()) {
-      const a = getAccount(config);
-      return a.address ? { address: a.address, chainId: a.chainId ?? 1 } : null;
-    }
-    try {
-      const res = await fetch('/api/siwe/session', { cache: 'no-store' });
-      if (!res.ok) return null;
-      const data = await res.json();
-      return { address: data.address, chainId: data.chainId };
-    } catch {
-      return null;
-    }
-  },
-  verifyMessage: async ({ message, signature }) => {
-    if (activePasskeyAccount()) return true;
-    try {
-      const res = await fetch('/api/siwe/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, signature })
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
-  },
-  signOut: async () => {
-    if (activePasskeyAccount()) return true;
-    try {
-      await fetch('/api/siwe/logout', { method: 'POST', credentials: 'include' });
-    } catch {}
-    return true;
-  }
-});
-
 /**
  * One-Click Auth, phone browsers only (Safari, Chrome; no wallet injected in the page): AppKit asks the
  * wallet to connect AND sign the SIWE message in one trip (`wc_sessionAuthenticate` where the wallet
@@ -217,73 +159,27 @@ function isPhoneBrowserWithoutWallet(): boolean {
 }
 export const ONE_CLICK_AUTH = process.env.NEXT_PUBLIC_ONE_CLICK_AUTH === 'true' && isPhoneBrowserWithoutWallet();
 
-let appKitInitialized = false;
-let appKit: ReturnType<typeof createAppKit> | null = null;
+let starting: Promise<WalletWindow | null> | null = null;
 
 /**
  * Opens the wallet library, once. It contacts Reown as soon as it starts, so only what connects a wallet starts it
  * (walletLibraryNeeded in lib/wallet/walletWindow.ts); it did on every page until 24 Dec 2026, and in every chat until 25 Dec.
+ * Its window (config/appkit-window.ts, 390 KB) is a piece of its own since 26 Dec: whoever opens the sign-in and enters with a passkey does
+ * not download it.
  */
-function startWalletLibrary(): WalletWindow | null {
-    if (appKitInitialized) return appKit as WalletWindow | null;
-    appKitInitialized = true;
-    try {
-        if (typeof window !== 'undefined') guardWalletReports();
-        appKit = createAppKit({
-            adapters: [wagmiAdapter],
-            networks,
-            defaultNetwork: dedicatedMainnet,
-            projectId,
-            metadata,
-            ...(ONE_CLICK_AUTH ? { siweConfig } : {}),
-            enableWalletConnect: true,
-            enableInjected: true,
-            allowUnsupportedChain: true,
-            // Full 64-hex ids from the Reown wallet registry (api.web3modal.org/getWallets). The 32-character
-            // prefixes used before matched no wallet, so MetaMask and Rainbow were never featured.
-            featuredWalletIds: [
-                'c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96', // MetaMask
-                '1ae92b26df02f0abca6304df07debccd18262fdf5fe82daa81593582dac9a369', // Rainbow
-                '4622a2b2d6af1c9844944291e5e7351a6aa24cd7b23099efac1b2fd875da31a0', // Trust Wallet
-                'fd20dc426fb37566d803205b19bbc1d4096b248ac04548e3cfb6b3a38bd033aa', // Base (Coinbase Wallet)
-                '38f5d18bd8522c244bdd70cb4a68e0e718865155811c043f052fb9f1c51de662', // Bitget Wallet
-                '971e689d0a5be527bac79629b4ee9b925e82208e5168b733496a09c0faed0709', // OKX Wallet
-                '8a0ee50d1f22f6651afcae7eb4253e52a3310b90af5daef78a8c4929a9bb99d4', // Binance Wallet
-                'c03dfee351b6fcc421b4494ea33b9d4b92a984f87aa76d1663bb28705e95034a', // Uniswap Wallet
-            ],
-            features: {
-                analytics: false, //  INSTANT BOOT: Disable telemetry to avoid blocking network requests
-                email: false, // Strictly Web3 - No Web2 Email logins
-                socials: false, // Strictly Web3 - No Google/Apple/X logins
-                emailShowWallets: false,
-                // Third-party wallet actions inside the Reown modal (swap and onramp providers). Not part of
-                // Ledger Chat: payments go through the Aztec wallet. Off so the modal only connects and signs.
-                swaps: false,
-                onramp: false,
-                send: false,
-                receive: false,
-            },
-            themeMode: 'light',
-            themeVariables: {
-                '--w3m-accent': '#141900',                    // ink (docs/design/BRAND.md)
-                '--w3m-border-radius-master': '1.5rem',       // slightly less extreme for mobile hit areas
-                '--w3m-font-family': 'var(--font-text)',     // Geist: a custom property reaches into the wallet window
-                '--w3m-z-index': 99999,  // must be above our fixed inset-0 container                    
-            },
-            enableEIP6963: true, // MUST BE TRUE for wagmi 2.x to detect injected wallets like MetaMask properly
-            enableCoinbase: true,
-        });
-    } catch (e) {
-        console.warn('[AppKit] Initialization skipped (already initialized):', e);
-    }
-    return appKit as WalletWindow | null;
+function startWalletLibrary(): Promise<WalletWindow | null> {
+    return starting ??= retryImport(() => import('./appkit-window'))
+        .then(({ createWindow }) => createWindow())
+        .catch((e) => { starting = null; console.warn('[AppKit] The wallet window did not load:', e); return null; });
 }
 registerWalletLibrary(startWalletLibrary);
 
 
 export function Web3ModalProvider({ children, cookies }: { children: ReactNode; cookies: string | null }) {
     useMoneyInApp(); // drawn again when Chrome says which edition an installed window is
-    if (walletLibraryNeeded(usePathname())) startWalletLibrary();
+    const pathname = usePathname();
+    // In the effect, when the address of the page is already the new one: the rule reads ?wallet=1 in it.
+    useEffect(() => { if (walletLibraryNeeded(pathname)) void startWalletLibrary(); }, [pathname]);
     let initialState;
     try {
         initialState = cookieToInitialState(wagmiAdapter.wagmiConfig, cookies);

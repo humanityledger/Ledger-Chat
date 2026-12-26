@@ -7,7 +7,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAccount, useChainId, useSwitchChain, useWalletClient } from 'wagmi';
-import { useAppKit } from '@reown/appkit/react';
+import { useWalletWindow } from '@/lib/wallet/walletWindow';
 import type { PublicClient, WalletClient } from 'viem';
 import { useT } from '@/lib/i18n/client';
 import { humanError } from '@/lib/aztec/wallet/client';
@@ -35,7 +35,7 @@ export function OxideDeposit({ oxide, l1, balance, deposits, disabled, onDone, o
   const chainId = useChainId();
   const { switchChainAsync } = useSwitchChain();
   const { data: wallet } = useWalletClient({ chainId: MAINNET });
-  const { open } = useAppKit();
+  const { open } = useWalletWindow();
   const [amount, setAmount] = useState('1');
   const [held, setHeld] = useState<{ dai: bigint; eth: bigint; gas: bigint } | null>(null);
   const [ack, setAck] = useState(false);

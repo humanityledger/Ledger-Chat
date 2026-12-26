@@ -23,7 +23,7 @@ describe('the reports of the wallet library', () => {
     nav.sendBeacon('/api/visit', 'as it is'); expect(real).toHaveBeenLastCalledWith('/api/visit', 'as it is');
   });
   it('the guard is in place before the library starts', () => {
-    const s = readFileSync('config/appkit.tsx', 'utf8'); expect(s.indexOf('guardWalletReports();')).toBeGreaterThan(0); expect(s.indexOf('guardWalletReports();')).toBeLessThan(s.indexOf('createAppKit({'));
+    const s = readFileSync('config/appkit-window.ts', 'utf8'); expect(s.indexOf('guardWalletReports();')).toBeGreaterThan(0); expect(s.indexOf('guardWalletReports();')).toBeLessThan(s.indexOf('createAppKit({'));
   });
 });
 
