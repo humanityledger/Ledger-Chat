@@ -129,6 +129,7 @@ These are kept as written. Read them for context, not for the current state:
 - `docs/AUDIT_DOSSIER.md` (18 Nov);
 - `docs/audit/INTERNAL_AUDIT_2026-11-18.md`;
 - `docs/audit/INTERNAL_SECURITY_REVIEW_2026-11-18.md` and `-19.md`;
+- `docs/FORTIFICATION_CHECKLIST.md` (withdrawn on 26 Dec: it said that 300 measures were in place, and most were not);
 - `docs/CLAUDE_OPUS_MASTER_PROMPT.md` (obsolete: erroneously states payments are simulated; never use as source).
 
 `docs/audit/EXTERNAL_REVIEW_PACKAGE.md` lists what a reviewer receives and is kept current. `docs/LEGAL_REVIEW_25NOV.md` lists where the legal pages no longer match the code; they are left to the operator and counsel (OD-8).
