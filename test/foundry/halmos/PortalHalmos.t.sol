@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {HLPortal} from "../../../contracts/portal/HLPortal.sol";
+import {AztecMessaging} from "../../../contracts/portal/AztecMessaging.sol";
 import {HLReceiverFactory} from "../../../contracts/portal/HLReceiver.sol";
 import {HumanTimeLock} from "../../../contracts/civilization/HumanTimeLock.sol";
 
@@ -16,6 +17,35 @@ contract HLPortalHarness is HLPortal {
 
     function setAsset(address token, Asset calldata a) external {
         assets[token] = a;
+    }
+}
+
+/// An Outbox that accepts every proof: what is asked here is what the portal does once the proof is good.
+contract YesOutbox {
+    function consume(AztecMessaging.L2ToL1Msg calldata, uint256, uint256, uint256, bytes32[] calldata) external {}
+}
+
+/// Remembers the last payment.
+contract PaidToken {
+    address public to;
+    uint256 public amount;
+
+    function transfer(address t, uint256 a) external returns (bool) {
+        (to, amount) = (t, a);
+        return true;
+    }
+}
+
+/// The portal in any state its roles can leave it in.
+contract HLPortalAnyState is HLPortal {
+    constructor(address outbox_, address a, address g) HLPortal(address(1), outbox_, 1, address(3), a, g) {}
+
+    function set(address token, uint256 locked, uint64 until, bool closed, bool enabled_, address next) external {
+        assets[token] = Asset(bytes32(uint256(1)), 0, 0, 0, 0, enabled_);
+        totalLocked[token] = locked;
+        withdrawalsPausedUntil = until;
+        depositsPaused = closed;
+        successor = next;
     }
 }
 
@@ -67,6 +97,47 @@ contract PortalHalmos is Test {
         vm.prank(ADMIN);
         (bool ok,) = address(p).call(abi.encodeCall(HLPortal.executeAsset, (TOKEN)));
         assert(!ok);
+    }
+
+    /// I5: withdrawals are never closed for more than three days, nor again before four days after they opened, for every length and wait.
+    function check_withdrawal_pause_is_bounded(uint64 first, uint64 waited, uint64 second) public {
+        vm.assume(waited < 3650 days);
+        uint256 t0 = block.timestamp;
+        vm.prank(GUARDIAN);
+        (bool ok1,) = address(p).call(abi.encodeCall(HLPortal.pauseWithdrawals, (first)));
+        if (!ok1) return;
+        assert(p.withdrawalsPausedUntil() <= t0 + 3 days);
+        vm.warp(t0 + waited);
+        vm.prank(GUARDIAN);
+        (bool ok2,) = address(p).call(abi.encodeCall(HLPortal.pauseWithdrawals, (second)));
+        if (ok2) assert(waited >= uint256(first) + 4 days && p.withdrawalsPausedUntil() <= block.timestamp + 3 days);
+    }
+
+    /// A pause traps nothing: a good proof covered by what is locked is paid, whole and to its recipient, whatever the pause of deposits,
+    /// the asset, the caps and the sunset say. The one thing that delays it is the pause of withdrawals, bounded above. Fuzzed by Forge and
+    /// not a check_: Halmos 0.3.3 stops at any call to sha256 (it declares the input in bytes and passes it in bits). With that line
+    /// corrected in a local copy, it holds for all values (26 Dec 2026).
+    function testFuzz_a_due_withdrawal_is_paid(
+        address recipient,
+        uint256 locked,
+        uint256 amount,
+        uint64 until,
+        uint64 at,
+        bool closed,
+        bool enabled_,
+        address next
+    ) public {
+        if (amount > locked) (amount, locked) = (locked, amount);
+        if (recipient == address(0) || amount == 0) return;
+        PaidToken token = new PaidToken();
+        HLPortalAnyState q = new HLPortalAnyState(address(new YesOutbox()), ADMIN, GUARDIAN);
+        q.set(address(token), locked, until, closed, enabled_, next);
+        vm.warp(at);
+        (bool ok,) = address(q).call(
+            abi.encodeCall(HLPortal.withdraw, (address(token), recipient, amount, false, false, HLPortal.OutboxProof(0, 1, 0, new bytes32[](0))))
+        );
+        assert(ok == (at >= until));
+        if (ok) assert(token.to() == recipient && token.amount() == amount && q.totalLocked(address(token)) == locked - amount);
     }
 
     /// Only the admin queues; only the admin or the guardian restricts.

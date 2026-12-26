@@ -30,7 +30,8 @@ Revisión interna. No sustituye a una auditoría externa.
 | K2 · Cada compromiso, para un solo uso | Hecho. Dos contratos compartían un separador (C3-034) | `test/unit/security/domain-separation.test.ts`, `docs/security/DOMAINS.md` | |
 | K4 · Lo que queda al cerrar sesión | Hecho en Chrome con una cuenta de verdad: de lo que nombra la cuenta no queda nada, salvo lo que se guarda a propósito | `scripts/ui/after-sign-out.mjs` | Repetirlo con la red de mensajes delante |
 | K5 · Lo que se promete | Dos frases corregidas en cinco idiomas | `test/unit/security/claims-in-every-language.test.ts` | |
-| Bloque G · Propiedades y mutantes | Regalos: 5 propiedades, 1.000.000 de llamadas, 16 de 16 mutantes. Circuito: 71 comprobaciones, cada una con su prueba negativa, 25 de 25 mutantes | `test/foundry/GiftsInvariants.t.sol`, `circuits/g8_admission/src/test.nr` | Lo mismo, más largo, en el portal, y Halmos |
+| Bloque G · Propiedades y mutantes | Regalos: 5 propiedades, 1.000.000 de llamadas, 16 de 16 mutantes. Circuito: 71 comprobaciones, cada una con su prueba negativa, 25 de 25 mutantes | `test/foundry/GiftsInvariants.t.sol`, `circuits/g8_admission/src/test.nr` | Los contratos de Aztec: el depósito en garantía y los pagos por tiempo |
+| Bloque G · El portal | Cuatro propiedades, ahora sí las cuatro: la de «una pausa no atrapa dinero» no la miraba nadie en la prueba larga, que daba por buena una retirada negada. 1.000.000 de llamadas por propiedad, sin fallos; 8 de 8 mutantes (antes, 0 de 8 en esa prueba). Para cualquier estado del portal, demostrado con Halmos en local y por sorteo en la CI | `test/foundry/PortalInvariants.t.sol`, `test/foundry/halmos/PortalHalmos.t.sol` | |
 | Bloque G · BN254 | Escrito, por flujo y con fuentes hasta el 22-12-2026 | `docs/security/BN254_POR_FLUJO.md` | Las decisiones del operador, abajo |
 | A12 · Hoja del operador | Diez minutos y doce pasos; el resto, para otro día | `docs/play/HOJA_PARA_EL_TELEFONO.md` | Que la pase el operador |
 | A13 · Puertas | Primera versión | `PUERTAS.md` | Al día con los tres cuadernos |
@@ -57,6 +58,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-012 | Medio | Entrar descarga más de lo que hace falta. La pieza mayor era la ventana de las wallets (393 KB), y la segunda, `ethers` (209 KB), que solo usa quien guarda aquí una clave antigua. Las bajaba todo el mundo, también quien entra con llave | Las dos, solo para quien las pide: en `main` (#884). La entrada baja de 1,94 a 1,13 MB, y con 300 kbps del toque al chat dibujado pasan 48 s, y no 69. Y abrir la entrada ya no avisa a Reown | #884 | `test/unit/privacy/chat-outside-servers.dom.test.ts` |
 
 | C3-035 | Alto | Con 300 kbps, los botones de entrar se veían a los 3,6 s y no respondían hasta pasados otros 32: veinte toques seguidos sin ninguna señal. A quien ya tenía cuenta se le ofrecía primero crear otra | Arreglado y fusionado | #882 | `test/unit/connect/first-press.dom.test.ts` |
+| C3-044 | Medio | Nada: es de las pruebas. Halmos preguntaba a yices, que contesta «imposible» a preguntas que tienen respuesta, y una propiedad falsa del portal salía por buena | Arreglado, pendiente de fusionar: pregunta a z3. Las siete pruebas que había, repetidas, se cumplen | Rama `claude/c3-la-pausa-no-atrapa` | `test/unit/security/solver.test.ts`, `halmos.toml` |
 | C3-013 | Medio | Si no se crea la llave, un mensaje que desaparece y nada sobre qué falta | Arreglado, en `main` | #840 | El mismo de C3-011 |
 | C3-031 | Alto | Con mucha gente entrando a la vez, la comprobación decía «revisa tu conexión» y se paraba. A quien revisa para Google le decía que su código no valía | Arreglado, en `main` | #867 | `test/unit/connect/crowd.dom.test.ts` |
 | C3-032 | Medio | «Saltar al contenido principal» no llevaba a ningún sitio en todas las páginas menos dos, y 25 páginas tenían una región principal dentro de otra | Arreglado y fusionado | Rama `claude/c3-un-solo-principal` | `test/unit/ui/one-main.dom.test.ts` |
@@ -135,6 +137,7 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 - C3-007: nuestro servidor de señal para las llamadas, y `NEXT_PUBLIC_PEERJS_HOST` puesto.
 - C3-040, en privado: el detalle lo da el operador.
 - Añadir `scripts/ui/text-fits.mjs` y, con #851, `scripts/ui/large-text.mjs` al flujo de capturas.
+- `.github/workflows/security-review.yml`, trabajo «halmos»: un paso antes, `test "$(z3 test/foundry/halmos/solver-check.smt2)" = sat`. Si un día se cambia de solucionador, avisa.
 - `lib/g8/hash.ts` (la entrada con prueba, apagada): `sanctionRoot` deja fuera sin decirlo el país número 17, `merkleRoot` toma el puesto 2^32 por el 0, y `leafHash` acepta números que el circuito rechaza. Que falle con un error. `lib/aztec/credential-tree.ts` ya lo hace, y los límites están en `test/unit/security/commitment-vectors.test.ts`.
 
 ## Pido al operador
