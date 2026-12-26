@@ -21,9 +21,10 @@ const check = (name, ok, detail = '') => {
 };
 
 const browser = await chromium.launch();
-let state = null;
+let state = null, lastPage = null;
 try {
   const page = await (await browser.newContext({ viewport: { width: 520, height: 900 } })).newPage();
+  lastPage = page;
   const errors = [];
   const toEnclave = [];
   const sent = [];
@@ -69,7 +70,9 @@ try {
   await page.screenshot({ path: path.join(out, 'oxide-deposit.png'), fullPage: true });
   check('no page errors', errors.length === 0, errors.join(' | '));
 } catch (e) {
-  check('flow completed', false, String(e?.message || e).slice(0, 300));
+  // The whole of what the driver waited for, and what is under the pointer: with 300 letters it could not be told why (26 Dec 2026).
+  check('flow completed', false, String(e?.message || e).slice(0, 3000));
+  await lastPage?.screenshot({ path: path.join(out, 'when-it-failed.png') }).catch(() => {});
 } finally {
   await browser.close();
 }

@@ -58,6 +58,22 @@ describe('the store page', () => {
   });
 });
 
+describe('the steps for whoever reviews the app', () => {
+  // Written to the letter by somebody who has never seen the app (26 Dec 2026: one of them named a tab that does not exist).
+  const steps = readFileSync('docs/play/README.md', 'utf8').split('\n').filter((l) => l.startsWith('> ')).join('\n');
+  const WHERE: Record<string, string> = {
+    'Create my account': 'components/connect/SignInStart.tsx', 'human presence': '', 'I review this app and have a code': 'components/connect/HumanGateCard.tsx',
+    'Search or start a new chat': 'components/chat/list/ChatListHeader.tsx', Communities: 'components/terminal/LedgerChatV2.tsx', 'Find one': 'components/chat/LedgerCommunitiesTab.tsx',
+    'Verified identity': 'components/chat/LedgerSettingsFull.tsx', Report: 'components/terminal/LedgerChatV2.tsx', 'Report account': 'components/chat/ContactInfoPanel.tsx',
+    'Block contact': 'components/chat/ContactInfoPanel.tsx', 'Profile and devices': 'components/chat/LedgerSettingsFull.tsx', 'Delete account': 'components/chat/LedgerSettingsFull.tsx',
+  };
+  it('name only what the app has, by its name', () => {
+    const named = [...new Set([...steps.matchAll(/"([^"]+)"/g)].map((m) => m[1]))];
+    expect(named.sort()).toEqual(Object.keys(WHERE).sort());
+    for (const [label, file] of Object.entries(WHERE)) if (file) expect(readFileSync(file, 'utf8'), label).toMatch(new RegExp(`['"]${label}['"]`));
+  });
+});
+
 describe('the signed app', () => {
   const yml = readFileSync('.github/workflows/android.yml', 'utf8');
   it('is signed only from main, after a person approves, and nothing publishes it', () => {
