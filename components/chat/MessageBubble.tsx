@@ -29,7 +29,8 @@ import { activeAgentFor, useLinkedAgents } from '@/lib/agents/linked-agents';
 import { AgentMessageCard } from '@/components/agents/AgentMessageCard';
 import { parseMeeting } from '@/lib/chat/meeting';
 import { MeetingCard } from './MeetingCard';
-import { parseAttachmentMessage } from '@/lib/chat/remote-attachment';
+import { isAttachmentMessage, parseAttachmentMessage } from '@/lib/chat/remote-attachment';
+import { gifUrl, inlineAttachment, inlineVoice } from '@/lib/chat/outside-media';
 import { RemoteAttachmentBubble } from './RemoteAttachmentBubble';
 import { LargeFileBubble } from './LargeFileBubble';
 import { parseLargeFileMessage } from '@/lib/chat/large-file';
@@ -753,11 +754,11 @@ const MessageBubbleBody = React.memo(({
   const isSticker    = content.startsWith('__STICKER__') && !isPremium;
   const isAudio      = content.startsWith('__AUDIO__');
   const isMedia      = content.startsWith('__MEDIA__:');
-  const isGif        = content.startsWith('[GIF]');
+  // Only from GIPHY: a picture from anywhere else would tell its site who reads this and when (lib/chat/outside-media.ts).
+  const gif          = gifUrl(content);
   const isLocation   = content.startsWith('[LOCATION]') || content.startsWith('[LIVELOCATION]');
   const isSystemMsg  = content.startsWith('__PIN__') || content.startsWith('__REVOKE__') || content.startsWith('__READ__') || content.startsWith('__DELIVERED__') || content.startsWith('__VOTE__') || content.startsWith('__EDIT__') || content.startsWith('__UNPIN__');
-  const audioSrc     = isAudio ? content.slice('__AUDIO__'.length) : null;
-  const gifUrl       = isGif ? content.slice('[GIF]'.length) : null;
+  const audioSrc     = inlineVoice(content);
   const locationCoords = isLocation
     ? (content.startsWith('[LIVELOCATION]') ? content.slice('[LIVELOCATION]'.length) : content.slice('[LOCATION]'.length))
     : null;
@@ -767,8 +768,10 @@ const MessageBubbleBody = React.memo(({
     try { mediaObj = JSON.parse(content.slice('__MEDIA__:'.length)); } catch {}
   }
 
-  const attachmentMatch = (!isAudio && !isGif && !isMedia) ? content.match(/^\[ATTACHMENT:([^\]]*)\](.*?)\|(.*)$/is) : null;
-  const attachment = attachmentMatch ? { mime: attachmentMatch[1] || 'application/octet-stream', url: attachmentMatch[2], name: attachmentMatch[3] } : null;
+  const attachment = inlineAttachment(content);
+  // An attachment this version does not know how to open still carries its key: said so, never its text.
+  const [mediaGone, setMediaGone] = useState(false);
+  const unknownAttachment = (!remoteAttachment && !largeFile && isAttachmentMessage(content)) || (isAudio && !audioSrc) || (isMedia && mediaGone);
 
   // ── Gestures ──
   const handleDragEnd = (_: any, info: PanInfo) => {
@@ -819,7 +822,7 @@ const MessageBubbleBody = React.memo(({
       import('@/lib/chat/media').then(m => {
         m.EncryptedMediaEngine.fetchAndDecrypt(mediaObj.cid, mediaObj.k, mediaObj.iv, mediaObj.mime)
           .then((url: string) => setMediaUrl(url))
-          .catch((err: unknown) => console.error('[MessageBubble] Decrypt error:', err));
+          .catch(() => setMediaGone(true));
       });
     }
   }, [mediaObj, mediaUrl]);
@@ -862,8 +865,8 @@ const MessageBubbleBody = React.memo(({
   };
 
   const fileExt = attachment ? (attachment.name.split('.').pop()?.toLowerCase() || '') : '';
-  const isVideoFile = attachment ? (attachment.mime.startsWith('video/') || ['mp4', 'mov', 'webm', 'ogg'].includes(fileExt)) : false;
-  const isImageFile = attachment ? (attachment.mime.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(fileExt)) : false;
+  const isVideoFile = attachment?.draw === 'video';
+  const isImageFile = attachment?.draw === 'image';
 
   // A plain text bubble carries its time, "edited" and the ticks inside, bottom right (designs 062,
   // 077). Cards, media and code keep them under the bubble, and so does any message with something
@@ -873,7 +876,7 @@ const MessageBubbleBody = React.memo(({
   const unreadable = typeof msg.content !== 'string' && !msg.fallback;
   const isPlainText = !unreadable && !moneyElsewhere && !(isAgreement || meeting || remoteAttachment || largeFile || recordMessage || isSticker || isArticle || isPoll
     || isZkPayment || isZkEscrow || isZkTip || isZkStream || isZkInvoice || isPayment || isTip || isCallLog || isCallOffer
-    || isGroupCall || isMissedCall || (isGif && gifUrl) || isPremium || (isAudio && audioSrc) || (isLocation && locationCoords)
+    || isGroupCall || isMissedCall || gif || unknownAttachment || isPremium || (isAudio && audioSrc) || (isLocation && locationCoords)
     || isMedia || attachment || msg.senderInboxId === '__bot__' || isCodeBlock);
   const metaInside = isPlainText && !msg.viaServer && !isBurning && !msg.failed;
   // A call card already shows its time, and it is rebuilt on this device from the call signals
@@ -973,7 +976,7 @@ const MessageBubbleBody = React.memo(({
                 </p>
                 <p className="text-[13px] text-[#4b4f3b] leading-snug mt-1">{tr("This device could not read it. You can ask them to send it again.")}</p>
               </div>
-            ) : moneyElsewhere ? (
+            ) : moneyElsewhere || unknownAttachment ? (
               <div className={`${CARD} px-4 py-3 max-w-[320px]`} role="note" data-testid="money-message">
                 <p className="text-[14px] text-[#4b4f3b] leading-snug">{tr("This message cannot be opened in this version of the app.")}</p>
               </div>
@@ -1025,14 +1028,14 @@ const MessageBubbleBody = React.memo(({
               <GroupCallBubble content={content} isMe={isMe} onJoinGroupCall={onJoinGroupCall} />
             ) : isMissedCall ? (
               <MissedCallBubble content={content} isMe={isMe} />
-            ) : isGif && gifUrl ? (
+            ) : gif ? (
               <button
                 type="button"
-                onClick={() => onOpenLightbox(gifUrl)}
+                onClick={() => onOpenLightbox(gif)}
                 aria-label={tr("Open GIF")}
                 className={`block rounded-2xl overflow-hidden border border-[#e8e8e6] ${isMe ? 'rounded-br-[6px]' : 'rounded-bl-[6px]'} active:scale-[0.99] transition-transform`}
               >
-                <img decoding="async" src={gifUrl} alt="" className="max-w-[240px] max-h-[220px] object-cover block" loading="lazy" />
+                <img decoding="async" src={gif} referrerPolicy="no-referrer" alt="" className="max-w-[240px] max-h-[220px] object-cover block" loading="lazy" />
               </button>
             ) : isPremium ? (
               <RenderPremiumSticker
@@ -1164,7 +1167,7 @@ const MessageBubbleBody = React.memo(({
                   >
                     {isBurned
                       ? <span className={`italic ${isMe ? 'text-white/60' : 'text-[#626554]'}`}>{tr("This message was deleted")}</span>
-                      : content}
+                      : content.replace(/^\[GIF\](?=https?:)/, '')}
                     {msg.edited && !isBurned && !metaInside && (
                       <span className={`text-[12px] ml-1.5 ${isMe ? 'text-white/75' : 'text-[#626554]'}`}>{tr("edited")}</span>
                     )}

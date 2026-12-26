@@ -9,7 +9,8 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Plus, Trash2, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
-import { parseAttachmentMessage } from '@/lib/chat/remote-attachment';
+import { isAttachmentMessage, parseAttachmentMessage } from '@/lib/chat/remote-attachment';
+import { gifUrl } from '@/lib/chat/outside-media';
 import { parseLargeFileMessage } from '@/lib/chat/large-file';
 import { RemoteAttachmentBubble } from '@/components/chat/RemoteAttachmentBubble';
 import { LargeFileBubble } from '@/components/chat/LargeFileBubble';
@@ -134,6 +135,7 @@ export function PollCard({ pollId, question, options, hideResults, author, messa
 }
 
 function PostBodyContent({ content, author, messages, me, onVote, nameFor, onMember }: { content: string; author?: string; messages: IndexInput[]; me: string; onVote?: (encodedMessage: string) => Promise<unknown>; nameFor?: (a: string) => string | undefined; onMember?: (a: string) => void }) {
+  const t = useT();
   const [light, setLight] = useState<string | null>(null);
   const c = content.trim();
   // Articles (lib/chat/article.ts): the same card as in a chat, opening the article full screen.
@@ -151,8 +153,10 @@ function PostBodyContent({ content, author, messages, me, onVote, nameFor, onMem
   }
   const large = parseLargeFileMessage(c);
   if (large) return <div className="mt-2 max-w-[340px]"><LargeFileBubble file={large} isMe={false} /></div>;
-  if (c.startsWith('[GIF]') && /^https:\/\/\S+$/.test(c.slice(5).trim())) {
-    return <img decoding="async" src={c.slice(5).trim()} alt="GIF" loading="lazy" referrerPolicy="no-referrer" className="mt-2 rounded-2xl max-w-[280px] w-full" />;
+  if (isAttachmentMessage(c)) return <p className="mt-2 text-[14px] text-[#4b4f3b]">{t('This message cannot be opened in this version of the app.')}</p>;
+  const gif = gifUrl(c);
+  if (gif) {
+    return <img decoding="async" src={gif} alt="GIF" loading="lazy" referrerPolicy="no-referrer" className="mt-2 rounded-2xl max-w-[280px] w-full" />;
   }
   if (c.startsWith('__AUDIO__data:audio/')) return <audio src={c.slice(9)} controls preload="none" className="mt-2 w-full max-w-[340px]" />;
   const poll = parsePoll(c);

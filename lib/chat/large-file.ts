@@ -20,7 +20,7 @@
  * The message ("hl.largefile") carries the key, so, like "hl.attachment", it is never shown,
  * previewed, notified or copied as text (remote-attachment.ts, isAttachmentMessage).
  */
-import { fromHex, kindForMime, sha256Hex, toHex, digestsEqual, type AttachmentKind } from './remote-attachment';
+import { cleanFilename, fromHex, kindForMime, sha256Hex, toHex, digestsEqual, type AttachmentKind } from './remote-attachment';
 import { putToPresignedUrl, requestPresignSlots, shouldAttemptDirectPresign, type PresignSlot } from './presign-upload';
 import { recordDataUsage } from './data-usage';
 
@@ -83,11 +83,6 @@ const aad = (index: number, total: number) => new TextEncoder().encode(`hl.large
 
 export const pieceCount = (bytes: number) => Math.ceil(bytes / PIECE_BYTES);
 
-function cleanFilename(name: string): string {
-  const s = String(name || 'file').replace(/[\u0000-\u001f\u007f/\\]/g, '_').trim();
-  return (s || 'file').slice(0, 160);
-}
-
 function cleanMime(mime: string): string {
   const m = String(mime || '').split(';')[0].trim().toLowerCase();
   return /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/.test(m) ? m.slice(0, 100) : 'application/octet-stream';
@@ -110,7 +105,7 @@ export function parseLargeFileMessage(content: unknown): LargeFileMessage | null
   if (!s.startsWith(`{"type":"${LARGE_FILE_TYPE}"`)) return null;
   try {
     const m = JSON.parse(s);
-    return validate(m) ? m : null;
+    return validate(m) ? { ...m, filename: cleanFilename(m.filename, 'file') } : null;
   } catch {
     return null;
   }
@@ -289,7 +284,7 @@ export async function sendLargeFile(
     pieceBytes: PIECE_BYTES,
     contentLength: file.size,
     mimeType: mime,
-    filename: cleanFilename(meta.filename),
+    filename: cleanFilename(meta.filename, 'file'),
     pieces,
   };
   if (!validate(msg)) throw new LargeFileError('Could not build the file message');

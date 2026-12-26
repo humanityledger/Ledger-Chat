@@ -248,7 +248,6 @@ import { useCallMedia } from '@/lib/activities/call-media';
 import { notifyMessage, notifyMissedCall, notifyPaymentReceived, useCallActivitySync, useRecordingActivitySync } from '@/lib/activities/hooks';
 import { showsInAppNotice } from '@/lib/activities/in-app-notice';
 import { chatDB } from '@/lib/chat/indexeddb';
-import { EncryptedMediaEngine } from '@/lib/chat/media';
 // Rarely shown: fetched on first use, not parsed with /chat.
 const AskSheet = dynamic(() => import('@/components/assistant/AskSheet').then(m => ({ default: m.AskSheet })), { ssr: false });
 const SavedMessagesModal = dynamic(() => import('@/components/chat/SavedMessagesModal').then(m => ({ default: m.SavedMessagesModal })), { ssr: false });
@@ -385,7 +384,9 @@ export const formatMessagePreview = (content: string): string => {
   if (content === REVOKED_MARK) return 'This message was deleted';
   if (isSystemSignal(content)) return '';
   // Replies, disappearing, thread and forward wrappers off, in one pass (lib/chat/unwrap-message.ts).
-  const { text: cleanContent, burn: isBurn } = unwrapMessage(content);
+  const { text: unwrapped, burn: isBurn } = unwrapMessage(content);
+  // Forwarded: what it is counts, and a plain text keeps its mark.
+  const cleanContent = unwrapped.replace(/^\[Forwarded\] /, '');
 
   // Agreement invitations carry secrets: never preview or notify their text.
   const agreementKind = agreementMessageKind(cleanContent);
@@ -417,7 +418,8 @@ export const formatMessagePreview = (content: string): string => {
     return cleanContent.includes(':video') ? 'Video call' : 'Voice call';
   }
   if (cleanContent.startsWith('__AUDIO__')) return 'Voice message';
-  if (cleanContent.startsWith('[LOCATION]')) return 'Location';
+  if (/^\[(?:LIVE)?LOCATION\]/.test(cleanContent)) return 'Location';
+  if (cleanContent.startsWith('__MEDIA__')) return 'Photo';
   if (cleanContent.startsWith('[ATTACHMENT')) return 'Attachment';
   if (cleanContent.startsWith('[GIF]')) return 'GIF';
   if (cleanContent.startsWith('__STICKER__')) return 'Sticker';
@@ -454,7 +456,7 @@ export const formatMessagePreview = (content: string): string => {
   if (isSealedPqEnvelope(cleanContent)) return 'Encrypted message';
   if (isHlPayload(cleanContent)) return 'Message';
 
-  return isBurn ? `Disappearing: ${cleanContent}` : cleanContent;
+  return isBurn ? `Disappearing: ${unwrapped}` : unwrapped;
 };
 
 export const parseMessageText = (text: string, isMe: boolean) => {
@@ -8231,11 +8233,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               // Push notification when tab is hidden
               if (fromPeer && mappedMsg.senderInboxId !== (client as any)?.inboxId) {
                 if (msgConvPeer) {
-                  // Same rules as the alert on this device, and no text unless previews are on (pushRelayText).
-                  const body = mappedContent || content;
+                  // Same rules and same words as the alert on this device, and no text unless previews are on (pushRelayText).
+                  const shown = previewWords(formatMessagePreview(String(mappedContent || content || '')), tr, content);
                   const chatMuted = (() => { try { return !!localStorage.getItem('ledger_muted_' + String(msgConvPeer).toLowerCase()); } catch { return false; } })();
-                  const relay = pushRelayText(ledgerSettings, chatMuted, typeof body === 'string' && body.includes('__ARTICLE__::') ? formatMessagePreview(body) : String(body ?? ''), chatAlwaysNotifies(msgConvPeer, typeof localStorage === 'undefined' ? null : localStorage));
-                  if (relay.send) push.notifyIfHidden(msgConvPeer, relay.body);
+                  const relay = pushRelayText(ledgerSettings, chatMuted, shown, chatAlwaysNotifies(msgConvPeer, typeof localStorage === 'undefined' ? null : localStorage));
+                  if (relay.send && shown) push.notifyIfHidden(msgConvPeer, relay.body);
                 }
               }
 

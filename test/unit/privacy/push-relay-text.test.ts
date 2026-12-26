@@ -24,10 +24,11 @@ describe('push relay text', () => {
   });
   it('the chat and the hook use it: no body leaves unless the rules allow it', () => {
     const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
-    expect(chat).toContain('if (relay.send) push.notifyIfHidden(msgConvPeer, relay.body);');
+    expect(chat).toContain('if (relay.send && shown) push.notifyIfHidden(msgConvPeer, relay.body);');
     expect(chat).not.toMatch(/push\.notifyIfHidden\(msgConvPeer, typeof body/);
     const hook = fs.readFileSync('lib/push/usePushNotifications.ts', 'utf8');
     expect(hook).toContain('content: string | null');
-    expect(hook).toContain('...(content ? { body:');
+    expect(hook).toContain("const body = content ? previewText(content) : '';");
+    expect(hook).toContain('...(body ? { body } : {}),');
   });
 });

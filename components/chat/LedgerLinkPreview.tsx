@@ -26,6 +26,9 @@ interface LinkPreviewCardProps {
 export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPreviewCardProps) {
   const t = useT();
   const [imageError, setImageError] = useState(false);
+  // The setting says that the picture and the icon load from the linked site, or where its page says. For a site without an
+  // icon our server gives an address of Google's, which would be told of the link and of who sees it: no icon then.
+  const icon = preview.favicon?.startsWith('https://www.google.com/') ? undefined : preview.favicon;
 
   const domain = (() => {
     try {
@@ -57,8 +60,8 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
         )}
         <div className="p-2.5">
           <div className="flex items-center gap-1.5 mb-1">
-            {preview.favicon && (
-              <img decoding="async" loading="lazy" src={preview.favicon} alt="" className="w-3 h-3 rounded-full" />
+            {icon && (
+              <img decoding="async" loading="lazy" src={icon} alt="" className="w-3 h-3 rounded-full" />
             )}
             <span className="text-[12px] text-[#626554]">{domain}</span>
           </div>
@@ -93,8 +96,8 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
       )}
       <div className="flex-1 p-3 min-w-0">
         <div className="flex items-center gap-1 mb-1">
-          {preview.favicon && (
-            <img decoding="async" loading="lazy" src={preview.favicon} alt="" className="w-3 h-3 rounded-sm" />
+          {icon && (
+            <img decoding="async" loading="lazy" src={icon} alt="" className="w-3 h-3 rounded-sm" />
           )}
           <span className="text-[12px] text-[#626554] truncate">{domain}</span>
         </div>
@@ -119,6 +122,8 @@ export function LinkPreviewCard({ preview, compact = false, onDismiss }: LinkPre
 
 // ─── Link Detector (finds first URL in text) ─────────────────────────────────
 export function extractFirstUrl(text: string): string | null {
+  // A GIF or an attachment that brings an address: not a link that somebody has written for the other to open.
+  if (/^\s*\[(?:GIF\]|ATTACHMENT:)/i.test(text)) return null;
   const match = text.match(/https?:\/\/[^\s]+/);
   // Design 097: a link to a message of this app gets no preview, so its id never reaches our server.
   return match && !isMessageLink(match[0]) ? match[0] : null;
@@ -184,7 +189,7 @@ export function useLinkPreview(rawUrl: string | null): {
         });
         if (!res.ok) throw new Error('bad response');
         const data: LinkPreviewData = await res.json();
-        
+
         // LRU Eviction Policy
         if (previewCache.size >= MAX_CACHE_SIZE) {
           const firstKey = previewCache.keys().next().value;
