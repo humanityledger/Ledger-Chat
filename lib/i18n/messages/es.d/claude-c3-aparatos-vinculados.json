@@ -1,0 +1,6 @@
+{
+ "{deviceLabel} asked for something that Ledger Chat does not sign, so it was refused. If you do not know why, unlink it in Settings → Linked devices.": "{deviceLabel} ha pedido algo que Ledger Chat no firma, así que se ha rechazado. Si no sabes por qué, desvincúlalo en Ajustes → Dispositivos vinculados.",
+ "Sign other devices out of your chats": "Sacar otros dispositivos de tus chats",
+ "Your computer asks to remove other devices of yours from your encrypted chats. How many: {n}. Your account can have ten at a time. If you did not ask for this on your computer, decline it.": "Tu ordenador pide quitar otros dispositivos tuyos de tus chats cifrados. Cuántos: {n}. Tu cuenta puede tener diez a la vez. Si no lo has pedido tú en tu ordenador, recházalo.",
+ "This phone is one of them: its chats would close.": "Este teléfono es uno de ellos: sus chats se cerrarían."
+}
