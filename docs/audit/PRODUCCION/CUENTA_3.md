@@ -53,7 +53,6 @@ Revisión interna. No sustituye a una auditoría externa.
 claude/c3-entrada-ligera
 | C3-012 | Medio | Entrar descarga más de lo que hace falta. La pieza mayor era la ventana de las wallets (393 KB), y la segunda, `ethers` (209 KB), que solo usa quien guarda aquí una clave antigua. Las bajaba todo el mundo, también quien entra con llave | Las dos, solo para quien las pide: en `main` (#884). La entrada baja de 1,94 a 1,13 MB, y con 300 kbps del toque al chat dibujado pasan 48 s, y no 69. Y abrir la entrada ya no avisa a Reown | #884 | `test/unit/privacy/chat-outside-servers.dom.test.ts` |
 
-| C3-012 | Medio | Entrar descarga unos 4 MB, y 1,4 MB de código llegan antes de poder tocar nada. La pieza mayor es la biblioteca de wallets (385 KB), que la app de Android no usa | Abierto. No es un cambio pequeño: 29 archivos usan esa biblioteca y su proveedor envuelve toda la app (`config/appkit.tsx`) | Primero, que `useSystemAccount` no la necesite cuando se entra con llave | |
 | C3-035 | Alto | Con 300 kbps, los botones de entrar se veían a los 3,6 s y no respondían hasta pasados otros 32: veinte toques seguidos sin ninguna señal. A quien ya tenía cuenta se le ofrecía primero crear otra | Arreglado y fusionado | #882 | `test/unit/connect/first-press.dom.test.ts` |
 main
 | C3-013 | Medio | Si no se crea la llave, un mensaje que desaparece y nada sobre qué falta | Arreglado, en `main` | #840 | El mismo de C3-011 |
