@@ -19,8 +19,8 @@ export interface StoryForView {
 }
 
 /**
- * Whether a view by `viewer` counts. `viewerIsContactOfAuthor` is true when the author saved the
- * viewer as a contact, which is who may see the author's Status (app/api/chat/stories GET).
+ * Whether a view by `viewer` counts. `viewerIsContactOfAuthor` is true when each has the other as a
+ * contact and neither blocked the other, which is who may see the author's Status (app/api/chat/stories GET).
  */
 export function viewDecision(story: StoryForView | null | undefined, viewer: string, viewerIsContactOfAuthor: boolean, now = Date.now()): ViewDecision {
   if (!story) return 'missing';

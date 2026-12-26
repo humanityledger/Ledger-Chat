@@ -42,7 +42,6 @@
  "POST /api/chat/communities/[id]/posts: sin límite propio",
  "POST /api/chat/communities: sin límite propio",
  "POST /api/chat/contacts/request/[action]: sin límite propio",
- "POST /api/chat/contacts: sin límite propio",
  "POST /api/chat/onion/register: sin límite propio",
  "POST /api/chat/presence: sin límite propio",
  "POST /api/chat/settings: sin límite propio",

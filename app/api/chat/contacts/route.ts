@@ -3,12 +3,17 @@ import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { logger } from '@/lib/logger';
 import { prisma, prismaRead } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
-import { safeRedisGet, safeRedisSet } from '@/lib/redis';
+import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { safeRedisDel, safeRedisGet, safeRedisSet } from '@/lib/redis';
 import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
 
 const CONTACTS_CACHE_TTL_S = 60;
+/** The app sends its list when it changes, at most every five seconds. */
+const SAVES_PER_HOUR = 240;
+/** Rows one account can have. The list the app reads stops at 1,000. */
+const MAX_CONTACTS = 5_000;
 
 export async function GET(req: NextRequest) {
   try {
@@ -65,6 +70,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Forbidden: Cannot modify contacts for another address' }, { status: 403 });
     }
 
+    const rl = await checkRateLimit(callerAddress.toLowerCase(), { max: SAVES_PER_HOUR, windowSec: 3600, prefix: 'rl:contacts-save' });
+    if (!rl.allowed) return NextResponse.json({ error: 'Too many changes. Try again later.', code: 'RATE_LIMITED' }, { status: 429, headers: { 'Retry-After': String(Math.max(1, rl.resetAt - Math.floor(Date.now() / 1000))) } });
     const { body, refused } = await readJson<any>(req, { maxBytes: 256 * 1024 });
     if (refused) return refused;
     const { address, peers } = body;
@@ -91,10 +98,16 @@ export async function POST(req: NextRequest) {
     try {
       // One INSERT … ON CONFLICT DO NOTHING instead of up to 200 upserts in a transaction: the
       // client posts its whole list, and nearly every row already exists.
-      await prisma.chatContact.createMany({
-        data: clean.map((peer: string) => ({ owner: owner.toLowerCase(), peer })),
-        skipDuplicates: true,
-      });
+      const saved = await prisma.chatContact.findMany({ where: { owner: owner.toLowerCase(), peer: { in: clean } }, select: { peer: true } });
+      const have = new Set(saved.map((c: { peer: string }) => c.peer));
+      const fresh = clean.filter((p) => !have.has(p));
+      const room = fresh.length ? MAX_CONTACTS - (await prisma.chatContact.count({ where: { owner: owner.toLowerCase() } })) : 0;
+      if (fresh.length > 0 && room > 0) {
+        await prisma.chatContact.createMany({
+          data: fresh.slice(0, room).map((peer: string) => ({ owner: owner.toLowerCase(), peer })),
+          skipDuplicates: true,
+        });
+      }
       // A28: the list is read newest first and cut at 500, and a new device opens its chats from it.
       // Rows that already existed kept their old date, so an active old chat could fall off the list.
       try {
@@ -106,7 +119,7 @@ export async function POST(req: NextRequest) {
       await safeRedisSet(`contacts:peers:${owner.toLowerCase()}:500`, '', 'EX', 1);
       await safeRedisSet(`updates:contacts:v1:${owner.toLowerCase()}`, '', 'EX', 1);
       await safeRedisSet(`updates:feed:v1:${owner.toLowerCase()}`, '', 'EX', 1);
-      await Promise.all(clean.slice(0, 50).map((peer) => safeRedisSet(`stories:authors:v1:${peer}`, '', 'EX', 1)));
+      await safeRedisDel(...[owner.toLowerCase(), ...fresh.slice(0, 50)].map((who) => `stories:authors:v2:${who}`));
     } catch (dbError: any) {
       // Not saved: the app keeps the list on the device and sends it again (it only stops when this answers 200).
       return storeUnavailable('chat/contacts POST', dbError);

@@ -15,12 +15,14 @@ const h = vi.hoisted(() => ({
 vi.mock('@/lib/redis', () => ({
   safeRedisGet: async (k: string) => h.redis.get(k) ?? null,
   safeRedisSet: async (k: string, v: string) => { h.redis.set(k, v); },
+  safeRedisDel: async (...ks: string[]) => { for (const k of ks) h.redis.delete(k); },
 }));
 vi.mock('@/lib/security/requireWallet', () => ({ requireWallet: async () => ({ walletAddress: h.caller }) }));
 vi.mock('@/lib/prisma', () => ({
   prisma: {
     chatContact: {
       count: async () => { h.countCalls++; return 2; },
+      findMany: async () => [],
       createMany: async (args: any) => { h.createMany.push(args); return { count: args.data.length }; },
       upsert: async () => { throw new Error('upsert per row must not be used'); },
     },

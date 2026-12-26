@@ -46,7 +46,7 @@ describe('Phase C: Hot-path Redis pipelining, L1 single-flight coalescing & read
       chatContact: {
         findMany: vi.fn(async () => {
           contactFindManyCalls++;
-          return [{ owner: PEER }];
+          return [{ owner: PEER, peer: PEER }]; // mine and theirs: contacts in both directions
         }),
       },
       story: {
@@ -74,13 +74,13 @@ describe('Phase C: Hot-path Redis pipelining, L1 single-flight coalescing & read
 
     const r1 = await GET(new NextRequest('https://ledgerchat.org/api/chat/stories'));
     expect(r1.status).toBe(200);
-    expect(contactFindManyCalls).toBe(1);
+    expect(contactFindManyCalls).toBe(2);
     expect(storyFindManyCalls).toBe(1);
 
     // Repeat GET hits both reverse-authors Redis key and MGET author stories key (0 extra DB queries)
     const r2 = await GET(new NextRequest('https://ledgerchat.org/api/chat/stories'));
     expect(r2.status).toBe(200);
-    expect(contactFindManyCalls).toBe(1);
+    expect(contactFindManyCalls).toBe(2);
     expect(storyFindManyCalls).toBe(1);
 
     // Author posts a new story -> invalidates caller's author cache key
