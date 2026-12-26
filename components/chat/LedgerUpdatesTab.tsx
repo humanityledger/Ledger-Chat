@@ -24,7 +24,7 @@ import { LdIcon } from '@/components/ledger-ds';
  * Status: a short text, a photo or a video of up to 30 seconds, for 24 hours.
  *
  * Server rules live in app/api/chat/stories/route.ts: you see your own
- * statuses and those of people who saved you as a contact, narrowed to the
+ * statuses and those of people you saved and who saved you, narrowed to the
  * contacts the author picked. Statuses are stored on our server; photos and
  * videos are encrypted at rest with a key kept in the status record, so the
  * server can read them. The composer says Status is not end-to-end encrypted.
@@ -345,7 +345,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
         <EmptyState
           icon={G.ring}
           title={t("No updates yet")}
-          text={t("When people who saved you as a contact share a status, it shows up here for 24 hours.")}
+          text={t("When people you saved, and who saved you, share a status, it shows up here for 24 hours.")}
         />
       ) : (
         <>
@@ -425,7 +425,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                 value={picked === null ? 'all' : 'some'}
                 onChange={(v) => { if (v === 'all') setPicked(null); else if (contacts.length > 0) setPicked(prev => prev ?? new Set()); }}
                 options={[
-                  { value: 'all', label: t("My contacts"), hint: t("Everyone who saved you as a contact") },
+                  { value: 'all', label: t("My contacts"), hint: t("People you saved who also saved you") },
                   { value: 'some', label: t("Only share with…"), hint: picked !== null ? t("{count} chosen", { count: picked.size }) : contacts.length === 0 ? t("You have no contacts yet") : t("A list you choose") },
                 ]}
               />
@@ -457,7 +457,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
                   </ul>
                 </>
               )}
-              <p className="ld-small">{t("Only people who saved you as a contact can ever see your status.")}</p>
+              <p className="ld-small">{t("Only people you saved, and who saved you, can ever see your status.")}</p>
             </div>
           ) : (<>
           {/* Designs 148 and 152: the kind of story, one segmented control. */}

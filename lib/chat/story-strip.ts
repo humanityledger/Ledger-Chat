@@ -2,8 +2,8 @@
  * lib/chat/story-strip.ts — design 040 (22 Dec 2026): the stories row above the chat list.
  *
  * Pure, so test/unit/chat/stories-row-board-040.test.ts can pin it. It takes what GET
- * /api/chat/stories already returns (your own stories and those of people who saved you as a
- * contact, app/api/chat/stories/route.ts) and decides what the row shows:
+ * /api/chat/stories already returns (your own stories and those of people you saved and who
+ * saved you, app/api/chat/stories/route.ts) and decides what the row shows:
  *   - `mine`: your stories still inside their 24 hours;
  *   - `authors`: one entry per other person, newest story first, people with a story you have
  *     not opened on this device before the ones you have seen, then the most recent first.

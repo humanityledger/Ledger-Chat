@@ -91,24 +91,25 @@ export async function POST(req: NextRequest) {
       peers.filter((p: unknown): p is string => typeof p === 'string' && /^0x[0-9a-fA-F]{40}$/.test(p))
         .map((p: string) => p.toLowerCase())
         .filter((p: string) => p !== callerAddress),
-    )).slice(0, 200);
+    )).slice(0, MAX_CONTACTS);
     if (clean.length === 0) return NextResponse.json({ success: true });
 
     const owner = callerAddress;
 
     try {
-      // One INSERT … ON CONFLICT DO NOTHING instead of up to 200 upserts in a transaction: the
-      // client posts its whole list, and nearly every row already exists.
-      const saved = await prisma.chatContact.findMany({ where: { owner: owner.toLowerCase(), peer: { in: clean } }, select: { peer: true } });
-      const have = new Set(saved.map((c: { peer: string }) => c.peer));
-      const fresh = clean.filter((p) => !have.has(p));
-      const room = fresh.length ? MAX_CONTACTS - (await prisma.chatContact.count({ where: { owner: owner.toLowerCase() } })) : 0;
-      if (fresh.length > 0 && room > 0) {
-        await prisma.chatContact.createMany({
-          data: fresh.slice(0, room).map((peer: string) => ({ owner: owner.toLowerCase(), peer })),
-          skipDuplicates: true,
-        });
-      }
+      // One INSERT … ON CONFLICT DO NOTHING instead of one upsert per row: the client posts its whole list, and nearly every row
+      // already exists. One save at a time per account, so that several at once do not each see the same room left.
+      const fresh = await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`contacts:${owner.toLowerCase()}`}, 0))`;
+        const saved = await tx.chatContact.findMany({ where: { owner: owner.toLowerCase(), peer: { in: clean } }, select: { peer: true } });
+        const have = new Set(saved.map((c) => c.peer));
+        const unsaved = clean.filter((p) => !have.has(p));
+        if (!unsaved.length) return [];
+        const room = Math.max(0, MAX_CONTACTS - (await tx.chatContact.count({ where: { owner: owner.toLowerCase() } })));
+        if (unsaved.length > room) logger.warn('contacts: the list of an account is full', { left: unsaved.length - room });
+        if (room > 0) await tx.chatContact.createMany({ data: unsaved.slice(0, room).map((peer) => ({ owner: owner.toLowerCase(), peer })), skipDuplicates: true });
+        return unsaved.slice(0, room);
+      });
       // A28: the list is read newest first and cut at 500, and a new device opens its chats from it.
       // Rows that already existed kept their old date, so an active old chat could fall off the list.
       try {

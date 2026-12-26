@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const A = (n: number) => `0x${n.toString(16).padStart(40, '0')}`;
 type Contact = { owner: string; peer: string };
-const h = vi.hoisted(() => ({ me: '', contacts: [] as { owner: string; peer: string }[], blocks: [] as { owner: string; blockedPeer: string }[], views: [] as string[], author: '', down: false, last: null as Date | null, settings: {} as object }));
+const h = vi.hoisted(() => ({ me: '', contacts: [] as { owner: string; peer: string }[], blocks: [] as { owner: string; blockedPeer: string }[], views: [] as string[], author: '', down: false, noBlocks: false, last: null as Date | null, settings: {} as object }));
 const hit = (row: Record<string, unknown>, where: any): boolean => Object.entries(where ?? {}).every(([k, v]: [string, any]) => (k === 'OR' ? v.some((w: any) => hit(row, w)) : v && typeof v === 'object' && 'in' in v ? v.in.includes(row[k]) : v && typeof v === 'object' && 'gt' in v ? true : row[k] === v));
 vi.mock('@/lib/prisma', () => {
   const chatContact = {
@@ -14,9 +14,10 @@ vi.mock('@/lib/prisma', () => {
     updateMany: async () => ({ count: 0 }),
   };
   const row = () => ({ id: 'story-1', authorAddress: h.author, contentUrl: 'hello', mediaType: 'text', audience: [], createdAt: new Date(), expiresAt: new Date(Date.now() + 60_000) });
-  const db = {
+  const db: any = {
+    $transaction: async (work: any) => work(db), $executeRaw: async () => 1,
     chatContact,
-    chatBlock: { findMany: async ({ where }: any) => h.blocks.filter((b) => hit(b, where)), findFirst: async ({ where }: any) => h.blocks.find((b) => hit(b, where)) ?? null },
+    chatBlock: { findMany: async ({ where, take = 1e9 }: any) => { if (h.noBlocks) throw new Error('down'); return h.blocks.filter((b) => hit(b, where)).slice(0, take); }, findFirst: async ({ where }: any) => h.blocks.find((b) => hit(b, where)) ?? null },
     story: { findMany: async ({ where }: any) => [row()].filter((s) => where.authorAddress.in.includes(s.authorAddress)), findUnique: async () => row() },
     storyView: { groupBy: async () => [], upsert: async ({ create }: any) => { h.views.push(create.viewerAddress); }, deleteMany: async () => ({ count: 0 }) },
     user: { findUnique: async () => ({ extendedSettings: h.settings, lastActive: h.last }) },
@@ -38,7 +39,7 @@ const [ANA, BRUNO] = [A(1), A(2)];
 const asked = async (who: string) => { h.me = who; return ((await (await GET(new NextRequest('http://localhost/api/chat/stories'))).json()).stories as { id: string }[]).map((s) => s.id); };
 const viewed = async (who: string) => { h.me = who; return (await (await see(new Request('http://localhost/x', { method: 'POST' }), { params: Promise.resolve({ id: 'story-1' }) })).json()).recorded as boolean; };
 const lastSeen = async (who: string) => { h.me = who; return (await (await privacy(new NextRequest(`http://localhost/api/user/privacy?address=${ANA}`))).json()).lastActive as string | null; };
-beforeEach(() => { h.contacts = []; h.blocks = []; h.views = []; h.author = ANA; h.down = false; h.last = new Date(); h.settings = {}; });
+beforeEach(() => { h.contacts = []; h.blocks = []; h.views = []; h.author = ANA; h.down = false; h.noBlocks = false; h.last = new Date(); h.settings = {}; });
 
 describe('a status of Ana', () => {
   const ways: [string, Contact[], boolean][] = [
@@ -61,6 +62,26 @@ describe('a status of Ana', () => {
     h.blocks = [{ owner, blockedPeer }];
     expect(await asked(BRUNO)).toEqual([]);
     expect(await viewed(BRUNO)).toBe(false);
+    expect(await lastSeen(BRUNO)).toBeNull();
+  });
+  it('nor when somebody else in the block has blocked thousands of people first', async () => {
+    h.contacts = [{ owner: ANA, peer: BRUNO }, { owner: BRUNO, peer: ANA }];
+    h.blocks = [...Array.from({ length: 8_000 }, (_, i) => ({ owner: BRUNO, blockedPeer: A(500_000 + i) })), { owner: ANA, blockedPeer: BRUNO }];
+    expect(await asked(BRUNO)).toEqual([]);
+    expect(await lastSeen(BRUNO)).toBeNull();
+  });
+  it('nor when the blocks cannot be read, except to herself', async () => {
+    h.contacts = [{ owner: ANA, peer: BRUNO }, { owner: BRUNO, peer: ANA }]; h.noBlocks = true;
+    expect(await asked(BRUNO)).toEqual([]);
+    expect(await lastSeen(BRUNO)).toBeUndefined();
+    expect(await asked(ANA)).toEqual(['story-1']);
+  });
+  it('an old "everybody" for the last time here is what Settings shows: her contacts', async () => {
+    h.settings = { privacy_last_seen: 'everybody' };
+    expect(await lastSeen(BRUNO)).toBeNull();
+    h.contacts = [{ owner: ANA, peer: BRUNO }];
+    expect(await lastSeen(BRUNO)).not.toBeNull();
+    h.blocks = [{ owner: ANA, blockedPeer: BRUNO }];
     expect(await lastSeen(BRUNO)).toBeNull();
   });
   it('a contact saved long ago with capital letters is still a contact', async () => {
@@ -89,6 +110,11 @@ describe('the contacts of one account', () => {
     expect((await send(300_000, 200)).status).toBe(200);
     expect(h.contacts).toHaveLength(5_010);
     expect((await send(100_000, 200)).status).toBe(200); // the ones already saved are only put first
+  });
+  it('are saved whole, however many come in one go', async () => {
+    h.me = A(9_000_003);
+    expect((await send(600_000, 1_200)).status).toBe(200);
+    expect(h.contacts).toHaveLength(1_200);
   });
   it('and are not sent without end', async () => {
     h.me = A(9_000_002);

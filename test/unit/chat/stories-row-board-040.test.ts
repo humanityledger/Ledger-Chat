@@ -1,6 +1,6 @@
 /**
  * Design 040 (22 Dec 2026): the stories row above the chat list. Only what the code does: stories
- * from GET /api/chat/stories (yours and those of people who saved you as a contact), 24 hours,
+ * from GET /api/chat/stories (yours and those of people you saved and who saved you), 24 hours,
  * stored on our server and not end-to-end encrypted; no standing "who sees yours" setting.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

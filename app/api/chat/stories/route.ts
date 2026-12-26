@@ -5,7 +5,7 @@ import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import crypto from 'crypto';
 import { deleteStatusMediaObject } from '@/lib/storage/chat-attachment-store';
 import { logger } from '@/lib/logger';
-import { blockedCounterparties } from '@/lib/chat/blockFirewall';
+import { blockedAmong } from '@/lib/chat/blockFirewall';
 import { audienceAllows, normalizeAudience, parseStatusMedia, statusKindOf } from '@/lib/chat/status-media';
 import { safeRedisGet, safeRedisSet, safeRedisMGet, safeRedisSetMany, safeRedisDel } from '@/lib/redis/client';
 import { retryIn } from '@/lib/security/retryAfter';
@@ -99,8 +99,9 @@ export async function GET(req: NextRequest) {
 
   try {
     const dbRead = prismaRead ?? prisma;
-    const [contacts, blocked] = await Promise.all([mutualContacts(me), blockedCounterparties(me)]);
-    authors = new Set([me, ...contacts.filter((a) => !blocked.has(a))]);
+    const contacts = await mutualContacts(me);
+    const blocked = await blockedAmong(me, contacts).catch(() => null); // not known who is blocked: only the caller's own
+    authors = new Set([me, ...(blocked ? contacts.filter((a) => !blocked.has(a)) : [])]);
     const authorList = Array.from(authors);
 
     if (authorList.length <= 500) {

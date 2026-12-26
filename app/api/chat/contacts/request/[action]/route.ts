@@ -82,6 +82,8 @@ export async function POST(
         }),
       ]);
 
+      await safeRedisDel(...[caller, request.fromAddress].map((who) => `stories:authors:v2:${who.toLowerCase()}`)); // whose status each one sees
+
       // Notify the original requester that they were accepted
       const accepterUser = await prisma.user.findFirst({
         where: { walletAddress: caller },
