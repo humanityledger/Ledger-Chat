@@ -4,7 +4,7 @@
  * played with the answers of the real routes (posts and PIN_MESSAGE). The admin saves three rules: one
  * post is sent, it is pinned, the old rules are unpinned; a member reads them and has no editor.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { CommunityRulesView } from '@/components/communities/CommunityRules';
