@@ -21,7 +21,7 @@ import { HumanGateCard } from '@/components/connect/HumanGateCard';
 import { LinkedDevicesPanel } from '@/components/link/LinkedDevicesPanel';
 import { PhoneLinkScreen } from '@/components/link/PhoneLinkScreen';
 import { IdentityCard } from '@/components/personhood/IdentityCard';
-import { OfflineScreen } from '@/components/ui/OfflineScreen';
+import { OfflineNotice } from '@/components/ui/OfflineScreen';
 import { PaymentProgress, type PaymentStage } from '@/components/zk/PaymentProgress';
 import { WalletCreation } from '@/components/zk/WalletCreation';
 import { ActivityList } from '@/components/zk/wallet/WalletActivity';
@@ -116,7 +116,7 @@ const SCENES: Record<string, () => React.ReactNode> = {
   devices: () => <LinkedDevicesPanel address={ANA} onClose={no} />,
   phonelink: () => <PhoneLinkScreen invite={null as never} busy={false} onRoot={no as never} onCancel={no} onScanAgain={no} />,
   identity: () => <div className="p-6"><IdentityCard identity={null} wallet={ANA} verifiedSince="2026-12-01T00:00:00Z" large /></div>,
-  offline: () => <OfflineScreen />,
+  offline: () => <OfflineNotice />,
   chaterror: () => <ChatError error={Object.assign(new Error('example'), { digest: '2a2a2a2a' })} reset={no} />,
   boundary: () => <GlobalErrorBoundary><Broken /></GlobalErrorBoundary>,
 };

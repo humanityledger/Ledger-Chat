@@ -136,8 +136,6 @@ export const MESSAGING_TEXT: Readonly<Record<string, string>> = {
     "It is {n} minutes ahead. Encrypted messages and identity checks carry times, and some of them fail with the wrong time.",
   "WebAssembly (the message client and the wallet)":
     "WebAssembly (the message client)",
-  "Ledger Chat comes back on its own when your connection does. Your wallet was disconnected in the meantime.":
-    "Ledger Chat comes back on its own when your connection does.",
   "This page hit an unexpected error. Your wallet, keys and messages are not affected.":
     "This page hit an unexpected error. Your keys and messages are not affected.",
   "The chat stopped because of an unexpected error. Your wallet, keys and messages are not affected.":

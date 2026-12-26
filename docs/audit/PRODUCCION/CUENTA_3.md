@@ -60,6 +60,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-035 | Alto | Con 300 kbps, los botones de entrar se veían a los 3,6 s y no respondían hasta pasados otros 32: veinte toques seguidos sin ninguna señal. A quien ya tenía cuenta se le ofrecía primero crear otra | Arreglado y fusionado | #882 | `test/unit/connect/first-press.dom.test.ts` |
 | C3-042 | Medio | En tres formularios de Ethereum (enviar, propina y añadir AZTEC), «1.000» o «1,000» se leía como uno: quien quería mandar mil mandaba uno. Y con más decimales de los del token se firmaba un número redondeado, distinto del de la pantalla | Arreglado, pendiente de fusionar. Ahora no se adivina: se dice cómo escribirlo | Rama `claude/c3-importes` | `test/unit/payments/typed-amount.test.ts` |
 | C3-043 | Bajo | En la billetera privada, por qué no vale un importe o una dirección sale en inglés en los cinco idiomas | Abierto: es una superficie protegida (`components/zk/wallet/WalletUI.tsx:657`) | Operador: si dice que sí, son dos líneas | |
+| C3-046 | **Bloqueante** | Con un corte de red de dos segundos, en cualquier pantalla y también en el chat, la app desconectaba la wallet y mandaba a la portada, que sin red no carga: la persona acababa en la página de error del navegador y, al volver la red, no regresaba. Desde junio | Arreglado, pendiente de fusionar: nadie sale de donde está, y una línea lo dice | Rama `claude/c3-sin-red` | `test/unit/system/offline.dom.test.ts` |
 | C3-013 | Medio | Si no se crea la llave, un mensaje que desaparece y nada sobre qué falta | Arreglado, en `main` | #840 | El mismo de C3-011 |
 | C3-031 | Alto | Con mucha gente entrando a la vez, la comprobación decía «revisa tu conexión» y se paraba. A quien revisa para Google le decía que su código no valía | Arreglado, en `main` | #867 | `test/unit/connect/crowd.dom.test.ts` |
 | C3-032 | Medio | «Saltar al contenido principal» no llevaba a ningún sitio en todas las páginas menos dos, y 25 páginas tenían una región principal dentro de otra | Arreglado y fusionado | Rama `claude/c3-un-solo-principal` | `test/unit/ui/one-main.dom.test.ts` |
@@ -96,7 +97,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | 5 | Chrome desactivado, o Huawei sin Google | Sin verificar |
 | 6 | Hora del teléfono mal | Ok con llave de acceso: 3 minutos, 2 horas, 1 día y 3 años de error, y se entra (#821). Enviar mensajes así: sin verificar |
 | 7 | 300 kbps con 800 ms | Primeras palabras a los 4,4 s (#840). Hasta el chat, 130 s: falla la meta (C3-012) |
-| 8 | Sin red al abrir, primera y segunda vez | Primera: la pantalla del navegador. Segunda: sin verificar, la app no guarda páginas en `localhost` |
+| 8 | Sin red al abrir, primera y segunda vez | Primera: la pantalla del navegador, no hay otra. Segunda: abría y a los tres segundos salía a esa misma pantalla (C3-046). Con el arreglo se queda en la página guardada y lo dice. Leer los chats guardados sin red: sin verificar aquí, falta la red de mensajes |
 | 9 | Cancela la huella y la vuelve a pedir | Ok: entra, con una sola llave |
 | 10 | No sigue la luz | La otra forma está debajo del tablero. Sin probar con personas |
 | 11 | Ya tenía cuenta en la web | Sin verificar |

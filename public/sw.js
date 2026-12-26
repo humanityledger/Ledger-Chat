@@ -228,7 +228,8 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(async () => (await caches.match(req)) || (await caches.match('/')) || Response.error()),
+        // Without a network: this very page, or the same one opened another way (/chat from an alert, from the icon, from the app).
+        .catch(async () => (await caches.match(req)) || (await caches.match(req, { ignoreSearch: true })) || (await caches.match('/')) || Response.error()),
     );
   }
 });
