@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
+import { singleFlight } from '@/lib/aztec/single-flight';
 import { X, Heart } from 'lucide-react';
 import { useAccount, useSendTransaction, useWriteContract } from 'wagmi';
 import { isAddress, parseEther, parseUnits, type Address } from 'viem';
@@ -65,6 +66,7 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
   const [token, setToken] = useState<TipToken>('USDC');
   const [amount, setAmount] = useState('5');
   const [isSending, setIsSending] = useState(false);
+  const once = useRef(singleFlight()).current; // 4.19, and nothing closes the page half way (lib/connect/signed-out-elsewhere.ts)
   const inFlight = useRef(false);
 
   const { isConnected, chainId } = useAccount();
@@ -76,7 +78,7 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
   const recipientOk = isAddress(recipientAddress);
   const units = toUnits(token, amount);
 
-  const handleSendTip = async () => {
+  const handleSendTip = () => once(async () => {
     if (inFlight.current) return;
     if (!isConnected) {
       toast.error(tr("Connect your wallet first."));
@@ -121,7 +123,7 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
       inFlight.current = false;
       setIsSending(false);
     }
-  };
+  });
 
   return (
     <div className="lg-scrim fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tip-title">

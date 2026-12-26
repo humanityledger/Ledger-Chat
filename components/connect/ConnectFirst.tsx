@@ -5,7 +5,6 @@ import { useSearchParams } from 'next/navigation';
 import { HLLogo } from '@/components/shared/HLLogo';
 import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { chatWithoutDocument } from '@/lib/access/chat-without-document';
-import { anyPasskeyAccountHere } from '@/lib/g8/passkeySession';
 import { accountHereEarly, firstPressIsLive, firstPressWaiting, keepFirstPress } from '@/lib/connect/first-press';
 import { useT } from '@/lib/i18n/client';
 import { SignInLegal, SignInStart } from './SignInStart';
@@ -28,7 +27,11 @@ export function ConnectFirst({ signedIn = false }: { signedIn?: boolean }) {
   // A wallet, a ZKPassport check under way: another screen follows, so these buttons are not its first one.
   const buttons = !signedIn && chatWithoutDocument() && !passkeysOff && !['wallet', 'verify', 'zkresume', 's'].some((k) => q?.has(k));
   const [busy, setBusy] = useState(firstPressWaiting), [accountHere, setAccountHere] = useState(accountHereEarly);
-  useEffect(() => { firstPressIsLive(); setBusy(firstPressWaiting()); setAccountHere(anyPasskeyAccountHere()); }, []);
+  useEffect(() => { firstPressIsLive(); setBusy(firstPressWaiting());
+    // The lines in the page have looked already. Whoever comes from another page of the app has not run them: they are asked for apart, because
+    // this is the first thing that everybody downloads (perf/budgets.json).
+    if (!accountHereEarly()) void import('@/lib/g8/passkeySession').then((m) => setAccountHere(m.anyPasskeyAccountHere())).catch(() => {});
+  }, []);
   return (
     <div className={s.root} data-stage="first" data-testid="connect-first" aria-busy="true">
       <main id="main-content" className={s.panel}>

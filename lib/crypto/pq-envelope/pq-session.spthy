@@ -1,0 +1,169 @@
+theory LedgerChatPqSession
+begin
+
+/*
+ * The post-quantum layer of the chats (lib/crypto/pq-envelope/session.ts, version 2), for Tamarin 1.10.
+ * What it is, what it says and what it leaves out: lib/crypto/pq-envelope/FORMAL.md
+ *
+ * MLS is not trusted to hide anything: every byte that it carries is given to the attacker. It is trusted for one thing, who
+ * wrote each message (`!Said`): the attacker cannot write as an honest person, and writes what they like as a bad one.
+ */
+
+builtins: hashing, symmetric-encryption, asymmetric-encryption
+
+// ML-KEM is `aenc`. X25519 is `xenc`, apart, so that each of the two can fall alone.
+functions: xpk/1, xenc/2, xdec/2, kdf/2
+equations: xdec(xenc(m, xpk(k)), k) = m
+
+restriction Different: "All x #i. Differ(x, x)@i ==> F"
+
+// ── people and devices ───────────────────────────────────────────────────────
+
+// The name of a device is public. A bad person can say the name of any.
+rule Prekey:
+  let key = <'prekey', $d, pk(~skM), xpk(~skX)> in
+  [ Fr(~skM), Fr(~skX) ] --[ Device($A, $d) ]-> [ !Seed($A, $d, ~skM, ~skX), !Said($A, key), Out(key) ]
+
+restriction A_device_has_one_owner:
+  "All A B d #i #j. Device(A, d)@i & Device(B, d)@j ==> A = B"
+
+rule Goes_bad:
+  [ ] --[ IsBad($A) ]-> [ !Bad($A) ]
+
+rule Says_anything:
+  [ !Bad($A), In(m) ] --> [ !Said($A, m) ]
+
+// ── what can go wrong ────────────────────────────────────────────────────────
+
+rule X25519_falls:
+  [ !Seed($A, $d, skM, skX) ] --[ Quantum() ]-> [ Out(skX) ]
+
+rule MLKEM_falls:
+  [ !Seed($A, $d, skM, skX) ] --[ Lattice() ]-> [ Out(skM) ]
+
+rule Device_copied:
+  [ !Seed($A, $d, skM, skX) ] --[ Copied($d) ]-> [ Out(<skM, skX>) ]
+
+// ── writing ──────────────────────────────────────────────────────────────────
+
+rule Start:
+  let ct1  = <aenc(~m1, pkM1), xenc(~x1, pkX1)>
+      ct2  = <aenc(~m2, pkM2), xenc(~x2, pkX2)>
+      ss1  = h(<~m1, ~x1, xenc(~x1, pkX1), pkX1>)
+      ss2  = h(<~m2, ~x2, xenc(~x2, pkX2), pkX2>)
+      ad1  = <'wrap', $A, $w, $d1, ~epoch>
+      ad2  = <'wrap', $A, $w, $d2, ~epoch>
+      box1 = senc(<ad1, ~S>, kdf(ss1, ad1))
+      box2 = senc(<ad2, ~S>, kdf(ss2, ad2))
+      check = kdf(~S, 'check')
+      msg  = <'session', $w, ~epoch, check, <$d1, ct1, box1>, <$d2, ct2, box2>>
+      ck   = kdf(kdf(~S, h(<$A, msg>)), <'chain', $w>)
+  in
+  [ Fr(~S), Fr(~epoch), Fr(~m1), Fr(~x1), Fr(~m2), Fr(~x2)
+  , !Said($B1, <'prekey', $d1, pkM1, pkX1>), !Said($B2, <'prekey', $d2, pkM2, pkX2>) ]
+  --[ Device($A, $w), Differ($d1, $d2), Differ($d1, $w), Differ($d2, $w)
+    , Session(check, ~S), For(check, $B1, $d1), For(check, $B2, $d2), Link(check, '1', ck) ]->
+  [ Send($A, $w, ~epoch, check, '1', ck), !Said($A, msg), Out(msg) ]
+
+rule Seal:
+  let env = <'pq', e, check, i, senc(<<e, check, i, $w>, ~text>, kdf(ck, 'msg'))> in
+  [ Send($A, $w, e, check, i, ck), Fr(~text) ]
+  --[ Wrote($A, $w, check, i, ~text), Link(check, <i, '1'>, kdf(ck, 'next')) ]->
+  [ Send($A, $w, e, check, <i, '1'>, kdf(ck, 'next')), !Said($A, env), Out(env) ]
+
+rule Writer_copied:
+  [ Send($A, $w, e, check, i, ck) ] --[ WriterCopied(check, i) ]-> [ Out(ck) ]
+
+// ── reading ──────────────────────────────────────────────────────────────────
+
+// The reader opens with destructors and checks with Eq: nothing inside an encryption is matched by its shape.
+rule Accept_1:
+  let ad   = <'wrap', $A, $w, $d, e>
+      ss   = h(<adec(ctM, ~skM), xdec(ctX, ~skX), ctX, xpk(~skX)>)
+      open = sdec(box, kdf(ss, ad))
+      msg  = <'session', $w, e, check, <$d, <ctM, ctX>, box>, other>
+  in
+  [ !Seed($B, $d, ~skM, ~skX), !Said($A, msg) ]
+  --[ Eq(fst(open), ad), Eq(check, kdf(snd(open), 'check')), Accepted($B, $d, $A, $w, check) ]->
+  [ Recv($B, $d, $A, $w, e, check, '1', kdf(kdf(snd(open), h(<$A, msg>)), <'chain', $w>)) ]
+
+rule Accept_2:
+  let ad   = <'wrap', $A, $w, $d, e>
+      ss   = h(<adec(ctM, ~skM), xdec(ctX, ~skX), ctX, xpk(~skX)>)
+      open = sdec(box, kdf(ss, ad))
+      msg  = <'session', $w, e, check, other, <$d, <ctM, ctX>, box>>
+  in
+  [ !Seed($B, $d, ~skM, ~skX), !Said($A, msg) ]
+  --[ Eq(fst(open), ad), Eq(check, kdf(snd(open), 'check')), Accepted($B, $d, $A, $w, check) ]->
+  [ Recv($B, $d, $A, $w, e, check, '1', kdf(kdf(snd(open), h(<$A, msg>)), <'chain', $w>)) ]
+
+rule Open:
+  let open = sdec(box, kdf(ck, 'msg')) in
+  [ Recv($B, $d, $A, $w, e, check, i, ck), !Said($A, <'pq', e, check, i, box>) ]
+  --[ Eq(fst(open), <e, check, i, $w>), Read($B, $d, $A, $w, check, i, snd(open), box) ]->
+  [ Recv($B, $d, $A, $w, e, check, <i, '1'>, kdf(ck, 'next')) ]
+
+restriction Equal:
+  "All x y #i. Eq(x, y)@i ==> x = y"
+
+// ── what is asked ────────────────────────────────────────────────────────────
+
+// It can be used: two messages in a row are read, with nobody bad and nothing broken.
+lemma works: exists-trace
+  "Ex A B d w c t1 t2 b1 b2 i #i #j.
+      Read(B, d, A, w, c, '1', t1, b1)@i & Read(B, d, A, w, c, i, t2, b2)@j & #i < #j & not (A = B)
+    & not (Ex X #k. IsBad(X)@k) & not (Ex #k. Quantum()@k) & not (Ex #k. Lattice()@k) & not (Ex x #k. Copied(x)@k) & not (Ex x y #k. WriterCopied(x, y)@k)"
+
+// The secret drawn for a session: neither the writer nor a copy of the writer has it after the chain is made (it is wiped).
+lemma the_secret_of_a_session [reuse]:
+  "All c S #t #k. Session(c, S)@t & K(S)@k ==>
+      (Ex #q #l. Quantum()@q & Lattice()@l)
+    | (Ex B d #f #s. For(c, B, d)@f & Copied(d)@s)
+    | (Ex B d #f #s. For(c, B, d)@f & IsBad(B)@s)"
+
+/*
+ * What it takes to know a link of the chain, and with it a text: that BOTH X25519 and ML-KEM have fallen; that a device it was
+ * wrapped for was copied (its seed is kept for days: ADR 011); that one of the people it was wrapped for is bad; or that the
+ * device that writes was copied when it was at this link, or before it. Copied later, it does not give what was written before.
+ */
+lemma a_link_is_secret [use_induction, reuse]:
+  "All c i ck #t #k. Link(c, i, ck)@t & K(ck)@k ==>
+      (Ex #q #l. Quantum()@q & Lattice()@l)
+    | (Ex B d #f #s. For(c, B, d)@f & Copied(d)@s)
+    | (Ex B d #f #s. For(c, B, d)@f & IsBad(B)@s)
+    | (Ex j x #s #u. WriterCopied(c, j)@s & Link(c, j, x)@u & not (#t < #u))"
+
+lemma a_text_is_secret:
+  "All A w c i text #t #k. Wrote(A, w, c, i, text)@t & K(text)@k ==>
+      (Ex #q #l. Quantum()@q & Lattice()@l)
+    | (Ex B d #f #s. For(c, B, d)@f & Copied(d)@s)
+    | (Ex B d #f #s. For(c, B, d)@f & IsBad(B)@s)
+    | (Ex j x #s #u. WriterCopied(c, j)@s & Link(c, j, x)@u & #u < #t)"
+
+// What is read was written by a device of the person who appears as its writer, unless that person is bad.
+lemma who_wrote_it:
+  "All B d A w c i text box #r. Read(B, d, A, w, c, i, text, box)@r ==>
+      (Ex v #t. Wrote(A, v, c, i, text)@t & #t < #r) | (Ex #s. IsBad(A)@s)"
+
+// The same sealed text is read the same by every device, or not read: whoever wrote it, also a bad one.
+lemma all_read_the_same:
+  "All B1 d1 A1 w1 c1 i1 t1 B2 d2 A2 w2 c2 i2 t2 box #i #j.
+      Read(B1, d1, A1, w1, c1, i1, t1, box)@i & Read(B2, d2, A2, w2, c2, i2, t2, box)@j ==> t1 = t2 & c1 = c2 & i1 = i2"
+
+// The known limits, shown and not only said. Each has to be found by the prover.
+lemma limit_a_copied_reader_opens_what_is_old: exists-trace
+  "Ex A w c i text B d #t #r #s #k. Wrote(A, w, c, i, text)@t & For(c, B, d)@r & Copied(d)@s & #r < #s & K(text)@k"
+
+// And when both fall, a recorded text can be read: the model does not hide the attack that the layer is for.
+lemma limit_both_falling_opens_it: exists-trace
+  "Ex A w c i text #t #k. Wrote(A, w, c, i, text)@t & K(text)@k
+    & not (Ex X #s. IsBad(X)@s) & not (Ex x #s. Copied(x)@s) & not (Ex x y #s. WriterCopied(x, y)@s)"
+
+// X25519 alone falling (a quantum computer) gives nothing.
+lemma a_quantum_computer_alone_gives_nothing:
+  "All A w c i text #t #k. Wrote(A, w, c, i, text)@t & K(text)@k & not (Ex #l. Lattice()@l) ==>
+      (Ex B d #f #s. For(c, B, d)@f & Copied(d)@s)
+    | (Ex B d #f #s. For(c, B, d)@f & IsBad(B)@s)
+    | (Ex j x #s #u. WriterCopied(c, j)@s & Link(c, j, x)@u & #u < #t)"
+
+end
