@@ -31,6 +31,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | K4 · Lo que queda al cerrar sesión | Hecho en Chrome con una cuenta de verdad: de lo que nombra la cuenta no queda nada, salvo lo que se guarda a propósito | `scripts/ui/after-sign-out.mjs` | Repetirlo con la red de mensajes delante |
 | K5 · Lo que se promete | Dos frases corregidas en cinco idiomas | `test/unit/security/claims-in-every-language.test.ts` | |
 | Bloque G · Propiedades y mutantes | Regalos: 5 propiedades, 1.000.000 de llamadas, 16 de 16 mutantes. Circuito: 71 comprobaciones, cada una con su prueba negativa, 25 de 25 mutantes | `test/foundry/GiftsInvariants.t.sol`, `circuits/g8_admission/src/test.nr` | Lo mismo, más largo, en el portal, y Halmos |
+| Bloque G · Importes (§8.3) | Los siete casos, uno a uno, en una sola lectura para los cuatro formularios que firman con una wallet de Ethereum; la billetera privada ya la tenía | `test/unit/payments/typed-amount.test.ts` | Destinatario, recepción y pendientes, uno a uno |
 | Bloque G · BN254 | Escrito, por flujo y con fuentes hasta el 22-12-2026 | `docs/security/BN254_POR_FLUJO.md` | Las decisiones del operador, abajo |
 | A12 · Hoja del operador | Diez minutos y doce pasos; el resto, para otro día | `docs/play/HOJA_PARA_EL_TELEFONO.md` | Que la pase el operador |
 | A13 · Puertas | Primera versión | `PUERTAS.md` | Al día con los tres cuadernos |
@@ -51,12 +52,14 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-008 | Alto | El formulario dice que no se usa la ubicación; el país sale de la IP | Abierto: es una fila del formulario | Operador | |
 | C3-036 | Alto | La documentación decía en cinco idiomas que la copia de los mensajes en el navegador iba cifrada con una clave propia. No va cifrada | Corregido y fusionado | #883 | `test/unit/security/local-copy-claims.test.ts` |
 | C3-009 | Medio | El formulario dice efímero de algo que se conserva (las huellas) | Abierto: es una fila del formulario | Operador | |
-| C3-037 | Medio | Al cerrar sesión, otra pestaña seguía con los chats y la billetera abiertos. En Firefox anterior al 126 quedaban seis almacenes, entre ellos la tarjeta de identidad y las notas | Arreglado, pendiente de fusionar | Rama `claude/c3-lo-que-queda` | `test/unit/connect/device-databases.dom.test.ts`, `signed-out-elsewhere.dom.test.ts` |
+| C3-037 | Medio | Al cerrar sesión, otra pestaña seguía con los chats y la billetera abiertos. En Firefox anterior al 126 quedaban seis almacenes, entre ellos la tarjeta de identidad y las notas | Arreglado y fusionado | #891 | `test/unit/connect/device-databases.dom.test.ts`, `signed-out-elsewhere.dom.test.ts` |
 | C3-010 | Medio | El contador de visitas por zona horaria no está en la política ni en el inventario | Abierto | Abogado | |
 | C3-011 | Alto | Con 300 kbps, 55 segundos mirando un círculo sin una palabra | Arreglado, en `main`: 4,4 s | #840 | `test/unit/connect/first-minutes.dom.test.ts` |
 | C3-012 | Medio | Entrar descarga más de lo que hace falta. La pieza mayor era la ventana de las wallets (393 KB), y la segunda, `ethers` (209 KB), que solo usa quien guarda aquí una clave antigua. Las bajaba todo el mundo, también quien entra con llave | Las dos, solo para quien las pide: en `main` (#884). La entrada baja de 1,94 a 1,13 MB, y con 300 kbps del toque al chat dibujado pasan 48 s, y no 69. Y abrir la entrada ya no avisa a Reown | #884 | `test/unit/privacy/chat-outside-servers.dom.test.ts` |
 
 | C3-035 | Alto | Con 300 kbps, los botones de entrar se veían a los 3,6 s y no respondían hasta pasados otros 32: veinte toques seguidos sin ninguna señal. A quien ya tenía cuenta se le ofrecía primero crear otra | Arreglado y fusionado | #882 | `test/unit/connect/first-press.dom.test.ts` |
+| C3-042 | Medio | En tres formularios de Ethereum (enviar, propina y añadir AZTEC), «1.000» o «1,000» se leía como uno: quien quería mandar mil mandaba uno. Y con más decimales de los del token se firmaba un número redondeado, distinto del de la pantalla | Arreglado, pendiente de fusionar. Ahora no se adivina: se dice cómo escribirlo | Rama `claude/c3-importes` | `test/unit/payments/typed-amount.test.ts` |
+| C3-043 | Bajo | En la billetera privada, por qué no vale un importe o una dirección sale en inglés en los cinco idiomas | Abierto: es una superficie protegida (`components/zk/wallet/WalletUI.tsx:657`) | Operador: si dice que sí, son dos líneas | |
 | C3-013 | Medio | Si no se crea la llave, un mensaje que desaparece y nada sobre qué falta | Arreglado, en `main` | #840 | El mismo de C3-011 |
 | C3-031 | Alto | Con mucha gente entrando a la vez, la comprobación decía «revisa tu conexión» y se paraba. A quien revisa para Google le decía que su código no valía | Arreglado, en `main` | #867 | `test/unit/connect/crowd.dom.test.ts` |
 | C3-032 | Medio | «Saltar al contenido principal» no llevaba a ningún sitio en todas las páginas menos dos, y 25 páginas tenían una región principal dentro de otra | Arreglado y fusionado | Rama `claude/c3-un-solo-principal` | `test/unit/ui/one-main.dom.test.ts` |
@@ -147,6 +150,7 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 - Si su segunda cuenta del piloto de Oxide no está verificada, desde el 1 de enero deja de ver ese dinero (0,2 DAI) hasta que se verifique: la ruta que lo decide pide el documento.
 - Pasar la hoja del teléfono.
 - C3-028: decidir si la tarjeta de identidad se adapta a la letra al 200 %. Es una superficie protegida y no la he tocado.
+- C3-043: permiso para que la billetera privada diga en el idioma de la persona por qué no vale un importe. El dibujo no cambia.
 - BN254 (`docs/security/BN254_POR_FLUJO.md`), tres decisiones: que la beta no se alargue solo con BN254; preguntar a human.tech qué curva usan sus firmas y cuándo cambia; y ensayar `AZTEC_VALUE_MODE=exits-only` antes de necesitarlo.
 - C3-037, lo que falta: hay otras maneras de acabar la sesión además del botón. Cuáles y qué les falta, en privado. Los arreglos de mi zona van en otro PR.
 
