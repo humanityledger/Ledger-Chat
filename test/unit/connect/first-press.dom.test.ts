@@ -89,6 +89,12 @@ describe('a device with an account', () => {
     await arrives(); buttons()[n].click(); await react();
     expect(await taken()).toBe(mode);
   });
+  it('has its words also when it comes from another page of the app, where the lines have not run', async () => {
+    rememberPasskeyCredential(WHO, 'A'.repeat(22));
+    const page = await First(), { createRoot } = await import('react-dom/client');
+    await act(async () => { root = createRoot(box); root.render(page); });
+    await vi.waitFor(() => expect(words()).toEqual(['Open my account', 'Create another account']));
+  });
   it('the lines and the app agree on what an account here is', async () => {
     const { anyPasskeyAccountHere } = await import('@/lib/g8/passkeySession');
     const id = 'A'.repeat(22);
