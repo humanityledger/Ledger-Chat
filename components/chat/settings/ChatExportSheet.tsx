@@ -15,7 +15,7 @@
  * board's size line goes too.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Download, FileText, Lock, Paperclip } from 'lucide-react';
 import { passphraseProblem, sealArchive } from '@/lib/backup/encrypted-archive';
@@ -47,6 +47,10 @@ export function ChatExportSheet({ peer, name, account, onClose, onPlainText }: C
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<BackupMessage | null>(null);
 
+  // Sealing takes seconds. Closed meanwhile is "no": no file is saved after that.
+  const here = useRef(true);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
+
   const weak = pass ? backupProblem(passphraseProblem(pass)) : null;
   const mismatch: BackupMessage | null = confirm && confirm !== pass ? { key: "The two passphrases differ." } : null;
   const shown: BackupMessage | null = error || weak || mismatch;
@@ -59,6 +63,7 @@ export function ChatExportSheet({ peer, name, account, onClose, onPlainText }: C
       const snap = chatExportSnapshot(await snapshotChatHistory(undefined, account), peer);
       if (countVisibleMessages(snap.messages) === 0) { setError({ key: "Nothing to export yet" }); return; }
       const sealed = await sealArchive(snap, pass);
+      if (!here.current) return;
       const blob = new Blob([JSON.stringify(sealed)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

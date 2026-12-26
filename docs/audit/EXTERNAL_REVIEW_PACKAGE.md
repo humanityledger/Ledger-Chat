@@ -13,7 +13,7 @@ Start at [`START_HERE.md`](START_HERE.md) for the current state, the scope by pr
 
 5. Added on 24 November 2026 (alignment phases 1 to 7), each small and with its own tests:
    - `lib/chat/message-authority.ts`: who may edit or delete a message (a security fix);
-   - `lib/backup/encrypted-archive.ts`: the passphrase-sealed history file (PBKDF2-SHA256 600,000, AES-256-GCM);
+   - `lib/backup/encrypted-archive.ts`: the passphrase-sealed history file (Argon2id 64 MiB and 3 passes, AES-256-GCM; opens the earlier PBKDF2-SHA256 ones);
    - `lib/chat/safety-glyphs.ts` `safetyDigits`: the device-based safety number;
    - `lib/aztec/wallet/node-choice.ts` and the rollup check in `lib/aztec/wallet/client.ts`;
    - `lib/payments/personal-limits.ts`, checked inside `wallet.send`;
