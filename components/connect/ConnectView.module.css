@@ -138,6 +138,12 @@
   animation: formIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* The first screen takes the place of its own drawing (ConnectFirst.tsx): nothing moves, or it would blink. */
+.form[data-still],
+.form[data-still] > * {
+  animation: none;
+}
+
 @keyframes formIn {
   from {
     opacity: 0;
@@ -1234,6 +1240,13 @@
 .waysBody .zkSlot { margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
 .waysBody .walletMore { margin: 0; }
 .waysBody .walletMore > summary { color: var(--hl-ink-3); font-weight: 600; }
+/* ConnectFirst.tsx: a slow network, told without a script. The words take the place of a line that does not answer yet. */
+.slow { margin: 12px 4px 0; text-align: center; font-size: 14px; line-height: 1.4; color: var(--hl-ink-2); text-wrap: pretty; opacity: 0; animation: slowIn 0.3s 6s forwards; }
+.waitPlace { position: relative; }
+.waitPlace .slow { position: absolute; inset: 27px 0 auto; margin: 0; padding-top: 10px; }
+.waitPlace summary { animation: slowOut 0.3s 6s forwards; }
+@keyframes slowIn { to { opacity: 1; } }
+@keyframes slowOut { to { opacity: 0; } }
 .startHint { margin: 2px 4px 0; text-align: center; font-size: 13px; line-height: 1.45; color: var(--hl-ink-3); text-wrap: pretty; }
 
 .section { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }

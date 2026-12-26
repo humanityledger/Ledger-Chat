@@ -31,6 +31,7 @@ import { openMobileWalletApp, detectConnectedMobileWallet, METAMASK_DAPP_URL, me
 import { useT } from '@/lib/i18n/client';
 import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { INDEPENDENCE_NOTICE } from '@/lib/brand/notice';
+import { SignInLegal, SignInStart } from './SignInStart';
 import { chatWithoutDocument } from "@/lib/access/chat-without-document";
 
 /**
@@ -110,7 +111,11 @@ export interface ConnectViewProps {
   waysOpen?: boolean;
   /** This page is on the second domain (lib/auth/site-domains.ts): the backup passkey opens the account, no document. */
   backupSite?: boolean;
-  /** G8 HumanGate card (NEXT_PUBLIC_HUMAN_GATE), shown in place of the choices until it passes. */
+  /** The human check passed and this browser wants a new touch before it opens the passkey window (lib/connect/first-press.ts). */
+  checkDone?: boolean;
+  /** Set while the human check is still to be passed: the other ways in open after it. */
+  onWays?: () => void;
+  /** G8 HumanGate card (NEXT_PUBLIC_HUMAN_GATE), shown when one of the choices needs it. */
   humanGate?: React.ReactNode;
   /** The ZKPassport step, shown in /connect for a signed-in account that has not verified (29 Nov 2026). */
   verifyPanel?: React.ReactNode;
@@ -341,27 +346,10 @@ function EthereumEntry(p: ConnectViewProps) {
  */
 function ChatFirst(p: ConnectViewProps) {
   const t = useT();
-  const create = { mode: "create" as const, label: p.accountHere ? t("Create another account") : t("Create my account") };
-  const open = { mode: "signin" as const, label: p.accountHere ? t("Open my account") : t("I already have an account") };
-  const [first, second] = p.accountHere ? [open, create] : [create, open];
   return (
     <div className={s.chatFirst}>
-      <h1 className={s.title}>{t("Sign in to Ledger Chat")}</h1>
-      <p className={s.subtitle}>{t("With Face ID, your fingerprint or your screen lock. No phone number and no document.")}</p>
-
-      <div className={s.start} data-testid="chat-first">
-        <button type="button" className={s.zkPrimary} onClick={() => p.onPasskey?.(p.secondTouch ? "create" : first.mode)} disabled={p.passkeyBusy}>
-          <KeyRound size={18} strokeWidth={1.9} aria-hidden="true" />
-          {p.secondTouch ? t("One more touch: confirm with Face ID") : first.label}
-        </button>
-        {p.secondTouch ? (
-          <>
-            <p className={s.startHint} role="status">{t("Your passkey is created. Confirm once more to open your account with it.")}</p>
-            {p.onStartOver ? <button type="button" className={s.btnText} onClick={p.onStartOver} disabled={p.passkeyBusy}>{t("Start over")}</button> : null}
-          </>
-        ) : (
-          <button type="button" className={s.zkSecondary} onClick={() => p.onPasskey?.(second.mode)} disabled={p.passkeyBusy}>{second.label}</button>
-        )}
+      <SignInStart accountHere={p.accountHere} busy={p.passkeyBusy} secondTouch={p.secondTouch} onChoose={p.onPasskey} onStartOver={p.onStartOver}>
+        {p.checkDone && !p.secondTouch ? <p className={s.startHint} role="status">{t("The check is done. Tap the button once more to go on.")}</p> : null}
         {p.signinMiss && !p.secondTouch ? (
           <div role="alert" className={s.miss} data-testid="signin-miss">
             <p>{t("No account was opened. If yours is open on another phone or computer, add this device with its code. If it is your first time, create your account.")}</p>
@@ -379,10 +367,10 @@ function ChatFirst(p: ConnectViewProps) {
             <Option icon={KeyRound} name={t("Open my account with its backup passkey")} hint={t("The one you created in Settings → Linked devices on ledgerchat.org. Same account, same balances.")} onClick={() => p.onPasskey?.("signin")} disabled={p.passkeyBusy} />
           </div>
         ) : null}
-      </div>
+      </SignInStart>
 
       <details className={s.ways} open={p.waysOpen || undefined} data-testid="other-ways">
-        <summary>{t("Other ways in")}</summary>
+        <summary onClick={p.onWays ? (e) => { e.preventDefault(); p.onWays?.(); } : undefined}>{t("Other ways in")}</summary>
         <div className={s.waysBody}>
           <div className={s.options}>
             {p.isMobile ? (
@@ -426,10 +414,7 @@ function ChatFirst(p: ConnectViewProps) {
         </div>
       </details>
 
-      <div className={s.legalBlock}>
-        <p className={s.legal}>{t("By continuing you confirm you are at least 16 years old and agree to the{value}{0}, the {1} and the{value2}{2}.", { value: " ", 0: <Link href="/docs/terms">{t("Terms of Service")}</Link>, 1: <Link href="/docs/community-guidelines">{t("Community Guidelines")}</Link>, value2: " ", 2: <Link href="/docs/privacy">{t("Privacy Policy")}</Link> })}</p>
-        <p className={s.legal}>{t(INDEPENDENCE_NOTICE)}</p>
-      </div>
+      <SignInLegal />
     </div>
   );
 }
@@ -795,6 +780,7 @@ export function ConnectView(props: ConnectViewProps) {
   const t = useT();
   const money = useMoneyInApp();
   const { stage } = props;
+  const firstStage = React.useRef(stage).current;
 
   const body =
     stage === "human_check" && props.humanGate ? props.humanGate :
@@ -827,7 +813,8 @@ export function ConnectView(props: ConnectViewProps) {
         </div>
 
         <div className={s.panelMain}>
-          <div className={s.form} key={stage}>
+          {/* The first screen takes the place of its own drawing (ConnectFirst.tsx), so it does not move. */}
+          <div className={s.form} key={stage} data-still={stage === firstStage && stage === "choose" ? "" : undefined}>
             {body}
           </div>
         </div>

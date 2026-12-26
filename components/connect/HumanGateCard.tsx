@@ -29,7 +29,7 @@ type Phase = 'loading' | 'ready' | 'tracking' | 'checking' | 'passed' | 'failed'
 const mix = (a: readonly number[], b: readonly number[], k: number) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
+export function HumanGateCard({ onPassed, onBack }: { onPassed: () => void; onBack?: () => void }) {
   const t = useT();
   // The touch/pointer board first, everywhere. Phones often report reduced motion (battery saver),
   // which used to open the keyboard check by default; it stays one tap away below the board.
@@ -327,6 +327,8 @@ export function HumanGateCard({ onPassed }: { onPassed: () => void }) {
       ) : (
         <button type="button" className={s.switch} onClick={() => setCodeOpen(true)}>{t('I review this app and have a code')}</button>
       ))}
+
+      {onBack && phase !== 'passed' && phase !== 'checking' && <button type="button" className={s.switch} onClick={onBack}>{t('Back')}</button>}
     </div>
   );
 }

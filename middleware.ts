@@ -354,6 +354,30 @@ async function getEdgeEdDsaPublicKey(): Promise<any | null> {
   }
 }
 
+/** The Android app says which edition it is in ?source= (lib/edition/play.ts). */
+function appSource(req: NextRequest): string | null {
+  const source = req.nextUrl.searchParams.get('source') ?? '';
+  return /^twa[a-z0-9-]{0,24}$/.test(source) ? source : null;
+}
+
+/** The sign-in page, which has to hear the edition too, and the page to come back to. */
+function signInFor(req: NextRequest, pathname: string): URL {
+  const url = new URL('/connect', req.url), source = appSource(req);
+  url.searchParams.set('redirect', pathname);
+  if (source) url.searchParams.set('source', source);
+  return url;
+}
+
+/**
+ * Any cookie a session was ever kept in, valid or not: with one of them the page asks the server, as always. The names of
+ * lib/security/sessionCookies.ts, written again because that file brings the revocation store with it.
+ */
+const SESSION_COOKIES = [
+  'hl_session', 'hl_refresh', 'ledger_session', 'human_session', 'humanity_session', 'human.access-token', 'human.refresh-token', 'auth_token',
+  'next-auth.session-token', '__Secure-next-auth.session-token', 'human.session-token', 'system_handshake',
+];
+const mayHaveSession = (req: NextRequest): boolean => SESSION_COOKIES.some((name) => req.cookies.has(name));
+
 // ── Extract session JWT from cookies ─────────────────────────────────────────
 async function extractSessionAddress(req: NextRequest): Promise<string | null> {
   // Priority 1: SIWE ledger session
@@ -620,6 +644,12 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     if (earlySession && !(await personhoodPassOk(req, earlySession))) return personhoodBlock(req, pathname);
   }
 
+  // The Android app always opens /chat?source=twa. Whoever has no session goes to the sign-in page from here. Until 26 Dec 2026 the
+  // chat page came first, to find that out with a script and leave: a second page to download, behind a screen with only the logo.
+  if (pathname === '/chat' && req.method === 'GET' && !req.headers.has('rsc') && appSource(req) && [...req.nextUrl.searchParams.keys()].length === 1 && !mayHaveSession(req)) {
+    return NextResponse.redirect(signInFor(req, pathname), 303);
+  }
+
   if (isPublicPath(pathname)) {
     const sanitizedHeaders = new Headers(req.headers);
     sanitizedHeaders.delete('x-verified-session-address');
@@ -670,11 +700,7 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
         { status: 401 }
       );
     }
-    const signInUrl = new URL('/connect', req.url);
-    signInUrl.searchParams.set('redirect', pathname);
-    // The Android app says which edition it is in ?source= (lib/edition/play.ts): the sign-in page has to hear it too.
-    const source = req.nextUrl.searchParams.get('source') ?? '';
-    if (/^twa[a-z0-9-]{0,24}$/.test(source)) signInUrl.searchParams.set('source', source);
+    const signInUrl = signInFor(req, pathname);
     // /wallet is the page of the accounts that sign in with an Ethereum wallet (lib/access/ethereum-wallet.ts).
     if (pathname === ETHEREUM_WALLET_PAGE && isEthereumAccessPath(pathname)) signInUrl.searchParams.set('wallet', '1');
     // Use 303 See Other to force the browser to change POST/PUT to GET

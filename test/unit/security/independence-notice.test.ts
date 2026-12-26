@@ -19,7 +19,9 @@ describe('independence notice', () => {
     for (const f of ['README.md', 'SECURITY.md']) expect(readFileSync(f, 'utf8'), f).toContain(INDEPENDENCE_NOTICE);
   });
   it('every way into an account shows it (three screens), and the landing answers the question', () => {
-    expect(readFileSync('components/connect/ConnectView.tsx', 'utf8').split('{t(INDEPENDENCE_NOTICE)}').length - 1).toBe(3);
+    const views = ['ConnectView', 'SignInStart'].map((f) => readFileSync(`components/connect/${f}.tsx`, 'utf8'));
+    expect(views.map((v) => v.split('{t(INDEPENDENCE_NOTICE)}').length - 1)).toEqual([2, 1]);
+    expect(views[0]).toContain('<SignInLegal />'); // the first screen, chat first
     expect(FAQ).toContainEqual(INDEPENDENCE_QUESTION);
   });
   it('is translated', () => {

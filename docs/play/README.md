@@ -46,14 +46,16 @@ Contestados con el código delante. Si el código cambia, cambian.
 
 > No credentials are needed: anyone can create an account in the app, in about a minute.
 > 1. Use a device with Chrome up to date, a Google account and a screen lock (the account is a passkey).
-> 2. Open the app. A short "human presence" check appears first. To skip it, tap "I review this app and have a code" and type [CODE].
-> 3. Tap "Create my account" and confirm with the screen lock when Android asks. If it asks a second time, confirm again. The chat opens.
+> 2. Open the app and tap "Create my account". A short "human presence" check appears. To skip it, tap "I review this app and have a code" and type [CODE].
+> 3. Confirm with the screen lock when Android asks. If it asks a second time, confirm again. The chat opens.
 > 4. To try a conversation and a call, search for the username @[REVIEW USERNAME] and write to it. It is our test account and it answers.
 > 5. To see communities, open the Communities tab, then Public.
 > Verifying with ZKPassport (Settings, Verified identity) is optional. It needs the person's own passport and a second app. It only adds a gold tick to the name. Everything else works without it.
 > This app has no payments and no wallet. The website ledgerchat.org also offers an experimental private wallet; this app does not include it or link to it.
 > Report a message: press and hold it, Report. Report or block an account: open the contact. Delete the account: Settings, Profile and devices, Delete account.
 > A video of these steps: [LINK]
+
+Los pasos 2 y 3 cambiaron el 26-12-2026: la app abre en los dos botones y la comprobación viene al tocar uno. El texto se cambia en la consola el mismo día en que ese cambio llega a la web.
 
 Antes de enviarlo: crear la cuenta de prueba, dejarla atendida, grabar el vídeo y poner el código.
 

@@ -156,6 +156,8 @@ describe('a window that opened by itself, from a notification', () => {
     expect([moneyInApp(), insideApp(), sessionStorage.getItem('hl:edition')]).toEqual([false, false, 'web']);
   });
   it('signing in does not make the page forget which app it is', () => {
-    expect(readFileSync('middleware.ts', 'utf8')).toMatch(/if \(\/\^twa\[a-z0-9-\]\{0,24\}\$\/\.test\(source\)\) signInUrl\.searchParams\.set\('source', source\);/);
+    const src = readFileSync('middleware.ts', 'utf8');
+    expect(src).toMatch(/return \/\^twa\[a-z0-9-\]\{0,24\}\$\/\.test\(source\) \? source : null;/);
+    expect(src).toMatch(/if \(source\) url\.searchParams\.set\('source', source\);/);
   });
 });
