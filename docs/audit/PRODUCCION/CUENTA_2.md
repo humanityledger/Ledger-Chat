@@ -101,7 +101,6 @@ Un laboratorio sin `binaries.prisma.sh`: el cliente de Prisma se genera con `eng
 - El servidor ya acepta `db_cut_change` (#862), pero el dispositivo solo lo apunta: `lib/xmtp/db-lock.ts:65` llama a `diag`. Que lo mande también con `reportDelivery`, con `what` como texto.
 - C2-036: `selectInstallationsToRevoke` (`lib/xmtp/client.ts:632`) elige los más antiguos sin saber cuál es el móvil. Que el móvil diga su instalación al vincular, y que esa nunca entre en la lista. Prueba: diez instalaciones, la del móvil la más antigua, y no sale.
 - C2-035 y la parte del cliente de C2-019: en privado, con el operador.
-- C2-038, arriba.
 
 **A la 3**
 - C2-029, en privado, con el operador.
