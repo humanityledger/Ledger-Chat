@@ -4,7 +4,8 @@ import React, { useRef, useState } from 'react';
 import { singleFlight } from '@/lib/aztec/single-flight';
 import { X, Heart } from 'lucide-react';
 import { useAccount, useSendTransaction, useWriteContract } from 'wagmi';
-import { isAddress, parseEther, parseUnits, type Address } from 'viem';
+import { isAddress, type Address } from 'viem';
+import { typedAmount } from '@/lib/aztec/wallet/amounts';
 import { mainnet } from 'viem/chains';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
@@ -49,18 +50,6 @@ const ERC20_TRANSFER_ABI = [
   },
 ] as const;
 
-/** Base units of the amount typed, or null when it is not a positive amount. */
-function toUnits(token: TipToken, amount: string): bigint | null {
-  const clean = amount.trim();
-  if (!/^\d+(\.\d+)?$/.test(clean)) return null;
-  try {
-    const units = token === 'ETH' ? parseEther(clean) : parseUnits(clean, 6);
-    return units > 0n ? units : null;
-  } catch {
-    return null;
-  }
-}
-
 export function SendTipModal({ open, onClose, recipientAddress, recipientName, onTipSent }: SendTipModalProps) {
   const tr = useT();
   const [token, setToken] = useState<TipToken>('USDC');
@@ -76,7 +65,7 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
   if (!open) return null;
 
   const recipientOk = isAddress(recipientAddress);
-  const units = toUnits(token, amount);
+  const typed = typedAmount(amount, token === 'ETH' ? 18 : 6), units = typed.units;
 
   const handleSendTip = () => once(async () => {
     if (inFlight.current) return;
@@ -112,8 +101,8 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
               chainId: mainnet.id,
             });
 
-      toast.success(tr("Tip of {amount} {token} submitted.", { amount, token }));
-      onTipSent({ amount, token, txHash, to: recipientAddress });
+      toast.success(tr("Tip of {amount} {token} submitted.", { amount: typed.text, token }));
+      onTipSent({ amount: typed.text, token, txHash, to: recipientAddress });
       onClose();
     } catch (err: unknown) {
       console.error('[SendTipModal]', err);
@@ -204,11 +193,7 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
             placeholder={tr(PRESETS[token][0])}
             className="w-full min-h-[44px] px-4 bg-white border border-[#E8E8E6] rounded-xl outline-none text-[16px] font-semibold tabular-nums text-[#141900] focus:border-[#141900]"
           />
-          {amount.trim() !== '' && units === null && (
-            <p className="mt-1.5 text-[12.5px] text-[#C0362C]" role="alert">
-              {tr("Enter an amount greater than zero, with a dot for decimals.")}
-            </p>
-          )}
+          {typed.problem && <p className="mt-1.5 text-[12.5px] text-[#C0362C]" role="alert">{tr(typed.problem.says, typed.problem.vars)}</p>}
         </div>
 
         <button
@@ -221,7 +206,7 @@ export function SendTipModal({ open, onClose, recipientAddress, recipientName, o
             tr("Confirm in your wallet…")
           ) : (
             <>
-              <Heart size={16} strokeWidth={1.75} />{" "}{tr("Send")}{" "}{amount || '0'} {token}
+              <Heart size={16} strokeWidth={1.75} />{" "}{tr("Send")}{" "}{units ? typed.text : '0'} {token}
             </>
           )}
         </button>

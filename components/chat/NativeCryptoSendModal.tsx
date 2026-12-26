@@ -28,7 +28,8 @@ import { useSendTransaction, useWriteContract, useAccount, useChainId, useSwitch
 import { isAddress, encodeFunctionData, formatUnits, type Address } from 'viem';
 import { BrandedQr } from '@/components/chat/profile/BrandedQr';
 import { toast } from 'sonner';
-import { checkEvmSend, parseAmount } from '@/lib/payments/rails';
+import { checkEvmSend } from '@/lib/payments/rails';
+import { typedAmount } from '@/lib/aztec/wallet/amounts';
 import { useT } from '@/lib/i18n/client';
 import { PUBLIC_TIP_TOKENS, resolveTipToken, type PublicTipSymbol } from '@/lib/payments/publicTipTokens';
 import { TokenLogo } from '@/components/tokens/TokenLogo';
@@ -123,7 +124,7 @@ export function NativeCryptoSendModal({
   const [problem, setProblem] = useState<string | null>(null);
 
   const isPending = phase !== 'idle';
-  const units = useMemo(() => parseAmount(amount, selectedToken.decimals), [amount, selectedToken.decimals]);
+  const typed = useMemo(() => typedAmount(amount, selectedToken.decimals), [amount, selectedToken.decimals]), units = typed.units;
   const wrongChain = isConnected && walletChainId !== MAINNET;
   const heldText = selectedToken.address
     ? (typeof tokenBal === 'bigint' ? formatUnits(tokenBal, selectedToken.decimals) : '…')
@@ -197,7 +198,7 @@ export function NativeCryptoSendModal({
       toast.success(tr("Payment confirmed on Ethereum"));
       refetchEth();
       refetchToken();
-      onSent(hash, amount.trim(), selectedToken.symbol);
+      onSent(hash, typed.text, selectedToken.symbol);
       onClose();
     } catch (err: unknown) {
       const e = err as { shortMessage?: string; message?: string };
@@ -207,7 +208,7 @@ export function NativeCryptoSendModal({
       submittingRef.current = false;
       setPhase('idle');
     }
-  }), [once, recipientAddress, units, amount, selectedToken, publicClient, myAddress, walletChainId, sendTransactionAsync, writeContractAsync, onSent, onClose, refetchEth, refetchToken]);
+  }), [once, recipientAddress, units, typed.text, selectedToken, publicClient, myAddress, walletChainId, sendTransactionAsync, writeContractAsync, onSent, onClose, refetchEth, refetchToken]);
 
   // Offline QR URI
   // EIP-681. Built from the parsed amount, so a half-typed value never throws during render.
@@ -329,12 +330,14 @@ export function NativeCryptoSendModal({
                 aria-label={tr("Amount in {symbol}", { symbol: selectedToken.symbol })}
                 value={amount}
                 readOnly={lockAmount}
-                onChange={(e) => setAmount(e.target.value.replace(',', '.'))}
+                onChange={(e) => setAmount(e.target.value)}
+                aria-invalid={typed.problem ? true : undefined}
                 className="flex-1 bg-transparent text-[28px] font-semibold tabular-nums text-[#141900] outline-none placeholder:text-[#626554] w-0"
               />
               <span className="text-[16px] font-semibold text-[#4b4f3b] shrink-0">{selectedToken.symbol}</span>
             </div>
             <p className="text-[12px] text-[#4b4f3b] mt-1 tabular-nums">{tr("You hold {heldText} {symbol} on Ethereum", { heldText, symbol: selectedToken.symbol })}</p>
+            {typed.problem && <p className="text-[12.5px] text-[#C0362C] mt-1" role="alert">{tr(typed.problem.says, typed.problem.vars)}</p>}
           </div>
 
           {!lockAmount && (
@@ -377,7 +380,7 @@ export function NativeCryptoSendModal({
               {isPending ? (
                 phase === 'checking' ? tr("Checking balance and gas…") : phase === 'signing' ? tr("Confirm in your wallet…") : tr("Waiting for Ethereum…")
               ) : (
-                <><Send size={16} strokeWidth={1.75} />{" "}{tr("Send")}{" "}{amount || '0'} {selectedToken.symbol}</>
+                <><Send size={16} strokeWidth={1.75} />{" "}{tr("Send")}{" "}{units ? typed.text : '0'} {selectedToken.symbol}</>
               )}
             </button>
           )}
@@ -396,7 +399,7 @@ export function NativeCryptoSendModal({
               <div className="rounded-2xl bg-white border border-[#E8E8E6] overflow-hidden">
                 <BrandedQr value={qrUri} title={tr("Payment QR code")} style={{ width: 200 }} />
               </div>
-              <p className="text-[12.5px] text-[#4b4f3b] text-center leading-relaxed max-w-[260px]">{tr("Scan with another Ethereum wallet to pay {value} {symbol} on Ethereum mainnet to this address.", { value: amount || '?', symbol: selectedToken.symbol })}</p>
+              <p className="text-[12.5px] text-[#4b4f3b] text-center leading-relaxed max-w-[260px]">{tr("Scan with another Ethereum wallet to pay {value} {symbol} on Ethereum mainnet to this address.", { value: units ? typed.text : '?', symbol: selectedToken.symbol })}</p>
             </div>
           )}
         </div>
