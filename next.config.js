@@ -593,11 +593,12 @@ const nextConfig = {
                     { key: 'Pragma',        value: 'no-cache' },
                 ]
             },
-            //  HTML pages: Cache for offline PWA boot (AppStore requirement) but force revalidation when online
+            //  HTML pages: kept by the browser and its service worker for an offline start, asked for again when online.
+            //  Private: each one is drawn for one request (language, nonce), so no cache in between may keep it.
             {
                 source: '/((?!_next|api|.*\\..*).*)',
                 headers: [
-                    { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+                    { key: 'Cache-Control', value: 'private, max-age=0, must-revalidate' },
                     { key: 'Pragma',        value: 'no-cache' },
                     { key: 'Expires',       value: '0' },
                 ]
