@@ -41,6 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { browser: chromium, image: ubuntu-22.04 }
           - { browser: webkit, image: macos-15 }
     env:
       BROWSER: ${{ matrix.browser }}
@@ -55,5 +56,50 @@ jobs:
           cache: npm
       - run: npm ci --legacy-peer-deps
       - run: npm install --no-save --no-audit --no-fund playwright@1.57.0 && npx playwright install --with-deps ${{ matrix.browser }}
-      - run: LAB_DEBUG= node scripts/xmtp/_safari.mjs
-      - run: LAB_DEBUG= node scripts/xmtp/_safari.mjs
+      - name: The repair, compared with SQLite's own
+        run: node scripts/xmtp/rollback-browser.mjs
+      - name: Closed while writing, without the repair and with it
+        timeout-minutes: 12
+        run: node scripts/xmtp/cut-writes.mjs ${{ matrix.browser == 'webkit' && '10' || '40' }} | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        env:
+          LAB_DEBUG: ${{ matrix.browser == 'webkit' && '1' || '' }}
+      - name: Two windows, one database
+        if: matrix.browser == 'chromium'
+        run: node scripts/xmtp/two-windows.mjs
+      - name: A second device of the same person
+        run: node scripts/xmtp/new-device.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+  history:
+    name: The old history on our own network
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: xmtp
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PLAYWRIGHT_CORE: ${{ github.workspace }}/node_modules/playwright/index.js
+      LAB_XMTP_DATABASE: postgresql://postgres:postgres@127.0.0.1:5432/xmtp
+      # The one in fly.toml.
+      LAB_XMTP_IMAGE: ghcr.io/xmtp/backend:8.0.0-rc5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm install --no-save --no-audit --no-fund playwright@1.57.0 && npx playwright install --with-deps chromium
+      - run: docker pull -q "$LAB_XMTP_IMAGE"
+      - name: Two thousand messages, from the SDK of today to our own backend
+        run: node scripts/xmtp/history-migration.mjs 2000 | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
