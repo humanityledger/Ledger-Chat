@@ -44,6 +44,8 @@ Con números **supuestos** (300.000 personas, 20 mensajes al día), 6,6 GB al d�
 | C1-017 | Medio | Con el texto en los avisos encendido, un sitio compartido, un fichero o un acuerdo salían en el aviso como código, y ese principio pasaba por nuestro servidor. Ahora dice «Ubicación» o «Foto», como en la lista | Arreglado, pendiente de fusionar | #879 | `test/unit/chat/{outside-media,attachment-attacks}.test.ts` |
 | C1-018 | Medio | El nombre de un fichero podía hacerse pasar por otro: `informe_fdp.exe` se leía `informe_exe.pdf` | Arreglado, pendiente de fusionar: se limpia al enviar y al recibir | #879 | `test/unit/chat/attachment-attacks.test.ts` |
 | K4 | · | Nada. El cifrado de los ficheros aguanta: trozos cambiados de sitio, repetidos, de otro fichero, cortados, con un bit cambiado, y otra clave. Nada a medias se da por bueno | Probado | #879 | `test/unit/chat/attachment-attacks.test.ts` |
+| C1-020 | Medio | Privacidad de quien tiene la app abierta. El detalle, en privado | Arreglado, pendiente de fusionar: el chat ya no se apunta como relé | #879 | `test/unit/chat/outside-media.test.ts` |
+| K7 | · | Nada: el «onion» (`lib/onion`) no lleva ningún mensaje y usa solo P-256. La pantalla ya no lo arranca | Propuesta al operador: retirarlo entero (`lib/onion`, `app/api/chat/onion`, `lib/chat/onionQueue.ts`). Si algún día se quiere, empezar de cero con un acuerdo híbrido | #879 | |
 | K6 | · | Nada en la app. Un fichero describía claves que no existen (enclave seguro, cambio cada 100 mensajes), y una lista pública daba por hechas 300 medidas: 207 no citaban ningún fichero y 29 citaban uno que no existe | Arreglado, pendiente de fusionar: retiradas las dos, con enlaces a lo que hay de verdad | claves de verdad | `test/fortification.test.ts` |
 | C1-008 | Medio | Al cerrar la ventana de la huella, el chat la pedía otra vez sin explicación, y al cerrarla de nuevo decía que algo había fallado | Fusionado el 26-dic | #861 | `test/unit/chat/true-words.dom.test.ts` |
 | C3-022, C3-017, C3-027 | Medio | «Verificada con ZKPassport» a quien no lo está; códigos internos al abrir el chat; frases del servidor en inglés. De los tres sitios pedidos salieron quince | Fusionado el 26-dic | #861 | El mismo, y `test/unit/i18n/server-words.dom.test.ts` |
@@ -93,6 +95,7 @@ Situaciones: **1** Los dos con la app abierta · **2** Quien recibe la tiene cer
 
 - En `app/api/chat/delivery-report/route.ts`, añade `db_cut_change` a los tipos que se aceptan. Hoy solo queda en el dispositivo, y así se sabría a cuánta gente le pasaba C1-001.
 - `test/unit/security/bounded-answers.test.ts` exige menos de 50 ms, y en un ordenador lento de GitHub tarda entre 57 y 62: a veces sale en rojo sin que nada esté mal. Mejor comparar con un texto diez veces más corto que con un reloj.
+- Retirar `app/api/chat/onion` (C1-020, en privado): la pantalla ya no la usa.
 - `app/api/link-preview`: la foto y el icono de una vista previa se cargan de la página enlazada, que ve la IP de quien recibe el mensaje (el ajuste lo dice, y viene encendido). Si la foto pasara por nuestro servidor (`fetchPublicUrl`, solo imágenes de mapa de bits, con tope de peso y firmada para que nadie lo use de pasarela), no la vería nadie. Y sobra el icono de `www.google.com/s2/favicons`: ya no lo pinta ninguna pantalla.
 
 ## Pido a la cuenta 3

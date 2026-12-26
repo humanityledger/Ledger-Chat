@@ -132,6 +132,12 @@ describe('the preview of a link', () => {
   });
 });
 
+describe('the chat when it opens', () => {
+  it('does not put this device in a list of relays', () => {
+    expect(readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8')).not.toMatch(/registerAsRelay|lib\/onion/);
+  });
+});
+
 describe('an alert that passes through our server', () => {
   it('says what the list of chats says', () => {
     const chat = readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');

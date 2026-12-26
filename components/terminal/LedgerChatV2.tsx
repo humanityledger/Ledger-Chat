@@ -47,7 +47,6 @@ import type Peer from 'peerjs';
 import { useSystemAccount } from '@/hooks/useSystemAccount';
 import { useSignMessage, useReconnect } from 'wagmi';
 import { useSystemSignOut } from '@/hooks/useSystemSignOut';
-import { sendViaOnion, registerAsRelay } from '@/lib/onion/OnionRouter';
 import { useWalletWindow } from '@/lib/wallet/walletWindow';
 import { callDurationSeconds, callRecordStatus, monotonicMs, wasAnswered } from '@/lib/calls/finish';
 import { diag, short } from '@/lib/xmtp/diag';
@@ -645,10 +644,6 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Run a retry loop instead of a single instant attempt — the WalletConnect relay
   // needs time to re-establish after the user returns from the wallet app.
   useEffect(() => {
-    if (isConnected && address) {
-      registerAsRelay(address, window.location.origin).catch(console.error);
-    }
-    
     // A passkey account has no wallet to bring back. Without this, whoever opened one saw "Active wallet connection lost" after four
     // seconds if the messages were still opening, on a slow phone the first time (25 Dec 2026).
     if (!isConnected || connector || isSystemHandshake || isPasskeySession(address)) return;
