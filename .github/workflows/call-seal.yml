@@ -1,0 +1,51 @@
+# The second encryption of a call (lib/calls/seal) in every engine: two connections, real sound and picture, both video
+# formats, and what someone without the keys gets (scripts/calls/seal-engines.mjs, 26 Dec 2026). Safari and Firefox
+# are here to know when it can be switched on for them; today the app seals in Chrome, Edge and Android.
+
+name: Sealed calls
+
+on:
+  pull_request:
+    paths:
+      - 'lib/calls/seal/**'
+      - 'lib/crypto/hybrid-seal.ts'
+      - 'lib/crypto/pq-envelope/**'
+      - 'lib/crypto/ml-kem/**'
+      - 'scripts/calls/**'
+      - '.github/workflows/call-seal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: call-seal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engines:
+    name: Sealed calls (${{ matrix.browser }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, image: ubuntu-22.04 }
+          - { browser: webkit, image: macos-15 }
+          - { browser: firefox, image: ubuntu-22.04 }
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 30
+    # Only Chrome has to pass: it is where the app uses it.
+    continue-on-error: ${{ matrix.browser != 'chromium' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --legacy-peer-deps
+      - name: The browser
+        run: npm install --no-save --no-audit --no-fund playwright@1.57.0 && npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Two ends of a call
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node scripts/calls/seal-engines.mjs

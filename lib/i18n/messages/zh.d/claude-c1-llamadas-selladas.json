@@ -1,0 +1,7 @@
+{
+ "End-to-end, with post-quantum keys too": "端到端加密，并使用后量子密钥",
+ "In transit, and your contact's device is confirmed": "传输加密，且已确认是对方的设备",
+ "The device on the other side is your contact's: it uses the certificate named in your encrypted chat.": "对方的设备属于你的联系人：它使用的证书与你们加密聊天中指明的一致。",
+ "Sound and picture carry a second encryption, with keys made for this call by X25519, P-256 and ML-KEM-768 together. Someone who recorded it today would have to break all three.": "声音和画面还有第二层加密，密钥专为本次通话同时用 X25519、P-256 和 ML-KEM-768 生成。今天录下通话的人必须同时破解这三种算法。",
+ "The call was ended: the device that answered could not be confirmed as your contact's. Try again, or write to them.": "通话已结束：无法确认接听的设备属于你的联系人。请重试，或给对方发消息。"
+}

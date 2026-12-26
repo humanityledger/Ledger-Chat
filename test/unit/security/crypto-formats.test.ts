@@ -21,6 +21,7 @@ describe('crypto format register', () => {
     const elsewhere: Record<string, string> = {
       'lib/crypto/hybrid-seal.ts': 'device-add and link-computer',
       'lib/crypto/pq-envelope/xwing.ts': 'X-Wing itself',
+      'lib/calls/seal/identity.ts': 'the certificate of WebRTC, which the browser asks to be of a curve; call-seal checks whose it is',
       'lib/onion/OnionRouter.ts': 'onion',
       'lib/aztec/oxide/operation.ts': 'the Ethereum signature an Oxide withdrawal needs',
       'lib/aztec/oxide/nitro.ts': 'checks what AWS and Aztec Labs sign',

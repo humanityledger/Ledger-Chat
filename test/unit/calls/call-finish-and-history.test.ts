@@ -42,8 +42,8 @@ describe('one rule for how an ended call is recorded (L12)', () => {
     expect(src).not.toMatch(/st === 'active' \? 'answered'/);
     expect((src.match(/callRecordStatus\(st, \{ declined/g) ?? []).length).toBe(2);
     expect(src).toMatch(/const wasConnected = wasAnswered\(callStateRef\.current\);/);
-    // connection never found, reconnection given up, answered call that never got media
-    expect((src.match(/recordFailedCallRef\.current\(\);\n\s+performEndCallRef\.current\(\);/g) ?? []).length).toBe(3);
+    // connection never found, reconnection given up, answered call that never got media, somebody else on the other side
+    expect((src.match(/recordFailedCallRef\.current\(\);\n\s+performEndCallRef\.current\(\);/g) ?? []).length).toBe(4);
   });
 });
 

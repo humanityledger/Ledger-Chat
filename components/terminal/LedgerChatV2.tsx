@@ -488,10 +488,12 @@ import { applyStartCamera, callStartConstraints, callStartPrefs } from '@/lib/ca
 import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, StageTag, StageVideo, framedStageClass, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
 import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/lib/calls/reactions';
 import { findSent, flushOutbox, leaveParked, localOutbox, park, unpark } from '@/lib/chat/outbox';
+import { callIdentity, type CallIdentity } from '@/lib/calls/seal/identity';
+import { OFFER_COMING_MS, useCallSeal } from '@/components/chat/call/useCallSeal';
 import { EndedCalls, newCallId, newerCallRings } from '@/lib/calls/call-ids';
 import { afterWait, destroyPeerOnPurpose, destroyedOnPurpose, peerInitRetryDelay, peerNeedsRebuild, reinitOnError, SIGNALLING_PING_MS, signallingRetryMs, wantedIcePolicy, type IcePolicy } from '@/lib/calls/peer-lifecycle';
 import { CALL_END_SIGNAL_MAX_AGE_MS, CALL_ID, SIGNAL_SCAN_WINDOW, callAnswerText, callEndText, callOfferText, callSignalBucket, CALL_OFFER_LIMIT, CALL_REACTION_LIMIT, isCallSignalText, isEndSignal, parseCallSignal, signalAgeMs } from '@/lib/calls/signals';
-import { callVideo, tuneOpusSdp, tuneSenders, iceConfigFor, pickPeerServer, relayIsBack, RELAY_RETURN_MS } from '@/lib/calls/media';
+import { callVideo, CALL_AUDIO, tuneSenders, iceConfigFor, pickPeerServer, relayIsBack, RELAY_RETURN_MS } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
 import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, callQualityFromStats, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute, type LossCounters } from '@/lib/calls/metrics';
 import { CLEAN_CLOSE_GRACE_MS, closeWithBye, closedWhileUp, idleVideoSender, listenControl, mediaStateOf, sendControl, trackPath, type MediaState } from '@/lib/calls/control';
@@ -505,7 +507,6 @@ import { DISCONNECTED_GRACE_MS, RESUME_ATTEMPT_MS, RESUME_DEADLINE_MS, acceptRes
 // 40 s (it was 20 s): on a weak mobile signal the relay path can take longer than 20 s, and a call that was
 // about to connect was ended. A path that ICE itself gives up on still ends at once.
 const ICE_CONNECT_MS = 40_000;
-const CALL_SDP = { sdpTransform: (sdp: string) => tuneOpusSdp(sdp) };
 
 /**
  * Puts a call stream on a <video> and starts it. Setting srcObject alone left iOS Safari and some
@@ -1747,6 +1748,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     callStateRef.current = s;
     _setCallState(s);
   }, []);
+  // Who is on the other side of a call, and the keys that seal its sound and picture (lib/calls/seal).
+  const callRefusedRef = useRef<(why: string) => void>(() => {});
+  /** The certificate of the connection to the signalling server in use: the one our offers and answers name. */
+  const peerIdentityRef = useRef<CallIdentity | null>(null);
+  const callSeal = useCallSeal(address, () => (peerInstanceRef.current ? Promise.resolve(peerIdentityRef.current) : callIdentity()), (why) => callRefusedRef.current(why));
   /** Which call this is, counted on this page. When it began is no name for it: the signed offer corrects that time. */
   const callNoRef = useRef(0);
   /** The name both devices give this call ('' with an app that does not send it), and the calls that are over. */
@@ -1860,7 +1866,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // (it does not wait for that state) but both videos stayed hidden and screen sharing refused to start.
   const setActiveConnection = (conn: any) => {
     activeConnectionRef.current = conn;
+    if (conn) callSeal.current.current?.main(conn);
     setActiveConnectionState(conn);
+    if (conn && callPeerAddrRef.current) sealLateRef.current(callPeerAddrRef.current.toLowerCase());
   };
   // [ARCH-FIX] Pending PeerJS connection queued by peer.on('call') — used by answerCall()
   const pendingConnectionRef = useRef<any>(null);
@@ -3516,7 +3524,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     peerBuildingRef.current = thisKey;
 
     // ICE servers from the server (short-lived TURN credentials) while PeerJS loads.
-    Promise.all([import('peerjs'), iceConfigFor(address.toLowerCase()), pickPeerServer()]).then(([peerjsModule, ice, peerServer]) => {
+    Promise.all([import('peerjs'), iceConfigFor(address.toLowerCase()), pickPeerServer(), callIdentity()]).then(([peerjsModule, ice, peerServer, identity]) => {
       peerInitFailuresRef.current = 0;
       const iceServers = ice.iceServers;
       ownTurnRef.current = ice.own;
@@ -3552,6 +3560,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           // Few servers: every extra STUN/TURN server slows candidate gathering. Our TURN (from
           // /api/calls/ice) first, a public relay as last resort (lib/calls/media.ts).
           iceServers,
+          // One certificate for this page, whose fingerprint our signed offers and answers name (lib/calls/seal).
+          ...(identity ? { certificates: [identity.certificate] } : {}),
           sdpSemantics: 'unified-plan',
           // iceTransportPolicy is set once, above, from the "Hide my IP address
           // in calls" setting. A second key here used to override it to 'all',
@@ -3643,10 +3653,11 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         if (connection.metadata?.kind === 'screen') {
           const current = activeConnectionRef.current;
           const fromCall = !!current && (connection.peer === current.peer || connection.peer === callRemoteIdRef.current);
-          if ((callStateRef.current === 'active' || callStateRef.current === 'connecting') && fromCall) {
+          if ((callStateRef.current === 'active' || callStateRef.current === 'connecting') && fromCall && !notTheirs(connection)) {
             try { screenInRef.current?.close(); } catch {}
             screenInRef.current = connection;
-            connection.answer(undefined, CALL_SDP);
+            connection.answer(undefined, callSeal.sdp());
+            callSeal.current.current?.wire(connection, { screen: true });
             connection.on('stream', (st: MediaStream) => {
               if (screenInRef.current !== connection) return;
               setRemoteScreen(st);
@@ -3669,7 +3680,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
         // A resume (network change) or an upgrade to video: a new connection for the SAME call.
         if (isResumeMeta(connection.metadata)) {
-          if (ofAnotherCall(connection) || !acceptResume({ callState: callStateRef.current, remoteId: callRemoteIdRef.current, fromId: connection.peer, hasLocalStream: !!localStreamRef.current })) {
+          if (ofAnotherCall(connection) || !acceptResume({ callState: callStateRef.current, remoteId: callRemoteIdRef.current, fromId: connection.peer, hasLocalStream: !!localStreamRef.current })
+            || notTheirs(connection)) { // the id can be taken by anyone; the certificate of the person in the call cannot
             try { connection.close(); } catch {}
             return;
           }
@@ -3686,7 +3698,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             callTypeRef.current = 'video';
             setCallType('video');
           }
-          connection.answer(localStreamRef.current!, CALL_SDP);
+          connection.answer(localStreamRef.current!, callSeal.sdp());
           wireCallRef.current(connection, { resume: true });
           return;
         }
@@ -3779,7 +3791,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           // A dial from the person we are calling (or, on the answering side, the caller whose offer we
           // answered), and only from them — answer immediately.
           if (isCallerRef.current && callStateRef.current === 'calling' && !isAnswerDial(connection.metadata)) { bothCalledRef.current(connection); return; }
-          connection.answer(localStreamRef.current!, CALL_SDP);
+          // Once we know which certificate is theirs, a dial with another is somebody with their id: it neither joins the call nor ends it.
+          if (notTheirs(connection)) { try { connection.close(); } catch {} return; }
+          connection.answer(localStreamRef.current!, callSeal.sdp());
           setActiveConnection(connection);
           // B06: "active" only once media flows (ICE connected), like every other path: the stream
           // handler in wireCall runs goLiveWhenConnected, which says "Connecting…" until then and ends
@@ -3858,6 +3872,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       const refreshIce = (inMs: number) => {
         iceTimer = setTimeout(async () => {
           if (destroyed || peer.destroyed) return;
+          // A page open for a month: its certificate ends, and a connection made with it would not start.
+          if (identity && identity.certificate.expires - Date.now() < 24 * 3600_000 && callStateRef.current === 'idle') { schedulePeerReinit(0); return; }
           const next = await iceConfigFor(address.toLowerCase());
           if (destroyed || peer.destroyed) return;
           ownTurnRef.current = next.own;
@@ -3890,6 +3906,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
       // Set state+ref synchronously before 'open' fires (avoids race on fast networks)
       peerInstanceRef.current = peer;
+      peerIdentityRef.current = identity;
       peerBuiltForRef.current = address.toLowerCase();
       if (peerBuildingRef.current === thisKey) peerBuildingRef.current = null;
     }).catch((err) => {
@@ -3988,7 +4005,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         const reaction = parseCallReaction(content);
         if (reaction && ofThisCall && (callStateRef.current === 'active' || callStateRef.current === 'connecting') && fromCallPeer) pushCallReactionRef.current(reaction, true);
       } else if (sig.type === 'answer') {
-        // The caller does not wait for this ack (it dials directly); kept for older clients.
+        // The caller does not wait for this ack (it dials directly); kept for older clients. Of a call that can be
+        // sealed it names the certificate of the person who answered.
+        if (isCallerRef.current && fromCallPeer && !endedCallsRef.current.isOver(sig.callId)) void callSeal.noteAnswer(sig);
         console.log('[Ledger Chat:Signal] CALL_ANSWER (ack) received — WebRTC already initiated directly.');
       } else if (sig.type === 'decline' || sig.type === 'hangup' || sig.type === 'failed' || sig.type === 'busy') {
         console.log('[Ledger Chat:Signal]', sig.type, 'received');
@@ -4129,18 +4148,25 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
    * one stopped under their finger (26 Dec 2026).
    */
   const ofAnotherCall = (connection: any): boolean => { const id = callIdOf(connection); return !!id && !!callIdRef.current && id !== callIdRef.current && id !== callAliasRef.current; };
+  /** Somebody with their id, and a certificate that is not the one they signed. Of the person we call nothing is known before they answer. */
+  const notTheirs = (connection: any): boolean => {
+    const s = callSeal.current.current;
+    return s ? !s.allows(connection) : !isCallerRef.current && callSeal.stranger(callPeerAddrRef.current, connection);
+  };
   const wireCallRef = useRef<(conn: any, opts?: { resume?: boolean }) => void>(() => {});
   // New connections of this call on their way, dialled here or answered, and since when.
   const resumingRef = useRef<Map<any, number>>(new Map());
   wireCallRef.current = (conn: any, opts: { resume?: boolean } = {}) => {
     trackPath(conn);
+    callSeal.current.current?.wire(conn);
     const began = callBeganAtRef.current; // the call this connection belongs to
     if (opts.resume) {
       resumingRef.current.set(conn, Date.now());
       conn.on('close', () => { resumingRef.current.delete(conn); });
     }
     listenControl(conn, {
-      open: () => sayMediaStateRef.current(conn),
+      open: () => { callSeal.current.current?.opened(conn); sayMediaStateRef.current(conn); },
+      text: (t) => { callSeal.current.current?.heard(conn, t); },
       message: (m) => {
         if (m.t === 'state') {
           // Said by the call's connection, or by the one about to replace it.
@@ -4226,6 +4252,15 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     recordFailedCallRef.current();
     performEndCallRef.current();
   };
+  // The device on the other side proved to be somebody else's: nothing more is said to it.
+  callRefusedRef.current = (why) => {
+    if (callStateRef.current === 'idle') return;
+    console.warn('[Call] ended, the other side is not who it says:', why);
+    executeSendRef.current?.(callEndText('hangup', callIdRef.current), { to: callPeerAddrRef.current || undefined }).catch(() => {});
+    recordFailedCallRef.current();
+    performEndCallRef.current();
+    toast.error(tr("The call was ended: the device that answered could not be confirmed as your contact's. Try again, or write to them."), { duration: 9000 });
+  };
   /**
    * Both called each other at the same moment: two dials cross and neither phone rings. Each side used to answer
    * the other's and wait for its own, and both stayed on "Connecting" until they gave up (26 Dec 2026). One dial
@@ -4233,21 +4268,30 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
    * answers ours in any case, so with it ours is the one.
    */
   const bothCalledRef = useRef<(theirs: any) => void>(() => {});
+  /** The answer in the chat, with the certificate of this page: the caller compares it with the one on the line. */
+  const sayAnswered = (callId: string, field?: string) => {
+    const to = callPeerAddrRef.current || undefined; const peerId = myPeerIdRef.current || derivePeerId(address!);
+    void Promise.resolve(field ?? (callId ? callSeal.answerField() : undefined)).then((seal) => executeSendRef.current?.(callAnswerText({ peerId, callId, seal }), { to })).catch(() => {});
+  };
   bothCalledRef.current = (theirs) => {
     const own = activeConnectionRef.current; const call = callNoRef.current; const theirId = callIdOf(theirs);
     if (theirId) callAliasRef.current = theirId;
-    const takeTheirs = () => {
-      if (callNoRef.current !== call || callStateRef.current !== 'calling' || activeConnectionRef.current !== own || !localStreamRef.current) return;
+    const takeTheirs = async () => {
+      const still = () => callNoRef.current === call && callStateRef.current === 'calling' && activeConnectionRef.current === own && !!localStreamRef.current;
+      if (!still()) return;
+      if (callSeal.stranger(callPeerAddrRef.current, theirs) && !(await callSeal.accounted(callPeerAddrRef.current, theirs))) { try { theirs.close(); } catch {} return; }
+      if (!still()) return;
       if (own) overRef.current.add(own); // its end is not the end of the call
       isCallerRef.current = false;
       if (theirId) { callAliasRef.current = callIdRef.current; callIdRef.current = theirId; }
-      theirs.answer(localStreamRef.current, CALL_SDP);
+      callSeal.begin(null);
+      theirs.answer(localStreamRef.current, callSeal.sdp());
       setActiveConnection(theirs);
       wireCallRef.current(theirs);
       try { own?.close(); } catch {}
-      executeSendRef.current?.(callAnswerText({ peerId: myPeerIdRef.current || derivePeerId(address!), callId: theirId }), { to: callPeerAddrRef.current || undefined }).catch(() => {});
+      sayAnswered(theirId); // it is sealed with their offer: in setActiveConnection if it is here, and if not when it comes
     };
-    if (theirId && !glareKeepsMine(myPeerIdRef.current, String(theirs.peer))) { takeTheirs(); return; }
+    if (theirId && !glareKeepsMine(myPeerIdRef.current, String(theirs.peer))) { void takeTheirs(); return; }
     // Ours is the one. If it never reached them, theirs is still here.
     setTimeout(takeTheirs, BOTH_CALLED_MS);
   };
@@ -4417,7 +4461,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     if (pendingResumeRef.current) { try { pendingResumeRef.current.close(); } catch {} }
     const conn = livePeer.call(remote, stream, {
       metadata: { kind: 'resume', callType: callTypeRef.current === 'video' ? 'video' : 'audio', reason, callId: callIdRef.current },
-      ...CALL_SDP,
+      ...callSeal.sdp(),
     });
     if (!conn) return null;
     pendingResumeRef.current = conn;
@@ -4553,6 +4597,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     stopMicRecoveryRef.current();
     callBeganAtRef.current = 0;
     goLiveDetachRef.current?.();
+    callSeal.end();
     stopScreenShareRef.current();
     if (screenInRef.current) { try { screenInRef.current.close(); } catch {} screenInRef.current = null; }
     setRemoteScreen(null);
@@ -4679,6 +4724,37 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     performEndCallRef.current();
   };
 
+  // The ring that comes straight from the other device can beat the message with the offer, and the person can be
+  // quicker than both. The call is then already running, and is sealed when its offer arrives.
+  const sealLateRef = useRef<(from: string, waited?: boolean) => void>(() => {});
+  /** The call whose name is being waited for. */
+  const unnamedRef = useRef(0);
+  sealLateRef.current = (from, waited) => {
+    const conn = activeConnectionRef.current; const call = callNoRef.current;
+    // 'calling' too: both called at once and we took their dial.
+    const running = () => callStateRef.current !== 'idle' && callStateRef.current !== 'ringing' && !isCallerRef.current && callNoRef.current === call && activeConnectionRef.current === conn && !callSeal.current.current;
+    if (!conn || callPeerAddrRef.current?.toLowerCase() !== from || !running()) return;
+    const named = callSeal.isSigned(from, conn);
+    if (!named && !waited) {
+      // They signed offers, and this call has a name that is in none of them: its offer is on the way, or somebody
+      // changed the name. After a moment it is taken for the last call they signed, with the certificate they signed.
+      if (!callSeal.lastOffer(from) || unnamedRef.current === call) return;
+      unnamedRef.current = call;
+      setTimeout(() => { if (callNoRef.current === call) { unnamedRef.current = 0; sealLateRef.current(from, true); } }, OFFER_COMING_MS);
+      return;
+    }
+    void callSeal.callee(from, named ? conn : null).then((s) => {
+      if (!s) return;
+      if (!running()) { s.end(); return; }
+      if (callIdRef.current !== s.callId) { callAliasRef.current = callIdRef.current; callIdRef.current = s.callId; }
+      callSeal.begin(s);
+      s.main(conn);
+      s.wire(conn, { running: callStateRef.current === 'active' });
+      if (conn.dataChannel?.readyState === 'open') s.opened(conn);
+      sayAnswered(s.callId, s.answerField());
+    });
+  };
+
   // ─── A connection to the signalling server, now ──────────────────────────────
   // After losing the server the app comes back in its own time (signallingRetryMs). Someone who calls or
   // answers does not wait for that turn: the connection is made at once. Until 26 Dec 2026 a call placed in
@@ -4764,6 +4840,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
 
     const connecting = peerSoon(8_000);
+    const sealing = callSeal.caller();
+    let sealTaken = false;
 
     // [ARCH-FIX] Derive receiver PeerID deterministically — no XMTP round-trip needed
     const receiverPeerId = derivePeerId(targetPeer);
@@ -4804,7 +4882,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         return;
       }
       const available = await preflight;
-      const reached = available ? await connecting : null;
+      const [reached, sealed] = available ? await Promise.all([connecting, sealing]) : [null, null];
       if (prep.cancelled) { stream.getTracks().forEach(t => t.stop()); return; }
       // Someone called while this waited: that call keeps the screen, and nothing here ends it.
       if (callStateRef.current !== 'idle') {
@@ -4837,6 +4915,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       callBeganAtRef.current = Date.now();
       setCallState('calling');
       if (myVideoRef.current) myVideoRef.current.srcObject = stream;
+      callSeal.begin(sealed); sealTaken = true;
 
       // ─── DETERMINISTIC CALL ARCHITECTURE (Caller Side) ────────────────────
       // With deterministic PeerIDs, the Caller dials the receiver DIRECTLY using
@@ -4846,8 +4925,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // if the WebRTC session had to re-initialize). Using the base ID here would break the
       // receiver's reverse-dial fallback if the caller is on a suffixed ID.
       const myStablePeerId = myPeerIdRef.current || derivePeerId(address!);
-      const callId = (callIdRef.current = newCallId());
-      executeSend(callOfferText({ peerId: myStablePeerId, kind: type, callId }), { to: targetPeer }).catch(() => {});
+      const callId = (callIdRef.current = sealed?.callId ?? newCallId());
+      executeSend(callOfferText({ peerId: myStablePeerId, kind: type, callId, seal: sealed?.offerField() }), { to: targetPeer }).catch(() => {});
 
       // Directly dial the receiver via PeerJS — no XMTP round-trip needed
       const livePeerForStart = peerInstanceRef.current;
@@ -4861,7 +4940,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       
       const outConn = livePeerForStart.call(receiverPeerId, stream, {
           metadata: { callType: type, from: (address || '').toLowerCase(), callId },
-          ...CALL_SDP,
+          ...callSeal.sdp(),
         });
         if (outConn) {
           setActiveConnection(outConn);
@@ -4914,7 +4993,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         toast.error(tr("The call could not start. Please try again."));
       }
       console.error('[Call] getUserMedia error:', e);
-    } finally { prepared(); }
+    } finally { prepared(); if (!sealTaken) void sealing.then((x) => x?.end()); }
   };
   /** "Cancel" on the calling screen before anything was dialled: nothing left this device. */
   const cancelPreparing = () => {
@@ -4958,6 +5037,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     }
 
     let stream: MediaStream | null = null;
+    const rung = pendingConnectionRef.current; const rungId = callIdRef.current;
+    const sealing = callSeal.callee(callPeerAddrRef.current, rung);
+    let sealTaken = false;
     try {
       // ─── ROBUST SINGLE-CALL WEBRTC (Android Fix) ─────────────────────────
       // We must NEVER use nested try-catch fallbacks for getUserMedia on Android.
@@ -5000,12 +5082,17 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         await unlockCtx.resume();
         unlockCtx.close();
       } catch { /* ignore — best effort */ }
+      let sealed = await sealing;
+      // They called again while the microphone was being asked for: the seal is of the call that rings now.
+      if (stillThisCall() && (pendingConnectionRef.current !== rung || callIdRef.current !== rungId)) { sealed?.end(); sealed = await callSeal.callee(callPeerAddrRef.current, pendingConnectionRef.current); }
       if (!stillThisCall()) {
+        sealed?.end();
         stream.getTracks().forEach(t => t.stop());
         setLocalStream(null);
         return;
       }
 
+      callSeal.begin(sealed); sealTaken = true;
       setCallState('connecting');
       // The call is with the caller, whatever chat was open when it rang: open theirs.
       const caller = callPeerAddrRef.current;
@@ -5029,11 +5116,34 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         pendingConnectionRef.current = null;
         pendingConn = null;
       }
+      // Nor one that shows another certificate than the ones the caller signed: their page may have been loaded
+      // again since, and its offer is waited for, or it is somebody else with their id. The fallback then dials the
+      // device that signed the last offer, for the call that offer names.
+      const asked = callPeerAddrRef.current;
+      if (pendingConn && (sealed ? !sealed.allows(pendingConn) : callSeal.stranger(asked, pendingConn))) {
+        const theirs = !sealed && (await callSeal.accounted(asked, pendingConn));
+        if ((callStateRef.current as string) !== 'connecting' || callNoRef.current !== answering) return; // it ended meanwhile
+        if (!theirs) {
+          try { pendingConn.close(); } catch {}
+          pendingConnectionRef.current = null;
+          pendingConn = null;
+          const signed = callSeal.lastOffer(asked);
+          if (signed) {
+            remotePeerIdRef.current = signed.peerId;
+            if (callIdRef.current !== signed.callId) { callAliasRef.current = callIdRef.current; callIdRef.current = signed.callId; }
+          }
+        }
+        if (theirs || sealed?.callId !== callIdRef.current) {
+          sealed = await callSeal.callee(asked, pendingConn);
+          if ((callStateRef.current as string) !== 'connecting' || callNoRef.current !== answering) { sealed?.end(); return; }
+          callSeal.begin(sealed);
+        }
+      }
 
       if (pendingConn) {
         console.log('[Call:answerCall] Answering stored pending connection from Caller');
         pendingConnectionRef.current = null;
-        pendingConn.answer(stream, CALL_SDP);
+        pendingConn.answer(stream, callSeal.sdp());
         setActiveConnection(pendingConn);
         wireCallRef.current(pendingConn);
       } else {
@@ -5058,7 +5168,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         if (!activeConnectionRef.current) {
           const conn = livePeer.call(targetPeerId, stream, {
             metadata: { kind: 'answer', callType: callTypeRef.current, from: (address || '').toLowerCase(), callId: callIdRef.current },
-            ...CALL_SDP,
+            ...callSeal.sdp(),
           });
           if (!conn) {
             toast.error(tr("Could not start the call. Please try again."));
@@ -5073,8 +5183,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // Send CALL_ANSWER as status update for chat UI
       // B08: our registered PeerJS id (with its "-rN" suffix after a re-registration), as in the offer:
       // the caller's reverse dial goes to it.
-      const myStableId = myPeerIdRef.current || derivePeerId(address!);
-      executeSend(callAnswerText({ peerId: myStableId, callId: callIdRef.current }), { to: callPeerAddrRef.current || undefined }).catch(() => {});
+      sayAnswered(callIdRef.current, sealed?.answerField());
 
       // Failsafe: if the remote stream does not arrive within 45 s, abort. B10: the ring timer is
       // cleared first, never left running under a new handle.
@@ -5109,7 +5218,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         toast.error(tr("Could not answer the call. Please try again."));
       }
       console.error('[Call] answerCall error:', e);
-    }
+    } finally { if (!sealTaken) void sealing.then((x) => x?.end()); }
   };
 
   // Straight to the call: startCall/answerCall make the one getUserMedia request and explain any
@@ -5818,8 +5927,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       track.applyConstraints?.({ frameRate: { max: 30 } }).catch(() => {});
       // Text and code stay sharp: the encoder favours detail over motion.
       try { (track as any).contentHint = 'detail'; } catch {}
-      const conn = livePeer.call(activeConnectionRef.current?.peer || main.peer, stream, { metadata: { kind: 'screen' }, ...CALL_SDP });
+      const conn = livePeer.call(activeConnectionRef.current?.peer || main.peer, stream, { metadata: { kind: 'screen' }, ...callSeal.sdp() });
       if (!conn) throw new Error('No connection');
+      callSeal.current.current?.wire(conn, { screen: true });
       screenOutRef.current = { conn, stream };
       // "Stop sharing" in the browser's own bar ends it too.
       track.onended = () => { if (screenOutRef.current?.conn === conn) stopScreenShareRef.current(); };
@@ -6458,6 +6568,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // PeerJS never issues) never rings and its id is never dialled (lib/calls/signals.ts).
       const offer = parseCallSignal(content);
       if (!offer || offer.type !== 'offer' || !offer.peerId) return;
+      callSeal.noteOffer(String(msgConvPeer || ''), offer, sentAtNs);
+      sealLateRef.current(String(msgConvPeer || '').toLowerCase());
       const callerPeerId = offer.peerId;
       const offerCallType: 'audio'|'video' = offer.kind === 'video' ? 'video' : 'audio';
       // B05: the caller's PeerJS id is taken only below, once this offer is the call that rings.
@@ -8080,6 +8192,14 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             // Phase 4.5: Intercept CALL_OFFER synchronously to guarantee ringing
             if (typeof content === 'string' && content.startsWith('__CALL_OFFER__:')) {
               ringForOffer(content, msgConvPeer, sentAtNs, msg.id);
+              continue; // Do not render signal in chat
+            }
+
+            // The person called answered: signed, so it names the certificate of the device that did (lib/calls/seal/session.ts).
+            if (typeof content === 'string' && content.startsWith('__CALL_ANSWER__')) {
+              const sig = parseCallSignal(content);
+              if (sig && isCallerRef.current && callStateRef.current !== 'idle' && !endedCallsRef.current.isOver(sig.callId) && String(msgConvPeer || '').toLowerCase() === callPeerAddrRef.current?.toLowerCase()
+                && signalBelongsToCall(sentAtNs, callBeganAtRef.current, SIGNAL_SKEW_CROSS_DEVICE_MS)) void callSeal.noteAnswer(sig);
               continue; // Do not render signal in chat
             }
 
@@ -12139,7 +12259,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                     )}
 
                     <p className="px-3 pt-3 pb-1 text-[13px] font-medium text-[#626554]">{tr("Connection")}</p>
-                    {row({ icon: <ShieldCheck size={17} strokeWidth={1.8} />, title: tr("Encryption"), text: tr("How this call is protected"),
+                    {row({ icon: <ShieldCheck size={17} strokeWidth={1.8} />, title: tr("Encryption"), text: callSeal.status === 'sealed' ? tr("End-to-end, with post-quantum keys too") : callSeal.status === 'confirmed' ? tr("In transit, and your contact's device is confirmed") : tr("How this call is protected"),
                       onClick: () => { setShowCallSettings(false); setShowE2EE(true); },
                       right: <ChevronRight size={16} strokeWidth={1.8} className="text-[#626554]" /> })}
                     {row({ icon: <Wifi size={17} strokeWidth={1.8} />, title: tr("Network"),
@@ -12188,6 +12308,18 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
               <p className="text-[15px] text-[#4b4f3b] leading-relaxed mt-2">{tr("Sound and video travel directly between your device and {value}, encrypted with DTLS and SRTP, the standard protection built into every browser call.", { value: callPeer ? getDisplayName(callPeer) : tr("your contact") })}</p>
             </div>
             <ul className="mt-5 space-y-3 text-left">
+              {callSeal.status !== 'open' && (
+                <li className="flex gap-3 text-[14px] text-[#4b4f3b] leading-relaxed" data-testid="call-confirmed">
+                  <Check size={16} strokeWidth={2} className="text-[#3d6b00] mt-[3px] shrink-0" aria-hidden="true" />
+                  {tr("The device on the other side is your contact's: it uses the certificate named in your encrypted chat.")}
+                </li>
+              )}
+              {callSeal.status === 'sealed' && (
+                <li className="flex gap-3 text-[14px] text-[#4b4f3b] leading-relaxed" data-testid="call-sealed">
+                  <Check size={16} strokeWidth={2} className="text-[#3d6b00] mt-[3px] shrink-0" aria-hidden="true" />
+                  {tr("Sound and picture carry a second encryption, with keys made for this call by X25519, P-256 and ML-KEM-768 together. Someone who recorded it today would have to break all three.")}
+                </li>
+              )}
               <li className="flex gap-3 text-[14px] text-[#4b4f3b] leading-relaxed">
                 <Check size={16} strokeWidth={2} className="text-[#3d6b00] mt-[3px] shrink-0" aria-hidden="true" />
                 {tr("The signalling server only helps the two devices find each other. It never receives the sound or video.")}
