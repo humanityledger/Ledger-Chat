@@ -53,12 +53,14 @@ for (const [name, value] of [['@appkit/connection_status', 'connected'], ['WALLE
     await m.openWalletWindow(); m.registerWalletLibrary(start as never); expect(start).not.toHaveBeenCalled();
     await m.useWalletWindow().open({ view: 'Connect' }); expect(start).toHaveBeenCalledTimes(1); expect(open).toHaveBeenCalledWith({ view: 'Connect' });
   });
-  it('is only opened that way: its own hook fails when it has not started, and brings the whole library with it', () => {
+  it('is only opened that way: its own hook fails when it has not started. The Oxide forms use it, so whoever opens the panel starts it first', () => {
     const files = (what: string) => spawnSync('git', ['grep', '-l', '-E', what, '--', 'app', 'components', 'hooks', 'lib', 'config'], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
-    expect(files('useAppKit\\w*\\(')).toEqual([]);
-    // The window is a piece of its own: one file has it, and one line downloads that file.
-    expect(files("from ['\"]@reown/appkit(/react|-siwe)['\"]")).toEqual(['config/appkit-window.ts']);
-    expect(files('appkit-window')).toEqual(['config/appkit.tsx', 'config/appkit-window.ts', 'components/providers/WalletWindowNotice.tsx'].sort());
+    expect(files('useAppKit\\w*\\(')).toEqual(['components/zk/wallet/oxide/OxideDeposit.tsx', 'components/zk/wallet/oxide/OxideExit.tsx']);
+    const openers = files("components/zk/ZkWalletPanel'"); expect(openers).toEqual(['components/zk/PrivateWalletPanel.tsx']);
+    expect(readFileSync('components/zk/PrivateWalletPanel.tsx', 'utf8')).toContain('if (ready && getPrivateWallet().oxideHost()) startWalletLibraryWith(createWindow);');
+    // The window is a piece of its own: one line downloads it, and only the private wallet has it from the start.
+    expect(files("from ['\"]@reown/appkit(/react|-siwe)['\"]")).toEqual(['components/zk/wallet/oxide/OxideDeposit.tsx', 'components/zk/wallet/oxide/OxideExit.tsx', 'config/appkit-window.ts']);
+    expect(files("from ['\"].*appkit-window['\"]")).toEqual(['components/zk/PrivateWalletPanel.tsx']);
     const s = readFileSync('config/appkit.tsx', 'utf8');
     expect(s.match(/import\('\.\/appkit-window'\)/g)).toHaveLength(1); expect(s).not.toMatch(/from ['"]\.\/appkit-window['"]/);
     expect(readFileSync('lib/store/wallet-store.ts', 'utf8')).not.toMatch(/^import (?!type).*['"](ethers|@\/lib\/tx-manager)['"]/m);
