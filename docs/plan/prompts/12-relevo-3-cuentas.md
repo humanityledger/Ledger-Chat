@@ -1,5 +1,7 @@
 # Prompt 12 — Relevo de tres cuentas: salto de madurez del protocolo
 
+> **Sustituido el 26-dic-2026** por los prompts 13, 14 y 15 de esta carpeta, uno por cuenta. Se conserva como historia.
+
 > Para Claude Code en la raíz de `humanity-ledger`, en el clon con git y `node_modules` (Windows). Vitest, Next y tsx desde PowerShell (`CLAUDE.md` §4).
 > Preparado el 13-dic-2026. El mismo texto en las tres cuentas; solo cambia `CUENTA_ACTUAL`. Usa el nivel de razonamiento más alto disponible.
 >
