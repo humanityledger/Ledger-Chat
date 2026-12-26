@@ -40,6 +40,7 @@
  * End-to-end encryption is unchanged: only the person's own installations are added, by the
  * person's own devices. The signal carries no data and every client hides it.
  */
+import type { ChatClient, ChatDm, ChatGroup, ChatMember, ChatConversations } from './contract';
 import { runGroupSerial } from '@/lib/xmtp/groups';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
 import { isCommunityGroup } from '@/lib/communities/group-marker';
@@ -114,13 +115,25 @@ function readSignals(kv: KV | null, inbox: string, key: string): Record<string, 
   } catch { return {}; }
 }
 
+/**
+ * The client as this file uses it (lib/xmtp/contract.ts, M2: no `any` that would hide a call the SDK does not answer, as
+ * C1-004 was hidden). SDK 8 adds sendSyncRequest(); 5 does not have it.
+ */
+type Client = Pick<ChatClient, 'inboxId' | 'installationId' | 'getKeyPackageStatusesForInstallationIds'> & {
+  readonly preferences: Pick<ChatClient['preferences'], 'inboxState' | 'getConsentState'>;
+  readonly conversations: Pick<ChatConversations, 'sync' | 'syncAll' | 'list'>;
+  sendSyncRequest?(): Promise<void>;
+};
+type Conversation = ChatGroup | ChatDm;
+const isGroup = (c: Conversation): c is ChatGroup => typeof (c as ChatGroup).addMembers === 'function';
+
 /** When each conversation was last tried in this tab (a retry waits RETRY_MS). */
 const lastTry = new Map<string, number>();
 
 /** The person's valid installations (key package not expired), or [] with a single device. */
-async function myInstallations(client: any): Promise<string[]> {
+async function myInstallations(client: Client): Promise<string[]> {
   const state = await client.preferences.inboxState(true).catch(() => null);
-  let mine: string[] = (Array.isArray(state?.installations) ? state.installations : []).map((i: any) => normInstallation(i?.id)).filter(Boolean);
+  let mine: string[] = (Array.isArray(state?.installations) ? state.installations : []).map((i) => normInstallation(i?.id)).filter(Boolean);
   if (mine.length < 2) return [];
   if (typeof client.getKeyPackageStatusesForInstallationIds === 'function') {
     const st = await client.getKeyPackageStatusesForInstallationIds(mine).catch(() => null);
@@ -133,7 +146,7 @@ export type CoverResult = { checked: number; covered: number; missing: number; s
 let running: Promise<CoverResult> | null = null;
 
 /** Add this person's new installations to every conversation this device holds. Safe to call often. */
-export function coverOwnInstallations(client: any, kv: KV | null = store(), now: () => number = Date.now): Promise<CoverResult> {
+export function coverOwnInstallations(client: Client, kv: KV | null = store(), now: () => number = Date.now): Promise<CoverResult> {
   if (running) return running;
   running = (async () => {
     const t0 = now();
@@ -171,9 +184,9 @@ export function coverOwnInstallations(client: any, kv: KV | null = store(), now:
     // D02 (18 Dec 2026): every conversation, MAX_CONVERSATIONS per run from a saved cursor. Only the
     // first 400 used to be checked and the set marked done, so the others never got the new device.
     // The list is sorted by id, so the cursor means the same thing from one run to the next.
-    const listed: any[] = ((await client.conversations.list().catch(() => [])) ?? [])
-      .filter((c: any) => c?.id && !hasSyncGroupName(c)) // the device-sync group covers itself
-      .sort((a: any, b: any) => (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0));
+    const listed: Conversation[] = ((await client.conversations.list().catch(() => [] as Conversation[])) ?? [])
+      .filter((c) => c?.id && !(isGroup(c) && hasSyncGroupName(c))) // the device-sync group covers itself
+      .sort((a, b) => (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0));
     let cursor = { key, offset: 0, clean: true };
     try {
       const c = JSON.parse(kv?.getItem(COVER_CURSOR_KEY(selfInbox)) ?? 'null');
@@ -188,7 +201,7 @@ export function coverOwnInstallations(client: any, kv: KV | null = store(), now:
       const id = String(conv.id);
       out.checked++;
       const missingNow = async () => {
-        const members: any[] = (await conv.members?.().catch(() => [])) ?? [];
+        const members: ChatMember[] = (await conv.members?.().catch(() => [] as ChatMember[])) ?? [];
         const me = members.find((m) => String(m?.inboxId ?? '').toLowerCase() === selfInbox.toLowerCase());
         return me ? missingOwnInstallations(me.installationIds, mine) : [];
       };
@@ -196,8 +209,8 @@ export function coverOwnInstallations(client: any, kv: KV | null = store(), now:
         const before = await missingNow();
         if (!before.length) { out.covered++; lastTry.delete(id); return; }
         lastTry.set(id, now());
-        const community = isCommunityGroup({ name: conv.name, description: conv.description });
-        if (typeof conv.addMembers === 'function') {
+        const community = isGroup(conv) && isCommunityGroup({ name: conv.name, description: conv.description });
+        if (isGroup(conv)) {
           // A group: adding the inbox also brings every installation of it up to date.
           await runGroupSerial(id, () => Promise.resolve(conv.addMembers([selfInbox]))).catch(() => {});
         }
@@ -216,7 +229,7 @@ export function coverOwnInstallations(client: any, kv: KV | null = store(), now:
         // Out of signals (or a community, which has its own path): counted as covered so the set can finish.
         else if ((sent[id] ?? 0) >= MAX_SIGNALS || community) out.covered++;
         else out.missing++;
-        log('conversation', { id: id.slice(0, 8), dm: typeof conv.addMembers !== 'function', missingBefore: before.length, missingAfter: after.length, signals: sent[id] ?? 0 }, true);
+        log('conversation', { id: id.slice(0, 8), dm: !isGroup(conv), missingBefore: before.length, missingAfter: after.length, signals: sent[id] ?? 0 }, true);
       } catch {
         out.missing++; // retried on its own after RETRY_MS
       }
@@ -246,7 +259,7 @@ const within = <T,>(p: Promise<T>, ms: number): Promise<T> =>
   Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 
 /** Pulls this inbox's conversations (welcomes included). False if it could not. */
-async function syncBeforeBootstrap(conv: any): Promise<boolean> {
+async function syncBeforeBootstrap(conv: Partial<Pick<ChatConversations, 'sync' | 'syncAll'>> | undefined): Promise<boolean> {
   if (typeof conv?.syncAll === 'function') {
     try { await within(Promise.resolve(conv.syncAll([0, 1])), BOOTSTRAP_SYNC_MS); return true; } catch { /* try sync() */ }
   }
@@ -257,8 +270,8 @@ async function syncBeforeBootstrap(conv: any): Promise<boolean> {
 }
 
 /** Somebody this person blocked: nothing is sent to them, not even a hidden signal, on any device. */
-async function peerIsBlocked(client: any, conv: any): Promise<boolean> {
-  if (typeof conv?.peerInboxId !== 'function' || typeof client?.preferences?.getConsentState !== 'function') return false;
+async function peerIsBlocked(client: Client, conv: Conversation): Promise<boolean> {
+  if (isGroup(conv) || typeof conv?.peerInboxId !== 'function' || typeof client?.preferences?.getConsentState !== 'function') return false;
   try { return Number(await client.preferences.getConsentState(1 /* an inbox */, await conv.peerInboxId())) === 2 /* denied */; } catch { return false; }
 }
 
@@ -267,7 +280,7 @@ let booting: Promise<number> | null = null;
 let lastBoot: { partners: number; created: number; failed: number } | null = null;
 export const lastBootstrapResult = () => lastBoot;
 /** True once this installation has made its first sync. */
-export const isBootstrapDone = (client: any, kv: KV | null = store()): boolean => {
+export const isBootstrapDone = (client: { readonly installationId?: string } | null | undefined, kv: KV | null = store()): boolean => {
   const inst = normInstallation(client?.installationId);
   return !!inst && kv?.getItem(BOOT_KEY(inst)) === 'done';
 };
@@ -281,7 +294,7 @@ export const isBootstrapDone = (client: any, kv: KV | null = store()): boolean =
  * useless: hundreds of requests from each new device, a chat left with nobody in it if the network failed halfway,
  * and blocked people contacted again. Every chat already opens by itself (see the header), so it is gone.
  */
-export function bootstrapNewDevice(client: any, peers: readonly string[], kv: KV | null = store()): Promise<number> {
+export function bootstrapNewDevice(client: Pick<Client, 'installationId' | 'conversations'> | null | undefined, peers: readonly string[], kv: KV | null = store()): Promise<number> {
   if (booting) return booting;
   booting = (async () => {
     const inst = normInstallation(client?.installationId);

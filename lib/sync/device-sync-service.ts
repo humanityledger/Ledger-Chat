@@ -113,8 +113,9 @@ function writeMark(kv: KVLike | null, inst: string, mark: HistoryMark) {
 export function createDeviceSyncService(client: any, deps: DeviceSyncDeps = {}): DeviceSyncService {
   const now = deps.now ?? (() => Date.now());
   const report = deps.report ?? ((code: string) => reportSyncCode(code));
-  const doBootstrap = deps.bootstrap ?? ((c: unknown, p: readonly string[]) => bootstrapNewDevice(c, p));
-  const doCover = deps.cover ?? ((c: unknown) => coverOwnInstallations(c));
+  // The client of this file is still `any` (M2, next zone): own-installations.ts says what it needs of it.
+  const doBootstrap = deps.bootstrap ?? ((c: unknown, p: readonly string[]) => bootstrapNewDevice(c as Parameters<typeof bootstrapNewDevice>[0], p));
+  const doCover = deps.cover ?? ((c: unknown) => coverOwnInstallations(c as Parameters<typeof coverOwnInstallations>[0]));
   // "1" = everyone, "N%" = a stable N % of inboxes (all devices of a person together), else nobody.
   const nativeEnabled = deps.nativeHistoryEnabled ?? inRollout(process.env.NEXT_PUBLIC_XMTP_NATIVE_HISTORY_SYNC, String(client?.inboxId ?? ''), ROLLOUT_SALT.nativeHistory);
   const kv = deps.kv === undefined ? defaultKv() : deps.kv;
