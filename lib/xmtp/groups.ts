@@ -26,6 +26,7 @@ import type { ChatClient as Client } from '@/lib/xmtp/contract';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
 import { isSyncWaitError, redactXmtpError } from './syncErrors';
 import { isControlKindOrType } from './message-kind';
+import { groupsWaiting, isOut, NotPublishedError, publishWaiting, settle, withoutMoved } from './settle';
 import { rosterFromMembers, type GroupRoster } from '@/lib/chat/group-roster';
 
 export { isPersistableXmtpGroupId } from './groupId';
@@ -53,8 +54,18 @@ const groupChains = new Map<string, Promise<void>>();
 const failedGroupMsgIds = new Set<string>();
 /** Maps `${groupId}\0${content}` -> locally queued optimistic msgId so Retrying never duplicates a post. */
 const pendingContentMsgIds = new Map<string, string>();
-const groupPublishRetries = new Map<string, { group: any; attempt: number; timer: ReturnType<typeof setTimeout> | null; client?: Client }>();
+/** `ids`: the messages that wait, each asked for by itself (settle.ts). */
+const groupPublishRetries = new Map<string, { group: any; ids: Set<string>; attempt: number; timer: ReturnType<typeof setTimeout> | null; client?: Client }>();
+/** Groups whose retries ran out, with what waits in them: tried again when the network comes back, never forgotten. */
+const groupsGaveUp = new Map<string, { group: any; ids: Set<string>; client?: Client }>();
 let groupFlushListenersInstalled = false;
+
+/** What gave up in a group is tried again: on the return of the network, on coming back to the page, and with "Retry". */
+export function retryGroupsGaveUp(): number {
+  let n = 0;
+  for (const [groupId, w] of [...groupsGaveUp.entries()]) if (!groupPublishRetries.has(groupId)) { scheduleGroupPublishRetry(groupId, w.group, 0, w.client); n++; }
+  return n;
+}
 
 function errorText(e: unknown): string {
   if (typeof e === 'string') return e;
@@ -88,8 +99,9 @@ function installGroupFlushListeners(): void {
     for (const [groupId, entry] of [...groupPublishRetries.entries()]) {
       if (entry.timer) clearTimeout(entry.timer);
       groupPublishRetries.delete(groupId);
-      scheduleGroupPublishRetry(groupId, entry.group, 0, entry.client);
+      scheduleGroupPublishRetry(groupId, entry.group, 0, entry.client, ...entry.ids);
     }
+    retryGroupsGaveUp();
   };
   window.addEventListener('online', flush);
   document.addEventListener('visibilitychange', () => {
@@ -98,10 +110,14 @@ function installGroupFlushListeners(): void {
   window.addEventListener('pageshow', flush);
 }
 
-function scheduleGroupPublishRetry(groupId: string, group: any, attempt = 0, client?: Client): void {
+function scheduleGroupPublishRetry(groupId: string, group: any, attempt = 0, client?: Client, ...ids: string[]): void {
   if (typeof group?.publishMessages !== 'function') return;
   installGroupFlushListeners();
   const existing = groupPublishRetries.get(groupId);
+  const waiting = existing?.ids ?? new Set<string>();
+  for (const id of ids) waiting.add(id);
+  const gaveUp = groupsGaveUp.get(groupId);
+  if (gaveUp && attempt === 0) { for (const id of gaveUp.ids) waiting.add(id); groupsGaveUp.delete(groupId); }
   if (attempt === 0 && existing) {
     existing.group = group;
     if (client) existing.client = client;
@@ -109,17 +125,25 @@ function scheduleGroupPublishRetry(groupId: string, group: any, attempt = 0, cli
   }
   if (attempt >= MAX_GROUP_PUBLISH_RETRIES) {
     groupPublishRetries.delete(groupId);
+    // Still waiting: the outbox keeps it, and the return of the network tries again.
+    if (waiting.size) groupsGaveUp.set(groupId, { group, ids: waiting, client: client ?? existing?.client });
+    else groupsWaiting.delete(groupId.toLowerCase());
     reportGroupDelivery('group_failed', 'group background publish retries exhausted');
     return;
   }
   if (attempt === 3) reportGroupDelivery('publish_retrying', `group attempt ${attempt}`);
-  const entry = { group, attempt, timer: null as ReturnType<typeof setTimeout> | null, client };
+  const entry = { group, ids: waiting, attempt, timer: null as ReturnType<typeof setTimeout> | null, client };
   groupPublishRetries.set(groupId, entry);
+  groupsWaiting.add(groupId.toLowerCase());
   const delay = attempt === 0 ? 1_500 : Math.min(1_500 * 2 ** attempt, 30_000);
   entry.timer = setTimeout(() => {
-    runGroupSerial(groupId, () => withTimeout(Promise.resolve(entry.group.publishMessages()), PUBLISH_WAIT_MS, 'publish timeout'))
+    publishGroup(groupId, entry)
       .then(() => {
+        if (groupPublishRetries.get(groupId) !== entry) return; // published from the return of the network meanwhile
         groupPublishRetries.delete(groupId);
+        // One more came in while these went out.
+        if (entry.ids.size) { scheduleGroupPublishRetry(groupId, entry.group, 0, entry.client, ...entry.ids); return; }
+        groupsWaiting.delete(groupId.toLowerCase());
       })
       .catch(async (err: unknown) => {
         if (isSyncWaitError(err) || /epoch|intent|lock|commit/i.test(errorText(err))) {
@@ -131,12 +155,18 @@ function scheduleGroupPublishRetry(groupId: string, group: any, attempt = 0, cli
         const active = typeof entry.group.isActive === 'function' ? await entry.group.isActive().catch(() => true) : true;
         if (active === false) {
           groupPublishRetries.delete(groupId);
+          groupsWaiting.delete(groupId.toLowerCase());
           return;
         }
-        scheduleGroupPublishRetry(groupId, entry.group, attempt + 1, entry.client);
+        scheduleGroupPublishRetry(groupId, entry.group, attempt + 1, entry.client, ...entry.ids);
       });
   }, delay);
 }
+
+/** Publishes a group and makes sure that every message that waited in it is out (settle.ts). */
+// All of it in the group's turn, as sendGroupMessage: the two never wait for each other while one holds it.
+const publishGroup = (groupId: string, w: { group: any; ids: Set<string>; client?: Client }): Promise<void> =>
+  runGroupSerial(groupId, () => publishWaiting({ client: w.client, dm: w.group, ids: w.ids }, (g) => withTimeout(Promise.resolve(g.publishMessages()), PUBLISH_WAIT_MS, 'publish timeout')));
 
 /** Serialize WASM operations (`sync`, `publishMessages`, `send`) per group so concurrent calls never collide. */
 export function runGroupSerial<T>(groupId: string, task: () => Promise<T>): Promise<T> {
@@ -530,16 +560,24 @@ export async function sendGroupMessage(
       }
 
       if (msgId !== undefined) {
-        const idStr = String(msgId);
+        let idStr = String(msgId);
         let lastErr: unknown = null;
         for (let attempt = 0; attempt < 3; attempt++) {
           try {
-            await withTimeout(Promise.resolve(group.publishMessages()), PUBLISH_WAIT_MS, 'publish timeout');
+            const publish = (g: any) => withTimeout(Promise.resolve(g.publishMessages()), PUBLISH_WAIT_MS, 'publish timeout');
+            await publish(group);
+            idStr = await settle(client, group, idStr, publish);
             failedGroupMsgIds.delete(idStr);
             pendingContentMsgIds.delete(pendingKey);
-            groupPublishRetries.delete(groupId);
             return idStr;
           } catch (err) {
+            if (err instanceof NotPublishedError) idStr = err.id;
+            // The publish failed for another message of the group: this one is out.
+            else if (await isOut(client, idStr)) {
+              failedGroupMsgIds.delete(idStr);
+              pendingContentMsgIds.delete(pendingKey);
+              return idStr;
+            }
             lastErr = err;
             const errStr = errorText(err);
             console.warn(`[GroupChat] publish attempt ${attempt + 1} failed for ${groupId}:`, redactXmtpError(err));
@@ -572,22 +610,22 @@ export async function sendGroupMessage(
             // SyncFailedToWait means the commit was published and libxmtp timed out waiting for its
             // receipt; a full publish timeout while online likewise stays queued in XMTP storage.
             // Schedule background retry once we have tried syncing rather than blocking for 60 s+.
-            if (attempt >= 1 && (isSyncWaitError(err) || errStr === 'publish timeout')) {
+            if (attempt >= 1 && (isSyncWaitError(err) || err instanceof NotPublishedError || errStr === 'publish timeout')) {
               failedGroupMsgIds.delete(idStr);
               pendingContentMsgIds.delete(pendingKey);
               reportGroupDelivery('publish_pending', err);
-              scheduleGroupPublishRetry(groupId, group, 0, client);
+              scheduleGroupPublishRetry(groupId, group, 0, client, idStr);
               return idStr;
             }
             if (attempt < 2) await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
           }
         }
 
-        if (isSyncWaitError(lastErr) || errorText(lastErr) === 'publish timeout') {
+        if (isSyncWaitError(lastErr) || lastErr instanceof NotPublishedError || errorText(lastErr) === 'publish timeout') {
           failedGroupMsgIds.delete(idStr);
           pendingContentMsgIds.delete(pendingKey);
           reportGroupDelivery('publish_pending', lastErr);
-          scheduleGroupPublishRetry(groupId, group, 0, client);
+          scheduleGroupPublishRetry(groupId, group, 0, client, idStr);
           return idStr;
         }
         failedGroupMsgIds.add(idStr);
@@ -793,7 +831,7 @@ export async function readGroupRoster(client: Client, groupId: string): Promise<
  * does not wait for the network or for a member being added.
  */
 export async function getGroupMessages(client: Client, groupId: string, opts: { held?: boolean } = {}): Promise<any[]> {
-  const shown = (msgs: any[] | null | undefined) => (msgs ?? []).filter(
+  const shown = (msgs: any[] | null | undefined) => withoutMoved(msgs ?? []).filter(
     (m) =>
       m?.deliveryStatus !== 2 &&
       m?.deliveryStatus !== 'failed' &&

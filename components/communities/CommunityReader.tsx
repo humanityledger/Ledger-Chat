@@ -66,6 +66,7 @@ import { checkChannelAccess } from '@/lib/communities/access-check';
 import { alreadySent, loadQueuedPosts, saveQueuedPosts } from '@/lib/communities/queued-posts';
 import { askFailureOf, joinAnswer, joinStatus, JOIN_HINT_MS, type AnswerReport, type AskFailure } from '@/lib/communities/join-status';
 import { GROUP_NOT_REACHABLE, resolveGroupForClient } from '@/lib/xmtp/groups';
+import { MOVED_EVENT, movedView } from '@/lib/xmtp/settle';
 import { useT } from '@/lib/i18n/client';
 import { knownWords, serverWords } from '@/lib/i18n/server-words';
 import { channelKey, firstUnreadId, isNearBottom, loadDraft, newestTime, onNewPosts, readLastRead, saveDraft, writeLastRead } from '@/lib/communities/reading';
@@ -255,6 +256,15 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
   const [mayPin, setMayPin] = useState(false);
   const [menu, setMenu] = useState<{ at: MenuAt; post: Shown } | null>(null);
   const [posts, setPosts] = useState<Shown[]>([]);
+  // A post already on the screen whose writer had to write it again (lib/xmtp/settle.ts): its copy stays, and it goes.
+  useEffect(() => {
+    const moved = (e: Event) => {
+      const { from, to } = (e as CustomEvent<{ from: string; to: string }>).detail;
+      setPosts((prev) => (prev.some((p) => p.id === to) && prev.some((p) => p.id === from) ? prev.filter((p) => p.id !== from) : prev));
+    };
+    window.addEventListener(MOVED_EVENT, moved);
+    return () => window.removeEventListener(MOVED_EVENT, moved);
+  }, []);
   const [load, setLoad] = useState<'loading' | 'ready' | 'error' | 'waiting'>('loading');
   const [draft, setDraft] = useState('');
   // @-mentions being typed: the open list, the highlighted row, and the names picked so far (sent as wallets).
@@ -830,10 +840,11 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                   : typeof (m as any).fallback === 'string'
                     ? (m as any).fallback
                     : '';
-            if (!content || isControlContent(content)) continue;
-
             const id = String((m as any).id || '');
-            if (!id) continue;
+            // A message that its writer had to write again is shown once (lib/xmtp/settle.ts). Before the next line, which
+            // leaves the notes out: they have to be read first.
+            if (!id || !movedView({ id, senderInboxId: (m as any).senderInboxId, content })) continue;
+            if (!content || isControlContent(content)) continue;
             const senderInbox = String((m as any).senderInboxId || '');
             let addr = senders.current.get(senderInbox);
             if (addr === undefined && senderInbox) {

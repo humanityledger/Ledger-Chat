@@ -11,12 +11,16 @@ on:
     paths:
       - 'lib/xmtp/db-*.ts'
       - 'lib/xmtp/client.ts'
+      - 'lib/xmtp/settle.ts'
+      - 'lib/xmtp/groups.ts'
+      - 'lib/chat/outbox.ts'
       - 'lib/xmtp/start-client.ts'
       - 'scripts/xmtp/lab/**'
       - 'scripts/xmtp/cut-writes.mjs'
       - 'scripts/xmtp/rollback-browser.mjs'
       - 'scripts/xmtp/two-windows.mjs'
       - 'scripts/xmtp/refused-start.mjs'
+      - 'scripts/xmtp/every-message.mjs'
       - 'scripts/xmtp/new-device.mjs'
       - 'lib/xmtp/own-installations.ts'
       - 'scripts/xmtp/history-migration.mjs'
@@ -75,6 +79,31 @@ jobs:
         shell: bash
       - name: A second device of the same person
         run: node scripts/xmtp/new-device.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+  # Two people, three devices, a bad network and an app that is killed: nothing lost, nothing twice.
+  every:
+    name: Every message once (${{ matrix.where }})
+    strategy:
+      fail-fast: false
+      matrix:
+        where: [chat, group]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      PLAYWRIGHT_CORE: ${{ github.workspace }}/node_modules/playwright/index.js
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm install --no-save --no-audit --no-fund playwright@1.57.0 && npx playwright install --with-deps chromium
+      # The seed changes with each run, and is written in the summary: with it, the same run is made again.
+      - run: node scripts/xmtp/every-message.mjs 1000 ${{ github.run_number }} ${{ matrix.where }} | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
 
   history:

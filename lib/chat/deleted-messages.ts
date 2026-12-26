@@ -148,6 +148,13 @@ export function markDeletedForMe(
   }
 }
 
+/** Deleted by the person on this device, only for themselves: not a deletion for everyone. */
+export function deletedForMe(id: string, storage: Storage | undefined = getStorage()): boolean {
+  if (!storage || !id) return false;
+  const key = getDeletedKey(null);
+  return readSet(storage, key).has(id) || readSet(storage, spillKeyFor(key)).has(idDigest64(id));
+}
+
 export function markRevoked(
   messageId: string,
   storage: Storage | undefined = getStorage()

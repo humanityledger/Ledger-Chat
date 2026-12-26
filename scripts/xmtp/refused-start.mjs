@@ -16,40 +16,9 @@
  * Exit code 0 when all of it holds.
  */
 import { build } from 'esbuild';
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { app, start } from './lab/app.mjs';
 import { root, startLab } from './lab/browser.mjs';
-
-/** lib/xmtp/client.ts and db-lock.ts as they are, with the SDK of the page and the network of the lab. */
-async function app() {
-  const plugins = [{ name: 'lab', setup(b) {
-    b.onResolve({ filter: /^@xmtp\/browser-sdk$/ }, () => ({ path: 'sdk', namespace: 'lab' }));
-    b.onLoad({ filter: /.*/, namespace: 'lab' }, () => ({ loader: 'js', contents: `import * as x from '/old/index.js'; export * from '/old/index.js';
-      const net = { apiUrl: location.origin, historySyncUrl: location.origin, loggingLevel: 'off' };
-      export const Client = { create: (s, o) => x.Client.create(s, { ...o, ...net }), canMessage: (i) => x.Client.canMessage(i, 'production') };` }));
-    b.onResolve({ filter: /^\/old\// }, (a) => ({ path: a.path, external: true }));
-    b.onLoad({ filter: /db-lock\.ts$/ }, (a) => ({ loader: 'ts', contents: readFileSync(a.path, 'utf8').replace("new URL('./db-probe.worker.ts', import.meta.url)", "'/db-probe.js'") }));
-  } }];
-  const define = { 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_XMTP_ENV': '"production"', 'process.env': '{}', process: '{"env":{}}', global: 'window' };
-  const contents = "import { getXMTPClient, destroyXMTPClient } from './lib/xmtp/client.ts'; import { holdsMessageDb } from './lib/xmtp/db-lock.ts'; window.app = { getXMTPClient, destroyXMTPClient, holdsMessageDb };";
-  return (await build({ stdin: { contents, resolveDir: root, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'browser', alias: { '@': root }, define, plugins, logLevel: 'error' })).outputFiles[0].text;
-}
-/** In the page: window.app, and wallets that sign, or that wait until they are declined. */
-async function start(page, code) {
-  await page.addScriptTag({ type: 'module', content: code });
-  await page.waitForFunction(() => window.app);
-  await page.evaluate(() => {
-    window.wallet = (address, waits = false) => {
-      localStorage.setItem(`ledger_xmtp_wallet_kind_${address}`, JSON.stringify({ type: 'EOA' }));
-      const w = { asked: 0, getAddress: async () => address, getChainId: () => undefined, signMessage: (m) => {
-        w.asked++;
-        if (waits) return new Promise((_, no) => { w.decline = () => no(new Error('User rejected the request.')); });
-        return fetch(`/sign?a=${address}`, { method: 'POST', body: m }).then((r) => r.text());
-      } };
-      return w;
-    };
-  });
-}
 
 const ours = (await build({ entryPoints: [join(root, 'lib/xmtp/start-client.ts')], bundle: true, write: false, format: 'iife', globalName: 'start' })).outputFiles[0].text;
 const lab = await startLab();
@@ -85,7 +54,7 @@ try {
     await p.leave();
   }
 
-  const code = await app();
+  const code = await app("import { getXMTPClient, destroyXMTPClient } from './lib/xmtp/client.ts'; import { holdsMessageDb } from './lib/xmtp/db-lock.ts';", 'getXMTPClient, destroyXMTPClient, holdsMessageDb');
   const p = await lab.person(), q = await lab.person();
   const one = p.page, two = await one.context().newPage();
   // The same address as the first: in WebKit each person of the lab has their own, and another address has other files.

@@ -39,6 +39,9 @@ import type { ChatClient as Client } from './contract';
 import { isSyncWaitError, redactXmtpError } from './syncErrors';
 import { probeMessageDb, takeMessageDb, XmtpDbBusyError } from './db-lock';
 import { startClient, type Start } from './start-client';
+import { groupsWaiting, isOut, NotPublishedError, publishWaiting, settle, whereNow, withoutMoved } from './settle';
+import { findSent } from '@/lib/chat/outbox';
+import { isCallSignalText } from '@/lib/calls/signals';
 import { isControlKindOrType } from './message-kind';
 import { reportSyncCode } from '@/lib/sync/telemetry-report';
 import { dmHealth, findReadableDuplicate, forgetDmHealth, clearDmHealth, singleFlight, isEphemeralSignal } from './dm-health';
@@ -688,7 +691,15 @@ export async function revokeXMTPInstallations(
 }
 
 /** One worker for every question of this kind, not one for each (lib/xmtp/inbox-lookup.ts). */
-const canMessage = createInboxLookup(() => new LabsUtils() as unknown as LookupWorker);
+const askByName = createInboxLookup(() => new LabsUtils() as unknown as LookupWorker);
+/**
+ * Who has an inbox, asked of the network that the open client uses. Without a client, of a network by its name: the SDK's
+ * helpers take only a name, so with our own network they would ask XMTP Labs' (C1-021).
+ */
+const canMessage = async (ids: { identifier: string; identifierKind: 'Ethereum' }[], env: XmtpEnv): Promise<Map<string, boolean>> => {
+  const open = [...clientRegistry.values()].find((c: any) => typeof c?.canMessage === 'function') as any;
+  return open ? open.canMessage(ids) : askByName(ids, env);
+};
 
 /** Which of these addresses have an XMTP inbox (one network lookup; keys lower case). */
 export async function canMessageMany(addresses: string[]): Promise<Map<string, boolean>> {
@@ -1057,12 +1068,22 @@ export async function sendMessage(
       // Serialised per conversation (publishSerial). A timeout here only stops waiting: the
       // publish keeps running, and the next attempt queues behind it instead of racing it.
       await withTimeout(publishSerial(cacheKey, dm), PUBLISH_WAIT_MS, 'publish timeout');
+      // "Done" is said of the conversation. Of this message, it is asked (settle.ts).
+      if (!ephemeral) sentId = await settle(client, dm, sentId, (d) => withTimeout(publishSerial(cacheKey, d), PUBLISH_WAIT_MS, 'publish timeout'));
+      // Only once it is out: a prekey or a session that did not leave is given again (pq-bridge.ts).
       for (const a of announced) await pqPosted(client, String(dm?.id ?? ''), a);
       diag('send_published', { conv: short(dm?.id), attempt: i + 1, signal: isSignal(content) });
       if (!isSignal(content)) reportDelivery('send_published', '');
       return sentId;
     } catch (sendErr: any) {
       lastError = sendErr;
+      if (sendErr instanceof NotPublishedError) sentId = sendErr.id;
+      // The publish failed for another message of the chat that the engine had given up on (settle.ts): this one is out.
+      if (sentId && !ephemeral && (await isOut(client, sentId))) {
+        diag('send_published', { conv: short(dm?.id), attempt: i + 1, signal: isSignal(content), other: true });
+        if (!isSignal(content)) reportDelivery('send_published', '');
+        return sentId;
+      }
       diag('send_attempt_failed', { conv: short(dm?.id), attempt: i + 1, prepared: !!sentId, error: String(sendErr?.message ?? sendErr).slice(0, 120) });
       console.warn(`[XMTP] Attempt ${i + 1} for ${toAddress} did not complete:`, sendErr?.message || sendErr);
       if (sentId) {
@@ -1105,7 +1126,8 @@ export async function sendMessage(
       activeDmCache.delete(cacheKey);
       forgetDmHealth(selfInbox, dm?.id);
     }
-    schedulePublishRetry(cacheKey, dm, 0, client);
+    // A call is of now: it is never written again later, when it would ring for a call that is over.
+    schedulePublishRetry(cacheKey, dm, 0, client, ephemeral || isCallSignalText(content) ? undefined : sentId);
     diag('send_pending', { conv: short(dm?.id) });
     if (!isSignal(content)) reportDelivery('publish_pending', lastError);
     return sentId;
@@ -1262,12 +1284,17 @@ export function publishSerial(cacheKey: string, dm: any): Promise<void> {
   return runSerial(cacheKey, () => dm.publishMessages());
 }
 
-const publishRetries = new Map<string, { dm: any; attempt: number; timer: ReturnType<typeof setTimeout> | null; client?: Client }>();
+/** What waits for the network in one chat. `ids`: the messages it is about, each asked for by itself (settle.ts). */
+interface Waiting { dm: any; ids: Set<string>; client?: Client }
+const publishRetries = new Map<string, Waiting & { attempt: number; timer: ReturnType<typeof setTimeout> | null }>();
 /** The client of each conversation being retried, kept across retries and "Retry" from the notice. */
 const retryClients = new Map<string, Client>();
 const MAX_PUBLISH_RETRIES = 60; // about 25 minutes at the 30 s cap, plus every online/visible flush
 /** Conversations whose messages the network has not confirmed after every retry. Never dropped silently. */
-const undelivered = new Map<string, any>();
+const undelivered = new Map<string, Waiting>();
+
+/** Publishes a chat and makes sure that every message that was waiting in it is out (settle.ts). */
+const publishAll = (cacheKey: string, w: Waiting): Promise<void> => publishWaiting(w, (d) => publishSerial(cacheKey, d));
 
 /** Number of conversations with messages the network has not confirmed after every retry. */
 export function undeliveredCount(): number {
@@ -1304,16 +1331,23 @@ function noticeUndelivered() {
 
 /** Publish again every conversation that gave up, with a fresh retry budget. */
 export async function retryUndelivered(): Promise<number> {
+  // The groups too: they have no notice of their own.
+  void import('./groups').then((g) => g.retryGroupsGaveUp()).catch(() => {});
   const stuck = [...undelivered.entries()];
   undelivered.clear();
-  for (const [key, dm] of stuck) schedulePublishRetry(key, dm, 0);
+  for (const [key, w] of stuck) schedulePublishRetry(key, w.dm, 0, w.client, ...w.ids);
   return stuck.length;
 }
 
 /** Keep publishing a conversation's unpublished messages until the network confirms them. */
-function schedulePublishRetry(cacheKey: string, dm: any, attempt = 0, client?: Client) {
+function schedulePublishRetry(cacheKey: string, dm: any, attempt = 0, client?: Client, ...ids: (string | undefined)[]) {
   if (client) retryClients.set(cacheKey, client);
   const existing = publishRetries.get(cacheKey);
+  const waiting = existing?.ids ?? new Set<string>();
+  for (const id of ids) if (id) waiting.add(id);
+  // What had given up in this chat goes with what is tried now: it is not forgotten when that goes out.
+  const gaveUp = undelivered.get(cacheKey);
+  if (gaveUp && attempt === 0) { for (const id of gaveUp.ids) waiting.add(id); undelivered.delete(cacheKey); }
   if (attempt === 0 && existing) { existing.dm = dm; return; } // already retrying
   if (attempt >= MAX_PUBLISH_RETRIES) {
     publishRetries.delete(cacheKey);
@@ -1321,7 +1355,8 @@ function schedulePublishRetry(cacheKey: string, dm: any, attempt = 0, client?: C
     // a fresh MLS session. A handle stuck in a bad epoch can silently swallow
     // every message after a key rotation or network partition.
     activeDmCache.delete(cacheKey);
-    undelivered.set(cacheKey, dm);
+    for (const id of undelivered.get(cacheKey)?.ids ?? []) waiting.add(id);
+    undelivered.set(cacheKey, { dm, ids: waiting, client: retryClients.get(cacheKey) });
     reportDelivery('publish_gave_up', 'retries exhausted');
     noticeUndelivered();
     return;
@@ -1334,11 +1369,14 @@ function schedulePublishRetry(cacheKey: string, dm: any, attempt = 0, client?: C
     diag('dm_cache_evict', { key: short(cacheKey), attempt });
   }
   if (attempt === 4) reportDelivery('publish_retrying', `attempt ${attempt}`);
-  const entry = { dm, attempt, timer: null as ReturnType<typeof setTimeout> | null, client: retryClients.get(cacheKey) };
+  const entry = { dm, ids: waiting, attempt, timer: null as ReturnType<typeof setTimeout> | null, client: retryClients.get(cacheKey) };
   publishRetries.set(cacheKey, entry);
   entry.timer = setTimeout(() => {
-    publishSerial(cacheKey, entry.dm)
+    publishAll(cacheKey, entry)
       .then(() => {
+        if (publishRetries.get(cacheKey) !== entry) return; // the network came back and it was published from there
+        // One more came in while these went out.
+        if (entry.ids.size) { publishRetries.delete(cacheKey); schedulePublishRetry(cacheKey, entry.dm, 0, entry.client, ...entry.ids); return; }
         publishRetries.delete(cacheKey); undelivered.delete(cacheKey); retryClients.delete(cacheKey);
         if (attempt > 0) diag('publish_recovered', { conv: short(entry.dm?.id), attempt });
         releaseHeldReceipts(cacheKey);
@@ -1433,19 +1471,21 @@ export function publishStateLine(info: { epoch?: unknown; maybeForked?: unknown;
  * returns and when the page becomes visible again). Returns how many conversations it tried.
  */
 export async function flushPendingPublishes(): Promise<number> {
-  // Coming back online or to the page also retries conversations that had given up.
+  // Coming back online or to the page also retries conversations that had given up, groups included.
   if (undelivered.size) await retryUndelivered();
+  else void import('./groups').then((g) => g.retryGroupsGaveUp()).catch(() => {});
   const pending = [...publishRetries.entries()];
   await Promise.all(
     pending.map(async ([key, entry]) => {
       if (entry.timer) clearTimeout(entry.timer);
       try {
-        await publishSerial(key, entry.dm);
+        await publishAll(key, entry);
         publishRetries.delete(key);
-        releaseHeldReceipts(key);
+        if (entry.ids.size) schedulePublishRetry(key, entry.dm, 0, entry.client, ...entry.ids); // one more came in meanwhile
+        else releaseHeldReceipts(key);
       } catch {
         publishRetries.delete(key);
-        schedulePublishRetry(key, entry.dm, Math.min(entry.attempt + 1, MAX_PUBLISH_RETRIES - 1));
+        schedulePublishRetry(key, entry.dm, Math.min(entry.attempt + 1, MAX_PUBLISH_RETRIES - 1), entry.client, ...entry.ids);
       }
     }),
   );
@@ -1455,18 +1495,65 @@ export async function flushPendingPublishes(): Promise<number> {
 /** Whether what we wrote to this person is stored here but not yet published (retried in the background). */
 export function waitsToPublish(client: Client | null | undefined, peer: string): boolean {
   const key = `${client?.inboxId || ''}:${(peer || '').toLowerCase()}`;
-  return publishRetries.has(key) || undelivered.has(key);
+  return publishRetries.has(key) || undelivered.has(key) || groupsWaiting.has((peer || '').toLowerCase());
 }
 
-/** Publishes what an earlier run stored and could not publish: that retry lived only in the closed page. */
-export async function publishWaiting(client: Client, peer: string): Promise<void> {
+/**
+ * Whether an earlier run already handed this text to XMTP: then it makes sure that it is out, and never writes it twice.
+ * Throws when it cannot be known now (no network to find the chat with) or when it is not out yet: the outbox keeps it.
+ * Until 26 Dec 2026 "it cannot be known" counted as "no", and a bad connection sent the message again.
+ */
+export async function finishSent(client: Client, peer: string, text: string, at: number, used: Set<string>): Promise<boolean> {
   const convs: any = client.conversations;
   const id = (peer || '').trim();
   const conv = CONVERSATION_ID_RE.test(id)
-    ? await convs.getConversationById?.(id.toLowerCase())
-    : ETH_ADDR_RE.test(id) ? await convs.getDmByIdentifier?.({ identifier: await checksumAddress(id), identifierKind: 'Ethereum' }) : null;
-  if (typeof conv?.publishMessages !== 'function') return;
-  await withTimeout(publishSerial(`${client.inboxId || ''}:${id.toLowerCase()}`, conv), PUBLISH_WAIT_MS, 'publish timeout');
+    ? await convs.getConversationById(id.toLowerCase())
+    : ETH_ADDR_RE.test(id) ? await convs.getDmByIdentifier({ identifier: await checksumAddress(id), identifierKind: 'Ethereum' })
+      : await convs.getDmByInboxId(id.toLowerCase());
+  if (!conv) return false; // no chat with them on this device, so nothing was written in it
+  // What the network has first. Closed just as it left, the device can have sent it without writing it down (C1-015): then it
+  // is only there. Not known without network: the outbox keeps it.
+  const key = `${client.inboxId || ''}:${id.toLowerCase()}`;
+  // A group has its own turn (groups.ts): two calls at once in one conversation collide in the engine.
+  const group = typeof conv.peerInboxId !== 'function' ? (await import('./groups')).runGroupSerial : null;
+  const inTurn = <T,>(run: () => Promise<T>): Promise<T> => (group ? group(String(conv.id), run) : new Promise<T>((ok, no) => { runSerial(key, () => run().then(ok, (e) => { no(e); throw e; })).catch(() => {}); }));
+  await inTurn(() => withTimeout(Promise.resolve(conv.sync?.()), 8_000, 'sync timeout'));
+  // From when it was written on, however many came after it. Read each time: one that was being sent when the pass began is here now.
+  const raw = await inTurn(() => Promise.resolve(conv.messages({ sentAfterNs: BigInt(Math.max(0, at - 6_000)) * 1_000_000n })));
+  const since = await pqTransformList(client, raw);
+  for (const u of [...used]) used.add(whereNow(u)); // one of this pass that had to be written again meanwhile
+  const me = String((client as any).inboxId || '');
+  // As it was written too: what names a message that was written again says the copy's id now (settle.ts). Only of what is
+  // shown: the first of two that are the same is not one of the messages that wait.
+  const shown = new Set(since.map((m: any) => String(m?.id ?? '')));
+  const found = findSent(since, me, text, at, used) ?? findSent((raw ?? []).filter((m: any) => shown.has(String(m?.id ?? ''))), me, text, at, used);
+  if (!found) return false;
+  if (group) {
+    // All of it in the group's turn, as its own retries do (groups.ts): none waits for another that holds it.
+    const publish = (d: any) => withTimeout(Promise.resolve(d.publishMessages()), PUBLISH_WAIT_MS, 'publish timeout');
+    await group(String(conv.id), async () => settle(client, conv, found, publish, await publish(conv).then(() => null, (e) => e)));
+    return true;
+  }
+  const publish = (d: any) => withTimeout(publishSerial(key, d), PUBLISH_WAIT_MS, 'publish timeout');
+  const failed = await publish(conv).then(() => null, (e) => e); // of the chat: settle() says whether this message is out
+  await settle(client, conv, found, publish, failed);
+  return true;
+}
+
+/**
+ * One pass over the outbox (flushOutbox). The same words may wait twice, so each message that this pass finds or sends counts
+ * for one of them only.
+ */
+export function outboxPass(client: Client, from: string, inTurn: <T>(send: () => Promise<T>) => Promise<T>) {
+  const used = new Set<string>();
+  return {
+    alreadySent: (peer: string, text: string, at: number) => finishSent(client, peer, text, at, used),
+    send: async (peer: string, text: string) => {
+      const id = await inTurn(() => sendMessage(client, peer, text, from));
+      if (id) used.add(id);
+      return id;
+    },
+  };
 }
 
 let flushListenersInstalled = false;
@@ -1957,7 +2044,7 @@ export async function scanGroupsForActivity(
       try {
         if (typeof g.sync === 'function') await g.sync().catch(() => {});
         const msgs: any[] = typeof g.messages === 'function'
-          ? ((await g.messages({ limit: BigInt(30), direction: 1 } as any).catch(() => g.messages({ limit: 30 }).catch(() => []))) || []).filter(
+          ? withoutMoved((await g.messages({ limit: BigInt(30), direction: 1 } as any).catch(() => g.messages({ limit: 30 }).catch(() => []))) || []).filter(
               (m: any) => m?.deliveryStatus !== 2 && m?.deliveryStatus !== 'failed' && !_isXmtpSystemMsg(m),
             )
           : [];

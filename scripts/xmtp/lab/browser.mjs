@@ -171,7 +171,12 @@ export async function startLab() {
         if (url.pathname === '/sign') { res.end(await accounts.get(url.searchParams.get('a')).signMessage({ message: body.toString('utf8') })); return; }
         // What app/api/xmtp/token does for a signed-in person.
         if (url.pathname === '/api/xmtp/token') { const who = (req.headers.cookie ?? '').match(/lab=(0x[0-9a-f]{40})/)?.[1]; res.writeHead(who ? 200 : 401, { 'content-type': 'application/json' }).end(JSON.stringify(who ? await tokens.issue(who) : { error: 'NOT_SIGNED_IN' })); return; }
+        // What a bad connection does to one device: 'cut', the request does not arrive; 'lost', it arrives and its answer does not.
+        const trouble = lab.trouble?.((req.headers.cookie ?? '').match(/device=(\d+)/)?.[1], url.pathname.split('/').pop()) ?? {};
+        if (trouble.wait) await new Promise((ok) => { setTimeout(ok, trouble.wait); });
+        if (trouble.how === 'cut') { res.destroy(); return; }
         const answer = net.handle(url.pathname, body);
+        if (trouble.how === 'lost') { res.destroy(); return; }
         if (!answer) { res.writeHead(503).end(); return; }
         res.writeHead(200, { 'content-type': 'application/grpc-web+proto' }).end(answer);
       });
@@ -196,7 +201,10 @@ export async function startLab() {
   const browser = await playwright[kind].launch({ executablePath: (kind === 'chromium' && process.env.CHROMIUM) || undefined });
   const newProfile = () => (kind === 'webkit' ? playwright.webkit.launchPersistentContext(mkdtempSync(join(out, 'profile-'))) : browser.newContext());
 
-  return {
+  let devices = 0;
+  const lab = {
+    /** (device, method) → { how?: 'cut' | 'lost', wait?: ms }. Nothing: all is well. */
+    trouble: null,
     net, own, origin, browser, name: `${kind} ${browser.version()}`,
     /** A new invented person: an account and an empty browser profile. With the address of another: a second device of theirs. */
     async person(same) {
@@ -208,11 +216,12 @@ export async function startLab() {
       const home = kind === 'webkit' ? await newAddress() : origin;
       // Nothing leaves this computer: a page that asks for anything else is refused, and the run says so.
       await profile.route((url) => !['localhost', '127.0.0.1'].includes(url.hostname) && /^https?:$/.test(url.protocol), (route) => { console.error(`  refused: ${route.request().url()}`); return route.abort(); });
-      await profile.addCookies([{ name: 'lab', value: address, url: home }]);
+      const device = String(++devices);
+      await profile.addCookies([{ name: 'lab', value: address, url: home }, { name: 'device', value: device, url: home }]);
       // A page that stops answering is an answer too: it says at which step, instead of waiting for ever.
       const ask = (step, fn, arg) => Promise.race([p.page.evaluate(fn, arg), new Promise((_, no) => { setTimeout(() => no(new Error(`${kind}: no answer in 90 s to "${step}"`)), 90_000).unref(); })]);
       const p = {
-        address, page: null,
+        address, device, page: null,
         /** Opens the page again, as after closing the app. */
         async reload() { await p.page?.close(); p.page = await profile.newPage(); if (process.env.LAB_DEBUG) { p.page.on('console', (m) => console.error('  page:', m.text().slice(0, 300))); p.page.on('pageerror', (e) => console.error('  page error:', e.message)); } await p.page.goto(home); await p.page.waitForFunction(() => window.ready, null, { timeout: 60_000 }); return p; },
         open: (dbPath) => ask('open the old SDK', ([a, d]) => lab.open(a, d), [address, dbPath]),
@@ -243,4 +252,5 @@ export async function startLab() {
     },
     async stop() { await browser.close(); own?.stop(); for (const server of servers) server.close(); rmSync(out, { recursive: true, force: true }); },
   };
+  return lab;
 }

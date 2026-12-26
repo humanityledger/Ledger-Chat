@@ -48,7 +48,7 @@ describe('XMTP "Sync failed to wait for intent" and publish_gave_up', () => {
     const c = read('lib/xmtp/client.ts');
     // A sync wait (or an epoch/intent/commit error) syncs the DM before the next try.
     expect(c).toMatch(/if \(isSyncWaitError\(err\) \|\|[^\n]*\) \{\s*await runSerial\(cacheKey, \(\) => withTimeout\(entry\.dm\.sync\(\)/);
-    expect(c).toMatch(/undelivered\.set\(cacheKey, dm\);/);
+    expect(c).toMatch(/undelivered\.set\(cacheKey, \{ dm, ids: waiting,/);
     expect(c).toMatch(/action: \{ label: t\("Retry"\)/);
     expect(c).toMatch(/if \(undelivered\.size\) await retryUndelivered\(\);/);
   });
