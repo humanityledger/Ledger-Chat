@@ -13,7 +13,7 @@ const LIST = '.lg-orb, .lg-pill, .lg-tile, .lg-ink, .lg-recessed, .lg-smoke, .lg
 describe('liquid glass', () => {
   it('is loaded once for every page, after the materials', () => {
     expect(layout.indexOf("import './liquid-glass.css'")).toBeGreaterThan(layout.indexOf("import './glassmorphism.css'"));
-    expect(layout).toContain('<AppShellLoader cookies={cookies}>');
+    expect(layout).toContain('<AppShellLoader cookies={wallet}>');
     expect(shell).toContain('<LiquidGlassFx />');
   });
 

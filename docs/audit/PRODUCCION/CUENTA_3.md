@@ -51,7 +51,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-012 | Medio | Entrar descarga unos 4 MB, y 1,4 MB de código llegan antes de poder tocar nada. La pieza mayor es la biblioteca de wallets (385 KB), que la app de Android no usa | Abierto. No es un cambio pequeño: 29 archivos usan esa biblioteca y su proveedor envuelve toda la app (`config/appkit.tsx`) | Primero, que `useSystemAccount` no la necesite cuando se entra con llave | |
 | C3-013 | Medio | Si no se crea la llave, un mensaje que desaparece y nada sobre qué falta | Arreglado, en `main` | #840 | El mismo de C3-011 |
 | C3-031 | Alto | Con mucha gente entrando a la vez, la comprobación decía «revisa tu conexión» y se paraba. A quien revisa para Google le decía que su código no valía | Arreglado, en `main` | #867 | `test/unit/connect/crowd.dom.test.ts` |
-| C3-032 | Medio | «Saltar al contenido principal» no llevaba a ningún sitio en todas las páginas menos dos, y 25 páginas tenían una región principal dentro de otra | Arreglado, pendiente de fusionar | Rama `claude/c3-un-solo-principal` | `test/unit/ui/one-main.dom.test.ts` |
+| C3-032 | Medio | «Saltar al contenido principal» no llevaba a ningún sitio en todas las páginas menos dos, y 25 páginas tenían una región principal dentro de otra | Arreglado y fusionado | Rama `claude/c3-un-solo-principal` | `test/unit/ui/one-main.dom.test.ts` |
 | C3-014 | Bajo | En cuatro cabeceras, lo que se ve y lo que oye un lector de pantalla no coinciden: quien usa la voz no puede pulsar por el nombre que lee | Arreglado, en `main` | #851 | `test/unit/chat/names-heard.test.ts` |
 | C3-015 | Alto | La portada en ruso sale cortada en un móvil de 360 px, y el título de la política de privacidad en ruso y alemán | Arreglado, en `main` | #837 | `scripts/ui/text-fits.mjs`, `test/unit/design/long-words.test.ts` |
 | C3-016 | Medio | «Voice message» y «Photo» en inglés en la lista de chats, los avisos y las respuestas; el estado del mensaje, en inglés para un lector de pantalla | Arreglado, en `main` | #838 | `test/unit/i18n/preview-words.dom.test.ts` |
@@ -59,10 +59,10 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-018 | Bajo | `/play` está solo en inglés | Abierto | | |
 | C3-019 | Bajo | Al terminar de borrar la cuenta, la página no lleva a ningún sitio | Arreglado, en `main` | #852 | `test/unit/i18n/server-words.dom.test.ts` |
 | C3-020 | Alto | Quien abre `/wallet` sin sesión y entra con llave de acceso solo ve wallets de Ethereum. Con otra wallet abre otra cuenta, vacía | Arreglado, en `main` | #843 | `test/unit/access/after-the-date-chat-open.dom.test.ts` |
-| C3-033 | Alto | En privado | Arreglado, pendiente de fusionar | #875 | `test/unit/connect/wallet-cookie.test.ts` |
+| C3-033 | Alto | En privado | Arreglado y fusionado | #875 | `test/unit/connect/wallet-cookie.test.ts` |
 | C3-021 | Medio | Ajustes, invitaciones y seis textos de `/docs` dicen que todas las cuentas están verificadas | Arreglado, en `main` | #843 | `test/unit/i18n/docs-chat-first.test.ts` |
 | C3-022 | Medio | La pantalla que abre el chat dice «Verified with ZKPassport» a cualquier cuenta con llave, y cuatro pantallas de vincular aparatos también | Abierto, zona ajena | Cuenta 1 | |
-| C3-034 | Bajo | Nada: dos contratos sin publicar usaban el mismo número para separar dos compromisos distintos | Arreglado, pendiente de fusionar. No hay nada desplegado que cambie | Rama `claude/c3-mismas-cuentas` | `test/unit/security/domain-separation.test.ts` |
+| C3-034 | Bajo | Nada: dos contratos sin publicar usaban el mismo número para separar dos compromisos distintos | Arreglado y fusionado. No hay nada desplegado que cambie | #878 | `test/unit/security/domain-separation.test.ts` |
 | C3-023 | Medio | Los emojis solo se encuentran en inglés: «corazón» da cero. Su nombre, para un lector de pantalla, también | Arreglado, en `main` | #851 | `test/unit/chat/names-heard.test.ts` |
 | C3-024 | Alto | Con la letra del sistema al 130 %, no se lee con quién hablas: la cabecera del chat pone «A…» | Arreglado, en `main` | #851 | `scripts/ui/large-text.mjs` |
 | C3-025 | Medio | Con la letra grande, un mensaje con una cita se sale de la pantalla; al 200 %, medio «Rechazar» y medio «Responder» quedan fuera | Arreglado, en `main` | #851 | El mismo |
