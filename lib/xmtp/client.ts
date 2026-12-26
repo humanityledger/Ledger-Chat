@@ -33,7 +33,8 @@ if (typeof window !== 'undefined' && !window.Buffer) {
   (window as any).Buffer = Buffer;
 }
 
-import { Client as LabsClient, type XmtpEnv } from '@xmtp/browser-sdk';
+import { Client as LabsClient, Utils as LabsUtils, type XmtpEnv } from '@xmtp/browser-sdk';
+import { createInboxLookup, type LookupWorker } from '@/lib/xmtp/inbox-lookup';
 import type { ChatClient as Client } from './contract';
 import { isSyncWaitError, redactXmtpError } from './syncErrors';
 import { probeMessageDb, takeMessageDb, XmtpDbBusyError } from './db-lock';
@@ -667,22 +668,32 @@ export async function revokeXMTPInstallations(
   const owner = (await wagmiSigner.getAddress()).toLowerCase();
   const kind = isPasskeySession(owner) ? { type: 'EOA' as const } : await detectWalletKind(owner).catch(() => ({ type: 'EOA' as const }));
   const signer = buildXmtpSigner(wagmiSigner, kind);
-  const states = await (Client as any).inboxStateFromInboxIds([inboxId], XMTP_ENV);
-  if (states && states[0] && states[0].installations) {
-    const installationsToRevoke = selectInstallationsToRevoke(states[0].installations);
-    if (installationsToRevoke.length > 0) {
-      await (Client as any).revokeInstallations(signer as any, inboxId, installationsToRevoke, XMTP_ENV);
-      reportSyncCode('installations_revoked'); // anonymous count only (lib/sync/telemetry-codes.ts)
+  // Its own worker, closed whatever happens: the SDK's shortcuts leave it running when the network fails.
+  const helper: any = new LabsUtils();
+  try {
+    await helper.init();
+    const states = await helper.inboxStateFromInboxIds([inboxId], XMTP_ENV);
+    if (states && states[0] && states[0].installations) {
+      const installationsToRevoke = selectInstallationsToRevoke(states[0].installations);
+      if (installationsToRevoke.length > 0) {
+        await helper.revokeInstallations(signer as any, inboxId, installationsToRevoke, XMTP_ENV);
+        reportSyncCode('installations_revoked'); // anonymous count only (lib/sync/telemetry-codes.ts)
+      }
+      return installationsToRevoke.length;
     }
-    return installationsToRevoke.length;
+    return 0;
+  } finally {
+    helper.close();
   }
-  return 0;
 }
+
+/** One worker for every question of this kind, not one for each (lib/xmtp/inbox-lookup.ts). */
+const canMessage = createInboxLookup(() => new LabsUtils() as unknown as LookupWorker);
 
 /** Which of these addresses have an XMTP inbox (one network lookup; keys lower case). */
 export async function canMessageMany(addresses: string[]): Promise<Map<string, boolean>> {
   const ids = addresses.map((a) => ({ identifier: a.toLowerCase(), identifierKind: 'Ethereum' as const }));
-  const raw: Map<string, boolean> = await (Client as any).canMessage(ids, XMTP_ENV);
+  const raw: Map<string, boolean> = await canMessage(ids, XMTP_ENV);
   const out = new Map<string, boolean>();
   for (const [k, v] of raw ?? []) out.set(String(k).toLowerCase(), !!v);
   for (const a of addresses) if (!out.has(a.toLowerCase())) out.set(a.toLowerCase(), false);
@@ -745,7 +756,7 @@ export async function peerRegistration(address: string): Promise<'yes' | 'no' | 
       identifierKind: 'Ethereum',
     };
 
-    const result = await LabsClient.canMessage([identifier], XMTP_ENV);
+    const result = await canMessage([{ identifier: address, identifierKind: 'Ethereum' }], XMTP_ENV);
 
     if (result instanceof Map) {
       // Try all casing variants
@@ -887,7 +898,7 @@ export async function getRegisteredAddress(address: string): Promise<string> {
   if (cached) return cached;
   try {
     const identifier = { identifier: address, identifierKind: 'Ethereum' };
-    const result = await LabsClient.canMessage([identifier as any], XMTP_ENV);
+    const result = await canMessage([{ identifier: address, identifierKind: 'Ethereum' }], XMTP_ENV);
     
     if (result instanceof Map) {
       const lower = address.toLowerCase();

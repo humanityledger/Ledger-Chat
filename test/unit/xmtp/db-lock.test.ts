@@ -104,7 +104,7 @@ describe('the client', () => {
   const signer = { getAddress: async () => '0x' + 'c'.repeat(40), signMessage: vi.fn(async () => '0x' + '1'.repeat(130)) };
   beforeEach(() => {
     vi.resetModules(); create.mockReset(); letGo.mockReset(); take = vi.fn(async () => letGo);
-    vi.doMock('@xmtp/browser-sdk', () => ({ Client: { create, canMessage: async () => new Map() } }));
+    vi.doMock('@xmtp/browser-sdk', () => ({ Client: { create }, Utils: class { async init() {} async getInboxIdForIdentifier() { return undefined; } close() {} } }));
     vi.doMock('@/lib/xmtp/wallet-kind', () => ({ detectWalletKind: async () => ({ type: 'EOA' }), isPlainEcdsa: () => true, SCW_CHAINS: [], COUNTERFACTUAL_DEFAULT_CHAIN: 8453 }));
     vi.doMock('@/lib/xmtp/db-lock', async (real) => ({ ...(await real<typeof import('@/lib/xmtp/db-lock')>()), takeMessageDb: () => take(), probeMessageDb: async () => 'busy' }));
   });

@@ -2,7 +2,8 @@ import { vi } from 'vitest';
 
 vi.mock('@xmtp/browser-sdk', () => ({
   // Every recipient has an inbox here; a recipient without one is PeerNotOnXmtpError (wallet-kind.test.ts).
-  Client: { canMessage: async (ids: { identifier: string }[]) => new Map(ids.map((i) => [i.identifier, true])) },
+  Client: {},
+  Utils: class { async init() {} async getInboxIdForIdentifier() { return 'inbox'; } close() {} },
 }));
 
 const PEER = '0x' + 'a'.repeat(40);
