@@ -36,7 +36,7 @@ La primera versión se publicó con dos comprobaciones de GitHub en rojo, y ten�
 
 La causa: esas versiones aceptan que se ponga el cifrado en una llamada en marcha, y luego no lo usan. Ahora se pone siempre desde el principio. Y si algún navegador hiciera algo parecido, los dos lados lo notan y siguen sin el segundo cifrado, pero con sonido.
 
-Desde entonces el banco se pasa también en Chrome 143 y 158.
+El banco entero, con la corrección: 54 de 54 situaciones en Chrome 143, 54 de 54 en el 158 y 54 de 54 en el 159.
 
 ## Cuánto cuesta
 
