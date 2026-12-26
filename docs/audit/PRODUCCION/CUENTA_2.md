@@ -46,9 +46,11 @@ Un laboratorio sin `binaries.prisma.sh`: el cliente de Prisma se genera con `eng
 | C2-012 | Medio | `ledger-relay` no se publica: la carpeta que busca no está en el repositorio que tiene puesto | Lo cambia el operador | | |
 | C2-013 | Medio | `main` se publica en Railway sin esperar a que GitHub termine sus comprobaciones | Lo decide el operador | | |
 | C2-014 | Bajo | En privado, sospecha sin reproducir | Abierto | | |
-| C2-015, C2-016 | Bloqueante | En privado | Arreglado en la rama | `claude/c2-respuestas-acotadas` | `html-head`, `push/deliver`, `bounded-answers`, `public-fetch-stop` |
-| C2-017, C2-018 | Bloqueante | En privado | Arreglado en la rama | `claude/c2-solo-lo-aprobado` | |
-| C2-019 | Alto | En privado | Arreglado en la rama | #864 | `status-audience` |
+| C2-015 | Bloqueante | Un enlace, con una página hecha a propósito, dejaba el servidor sin contestar a nadie: buscar sus etiquetas costaba el cuadrado del tamaño | Fusionado (#868), sin verificar en producción | #868 | `html-head`, `bounded-answers`, `public-fetch-stop` |
+| C2-016 | Bloqueante | Un servicio de avisos que contestara sin fin llenaba la memoria del servidor | Fusionado (#868), sin verificar en producción | #868 | `push/deliver` |
+| C2-017 | Bloqueante | En privado | Arreglado en la rama | `claude/c2-grupo-de-la-comunidad` | `own-group`, `group-in-use` |
+| C2-018 | Bloqueante | El teléfono firmaba para un ordenador vinculado cualquier texto que este le mandara | Lo cerró la cuenta 3 con #866. Mi arreglo, hecho a la vez, se descarta; el suyo acepta los textos reales del motor y rechaza los demás | #866 | `known-asks` |
+| C2-019 | Alto | En privado | Arreglado en la rama; segunda lectura hecha, ocho puntos, siete arreglados y uno de la cuenta 1 | #864 | `status-audience` |
 | C2-020, C2-021 | Alto | En privado | Abierto | | |
 | C2-022 | Alto | Qué puede hacer un ordenador vinculado: lo mismo que AT-014 y algo más | Lo decide el operador | | |
 | C2-023 a C2-029 | Medio | En privado | Abierto. C2-029 es de la cuenta 3 | | |
@@ -56,7 +58,7 @@ Un laboratorio sin `binaries.prisma.sh`: el cliente de Prisma se genera con `eng
 | C2-035 | Alto | En privado, de la cuenta 1 | Abierto | | |
 | C2-036 | Medio | Con diez dispositivos en la cuenta y el móvil entre los más antiguos, un ordenador nuevo no puede abrir los chats | Abierto, de la cuenta 1 | | |
 | C2-037 | Bajo | Nada. `lib/audit/audit-trail.ts` escribe en `AuditLog` columnas que son de `SystemAuditLog`: cada apunte falla y solo queda en el registro. Nadie llama a la ruta | Abierto | Quitar la ruta y el archivo | |
-| C2-038 | Medio | Quien tiene más de 200 chats solo guarda 200 en la lista del servidor, y en un dispositivo nuevo faltan los demás (`contacts` POST corta en 200; el cliente manda la lista entera) | Abierto | Mandar por tandas | |
+| C2-038 | Medio | Quien tiene más de 200 chats solo guarda 200 en la lista del servidor, y en un dispositivo nuevo faltan los demás (`contacts` POST corta en 200; el cliente manda la lista entera) | Arreglado en la rama | #864 | `status-audience` |
 
 ## Matrices
 
