@@ -2583,7 +2583,7 @@
  "**Fixed.** For a few hours after the first release, the ZKPassport check answered every proof with an error. The server now loads the library correctly.": "**已修复。** 首次发布后的几个小时内，ZKPassport 验证对每份证明都返回错误。现在服务器能正确加载该库。",
  "**Fixed.** An owner or administrator can restore a community channel whose encrypted group no device can reach any more.": "**已修复。** 所有者或管理员可以恢复一个其加密群组已无法被任何设备访问的社区频道。",
  "**Fixed.** The chat list is always ordered by the latest message.": "**已修复。** 聊天列表始终按最新消息排序。",
- "**Security.** Sign in limits count per device instead of per network address, so people who share a mobile network can no longer lock each other out.": "**安全。** 登录限制按设备而非网络地址计算，因此共用同一移动网络的人不会再互相锁定。",
+ "**Security.** Sign in limits leave room for many people behind one network address, and count each person apart once the human check is done, so people who share a mobile network no longer lock each other out.": "**安全。**登录限制为同一网络地址后的众多用户留出了余量，并在通过真人验证后对每个人单独计数，因此共用同一移动网络的人不会再相互锁定。",
  "**Security.** In communities a role acts only on members ranked below it: administrators can no longer demote or remove each other.": "**安全。** 在社区中，角色只能对级别低于自己的成员操作：管理员不能再互相降级或移除。",
  "**Improved.** New versions are deployed without interrupting the service: the new version starts before the old one stops.": "**改进。** 新版本的部署不再中断服务：新版本会在旧版本停止之前启动。",
  "Since 28 November 2026 every Ledger Chat account belongs to one verified person. Since 29 November an account no longer starts from a wallet either: it opens with a passkey on your own device. This post explains both decisions and what they cost.": "自 2026 年 11 月 28 日起，每个 Ledger Chat 账户都属于一位已验证的真人。自 11 月 29 日起，账户也不再从钱包开始：它用你自己设备上的通行密钥打开。本文解释这两项决定及其代价。",

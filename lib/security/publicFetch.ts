@@ -120,6 +120,7 @@ function requestOnce(url: URL, opts: ResolvedOptions, deadline: number) {
 
       const decoder = new TextDecoder();
       let body = '';
+      let tail = '';
       let bytes = 0;
       let done = false;
       const finish = (truncated: boolean) => {
@@ -134,9 +135,16 @@ function requestOnce(url: URL, opts: ResolvedOptions, deadline: number) {
         const room = opts.maxBytes - bytes;
         const slice = chunk.length > room ? chunk.subarray(0, room) : chunk;
         bytes += slice.length;
-        body += decoder.decode(slice, { stream: true });
+        const fresh = decoder.decode(slice, { stream: true });
+        body += fresh;
         if (bytes >= opts.maxBytes) return finish(true);
-        if (opts.stopAt && body.includes(opts.stopAt)) return finish(true);
+        // Looked for in what is new and a little of what came before, never in the whole page: one that arrives letter by
+        // letter would be read again with each letter.
+        if (opts.stopAt) {
+          tail += fresh;
+          if (tail.includes(opts.stopAt)) return finish(true);
+          tail = tail.slice(-opts.stopAt.length);
+        }
       });
       stream.on('end', () => finish(false));
       stream.on('error', e => { if (!done) { done = true; reject(new PublicFetchError('NETWORK', String(e))); } });

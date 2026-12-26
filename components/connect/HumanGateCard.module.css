@@ -78,7 +78,8 @@
   max-width: 340px;
 }
 .card[data-phase='passed'] .status { color: #3d6b00; }
-.card[data-phase='failed'] .status, .card[data-phase='unavailable'] .status { color: #c0362c; }
+.card[data-phase='failed'] .status, .card[data-phase='unavailable'] .status, .card[data-phase='down'] .status { color: #c0362c; }
+.card .countdown { margin: 8px 0 0; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; color: #4b4f3b; }
 
 .meter {
   width: 160px;

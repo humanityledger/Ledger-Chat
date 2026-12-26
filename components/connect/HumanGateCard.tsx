@@ -16,7 +16,9 @@ import {
   HG_HALO, HG_HOLD_MS, HG_MIN_SAMPLES, HG_SIDE, HG_SUSTAIN_MS, RHYTHM_PULSE_MS,
   cellAt, evalTargetAt, pathParams, rhythmPulses, type HumanGateMode, type PathParams, type Sample,
 } from '@/lib/g8/humanGateMath';
-import { fetchChallenge, solvePow, submitAttempt, type Challenge } from '@/lib/g8/humanGateClient';
+import { fetchChallenge, solvePow, type Challenge } from '@/lib/g8/humanGateClient';
+import { sleep } from '@/lib/net/retry';
+import { GateBusy, GateDown, gateFetch, submitThroughCrowd, waitInFront } from '@/lib/connect/gate-queue';
 import { checkIsOld, movementToSend } from '@/lib/g8/humanGateTrack';
 import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import s from './HumanGateCard.module.css';
@@ -24,10 +26,21 @@ import s from './HumanGateCard.module.css';
 const BOARD = 220;
 const PAD = 14;
 const INK = [20, 25, 0] as const, OK = [61, 107, 0] as const, LIME = '#c8fa00', LIT = [200, 250, 0] as const;
-type Phase = 'loading' | 'ready' | 'tracking' | 'checking' | 'passed' | 'failed' | 'unavailable';
+type Phase = 'loading' | 'ready' | 'tracking' | 'checking' | 'passed' | 'failed' | 'unavailable' | 'down' | 'busy';
 
 const mix = (a: readonly number[], b: readonly number[], k: number) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** What to say of an error that is not a no: the server's trouble is not called the connection of the person. */
+const troubleOf = (e: unknown): Phase => (e instanceof GateDown ? 'down' : 'unavailable');
+
+const secondsTo = (at: number) => Math.max(0, Math.ceil((at - performance.now()) / 1000));
+/** The seconds left, for the eyes only: a screen reader hears the sentence once, and not a number every second. */
+function Countdown({ until }: { until: number }) {
+  const [n, setN] = useState(() => secondsTo(until));
+  useEffect(() => { setN(secondsTo(until)); const id = setInterval(() => setN(secondsTo(until)), 500); return () => clearInterval(id); }, [until]);
+  return <p className={s.countdown} aria-hidden="true" data-testid="gate-countdown">{n > 0 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : '…'}</p>;
+}
 
 export function HumanGateCard({ onPassed, onBack }: { onPassed: () => void; onBack?: () => void }) {
   const t = useT();
@@ -41,39 +54,53 @@ export function HumanGateCard({ onPassed, onBack }: { onPassed: () => void; onBa
   const [lit, setLit] = useState(false);
   const inApp = !useMoneyInApp(); // a store reviews the Android app, not the website
   const [takesCode, setTakesCode] = useState(false), [codeOpen, setCodeOpen] = useState(false), [wrongCode, setWrongCode] = useState(false);
+  const [busyUntil, setBusyUntil] = useState(0); // when it goes on by itself, in performance.now()
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const alive = useRef<AbortController | null>(null); // whatever is waiting for its turn stops with it
   const run = useRef<{
     ch: Challenge; params: PathParams; cells: boolean[];
     pow: Promise<string>; abort: AbortController; t0: number; samples: Sample[]; untrusted: number; coalesced: number;
     pointer: { x: number; y: number } | null; prog: number; segStart: number | null; lastTs: number; raf: number;
-    presses: number[]; pulses: number[]; started: boolean; done: boolean; success: number; asked: number; toSend: Sample[] | null; nextLook: number;
+    presses: number[]; pulses: number[]; started: boolean; done: boolean; success: number; asked: number; born: number; toSend: Sample[] | null; nextLook: number;
   } | null>(null);
+
+  /** Many people behind this address: it says so, waits what the server asked for, and goes on by itself. */
+  const holdOn = useCallback((ms: number) => { setBusyUntil(performance.now() + ms); setPhase('busy'); }, []);
 
   const finish = useCallback(async () => {
     const r = run.current;
     if (!r || r.done) return;
     r.done = true;
     setPhase('checking');
+    const signal = alive.current?.signal;
     try {
       const powNonce = await r.pow;
-      const ok = await submitAttempt({
+      const ok = await submitThroughCrowd({
         challenge: r.ch, powNonce, trustedRatio: r.untrusted ? 0 : 1, coalescedCount: r.coalesced,
         ...(r.ch.mode === 'orbit' ? { samples: r.toSend ?? [] } : { presses: r.presses }),
-      });
+      }, { askedAt: r.born, signal, onWait: holdOn, onGo: () => setPhase('checking') });
+      if (signal?.aborted) return;
       if (!ok) { setPhase('failed'); return; }
       r.success = performance.now();
       setPhase('passed');
       setTimeout(onPassed, prefersReducedMotion() ? 250 : 900);
-    } catch { setPhase('failed'); }
-  }, [onPassed]);
+    } catch (e) {
+      if (signal?.aborted) return;
+      if (e instanceof GateBusy) { void again.current(r.ch.mode, e.waitMs); return; }
+      setPhase(e instanceof GateDown || e instanceof TypeError ? troubleOf(e) : 'failed');
+    }
+  }, [onPassed, holdOn]);
 
   const start = useCallback(async (m: HumanGateMode) => {
     run.current?.abort.abort();
     if (run.current) cancelAnimationFrame(run.current.raf);
     run.current = null;
+    alive.current?.abort();
+    const { signal } = (alive.current = new AbortController());
     setPhase('loading'); setProgress(0); setHits(0); setLit(false); setWrongCode(false);
     try {
-      const ch = await fetchChallenge(m);
+      const ch = await fetchChallenge(m, gateFetch);
+      if (signal.aborted) return;
       setTakesCode(ch.code === true);
       const abort = new AbortController();
       const pow = solvePow(ch.seedHex, ch.difficulty, abort.signal);
@@ -81,31 +108,51 @@ export function HumanGateCard({ onPassed, onBack }: { onPassed: () => void; onBa
       run.current = {
         ch, params: pathParams(ch.seedHex), cells: walletCells('0x' + ch.seedHex.slice(0, 40)),
         pow, abort, t0: performance.now(), samples: [], untrusted: 0, coalesced: 0, pointer: null, prog: 0, segStart: null,
-        lastTs: performance.now(), raf: 0, presses: [], pulses: rhythmPulses(ch.seedHex), started: m === 'orbit', done: false, success: 0, asked: performance.now(), toSend: null, nextLook: 0,
+        lastTs: performance.now(), raf: 0, presses: [], pulses: rhythmPulses(ch.seedHex), started: m === 'orbit', done: false, success: 0, asked: performance.now(), born: Date.now(), toSend: null, nextLook: 0,
       };
       setPhase(m === 'orbit' ? 'tracking' : 'ready');
-    } catch { setPhase('unavailable'); }
+    } catch (e) {
+      if (signal.aborted) return;
+      if (e instanceof GateBusy) void again.current(m, e.waitMs); else setPhase(troubleOf(e));
+    }
   }, []);
+  /** A new check when the wait is over. In a ref, because `finish` and `start` both need it. */
+  const again = useRef<(m: HumanGateMode, ms: number) => Promise<void>>(async () => {});
+  again.current = async (m, ms) => {
+    holdOn(ms);
+    try { await waitInFront(ms, alive.current?.signal); } catch { return; }
+    void start(m);
+  };
 
   /** The code of whoever reviews the app in a store (lib/g8/humanGate.ts), in the place of the movement. Asked with a check of its own. */
   const enterCode = async (code: string) => {
     if (run.current) run.current.done = true;
-    setPhase('checking');
-    try {
-      const ch = await fetchChallenge('orbit'), at = performance.now();
-      const powNonce = await solvePow(ch.seedHex, ch.difficulty);
-      await new Promise((ok) => setTimeout(ok, Math.max(0, 1200 - (performance.now() - at)))); // the server takes no answer in its first second
-      if (await submitAttempt({ challenge: ch, powNonce, trustedRatio: 1, code })) {
+    alive.current?.abort();
+    const { signal } = (alive.current = new AbortController());
+    setWrongCode(false); setPhase('checking');
+    for (;;) {
+      try {
+        const ch = await fetchChallenge('orbit', gateFetch), at = Date.now();
+        const powNonce = await solvePow(ch.seedHex, ch.difficulty, signal);
+        await sleep(Math.max(0, 1200 - (Date.now() - at)), signal); // the server takes no answer in its first second
+        const ok = await submitThroughCrowd({ challenge: ch, powNonce, trustedRatio: 1, code }, { askedAt: at, signal, onWait: holdOn, onGo: () => setPhase('checking') });
+        if (signal.aborted) return;
+        if (!ok) { setWrongCode(true); setPhase('failed'); return; } // the server looked at it, and only then is the code wrong
         if (run.current) run.current.success = performance.now();
         setPhase('passed');
         setTimeout(onPassed, prefersReducedMotion() ? 250 : 900);
         return;
+      } catch (e) {
+        if (signal.aborted) return;
+        if (!(e instanceof GateBusy)) { setPhase(troubleOf(e)); return; }
+        holdOn(e.waitMs);
+        try { await waitInFront(e.waitMs, signal); } catch { return; }
+        setPhase('checking');
       }
-    } catch { /* said below */ }
-    setWrongCode(true); setPhase('failed');
+    }
   };
 
-  useEffect(() => { void start(mode); return () => { run.current?.abort.abort(); if (run.current) cancelAnimationFrame(run.current.raf); }; }, [mode, start]);
+  useEffect(() => { void start(mode); return () => { alive.current?.abort(); run.current?.abort.abort(); if (run.current) cancelAnimationFrame(run.current.raf); }; }, [mode, start]);
 
   /* ── drawing loop ─────────────────────────────────────────────────────── */
   useEffect(() => {
@@ -261,6 +308,8 @@ export function HumanGateCard({ onPassed, onBack }: { onPassed: () => void; onBa
 
   const status =
     phase === 'loading' ? t('Preparing your check…') :
+    phase === 'busy' ? t('Many people are signing in right now. Keep this page open: it goes on by itself in a moment.') :
+    phase === 'down' ? t('The check is not working right now. It is our server, not your connection. Try again in a minute.') :
     phase === 'unavailable' ? t('The check could not start. Check your connection and try again.') :
     phase === 'checking' ? t('Checking…') :
     phase === 'passed' ? t('Human presence verified') :
@@ -294,6 +343,7 @@ export function HumanGateCard({ onPassed, onBack }: { onPassed: () => void; onBa
       </div>
 
       <p className={s.status} role="status" aria-live="polite">{status}</p>
+      {phase === 'busy' && <Countdown until={busyUntil} />}
       {mode === 'orbit' && phase === 'tracking' && (
         <div className={s.meter} aria-hidden="true"><span style={{ width: `${Math.round(progress * 100)}%` }} /></div>
       )}
@@ -305,13 +355,13 @@ export function HumanGateCard({ onPassed, onBack }: { onPassed: () => void; onBa
         </button>
       )}
 
-      {(phase === 'failed' || phase === 'unavailable') && (
+      {(phase === 'failed' || phase === 'unavailable' || phase === 'down') && (
         <button type="button" className={s.primary} onClick={() => void start(mode)}>
-          <RefreshCw size={16} strokeWidth={1.9} aria-hidden="true" /> {t('Try a new pulse')}
+          <RefreshCw size={16} strokeWidth={1.9} aria-hidden="true" /> {phase === 'failed' ? t('Try a new pulse') : t('Try again')}
         </button>
       )}
 
-      {phase !== 'passed' && phase !== 'checking' && (
+      {phase !== 'passed' && phase !== 'checking' && phase !== 'busy' && (
         <button type="button" className={s.switch} onClick={() => setMode(m => (m === 'orbit' ? 'accessible-rhythm' : 'orbit'))}>
           {mode === 'orbit'
             ? <><Keyboard size={15} strokeWidth={1.9} aria-hidden="true" /> {touch ? t('Accessible check without moving') : t('Accessible keyboard check')}</>
@@ -319,7 +369,7 @@ export function HumanGateCard({ onPassed, onBack }: { onPassed: () => void; onBa
         </button>
       )}
 
-      {inApp && takesCode && phase !== 'passed' && phase !== 'checking' && (codeOpen ? (
+      {inApp && takesCode && phase !== 'passed' && phase !== 'checking' && phase !== 'busy' && (codeOpen ? (
         <form className={s.code} onSubmit={(e) => { e.preventDefault(); const v = String(new FormData(e.currentTarget).get('code') ?? '').trim(); if (v) void enterCode(v); }}>
           <input name="code" className={s.codeInput} aria-label={t('Code')} placeholder={t('Code')} maxLength={100} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus />
           <button type="submit" className={s.primary}>{t('Continue')}</button>
