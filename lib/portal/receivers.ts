@@ -159,8 +159,9 @@ export async function sha256ToField(data: Uint8Array): Promise<string> {
 const SEL_MINT_TO_PRIVATE = hexToBytes('8b3af5e8'); // mint_to_private(uint256)
 const SEL_WITHDRAW = hexToBytes('12eeff7e'); // withdraw(address,uint256,address,bool)
 
-function u256(x: bigint): Uint8Array {
-  if (x < 0n || x >= 1n << 256n) throw new Error('Out of uint256 range.');
+/** An amount in a message: 32 bytes for Ethereum, but the token on Aztec holds 128 bits, so more than that could never be claimed. */
+function amountWord(x: bigint): Uint8Array {
+  if (x < 0n || x >= 1n << 128n) throw new Error('Out of the range of an amount.');
   return hexToBytes(x.toString(16).padStart(64, '0'));
 }
 function addr32(a: string): Uint8Array {
@@ -173,7 +174,7 @@ function addr32(a: string): Uint8Array {
 export async function mintToPrivateContent(amount: bigint): Promise<string> {
   const b = new Uint8Array(36);
   b.set(SEL_MINT_TO_PRIVATE, 0);
-  b.set(u256(amount), 4);
+  b.set(amountWord(amount), 4);
   return sha256ToField(b);
 }
 
@@ -187,7 +188,7 @@ export async function withdrawContent(recipient: string, amount: bigint, unwrap:
   const b = new Uint8Array(132);
   b.set(SEL_WITHDRAW, 0);
   b.set(addr32(recipient), 4);
-  b.set(u256(amount), 36);
+  b.set(amountWord(amount), 36);
   b.set(addr32(callerOnL1), 68);
   b[131] = unwrap ? 1 : 0;
   return sha256ToField(b);

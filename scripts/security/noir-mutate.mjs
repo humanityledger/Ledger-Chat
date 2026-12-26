@@ -10,6 +10,8 @@
  * "invalid" when it does not compile. Prints one line per mutant and a JSON summary; with
  * --min-score S exits 1 when killed / (killed + survived) is below S.
  *
+ * --test "nargo test" is for a circuit without a contract (circuits/g8_admission), which needs no Aztec.
+ *
  * Meant for CI (the Aztec toolchain is installed there). It only edits the crate's own source and
  * always restores it, even on Ctrl-C.
  */
@@ -23,6 +25,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 }, []));
 const crate = args.crate;
 if (!crate) { console.error('usage: --crate contracts/aztec/<name>'); process.exit(2); }
+const [testBin, ...testArgs] = (args.test ?? 'aztec test').split(' ');
 const max = Number(args.max ?? 30);
 const minScore = args['min-score'] ? Number(args['min-score']) : null;
 const file = join(crate, 'src/main.nr');
@@ -65,7 +68,7 @@ try {
     writeFileSync(file, copy.join('\n'));
     let status;
     try {
-      execFileSync('aztec', ['test'], { cwd: crate, stdio: 'pipe', timeout: 20 * 60 * 1000 });
+      execFileSync(testBin, testArgs, { cwd: crate, stdio: 'pipe', timeout: 20 * 60 * 1000 });
       status = 'survived';
     } catch (e) {
       const out = String(e.stdout ?? '') + String(e.stderr ?? '');

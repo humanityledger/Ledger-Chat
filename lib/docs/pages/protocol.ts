@@ -93,7 +93,7 @@ export const cryptography: DocPage = {
   blocks: [
     {
       t: "p",
-      text: "We use established standards and well reviewed libraries. We do not design our own ciphers. This page lists each mechanism and what it protects.",
+      text: "We use published standards and do not design our own ciphers. Most of the code that runs them comes from widely used libraries. ML-KEM-768 and X-Wing, used when you add a device or link a computer, are our own code: it matches the official vectors, it always works next to a classical key agreement, and nobody outside has reviewed it. This page lists each mechanism and what it protects.",
     },
     { t: "h2", text: "Mechanisms" },
     {
@@ -121,7 +121,7 @@ export const cryptography: DocPage = {
     { t: "h2", text: "Post-quantum status", id: "post-quantum" },
     {
       t: "p",
-      text: "Two layers already establish keys with hybrid ML-KEM-768 and X25519: the connection to ledgerchat.org and the XMTP Welcome messages. Payments, proofs and signatures remain classical and move with Aztec and Ethereum. The full analysis is in [Post-quantum plan](/docs/post-quantum).",
+      text: "Three layers already establish keys with hybrid ML-KEM-768 and X25519: the connection to ledgerchat.org, the XMTP Welcome messages, and the keys that travel when you add a device or link a computer. Payments, proofs and signatures remain classical and move with Aztec and Ethereum. The full analysis is in [Post-quantum plan](/docs/post-quantum).",
     },
     { t: "h2", text: "Where encryption does not apply yet" },
     {
@@ -454,7 +454,7 @@ export const whitepaper: DocPage = {
         "Testing passkeys on every major authenticator, and moving an older wallet account to a passkey.",
         "Removing the public PeerJS fallback, so that call set up never depends on a public service.",
         "Trying the shared PrivateFPC on Aztec Alpha and turning it on, so that a user's transactions cannot be linked to each other through the public fee payer.",
-        "Post-quantum protection beyond key exchange: the connection to our site and XMTP Welcome messages already use hybrid ML-KEM-768; payments, proofs and signatures move with Aztec and Ethereum. See [Post-quantum plan](/docs/post-quantum).",
+        "Post-quantum protection beyond key exchange: the connection to our site, XMTP Welcome messages, and adding a device or linking a computer already use hybrid ML-KEM-768; payments, proofs and signatures move with Aztec and Ethereum. See [Post-quantum plan](/docs/post-quantum).",
       ],
     },
     { t: "h2", text: "References", id: "references" },
