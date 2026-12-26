@@ -68,7 +68,7 @@ Duplicates merged: 1 + 3 + 20 → "chat first, payments later"; 40 + 98 → "10�
 | 41 | Payments say exactly what is revealed | 1 | HECHO | Same as 6. Copy that said the sender is hidden on Alpha was corrected |
 | 42 | Safety numbers | 1 | HECHO | 60 digits from both inboxes and every device (`lib/chat/safety-glyphs.ts` `safetyDigits`), same digest as the glyphs; was derived from wallet addresses |
 | 43 | Disappearing messages | 1 | HECHO | Burn timer with honest copy: the other person can copy before it ends (`BurnTimerSheet.tsx`) |
-| 45 | Encrypted export | 1 | HECHO | `lib/backup/encrypted-archive.ts` (PBKDF2 600k + AES-256-GCM), `HistoryBackupSheet.tsx` |
+| 45 | Encrypted export | 1 | HECHO | `lib/backup/encrypted-archive.ts` (Argon2id + AES-256-GCM), `HistoryBackupSheet.tsx` |
 | 46 | What the server sees | 1 | HECHO | `docs/privacy/DATA_INVENTORY.md` and the page `/docs/data-inventory` |
 | 47 | Key rotation | 1 | PARCIAL | MLS rotates; Aztec keys are tied to the address (`lib/aztec/wallet/passkey.ts`: rotation = new account) |
 | 48 | New device warnings | 2 | PARCIAL | A new device on either inbox changes the safety number and glyphs (phase 1); no push alert |

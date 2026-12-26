@@ -70,7 +70,7 @@ describe('one chat out of the full history (216)', () => {
 describe('the file (216)', () => {
   it('seals and opens with the same passphrase, and not with another', async () => {
     const snap = chatExportSnapshot(full, SARA);
-    const sealed = await sealArchive(snap, 'una frase bastante larga', 100_000);
+    const sealed = await sealArchive(snap, 'una frase bastante larga', { m: 19_456, t: 1, p: 1 });
     expect(JSON.stringify(sealed)).not.toContain('Hola');
     expect(await openArchive<ChatHistorySnapshot>(sealed, 'una frase bastante larga')).toEqual(snap);
     await expect(openArchive(sealed, 'otra frase bastante larga')).rejects.toThrow('Wrong passphrase or damaged file.');
