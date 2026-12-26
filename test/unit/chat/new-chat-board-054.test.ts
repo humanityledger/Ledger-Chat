@@ -42,6 +42,13 @@ describe('filterNewChatContacts (054)', () => {
     expect(filterNewChatContacts(contacts, '@irene', verified).map((r) => r.peerAddress)).toEqual([A]);
   });
 
+  it('a saved name that is only an address sorts with the nameless contacts, and still matches', () => {
+    const rows = filterNewChatContacts([{ peerAddress: C, name: '0x3333…3333' }, { peerAddress: B, name: 'Zoe' }], '', () => undefined);
+    expect(rows.map((r) => r.peerAddress)).toEqual([B, C]);
+    expect(rows[1].name).toBe('');
+    expect(filterNewChatContacts([{ peerAddress: C, name: '0x3333…3333' }], '0x3333', () => undefined)).toHaveLength(1);
+  });
+
   it('nothing matches, and an empty list, give an empty result', () => {
     expect(filterNewChatContacts(contacts, 'zzz', verified)).toEqual([]);
     expect(filterNewChatContacts([], '', verified)).toEqual([]);
