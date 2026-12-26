@@ -127,6 +127,8 @@ export interface ChatConversations {
   listGroups(query?: ChatListQuery): Promise<ChatGroup[]>;
   getConversationById(id: string): Promise<ChatGroup | ChatDm | undefined>;
   getDmByInboxId(inboxId: string): Promise<ChatDm | undefined>;
+  /** From this device. What says whether a message is on the network: publishMessages() only speaks of a conversation (settle.ts). */
+  getMessageById(id: string): Promise<ChatMessage | undefined>;
   getDmByIdentifier(who: ChatIdentifier): Promise<ChatDm | undefined>;
   newDm(inboxId: string): Promise<ChatDm>;
   newDmWithIdentifier(who: ChatIdentifier): Promise<ChatDm>;

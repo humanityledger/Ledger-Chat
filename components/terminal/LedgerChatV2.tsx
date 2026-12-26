@@ -52,9 +52,10 @@ import { callDurationSeconds, callRecordStatus, monotonicMs, wasAnswered } from 
 import { diag, short } from '@/lib/xmtp/diag';
 import { reportDelivery } from '@/lib/xmtp/client';
 import { pqTransformList } from '@/lib/xmtp/pq-bridge';
+import { MOVED_EVENT } from '@/lib/xmtp/settle';
 import { OTHER_TAB_NOTICE, PAUSED_TAB_PATH, watchTabLease } from '@/lib/xmtp/tab-presence';
 import { messageDbWiped } from '@/lib/xmtp/db-lock';
-import { getXMTPClient, peerRegistration, sendMessage, getMessages, destroyXMTPClient, nsToDate, discoverNewPeers, scanDmsForActivity, scanGroupsForActivity, forgetResolvedPeer, streamMessages, streamGroupCreations, streamDmCreations, resolveSenderAddress, extractPeerAddress, revokeXMTPInstallations, syncOfflineQueue, installPublishFlushListeners, flushPendingPublishes, recentDmMessages, recentDmMessagesFull, getOpenXmtpClient, publishWaiting, waitsToPublish } from '@/lib/xmtp/client';
+import { getXMTPClient, peerRegistration, sendMessage, getMessages, destroyXMTPClient, nsToDate, discoverNewPeers, scanDmsForActivity, scanGroupsForActivity, forgetResolvedPeer, streamMessages, streamGroupCreations, streamDmCreations, resolveSenderAddress, extractPeerAddress, revokeXMTPInstallations, syncOfflineQueue, installPublishFlushListeners, flushPendingPublishes, recentDmMessages, recentDmMessagesFull, getOpenXmtpClient, outboxPass, waitsToPublish } from '@/lib/xmtp/client';
 import { classifyStreamConversation, isGroupConversation, isXmtpConversationId, loadCachedCommunityGroupIds, saveCachedCommunityGroupIds } from '@/lib/xmtp/group-routing';
 import { hasSyncGroupName } from '@/lib/sync/xmtpSyncChannel';
 import { expiredMutes, muteEnd, type MuteChoice } from '@/lib/chat/mute';
@@ -488,7 +489,7 @@ import { callFailureFrom, type CallFailure } from '@/lib/calls/connect-failure';
 import { applyStartCamera, callStartConstraints, callStartPrefs } from '@/lib/calls/start-prefs';
 import { CallDock, CallMoreSheet, ScreenShareBar, SelfView, SelfViewOff, SignalOrb, StageTag, StageVideo, framedStageClass, FloatingReactions, AnimatePresence as CallPresence, useAutoHide, orbClass, chromeClass, hiddenTopClass, type Corner, type FloatingReaction, type MoreRow } from '@/components/chat/call/CallChrome';
 import { CALL_REACTION_GAP_MS, callReactionSignal, parseCallReaction } from '@/lib/calls/reactions';
-import { findSent, flushOutbox, leaveParked, localOutbox, park, unpark } from '@/lib/chat/outbox';
+import { flushOutbox, leaveParked, localOutbox, park, unpark } from '@/lib/chat/outbox';
 import { callIdentity, type CallIdentity } from '@/lib/calls/seal/identity';
 import { OFFER_COMING_MS, useCallSeal } from '@/components/chat/call/useCallSeal';
 import { EndedCalls, newCallId, newerCallRings } from '@/lib/calls/call-ids';
@@ -496,6 +497,7 @@ import { afterWait, destroyPeerOnPurpose, destroyedOnPurpose, peerInitRetryDelay
 import { CALL_END_SIGNAL_MAX_AGE_MS, CALL_ID, SIGNAL_SCAN_WINDOW, callAnswerText, callEndText, callOfferText, callSignalBucket, CALL_OFFER_LIMIT, CALL_REACTION_LIMIT, isCallSignalText, isEndSignal, parseCallSignal, signalAgeMs } from '@/lib/calls/signals';
 import { callVideo, CALL_AUDIO, tuneSenders, iceConfigFor, pickPeerServer, relayIsBack, RELAY_RETURN_MS } from '@/lib/calls/media';
 import { adoptOptimistic, confirmOptimistic, createSendQueue, failOptimistic, insertOptimistic, newOptimisticId, optimisticMessage, reconcileIncomingBatch, reconcileIncomingMessage, renderKey, strongerStatus } from '@/lib/chat/optimistic-send';
+import { moveStored } from '@/lib/chat/moved-message';
 import { callMetricsDetail, callMetricsLabel, finishCallMetrics, markFirstAudio, markSetup, callQualityFromStats, routeFromStats, sampleHeap, startCallMetrics, type CallMetrics, type CallRoute, type LossCounters } from '@/lib/calls/metrics';
 import { CLEAN_CLOSE_GRACE_MS, closeWithBye, closedWhileUp, idleVideoSender, listenControl, mediaStateOf, sendControl, trackPath, type MediaState } from '@/lib/calls/control';
 import { callAdaptOn, createSendController, sendReading, type SendLevel } from '@/lib/calls/adapt';
@@ -3288,12 +3290,25 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
          });
       };
       window.addEventListener('ledger_force_msg_render', handleForceMsg);
+      // A message that XMTP had left behind was written again (lib/xmtp/settle.ts): its bubble is that of the copy now.
+      const handleMoved = (e: any) => {
+        const { from, to, by } = e.detail;
+        setMessages(prev => {
+          // Only a bubble of whoever wrote both (settle.ts checked them): nothing of anybody else changes.
+          const first = prev.find(m => m.id === from);
+          if (first?.senderInboxId && String(first.senderInboxId).toLowerCase() !== String(by).toLowerCase()) return prev;
+          return confirmOptimistic(prev, from, to);
+        });
+        void moveStored(chatDB, from, to, by).catch(() => {});
+      };
+      window.addEventListener(MOVED_EVENT, handleMoved);
 
     return () => {
       window.removeEventListener('quantum_wakeup_signal', handleWakeup);
       document.removeEventListener('visibilitychange', handleWakeup);
       window.removeEventListener('ledger_offline_msg', handleOfflineMsg);
         window.removeEventListener('ledger_force_msg_render', handleForceMsg);
+      window.removeEventListener(MOVED_EVENT, handleMoved);
     };
   }, [client, address]);
 
@@ -3324,22 +3339,16 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         // Counted as the person sees them: call signals are dropped unsent, not "waiting messages".
         const pending = items.filter((it) => !isCallSignalText(typeof it === 'string' ? it : String(it?.content || ''))).length;
         if (reconnected && pending > 0) toast.info(pending === 1 ? tr("Back online. Sending 1 waiting message.") : tr("Back online. Sending {count} waiting messages.", { count: pending }));
-        const lists = new Map<string, Promise<any[]>>(), used = new Set<string>();
+        const pass = outboxPass(client, address, (send) => sendQueueRef.current.run(send));
         try {
           const r = await flushOutbox(store, {
             send: async (peer, text, id) => {
-              const realId = await sendQueueRef.current.run(() => sendMessage(client, peer, text, address));
+              const realId = await pass.send(peer, text);
               // The bubble that said "Not sent" becomes the message that went out.
               if (id && realId) setMessages(prev => confirmOptimistic(prev, id, realId).map((m: any) => (m.id === realId && m.failed ? { ...m, failed: false, error: undefined, status: 'sent' } : m)));
               if (id && waitsToPublish(client, peer)) throw new Error('not published yet'); // stays, and is found next time
             },
-            alreadySent: async (peer, text, at) => {
-              const key = peer.toLowerCase();
-              if (!lists.has(key)) lists.set(key, /^0x[0-9a-f]{40}$/.test(key) ? recentDmMessagesFull(client, peer, 100) : getMessages(client, peer).then((l) => l.slice(-100)));
-              if (!findSent(await lists.get(key)!, String((client as any).inboxId || ''), text, at, used)) return false;
-              await publishWaiting(client, peer);
-              return true;
-            },
+            alreadySent: pass.alreadySent,
             toDraft: (peer, text) => {
               const key = `ledger_draft_${address.toLowerCase()}_${peer.toLowerCase()}`;
               if (idleStorage.read(key) || activePeerRef.current?.toLowerCase() === peer.toLowerCase()) return false;
