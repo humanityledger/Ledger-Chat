@@ -399,6 +399,8 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
 
   const activeStep = phase === 'waiting' ? 1 : phase === 'received' || phase === 'generating' ? 2 : phase === 'submitting' || phase === 'done' ? 3 : 0;
 
+  // Folded into the sign-in it is a part of that page, which has its own <main>: a page has one.
+  const Main = embedded ? 'div' : 'main';
   return (
     <div className={s.root} data-embedded={embedded ? 'true' : undefined}>
       {embedded ? null : <header className={s.top}>
@@ -412,7 +414,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
         </button>
       </header>}
 
-      <main className={s.main}>
+      <Main id={embedded ? undefined : 'main-content'} className={s.main}>
         <section className={s.intro} aria-labelledby="ph-title">
           <p className={s.eyebrow}>{t('One person, one account')}</p>
           <h1 id="ph-title" className={s.title}>{t('Verify that you are a real person')}</h1>
@@ -546,7 +548,7 @@ export default function PersonhoodVerify({ embedded = false, onConfirm, confirmB
             </ul>
           </div>
         </section>
-      </main>
+      </Main>
 
       {embedded ? null : <footer className={s.foot}>
         <Link href="/connect" className={s.ghost}><ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" />{t('Back to sign in')}</Link>

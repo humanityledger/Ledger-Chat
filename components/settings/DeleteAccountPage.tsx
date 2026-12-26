@@ -12,7 +12,7 @@ export const DeleteAccountPage: React.FC = () => {
   const [done, setDone] = useState(false);
 
   return (
-    <main className="min-h-screen bg-white text-[#141900] px-6 py-12">
+    <main id="main-content" className="min-h-screen bg-white text-[#141900] px-6 py-12">
       <div className="max-w-[560px] mx-auto">
         <h1 className="text-[28px] mb-3 font-display font-normal leading-[1.06] tracking-[-0.045em]">{tr("Delete your Ledger Chat account")}</h1>
         {done ? (

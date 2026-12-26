@@ -3,7 +3,7 @@
   --ok: #6f9400; --ok-soft: rgba(111, 148, 0, 0.12); --ok-ink: #3d6b00;
   --lim: #efb543; --lim-soft: rgba(239, 181, 67, 0.16); --lim-ink: #8f5b00;
   --deg: #8f5b00; --deg-soft: rgba(143, 91, 0, 0.14); --deg-ink: #c0362c;
-  --out: #c0362c; --out-soft: rgba(192, 54, 44, 0.12); --out-ink: #c0362c;
+  --out: #c0362c; --out-soft: rgba(192, 54, 44, 0.12); --out-ink: #a82e25;
   --none: #e8e8e6; --ink: #141900; --ink-2: #4b4f3b; --ink-3: #626554; --gold: #b07a1e;
   --glass: rgba(255, 249, 242, 0.74);
   width: 100%; max-width: 1000px; margin: 0 auto; padding: 36px var(--gutter, 22px) 96px;

@@ -157,7 +157,7 @@ export function IdentityShowcase({ story, ctas }: { story: IdentityStory; ctas: 
             <li key={s.id} className={m.step} data-on={i === step ? 'true' : undefined} data-done={i < step ? 'true' : undefined}>
               <span className={m.stepNum} aria-hidden="true">{i + 1}</span>
               <div>
-                <h4>{s.title}</h4>
+                <h3>{s.title}</h3>
                 <p>{s.text}</p>
               </div>
             </li>

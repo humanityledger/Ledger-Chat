@@ -56,7 +56,7 @@ export function Trick() {
           <p>{t('Everything that was in both lists cancels. Only the box that was in one of them is left: yours.')}</p>
           <figure className={s.result}>
             {answers ? <span data-testid="lab-result" data-ink={Array.from(over(...answers)).join()}><Picture ink={over(...answers)} label={wanted} /></span> : null}
-            <figcaption role="status">{answers ? wanted : ' '}</figcaption>
+            <figcaption><span role="status">{answers ? wanted : ' '}</span></figcaption>
           </figure>
         </li>
       </ol>

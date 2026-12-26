@@ -11,7 +11,7 @@ const css = fs.readFileSync('components/connect/ConnectView.module.css', 'utf8')
 
 describe('/connect design', () => {
   it('keeps the two rounded cards: the sign-in card and the iPhone card', () => {
-    expect(view).toContain('<main className={s.panel}>');
+    expect(view).toContain('<main id="main-content" className={s.panel}>');
     expect(view).toContain('<aside className={s.about}');
     expect(view).toContain('<LivePhone id="chat" fill={0.86} />');
     expect(css).toMatch(/--card-radius: 28px;/);

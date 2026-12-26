@@ -89,14 +89,13 @@ export async function SiteLanding({ part = 'brief' }: { part?: 'brief' | 'deep' 
 
   return (
     <div className={s.site} data-site="public">
-      <a href="#main" className={s.skip}>{__t("Skip to content")}</a>
       <AmbientField />
       <ScrollMotion />
       <SiteHeader />
       {/* Off unless the operator sets NEXT_PUBLIC_BN254_BANNER=on (lib/security/bn254-banner.ts). */}
       <Bn254Banner t={__t} />
 
-      <main id="main">
+      <main id="main-content">
         {brief ? (<>
         {/* Hero */}
         <section className={s.hero} aria-labelledby="hero-title">
@@ -203,7 +202,7 @@ export async function SiteLanding({ part = 'brief' }: { part?: 'brief' | 'deep' 
             {K.IDENTITY.levels.map((l, i) => (
               <div key={l.n} className={m.lv} data-gold={i === 1 ? 'true' : undefined}>
                 <small>{l.n}</small>
-                <h4>{l.title}{i === 1 ? <GoldSeal size={22} /> : null}</h4>
+                <h3>{l.title}{i === 1 ? <GoldSeal size={22} /> : null}</h3>
                 <p>{l.text}</p>
               </div>
             ))}

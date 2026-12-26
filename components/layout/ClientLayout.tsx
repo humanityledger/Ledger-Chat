@@ -270,7 +270,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
       : isBounded
       // Scroll is fully contained here — no empty page-level void zones.
       // Landing page also uses this path so scroll stops exactly at footer.
-      ? `relative z-10 w-full flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-none flex flex-col md:pb-0 bg-white`
+      ? `hl-shell-scroll relative z-10 w-full flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-none flex flex-col md:pb-0 bg-white`
       : `relative z-10 w-full flex-1 flex flex-col overscroll-none md:pb-0`;
 
 
@@ -288,7 +288,11 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
             <div className={innerClass}>
 
               <ZoomWrapper>
-                <main
+                {/* A page has one <main>, and the skip link of app/layout.tsx goes to it. Every page brings its own; the chat's is this box.
+                    Always a <div>: another element for another route would mount everything again, a call under way included. */}
+                <div
+                  id={isChat ? 'main-content' : undefined}
+                  role={isChat ? 'main' : undefined}
                   className={mainClass}
                   style={(isBounded || isChat) ? {
                     height: '100%',
@@ -302,7 +306,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
                   <EditionGuard>{displayContent}</EditionGuard>
                   {/* Same place for every route, so a live call's chat is never remounted. */}
                   <ChatKeepAlive />
-                </main>
+                </div>
               </ZoomWrapper>
             </div>
 

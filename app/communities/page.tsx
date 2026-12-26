@@ -98,7 +98,7 @@ export default function CommunitiesPage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-8">
+      <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-6 py-8">
         {state === 'loading' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" aria-busy="true">
             {[1, 2, 3, 4, 5, 6].map((i) => (

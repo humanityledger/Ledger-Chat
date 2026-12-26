@@ -337,8 +337,8 @@ export function AgentChat() {
           : <span className={s.space} />}
       </header>
       {agent.phase === 'nostore' && <p className={s.halt} role="alert">{t('This browser is not letting the page keep anything, so the agent cannot work here. A private window does that.')}</p>}
-      {agent.phase === 'setup' && <div className={s.log}><div className={s.column}><Setup agent={agent} /></div></div>}
-      {agent.phase === 'ready' && <main className={s.talk} inert={panel}><Talk agent={agent} quote={quote} setQuote={setQuote} incoming={incoming} setIncoming={setIncoming} canDraft={canDraft} onSettings={() => setPanel(true)} /></main>}
+      {agent.phase === 'setup' && <main id="main-content" className={s.log}><div className={s.column}><Setup agent={agent} /></div></main>}
+      {agent.phase === 'ready' && <main id="main-content" className={s.talk} inert={panel}><Talk agent={agent} quote={quote} setQuote={setQuote} incoming={incoming} setIncoming={setIncoming} canDraft={canDraft} onSettings={() => setPanel(true)} /></main>}
       {panel && <Panel agent={agent} onClose={() => setPanel(false)} />}
     </div>
   );

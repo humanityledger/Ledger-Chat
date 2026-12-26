@@ -41,7 +41,7 @@ export default async function BriefPage() {
   const status = rows.filter((c) => c.items.length);
 
   return (
-    <div className={s.desk}>
+    <main id="main-content" className={s.desk}>
       <div className={s.bar}>
         <Link href="/">{t("Ledger Chat")}</Link>
         <PrintButton className={s.print} />
@@ -109,6 +109,6 @@ export default async function BriefPage() {
           </div>
         </footer>
       </article>
-    </div>
+    </main>
   );
 }

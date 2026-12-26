@@ -25,7 +25,7 @@ export default function ProfileLinkPage() {
     else setBad(true);
   }, [router]);
   return (
-    <main className="min-h-[100dvh] flex flex-col" style={{ background: 'var(--ld-canvas)' }} data-testid="profile-link-page">
+    <main id="main-content" className="min-h-[100dvh] flex flex-col" style={{ background: 'var(--ld-canvas)' }} data-testid="profile-link-page">
       <header className="flex items-center justify-between px-4 sm:px-8 h-16">
         <p className="ld-title">Ledger Chat</p>
         <Link href="/status" className="ld-btn ld-btn--text ld-btn--compact" style={{ width: 'auto' }}>{t("Status")}</Link>

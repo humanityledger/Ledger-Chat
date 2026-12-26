@@ -63,7 +63,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
       // The same screen as app/error.tsx (design 286): what happened, that nothing was touched, and the ways on.
       return (
         <div className="ld-page min-h-screen flex flex-col">
-          <main className="flex-1 flex items-start md:items-center justify-center px-4 pt-8 pb-4">
+          <main id="main-content" className="flex-1 flex items-start md:items-center justify-center px-4 pt-8 pb-4">
             <div className="w-full max-w-[440px] text-center">
               <span className="mx-auto grid place-items-center h-16 w-16 rounded-full bg-[#fdeeec] text-[#c0362c]" aria-hidden="true">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>
@@ -103,7 +103,7 @@ function UpdateNotice({ message, onUpdate, onSignIn }: { message: string; onUpda
   const dev = process.env.NODE_ENV !== 'production';
   return (
     <div className="ld-page min-h-screen flex flex-col" data-testid="update-notice">
-      <main className="flex-1 flex items-start md:items-center justify-center px-4 pt-8 pb-4">
+      <main id="main-content" className="flex-1 flex items-start md:items-center justify-center px-4 pt-8 pb-4">
         <div className="w-full max-w-[440px] text-center">
           <span
             className="mx-auto flex items-center justify-center"

@@ -54,8 +54,8 @@ export function LdSystemCard({ icon, tone = 'ink', title, text, action, secondar
 }
 
 /** The whole page: frost header with the mark and the status link, the card centred on the canvas. */
-export function LdSystemPage({ testId, ...card }: React.ComponentProps<typeof LdSystemCard> & { testId?: string }) {
-  const t = useT();
+export function LdSystemPage({ testId, inChat, ...card }: React.ComponentProps<typeof LdSystemCard> & { testId?: string; /** In the place of the chat, whose shell is the <main> already. */ inChat?: boolean }) {
+  const t = useT(), Main = inChat ? 'div' : 'main';
   return (
     <div className="ld-page min-h-[100dvh] flex flex-col" data-testid={testId}>
       <header className="ld-header sticky top-0 z-10 justify-between md:h-[72px] px-4 md:px-8">
@@ -65,9 +65,9 @@ export function LdSystemPage({ testId, ...card }: React.ComponentProps<typeof Ld
         </Link>
         <Link href="/status" className="ld-meta underline underline-offset-2 inline-flex items-center min-h-[44px]" style={{ color: 'var(--ld-ink)' }}>{t('Service status')}</Link>
       </header>
-      <main className="flex-1 flex items-center justify-center p-4">
+      <Main id={inChat ? undefined : 'main-content'} className="flex-1 flex items-center justify-center p-4">
         <LdSystemCard {...card} />
-      </main>
+      </Main>
     </div>
   );
 }

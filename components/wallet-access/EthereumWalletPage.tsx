@@ -102,7 +102,7 @@ export default function EthereumWalletPage() {
 
   if (!account) {
     return (
-      <main className="min-h-[100dvh] bg-white flex items-center justify-center p-6 text-[#141900]">
+      <main id="main-content" className="min-h-[100dvh] bg-white flex items-center justify-center p-6 text-[#141900]">
         {failed ? (
           <div className="max-w-[420px] space-y-3">
             <Notice tone="warn">{t('Your session could not be read. Try again, or sign in again.')}</Notice>
@@ -124,7 +124,7 @@ export default function EthereumWalletPage() {
   const daysLeft = ethereumAccessDaysLeft();
 
   return (
-    <main className="h-[100dvh] bg-[#f9f3ea] text-[#141900] flex justify-center" data-testid="ethereum-wallet-page">
+    <main id="main-content" className="h-[100dvh] bg-[#f9f3ea] text-[#141900] flex justify-center" data-testid="ethereum-wallet-page">
       <div className="w-full max-w-[560px] h-full flex flex-col bg-white">
         <header className="flex-none max-h-[55dvh] overflow-y-auto px-5 pt-[max(16px,env(safe-area-inset-top))] pb-3 border-b border-[#e8e8e6] space-y-3">
           <div className="flex items-center justify-between gap-3">

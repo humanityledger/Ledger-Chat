@@ -152,7 +152,7 @@ async function Layout({ children }: { children: React.ReactNode }) {
         <Link href="/status" className="ld-meta underline underline-offset-2">{t("Status")}</Link>
         <Link href="/docs" className="ld-meta underline underline-offset-2">{t("Help")}</Link>
       </header>
-      <main className="flex-1 w-full max-w-md mx-auto px-4 py-10 flex flex-col justify-center">
+      <main id="main-content" className="flex-1 w-full max-w-md mx-auto px-4 py-10 flex flex-col justify-center">
         {children}
       </main>
     </div>

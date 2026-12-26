@@ -51,7 +51,7 @@ export default function ChatError({
   // The same screen as app/error.tsx (design 286), with the chat's own sentence and the way back to sign-in.
   return (
     <div className="ld-page min-h-screen flex flex-col">
-      <main className="flex-1 flex items-start md:items-center justify-center px-4 pt-8 pb-4">
+      <div className="flex-1 flex items-start md:items-center justify-center px-4 pt-8 pb-4">
         <div className="w-full max-w-[440px] text-center">
           <span className="mx-auto grid place-items-center h-16 w-16 rounded-full bg-[#fdeeec] text-[#c0362c]" aria-hidden="true"><AlertTriangle size={28} strokeWidth={2} /></span>
           <h1 className="ld-display" style={{ marginTop: 16 }}>{t("Something went wrong")}</h1>
@@ -67,7 +67,7 @@ export default function ChatError({
           {process.env.NODE_ENV !== "production" ? <p className="ld-note text-left font-mono text-[12px] break-words" style={{ marginTop: 12 }}>{error.message}</p> : null}
           <Link href="/connect" className="mt-5 inline-flex min-h-[44px] items-center text-[14px] font-semibold text-[#141900] underline underline-offset-4">{t("Reconnect wallet")}</Link>
         </div>
-      </main>
+      </div>
       <div className="ld-bar" style={{ paddingBottom: "max(20px, env(safe-area-inset-bottom))" }}>
         <div className="flex gap-2 max-w-[440px] mx-auto">
           <Link href="/" className="ld-btn ld-btn--secondary" style={{ flex: 1, height: 48, fontSize: 15 }}>{t("Home")}</Link>

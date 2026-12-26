@@ -142,7 +142,7 @@ export function ProtocolDashboard() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-6 py-8 space-y-4">
+      <main id="main-content" className="max-w-5xl mx-auto px-6 py-8 space-y-4">
         {state.kind === 'loading' ? (
           <Skeleton />
         ) : state.kind === 'error' ? (
