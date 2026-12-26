@@ -18,7 +18,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { constantTimeCompare } from '../lib/security/constant-time';
 import { zeroizeBuffer } from '../lib/security/zeroize';
-import { CANONICAL_KEY_INVENTORY, requiresKeyRotation } from '../lib/security/key-hierarchy';
 
 // ---------------------------------------------------------------------------
 // Configuration & Arguments

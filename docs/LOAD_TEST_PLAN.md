@@ -95,7 +95,7 @@ k6 run scripts/load-test-k6.js
 | App Server | Railway auto-scale: `min=2, max=20` replicas; Cloudflare edge caching for static assets |
 | PostgreSQL | Read replicas (PgBouncer pooling for 10k+ connections); write via primary only |
 | Redis | Redis Cluster with 3 nodes; Lua scripts for atomic rate-limiting |
-| XMTP | MLS group message rate limits (item 86 in FORTIFICATION_CHECKLIST); exponential backoff on SDK |
+| XMTP | MLS group message rate limits; exponential backoff on SDK |
 | Aztec RPC | Batch size = 3; connection pooling; fallback endpoints per `docs/SEQUENCER_RESILIENCE.md` |
 
 ### 4.3 Database Sharding Strategy

@@ -1,17 +1,15 @@
-﻿import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { constantTimeCompare, constantTimeCompareBuffers } from '@/lib/security/constant-time';
 import { zeroizeBuffer, zeroizeObject } from '@/lib/security/zeroize';
-import { CANONICAL_KEY_INVENTORY, requiresKeyRotation } from '@/lib/security/key-hierarchy';
 
 /**
- * Ledger Chat — Automated Fortification Test Suite
- * Validates concrete implementation items from the 300-Item Fortification Checklist
- * against sophisticated adversaries (including nation-state actors / Lazarus Group).
+ * Small checks that came from a list of 300 measures. The list was withdrawn on 26 Dec 2026 because most of it was not in
+ * place (docs/FORTIFICATION_CHECKLIST.md); these hold by themselves. The numbers are the ones they had in it.
  */
-describe('Ledger Chat — 300-Item Fortification Checklist Automated Verification', () => {
+describe('Small hardening checks', () => {
   const root = process.cwd();
 
   // -------------------------------------------------------------------------
@@ -43,22 +41,6 @@ describe('Ledger Chat — 300-Item Fortification Checklist Automated Verificatio
       expect(stateObj.publicInput).toBe('0x9999');
     });
 
-    it('Item 9 & 40: Canonical Key Inventory defines all 4 required hierarchy levels', () => {
-      expect(CANONICAL_KEY_INVENTORY.length).toBe(4);
-      const types = CANONICAL_KEY_INVENTORY.map((k) => k.keyType);
-      expect(types).toContain('MASTER_IDENTITY');
-      expect(types).toContain('AZTEC_SPENDING');
-      expect(types).toContain('NULLIFIER_KEY');
-      expect(types).toContain('SESSION_VIEWING');
-    });
-
-    it('Item 10: Automatic key rotation triggered when message threshold or time limit is exceeded', () => {
-      const now = Date.now();
-      expect(requiresKeyRotation(99, now)).toBe(false);
-      expect(requiresKeyRotation(100, now)).toBe(true); // Exceeds 100 messages
-      expect(requiresKeyRotation(10, now - 25 * 3600 * 1000)).toBe(true); // Exceeds 24 hours
-    });
-
     it('Item 12: constantTimeCompare performs constant-time comparison on secrets', () => {
       const tokenA = 'f7c3bc9082a94511b84920';
       const tokenB = 'f7c3bc9082a94511b84920';
@@ -80,6 +62,11 @@ describe('Ledger Chat — 300-Item Fortification Checklist Automated Verificatio
       const sampleUrl = 'https://ledgerchat.org/api/transfers?scope=20261031&recipient=0x123';
       expect(/(key|secret|seed)=[0-9a-fA-F]{32,}/i.test(sampleUrl)).toBe(false);
     });
+  });
+
+  it('the withdrawn list does not come back, nor the keys it described', () => {
+    expect(fs.readFileSync(path.join(root, 'docs/FORTIFICATION_CHECKLIST.md'), 'utf8')).not.toContain('**ENFORCED**');
+    expect(fs.existsSync(path.join(root, 'lib/security/key-hierarchy.ts'))).toBe(false);
   });
 
   // -------------------------------------------------------------------------
