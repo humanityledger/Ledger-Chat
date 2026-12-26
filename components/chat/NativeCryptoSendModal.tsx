@@ -22,6 +22,7 @@
  */
 
 import React, { useState, useCallback, useMemo, useRef } from 'react';
+import { singleFlight } from '@/lib/aztec/single-flight';
 import { X, Lock, AlertTriangle, Copy, Check, Send, QrCode, ChevronDown } from 'lucide-react';
 import { useSendTransaction, useWriteContract, useAccount, useChainId, useSwitchChain, usePublicClient, useBalance, useReadContract } from 'wagmi';
 import { isAddress, encodeFunctionData, formatUnits, type Address } from 'viem';
@@ -137,7 +138,8 @@ export function NativeCryptoSendModal({
     setTimeout(() => setCopied(false), 2000);
   }, [recipientAddress]);
 
-  const handleSend = useCallback(async () => {
+  const once = useRef(singleFlight()).current; // 4.19, and nothing closes the page half way (lib/connect/signed-out-elsewhere.ts)
+  const handleSend = useCallback(() => once(async () => {
     if (submittingRef.current) return;
     setProblem(null);
     if (!recipientAddress || !isAddress(recipientAddress)) {
@@ -205,7 +207,7 @@ export function NativeCryptoSendModal({
       submittingRef.current = false;
       setPhase('idle');
     }
-  }, [recipientAddress, units, amount, selectedToken, publicClient, myAddress, walletChainId, sendTransactionAsync, writeContractAsync, onSent, onClose, refetchEth, refetchToken]);
+  }), [once, recipientAddress, units, amount, selectedToken, publicClient, myAddress, walletChainId, sendTransactionAsync, writeContractAsync, onSent, onClose, refetchEth, refetchToken]);
 
   // Offline QR URI
   // EIP-681. Built from the parsed amount, so a half-typed value never throws during render.

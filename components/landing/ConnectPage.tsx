@@ -80,6 +80,7 @@ import { detectConnectedMobileWallet, isExternalMobileBrowser } from "@/lib/wall
 import { purgeLegacyHandshakeSecrets } from "@/lib/scan/sessionHandshake";
 import { setSelfLink } from "@/lib/link/channel";
 import { ONE_CLICK_AUTH } from "@/config/appkit";
+import { justSignedOutElsewhere } from "@/lib/connect/signed-out-elsewhere";
 import { keepTicket } from '@/lib/same-person/document-check';
 import { useT } from '@/lib/i18n/client';
 import { serverWords } from '@/lib/i18n/server-words';
@@ -334,7 +335,8 @@ export default function ConnectPage({ signedIn = false }: { signedIn?: boolean }
       window.location.replace("/scan?payload=" + encodeURIComponent(window.location.href));
       return;
     }
-    if (!document.cookie.includes("system_handshake=")) {
+    // Not after a sign-out: it may still be on its way in another tab, and a session made now would outlive it.
+    if (!readDisconnectGuard() && !justSignedOutElsewhere() && !document.cookie.includes("system_handshake=")) {
       fetch("/api/auth/session-heal", { credentials: "include", cache: "no-store" })
         .then((r) => r.json())
         .then((d) => {

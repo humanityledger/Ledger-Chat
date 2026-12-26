@@ -15,6 +15,7 @@ import { createCipheriv, createHash, hkdfSync } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { databasesToWipe } from '@/lib/connect/device-databases';
 import { unwrapRoot, type PasskeyRecord } from '@/lib/aztec/wallet/passkey';
 import {
   deriveAccountKeys,
@@ -129,6 +130,8 @@ describe('what the device already keeps is still found', () => {
   });
 
   it('signing out still deletes the database that exists, and not one with a new name', () => {
-    expect(source('hooks/useSystemSignOut.ts')).toContain("'HumanityLedgerChatDB'");
+    // Where the browser cannot list its databases, by name; what is left after the button: test/unit/connect/device-databases.dom.test.ts.
+    expect(source('hooks/useSystemSignOut.ts')).toContain('databasesToWipe(accounts).forEach');
+    expect(databasesToWipe()).toContain('HumanityLedgerChatDB');
   });
 });
