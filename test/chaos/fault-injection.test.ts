@@ -29,6 +29,9 @@ vi.mock('@/lib/redis/client', () => ({
     srem:    vi.fn(),
     eval:    vi.fn(),
   },
+  // With the time limit of the real one left out: here Redis fails at once.
+  redisWithin: (run: () => Promise<unknown>) => run(),
+  safeRedisDel: vi.fn(),
 }));
 
 describe('Chaos Engineering  Fault Injection Suite (Axioma 282)', () => {

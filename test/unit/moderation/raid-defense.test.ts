@@ -90,7 +90,7 @@ describe('the routes apply it', () => {
   it('creating: daily limit, review for doubtful public faces, surge check', () => {
     const src = read('app/api/chat/communities/route.ts');
     expect(src).toMatch(/const limit = creationLimit\(await creationCounts\(caller\), wantsPublic\)/);
-    expect(src).toMatch(/if \(limit\) return NextResponse\.json\(limit, \{ status: 429 \}\)/);
+    expect(src).toMatch(/if \(limit\) return NextResponse\.json\(limit, \{ status: 429, headers: retryIn\(3600\) \}\)/);
     expect(src).toMatch(/const face = wantsPublic \? await decideFor\(caller, \{ name, description \}\) : null/);
     expect(src).toMatch(/\.\.\.review,\n {10}\},/);
     expect(src).toMatch(/if \(wantsPublic\) void checkSurge\(\)/);
