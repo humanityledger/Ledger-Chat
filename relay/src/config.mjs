@@ -41,7 +41,8 @@ export function readConfig(env = process.env) {
       key: env.RELAY_PEER_KEY || 'peerjs',
       expireMs: int(env.RELAY_PEER_EXPIRE_MS, 5000, 1000, 60000),
       aliveMs: int(env.RELAY_PEER_ALIVE_MS, 60000, 10000, 600000),
-      maxClients: int(env.RELAY_PEER_MAX_CLIENTS, 5000, 1, 1000000),
+      // About 7 KB each (scripts/load/signalling.mjs). It was 5,000: person 5,001 could not be called (26 Dec 2026).
+      maxClients: int(env.RELAY_PEER_MAX_CLIENTS, 50_000, 1, 1000000),
     },
     blobs: {
       dir: env.RELAY_BLOB_DIR || '',

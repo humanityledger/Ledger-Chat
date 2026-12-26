@@ -151,6 +151,73 @@ export const CASES = [
     },
   },
   {
+    name: 'signalling: a page left in the background stays, a phone that is gone does not',
+    fn() {
+      let now = 0;
+      const hub = new PeerHub({ key: 'peerjs', expireMs: 5000, aliveMs: 60000, maxClients: 10 }, () => now);
+      const hidden = Object.assign(sock(), { ping() { hub.alive('hidden', hidden); } }); // the browser answers, the page does not
+      const gone = Object.assign(sock(), { pings: 0, ping() { gone.pings += 1; } });
+      hub.connect(hidden, { key: 'peerjs', id: 'hidden', token: 't' });
+      hub.connect(gone, { key: 'peerjs', id: 'gone', token: 't' });
+      for (now = 1000; now <= 180_000; now += 1000) hub.tick();
+      assert.deepEqual([...hub.clients.keys()], ['hidden']);
+      assert.equal(gone.pings, 2, 'asked every 25 s until its minute was over');
+    },
+  },
+  {
+    name: 'signalling: one address cannot take every place, and gives them back when it leaves',
+    fn() {
+      const hub = new PeerHub({ key: 'peerjs', expireMs: 5000, aliveMs: 60000, maxClients: 200 });
+      const join = (/** @type {string} */ id, /** @type {string} */ from) => { const s = sock(); return hub.connect(s, { key: 'peerjs', id, token: 't' }, from) ? s : null; };
+      const mine = Array.from({ length: 10 }, (_, i) => join(`a${i}`, '1.1.1.1'));
+      assert.ok(mine.every(Boolean));
+      assert.equal(join('a10', '1.1.1.1'), null, 'one place in twenty');
+      assert.ok(join('b0', '2.2.2.2'), 'others still come in');
+      assert.ok(join('a0', '1.1.1.1'), 'someone already in comes back');
+      hub.disconnect('a1', /** @type {any} */ (mine[1]));
+      assert.ok(join('a11', '1.1.1.1'), 'a place given back');
+      hub.message('a2', JSON.stringify({ type: 'LEAVE' }));
+      assert.equal(mine[2]?.closed, 1000, 'whoever leaves does not keep the socket');
+      assert.ok(join('a12', '1.1.1.1'));
+      for (const id of [...hub.clients.keys()]) hub.forget(id);
+      assert.equal(hub.from.size, 0);
+    },
+  },
+  {
+    name: 'signalling: a socket that lost its id does not speak for the next one who has it',
+    fn() {
+      const hub = new PeerHub({ key: 'peerjs', expireMs: 5000, aliveMs: 60000, maxClients: 200 });
+      const [old, now, bob] = [sock(), sock(), sock()];
+      hub.connect(old, { key: 'peerjs', id: 'alice', token: 't1' });
+      hub.message('alice', JSON.stringify({ type: 'LEAVE' }), old);
+      hub.connect(now, { key: 'peerjs', id: 'alice', token: 't2' });
+      hub.connect(bob, { key: 'peerjs', id: 'bob', token: 't3' });
+      assert.equal(hub.message('alice', JSON.stringify({ type: 'OFFER', dst: 'bob', payload: {} }), old), false);
+      assert.equal(bob.sent.some((m) => m.type === 'OFFER'), false);
+      assert.equal(hub.message('alice', JSON.stringify({ type: 'OFFER', dst: 'bob', payload: {} }), now), true);
+    },
+  },
+  {
+    name: 'server: a thousand people of one mobile operator come back in the same minute',
+    async fn() {
+      let WebSocket;
+      try { ({ WebSocket } = await import('ws')); } catch { return; }
+      const relay = createRelay(readConfig({}));
+      assert.equal(await relay.attachSignalling(), true);
+      await new Promise((r) => relay.server.listen(0, () => r(undefined)));
+      const port = /** @type {any} */ (relay.server.address()).port;
+      const join = (/** @type {number} */ i) => new Promise((ok) => {
+        const ws = new WebSocket(`ws://127.0.0.1:${port}/peerjs/peerjs?key=peerjs&id=p${i}&token=t`);
+        ws.on('message', () => ok(true)); ws.on('error', () => ok(false));
+      });
+      try {
+        let inside = 0;
+        for (let i = 0; i < 1000; i += 50) inside += (await Promise.all(Array.from({ length: 50 }, (_, k) => join(i + k)))).filter(Boolean).length;
+        assert.equal(inside, 1000);
+      } finally { await relay.close(); }
+    },
+  },
+  {
     name: 'push: only browser push services; VAPID JWT verifies; wakes are coalesced; gone subscriptions are removed',
     async fn() {
       assert.ok(isPushEndpoint('https://fcm.googleapis.com/fcm/send/abc'));

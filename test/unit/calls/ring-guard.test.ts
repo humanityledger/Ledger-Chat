@@ -49,7 +49,7 @@ describe('wiring in the chat', () => {
     expect(v2).not.toMatch(/const sameCall = !!msgConvPeer && msgConvPeer\.toLowerCase\(\) === activePeerRef\.current/);
     expect(v2).toMatch(/ringMayPlay\(ringtoneStopped\.current, callStateRef\.current\)/);
     expect(v2).toMatch(/metadata: \{ kind: 'answer', callType: callTypeRef\.current/);
-    expect(v2).toMatch(/isAnswerDial\(connection\.metadata\) && callStateRef\.current !== 'calling'/);
+    expect(v2).toMatch(/isAnswerDial\(connection\.metadata\) && \(ofAnotherCall\(connection\) \|\| \(callStateRef\.current !== 'calling'/);
     expect(v2).toMatch(/new BroadcastChannel\(CALL_TABS_CHANNEL\)/);
   });
   it('a second ring start tears down the first', () => {

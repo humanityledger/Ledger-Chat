@@ -39,6 +39,24 @@ with the same id and the page's own token, so the server gives the id back to it
 Hanging up, the microphone and the camera are told on the call's own data channel
 (`lib/calls/control.ts`): "bye" goes before the close, and "Muted" and "Camera off" show on the other side.
 
+### Coming back to the signalling server (26 Dec 2026)
+
+Outside a call, a lost signalling socket comes back in its own time: 8 s on average the first time, spread
+from 1 to 15 s, then 15, 30 and 60 s (`signallingRetryMs`, `lib/calls/peer-lifecycle.ts`); at once when this
+device has just changed network; and not at all while it has none. Everyone loses the server at the same
+instant when it restarts, and they used to come back 1.5 s later, all together, each with two more requests to
+our site. Relay credentials are kept while they are good (`iceConfigFor`).
+
+Nobody waits for that turn to call or to answer: both make the connection at once (`peerSoon`), and so does a
+phone that starts to ring or an app that is opened again.
+
+### Which call a message belongs to
+
+A call is rung and hung up directly between the devices, and again by a chat message that arrives later.
+Offers, answers, declines and hang-ups carry the id of their call, and `lib/calls/call-ids.ts` keeps what
+belongs to a finished call away from the next one: a declined call does not ring again when its message
+arrives, and a late hang-up does not end the call that came after it.
+
 ### Weak networks (3G, the edge of coverage)
 
 The browser lowers the picture by itself, and does it well down to a good 3G. Below that, each side
@@ -173,6 +191,26 @@ Do each on two devices signed in as different accounts, with the browser console
 14. **Hang up in any state.** Hang up while the other side is still "Connecting" or "Reconnecting":
     both screens close within a second (direct PeerJS signal, then XMTP for a device that was offline).
 15. **Clock skew.** Set the caller's clock two minutes ahead: the call still rings.
+
+## How many people
+
+Measured on one machine with two processors (`scripts/load/signalling.mjs`, 26 Dec 2026), the relay and
+18,000 people on it, each with an open socket:
+
+| | "Still here" every 5 s (before) | Every 25 s (now) |
+|---|---|---|
+| Processor used by the relay, 30 calls a second | 8 % of one | 4.7 % of one |
+| Memory for each person | 6.5 KB | 6.6 KB |
+| An offer arrives in (half / 99 %) | 0.3 / 2.1 ms | 0.3 / 3.9 ms |
+
+- 18,000 is the most this machine lets one program open, not the limit of the relay. By those numbers, 100,000
+  people would need about 700 MB and a quarter of a processor; that has not been measured.
+- `RELAY_PEER_MAX_CLIENTS` is 50,000 by default (it was 5,000). One address may hold one place in twenty; somebody with
+  many addresses can still fill it.
+- One relay is one process: people on two relays do not find each other. It holds nothing on disk, and a restart that
+  takes seconds has everyone back within about 45 s.
+- Media does not pass through it. With "Hide my IP address in calls" on, the media goes through TURN, which is
+  paid by the gigabyte: about 0.5 MB a minute for each side of a voice call and up to 19 MB for video in HD.
 
 ## Known limits
 

@@ -69,3 +69,6 @@ export function glareKeepsMine(myId: string, remoteId: string): boolean {
 export function acceptResume(o: { callState: string; remoteId: string | null | undefined; fromId: string; hasLocalStream: boolean }): boolean {
   return o.callState === 'active' && !!o.remoteId && o.hasLocalStream && basePeerId(o.fromId) === basePeerId(o.remoteId);
 }
+
+/** Both people called at once and our dial is the one kept: how long before theirs is taken after all. */
+export const BOTH_CALLED_MS = 2_500;

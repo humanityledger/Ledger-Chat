@@ -211,7 +211,8 @@ export async function loadIceConfig(fetchImpl: typeof fetch = fetch): Promise<{ 
     }
   }
   try {
-    const res = await fetchImpl('/api/calls/ice', { credentials: 'include', cache: 'no-store' });
+    // Without a limit, a request that never ends left this device out of calls until the page was loaded again.
+    const res = await fetchImpl('/api/calls/ice', { credentials: 'include', cache: 'no-store', ...(typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? { signal: AbortSignal.timeout(10_000) } : {}) });
     if (res.ok) {
       const data = await res.json();
       const own = shapeIceServers(data?.iceServers);
@@ -225,6 +226,19 @@ export async function loadIceConfig(fetchImpl: typeof fetch = fetch): Promise<{ 
     /* offline or signed out: fallback */
   }
   return { iceServers: FALLBACK_ICE, refreshInMs: 10 * 60_000, own: false };
+}
+
+let kept: { who: string; config: { iceServers: RTCIceServer[]; own: boolean }; until: number } | null = null;
+/**
+ * The same, asked once while it is still good (26 Dec 2026). Losing the signalling socket used to ask the
+ * server for relay credentials again, each time, for each person, though the ones at hand lasted hours.
+ * An answer without a relay of ours is not kept: the next try may find it.
+ */
+export async function iceConfigFor(who: string, fetchImpl: typeof fetch = fetch, now: () => number = Date.now): Promise<{ iceServers: RTCIceServer[]; refreshInMs: number; own: boolean }> {
+  if (kept && kept.who === who && kept.until - now() > 60_000) return { ...kept.config, refreshInMs: kept.until - now() };
+  const fresh = await loadIceConfig(fetchImpl);
+  kept = fresh.own ? { who, config: { iceServers: fresh.iceServers, own: true }, until: now() + fresh.refreshInMs } : null;
+  return fresh;
 }
 
 export async function loadIceServers(fetchImpl: typeof fetch = fetch): Promise<RTCIceServer[]> {

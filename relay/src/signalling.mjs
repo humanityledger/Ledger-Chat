@@ -25,7 +25,12 @@ const MAX_QUEUE = 64;
 const MAX_WAITING_BYTES = 32 * 1024 * 1024;
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
 
-/** @typedef {{ send: (data: string) => void; close: (code?: number, reason?: string) => void }} Sock */
+/** Asked of every socket this often. The browser answers by itself, also with the tab hidden. */
+const PING_MS = 25_000;
+/** One address may hold at most this part of the places: many people of a mobile operator can share one, an attacker too. */
+const SHARE_OF_ONE_ADDRESS = 0.05;
+
+/** @typedef {{ send: (data: string) => void; close: (code?: number, reason?: string) => void; ping?: () => void }} Sock */
 
 export class PeerHub {
   /**
@@ -35,8 +40,10 @@ export class PeerHub {
   constructor(opts, clock = Date.now) {
     this.opts = opts;
     this.clock = clock;
-    /** @type {Map<string, { sock: Sock; token: string; seen: number; budget: number; refill: number }>} */
+    /** @type {Map<string, { sock: Sock; token: string; seen: number; pinged: number; from: string; budget: number; refill: number }>} */
     this.clients = new Map();
+    /** People connected from each address. @type {Map<string, number>} */
+    this.from = new Map();
     /** @type {Map<string, { msg: any; at: number; size: number }[]>} */
     this.queues = new Map();
     /** Bytes waiting for peers that are not connected yet. */
@@ -51,8 +58,9 @@ export class PeerHub {
    * A client connects. Returns false when it was refused (the socket is told why and closed).
    * @param {Sock} sock
    * @param {{ key?: string | null; id?: string | null; token?: string | null }} q
+   * @param {string} [from] the address it comes from, to share the places out
    */
-  connect(sock, q) {
+  connect(sock, q, from = '') {
     const send = (/** @type {object} */ m) => { try { sock.send(JSON.stringify(m)); } catch { /* closed */ } };
     if (q.key !== this.opts.key) {
       send({ type: 'ERROR', payload: { msg: 'Invalid key provided' } });
@@ -70,7 +78,8 @@ export class PeerHub {
       sock.close(1008, 'id taken');
       return false;
     }
-    if (!existing && this.clients.size >= this.opts.maxClients) {
+    const crowded = from !== '' && (this.from.get(from) ?? 0) >= Math.max(1, Math.floor(this.opts.maxClients * SHARE_OF_ONE_ADDRESS));
+    if (!existing && (this.clients.size >= this.opts.maxClients || crowded)) {
       send({ type: 'ERROR', payload: { msg: 'Server has reached its concurrent user limit' } });
       sock.close(1013, 'full');
       return false;
@@ -78,7 +87,9 @@ export class PeerHub {
     if (existing && existing.sock !== sock) {
       try { existing.sock.close(1000, 'replaced'); } catch { /* already closed */ }
     }
-    this.clients.set(q.id, { sock, token: q.token, seen: this.clock(), budget: 200, refill: this.clock() });
+    this.forget(q.id);
+    this.clients.set(q.id, { sock, token: q.token, seen: this.clock(), pinged: this.clock(), from, budget: 200, refill: this.clock() });
+    if (from) this.from.set(from, (this.from.get(from) ?? 0) + 1);
     send({ type: 'OPEN' });
     // Deliver what waited for this peer.
     const queued = this.queues.get(q.id);
@@ -89,20 +100,37 @@ export class PeerHub {
     return true;
   }
 
+  /** Takes `id` off the list and gives its place back. */
+  forget(/** @type {string} */ id) {
+    const c = this.clients.get(id);
+    if (!c) return;
+    this.clients.delete(id);
+    const left = (this.from.get(c.from) ?? 0) - 1;
+    if (left > 0) this.from.set(c.from, left);
+    else this.from.delete(c.from);
+  }
+
   /** The socket of `id` closed. */
   disconnect(/** @type {string} */ id, /** @type {Sock} */ sock) {
     const c = this.clients.get(id);
-    if (c && c.sock === sock) this.clients.delete(id);
+    if (c && c.sock === sock) this.forget(id);
+  }
+
+  /** The browser of `id` answered a ping: it is there, whatever its page is doing. */
+  alive(/** @type {string} */ id, /** @type {Sock} */ sock) {
+    const c = this.clients.get(id);
+    if (c && c.sock === sock) c.seen = this.clock();
   }
 
   /**
    * A message from `id`. Returns false when it was dropped.
    * @param {string} id
    * @param {string} raw
+   * @param {Sock} [sock] the socket it came by: one that lost its id does not speak for whoever has it now
    */
-  message(id, raw) {
+  message(id, raw, sock) {
     const c = this.clients.get(id);
-    if (!c || typeof raw !== 'string' || raw.length > MAX_MESSAGE) return false;
+    if (!c || (sock && c.sock !== sock) || typeof raw !== 'string' || raw.length > MAX_MESSAGE) return false;
     const now = this.clock();
     c.seen = now;
     // 50 messages a second sustained, bursts of 200: ICE candidates arrive in bursts.
@@ -127,11 +155,13 @@ export class PeerHub {
         target.sock.send(JSON.stringify(out));
         return true;
       } catch {
-        this.clients.delete(dst);
+        this.forget(dst);
       }
     }
     if (msg.type === 'LEAVE' && !dst) {
-      this.clients.delete(id);
+      // The socket goes with the place: left open, it cost the same and counted for nobody.
+      this.forget(id);
+      try { c.sock.close(1000, 'left'); } catch { /* already closed */ }
       return true;
     }
     if (msg.type === 'LEAVE' || msg.type === 'EXPIRE' || !dst) return false;
@@ -169,7 +199,12 @@ export class PeerHub {
     for (const [id, c] of this.clients) {
       if (now - c.seen > this.opts.aliveMs) {
         try { c.sock.close(1001, 'timeout'); } catch { /* closed */ }
-        this.clients.delete(id);
+        this.forget(id);
+      } else if (now - c.pinged >= PING_MS) {
+        // A page left in the background runs its timers once a minute, so its HEARTBEAT came at the very
+        // moment `aliveMs` ran out and people were dropped for being quiet (26 Dec 2026).
+        c.pinged = now;
+        try { c.sock.ping?.(); } catch { /* closed */ }
       }
     }
   }

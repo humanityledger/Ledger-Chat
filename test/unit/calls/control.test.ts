@@ -117,7 +117,7 @@ describe('in the chat', () => {
   it('declining stops the ring before it waits for a message', () => {
     const decline = between('const declineCall = useCallback', '}, [performEndCall, address, activePeer]);');
     expect(decline.indexOf('performEndCall();')).toBeGreaterThan(-1);
-    expect(decline.indexOf('performEndCall();')).toBeLessThan(decline.indexOf("executeSendRef.current('__CALL_DECLINE__'"));
+    expect(decline.indexOf('performEndCall();')).toBeLessThan(decline.indexOf("executeSendRef.current(said"));
   });
   it('a hang-up is said on the call itself, unless the other side ended it', () => {
     const end = between('const performEndCall = useCallback', 'const sendDirectHangupRef');

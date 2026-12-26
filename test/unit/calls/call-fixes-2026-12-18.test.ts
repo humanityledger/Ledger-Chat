@@ -23,7 +23,8 @@ describe('B34, B35: a signal from an earlier call never touches this one', () =>
     expect(signalBelongsToCall(began, 0)).toBe(true); // no call on record: the older rules decide
   });
   it('the stream checks it before a hang-up ends a call or an answer silences a ring', () => {
-    expect(ui).toContain('signalBelongsToCall(sentAtNs, callBeganAtRef.current, SIGNAL_SKEW_CROSS_DEVICE_MS)) {');
+    expect(ui).toContain('signalBelongsToCall(sentAtNs, callBeganAtRef.current, SIGNAL_SKEW_CROSS_DEVICE_MS)');
+    expect(ui).toMatch(/fromCallPeer && !earlier && age > -120000/); // by its name first (lib/calls/call-ids.ts)
     expect(ui).toContain('signalBelongsToCall(sentAtNs, callBeganAtRef.current, isCallerRef.current ? SIGNAL_SKEW_CROSS_DEVICE_MS : SIGNAL_SKEW_SAME_CLOCK_MS)');
   });
 });
@@ -105,7 +106,7 @@ describe('B01-B10: starting and answering', () => {
     expect(branch).not.toContain("setCallState('active')");
   });
   it('B07, B08, B33', () => {
-    expect(start).toContain("executeSendRef.current?.('__CALL_HANGUP__', { to: targetPeer })");
+    expect(start).toContain("executeSendRef.current?.(callEndText('hangup', callIdRef.current), { to: targetPeer })");
     expect(answer).toContain('const myStableId = myPeerIdRef.current || derivePeerId(address!);');
     expect(start).not.toContain('tr("Ringing")');
   });

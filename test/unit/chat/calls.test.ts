@@ -191,7 +191,7 @@ describe('call resume: network changes and voice → video', () => {
     // Hanging up forgets the connection before closing it, so its close is not read as a loss.
     expect(chat).toMatch(/activeConnectionRef\.current = null;\s*callStateRef\.current = 'idle';\s*stopReconnectRef\.current\(\);/);
     // The deadline ends the call on both sides.
-    expect(chat).toMatch(/toast\.error\('The call lost its connection\.'\);\s*sendDirectHangupRef\.current\(\); executeSendRef\.current\?\.\('__CALL_HANGUP__', \{ to: callPeerAddrRef\.current \|\| undefined \}\)/);
+    expect(chat).toMatch(/toast\.error\('The call lost its connection\.'\);\s*sendDirectHangupRef\.current\(\); executeSendRef\.current\?\.\(callEndText\('hangup', callIdRef\.current\), \{ to: callPeerAddrRef\.current \|\| undefined \}\)/);
   });
 
   it('the signalling socket dropping during a call never destroys the peer (it would end the call)', () => {
@@ -203,7 +203,7 @@ describe('call resume: network changes and voice → video', () => {
     // The stream arrives before the path does (ICE): it is taken only when there is one (24 Dec 2026).
     expect(chat).toMatch(/if \(opts\.resume && activeConnectionRef\.current !== conn\) \{\s*if \(callStateRef\.current !== 'active'\) return;\s*adoptConnectionRef\.current\(conn\);/);
     expect(chat).toMatch(/if \(opts\.resume\) conn\.on\('close', whenUp\(conn\.peerConnection, take\)\); else take\(\);/);
-    expect(chat).toMatch(/if \(isResumeMeta\(connection\.metadata\)\) \{\s*if \(!acceptResume\(/);
+    expect(chat).toMatch(/if \(isResumeMeta\(connection\.metadata\)\) \{\s*if \(ofAnotherCall\(connection\) \|\| !acceptResume\(/);
     expect(chat).toMatch(/connection\.answer\(localStreamRef\.current!, CALL_SDP\);\s*wireCallRef\.current\(connection, \{ resume: true \}\);/);
   });
 

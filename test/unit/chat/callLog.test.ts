@@ -81,3 +81,18 @@ describe('deriveCallLog', () => {
     expect(decodeCallEntry('hello')).toBeNull();
   });
 });
+
+describe('both called at the same moment (26 Dec 2026)', () => {
+  const at = (id: string, content: string, sentAtMs: number, fromMe: boolean) => ({ id, content, sentAtMs, fromMe });
+  const crossed = [at('a', '__CALL_OFFER__:ledger1:audio:call-of-ana', 1_000, true), at('b', '__CALL_OFFER__:ledger2:audio:call-of-bruno', 1_400, false)];
+  it('is one call, whoever answered', () => {
+    for (const mine of [true, false]) {
+      const log = deriveCallLog([...crossed, at('c', '__CALL_ANSWER__:ledger1:call-of-ana', 2_000, mine), at('d', '__CALL_HANGUP__:call-of-ana', 12_000, true)], 60_000);
+      expect(log.map((x) => [x.status, x.durationSec])).toEqual([['answered', 10]]);
+    }
+  });
+  it('a call back a while later is another call', () => {
+    const log = deriveCallLog([crossed[0], at('b', '__CALL_OFFER__:ledger2:audio', 9_000, false), at('c', '__CALL_ANSWER__:ledger1', 10_000, true)], 11_000);
+    expect(log.map((x) => x.status)).toEqual(['missed', 'ongoing']);
+  });
+});

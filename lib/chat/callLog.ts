@@ -21,6 +21,8 @@ export type CallStatus = 'ringing' | 'ongoing' | 'answered' | 'missed' | 'declin
 
 /** A caller who hangs up before this, unanswered, cancelled the call; the caller's own no-answer timer fires at 45 s. */
 export const CANCEL_BEFORE_MS = 40_000;
+/** Two offers this close, one from each person, are the two of them calling at once. */
+export const CROSSED_MS = 3_000;
 
 export interface CallSignal {
   id: string;
@@ -72,6 +74,7 @@ export function deriveCallLog(signals: CallSignal[], now = Date.now()): CallEntr
 
   const entries: CallEntry[] = [];
   let open: CallEntry | null = null;
+  let crossed = false;
 
   const close = (e: CallEntry) => {
     if (e.status === 'ringing' || e.status === 'ongoing') {
@@ -98,6 +101,9 @@ export function deriveCallLog(signals: CallSignal[], now = Date.now()): CallEntr
     // One reader for every shape of signal (L15): a call id or a version at the end changes nothing.
     const t = parseCallSignal(c)?.type;
     if (t === 'offer') {
+      // Both called at the same moment: one call, not a missed one and another (26 Dec 2026).
+      if (open && open.status === 'ringing' && open.callerIsMe !== s.fromMe && s.sentAtMs - open.startedAtMs < CROSSED_MS && !crossed) { crossed = true; continue; }
+      crossed = false;
       // L14: a new offer means the previous call is over, even if its end signal never arrived.
       // Left to close() it stayed "Call in progress" for four hours, next to the new call.
       if (open) supersede(open, s.sentAtMs);
@@ -115,7 +121,7 @@ export function deriveCallLog(signals: CallSignal[], now = Date.now()): CallEntr
 
     if (t === 'answer') {
       // Only the callee answers; the first answer wins (another device may answer too).
-      if (s.fromMe !== open.callerIsMe && open.answeredAtMs == null && open.status === 'ringing') {
+      if ((crossed || s.fromMe !== open.callerIsMe) && open.answeredAtMs == null && open.status === 'ringing') {
         open.answeredAtMs = s.sentAtMs;
         open.status = 'ongoing';
       }
