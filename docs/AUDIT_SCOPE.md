@@ -135,7 +135,7 @@ The following are explicitly excluded from this audit:
 | Item | Rationale |
 |---|---|
 | Transport metadata (IP addresses, timing) | Out of threat model per PROTOCOL_SPEC §6 |
-| Quantum-resistant cryptography | Hybrid ML-KEM-768 key exchange on the connection to ledgerchat.org and in XMTP Welcome messages only. `lib/crypto/ml-kem` (ML-KEM-768 from FIPS 203) is in scope for review and protects no data yet. Programme: /docs/post-quantum |
+| Quantum-resistant cryptography | Hybrid ML-KEM-768 key exchange on the connection to ledgerchat.org, in XMTP Welcome messages and, since 24 December 2026, when a device is added or a computer is linked (`lib/crypto/hybrid-seal.ts`: X-Wing and P-256 together). That last one uses our own `lib/crypto/ml-kem` (ML-KEM-768 from FIPS 203), which is in scope for review and has had none from outside. Programme: /docs/post-quantum |
 | Third-party XMTP SDK internals | Covered by XMTP's own audit program |
 | WalletConnect / Reown infrastructure | Third-party; not in protocol control |
 | Next.js framework internals | Framework vendor responsibility |

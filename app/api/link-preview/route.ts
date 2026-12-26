@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readHtmlHead } from '@/lib/security/htmlHead';
 import { fetchPublicUrl, PublicFetchError } from '@/lib/security/publicFetch';
 import { validateUrlForFetch } from '@/lib/security/ssrfGuard';
-import { checkRateLimit, getClientIP, retryAfter } from '@/lib/security/rateLimiter';
+import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 
 /**

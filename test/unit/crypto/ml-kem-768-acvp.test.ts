@@ -2,8 +2,8 @@
  * ML-KEM-768 (lib/crypto/ml-kem) against NIST's own ACVP vectors for FIPS 203 (4 Dec 2026), in
  * addition to the OpenSSL cross-check (ml-kem-768.test.ts): key generation from (d, z),
  * deterministic encapsulation from m, decapsulation including implicit rejection, and the §7.2 /
- * §7.3 input checks. Passing these is necessary, not sufficient: the implementation still protects
- * no data until an external cryptographic review (lib/security/post-quantum.ts, phase 1).
+ * §7.3 input checks. Passing these is necessary, not sufficient: nobody outside has reviewed it, so it
+ * is only used together with X25519 and P-256 (docs/ADR/010-una-sola-ml-kem.md).
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';

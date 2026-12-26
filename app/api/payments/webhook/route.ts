@@ -146,8 +146,8 @@ export async function POST(req: NextRequest) {
                 
                 // Clear Redis cache on downgrade
                 try {
-                    const { redisClient } = await import('@/lib/redis/client');
-                    await redisClient.del(`tier:${subUserId}`);
+                    const { safeRedisDel } = await import('@/lib/redis/client');
+                    await safeRedisDel(`tier:${subUserId}`);
                 } catch(e) {}
             }
             break;

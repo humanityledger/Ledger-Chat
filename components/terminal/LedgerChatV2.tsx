@@ -70,7 +70,7 @@ import { syncCommunitiesMlsMembership } from '@/lib/communities/mls';
 import { JoinRequestSentSheet, requestedCommunityName } from '@/components/communities/JoinRequestSentSheet';
 import { completeSessionHandshake } from '@/lib/scan/sessionHandshake';
 import { PadlockLoader } from '@/components/terminal/PadlockLoader';
-import { INIT_ERROR, initErrorKind } from '@/lib/chat/init-errors';
+import { engineErrorText, INIT_ERROR, initErrorKind, passkeyClosed } from '@/lib/chat/init-errors';
 import { HLLogo } from '@/components/shared/HLLogo';
 import { TuringShieldGate } from '@/components/auth/TuringShieldGate';
 import type { ChatClient as Client } from '@/lib/xmtp/contract';
@@ -155,6 +155,7 @@ import { isBubbleStyleId } from '@/lib/chat/bubbleStyles';
 import { resolveWallpaper } from '@/lib/chat/wallpapers';
 import { StickerSceneHost } from '@/components/chat/StickerSceneHost';
 import { useT } from '@/lib/i18n/client';
+import { serverWords } from '@/lib/i18n/server-words';
 import { previewWords } from '@/lib/i18n/preview';
 import { moneyInApp } from '@/lib/edition/play';
 import { isMoneyMessage } from '@/lib/edition/money-messages';
@@ -233,7 +234,7 @@ import { commandMenu, parseComposerCommand, type ComposerCommandId } from '@/lib
 import { SHARE_ADDRESS_EVENT, buildAddressRequest } from '@/lib/payments/address-request';
 import { AGENT_REPLY_EVENT, type AgentReplyDetail } from '@/lib/agents/linked-agents';
 import { usePushNotifications } from '@/lib/push/usePushNotifications';
-import { getSelfLink, remoteSign, RemoteSignError } from '@/lib/link/channel';
+import { getSelfLink, remoteSign, RemoteSignError, remoteSignText } from '@/lib/link/channel';
 import type { ExpressionTab } from '@/components/chat/ExpressionPicker';
 import { LinkedDeviceApprover } from '@/components/link/LinkedDeviceApprover';
 import { HistoryRequestSheet } from '@/components/link/HistoryRequestSheet';
@@ -781,7 +782,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           } else if (data.code === 'LINK_EXPIRED') {
             toast.error(tr("This invite link has expired or was revoked."));
           } else {
-            toast.error(data.error || tr("Could not join this community."));
+            toast.error(serverWords(data.error, tr("Could not join this community."), tr));
           }
         } catch {
           toast.error(tr("Could not join. Check your connection and try again."));
@@ -2698,7 +2699,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     redeemPendingInvite().then(r => {
       if (!r) return;
       if (r.ok) toast.success(tr("Invite accepted. You can now write to {who}.", { who: formatAddress(r.issuer || '') }));
-      else toast.error(r.error || tr("This invite could not be used."));
+      else toast.error(serverWords(r.error, tr("This invite could not be used."), tr));
     }).catch(() => {});
   }, [effectiveAddress]);
   /** True when this peer's contact must be held (shield on, stranger); records it in Requests. */
@@ -6029,7 +6030,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             toast.message(tr("Approve on your phone"), { description: tr("Open Ledger Chat on your phone and tap Approve. If your account uses a wallet, accept the signature request in your wallet app and come back to Ledger Chat."), duration: 20_000 });
             return await remoteSign({ kind: 'xmtp', message: text }, { wallet: address });
           } catch (e: any) {
-            if (e instanceof RemoteSignError) throw new Error(e.message);
+            if (e instanceof RemoteSignError) throw Object.assign(new Error(remoteSignText(e.message)), { name: 'RemoteSignError' });
             throw e;
           } finally {
             setIsWaitingForSignature(false);
@@ -6155,7 +6156,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         const errorMsg = err?.message || '';
         // "…on your phone" / "Your phone…": a linked computer's request was declined or timed out (lib/link/channel.ts).
         const isReject = err?.code === 4001 || errorMsg.toLowerCase().includes('reject') || errorMsg.toLowerCase().includes('deny')
-          || /on your phone|your phone did not|unlinked from your phone|not linked to your phone/i.test(errorMsg);
+          || err?.name === 'RemoteSignError' || passkeyClosed(err);
 
         // Another window holds the messages: said once, and tried again by itself (the effect below).
         if (err?.name === 'XmtpDbBusyError') {
@@ -6169,7 +6170,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
 
         // Immediately stop retrying if user actively rejected the prompt
         if (isReject) {
-          setInitError(/phone/i.test(errorMsg) ? errorMsg : tr(INIT_ERROR.signatureDeclined));
+          setInitError(tr(err?.name === 'RemoteSignError' ? errorMsg : passkeyClosed(err) ? INIT_ERROR.passkeyClosed : INIT_ERROR.signatureDeclined));
           setIsInitializing(false);
           initInFlight.current = false;
           return;
@@ -6205,7 +6206,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           } else if (errorMsg.includes('WASM') || errorMsg.includes('wasm')) {
             setInitError(tr(INIT_ERROR.engineBlocked));
           } else {
-            setInitError(tr(INIT_ERROR.generic, { value: errorMsg.slice(0, 80) || tr("unknown error") }));
+            setInitError(tr(engineErrorText(errorMsg)));
           }
           setIsInitializing(false);
           initInFlight.current = false;

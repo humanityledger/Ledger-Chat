@@ -67,6 +67,7 @@ import { alreadySent, loadQueuedPosts, saveQueuedPosts } from '@/lib/communities
 import { askFailureOf, joinAnswer, joinStatus, JOIN_HINT_MS, type AnswerReport, type AskFailure } from '@/lib/communities/join-status';
 import { GROUP_NOT_REACHABLE, resolveGroupForClient } from '@/lib/xmtp/groups';
 import { useT } from '@/lib/i18n/client';
+import { knownWords, serverWords } from '@/lib/i18n/server-words';
 import { channelKey, firstUnreadId, isNearBottom, loadDraft, newestTime, onNewPosts, readLastRead, saveDraft, writeLastRead } from '@/lib/communities/reading';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { AVATAR_RADIUS, UserAvatar, isWalletAddress } from '@/components/chat/UserAvatar';
@@ -212,11 +213,14 @@ export function whenLabel(t: string | number | undefined, tr: (key: string, vars
 /** A sentence for a refused post, from the server's status. */
 export function sendFailure(status: number | null, serverError?: string): string {
   if (status === null) return 'Not sent. This device could not reach the server. Check your connection and try again.';
+  // The server knows better why: photos turned off here, too many links. The one about slow mode carries a number that is not kept.
+  const known = knownWords(serverError);
+  if (known && status !== 401) return known.includes('{') ? 'You are sending messages too fast. Wait a moment.' : known;
   if (status === 403) return 'Not sent. You are not a member of this community yet. Join it first, then write here.';
   if (status === 413) return 'Not sent. This post is too long. Make it shorter and try again.';
   if (status === 410) return 'Not sent. This community does not accept posts on our server.';
   if (status === 401) return 'Not sent. You are signed out. Sign in again, then try again.';
-  return `Not sent. ${serverError && serverError.length < 120 ? serverError.replace(/\.?$/, '.') : 'Something went wrong on the server.'} Try again.`;
+  return 'Not sent. Something went wrong on the server. Try again.';
 }
 
 /** 0x1234…abcd: enough to tell two wallets apart at a glance. */
@@ -687,7 +691,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok && d?.code !== 'ALREADY_MEMBER' && d?.status !== 'ALREADY_MEMBER') {
-        toast.error(tr(d?.error || 'Could not join'));
+        toast.error(serverWords(d?.error, tr('Could not join'), tr));
         return;
       }
       await fetchCommunity();
@@ -1450,7 +1454,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
     setRecreateError(null);
     try {
       const r = await restoreChannelGroup({ client: xmtpClient, communityId, oldGroupId: mlsGroup, me, headers, fetchImpl: f });
-      if (!r.ok) { setRecreateError(r.error); return; }
+      if (!r.ok) { setRecreateError(tr(r.error)); return; }
       reportSyncCode('join_recreated');
       if (r.restored) toast.success(tr('The channel was restored. Every member can post again.'));
       await fetchCommunity();
@@ -1486,7 +1490,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       });
       const d = await res.json().catch(() => ({}));
       if (res.ok && d?.ok) toast.success(tr("Pin added. You find it in Manage."));
-      else toast.error(typeof d?.error === 'string' ? d.error : tr("The pin was not added. Try again."));
+      else toast.error(serverWords(d?.error, tr("The pin was not added. Try again."), tr));
     } catch {
       toast.error(tr("This device could not reach the server. Check your connection and try again."));
     }
@@ -1499,7 +1503,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
         body: JSON.stringify({ content: msg, clientId: `c-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`, ...(activeChannel ? { channelId: activeChannel.id } : {}) }),
       });
       const d = await res.json().catch(() => ({}));
-      if (!res.ok || !d?.post?.id) { toast.error(typeof d?.error === 'string' ? tr(d.error, { seconds: d.waitSec ?? 0 }) : tr("Not sent. Try again.")); return; }
+      if (!res.ok || !d?.post?.id) { toast.error(serverWords(d?.error, tr("Not sent. Try again."), tr, { seconds: d?.waitSec ?? 0 })); return; }
       lastWrite.current = Date.now();
       setRawMsgs((prev) => (prev.some((m) => m.id === d.post.id) ? prev : [...prev, { id: d.post.id, content: d.post.content, authorAddress: d.post.authorAddress, createdAt: time(d.post) }]));
     } catch {
@@ -1511,7 +1515,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
       const res = await f(`/api/chat/communities/${encodeURIComponent(communityId)}/posts?postId=${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'include', headers });
       if (res.ok || res.status === 404) { lastWrite.current = Date.now(); setPosts((prev) => prev.filter((p) => p.id !== id)); toast.success(tr("Post deleted for everyone.")); return; }
       const d = await res.json().catch(() => ({}));
-      toast.error(typeof d?.error === 'string' ? tr(d.error) : tr("The post was not deleted. Try again."));
+      toast.error(serverWords(d?.error, tr("The post was not deleted. Try again."), tr));
     } catch {
       toast.error(tr("This device could not reach the server. Check your connection and try again."));
     }
@@ -1825,7 +1829,7 @@ export function CommunityReader({ communityId, myAddress, nameFor, onBack, onMan
                 {p.state === 'queued' && <p className="text-[16px] mt-2" style={{ color: INK_SOFT }} role="status" data-testid="queued-status">{openOn ? tr("Waiting for a connection. It is sent when you are back online.") : tr(access.queued)} {typeof indexedDB === 'undefined' ? tr("Keep this tab open until it is sent.") : tr("It is kept on this device until then.")}</p>}
                 {p.state === 'failed' && (
                   <div className="mt-2" role="alert">
-                    <p className="text-[17px] font-semibold leading-snug" style={{ color: DANGER }}>{p.error}</p>
+                    <p className="text-[17px] font-semibold leading-snug" style={{ color: DANGER }}>{p.error ? tr(p.error) : null}</p>
                     <div className="flex flex-wrap gap-2 mt-2">
                       <button type="button" onClick={() => submit(text, p.id)} className={`${btn} bg-[#141900] lg-ink text-white hover:bg-[#292e17]`}>{tr("Try again")}</button>
                       <button type="button" onClick={() => dismiss(p.id)} className={`${btn} lg-pill rounded-full`} style={{ color: INK }}>{tr("Remove")}</button>

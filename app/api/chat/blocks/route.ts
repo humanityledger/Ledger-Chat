@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { listOwnBlocks, normalizePeer, setServerBlock } from '@/lib/chat/blockFirewall';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +17,7 @@ async function change(req: NextRequest, blocked: boolean) {
   const auth = await requireWallet(req);
   if (auth.errorResponse) return auth.errorResponse;
   const rl = await checkRateLimit(auth.walletAddress, { max: 60, windowSec: 60, prefix: 'rl:chat-blocks' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: retryAfter(rl) });
   const body = await req.json().catch(() => null);
   const peer = normalizePeer(body?.peer);
   if (!peer || peer === auth.walletAddress) return NextResponse.json({ error: 'Invalid peer' }, { status: 400 });

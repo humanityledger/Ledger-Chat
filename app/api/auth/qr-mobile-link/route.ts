@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { mintJWT } from '@/lib/jwt';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { QR_TTL_SEC, QR_UUID_RE, qrClaimKey, qrEphKey, qrSessionKey, readKey, setFor, setOnce } from '@/lib/security/qrLogin';
 import { callerSession } from '@/lib/auth/linkedSession';
 import { DEVICE_ID_RE } from '@/lib/auth/linkedDevices';
@@ -48,7 +49,7 @@ export async function POST(req: NextRequest) {
     }
 
     const rl = await checkRateLimit(wallet, { max: 10, windowSec: 600, prefix: 'rl:qr-link' });
-    if (!rl.allowed) return NextResponse.json({ error: 'Too many attempts. Try again in a few minutes.' }, { status: 429 });
+    if (!rl.allowed) return NextResponse.json({ error: 'Too many attempts. Try again in a few minutes.' }, { status: 429, headers: retryAfter(rl) });
 
     const { body, refused } = await readJson<any>(req, { allowEmpty: true });
     if (refused) return refused;

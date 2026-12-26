@@ -87,7 +87,7 @@ async function settle(mode: ChipMode, c: Extract<Checked, { ok: true }>, wallet:
   if (!mine && mode !== 'on') return fail(403, 'NOT_VERIFIED');
   const isNew = !mine && !(await bindingFor(docKey, personKey));
   // The brake of an incident stops new people here as well (lib/personhood/new-count.ts).
-  if (isNew && !(await newVerificationGate(dailyNewMax()))) return fail(429, 'NEW_PAUSED');
+  if (isNew && !(await newVerificationGate(dailyNewMax()))) return fail(429, 'NEW_PAUSED', {}, { 'Retry-After': '3600' });
   const out = await bindPerson(wallet, docKey, personKey, null, { method: 'chip', facematch: false, alsoDocKeys });
   if (!out.ok) return fail(out.code === 'CHECK_UNAVAILABLE' ? 503 : 409, out.code, out.otherWallet ? { otherWallet: out.otherWallet } : {});
   if (isNew && !out.already) await countNewVerification();

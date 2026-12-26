@@ -11,7 +11,8 @@
  *     ciphersuite name (XWING_MLKEM_768).
  *  3. device-keys: our own ML-KEM-768 (lib/crypto/ml-kem), under X-Wing when a device is added or a
  *     computer is linked, still agrees with OpenSSL's in both directions, and still disagrees when a
- *     ciphertext is altered. Two implementations written apart are the check we have instead of a review.
+ *     ciphertext is altered; and with @noble/post-quantum's, byte by byte, on 2,000 new keys. Three implementations
+ *     written apart are the check we have instead of a review (docs/ADR/010-una-sola-ml-kem.md).
  *
  * And, before anybody depends on them, the signatures of ADR 009 (24 Dec 2026, off): ML-DSA-65 and 87 and
  * SLH-DSA-SHA2-256s of @noble/post-quantum against OpenSSL's, both ways, altered and for another purpose.
@@ -75,6 +76,23 @@ export async function mlKemAgainstOpenSsl(ours, rounds = 25) {
   return out;
 }
 
+/** Our ML-KEM-768 against another library's (`theirs`: noble's ml_kem768). Counts the rounds where anything differs, or an altered ciphertext is accepted. */
+export function mlKemAgainstNoble(ours, theirs, rounds = 2000) {
+  const same = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)) === 0;
+  let different = 0;
+  for (let i = 0; i < rounds; i++) {
+    const seed = new Uint8Array(crypto.randomBytes(64)), m = new Uint8Array(crypto.randomBytes(32));
+    const a = ours.keygenInternal(seed.subarray(0, 32), seed.subarray(32)), b = theirs.keygen(seed);
+    const ea = ours.encapsulateInternal(a.publicKey, m), eb = theirs.encapsulate(b.publicKey, m);
+    const bad = Uint8Array.from(ea.cipherText);
+    bad[crypto.randomInt(bad.length)] ^= 1 << crypto.randomInt(8);
+    const x = ours.mlKem768.decapsulate(bad, a.secretKey);
+    if (!same(a.publicKey, b.publicKey) || !same(a.secretKey, b.secretKey) || !same(ea.cipherText, eb.cipherText) || !same(ea.sharedSecret, eb.sharedSecret)
+      || !same(ours.mlKem768.decapsulate(ea.cipherText, a.secretKey), eb.sharedSecret) || !same(x, theirs.decapsulate(bad, b.secretKey)) || same(x, ea.sharedSecret)) different++;
+  }
+  return { different, rounds };
+}
+
 /** noble's signatures against OpenSSL's. `sizes`: length of the public key. Counts what each accepts of the other. */
 export async function signaturesAgainstOpenSsl(alg, name, publicKeyBytes, rounds) {
   const context = Buffer.from('hl/pq-reverify/v1');
@@ -116,9 +134,13 @@ async function main() {
   console.log(`xmtp-welcome: @xmtp/wasm-bindings ${pkg} X-Wing ${hit ? 'present' : 'ABSENT'}`);
   if (!hit) failures.push('xmtp-welcome: XWING_MLKEM_768 not found in @xmtp/wasm-bindings');
   try {
-    const r = await mlKemAgainstOpenSsl(await import(new URL('../../lib/crypto/ml-kem/ml-kem-768.ts', import.meta.url).href));
+    const ours = await import(new URL('../../lib/crypto/ml-kem/ml-kem-768.ts', import.meta.url).href);
+    const r = await mlKemAgainstOpenSsl(ours);
     console.log(`device-keys: ML-KEM-768 against OpenSSL, we send ${r.weSend}/${r.rounds}, we receive ${r.weReceive}/${r.rounds}, altered accepted ${r.altered}`);
     if (r.weSend !== r.rounds || r.weReceive !== r.rounds || r.altered) failures.push('device-keys: our ML-KEM-768 no longer agrees with OpenSSL');
+    const n = mlKemAgainstNoble(ours, (await import('@noble/post-quantum/ml-kem.js')).ml_kem768);
+    console.log(`device-keys: ML-KEM-768 against @noble/post-quantum, ${n.different} different in ${n.rounds}`);
+    if (n.different) failures.push('device-keys: our ML-KEM-768 no longer agrees with @noble/post-quantum');
   } catch (e) {
     failures.push(`device-keys: ${e.message}`);
   }

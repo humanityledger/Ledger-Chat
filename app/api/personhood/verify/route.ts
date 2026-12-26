@@ -28,6 +28,7 @@ import { bindingFor, bindingForWallet, bindPerson, consumeChallenge, markVerifie
 import { countNewVerification, dailyNewMax, newVerificationGate } from '@/lib/personhood/new-count';
 import { zkpassportOpenToNew } from '@/lib/document/config';
 import { signInLimited } from '@/lib/security/signInLimit';
+import { retryIn } from '@/lib/security/retryAfter';
 import { acquireVerifySlot } from '@/lib/personhood/verifyQueue';
 
 export const runtime = 'nodejs';
@@ -37,7 +38,7 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 const MAX_BODY = 2_000_000;
 
 function fail(status: number, code: string, extra: Record<string, unknown> = {}) {
-  return NextResponse.json({ verified: false, code, ...extra }, { status, headers: NO_STORE });
+  return NextResponse.json({ verified: false, code, ...extra }, { status, headers: { ...NO_STORE, ...(status === 429 ? retryIn(Number(extra.retryAfter ?? 3600)) : {}) } });
 }
 
 export async function POST(req: NextRequest) {

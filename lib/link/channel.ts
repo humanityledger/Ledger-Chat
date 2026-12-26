@@ -14,6 +14,7 @@
  * (chat), and the typed-data signature that opens the private Aztec wallet. Nothing that moves
  * money: a payment is always confirmed in the private wallet on the device that makes it.
  */
+import { knownWords } from '@/lib/i18n/server-words';
 
 export type SignKind = 'xmtp' | 'aztec';
 
@@ -112,6 +113,16 @@ export class RemoteSignError extends Error {
     this.name = 'RemoteSignError';
   }
 }
+
+/** What the computer's screen may show of it. The server's own sentence only when it is one for a person (lib/i18n/server-words.ts). */
+const ASKED = [
+  'This computer is not linked to your phone. Sign in again by scanning the QR code with Ledger Chat on your phone.',
+  'This computer was unlinked from your phone. Scan the QR code again to sign in.',
+  'You declined the request on your phone.',
+  'Your phone sent an answer this computer could not use.',
+  'Your phone did not answer in time. Open Ledger Chat on your phone and try again.',
+];
+export const remoteSignText = (message: string): string => (ASKED.includes(message) ? message : knownWords(message) ?? 'Your phone could not be reached. Try again.');
 
 /**
  * Asks the phone to sign and waits for the answer (up to `timeoutMs`). The request is sealed

@@ -21,7 +21,9 @@ const KINDS = new Set(['installation_revoked', 'installation_reconnected', 'mess
   'dm_peer_missing', 'dm_healed', 'dm_unhealed', 'publish_paused', 'receive_suppressed', 'peer_not_registered',
   // 24 Dec 2026: another window held the message database (lib/xmtp/db-lock.ts); the engine runs without
   // files; a part of the screen failed while drawing (lib/errors/report-crash.ts).
-  'db_busy', 'db_in_memory', 'render_crash']);
+  'db_busy', 'db_in_memory', 'render_crash',
+  // 26 Dec 2026: a change of the message database cut half way, finished or undone on the next opening (lib/xmtp/db-lock.ts).
+  'db_cut_change']);
 const BROWSERS = new Set(['chrome', 'safari', 'firefox', 'edge', 'other']);
 
 /** The start of a text without a word cut in half: half an id is not recognised as one, and would be written down. */

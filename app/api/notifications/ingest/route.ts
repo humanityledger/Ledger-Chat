@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { redisClient as redis } from '@/lib/redis/client';
+import { redisClient as redis, redisOnceWithin } from '@/lib/redis/client';
 import { OmnichannelAlertEvent } from '@/lib/types/alerts';
 import crypto, { createHash, timingSafeEqual } from 'crypto';
 import { getClientIP } from '@/lib/security/rateLimiter';
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
 
         // Fire-and-Forget into Redis Stream (O(1) latency)
         // Format: XADD STREAM_KEY MAXLEN ~ 100000 * data JSON_String
-        await redis.xadd(STREAM_KEY, 'MAXLEN', '~', 100000, '*', 'data', JSON.stringify(event));
+        await redisOnceWithin(() => redis.xadd(STREAM_KEY, 'MAXLEN', '~', 100000, '*', 'data', JSON.stringify(event)), 1_500);
 
         return NextResponse.json({ 
             success: true, 

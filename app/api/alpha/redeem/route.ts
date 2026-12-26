@@ -15,6 +15,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { hashInviteCode, MAX_TESTERS, normalizeInviteCode } from '@/lib/alpha/invites';
 import { distributionDecision, type ClosedAlphaEntry } from '@/lib/alpha/gate';
 import { acceptanceProblem, retainUntil } from '@/lib/alpha/rules.mjs';
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
   const pepper = process.env.ALPHA_INVITE_PEPPER || '';
   if (pepper.length < 32) return NextResponse.json({ error: 'The closed alpha is not open.' }, { status: 503, headers: NO_STORE });
   const rl = await checkRateLimit(who, { max: 5, windowSec: 3600, prefix: 'rl:alpha-redeem', countRefused: true });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many attempts. Try again in an hour.' }, { status: 429, headers: NO_STORE });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many attempts. Try again in an hour.' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(rl) } });
   let body: { code?: unknown; accept?: unknown; termsSha256?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: BAD }, { status: 400, headers: NO_STORE }); }
   const terms = { version: process.env.ALPHA_TERMS_VERSION || '', sha256: (process.env.ALPHA_TERMS_SHA256 || '').toLowerCase() };
