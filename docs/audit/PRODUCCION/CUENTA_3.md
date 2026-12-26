@@ -15,11 +15,11 @@ Revisión interna. No sustituye a una auditoría externa.
 | Bloque A · La comprobación humana saturada | Hecho en navegador, cinco idiomas a 320 px | #858 ya estaba; `test/unit/connect/crowd.dom.test.ts` | Tras publicar, mirar en Railway que tras un `http_status=429` de `/api/g8/humangate/*` llega un 200 |
 | Bloque A · Un solo `main` | Hecho, pendiente de fusionar | `scripts/ui/landmarks.mjs`: 22 páginas en dos tamaños, 44 de 44, con axe (WCAG 2.2 AA) | Repetirlo con la sesión abierta: comunidades, soporte y cartera |
 | A1 · Seguridad de los datos | Tabla hecha. Cinco filas no coinciden | `docs/play/SEGURIDAD_DE_LOS_DATOS.md` | Cambiar las filas en la consola (el operador) y quitar la IP (cuenta 2) |
-| A1 · Enlaces de Google | 5 abiertos hoy, 3 vistos en el buscador, 2 sin abrir | `docs/play/README.md` §8 | Los dos que faltan |
+| A1 · Enlaces de Google | 5 abiertos hoy, 3 vistos en el buscador, 2 sin abrir | `docs/play/README.md` §9 | Los dos que faltan |
 | A1 · Palabras de dinero en la app | 91 pantallas en cinco idiomas: solo en Términos y Privacidad, en dos avisos contra fraudes y en el nombre de un emoji | Guion en el laboratorio | Repetir tras cada cambio de texto; faltan avisos y vistas previas de enlaces |
 | A1 · Servidores a los que habla | Medido al abrir nueve pantallas | `docs/play/SEGURIDAD_DE_LOS_DATOS.md` | Medir también al llamar, buscar un GIF y ver un mapa |
 | A1 · Borrar la cuenta | Hecho con una cuenta sencilla | Ídem | Una verificada y una dueña de comunidad |
-| A1 · Pasos de la ficha, como quien revisa | Sin empezar | | Hacerlos literalmente, en inglés, con un código de prueba |
+| A1 · Pasos de la ficha, como quien revisa | Hechos al pie de la letra en inglés con un código de prueba: entrar, borrar la cuenta y encontrar bloquear, verificarse y eliminar. Uno mandaba a una pestaña que no existe | `scripts/ui/reviewer-steps.mjs`, `test/unit/edition/store-listing.test.ts` | Escribir y llamar a la cuenta de prueba: falta la red de mensajes |
 | A2 · Los primeros cinco minutos | 8 de 14 situaciones | Abajo | Situaciones 11 y 12 en el laboratorio |
 | A3 · Pantallas | Anchos 320 y 360 en la app, 360 en la web, ocho anchos en las páginas públicas. Letra al 130, 150 y 200 % y teléfono girado: 21 pantallas, 50 fallos antes, 0 ahora | `scripts/ui/text-fits.mjs`, #837; `scripts/ui/large-text.mjs`, #851 | Teclado abierto, y la letra grande en un teléfono real |
 | A4 · Accesibilidad | 14 pantallas con axe (WCAG 2.2 AA): cuatro fallos antes de #851, ninguno después | Abajo, C3-014 | Teclado solo y lector de pantalla |
@@ -32,7 +32,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | K5 · Lo que se promete | Dos frases corregidas en cinco idiomas | `test/unit/security/claims-in-every-language.test.ts` | |
 | Bloque G · Propiedades y mutantes | Regalos: 5 propiedades, 1.000.000 de llamadas, 16 de 16 mutantes. Circuito: 71 comprobaciones, cada una con su prueba negativa, 25 de 25 mutantes | `test/foundry/GiftsInvariants.t.sol`, `circuits/g8_admission/src/test.nr` | Lo mismo, más largo, en el portal, y Halmos |
 | Bloque G · BN254 | Escrito, por flujo y con fuentes hasta el 22-12-2026 | `docs/security/BN254_POR_FLUJO.md` | Las decisiones del operador, abajo |
-| A12 · Hoja del operador | Primera versión | `docs/play/HOJA_PARA_EL_TELEFONO.md` | Que la pase el operador |
+| A12 · Hoja del operador | Diez minutos y doce pasos; el resto, para otro día | `docs/play/HOJA_PARA_EL_TELEFONO.md` | Que la pase el operador |
 | A13 · Puertas | Primera versión | `PUERTAS.md` | Al día con los tres cuadernos |
 
 ## Hallazgos
@@ -44,7 +44,9 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-003 | Alto | La hoja del 1 de enero daba respuestas falsas para copiar. La primera corrección (#834) traía tres consejos malos; los encontró la revisión aparte | Arreglado, en `main` | #843 | `test/unit/ops/manuals-are-true.test.ts` mira enlaces y nombres, no lo que dice |
 | C3-004 | Medio | Un guion de mantenimiento quitaba el nombre a todas las cuentas sin documento | Arreglado, en `main` | #834 | El mismo de C3-001 |
 | C3-005 | Alto | La ayuda pide la app ZKPassport y un pasaporte para crear la cuenta. No hace falta desde el 18-12 | Arreglado, en `main` | #841 | `test/unit/i18n/docs-chat-first.test.ts` |
-| C3-006 | Alto | Se guarda la IP con la cuenta en cada cambio de ajustes, sin fecha de borrado, y la política no lo dice | Abierto | Cuenta 2 | |
+| C3-006 | Alto | Se guardaba la IP con la cuenta en cada cambio de ajustes, sin fecha de borrado, y la política no lo dice | Arreglado por la cuenta 2, en `main` | `eb34e541` | |
+| C3-040 | Medio | En privado | Abierto, zona ajena | Cuentas 1 y 2 | |
+| C3-041 | Bajo | En la app de Android, la pantalla que abre el chat pide mirar la barra de direcciones, y ahí no hay | Abierto, zona ajena | Cuenta 1 | |
 | C3-007 | Alto | Al abrir el chat, el teléfono habla con un servicio público ajeno si no está puesto el nuestro | Abierto. Falta saber qué hay en Railway | Operador y cuenta 2 | |
 | C3-008 | Alto | El formulario dice que no se usa la ubicación; el país sale de la IP | Abierto: es una fila del formulario | Operador | |
 | C3-036 | Alto | La documentación decía en cinco idiomas que la copia de los mensajes en el navegador iba cifrada con una clave propia. No va cifrada | Corregido y fusionado | #883 | `test/unit/security/local-copy-claims.test.ts` |
@@ -52,11 +54,9 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-037 | Medio | Al cerrar sesión, otra pestaña seguía con los chats y la billetera abiertos. En Firefox anterior al 126 quedaban seis almacenes, entre ellos la tarjeta de identidad y las notas | Arreglado, pendiente de fusionar | Rama `claude/c3-lo-que-queda` | `test/unit/connect/device-databases.dom.test.ts`, `signed-out-elsewhere.dom.test.ts` |
 | C3-010 | Medio | El contador de visitas por zona horaria no está en la política ni en el inventario | Abierto | Abogado | |
 | C3-011 | Alto | Con 300 kbps, 55 segundos mirando un círculo sin una palabra | Arreglado, en `main`: 4,4 s | #840 | `test/unit/connect/first-minutes.dom.test.ts` |
-claude/c3-entrada-ligera
 | C3-012 | Medio | Entrar descarga más de lo que hace falta. La pieza mayor era la ventana de las wallets (393 KB), y la segunda, `ethers` (209 KB), que solo usa quien guarda aquí una clave antigua. Las bajaba todo el mundo, también quien entra con llave | Las dos, solo para quien las pide: en `main` (#884). La entrada baja de 1,94 a 1,13 MB, y con 300 kbps del toque al chat dibujado pasan 48 s, y no 69. Y abrir la entrada ya no avisa a Reown | #884 | `test/unit/privacy/chat-outside-servers.dom.test.ts` |
 
 | C3-035 | Alto | Con 300 kbps, los botones de entrar se veían a los 3,6 s y no respondían hasta pasados otros 32: veinte toques seguidos sin ninguna señal. A quien ya tenía cuenta se le ofrecía primero crear otra | Arreglado y fusionado | #882 | `test/unit/connect/first-press.dom.test.ts` |
-main
 | C3-013 | Medio | Si no se crea la llave, un mensaje que desaparece y nada sobre qué falta | Arreglado, en `main` | #840 | El mismo de C3-011 |
 | C3-031 | Alto | Con mucha gente entrando a la vez, la comprobación decía «revisa tu conexión» y se paraba. A quien revisa para Google le decía que su código no valía | Arreglado, en `main` | #867 | `test/unit/connect/crowd.dom.test.ts` |
 | C3-032 | Medio | «Saltar al contenido principal» no llevaba a ningún sitio en todas las páginas menos dos, y 25 páginas tenían una región principal dentro de otra | Arreglado y fusionado | Rama `claude/c3-un-solo-principal` | `test/unit/ui/one-main.dom.test.ts` |
@@ -119,6 +119,8 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 
 - C3-022, cinco textos que son falsos para quien no se ha verificado: `components/terminal/PadlockLoader.tsx:282` («Verified with ZKPassport»; propongo «Opens with your passkey»), `components/link/LinkedDevicesPanel.tsx:148`, `LinkComputerScanner.tsx:251`, `PhoneLinkQr.tsx:124` y `PhoneLinkScreen.tsx:34` (basta quitar «verified with ZKPassport»).
 - C3-017: que la pantalla «We could not open your channel» no enseñe el error interno. Está en `components/terminal/`.
+- C3-041: `components/terminal/PadlockLoader.tsx:361`, «Check that the address bar reads ledgerchat.org». En la app de Android no hay barra: que no salga cuando `openedByApp`.
+- C3-040, en privado: el detalle lo da el operador.
 - C3-027, tres sitios que enseñan la frase del servidor tal cual: `LedgerChatV2.tsx:781` y `:2698`, y `components/communities/MemberSheet.tsx:92`. Con #852, basta `serverWords(d?.error, t('…'), t)`.
 - C3-030 toca `components/link/LinkedDeviceApprover.tsx` y añade `lib/link/known-asks.ts`. El teléfono contesta solo a las tres peticiones que conoce, palabra por palabra. **Antes de pasar a SDK 8**, si cambia el texto que se firma, ese archivo tiene que aprender el nuevo; si no, no se podrá vincular ningún ordenador.
 - La pantalla del cambio de red que me pedís: la hago en cuanto estén el texto y los datos de M7.
@@ -128,17 +130,20 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 ## Pido a la cuenta 2
 
 - `lib/security/signInLimit.ts:46`: en `/api/g8/humangate/verify`, si se rechaza por la dirección, la marca de esa comprobación (`c`, una por minuto) ya está puesta. Al repetir la misma respuesta pasado el `Retry-After`, choca con su propia marca y espera 60 s más. Que la marca se quite, o no se ponga, cuando el rechazo es por la dirección. Prueba que debe pasar: con la dirección llena, un 429 con `Retry-After: 1`, y la misma respuesta un segundo después de vaciarse contesta 200. Hoy la página lo esquiva pidiendo una comprobación nueva, y la persona tiene que seguir la luz otra vez.
-- C3-006: quitar `ipAddress` de `app/api/user/settings/route.ts:155` y borrar las que ya hay. Prueba que debe pasar: tras un `PUT`, ninguna fila de `AuditLog` tiene IP. Con cientos de miles de personas, esa tabla crece una fila por cada ajuste y no tiene regla de borrado en `lib/ops/retention.ts`.
+- `middleware.ts:458`: la política de seguridad deja cargar guiones de `https://js.stripe.com`, y ninguna página los usa (Stripe solo está en el servidor). Quitarlo. Prueba que debe pasar: `script-src` no nombra ningún otro servidor.
 - `system_handshake` y `wallet-auth` (`app/api/siwe/verify/route.ts:293` y `:294`): quitarlas. Llevan la dirección y las leen los guiones.
 - C3-007: nuestro servidor de señal para las llamadas, y `NEXT_PUBLIC_PEERJS_HOST` puesto.
+- C3-040, en privado: el detalle lo da el operador.
 - Añadir `scripts/ui/text-fits.mjs` y, con #851, `scripts/ui/large-text.mjs` al flujo de capturas.
 - `lib/g8/hash.ts` (la entrada con prueba, apagada): `sanctionRoot` deja fuera sin decirlo el país número 17, `merkleRoot` toma el puesto 2^32 por el 0, y `leafHash` acepta números que el circuito rechaza. Que falle con un error. `lib/aztec/credential-tree.ts` ya lo hace, y los límites están en `test/unit/security/commitment-vectors.test.ts`.
 
 ## Pido al operador
 
-- ¿Está puesta `NEXT_PUBLIC_PEERJS_HOST` en Railway?
+- `NEXT_PUBLIC_PEERJS_HOST` no está puesta en Railway (lo vio la cuenta 2). Mientras siga así, el formulario de Google tiene que decir que se comparte un identificador.
 - Los modelos y versiones de los aparatos con los que ya ha probado, y desde qué día están apuntadas las 12 personas.
-- Cambiar en la consola las filas C3-008 y C3-009, después de leerlas.
+- Cambiar en la consola cuatro filas de «Seguridad de los datos» y el texto para quien revisa. Qué se marca en cada una: `docs/play/SEGURIDAD_DE_LOS_DATOS.md`; el texto, en `docs/play/README.md` §4.
+- La cuenta de demostración: `docs/design/CUENTA_DE_DEMOSTRACION.md`, tres preguntas al final.
+- Desde abril de 2027 Google pide que la sesión vuelva sola al cambiar de teléfono, y nuestra llave no lo cumple. Preguntar a Google si toca a una app como la nuestra.
 - Si su segunda cuenta del piloto de Oxide no está verificada, desde el 1 de enero deja de ver ese dinero (0,2 DAI) hasta que se verifique: la ruta que lo decide pide el documento.
 - Pasar la hoja del teléfono.
 - C3-028: decidir si la tarjeta de identidad se adapta a la letra al 200 %. Es una superficie protegida y no la he tocado.

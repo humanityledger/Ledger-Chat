@@ -8,11 +8,24 @@
 
 | Id | Formulario (`README.md` §4) | Política | Código | Qué hacer |
 |---|---|---|---|---|
-| C3-006 | No nombra la IP | La IP solo en los contadores de límites, minutos, y en los registros del alojamiento | Cada vez que alguien cambia un ajuste, `app/api/user/settings/route.ts:155` guarda una fila en `AuditLog` con la cuenta **y la IP**, sin fecha de borrado | Que el código no guarde la IP. Pedido a la cuenta 2. Con eso, formulario y política quedan bien |
+| C3-006 | No nombra la IP | La IP solo en los contadores de límites, minutos, y en los registros del alojamiento | Arreglado el 25-12-2026 por la cuenta 2: `app/api/user/settings/route.ts` ya no guarda la IP en `AuditLog` | Nada |
 | C3-007 | «No se comparte con terceros» | PeerJS, para «montar y retransmitir llamadas» | Sin `NEXT_PUBLIC_PEERJS_HOST`, cada vez que se abre el chat, haya o no llamada, el teléfono se conecta a `0.peerjs.com`, un servicio público ajeno, con los 10 primeros caracteres de la dirección (`lib/calls/media.ts:317`) | Poner nuestro servidor antes de publicar. Si no, el formulario tiene que decir que se comparte un identificador |
 | C3-008 | «Ubicación: no» | No lo dice | El servidor lee el país que Cloudflare deduce de la IP para abrir o cerrar la app (`lib/security/geoPolicy.ts:122`). No lo guarda | Google pide declarar la ubicación aproximada aunque salga de la IP, y también lo efímero. Propuesta: «Ubicación aproximada · Sí, efímera · Obligatoria · Cumplimiento y seguridad» |
 | C3-009 | «Otros datos personales»: solo efímero | Dos huellas del documento y de la persona, que se conservan tras borrar la cuenta | Igual que la política (`lib/personhood/keys.ts`) | Cambiar la fila: «Sí, no efímero, opcional · Prevención del fraude y cuenta». La fecha de nacimiento y la nacionalidad sí son efímeras; las huellas no |
 | C3-010 | No lo dice | «No usamos analítica» | Cada carga del chat suma uno al contador del día, con la zona horaria del teléfono (`lib/stats/useVisitBeacon.ts`). Sin cuenta, sin IP y sin identificador | No es un perfil, pero es una medida de uso. Decirlo en el inventario y en la política, y añadir «Análisis» a «Interacciones con la app» |
+
+## Qué marcar en la consola, fila a fila
+
+En Play Console: **Contenido de la aplicación › Seguridad de los datos › Gestionar › Tipos de datos**. Lo demás del formulario, como está en `README.md` §4. Son cuatro filas, y al final se guarda y se envía.
+
+| Id | Fila de la consola | Qué se marca | Con qué texto se comprueba después |
+|---|---|---|---|
+| C3-007 | Datos personales › **IDs de usuario** | Recogidos: **sí**. Compartidos: **sí**, mientras `NEXT_PUBLIC_PEERJS_HOST` no esté en Railway. Efímeros: no. Obligatorios: sí. Para qué se recogen: funciones de la aplicación, gestión de la cuenta, prevención del fraude y seguridad. Para qué se comparten: funciones de la aplicación | La ficha dirá «Se pueden compartir: IDs de usuario». El día que las llamadas pasen por nuestro servidor, se quita |
+| C3-008 | Ubicación › **Ubicación aproximada** | Recogida: **sí**. Compartida: no. Efímera: **sí**. Obligatoria: sí. Para qué: prevención del fraude, seguridad y cumplimiento. La ubicación exacta, no | La ficha puede no enseñarla, por ser efímera |
+| C3-009 | Datos personales › **Otra información** | Recogida: sí. Compartida: no. Efímera: **no**. Obligatoria: no, la persona elige verificarse. Para qué: gestión de la cuenta, prevención del fraude y seguridad | La política dice lo mismo: las dos huellas se conservan después de borrar la cuenta |
+| C3-010 | Actividad en la aplicación › **Interacciones con la aplicación** | A lo que ya hay, añadir **Estadísticas** | |
+
+La fila C3-008: Google cuenta como ubicación aproximada la que se deduce de la IP. Una copia antigua de su ayuda decía que, si es efímera, no hace falta ponerla; la de hoy no lo dice. Marcarla como efímera es verdad en los dos casos.
 
 ## Lo que sí coincide
 

@@ -48,14 +48,18 @@ Contestados con el código delante. Si el código cambia, cambian.
 > 1. Use a device with Chrome up to date, a Google account and a screen lock (the account is a passkey).
 > 2. Open the app and tap "Create my account". A short "human presence" check appears. To skip it, tap "I review this app and have a code" and type [CODE].
 > 3. Confirm with the screen lock when Android asks. If it asks a second time, confirm again. The chat opens.
-> 4. To try a conversation and a call, search for the username @[REVIEW USERNAME] and write to it. It is our test account and it answers.
-> 5. To see communities, open the Communities tab, then Public.
-> Verifying with ZKPassport (Settings, Verified identity) is optional. It needs the person's own passport and a second app. It only adds a gold tick to the name. Everything else works without it.
+> 4. To try a conversation and a call, type @[REVIEW USERNAME] in "Search or start a new chat" and write to it. It is our test account and it answers.
+> 5. To see public communities, open the "Communities" tab, then "Find one".
+> Verifying with ZKPassport ("Verified identity", in Settings) is optional. It needs the person's own passport and a second app. It only adds a gold tick to the name. Everything else works without it.
 > This app has no payments and no wallet. The website ledgerchat.org also offers an experimental private wallet; this app does not include it or link to it.
-> Report a message: press and hold it, Report. Report or block an account: open the contact. Delete the account: Settings, Profile and devices, Delete account.
+> Report a message: press and hold it, then "Report". Report or block an account: open the contact, then "Report account" or "Block contact". Delete the account: Settings, "Profile and devices", "Delete account".
 > A video of these steps: [LINK]
 
-Los pasos 2 y 3 cambiaron el 26-12-2026: la app abre en los dos botones y la comprobación viene al tocar uno. El texto se cambia en la consola el mismo día en que ese cambio llega a la web.
+Los pasos 2 y 3 cambiaron el 26-12-2026: la app abre en los dos botones y la comprobación viene al tocar uno. Ese cambio ya está en la web, así que **el texto de la consola hay que cambiarlo hoy**.
+
+Hecho al pie de la letra ese mismo día, en inglés, con un código de prueba y la pantalla de un Pixel (`scripts/ui/reviewer-steps.mjs`): de abrir la app a la cuenta creada, 3 segundos y cuatro toques, y la cuenta se borra. El paso 5 mandaba a una pestaña que no existe, «Public»; se llama «Find one». Lo que va entre comillas tiene que ser el nombre exacto: lo vigila `test/unit/edition/store-listing.test.ts`. Sin hacer: escribir a la cuenta de prueba y llamarla, que necesita la red de mensajes.
+
+Una cuenta de demostración que no necesite llave de acceso está propuesta en [`CUENTA_DE_DEMOSTRACION.md`](../design/CUENTA_DE_DEMOSTRACION.md). La decide el operador.
 
 Antes de enviarlo: crear la cuenta de prueba, dejarla atendida, grabar el vídeo y poner el código.
 
@@ -95,7 +99,7 @@ Categoría: redes sociales o comunicación. Las personas se comunican entre ella
 
 ### Seguridad de los datos
 
-**Antes de enviarlo:** cinco filas no coinciden con la política o con el código. Están, con su arreglo, en [`SEGURIDAD_DE_LOS_DATOS.md`](SEGURIDAD_DE_LOS_DATOS.md).
+**Antes de enviarlo:** cuatro filas de esta tabla no son ya lo que hay que marcar. Qué marcar en cada una está en [`SEGURIDAD_DE_LOS_DATOS.md`](SEGURIDAD_DE_LOS_DATOS.md), «Qué marcar en la consola, fila a fila».
 
 Cifrado en tránsito: sí. Se puede pedir el borrado: sí. Se comparte con terceros: no (los proveedores que trabajan para nosotros no cuentan). Lo que va cifrado de extremo a extremo no se declara.
 
@@ -152,13 +156,22 @@ Nada de esto se ha probado en un teléfono todavía.
 - Comprar instalaciones, reseñas o probadores que no usan la app.
 - Escribir en la ficha algo que `lib/landing/claims.ts` no permita, o que hay una auditoría.
 
-## 7. Cada año
+## 7. Fechas de Google que llegan
+
+De [los requisitos técnicos de calidad](https://support.google.com/googleplay/android-developer/answer/17492799), leídos el 26-12-2026:
+
+| Desde | Qué pide | Cómo estamos |
+|---|---|---|
+| 15-2-2027 | Umbrales de memoria, y código DEX optimizado en las apps a las que toca | Sin mirar. La app casi no tiene código propio: es el navegador a pantalla completa |
+| Abril de 2027 | Que al cambiar de teléfono la sesión vuelva sola, sin tocar nada. Una llave de acceso no basta, porque pide el dedo. Google señala su API Restore Credentials. A quien no lo cumpla le avisa, y puede perder visibilidad o no poder publicar | **No se cumple, y choca con lo que somos.** La página no dice nada de las apps que abren una web ni de las cifradas de extremo a extremo. Antes de decidir: preguntar a Google si nos toca. No se guarda ninguna clave en la copia de Google sin un diseño aprobado |
+
+## 8. Cada año
 
 - Subir `targetSdk` antes del 31 de agosto, y `compileSdk` y el plugin con él.
 - Volver a hacer las imágenes si cambia el diseño: `scripts/play/icon.mjs` y `scripts/play/shots.mjs`.
 - Al publicar: `APP_STORES.android` en `lib/constants/links.ts`, y poner el enlace en la portada (hoy ninguna página lo enseña).
 
-## 8. Fuentes
+## 9. Fuentes
 
 Abiertas otra vez el 25-12-2026:
 
