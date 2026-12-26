@@ -59,6 +59,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-027 | Medio | Al entrar, al unirse a una comunidad y al responder a una solicitud se lee la frase inglesa del servidor («Internal server error») | Arreglado, en `main`, menos tres sitios de la cuenta 1 | #852 | `test/unit/i18n/server-words.dom.test.ts` |
 | C3-028 | Bajo | Al 200 %, la tarjeta de identidad verificada pone el nombre a una letra por línea | Abierto: es una superficie protegida, lo decide el operador | | |
 | C3-029 | Bajo | Cinco nombres del panel de emojis («Skin tone», «Category navigation»…) en inglés, solo para un lector de pantalla | Abierto: la biblioteca no deja cambiarlos | | |
+| C3-030 | Bloqueante | En privado | Arreglado, pendiente de fusionar. Zona de las cuentas 1 y 2: entra por la excepción de lo bloqueante | Rama `claude/c3-aparatos-vinculados` | `test/unit/link/known-asks.test.ts`, `test/unit/link/approver-asks.dom.test.ts` |
 
 ## Matrices
 
@@ -100,6 +101,7 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 - C3-022, cinco textos que son falsos para quien no se ha verificado: `components/terminal/PadlockLoader.tsx:282` («Verified with ZKPassport»; propongo «Opens with your passkey»), `components/link/LinkedDevicesPanel.tsx:148`, `LinkComputerScanner.tsx:251`, `PhoneLinkQr.tsx:124` y `PhoneLinkScreen.tsx:34` (basta quitar «verified with ZKPassport»).
 - C3-017: que la pantalla «We could not open your channel» no enseñe el error interno. Está en `components/terminal/`.
 - C3-027, tres sitios que enseñan la frase del servidor tal cual: `LedgerChatV2.tsx:781` y `:2698`, y `components/communities/MemberSheet.tsx:92`. Con #852, basta `serverWords(d?.error, t('…'), t)`.
+- C3-030 toca `components/link/LinkedDeviceApprover.tsx` y añade `lib/link/known-asks.ts`. El teléfono contesta solo a las tres peticiones que conoce, palabra por palabra. **Antes de pasar a SDK 8**, si cambia el texto que se firma, ese archivo tiene que aprender el nuevo; si no, no se podrá vincular ningún ordenador.
 - La pantalla del cambio de red que me pedís: la hago en cuanto estén el texto y los datos de M7.
 
 ## Pido a la cuenta 2
