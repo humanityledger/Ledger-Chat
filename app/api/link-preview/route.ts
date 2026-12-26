@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { readHtmlHead } from '@/lib/security/htmlHead';
 import { fetchPublicUrl, PublicFetchError } from '@/lib/security/publicFetch';
 import { validateUrlForFetch } from '@/lib/security/ssrfGuard';
 import { checkRateLimit, getClientIP, retryAfter } from '@/lib/security/rateLimiter';
@@ -104,28 +105,14 @@ export async function GET(req: NextRequest) {
     return fallback(urlParam, domain);
   }
 
-  // Extract OpenGraph, Twitter, and standard tags
-  const getMeta = (propertyOrName: string) => {
-    const regex = new RegExp(`<meta\\s+[^>]*(?:property|name)=["'](?:og:|twitter:)?${propertyOrName}["'][^>]*content=["']([^"']*)["']`, 'i');
-    const match = html.match(regex);
-    if (match) return match[1];
-    const reverseRegex = new RegExp(`<meta\\s+[^>]*content=["']([^"']*)["'][^>]*(?:property|name)=["'](?:og:|twitter:)?${propertyOrName}["']`, 'i');
-    const reverseMatch = html.match(reverseRegex);
-    return reverseMatch ? reverseMatch[1] : undefined;
-  };
-
-  let title = getMeta('title');
-  if (!title) {
-    const titleMatch = html.match(/<title[^>]*>([^<]*)<\/title>/i);
-    if (titleMatch) title = titleMatch[1];
-  }
-
+  const head = readHtmlHead(html);
+  /** OpenGraph first, then Twitter, then the plain one. */
+  const getMeta = (name: string) => head.meta.get(`og:${name}`) || head.meta.get(`twitter:${name}`) || head.meta.get(name);
+  const title = getMeta('title') || head.title;
   const description = getMeta('description');
   const siteName = getMeta('site_name') || domain;
   const image = httpUrl(getMeta('image'), finalUrl);
-
-  const iconMatch = html.match(/<link[^>]+rel=["'](?:shortcut )?icon["'][^>]+href=["']([^"']*)["']/i);
-  const favicon = httpUrl(iconMatch?.[1], finalUrl)
+  const favicon = httpUrl(head.icon, finalUrl)
     ?? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
 
   return NextResponse.json(

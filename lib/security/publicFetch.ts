@@ -134,9 +134,11 @@ function requestOnce(url: URL, opts: ResolvedOptions, deadline: number) {
         const room = opts.maxBytes - bytes;
         const slice = chunk.length > room ? chunk.subarray(0, room) : chunk;
         bytes += slice.length;
+        const known = body.length;
         body += decoder.decode(slice, { stream: true });
         if (bytes >= opts.maxBytes) return finish(true);
-        if (opts.stopAt && body.includes(opts.stopAt)) return finish(true);
+        // Only what is new, and the end of what was there: a page that arrives letter by letter is not read again each time.
+        if (opts.stopAt && body.indexOf(opts.stopAt, Math.max(0, known - opts.stopAt.length)) >= 0) return finish(true);
       });
       stream.on('end', () => finish(false));
       stream.on('error', e => { if (!done) { done = true; reject(new PublicFetchError('NETWORK', String(e))); } });
