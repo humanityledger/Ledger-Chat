@@ -216,7 +216,7 @@ for (const scheme of ['light', 'dark']) {
 }
 
 // The sheets over a conversation (components/chat/e2e/ChatSheetsHarness.tsx), phone size, light and dark.
-const HARNESS_SHEETS = ['ask-agent', 'burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'report-account', 'revoke', 'forward', 'photo-edit', 'camera', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'call-waiting', 'backup', 'restore', 'aztec-node', 'relay', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-archive', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'];
+const HARNESS_SHEETS = ['ask-agent', 'burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'report-account', 'revoke', 'forward', 'photo-edit', 'pdf', 'camera', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'call-waiting', 'backup', 'restore', 'aztec-node', 'relay', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-archive', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'];
 for (const scheme of ['light', 'dark']) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: 'reduce' });
   for (const sheet of HARNESS_SHEETS) {

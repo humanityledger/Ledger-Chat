@@ -8,9 +8,13 @@
  * rendered inline only if they really are audio, an image or a video of the
  * kind the message claims; anything else is a download, never an inline
  * document, so an attachment cannot run script in the chat.
+ *
+ * Design 088 (26 Dec 2026): a file whose bytes are a PDF opens in PdfViewerSheet, drawn on this
+ * device by pdf.js from those bytes (a picture of each page, never the browser's own document
+ * viewer); every other file is still a download.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { Download, FileText, Lock, AlertTriangle } from 'lucide-react';
+import { Download, Eye, FileText, Lock, AlertTriangle } from 'lucide-react';
 
 import { CustomAudioPlayer } from './CustomAudioPlayer';
 import { InlineVideo } from './InlineVideo';
@@ -18,6 +22,8 @@ import { decryptAttachment, type AttachmentMessage, GCM_TAG_BYTES } from '@/lib/
 import { renderableAs, sniffType, type SniffedType } from '@/lib/chat/file-sniff';
 import { recordDataUsage } from '@/lib/chat/data-usage';
 import { useT } from '@/lib/i18n/client';
+import { opensInViewer } from '@/lib/chat/pdf-viewer';
+import { PdfViewerSheet } from './PdfViewerSheet';
 
 const CARD = 'lg-card rounded-2xl bg-white border border-[#e8e8e6] shadow-[0_1px_2px_rgba(20,25,0,0.04)]';
 /** Above this, video and files load only when tapped. */
@@ -30,6 +36,8 @@ type Decrypted = { url: string; type: SniffedType; inline: boolean };
 const cache = new Map<string, Decrypted>();
 const inflight = new Map<string, Promise<Decrypted>>();
 const CACHE_MAX = 60;
+/** The reasons load() can give, shown in the person's language (they used to stay in English). */
+const LOAD_ERRORS = ['This attachment is no longer available', 'Could not download the attachment', 'The attachment does not match its digest'];
 
 function remember(digest: string, value: Decrypted) {
   cache.set(digest, value);
@@ -85,6 +93,8 @@ export function RemoteAttachmentBubble({
   const [data, setData] = useState<Decrypted | null>(() => cache.get(att.contentDigest) ?? null);
   const [error, setError] = useState<string | null>(null);
   const corner = isMe ? 'rounded-br-[6px]' : 'rounded-bl-[6px]';
+  // Design 088: the PDF viewer, open over the chat.
+  const [viewing, setViewing] = useState(false);
 
   const start = useCallback(async () => {
     setState('loading');
@@ -95,7 +105,8 @@ export function RemoteAttachmentBubble({
       setState('ready');
       return d;
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("Could not open the attachment"));
+      // The three reasons load() gives are translated; anything else (a decryption error) is the generic line.
+      setError(e instanceof Error && LOAD_ERRORS.includes(e.message) ? t(e.message) : t("Could not open the attachment"));
       setState('error');
       return null;
     }
@@ -107,9 +118,7 @@ export function RemoteAttachmentBubble({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [att.contentDigest]);
 
-  const download = useCallback(async () => {
-    const d = data ?? (await start());
-    if (!d) return;
+  const save = useCallback((d: Decrypted) => {
     const a = document.createElement('a');
     a.href = d.url;
     a.download = att.filename;
@@ -117,7 +126,25 @@ export function RemoteAttachmentBubble({
     document.body.appendChild(a);
     a.click();
     a.remove();
-  }, [data, start, att.filename]);
+  }, [att.filename]);
+
+  const download = useCallback(async () => {
+    const d = data ?? (await start());
+    if (!d) return;
+    save(d);
+  }, [data, start, save]);
+
+  // A file: a PDF opens in the viewer, anything else is saved, as before.
+  const openFile = useCallback(async () => {
+    const d = data ?? (await start());
+    if (!d) return;
+    if (opensInViewer(att.kind, d.type)) setViewing(true);
+    else save(d);
+  }, [data, start, att.kind, save]);
+
+  const viewer = viewing && data ? (
+    <PdfViewerSheet url={data.url} filename={att.filename} bytes={att.contentLength} onDownload={() => save(data)} onClose={() => setViewing(false)} />
+  ) : null;
 
   if (state === 'error') {
     return (
@@ -135,7 +162,7 @@ export function RemoteAttachmentBubble({
   if (state !== 'ready' || !data) {
     if (att.kind === 'file' || state === 'idle') {
       return (
-        <button type="button" onClick={() => void (att.kind === 'file' ? download() : start())}
+        <button type="button" onClick={() => void (att.kind === 'file' ? openFile() : start())}
           className={`${CARD} ${corner} flex items-center gap-3 px-3.5 py-3 min-h-[44px] min-w-[min(220px,70vw)] max-w-[300px] text-left hover:border-[#d3d4ce] transition-colors`}>
           <span className="w-10 h-10 rounded-xl lg-recessed text-[#141900] flex items-center justify-center shrink-0" aria-hidden="true">
             <FileText size={18} strokeWidth={1.8} />
@@ -179,9 +206,12 @@ export function RemoteAttachmentBubble({
     );
   }
 
-  // A file, or bytes that are not what the message claimed: download only.
+  // A file (a PDF opens in the viewer), or bytes that are not what the message claimed: download only.
+  const pdf = opensInViewer(att.kind, data.type);
   return (
-    <button type="button" onClick={() => void download()}
+    <>
+    <button type="button" onClick={() => void (att.kind === 'file' ? openFile() : download())}
+      aria-label={pdf ? t("Open {name}", { name: att.filename }) : undefined}
       className={`${CARD} ${corner} flex items-center gap-3 px-3.5 py-3 min-h-[44px] min-w-[min(220px,70vw)] max-w-[300px] text-left hover:border-[#d3d4ce] transition-colors`}>
       <span className="w-10 h-10 rounded-xl lg-recessed text-[#141900] flex items-center justify-center shrink-0" aria-hidden="true">
         <FileText size={18} strokeWidth={1.8} />
@@ -189,11 +219,15 @@ export function RemoteAttachmentBubble({
       <span className="flex flex-col min-w-0 flex-1">
         <span className="text-[14.5px] font-medium text-[#141900] truncate">{att.filename}</span>
         <span className="text-[13px] text-[#626554]">
-          {att.kind !== 'file' ? t("Not a playable file, download only") : formatSize(att.contentLength)}
+          {att.kind !== 'file' ? t("Not a playable file, download only") : pdf ? t("PDF · {size}", { size: formatSize(att.contentLength) }) : formatSize(att.contentLength)}
         </span>
       </span>
-      <Download size={16} strokeWidth={1.9} className="text-[#4b4f3b] shrink-0" aria-hidden="true" />
+      {pdf
+        ? <Eye size={16} strokeWidth={1.9} className="text-[#4b4f3b] shrink-0" aria-hidden="true" />
+        : <Download size={16} strokeWidth={1.9} className="text-[#4b4f3b] shrink-0" aria-hidden="true" />}
     </button>
+    {viewer}
+    </>
   );
 }
 export const loadAttachment = load;

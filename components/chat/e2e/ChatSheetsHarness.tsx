@@ -48,8 +48,10 @@ import { toDisplayName } from '@/lib/activities/values';
 import { FIXTURE_CHATS } from './chatFixtures';
 import { FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, HARNESS_INBOX_ME, HARNESS_ME } from './chatFixtures';
 import { ChatFilesSheet } from '@/components/chat/ChatFilesSheet';
+import { PdfViewerSheet } from '@/components/chat/PdfViewerSheet';
+import { fixturePdf } from './pdfFixture';
 
-export const HARNESS_SHEETS = ['ask-agent', 'burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'report-account', 'revoke', 'forward', 'photo-edit', 'camera', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'call-waiting', 'backup', 'restore', 'aztec-node', 'relay', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-archive', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
+export const HARNESS_SHEETS = ['ask-agent', 'burn', 'safety', 'saved', 'schedule', 'search', 'notes', 'contact', 'files', 'links', 'report', 'report-account', 'revoke', 'forward', 'photo-edit', 'pdf', 'camera', 'call-incoming', 'call-outgoing', 'call-live', 'call-poor', 'call-waiting', 'backup', 'restore', 'aztec-node', 'relay', 'muted', 'notify-exceptions', 'export-chat', 'article', 'article-editor', 'story', 'story-mute', 'story-archive', 'story-replies', 'thread', 'meeting', 'call-ended', 'call-failed', 'call-sharing', 'call-desktop', 'call-minimised', 'call-minimised-open'] as const;
 export type HarnessSheet = (typeof HARNESS_SHEETS)[number];
 
 export function isHarnessSheet(v: string | null): v is HarnessSheet {
@@ -57,6 +59,15 @@ export function isHarnessSheet(v: string | null): v is HarnessSheet {
 }
 
 const noop = () => undefined;
+
+/** Design 088: the viewer over a 14-page PDF built in the page (pdfFixture.ts), as on the board. */
+function PdfHarness() {
+  const [url] = React.useState(() => {
+    const pages = Array.from({ length: 14 }, (_, i) => (i === 1 ? 'Clausula 2: el inquilino paga el 1 de cada mes.' : `Contrato de alquiler, pagina ${i + 1}`));
+    return URL.createObjectURL(new Blob([fixturePdf(pages) as BlobPart], { type: 'application/pdf' }));
+  });
+  return <PdfViewerSheet url={url} filename="contrato-v3.pdf" bytes={2_516_582} onDownload={noop} onClose={noop} />;
+}
 
 /** The agent over the conversation. What it hands back is written where a test can read it (test build only). */
 function AskAgent() {
@@ -308,6 +319,9 @@ export function ChatSheetsHarness({ sheet }: { sheet: HarnessSheet }) {
           onClose={noop}
         />
       );
+    // Design 088 (wave 95): the PDF viewer, drawn by pdf.js on the page from a PDF built here.
+    case 'pdf':
+      return <PdfHarness />;
     // Design 087 (wave 63): the editor over a picture drawn here, with «Cover» chosen as on the board.
     case 'photo-edit':
       return <PhotoEditHarness />;

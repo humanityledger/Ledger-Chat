@@ -129,6 +129,7 @@
   "Stop",
   "Stop reading",
   "The answer is ready.",
+  "The attachment does not match its digest",
   "The conversation is long. The oldest messages are no longer sent.",
   "The file of this message could not be opened. It may no longer be available.",
   "The key, the conversations and the settings of the agent, from this device.",
