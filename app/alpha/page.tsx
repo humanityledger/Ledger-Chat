@@ -95,7 +95,7 @@ export default function AlphaJoin() {
   );
 
   return (
-    <main style={{ minHeight: '100dvh', background: SOFT, padding: '32px 12px', fontFamily: 'var(--font-text)', color: INK }}>
+    <main id="main-content" style={{ minHeight: '100dvh', background: SOFT, padding: '32px 12px', fontFamily: 'var(--font-text)', color: INK }}>
       <div style={card}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 36, fontWeight: 400, lineHeight: 1.06, margin: 0, letterSpacing: '-0.045em' }}>{tr("Join the closed alpha")}</h1>
         <p style={{ fontSize: 15, color: '#4b4f3b', marginTop: 8 }}>

@@ -130,7 +130,7 @@ export async function DocsLayout({ current, page: original, group, before, after
           <DocsNav current={current} />
         </aside>
 
-        <main className={s.main} id="docs-content">
+        <main id="main-content" className={s.main}>
           <article className={s.content}>
             <header className={s.hero}>
               <span className={s.heroCipher} aria-hidden="true" />

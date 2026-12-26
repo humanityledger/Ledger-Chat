@@ -319,7 +319,8 @@ export default function ScanPage() {
   const showCameraFeed = tab === 'camera' && !['pin_required','verifying_pin','success','error','denied'].includes(status);
 
   return (
-    <div
+    <main
+      id="main-content"
       className="fixed inset-0 bg-[#141900] flex flex-col overflow-hidden w-full h-[100dvh]"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
@@ -516,6 +517,6 @@ export default function ScanPage() {
         )}
       </div>
 
-    </div>
+    </main>
   );
 }

@@ -21,9 +21,8 @@ export default async function DashboardPage() {
   const t = await getT();
   return (
     <div className={s.site} data-site="public">
-      <a href="#main" className={s.skip}>{t('Skip to content')}</a>
       <SiteHeader home={false} />
-      <main id="main">
+      <main id="main-content">
         <DashboardEntry />
       </main>
       <SiteFooter />

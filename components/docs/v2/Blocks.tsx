@@ -33,7 +33,7 @@ function Heading({ level, text, id }: { level: 2 | 3; text: string; id?: string 
   const Tag = level === 2 ? "h2" : "h3";
   return (
     <Tag id={anchor} className={level === 2 ? s.h2 : s.h3}>
-      <a href={`#${anchor}`} className={s.anchor} aria-label={`Link to ${text}`}>
+      <a href={`#${anchor}`} className={s.anchor} aria-label={text}>
         <Hash size={15} strokeWidth={2} aria-hidden="true" />
       </a>
       {text}

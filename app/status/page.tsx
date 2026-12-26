@@ -19,7 +19,7 @@ export default function StatusPage() {
     <div className={site.site} data-site="public">
       <AmbientField />
       <SiteHeader home={false} />
-      <main id="main" style={{ position: 'relative', zIndex: 1 }}>
+      <main id="main-content" style={{ position: 'relative', zIndex: 1 }}>
         <StatusBoard />
       </main>
       <SiteFooter />

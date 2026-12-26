@@ -327,7 +327,7 @@ export default function BetaGateView() {
   }
 
   return (
-    <main className={s.root}>
+    <main id="main-content" className={s.root}>
       <section className={s.panel}>
         <header className={s.panelTop}>
           <Link href="/" aria-label={t("Ledger Chat")} className="rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-[#141900]">

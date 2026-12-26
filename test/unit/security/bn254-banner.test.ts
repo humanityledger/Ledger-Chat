@@ -33,6 +33,6 @@ describe('BN254 landing banner', () => {
   it('the landing page mounts it under the header', () => {
     const src = fs.readFileSync('components/landing/site/SiteLanding.tsx', 'utf8');
     expect(src.indexOf('<Bn254Banner')).toBeGreaterThan(src.indexOf('<SiteHeader />'));
-    expect(src.indexOf('<Bn254Banner')).toBeLessThan(src.indexOf('<main id="main">'));
+    expect(src.indexOf('<Bn254Banner')).toBeLessThan(src.indexOf('<main id="main-content">'));
   });
 });

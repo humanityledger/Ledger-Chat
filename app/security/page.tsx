@@ -59,9 +59,8 @@ export default async function SecurityPage() {
 
   return (
     <div className={s.site} data-site="public">
-      <a href="#main" className={s.skip}>{__t("Skip to content")}</a>
       <SiteHeader home={false} />
-      <main id="main">
+      <main id="main-content">
         <section className={s.pageHead}>
           <div className={s.wrap}>
             <p className={s.eyebrow}>{__t("Security")}</p>

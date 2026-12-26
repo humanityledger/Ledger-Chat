@@ -53,9 +53,8 @@ export default async function TrustPage() {
   const STORED = translateDeep(STORED_EN, (x) => t(x));
   return (
     <div className={s.site} data-site="public">
-      <a href="#main" className={s.skip}>{t("Skip to content")}</a>
       <SiteHeader home={false} />
-      <main id="main">
+      <main id="main-content">
         <section className={s.pageHead}>
           <div className={s.wrap}>
             <p className={s.eyebrow}>{t("Trust centre")}</p>

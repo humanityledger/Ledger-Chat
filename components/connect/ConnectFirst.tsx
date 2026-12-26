@@ -30,7 +30,7 @@ export function ConnectFirst({ signedIn = false }: { signedIn?: boolean }) {
   useEffect(() => setAccountHere(anyPasskeyAccountHere()), []);
   return (
     <div className={s.root} data-stage="first" data-testid="connect-first" aria-busy="true">
-      <main className={s.panel}>
+      <main id="main-content" className={s.panel}>
         <div className={s.panelTop}>
           <Link href="/" aria-label={t('Ledger Chat home')} className={s.brand}><HLLogo size={30} label="Ledger Chat" /></Link>
           <Link href="/docs/overview" className={s.help}>{t('Help')}</Link>

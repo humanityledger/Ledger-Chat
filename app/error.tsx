@@ -19,7 +19,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
 
   return (
     <div className="ld-page min-h-screen flex flex-col">
-      <main className="flex-1 flex items-start md:items-center justify-center px-4 pt-8 pb-4">
+      <main id="main-content" className="flex-1 flex items-start md:items-center justify-center px-4 pt-8 pb-4">
         <div className="w-full max-w-[440px] text-center">
           <span
             className="mx-auto flex items-center justify-center"

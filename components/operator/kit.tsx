@@ -148,7 +148,7 @@ export function AskSheet({ ask, onClose }: { ask: Ask | null; onClose: () => voi
 /** The page frame: one column, safe areas, a sticky top bar with Back and the title. */
 export function Frame({ title, back, children, wide = false, right }: { title: string; back: React.ReactNode; children: React.ReactNode; wide?: boolean; right?: React.ReactNode }) {
   return (
-    <main
+    <main id="main-content"
       className="min-h-[100dvh] bg-[#f9f3ea] text-[#141900]"
       style={{ paddingBottom: 'max(24px, env(safe-area-inset-bottom))', paddingLeft: 'max(16px, env(safe-area-inset-left))', paddingRight: 'max(16px, env(safe-area-inset-right))' }}
     >

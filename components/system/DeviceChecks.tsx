@@ -81,6 +81,7 @@ export function DeviceChecks({ children, active = true }: { children: React.Reac
   if (missing && missing.length > 0) {
     return (
       <LdSystemPage
+        inChat
         testId="unsupported-browser"
         icon={<MonitorX size={26} strokeWidth={1.9} />}
         title={t("This browser cannot run Ledger Chat")}

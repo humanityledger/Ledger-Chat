@@ -20,8 +20,9 @@ const p = 'text-[16px] leading-relaxed text-[#292E17] mb-3';
 
 export default function ChildSafetyPage() {
   const email = LEGAL_ENTITY.email;
+  // In English, whatever the language of the rest: a screen reader has to read it with an English voice (lang).
   return (
-    <main className="min-h-screen bg-white text-[#141900] px-6 py-12">
+    <main id="main-content" lang="en" className="min-h-screen bg-white text-[#141900] px-6 py-12">
       <article className="max-w-[640px] mx-auto">
         <h1 className="text-[30px] mb-2 font-display font-normal leading-[1.06] tracking-[-0.045em]">Child safety standards</h1>
         <p className="text-[14px] text-[#626554] mb-6">Ledger Chat · {LEGAL_ENTITY.tradingName} · <Link href="/docs/legal-notice" className="underline">Legal notice</Link></p>

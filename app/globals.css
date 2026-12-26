@@ -162,29 +162,29 @@ body.ios-scroll-lock-strict {
 }
 
 /*  BOUNDED VIEWPORT SEAL 
-   When ClientLayout is in "bounded" mode, the root div has h-[100dvh] and the
-   main tag is the scroll container. We must ensure nothing inside that tree
+   When ClientLayout is in "bounded" mode, the root div has h-[100dvh] and its
+   box `hl-shell-scroll` is the scroll container. We must ensure nothing inside that tree
    expands the document height beyond the viewport.
    The `[data-bounded]` attribute is explicitly NOT set anywhere  instead we
    rely on the CSS stacking of h-[100dvh] on the root to create a containing
    block. These rules prevent common child component patterns (min-h-screen,
    min-h-[100dvh]) from leaking outside their scrollable parent.
     */
-/* Webkit momentum scrolling for the bounded <main> scroll container */
-main[class*="overflow-y-auto"] {
+/* Webkit momentum scrolling for the bounded scroll container of ClientLayout */
+div.hl-shell-scroll {
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
 }
 /* Prevent any child from expanding PAST its scroll container's height */
-main[class*="overflow-y-auto"] > * {
+div.hl-shell-scroll > * {
   min-height: 0;
   /* Override the globals.css !important rule for min-h-screen within scroll
      containers. Scoped via parent selector so it doesn't affect normal pages. */
 }
 /* CRITICAL: Direct children of bounded main that use h-full or min-h-full
    need the parent chain to have height set. Ensure the flex children fill. */
-main[class*="overflow-y-auto"] > div[class*="min-h-full"],
-main[class*="overflow-y-auto"] > div[class*="h-full"] {
+div.hl-shell-scroll > div[class*="min-h-full"],
+div.hl-shell-scroll > div[class*="h-full"] {
   flex: 1 1 auto;
 }
 
