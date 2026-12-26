@@ -18,6 +18,8 @@ import { oxidePins } from '@/lib/aztec/oxide/pins';
 import type { OxideHost } from '@/lib/aztec/oxide/wallet';
 import { zeroPayment, type ZeroPaymentReport } from '@/lib/aztec/oxide/zero-payment';
 import OxideCard from '@/components/zk/wallet/oxide/OxideCard';
+import { startWalletLibraryWith } from '@/config/appkit';
+import { createWindow } from '@/config/appkit-window';
 
 interface HarnessState { report: ZeroPaymentReport | null; done: boolean; error: string | null; isolated: boolean }
 
@@ -69,6 +71,7 @@ export default function OxideHarness() {
       const pw = getPrivateWallet() as unknown as { oxideHost: () => OxideHost; set(p: object): void };
       pw.oxideHost = () => host;
       pw.set({ phase: 'ready', aztecAddress: ctx.me.toString() });
+      startWalletLibraryWith(createWindow); // as components/zk/PrivateWalletPanel.tsx does before this card can be drawn
       setCard(true);
       out.done = true;
     })().catch((e) => {

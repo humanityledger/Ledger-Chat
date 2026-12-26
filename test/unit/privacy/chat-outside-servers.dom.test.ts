@@ -60,7 +60,10 @@ for (const [name, value] of [['@appkit/connection_status', 'connected'], ['WALLE
     expect(readFileSync('components/zk/PrivateWalletPanel.tsx', 'utf8')).toContain('if (ready && getPrivateWallet().oxideHost()) startWalletLibraryWith(createWindow);');
     // The window is a piece of its own: one line downloads it, and only the private wallet has it from the start.
     expect(files("from ['\"]@reown/appkit(/react|-siwe)['\"]")).toEqual(['components/zk/wallet/oxide/OxideDeposit.tsx', 'components/zk/wallet/oxide/OxideExit.tsx', 'config/appkit-window.ts']);
-    expect(files("from ['\"].*appkit-window['\"]")).toEqual(['components/zk/PrivateWalletPanel.tsx']);
+    // The test page draws the card for DAI without that panel (scripts/ui/oxide-browser.mjs), so it starts the window itself, before the card.
+    const alone = 'components/chat/e2e/OxideHarness.tsx';
+    expect(files("from ['\"].*oxide/OxideCard['\"]")).toEqual([alone]); expect(readFileSync(alone, 'utf8')).toMatch(/startWalletLibraryWith\(createWindow\);[^\n]*\n\s*setCard\(true\)/);
+    expect(files("from ['\"].*appkit-window['\"]")).toEqual([alone, 'components/zk/PrivateWalletPanel.tsx']);
     const s = readFileSync('config/appkit.tsx', 'utf8');
     expect(s.match(/import\('\.\/appkit-window'\)/g)).toHaveLength(1); expect(s).not.toMatch(/from ['"]\.\/appkit-window['"]/);
     expect(readFileSync('lib/store/wallet-store.ts', 'utf8')).not.toMatch(/^import (?!type).*['"](ethers|@\/lib\/tx-manager)['"]/m);
