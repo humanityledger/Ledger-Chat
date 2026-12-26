@@ -1754,6 +1754,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const callAliasRef = useRef('');
   const endedCallsRef = useRef(new EndedCalls());
   const endedDirectlyRef = useRef(false);
+  const callOverAtRef = useRef(0);
   /** When the message with the offer of this call was sent; 0 until it comes. */
   const offerAtRef = useRef(0);
 
@@ -3755,7 +3756,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                setTimeout(() => { if (pendingConnectionRef.current === connection && callStateRef.current === 'idle') { pendingConnectionRef.current = null; try { connection.close(); } catch {} } }, OFFER_FRESH_MS);
                return;
              }
-             if (!callPeerAddrRef.current) setCallPeer(hinted);
+             setCallPeer(hinted); // also over the name of someone we were about to call
              remotePeerIdRef.current = String(connection.peer);
              callBeganAtRef.current = Date.now();
              callIdRef.current = callIdOf(connection); offerAtRef.current = 0;
@@ -4562,6 +4563,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     setAudioBlocked(false);
     // Its messages may still be on their way: none of them touches the next call (lib/calls/call-ids.ts).
     if (callPeerAddrRef.current || callIdRef.current) endedCallsRef.current.ended({ peer: callPeerAddrRef.current, callId: callIdRef.current, directly: endedDirectlyRef.current, offerOwed: !isCallerRef.current && !offerAtRef.current, now: Date.now() });
+    if (callStateRef.current !== 'idle') callOverAtRef.current = Date.now();
     endedDirectlyRef.current = false;
     if (callAliasRef.current) endedCallsRef.current.ended({ peer: null, callId: callAliasRef.current, directly: false, now: Date.now() });
     callIdRef.current = ''; callAliasRef.current = ''; offerAtRef.current = 0;
@@ -4769,6 +4771,12 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
     callPreparingRef.current = prep;
     setCallPreparing(prep);
     const prepared = () => { if (callPreparingRef.current === prep) { callPreparingRef.current = null; setCallPreparing(null); } };
+    /** The person we were about to call is calling us: we talk. Not with more than was asked for: their video call rings if ours was a voice call. */
+    const theirsInstead = () => {
+      if (callStateRef.current !== 'ringing' || callPeerAddrRef.current !== targetPeer.toLowerCase() || (callTypeRef.current === 'video' && type !== 'video')) return;
+      prepared();
+      void answerCallRef.current();
+    };
     let stream: MediaStream | null = null;
     try {
       // ─── ROBUST SINGLE-CALL WEBRTC (Android Fix) ─────────────────────────
@@ -4789,6 +4797,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // B02: a call that started ringing while we asked for the microphone keeps the screen.
       if (callStateRef.current !== 'idle') {
         stream.getTracks().forEach(t => t.stop());
+        theirsInstead();
         return;
       }
       const available = await preflight;
@@ -4797,8 +4806,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       // Someone called while this waited: that call keeps the screen, and nothing here ends it.
       if (callStateRef.current !== 'idle') {
         stream.getTracks().forEach(t => t.stop());
+        theirsInstead();
         return;
       }
+      setCallPeer(targetPeer.toLowerCase()); // a call that rang and ended meanwhile took the name away
       if (!available) {
         stream.getTracks().forEach(t => t.stop());
         toast.error(tr("This user is unavailable."));
@@ -5394,6 +5405,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
       else if (s !== 'idle') endCallRef.current();
     };
     const onCallBack = (e: Event) => {
+      // Both hung up at once: the second finger was on its way to the call, which is no longer there, and falls on this key.
+      if (Date.now() - callOverAtRef.current < 700) return;
       const kind = (e as CustomEvent<{ kind?: 'audio' | 'video' }>).detail?.kind === 'video' ? 'video' : 'audio';
       startCallFromBubbleRef.current(kind);
     };

@@ -15,6 +15,9 @@ Dos personas en la app compilada, en dos navegadores Chrome 159, con PeerJS, Web
 | Contestas antes de que llegue el mensaje | La pantalla se queda en «Conectando», con los botones apagados, y nadie habla | Vale el primer toque, y si algo impide contestar los botones vuelven |
 | Llamas cuando se ha perdido el servidor de señal | «Vuelve a intentarlo en un momento» | Conecta al momento: suena en 1,3 s |
 | Contestas sin conexión con ese servidor | Se corta en tu lado sin avisar a quien llama, que sigue oyendo tono 45 s | Conecta y contesta; si no puede, se lo dice. Este fallo se vio leyendo el código |
+| Las dos personas cuelgan a la vez | El segundo dedo llega cuando la llamada ya no está en la pantalla. Si cae en «Devolver la llamada», que queda debajo en el chat, vuelve a llamar | Ese toque no cuenta durante 0,7 s |
+| Las dos se llaman con unas décimas de diferencia | A quien tocó después le suena la llamada de la otra persona, y tiene que contestar | Hablan. Si la otra llama con vídeo y la suya era de voz, suena, para no encender una cámara que nadie pidió |
+| Alguien te llama mientras tu llamada a otra persona se prepara | La pantalla pone el nombre de la persona a la que ibas a llamar | El de quien llama. Este fallo se vio leyendo el código |
 
 La causa común: una llamada se anuncia y se despide dos veces, directamente entre los aparatos y con un mensaje que llega después, y nada decía de qué llamada era cada uno. Ahora cada llamada tiene nombre (`lib/calls/call-ids.ts`). Los clientes instalados lo entienden desde el 18 de diciembre.
 
@@ -43,6 +46,8 @@ Alguien que no había visto el razonamiento recibió el cambio con el encargo de
 
 - Si quien llama recargaba la página y volvía a llamar mientras sonaba, la llamada quedaba con dos nombres y no se recuperaba de un cambio de red. Lo había introducido este mismo cambio.
 - Un segundo aparato de la misma persona podía no poder contestar.
+- Tras hablar con alguien que usa la app anterior, su siguiente llamada podía no sonar si entraba solo por el mensaje. También lo había introducido este cambio.
+- Si volvían a llamar con vídeo mientras sonaba la primera, se contestaba como llamada de voz, y dejaba de sonar antes de tiempo.
 - Las reglas para apps sin nombre de llamada dependían de los relojes. Ahora cuentan mensajes.
 - En el servidor, quien se despedía sin cerrar la conexión la seguía ocupando.
 

@@ -28,6 +28,8 @@ const out = process.argv[3] || 'calls-two-person';
 const DELAY = Number(process.env.DELAY || 40);
 const kinds = (process.env.KINDS || 'video,audio').split(',');
 const only = (process.env.ONLY || '').split(',').filter(Boolean);
+/** TIMES=10 plays each situation ten times. CPU=6 makes both people's processor six times slower, like a modest phone. APART=80: ms between the taps of two people who do the same at once. */
+const TIMES = Number(process.env.TIMES || 1); const CPU = Number(process.env.CPU || 1); const APART = Number(process.env.APART || 0);
 fs.mkdirSync(out, { recursive: true });
 
 // ── The relay ────────────────────────────────────────────────────────────────
@@ -172,6 +174,7 @@ async function open(mail = 0) {
     await page.goto(`${home[name]}/chat?to=${PEOPLE[other(name)]}`, { timeout: 280000, waitUntil: 'domcontentloaded' });
   }
   for (const page of Object.values(pages)) await settled(page);
+  if (CPU > 1) for (const page of Object.values(pages)) await (page.__cdp ||= await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: CPU });
   return { browser, pages, errors };
 }
 /** The chat is open and can call. */
@@ -452,11 +455,26 @@ Object.assign(CASES, {
     return { ok: over === 0 && [a, b].every((x) => /<call-screen>.*TIME/.test(x)), why: over ? 'the hang-up of the first call ended the second' : 'the second call stays up' };
   },
   'both call at the same time': async ({ ana, bruno }, kind) => {
-    await Promise.all([dial(ana, kind), dial(bruno, kind)]);
+    await Promise.all([dial(ana, kind), bruno.waitForTimeout(APART).then(() => dial(bruno, kind))]);
     await until(ana, /<call-screen>.*TIME/); await until(bruno, /<call-screen>.*TIME/); await ana.waitForTimeout(4000);
     const got = [await arrives(ana), await arrives(bruno)]; const up = [await last(ana), await last(bruno)].every((x) => /<call-screen>.*TIME/.test(x));
     const end = await bothEnd(await press(ana, 'End call'), ana, bruno, 1500);
     return { ok: up && got.every((g) => g.packets > 40 && g.energy > 0) && end.ok, why: `one call, ${up ? 'and it stays up' : 'and it fell'}; the end: ${end.why}` };
+  },
+  // The second finger was already on its way when the call left the screen: what is under it must not call them again.
+  'both hang up at the same time': async ({ ana, bruno }, kind) => {
+    const said = [];
+    let row = null; // the key that calls back, in the last call the chat shows
+    for (const [wait, where] of [[40, 'its red key'], [250, 'the picture'], [60, 'what is now a call in the chat'], [300, 'what is now a call in the chat']]) {
+      await connected(ana, bruno, kind); await showControls(bruno); await bruno.mouse.move(190, 420);
+      const r = await bruno.locator('[data-testid="call-screen"] button[aria-label="End call"]').first().boundingBox(); const t = Date.now();
+      await Promise.all([press(ana, 'End call'), (async () => { while (/<call-screen>/.test(await last(bruno)) && Date.now() - t < 3000) await bruno.waitForTimeout(5); await bruno.waitForTimeout(wait); const at = where === 'its red key' ? r : where === 'the picture' || !row ? { x: 190, y: 330, width: 0, height: 0 } : row; await finger(bruno, at.x + at.width / 2, at.y + at.height / 2, 0); })()]);
+      await ana.waitForTimeout(2500); const after = [...(await since(ana, t)), ...(await since(bruno, t))].filter((x) => /<(outgoing|incoming)>/.test(x[1])).length;
+      said.push(`${wait} ms after, on ${where}${row ? '' : ' (none seen)'}: ${after ? 'CALLED AGAIN' : 'nothing'}`); await tidyFast({ ana, bruno });
+      row = await bruno.locator('button[aria-label="Call back"], button[aria-label="Video call back"]').last().boundingBox({ timeout: 2000 }).catch(() => null);
+      if (after) return { ok: false, why: said.join('; '), fresh: true };
+    }
+    return { ok: true, why: said.join('; ') };
   },
   // No goodbye arrives from a page that was loaded again: the phone rings for a call that nobody is in any more.
   'they load the page again and call once more': async ({ ana, bruno }, kind) => {
@@ -497,7 +515,7 @@ async function tidyFast(pages) { for (const p of Object.values(pages)) for (let 
 
 let bench = await open(); let mailNow = 0;
 const results = []; const errors = [];
-for (const kind of kinds) for (const [name, run] of Object.entries(CASES)) {
+for (const kind of kinds) for (const [name, run] of Object.entries(CASES).flatMap((c) => Array(TIMES).fill(c))) {
   if (only.length && !only.some((o) => name.replaceAll(' ', '-').includes(o))) continue;
   let r;
   if (mailNow !== (MAIL[name] ?? 0)) { errors.push(...bench.errors); await bench.browser.close(); mailNow = MAIL[name] ?? 0; bench = await open(mailNow); }
@@ -506,7 +524,8 @@ for (const kind of kinds) for (const [name, run] of Object.entries(CASES)) {
   if (!r.ok) for (const [n, p] of Object.entries(bench.pages)) {
     const file = `${kind}-${name.replaceAll(' ', '-')}-${n}`;
     await p.screenshot({ path: path.join(out, file + '.png') }).catch(() => {});
-    fs.writeFileSync(path.join(out, file + '.json'), JSON.stringify(await since(p, 0).catch(() => []), null, 1));
+    const rows = await since(p, 0).catch(() => []); fs.writeFileSync(path.join(out, file + '.json'), JSON.stringify(rows, null, 1));
+    console.log(rows.slice(-10).map((x) => `     ${n} ${x[0] % 1e7} ${x[1].slice(0, 110)}`).join('\n'));
   }
   results.push({ kind, name, ok: r.ok, why: r.why });
   console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${kind}: ${name} — ${r.why}`);
