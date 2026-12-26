@@ -165,6 +165,8 @@ const HARNESS = [
   ['harness-chatlist-first-sync-partial', '/chat?e2e=chatlist&state=first-sync-partial'],
   // Design 037: a computer linked from another of your devices.
   ['harness-chatlist-new-device', '/chat?e2e=chatlist&state=new-device'],
+  // Design 054: «New chat», a sheet of its own (contacts, Message …, Search Ledger Chat, New community, Scan a code).
+  ['harness-chatlist-new-chat', '/chat?e2e=chatlist&state=new-chat'],
   ['harness-conversation', '/chat?e2e=conversation'],
   ['harness-conversation-typing', '/chat?e2e=conversation&state=typing'],
   ['harness-conversation-media', '/chat?e2e=conversation&state=media'],

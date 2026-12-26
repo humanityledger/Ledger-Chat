@@ -73,6 +73,7 @@ import { PeerTypingBubble } from '@/components/chat/PresenceLine';
 import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { useT } from '@/lib/i18n/client';
 import { ChatSheetsHarness, isHarnessSheet } from './ChatSheetsHarness';
+import { NewChatSheet } from '@/components/chat/list/NewChatSheet';
 import { FIXTURE_CHATS, FIXTURE_CONTACTS, FIXTURE_SEARCH_CHATS, FIXTURE_SEARCH_ITEMS, FIXTURE_MEDIA_MESSAGES, FIXTURE_MESSAGES, FIXTURE_PEER, FIXTURE_SEEN_STORIES, FIXTURE_STORIES, FIXTURE_STORY_MESSAGES, HARNESS_INBOX_ME, HARNESS_ME, fixtureDeviceChange, fixtureVerifiedName, type FixtureChat } from './chatFixtures';
 
 const param = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
@@ -390,6 +391,8 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
   const select = param('state') === 'select';
   // Design 037: the sheet a device that holds the account shows for a computer linked from another one.
   const [newDevice, setNewDevice] = useState(() => param('state') === 'new-device');
+  // Design 054: the New chat sheet over the list (state=new-chat), from the fixture contacts.
+  const [newChat, setNewChat] = useState(() => param('state') === 'new-chat');
   return (
     <div data-chat-page="true" className="relative flex flex-col w-full h-full flex-1 min-h-0 overflow-hidden bg-white" style={{ height: '100%', minHeight: '100%', flex: '1 1 0%' }}>
       <div data-glyph-anchor className="relative z-[1] flex flex-col w-full h-full flex-1 min-h-0">
@@ -439,12 +442,24 @@ export default function ChatListHarness({ view }: { view: 'chatlist' | 'conversa
               )}
               {/* The same pane LedgerChatV2 shows on a wide screen with no chat open (design 041). */}
               <div className="hidden min-[900px]:flex flex-1 min-w-0">
-                <ChatPickPane onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()} onShowShortcuts={() => undefined} setup={harnessFirstSync()} />
+                <ChatPickPane onNewChat={() => setNewChat(true)} onShowShortcuts={() => undefined} setup={harnessFirstSync()} />
               </div>
             </>
           )}
         </div>
       </div>
+      {newChat ? (
+        <NewChatSheet
+          contacts={FIXTURE_CONTACTS}
+          verifiedName={fixtureVerifiedName}
+          onOpenContact={(peer) => { setNewChat(false); setActivePeer(peer); }}
+          onStart={() => setNewChat(false)}
+          onSearchNetwork={() => setNewChat(false)}
+          onNewCommunity={() => setNewChat(false)}
+          onScan={() => setNewChat(false)}
+          onClose={() => setNewChat(false)}
+        />
+      ) : null}
       {newDevice ? (
         <NewDeviceNoticeSheet
           device={{ id: 'dev_0000000000000000000000e2', label: 'Safari on macOS', createdAt: Date.parse('2026-12-23T22:40:00Z') }}

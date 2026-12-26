@@ -14,6 +14,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | Bloque A · Abrir la app, medido | **Meta cumplida en el laboratorio.** Con 300 kbps: botones a los 4 s (meta: 5), y del toque al chat dibujado, 48 s (meta: 60; eran 69) | `scripts/ui/opening.mjs`: app, servidor y llave de verdad, en tres condiciones | Un teléfono real, y un presupuesto por página en la CI |
 | Bloque A · La comprobación humana saturada | Hecho en navegador, cinco idiomas a 320 px | #858 ya estaba; `test/unit/connect/crowd.dom.test.ts` | Tras publicar, mirar en Railway que tras un `http_status=429` de `/api/g8/humangate/*` llega un 200 |
 | Bloque A · Un solo `main` | Hecho, pendiente de fusionar | `scripts/ui/landmarks.mjs`: 22 páginas en dos tamaños, 44 de 44, con axe (WCAG 2.2 AA) | Repetirlo con la sesión abierta: comunidades, soporte y cartera |
+| Bloque A · La lista en gris al volver | Hecho, pendiente de fusionar. Antes, página en blanco y luego el logotipo; ahora el servidor manda la lista en bloques quietos, sin nada de la persona | `scripts/ui/opening.mjs`, lo primero que se ve al volver: de 3,6 a 0,8 s con el procesador seis veces más lento, de 1,3 a 0,6 s con 300 kbps | Lo de dentro del chat, con la cuenta 1 |
 | A1 · Seguridad de los datos | Tabla hecha. Cinco filas no coinciden | `docs/play/SEGURIDAD_DE_LOS_DATOS.md` | Cambiar las filas en la consola (el operador) y quitar la IP (cuenta 2) |
 | A1 · Enlaces de Google | 5 abiertos hoy, 3 vistos en el buscador, 2 sin abrir | `docs/play/README.md` §9 | Los dos que faltan |
 | A1 · Palabras de dinero en la app | 91 pantallas en cinco idiomas: solo en Términos y Privacidad, en dos avisos contra fraudes y en el nombre de un emoji | Guion en el laboratorio | Repetir tras cada cambio de texto; faltan avisos y vistas previas de enlaces |
@@ -30,7 +31,8 @@ Revisión interna. No sustituye a una auditoría externa.
 | K2 · Cada compromiso, para un solo uso | Hecho. Dos contratos compartían un separador (C3-034) | `test/unit/security/domain-separation.test.ts`, `docs/security/DOMAINS.md` | |
 | K4 · Lo que queda al cerrar sesión | Hecho en Chrome con una cuenta de verdad: de lo que nombra la cuenta no queda nada, salvo lo que se guarda a propósito | `scripts/ui/after-sign-out.mjs` | Repetirlo con la red de mensajes delante |
 | K5 · Lo que se promete | Dos frases corregidas en cinco idiomas | `test/unit/security/claims-in-every-language.test.ts` | |
-| Bloque G · Propiedades y mutantes | Regalos: 5 propiedades, 1.000.000 de llamadas, 16 de 16 mutantes. Circuito: 71 comprobaciones, cada una con su prueba negativa, 25 de 25 mutantes | `test/foundry/GiftsInvariants.t.sol`, `circuits/g8_admission/src/test.nr` | Lo mismo, más largo, en el portal, y Halmos |
+| Bloque G · Propiedades y mutantes | Regalos: 5 propiedades, 1.000.000 de llamadas, 16 de 16 mutantes. Circuito: 71 comprobaciones, cada una con su prueba negativa, 25 de 25 mutantes | `test/foundry/GiftsInvariants.t.sol`, `circuits/g8_admission/src/test.nr` | Los contratos de Aztec: el depósito en garantía y los pagos por tiempo |
+| Bloque G · El portal | Cuatro propiedades, ahora sí las cuatro: la de «una pausa no atrapa dinero» no la miraba nadie en la prueba larga, que daba por buena una retirada negada. 1.000.000 de llamadas por propiedad, sin fallos; 8 de 8 mutantes (antes, 0 de 8 en esa prueba). Para cualquier estado del portal, demostrado con Halmos en local y por sorteo en la CI | `test/foundry/PortalInvariants.t.sol`, `test/foundry/halmos/PortalHalmos.t.sol` | |
 | Bloque G · Importes (§8.3) | Los siete casos, uno a uno, en una sola lectura para los cuatro formularios que firman con una wallet de Ethereum; la billetera privada ya la tenía | `test/unit/payments/typed-amount.test.ts` | Destinatario, recepción y pendientes, uno a uno |
 | Bloque G · BN254 | Escrito, por flujo y con fuentes hasta el 22-12-2026 | `docs/security/BN254_POR_FLUJO.md` | Las decisiones del operador, abajo |
 | A12 · Hoja del operador | Diez minutos y doce pasos; el resto, para otro día | `docs/play/HOJA_PARA_EL_TELEFONO.md` | Que la pase el operador |
@@ -58,6 +60,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-012 | Medio | Entrar descarga más de lo que hace falta. La pieza mayor era la ventana de las wallets (393 KB), y la segunda, `ethers` (209 KB), que solo usa quien guarda aquí una clave antigua. Las bajaba todo el mundo, también quien entra con llave | Las dos, solo para quien las pide: en `main` (#884). La entrada baja de 1,94 a 1,13 MB, y con 300 kbps del toque al chat dibujado pasan 48 s, y no 69. Y abrir la entrada ya no avisa a Reown | #884 | `test/unit/privacy/chat-outside-servers.dom.test.ts` |
 
 | C3-035 | Alto | Con 300 kbps, los botones de entrar se veían a los 3,6 s y no respondían hasta pasados otros 32: veinte toques seguidos sin ninguna señal. A quien ya tenía cuenta se le ofrecía primero crear otra | Arreglado y fusionado | #882 | `test/unit/connect/first-press.dom.test.ts` |
+| C3-044 | Medio | Nada: es de las pruebas. Halmos preguntaba a yices, que contesta «imposible» a preguntas que tienen respuesta, y una propiedad falsa del portal salía por buena | Arreglado, pendiente de fusionar: pregunta a z3. Las siete pruebas que había, repetidas, se cumplen | Rama `claude/c3-la-pausa-no-atrapa` | `test/unit/security/solver.test.ts`, `halmos.toml` |
 | C3-042 | Medio | En tres formularios de Ethereum (enviar, propina y añadir AZTEC), «1.000» o «1,000» se leía como uno: quien quería mandar mil mandaba uno. Y con más decimales de los del token se firmaba un número redondeado, distinto del de la pantalla | Arreglado, pendiente de fusionar. Ahora no se adivina: se dice cómo escribirlo | Rama `claude/c3-importes` | `test/unit/payments/typed-amount.test.ts` |
 | C3-043 | Bajo | En la billetera privada, por qué no vale un importe o una dirección sale en inglés en los cinco idiomas | Abierto: es una superficie protegida (`components/zk/wallet/WalletUI.tsx:657`) | Operador: si dice que sí, son dos líneas | |
 | C3-013 | Medio | Si no se crea la llave, un mensaje que desaparece y nada sobre qué falta | Arreglado, en `main` | #840 | El mismo de C3-011 |
@@ -129,6 +132,7 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 - La pantalla del cambio de red que me pedís: la hago en cuanto estén el texto y los datos de M7.
 - C3-036, el aviso de «Sign out?» en `components/chat/LedgerSettingsFull.tsx`: dice «Your chats stay in your encrypted inbox», y en este aparato la copia no va cifrada. Propongo: «Your messages stay in this browser, not encrypted, so that they are here when you come back. On a computer you share, clear this site's data.» Y una propuesta: una casilla «Quitar también mis mensajes de este aparato». Hoy no hay forma de hacerlo desde la app, ni con «Eliminar todos los datos».
 - En «We could not open your channel» no se puede cerrar sesión: solo reintentar. Quien está en una red que bloquea XMTP se queda dentro.
+- El esqueleto de dentro del chat: `components/layout/ChatOpening.tsx` (`<ChatOpening />`) es la lista en gris que ya manda el servidor. Entre ella y la lista de verdad sale todavía el panel de `PadlockLoader` (`LedgerChatV2.tsx:9917`). A quien ya abrió el chat en este aparato, y mientras no haya que firmar nada, propongo enseñarle `<ChatOpening />` ahí también, y enseguida lo guardado en el teléfono.
 
 ## Pido a la cuenta 2
 
@@ -138,6 +142,7 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 - C3-007: nuestro servidor de señal para las llamadas, y `NEXT_PUBLIC_PEERJS_HOST` puesto.
 - C3-040, en privado: el detalle lo da el operador.
 - Añadir `scripts/ui/text-fits.mjs` y, con #851, `scripts/ui/large-text.mjs` al flujo de capturas.
+- `.github/workflows/security-review.yml`, trabajo «halmos»: un paso antes, `test "$(z3 test/foundry/halmos/solver-check.smt2)" = sat`. Si un día se cambia de solucionador, avisa.
 - `lib/g8/hash.ts` (la entrada con prueba, apagada): `sanctionRoot` deja fuera sin decirlo el país número 17, `merkleRoot` toma el puesto 2^32 por el 0, y `leafHash` acepta números que el circuito rechaza. Que falle con un error. `lib/aztec/credential-tree.ts` ya lo hace, y los límites están en `test/unit/security/commitment-vectors.test.ts`.
 
 ## Pido al operador

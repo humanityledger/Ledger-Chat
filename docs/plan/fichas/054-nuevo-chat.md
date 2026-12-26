@@ -1,7 +1,7 @@
 # Ficha 054: nuevo chat
 
 ```
-Estado: Propuesta
+Estado: Aprobada por el operador (26-12-2026), forma B: «Hoja propia» (docs/plan/DECISIONES_2026-12-26.md)
 Pantallas: 054
 Clase PROTOCOLO: (d) propuesta nuestra
 ```

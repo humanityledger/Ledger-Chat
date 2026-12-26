@@ -40,6 +40,9 @@ contract PortalHandler is Test {
     uint256 public unprovenPaid; // a withdrawal paid without a proof
     uint256 public badRescues; // a rescue accepted without the signer's signature
     uint256 public wrongCallerPaid; // a caller-bound withdrawal paid to another caller
+    uint256 public paidElsewhere; // a withdrawal whose recipient did not get exactly the amount
+    uint256 public trapped; // a proven withdrawal that had to be paid, and was refused
+    uint256 public pausedTooSoon; // withdrawals paused again before the cooldown
 
     struct Proven {
         address recipient;
@@ -134,7 +137,9 @@ contract PortalHandler is Test {
     }
 
     function proveWithdrawal(uint256 to, uint256 amount, bool bind) external {
-        amount = bound(amount, 1, 6000 ether);
+        // One in four asks for everything that is inside: the last person out is paid too.
+        uint256 all = portal.totalLocked(address(dai));
+        amount = amount % 4 == 0 && all > 0 ? all : bound(amount, 1, 6000 ether);
         address recipient = actors[to % 4];
         address caller = bind ? actors[(to + 1) % 4] : address(0);
         uint256 leaf = nextLeaf++;
@@ -147,14 +152,21 @@ contract PortalHandler is Test {
         Proven storage p = proven[idx % proven.length];
         address sender = actors[who % 4];
         bool withCaller = p.caller != address(0);
+        // Nothing else may keep money inside: not the pause of deposits, nor a disabled asset, nor lower caps.
+        bool due = !p.paid && (!withCaller || sender == p.caller) && p.amount <= portal.totalLocked(address(dai))
+            && block.timestamp >= portal.withdrawalsPausedUntil();
+        uint256 had = dai.balanceOf(p.recipient);
         HLPortal.OutboxProof memory proof = HLPortal.OutboxProof(0, 1, p.leaf, new bytes32[](0));
         vm.prank(sender);
         try portal.withdraw(address(dai), p.recipient, p.amount, withCaller, false, proof) {
             if (p.paid) doubleSpends++;
             if (withCaller && sender != p.caller) wrongCallerPaid++;
+            if (dai.balanceOf(p.recipient) != had + p.amount) paidElsewhere++;
             p.paid = true;
             withdrawn += p.amount;
-        } catch {}
+        } catch {
+            if (due) trapped++;
+        }
     }
 
     function withdrawUnproven(uint256 to, uint256 amount, uint256 leaf) external {
@@ -170,7 +182,12 @@ contract PortalHandler is Test {
         vm.startPrank(guardian);
         uint256 a = action % 4;
         if (a == 0) portal.pauseDeposits();
-        else if (a == 1) try portal.pauseWithdrawals(uint64(bound(x, 1, 3 days))) {} catch {}
+        else if (a == 1) {
+            uint256 last = portal.withdrawalsPausedUntil();
+            try portal.pauseWithdrawals(uint64(bound(x, 1, 4 days))) {
+                if (last != 0 && block.timestamp < last + portal.WITHDRAW_PAUSE_COOLDOWN()) pausedTooSoon++;
+            } catch {}
+        }
         else if (a == 2) portal.disableAsset(address(dai));
         else {
             HLPortal.Asset memory cur = _asset();
@@ -241,6 +258,16 @@ contract PortalInvariantsTest is PortalBase {
         assertEq(h.unprovenPaid(), 0);
         assertEq(h.doubleSpends(), 0);
         assertEq(h.wrongCallerPaid(), 0);
+        assertEq(h.paidElsewhere(), 0);
+    }
+
+    /// A pause does not trap money (26 Dec 2026). A refused withdrawal used to be ignored by this test, so a portal that never paid
+    /// would have passed it. Whatever is proven and covered is paid as soon as the pause of withdrawals ends, and that pause is three
+    /// days at most, with a cooldown before the next one.
+    function invariant_a_pause_traps_nothing() public view {
+        assertEq(h.trapped(), 0);
+        assertEq(h.pausedTooSoon(), 0);
+        assertLe(portal.withdrawalsPausedUntil(), block.timestamp + 3 days);
     }
 
     /// Receivers: funds leave only into the portal or by the signer's rescue; no allowance stays.

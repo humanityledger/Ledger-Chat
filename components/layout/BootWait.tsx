@@ -7,7 +7,7 @@
  * so a slow phone that gets there a little later is not interrupted.
  */
 import { useEffect, useState } from 'react';
-import { BootMark } from '@/components/layout/BootMark';
+import { ChatOpening } from '@/components/layout/ChatOpening';
 import { useT } from '@/lib/i18n/client';
 
 export const SLOW_BOOT_MS = 12_000;
@@ -20,11 +20,11 @@ export function BootWait({ label, afterMs = SLOW_BOOT_MS }: { label: string; aft
     return () => clearTimeout(id);
   }, [afterMs]);
   return (
-    <div className="flex-1 h-full bg-transparent flex flex-col items-center justify-center gap-6 px-6 text-center">
+    <div className="relative flex-1 w-full h-full min-h-0 flex text-center">
       {/* The label is read by screen readers: translated when it is a known text. */}
-      <BootMark label={t(label)} />
+      <ChatOpening label={label} />
       {slow && (
-        <div role="status" className="max-w-[360px]" data-testid="boot-slow">
+        <div role="status" className="absolute inset-x-0 bottom-[max(24px,env(safe-area-inset-bottom))] mx-auto w-[calc(100%-32px)] max-w-[392px] lg-sheet rounded-[24px] p-5" data-testid="boot-slow">
           <p className="text-[15px] leading-snug text-[#4b4f3b]">
             {t("This is taking longer than usual. If Ledger Chat is open in another tab, close it there, then reload here.")}
           </p>
