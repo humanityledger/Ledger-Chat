@@ -1,7 +1,7 @@
 # Ficha 088: visor de PDF dentro de la app
 
 ```
-Estado: Propuesta
+Estado: Aprobada por el operador (26-12-2026), forma C con `[N]` = 50 páginas: «pdf.js, tope 50» (docs/plan/DECISIONES_2026-12-26.md)
 Pantallas: 088
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
