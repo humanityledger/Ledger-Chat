@@ -1,7 +1,7 @@
 # Ficha 036: mensaje enviado desde otro dispositivo tuyo
 
 ```
-Estado: Propuesta (necesita decisión del operador)
+Estado: Rechazada (26-12-2026, el operador: «Retirar el tablero»; el SDK no da el dispositivo de origen, docs/plan/DECISIONES_2026-12-26.md)
 Pantallas: 036
 Clase PROTOCOLO: (d) propuesta nuestra
 ```
