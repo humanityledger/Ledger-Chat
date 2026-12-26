@@ -21,6 +21,7 @@ import { useT } from '@/lib/i18n/client';
 import { linkCodeSpent } from '@/lib/link/link-code';
 import { identityMethod, saveLocalIdentity } from '@/lib/personhood/identity-local';
 import type { DeviceKeyPair, DeviceRecord } from '@/lib/g8/deviceKey';
+import './own-file.css';
 import s from './PersonhoodVerify.module.css';
 
 type Mods = {
