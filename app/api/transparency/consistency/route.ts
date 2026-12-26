@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { namesConsistency } from '@/lib/transparency/names';
 
@@ -18,7 +19,7 @@ export async function GET(req: NextRequest) {
   const who = (await getVerifiedCaller(req))?.toLowerCase();
   if (!who) return NextResponse.json({ error: 'Sign in first.' }, { status: 401, headers: NO_STORE });
   const rl = await checkRateLimit(who, { max: 60, windowSec: 600, prefix: 'rl:names-consistency' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests. Wait a minute.' }, { status: 429, headers: NO_STORE });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests. Wait a minute.' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(rl) } });
   try {
     const proof = await namesConsistency(req.nextUrl.searchParams.get('from'), req.nextUrl.searchParams.get('to'));
     if (proof === undefined) return NextResponse.json({ error: 'NOT_CONFIGURED' }, { status: 503, headers: NO_STORE });

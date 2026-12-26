@@ -19,6 +19,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { ArrowLeft, Check, Copy, Globe, Lock, Share2, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
+import { serverWords } from '@/lib/i18n/server-words';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { WalletGlyph } from '@/components/chat/WalletGlyph';
 import { BrandedQr } from '@/components/chat/profile/BrandedQr';
@@ -110,7 +111,7 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
           body: JSON.stringify({ name: name.trim(), description: desc.trim(), isPrivate: false, open: true }),
         });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d?.community?.id) throw new Error(d?.error || t('Could not create the community'));
+        if (!r.ok || !d?.community?.id) throw new Error(serverWords(d?.error, t('Could not create the community'), t));
         if (welcome.trim()) {
           await fetch(`/api/chat/communities/${encodeURIComponent(d.community.id)}/posts`, {
             method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: welcome.trim(), clientId: 'welcome' }),
@@ -133,7 +134,7 @@ export function CreateCommunitySheet({ getClient, defaultPublic = false, onClose
       const d = await r.json().catch(() => ({}));
       // The server refuses a community that is not end-to-end encrypted: say so, never fall back to plain text.
       if (r.status === 409 || d?.code === 'MLS_REQUIRED') throw new Error(t('MLS is required for new communities. Encrypted messaging must be running on this device; try again in a moment.'));
-      if (!r.ok || !d?.community?.id) throw new Error(d?.error || t('Could not create the community'));
+      if (!r.ok || !d?.community?.id) throw new Error(serverWords(d?.error, t('Could not create the community'), t));
       if (welcome.trim()) await postToGroup(client, groupId, welcome.trim()).catch(() => {});
       invalidateCommunityMlsCache();
       finish(d.community);

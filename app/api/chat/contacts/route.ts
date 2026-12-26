@@ -4,6 +4,7 @@ import { logger } from '@/lib/logger';
 import { prisma, prismaRead } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { safeRedisDel, safeRedisGet, safeRedisSet } from '@/lib/redis';
 import { readJson } from '@/lib/security/readJson';
 
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
     }
 
     const rl = await checkRateLimit(callerAddress.toLowerCase(), { max: SAVES_PER_HOUR, windowSec: 3600, prefix: 'rl:contacts-save' });
-    if (!rl.allowed) return NextResponse.json({ error: 'Too many changes. Try again later.', code: 'RATE_LIMITED' }, { status: 429, headers: { 'Retry-After': String(Math.max(1, rl.resetAt - Math.floor(Date.now() / 1000))) } });
+    if (!rl.allowed) return NextResponse.json({ error: 'Too many changes. Try again later.', code: 'RATE_LIMITED' }, { status: 429, headers: retryAfter(rl) });
     const { body, refused } = await readJson<any>(req, { maxBytes: 256 * 1024 });
     if (refused) return refused;
     const { address, peers } = body;

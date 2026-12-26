@@ -9,6 +9,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { cusdcBetaEntry } from '@/lib/beta/cusdc-beta';
 import { recipientAnswer } from '@/lib/beta/cusdc-beta-store';
 import { prismaBetaStore } from '@/lib/beta/cusdc-beta-prisma';
@@ -24,7 +25,7 @@ export async function GET(req: NextRequest) {
   const address = (req.nextUrl.searchParams.get('address') || '').toLowerCase();
   if (!/^0x[0-9a-f]{40}$/.test(address)) return NextResponse.json({ error: 'Give an Ethereum address.' }, { status: 400, headers: NO_STORE });
   const rl = await checkRateLimit(who, { max: 120, windowSec: 3600, prefix: 'rl:cusdc-beta-member' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many checks. Try again later.' }, { status: 429, headers: NO_STORE });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many checks. Try again later.' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(rl) } });
   try {
     const [caller, target] = await Promise.all([prismaBetaStore.findMember(who), prismaBetaStore.findMember(address)]);
     const r = recipientAnswer(caller, target);

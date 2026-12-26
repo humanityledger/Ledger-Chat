@@ -6,6 +6,7 @@ import { Search, X, UserPlus, MessageCircle, AlertCircle, UserX, ScanQrCode, QrC
 import { getLocalContacts, saveLocalContact } from '@/lib/wallet/localAddressBook';
 import { toast } from 'sonner';
 import { useT } from '@/lib/i18n/client';
+import { serverWords } from '@/lib/i18n/server-words';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { setPeerProfile } from '@/lib/chat/peerProfiles';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
@@ -108,7 +109,7 @@ export function LedgerChatUserSearch({ myAddress, onClose, onAddContact, onScan,
 
       if (!res.ok) {
         // 403 = a block in either direction; the server never says which.
-        toast.error(res.status === 403 ? t("This user is unavailable.") : (data.error || t("Could not send request")));
+        toast.error(res.status === 403 ? t("This user is unavailable.") : serverWords(data?.error, t("Could not send request"), t));
         setRequestStatuses(prev => ({ ...prev, [addr]: 'none' }));
         return;
       }

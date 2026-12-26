@@ -6,6 +6,7 @@ import { LdRadioGroup, LdSegmented } from '@/components/ledger-ds';
 import { loadStatusMedia, parseStatusMedia, STATUS_VIDEO_MAX_SECONDS, StatusMediaError, uploadStatusMedia } from '@/lib/chat/status-media';
 import { useStoryReplies } from './status/useStoryReplies';
 import { t, useT } from '@/lib/i18n/client';
+import { knownWords } from '@/lib/i18n/server-words';
 import { GoldTickFor } from '@/components/personhood/GoldTick';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
 import { StoryViewer, type ViewerStory } from './status/StoryViewer';
@@ -207,8 +208,7 @@ export const LedgerUpdatesTab: React.FC<LedgerUpdatesTabProps> = ({ myAddress, m
         throw new StatusMediaError(
           res.status === 401 ? 'Your session has expired. Sign in again to post.'
           : data?.error === 'Too many active statuses' ? 'You have 30 active statuses. Delete one first.'
-          : typeof data?.error === 'string' && /characters|Ledger Chat attachment/.test(data.error) ? data.error
-          : 'Could not post your status. Try again.');
+          : knownWords(data?.error) ?? 'Could not post your status. Try again.');
       }
       setMine(prev => [data.story, ...prev]);
       resetComposer();

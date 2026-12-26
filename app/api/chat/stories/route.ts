@@ -8,6 +8,7 @@ import { logger } from '@/lib/logger';
 import { blockedCounterparties } from '@/lib/chat/blockFirewall';
 import { audienceAllows, normalizeAudience, parseStatusMedia, statusKindOf } from '@/lib/chat/status-media';
 import { safeRedisGet, safeRedisSet, safeRedisMGet, safeRedisSetMany, safeRedisDel } from '@/lib/redis/client';
+import { retryIn } from '@/lib/security/retryAfter';
 
 /**
  * Status updates ("Updates" tab in Ledger Chat).
@@ -219,7 +220,7 @@ export async function POST(req: NextRequest) {
   const active = inMemoryStories.filter(s => s.authorAddress === me && new Date(s.expiresAt).getTime() > Date.now()).length;
   const activeDb = await prisma.story.count({ where: { authorAddress: me, expiresAt: { gt: new Date() } } }).catch(() => 0);
   if (Math.max(active, activeDb) >= MAX_ACTIVE) {
-    return NextResponse.json({ error: 'Too many active statuses' }, { status: 429 });
+    return NextResponse.json({ error: 'Too many active statuses' }, { status: 429, headers: retryIn(3600) });
   }
 
   const now = Date.now();

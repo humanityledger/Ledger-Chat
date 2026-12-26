@@ -10,6 +10,7 @@ import { prisma, prismaRead } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
 import { isMutuallyBlocked } from '@/lib/chat/blockFirewall';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { cleanName } from '@/lib/communities/member-names';
 import { VIEW_TTL_MS, viewDecision, viewersList } from '@/lib/chat/story-views';
 
@@ -24,7 +25,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const { id } = await ctx.params;
   if (!ID_RE.test(id)) return NextResponse.json({ error: 'Bad id' }, { status: 400, headers: NO_STORE });
   const rl = await checkRateLimit(caller, { max: 600, windowSec: 3600, prefix: 'rl:story-view' });
-  if (!rl.allowed) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
+  if (!rl.allowed) return NextResponse.json({ error: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(rl) } });
 
   const me = caller.toLowerCase();
   const story = await prisma.story.findUnique({ where: { id }, select: { authorAddress: true, audience: true, expiresAt: true } }).catch(() => null);

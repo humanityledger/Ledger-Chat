@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
   const caller = await getVerifiedCaller(req);
   if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const rl = await checkRateLimit(caller, { max: 20, windowSec: 600, prefix: 'rl:moonpay-sign' });
-  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429, headers: retryAfter(rl) });
 
   try {
     const read = await readJson<any>(req);

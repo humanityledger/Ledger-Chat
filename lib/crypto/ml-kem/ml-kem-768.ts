@@ -2,9 +2,12 @@
  * lib/crypto/ml-kem/ml-kem-768.ts: ML-KEM-768, written from NIST FIPS 203 (13 August 2024)
  * (3 Dec 2026).
  *
- * STATUS: not externally reviewed. It protects no data in Ledger Chat. Nothing imports it outside
- * its tests until an external cryptographic review signs it off (lib/security/post-quantum.ts,
- * phase 1). It is checked against OpenSSL 4.0's ML-KEM-768 (pyca/cryptography 50) with fixed vectors
+ * STATUS: in use since 24 December 2026, and not externally reviewed. Through X-Wing
+ * (lib/crypto/pq-envelope/runtime.ts, its only importer) it takes part in the two moments when a secret
+ * of an account leaves its device: adding a device and linking a computer (lib/crypto/hybrid-seal.ts).
+ * It is never alone there: X25519 and P-256 must fail as well. Why ours and not a published one:
+ * docs/ADR/010-una-sola-ml-kem.md. Compared with that one in test/unit/crypto/second-opinion.test.ts.
+ * It is checked against OpenSSL 4.0's ML-KEM-768 (pyca/cryptography 50) with fixed vectors
  * (test/unit/crypto/ml-kem-768.test.ts): the same keys from the same seed, Ledger Chat decapsulating
  * what OpenSSL encapsulated, OpenSSL decapsulating what Ledger Chat encapsulated, and the same
  * implicit-rejection key for altered ciphertexts.

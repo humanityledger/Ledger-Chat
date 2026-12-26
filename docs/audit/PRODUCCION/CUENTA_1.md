@@ -38,6 +38,8 @@ Con números **supuestos** (300.000 personas, 20 mensajes al día), 6,6 GB al d�
 | C1-007 | Medio | Si el chat no llega a arrancar (por ejemplo, se rechaza la firma), los ficheros quedan ocupados unos 27 s, y «Volver a intentarlo» puede decir que hay otra ventana abierta | Abierto | | |
 | C1-002 | Alto | Al cargar un historial largo en la red nueva, el chat no contesta hasta que termina: unos 20 s por cada 1.000 mensajes en un ordenador | Abierto, de XMTP. La app tiene que avisar y dejar hacerlo después | F6 del plan | `scripts/xmtp/history-migration.mjs` |
 | C1-003 | Medio | Un mensaje que estaba sin enviar el día del cambio no saldría nunca | Abierto. Se resuelve en M6 | | |
+| C1-008 | Medio | Al cerrar la ventana de la huella, el chat la pedía otra vez sin explicación, y al cerrarla de nuevo decía que algo había fallado | Arreglado, pendiente de fusionar | textos verdaderos | `test/unit/chat/true-words.dom.test.ts` |
+| C3-022, C3-017, C3-027 | Medio | «Verificada con ZKPassport» a quien no lo está; códigos internos al abrir el chat; frases del servidor en inglés. De los tres sitios pedidos salieron quince | Arreglado, pendiente de fusionar | textos verdaderos | El mismo, y `test/unit/i18n/server-words.dom.test.ts` |
 
 ## Matriz A
 
@@ -84,6 +86,9 @@ Situaciones: **1** Los dos con la app abierta · **2** Quien recibe la tiene cer
 ## Pido a la cuenta 3
 
 - Una pantalla para el cambio de red con cuatro estados: preparando, cargando tu historial (puede tardar), más tarde, y no se ha podido. El texto y los datos los pongo yo en M7.
+
+- `components/auth/TuringShieldGate.tsx`, seis sitios (líneas 483, 507, 597, 629, 654 y 655): al poner, cambiar o recuperar el PIN se lee la frase inglesa del servidor. Basta `serverWords`, y sus frases en `SAID`. Prueba: quitar ese fichero de la lista `known` de `test/unit/i18n/server-words.dom.test.ts`.
+- Dentro de «Otras formas de entrar» hay un segundo elemento `main`.
 
 ## Pido al operador
 

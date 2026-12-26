@@ -13,7 +13,7 @@ const MIN = 60_000; const HOUR = 60 * MIN; const DAY = 24 * HOUR;
 export interface Rule {
   model: string;
   /** Column compared with now − after. */
-  column: 'expiresAt' | 'createdAt';
+  column: 'expiresAt' | 'createdAt' | 'timestamp';
   after: number;
   why: string;
 }
@@ -30,6 +30,8 @@ export const RULES: readonly Rule[] = [
   { model: 'PendingChatMessage', column: 'createdAt', after: 7 * DAY, why: 'A message that waits for a device, seven days (app/api/chat/queue)' },
   { model: 'LoginGeoEvent', column: 'createdAt', after: 90 * DAY, why: 'Where an account was opened from, ninety days' },
   { model: 'Notification', column: 'createdAt', after: 90 * DAY, why: 'C-009: ninety days' },
+  // C3-006: a row for each change of a setting, which nobody deleted. It grew with every tap; the IP address it had is no longer written.
+  { model: 'AuditLog', column: 'timestamp', after: 90 * DAY, why: 'Which settings an account changed and when, ninety days as the other records of use' },
 ];
 
 /** With an end, and kept on purpose. */

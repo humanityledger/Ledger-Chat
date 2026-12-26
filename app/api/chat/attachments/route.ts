@@ -20,6 +20,7 @@ import crypto from 'crypto';
 
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { putChatAttachment } from '@/lib/storage/chat-attachment-store';
 import { GCM_TAG_BYTES, MAX_ATTACHMENT_BYTES } from '@/lib/chat/remote-attachment';
 import { looksLikePlaintextFile } from '@/lib/chat/file-sniff';
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
 
   // Rate limit allows high-speed chunked uploading of large files up to 32 GB (up to 3000 pieces/min)
   const limit = await checkRateLimit(caller, { max: 3000, windowSec: 60, prefix: 'chat-att-put' });
-  if (!limit.allowed) return NextResponse.json({ error: 'Too many uploads. Wait a moment.' }, { status: 429 });
+  if (!limit.allowed) return NextResponse.json({ error: 'Too many uploads. Wait a moment.' }, { status: 429, headers: retryAfter(limit) });
 
   const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (type !== 'application/octet-stream') {

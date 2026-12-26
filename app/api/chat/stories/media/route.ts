@@ -12,6 +12,7 @@ import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter, retryIn } from '@/lib/security/retryAfter';
 import { GCM_TAG_BYTES, MAX_ATTACHMENT_BYTES } from '@/lib/chat/remote-attachment';
 import { looksLikePlaintextFile } from '@/lib/chat/file-sniff';
 import { isR2Enabled, putStatusMediaObject } from '@/lib/storage/chat-attachment-store';
@@ -29,7 +30,7 @@ export async function POST(req: Request) {
   const me = caller.toLowerCase();
 
   const limit = await checkRateLimit(me, { max: 10, windowSec: 60, prefix: 'status-media-put' });
-  if (!limit.allowed) return NextResponse.json({ error: 'Too many uploads. Wait a moment.' }, { status: 429 });
+  if (!limit.allowed) return NextResponse.json({ error: 'Too many uploads. Wait a moment.' }, { status: 429, headers: retryAfter(limit) });
 
   const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (type !== 'application/octet-stream') return NextResponse.json({ error: 'Send the encrypted file as application/octet-stream' }, { status: 415 });
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
     // Expired media goes first, so the table only ever holds the last 24 hours.
     await prisma.statusMedia.deleteMany({ where: { expiresAt: { lt: now } } }).catch(() => {});
     const active = await prisma.statusMedia.count({ where: { authorAddress: me, expiresAt: { gt: now } } });
-    if (active >= MAX_ACTIVE) return NextResponse.json({ error: 'Too many active statuses' }, { status: 429 });
+    if (active >= MAX_ACTIVE) return NextResponse.json({ error: 'Too many active statuses' }, { status: 429, headers: retryIn(3600) });
 
     const body = new Uint8Array(await req.arrayBuffer());
     if (body.byteLength <= GCM_TAG_BYTES) return NextResponse.json({ error: 'Empty file' }, { status: 400 });

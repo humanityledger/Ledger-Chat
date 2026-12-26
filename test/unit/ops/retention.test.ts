@@ -15,5 +15,9 @@ describe('retention', () => {
     for (const r of RULES) { expect(models.get(r.model), r.model).toMatch(new RegExp(`^\\s+${r.column}\\s+DateTime`, 'm')); expect(r.after).toBeGreaterThanOrEqual(0); expect(r.why.length).toBeGreaterThan(10); }
     for (const m of Object.keys(KEPT)) expect(models.has(m), m).toBe(true);
   });
+  it('the record of changed settings has an end, and nothing writes an IP address in it (C3-006)', () => {
+    expect(RULES.find((r) => r.model === 'AuditLog')).toMatchObject({ column: 'timestamp', after: 90 * 86_400_000 });
+    expect(readFileSync('app/api/user/settings/route.ts', 'utf8')).not.toMatch(/ipAddress|getClientIP/);
+  });
   it('the model of each rule is its table: the cleaning writes the name in the SQL', () => { for (const r of RULES) expect(models.get(r.model)).not.toContain('@@map('); });
 });

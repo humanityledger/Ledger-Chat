@@ -10,7 +10,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
-import { checkRateLimit, getClientIP, retryAfter } from '@/lib/security/rateLimiter';
+import { checkRateLimit, getClientIP } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { DELETE_CONFIRMATION, deleteAccountData, redisPatternsFor, resolveAccountIds } from '@/lib/account/deletion';
 import { clearSessionCookies, revokeAllSessions } from '@/lib/session';
 import { revokeWalletSessions } from '@/lib/security/sessionRevocation';

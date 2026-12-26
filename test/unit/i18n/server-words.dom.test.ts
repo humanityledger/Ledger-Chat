@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
 import { messagingText } from '@/lib/edition/copy';
-import { SAID, serverWords } from '@/lib/i18n/server-words';
+import { knownWords, SAID, serverWords } from '@/lib/i18n/server-words';
 
 vi.mock('@/components/settings/DeleteAccountSheet', () => ({
   DeletedAndKept: () => null,
@@ -32,15 +32,23 @@ describe('the server\'s words', () => {
   });
 
   it('are the ones the server still says, each with its four translations', () => {
-    const server = execSync('git ls-files app/api', { encoding: 'utf8' }).trim().split('\n').filter((f) => f.endsWith('.ts')).map((f) => readFileSync(f, 'utf8')).join('\n');
+    // Some of a community's rules are decided in lib/communities and lib/moderation, and the route repeats their words.
+    const server = execSync('git ls-files app/api lib/communities lib/moderation', { encoding: 'utf8' }).trim().split('\n').filter((f) => f.endsWith('.ts')).map((f) => readFileSync(f, 'utf8')).join('\n').replaceAll("\\'", "'");
     expect(Object.keys(SAID).filter((k) => !server.includes(k))).toEqual([]);
     for (const l of ['es', 'de', 'ru', 'zh']) { const d = dictionary(l); expect(Object.values(SAID).filter((k) => !d[k]), l).toEqual([]); }
   });
 
+  it('a number inside does not hide one, and what it may carry is written', () => {
+    expect(knownWords('You created 10 communities today. Try again tomorrow.')).toBe('You have created too many communities today. Try again tomorrow.');
+    expect(knownWords('You created 3 public communities today. Make this one private, or try again tomorrow.')).toMatch(/^You have created too many public/);
+    expect(serverWords('Slow mode is on. You can post again in {seconds} s.', 'x', ((k: string, p?: Record<string, number>) => k.replace('{seconds}', String(p?.seconds))) as never, { seconds: 9 })).toBe('Slow mode is on. You can post again in 9 s.');
+    expect(knownWords('Forbidden: Membership required for private community')).toBeNull();
+  });
   it('no other screen shows them as they come', () => {
-    const raw = execSync(`git grep -n -E "toast\\.(error|warning)\\((d|data|res|r|j|body)\\??\\.error" -- components app ':!app/api' || true`, { encoding: 'utf8' });
-    // Three in the chat itself, asked of its owner in docs/audit/PRODUCCION/CUENTA_3.md.
-    expect(raw.split('\n').filter((x) => x && !/^components\/(terminal|communities)\//.test(x))).toEqual([]);
+    const raw = execSync(`git grep -n -E "(toast\\.(error|warning)|setError|setMessage|new Error)\\(.*\\b(d|data|res|r|j|body)\\??\\.error( (\\|\\||\\?\\?) |\\))" -- components app ':!app/api' || true`, { encoding: 'utf8' });
+    // The operator's own panel, in English for the operator; the support page translates its server's sentences; the PIN asks its owner in CUENTA_1.md.
+    const known = /^components\/(operator|support|agents|beta)\/|^components\/auth\/TuringShieldGate\.tsx/;
+    expect(raw.split('\n').filter((x) => x && !known.test(x) && !/serverWords|knownWords/.test(x))).toEqual([]);
   });
 });
 

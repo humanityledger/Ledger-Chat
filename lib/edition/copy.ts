@@ -128,8 +128,6 @@ export const MESSAGING_TEXT: Readonly<Record<string, string>> = {
     "We remove it from your chats and tell your contacts not to trust it. If you do not know who it is, check who can use your passkey.",
   "Whoever has that device will open your account, your messages and your balances. Different code, or not you? Tap Not me.":
     "Whoever has that device will open your account and your messages. Different code, or not you? Tap Not me.",
-  "It opens your account, already verified with ZKPassport, on that computer. No new verification and no wallet.":
-    "It opens your account, already verified with ZKPassport, on that computer. No new verification.",
   "A second passkey for this same account, tied to {domain}. If ledgerchat.org ever stops working, it is the key that can open your account there, with the same address and balances. Messages kept only in this browser do not move with it.":
     "A second passkey for this same account, tied to {domain}. If ledgerchat.org ever stops working, it is the key that can open your account there. Messages kept only in this browser do not move with it.",
   "It is {n} minutes behind. Encrypted messages, identity checks and payment proofs carry times, and some of them fail with the wrong time.":

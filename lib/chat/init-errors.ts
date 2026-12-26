@@ -13,6 +13,7 @@
 
 export const INIT_ERROR = {
   signatureDeclined: "You declined the signature in your wallet. Ledger Chat needs it to open your messages on this device. Try again and approve it.",
+  passkeyClosed: "Your messages were not opened: the window of Face ID, your fingerprint or your screen lock was closed. Try again and confirm it.",
   limitRevokeFailed: "Your account already has 10 devices, the most XMTP allows, and the oldest could not be signed out automatically. Clear this device and retry, or sign out an old device first.",
   limitFull: "Your account already has 10 devices, the most XMTP allows. Clear this device and retry, or sign out an old device first.",
   moduleFailed: "Part of Ledger Chat did not download. Check your connection and reload the page.",
@@ -22,7 +23,8 @@ export const INIT_ERROR = {
   engineBlocked: "This browser blocked the encryption engine Ledger Chat needs (WebAssembly). Turn off strict security or Lockdown Mode for this site, or use another browser.",
   openElsewhere: "Ledger Chat is open in another window of this browser, and your messages can be open in only one at a time. Close the other window: this one goes on by itself.",
   notMended: "Your messages are here, but the last one was left half saved and this device could not finish putting it in order. If it is short of space, free some: Ledger Chat tries again by itself.",
-  generic: "Ledger Chat could not open your messages ({value}). Try again.",
+  unreachable: "The message network is not answering. Check your connection and try again in a minute. What is saved on this device stays.",
+  generic: "Ledger Chat could not open your messages. Try again. If it goes on, write to us at ledgerchat.org/support.",
 } as const;
 
 /** 'busy' and 'mending' are tried again by themselves. */
@@ -30,6 +32,22 @@ export type InitErrorKind = 'limit' | 'wallet' | 'busy' | 'mending' | 'other';
 
 const LIMIT = [INIT_ERROR.limitRevokeFailed, INIT_ERROR.limitFull];
 const WALLET = [INIT_ERROR.notSynced, INIT_ERROR.walletLost, INIT_ERROR.walletLostEarly];
+
+/** The person closed the passkey window, or it ran out of time. The browser says both with one error; lib/aztec/wallet/passkey.ts gives it a code. */
+export const passkeyClosed = (e: unknown): boolean => {
+  const { name, code } = (e ?? {}) as { name?: string; code?: unknown };
+  return name === 'NotAllowedError' || name === 'AbortError' || (name === 'PasskeyError' && code === 'CANCELLED');
+};
+
+/**
+ * What to say about an error of the engine that has no text of its own. Its words are for whoever writes the app
+ * («api client error api client at endpoint "/xmtp.identity.api.v1…"», 25 Dec 2026): they go to the diagnostics
+ * (messagingHealth.lastClientError) and never to the screen.
+ */
+export function engineErrorText(raw: string, online: boolean = typeof navigator === 'undefined' || navigator.onLine !== false): string {
+  const network = /api client|endpoint|gateway|transport|network|fetch|load failed|connection|unavailable|deadline|tim(?:ed? ?out|eout)|\b50[234]\b/i;
+  return !online || network.test(raw) ? INIT_ERROR.unreachable : INIT_ERROR.generic;
+}
 
 /**
  * The kind of an init error as shown (already translated or not). `translate` is the reader's t():

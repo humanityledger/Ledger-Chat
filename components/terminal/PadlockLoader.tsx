@@ -125,7 +125,7 @@ function Ledger({ rows }: { rows: { label: string; value: string; state: Step }[
 
 const SPEC = [
   { label: 'Encryption', value: 'MLS (RFC 9420) over XMTP' },
-  { label: 'Signature', value: 'Free, sends no transaction' },
+  { label: 'Signature', value: 'Free. It only opens your messages' },
   { label: 'Custody', value: 'Non-custodial' },
 ];
 
@@ -303,10 +303,10 @@ export function PadlockLoader({
             <Ledger
               rows={[
                 signer === 'wallet'
-                  ? { label: tr("Wallet"), value: walletInfo.name && !/^wallet( app)?$/i.test(walletInfo.name) ? `${walletInfo.name}, connected` : 'Connected', state: 'done' }
-                  : { label: tr("Account"), value: signer === 'phone' ? tr("Linked to your phone") : tr("Verified with ZKPassport"), state: 'done' },
-                { label: tr("Device key"), value: isWaitingForSignature ? 'Signature requested' : 'Unlocked', state: isWaitingForSignature ? 'active' : 'done' },
-                { label: tr("Encrypted inbox"), value: isWaitingForSignature ? 'Waiting' : 'Opening on this device', state: isWaitingForSignature ? 'todo' : 'active' },
+                  ? { label: tr("Wallet"), value: walletInfo.name && !/^wallet( app)?$/i.test(walletInfo.name) ? tr("{name}, connected", { name: walletInfo.name }) : tr("Connected"), state: 'done' }
+                  : { label: tr("Account"), value: signer === 'phone' ? tr("Linked to your phone") : tr("Opens with your passkey"), state: 'done' },
+                { label: tr("Device key"), value: isWaitingForSignature ? tr("Signature requested") : tr("Unlocked"), state: isWaitingForSignature ? 'active' : 'done' },
+                { label: tr("Encrypted inbox"), value: isWaitingForSignature ? tr("Waiting") : tr("Opening on this device"), state: isWaitingForSignature ? 'todo' : 'active' },
               ]}
             />
             {isWaitingForSignature && signer === 'phone' ? (
