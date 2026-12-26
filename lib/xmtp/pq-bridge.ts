@@ -5,12 +5,14 @@
  * Sending (lib/xmtp/client.ts sendMessage, DMs only, never signals or groups): pqOutgoing() returns
  * the content to send (an envelope when the conversation's layer is active) and any session
  * message that has to go first; pqAfterSend() remembers the plaintext under XMTP's message id.
- * When the layer is active and sealing fails, it throws: a message is never sent in clear instead.
+ * When the layer is active and sealing fails, or it cannot be known whether it is, it throws: a message is
+ * never sent in clear instead.
  *
  * Reading (getMessages, recentDmMessagesFull, streamMessages): pqTransform() runs on every message.
  * Messages of the layer never reach the UI as raw JSON: control messages are dropped, envelopes
  * become their text (`pq: true`) or a notice (`pqUnavailable`), and a plain message after the
- * other person used the layer carries `pqDowngrade: true`.
+ * other person used the layer carries `pqDowngrade: true`. No screen shows that mark yet: it has to,
+ * before the switch is turned on (docs/ADR/011-una-sesion-un-aparato.md, "Antes de encenderla").
  *
  * NEXT_PUBLIC_PQ_DM=1 lets people turn the layer on. With it off, nothing is ever sealed or
  * announced; reading still hides control messages and shows envelopes as "not available".
@@ -22,6 +24,8 @@ import { isPqMessage, PqConversation, unavailableText, type PqStatus } from '@/l
 export const PQ_DM_ENABLED = process.env.NEXT_PUBLIC_PQ_DM === '1';
 
 const INSTALLATIONS_TTL_MS = 5 * 60_000;
+/** The network may not answer, and a client that was closed never does: the chat does not wait for it. */
+const ANSWER_MS = 5_000;
 
 type AnyClient = Client | any;
 
@@ -66,22 +70,28 @@ export function pqNotice(reason: string, lang?: string): string {
   return reason === 'no-session' || reason === 'wrong-sender' ? table[reason] : table.other;
 }
 
+/** One layer for each pair of people, whatever number of conversations XMTP has underneath: with a second device
+ *  there are two, messages come with the id of either, and the one to write in changes (26 Dec 2026, real SDK). */
 const convs = new Map<string, PqConversation>();
 const peerOf = new Map<string, string | null>();
 const installations = new Map<string, { at: number; ids: string[] }>();
+/** The client in use for each account. It changes when the chat starts again, and the layer goes on with the new one. */
+const clientOf = new Map<string, AnyClient>();
+
+const answered = <T>(ask: () => Promise<T> | T | undefined): Promise<T | undefined> =>
+  new Promise((done) => {
+    const t = setTimeout(() => done(undefined), ANSWER_MS);
+    const end = (v?: T) => { clearTimeout(t); done(v); };
+    Promise.resolve().then(ask).then(end, () => end());
+  });
 
 const norm = (id: unknown) => String(id ?? '').toLowerCase().replace(/^0x/, '');
 
-async function installationsOf(client: AnyClient, inbox: string): Promise<string[]> {
+async function installationsOf(self: string, inbox: string): Promise<string[]> {
   const key = norm(inbox);
   const hit = installations.get(key);
   if (hit && Date.now() - hit.at < INSTALLATIONS_TTL_MS) return hit.ids;
-  let states: any[] | undefined;
-  try {
-    states = await client?.preferences?.inboxStateFromInboxIds?.([inbox], true);
-  } catch {
-    states = undefined;
-  }
+  const states = await answered<any[]>(() => clientOf.get(self)?.preferences?.inboxStateFromInboxIds?.([inbox], true));
   const ids: string[] = (states?.[0]?.installations ?? [])
     .map((i: any) => norm(i?.id ?? i?.installationId))
     .filter((i: string) => i.length >= 8);
@@ -96,23 +106,14 @@ export function pqForgetInstallations(): void {
 }
 
 async function peerInboxOf(client: AnyClient, conversationId: string, dm?: any): Promise<string | null> {
-  const id = norm(conversationId);
+  // By account too: when two accounts of one browser write to each other, "the other person" is not the same for both.
+  const id = `${norm(client?.inboxId)}|${norm(conversationId)}`;
   if (peerOf.has(id)) return peerOf.get(id)!;
   let convo = dm;
-  if (!convo) {
-    try {
-      convo = await client?.conversations?.getConversationById?.(conversationId);
-    } catch {
-      convo = null;
-    }
-  }
+  if (!convo) convo = await answered<any>(() => client?.conversations?.getConversationById?.(conversationId));
   let peer: string | null = null;
   if (convo && typeof convo.peerInboxId === 'function') {
-    try {
-      peer = String((await convo.peerInboxId()) ?? '') || null;
-    } catch {
-      peer = null;
-    }
+    peer = String((await answered(() => convo.peerInboxId())) ?? '') || null;
   }
   // Only a definite answer is cached; a DM whose peer could not be read is asked again.
   if (peer || (convo && typeof convo.peerInboxId !== 'function')) peerOf.set(id, peer);
@@ -124,32 +125,48 @@ async function conversationFor(client: AnyClient, conversationId: string, dm?: a
   const self = String(client?.inboxId ?? '');
   const selfInstallation = norm(client?.installationId);
   if (!self || selfInstallation.length < 8 || !conversationId) return null;
-  const key = `${norm(self)}|${conversationId}`;
-  const existing = convs.get(key);
-  if (existing) return existing;
+  clientOf.set(norm(self), client);
   const peer = await peerInboxOf(client, conversationId, dm);
   if (!peer) return null;
+  const pair = pairOf(self, peer);
+  // Started again as another device in the same page: the one before does not go on writing.
+  const key = `${norm(self)}|${selfInstallation}|${pair}`;
+  const existing = convs.get(key);
+  if (existing) return existing;
   const [{ createPqStore }, { getXWing }] = await Promise.all([import('@/lib/chat/pq-store'), import('@/lib/crypto/pq-envelope/runtime')]);
-  const conv = new PqConversation(conversationId, {
+  // Two calls at once must not make two: each would seal with the same chain.
+  const made = convs.get(key);
+  if (made) return made;
+  const conv = new PqConversation(pair, {
     xwing: getXWing(),
     store: createPqStore(norm(self)),
     selfInboxId: self,
     selfInstallationId: selfInstallation,
     members: async () => [self, peer],
-    installationsOf: (inbox) => installationsOf(client, inbox),
+    installationsOf: (inbox) => installationsOf(norm(self), inbox),
   });
   convs.set(key, conv);
   return conv;
 }
 
+/** The same name on both sides, and bound into every key and message of the layer. */
+const pairOf = (a: string, b: string) => `dm:${[norm(a), norm(b)].sort().join(':')}`;
+
 function known(client: AnyClient, conversationId: string): PqConversation | undefined {
-  return convs.get(`${norm(client?.inboxId)}|${conversationId}`);
+  const self = norm(client?.inboxId);
+  const peer = peerOf.get(`${self}|${norm(conversationId)}`);
+  return peer ? convs.get(`${self}|${norm(client?.installationId)}|${pairOf(self, peer)}`) : undefined;
 }
+
+const sentAtOf = (m: any): number | undefined => {
+  const ns = m?.sentAtNs;
+  return typeof ns === 'bigint' ? Number(ns / 1_000_000n) : undefined;
+};
 
 // ── sending ──────────────────────────────────────────────────────────────────
 
 export interface Outgoing {
-  /** Messages of the layer to send first, in order (a new session). */
+  /** Messages of the layer to send first, in order (a renewed prekey, a new session). Tell pqPosted() about each. */
   pre: string[];
   content: string;
   /** The plaintext, when `content` is an envelope (for pqAfterSend). */
@@ -159,21 +176,54 @@ export interface Outgoing {
 export async function pqOutgoing(client: AnyClient, dm: any, content: string): Promise<Outgoing> {
   if (!PQ_DM_ENABLED || isPqMessage(content) || !dm?.id) return { pre: [], content };
   const conv = await conversationFor(client, String(dm.id), dm);
-  if (!conv || !(await conv.enabled())) return { pre: [], content };
+  // A private chat, and it is not known with whom: neither is whether it goes sealed. The next try asks again.
+  if (!conv) throw new Error('pq-bridge: the other person of this chat is not known yet.');
+  if (!(await conv.enabled())) return { pre: [], content };
   const pre: string[] = [];
   // Renewal rides on sending: a prekey with less than a day left is replaced first.
   const renewed = await conv.prekey();
   if (renewed) pre.push(renewed);
   const session = await conv.maybeStartSession();
   if (session) pre.push(session);
-  if (!(await conv.active())) return { pre, content };
+  if (!(await conv.active())) {
+    if (!(await conv.mustSeal())) return { pre, content };
+    // It was on, and what it needs is missing (this browser became another device, or its state was damaged): it is
+    // in the history. If not, the message waits; the person can also turn the layer off in this chat.
+    if (await goBack(client, String(dm.id), conv)) { const again = await conv.maybeStartSession(); if (again) pre.push(again); }
+    if (!(await conv.active())) throw new Error('pq-bridge: this chat goes sealed, and it cannot be sealed yet.');
+  }
   const envelope = await conv.seal(content);
   return { pre, content: envelope, plain: content };
 }
 
-export async function pqAfterSend(client: AnyClient, conversationId: string, messageId: string | undefined, plain: string | undefined): Promise<void> {
+/** A prekey or session was published, not only written down here to go later: the layer does not give it again. */
+export async function pqPosted(client: AnyClient, conversationId: string, content: string): Promise<void> {
+  await known(client, conversationId)?.posted(content).catch(() => undefined);
+}
+
+export async function pqAfterSend(client: AnyClient, conversationId: string, messageId: string | undefined, plain: string | undefined, envelope?: string): Promise<void> {
   if (!plain || !messageId) return;
-  await known(client, conversationId)?.rememberSent(messageId, plain).catch(() => undefined);
+  await known(client, conversationId)?.rememberSent(messageId, plain, envelope).catch(() => undefined);
+}
+
+/** When the history of each chat was last gone through. */
+const wentBack = new Map<string, number>();
+/** Not more often than this for one chat, whatever arrives: anybody can send envelopes that nothing opens. */
+const GO_BACK_MS = 60_000;
+
+/**
+ * Only the end of a chat is loaded, and what opens it may be further back: with the app closed for some days, for one.
+ * The prekeys and sessions that this device has, all of them at once.
+ */
+async function goBack(client: AnyClient, conversationId: string, conv: PqConversation): Promise<boolean> {
+  const key = `${norm(client?.inboxId)}|${norm(client?.installationId)}|${conversationId}`;
+  if (Date.now() - (wentBack.get(key) ?? -Infinity) < GO_BACK_MS) return false;
+  wentBack.set(key, Date.now());
+  const dm = await answered<any>(() => client?.conversations?.getConversationById?.(conversationId));
+  const all = (await answered<any[]>(() => dm?.messages?.())) ?? [];
+  const control = all.filter((m) => isPqMessage(m?.content) && !String(m.content).startsWith('{"type":"hl.pq"'));
+  for (const m of control) await conv.open({ id: String(m.id ?? ''), content: m.content, senderInboxId: String(m.senderInboxId ?? ''), sentAt: sentAtOf(m) });
+  return control.length > 0;
 }
 
 // ── reading ──────────────────────────────────────────────────────────────────
@@ -184,17 +234,24 @@ export async function pqTransform<T extends Record<string, any>>(client: AnyClie
     const content = m?.content;
     const conversationId = String(m?.conversationId ?? '');
     if (!isPqMessage(content)) {
-      const conv = conversationId ? known(client, conversationId) : undefined;
-      if (!conv || typeof content !== 'string') return m;
-      const r = await conv.open({ id: String(m.id ?? ''), content, senderInboxId: String(m.senderInboxId ?? '') });
+      if (typeof content !== 'string' || !conversationId) return m;
+      // With the switch on, the layer is asked about every private message: after a reload it is not known yet, and
+      // a message without it from somebody who uses it has to be marked all the same.
+      const conv = PQ_DM_ENABLED ? await conversationFor(client, conversationId) : null;
+      if (!conv) return m;
+      const r = await conv.open({ id: String(m.id ?? ''), content, senderInboxId: String(m.senderInboxId ?? ''), sentAt: sentAtOf(m) });
       return r.kind === 'plain' && r.warn ? Object.assign(Object.create(Object.getPrototypeOf(m)), m, { pqDowngrade: true }) : m;
     }
-    const conv = conversationId ? await conversationFor(client, conversationId) : null;
+    // Off: nothing of the layer is read, kept or worked out. Whoever sends such messages gets nothing done.
+    const conv = PQ_DM_ENABLED && conversationId ? await conversationFor(client, conversationId) : null;
     if (!conv) {
       if (!String(content).trimStart().startsWith('{"type":"hl.pq"')) return null;
       return Object.assign(Object.create(Object.getPrototypeOf(m)), m, { content: pqNotice('no-session'), pqUnavailable: 'no-session' });
     }
-    const r = await conv.open({ id: String(m.id ?? ''), content, senderInboxId: String(m.senderInboxId ?? '') });
+    const say = { id: String(m.id ?? ''), content, senderInboxId: String(m.senderInboxId ?? ''), sentAt: sentAtOf(m) };
+    let r = await conv.open(say);
+    const noKey = r.kind === 'unavailable' && (r.reason === 'no-session' || r.reason === 'wrong-sender');
+    if (noKey && (await goBack(client, conversationId, conv))) r = await conv.open(say);
     if (r.kind === 'control') return null;
     if (r.kind === 'text') return Object.assign(Object.create(Object.getPrototypeOf(m)), m, { content: r.text, pq: true });
     if (r.kind === 'unavailable') return Object.assign(Object.create(Object.getPrototypeOf(m)), m, { content: pqNotice(r.reason), pqUnavailable: r.reason });
@@ -207,13 +264,16 @@ export async function pqTransform<T extends Record<string, any>>(client: AnyClie
 
 export async function pqTransformList<T extends Record<string, any>>(client: AnyClient, list: T[] | null | undefined): Promise<T[]> {
   if (!Array.isArray(list) || list.length === 0) return list ?? [];
-  if (!list.some((m) => isPqMessage(m?.content)) && !list.some((m) => known(client, String(m?.conversationId ?? '')))) return list;
-  const out: T[] = [];
-  for (const m of list) {
+  if (!PQ_DM_ENABLED && !list.some((m) => isPqMessage(m?.content)) && !list.some((m) => known(client, String(m?.conversationId ?? '')))) return list;
+  // Read from the oldest on, whatever the order of the list: what opens a message was sent before it.
+  const at = (m: any): bigint => { try { return BigInt(m?.sentAtNs ?? 0); } catch { return 0n; } };
+  const byAge = list.map((m, i) => ({ m, i, at: at(m) })).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.i - b.i));
+  const shown = new Map<number, T>();
+  for (const { m, i } of byAge) {
     const t = await pqTransform(client, m);
-    if (t) out.push(t);
+    if (t) shown.set(i, t);
   }
-  return out;
+  return list.flatMap((_, i) => (shown.has(i) ? [shown.get(i)!] : []));
 }
 
 // ── turning it on and off ────────────────────────────────────────────────────
@@ -239,6 +299,8 @@ export async function pqControlFor(client: AnyClient, dm: any): Promise<PqContro
 /** For tests only. */
 export function __resetPqBridge(): void {
   convs.clear();
+  clientOf.clear();
+  wentBack.clear();
   peerOf.clear();
   installations.clear();
 }

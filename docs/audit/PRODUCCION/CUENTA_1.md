@@ -44,6 +44,8 @@ Con números **supuestos** (300.000 personas, 20 mensajes al día), 6,6 GB al d�
 | C1-008 | Medio | Al cerrar la ventana de la huella, el chat la pedía otra vez sin explicación, y al cerrarla de nuevo decía que algo había fallado | Fusionado el 26-dic | #861 | `test/unit/chat/true-words.dom.test.ts` |
 | C3-022, C3-017, C3-027 | Medio | «Verificada con ZKPassport» a quien no lo está; códigos internos al abrir el chat; frases del servidor en inglés. De los tres sitios pedidos salieron quince | Fusionado el 26-dic | #861 | El mismo, y `test/unit/i18n/server-words.dom.test.ts` |
 | K5 | · | El fichero con la copia de los chats se cierra con Argon2id (64 MiB) en vez de PBKDF2: probar contraseñas en tarjetas gráficas sale mucho más caro. Tarda unos segundos (de 2 a 7, medido aquí) y la pantalla no se para. Los ficheros anteriores se abren. Y un fichero ajeno no puede pedir un trabajo sin fin | Fusionado el 26-dic | #870 | `test/unit/backup/encrypted-archive.test.ts` |
+| K1 | · | Nada. Se decía que nuestra ML-KEM no se usaba, y que una publicada estaría revisada: ninguna de las dos cosas es verdad | Fusionado el 26-dic | #863 | `test/unit/crypto/second-opinion.test.ts`, ADR 010 |
+| K2 | · | Nada: la capa post-cuántica de los chats está apagada. Una veintena de fallos que habrían salido al encenderla: mensajes sin la capa, mensajes perdidos y claves repetidas | Arreglado, pendiente de fusionar | #874 | `test/unit/crypto/pq-session-{properties,attacks}.test.ts`, `test/unit/xmtp/pq-bridge-attacks.test.ts`, ADR 011 |
 
 ## Matriz A
 
@@ -86,6 +88,7 @@ Situaciones: **1** Los dos con la app abierta · **2** Quien recibe la tiene cer
 ## Pido a la cuenta 2
 
 - En `app/api/chat/delivery-report/route.ts`, añade `db_cut_change` a los tipos que se aceptan. Hoy solo queda en el dispositivo, y así se sabría a cuánta gente le pasaba C1-001.
+- `test/unit/security/bounded-answers.test.ts` exige menos de 50 ms, y en un ordenador lento de GitHub tarda entre 57 y 62: a veces sale en rojo sin que nada esté mal. Mejor comparar con un texto diez veces más corto que con un reloj.
 
 ## Pido a la cuenta 3
 

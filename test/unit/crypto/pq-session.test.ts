@@ -5,11 +5,12 @@
 import { describe, expect, it } from 'vitest';
 import { createXWing } from '@/lib/crypto/pq-envelope/xwing';
 import { encapsulateInternal, keygenInternal, mlKem768 } from '@/lib/crypto/ml-kem/ml-kem-768';
-import { SendingChain, deriveConversationKey } from '@/lib/crypto/pq-envelope/envelope';
+import { SendingChain } from '@/lib/crypto/pq-envelope/envelope';
 import {
   PREKEY_TTL_MS,
   SESSION_TTL_MS,
   PqConversation,
+  StaleStateError,
   emptyState,
   isPqMessage,
   parsePrekey,
@@ -40,6 +41,7 @@ class MemStore implements PqStore {
       this.failNextSave = false;
       throw new Error('disk full');
     }
+    if ((this.state?.rev ?? 0) !== s.rev - 1) throw new StaleStateError();
     this.state = JSON.parse(JSON.stringify(s));
   }
   async getPlain(_c: string, id: string) {
@@ -170,21 +172,21 @@ describe('attacks and failures', () => {
     const { w, d1, d2, e1 } = await pair();
     await send(d1, w, 'real');
     await sync([d1, d2, e1], w);
-    const st = e1.store.state!;
-    const epoch = st.send!.epoch;
-    const sess = st.sessions[String(epoch)];
-    const S = Uint8Array.from(atob(sess.s), (c) => c.charCodeAt(0));
-    const th = Uint8Array.from(atob(sess.th), (c) => c.charCodeAt(0));
-    const forged = await new SendingChain(deriveConversationKey(S, th), a1, { conversation: CONV, epoch }).encrypt(new TextEncoder().encode('falso'));
-    const id = `forged-${++seq}`;
-    expect(await d2.conv.open({ id, content: forged, senderInboxId: B })).toEqual({ kind: 'unavailable', reason: 'wrong-sender' });
+    // What e1 holds of d1's session is the chain itself: the most a member could forge with.
+    const { epoch, check } = d1.store.state!.send!;
+    const link = e1.store.state!.recv[`${epoch}:${A}:${a1}:${check}`];
+    const forge = (as: string) => SendingChain.restore({ ck: link.ck, index: link.next }, as, { conversation: CONV, epoch, check }).encrypt(new TextEncoder().encode('falso'));
+    expect(await d2.conv.open({ id: `forged-${++seq}`, content: await forge(a1), senderInboxId: B })).toEqual({ kind: 'unavailable', reason: 'wrong-sender' });
+    // Nor write on somebody else's session with their own name.
+    expect(await d2.conv.open({ id: `forged-${++seq}`, content: await forge(b1), senderInboxId: B })).toEqual({ kind: 'unavailable', reason: 'wrong-sender' });
+    expect(await d2.conv.open(w.log.at(-1)!)).toMatchObject({ kind: 'text', text: 'real' });
     // A prekey claiming another inbox's installation is ignored too.
-    const before = { ...d1.store.state!.prekeys[a2] };
-    expect(before.inbox).toBe(A);
+    const before = { ...d1.store.state!.prekeys[`${A}|${a2}`] };
+    expect(before.pk).toBeDefined();
     const fake = JSON.parse((await device(w, B, a2, new MemStore()).conv.prekey())!);
     fake.expires = before.expires + 1;
     await d1.conv.open({ id: `fp-${++seq}`, content: JSON.stringify(fake), senderInboxId: B });
-    expect(d1.store.state!.prekeys[a2]).toEqual(before);
+    expect(d1.store.state!.prekeys[`${A}|${a2}`]).toEqual(before);
   });
 
   it('refuses replays, tampering and envelopes for unknown sessions', async () => {
@@ -307,7 +309,7 @@ describe('wire formats', () => {
     expect(parsePrekey(JSON.stringify({ ...p, pk: btoa('short') }))).toBeNull();
     const ct = btoa(String.fromCharCode(...new Uint8Array(1120)));
     const box = btoa(String.fromCharCode(...new Uint8Array(48)));
-    const ok = { type: 'hl.pq_session', version: 1, from: a1, epoch: 7, wraps: [{ to: b1, ct, box }] };
+    const ok = { type: 'hl.pq_session', version: 2, from: a1, epoch: 7, check: btoa('c'.repeat(32)), wraps: [{ to: b1, ct, box }] };
     expect(parseSession(JSON.stringify(ok))).not.toBeNull();
     expect(parseSession(JSON.stringify({ ...ok, wraps: [ok.wraps[0], ok.wraps[0]] }))).toBeNull();
     expect(parseSession(JSON.stringify({ ...ok, wraps: [] }))).toBeNull();

@@ -140,7 +140,8 @@ function keys() {
   };
 }
 
-const CTX = { conversation: 'conversation-0001', epoch: 3 };
+const CHECK = Buffer.alloc(32, 7).toString('base64');
+const CTX = { conversation: 'conversation-0001', epoch: 3, check: CHECK };
 const PHONE = 'installPhone0001';
 const LAPTOP = 'installLaptop001';
 
@@ -213,9 +214,9 @@ describe('envelope', () => {
   it('refuses a counter further ahead than MAX_SKIP without deriving anything', async () => {
     const k = keys();
     const rx = new ReceivingChain(k.receiver, PHONE, CTX);
-    const forged = JSON.stringify({ type: 'hl.pq', version: 1, from: PHONE, epoch: CTX.epoch, i: MAX_SKIP + 1, ct: 'A'.repeat(32) });
+    const forged = JSON.stringify({ type: 'hl.pq', version: 2, from: PHONE, epoch: CTX.epoch, check: CHECK, i: MAX_SKIP + 1, ct: 'A'.repeat(32) });
     expect(await rx.decrypt(forged)).toEqual({ ok: false, reason: 'too-far-ahead' });
-    const huge = JSON.stringify({ type: 'hl.pq', version: 1, from: PHONE, epoch: CTX.epoch, i: Number.MAX_SAFE_INTEGER, ct: 'A'.repeat(32) });
+    const huge = JSON.stringify({ type: 'hl.pq', version: 2, from: PHONE, epoch: CTX.epoch, check: CHECK, i: Number.MAX_SAFE_INTEGER, ct: 'A'.repeat(32) });
     expect(await rx.decrypt(huge)).toEqual({ ok: false, reason: 'too-far-ahead' });
   });
 
@@ -243,6 +244,7 @@ describe('envelope', () => {
     const m = await tx.encrypt(enc.encode('x'));
     expect(await new ReceivingChain(k.receiver, PHONE, { ...CTX, conversation: 'conversation-0002' }).decrypt(m)).toEqual({ ok: false, reason: 'auth' });
     expect(await new ReceivingChain(k.receiver, PHONE, { ...CTX, epoch: 4 }).decrypt(m)).toEqual({ ok: false, reason: 'wrong-epoch' });
+    expect(await new ReceivingChain(k.receiver, PHONE, { ...CTX, check: Buffer.alloc(32, 8).toString('base64') }).decrypt(m)).toEqual({ ok: false, reason: 'wrong-epoch' });
     expect(await new ReceivingChain(k.receiver, LAPTOP, CTX).decrypt(m)).toEqual({ ok: false, reason: 'wrong-sender' });
     // The laptop's chain with the phone's id in "from" (impersonation) does not decrypt.
     const lap = new SendingChain(k.sender, LAPTOP, CTX);
@@ -273,10 +275,10 @@ describe('envelope', () => {
 
 describe('parseEnvelope and downgrade', () => {
   it('refuses hostile input without throwing', () => {
-    const ok = JSON.stringify({ type: 'hl.pq', version: 1, from: PHONE, epoch: 0, i: 0, ct: 'A'.repeat(32) });
+    const ok = JSON.stringify({ type: 'hl.pq', version: 2, from: PHONE, epoch: 0, check: CHECK, i: 0, ct: 'A'.repeat(32) });
     expect(parseEnvelope(ok)).not.toBeNull();
     const bad = [
-      undefined, 5, '', '{', ok.replace('"version":1', '"version":2'), ok.replace('"i":0', '"i":-1'), ok.replace('"i":0', '"i":1.5'),
+      undefined, 5, '', '{', ok.replace('"version":2', '"version":1'), ok.replace(CHECK, 'AAAA'), ok.replace(CHECK, ''), ok.replace('"i":0', '"i":-1'), ok.replace('"i":0', '"i":1.5'),
       ok.replace(PHONE, 'short'), ok.replace('"ct":"', '"ct":"!'), ok.replace('}', ',"x":1}'), ok.replace('"type":"hl.pq",', '"type":"hl.pq","__proto__":{},'),
       ok.replace('"i":0', '"i":1e400'), 'x'.repeat(200_000),
     ];
@@ -287,7 +289,7 @@ describe('parseEnvelope and downgrade', () => {
   });
 
   it('a plain message after the layer is on is flagged, never shown as normal', () => {
-    const env = JSON.stringify({ type: 'hl.pq', version: 1, from: PHONE, epoch: 0, i: 0, ct: 'A'.repeat(32) });
+    const env = JSON.stringify({ type: 'hl.pq', version: 2, from: PHONE, epoch: 0, check: CHECK, i: 0, ct: 'A'.repeat(32) });
     expect(classifyIncoming(env, true)).toBe('pq');
     expect(classifyIncoming('hello', false)).toBe('plain');
     expect(classifyIncoming('hello', true)).toBe('plain-after-pq');

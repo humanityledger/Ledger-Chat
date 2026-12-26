@@ -52,6 +52,7 @@ import { useWalletWindow } from '@/lib/wallet/walletWindow';
 import { callDurationSeconds, callRecordStatus, monotonicMs, wasAnswered } from '@/lib/calls/finish';
 import { diag, short } from '@/lib/xmtp/diag';
 import { reportDelivery } from '@/lib/xmtp/client';
+import { pqTransformList } from '@/lib/xmtp/pq-bridge';
 import { OTHER_TAB_NOTICE, PAUSED_TAB_PATH, watchTabLease } from '@/lib/xmtp/tab-presence';
 import { messageDbWiped } from '@/lib/xmtp/db-lock';
 import { getXMTPClient, peerRegistration, sendMessage, getMessages, destroyXMTPClient, nsToDate, discoverNewPeers, scanDmsForActivity, scanGroupsForActivity, forgetResolvedPeer, streamMessages, streamGroupCreations, streamDmCreations, resolveSenderAddress, extractPeerAddress, revokeXMTPInstallations, syncOfflineQueue, installPublishFlushListeners, flushPendingPublishes, recentDmMessages, recentDmMessagesFull, getOpenXmtpClient, publishWaiting, waitsToPublish } from '@/lib/xmtp/client';
@@ -7262,7 +7263,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             if (pLower === (address || '').toLowerCase() || blockedPeersRef.current.has(pLower)) continue;
             convIdToPeer.current.set(String(d.id), pLower);
             if (typeof d.sync === 'function') await d.sync().catch(() => {});
-            const rawMsgs: any[] = typeof d.messages === 'function' ? ((await d.messages({ limit: BigInt(15), direction: 1 } as any).catch(() => d.messages({ limit: BigInt(15) }).catch(() => []))) || []) : [];
+            const rawMsgs: any[] = typeof d.messages === 'function' ? await pqTransformList(client, (await d.messages({ limit: BigInt(15), direction: 1 } as any).catch(() => d.messages({ limit: BigInt(15) }).catch(() => []))) || []) : [];
             // direction:1 returns newest first; sort ascending for filter/display.
             if (rawMsgs.length > 1) rawMsgs.sort((a: any, b: any) => { try { const da = BigInt(a?.sentAtNs ?? 0), db = BigInt(b?.sentAtNs ?? 0); return da < db ? -1 : da > db ? 1 : 0; } catch { return 0; } });
             const myInboxLower = selfIdNow.toLowerCase();

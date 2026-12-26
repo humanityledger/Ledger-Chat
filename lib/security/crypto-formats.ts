@@ -16,7 +16,7 @@ export interface CryptoFormat {
   algorithms: string;
   /** Where the bytes live, which decides whether harvest-now-decrypt-later applies. */
   stored: string;
-  pq: 'symmetric (256-bit, wide margin)' | 'inherits the carrier (MLS: X-Wing for group secrets)' | 'hybrid (X-Wing and P-256)' | 'hybrid (ML-DSA-65 and secp256k1)' | 'post-quantum signature' | 'classical key agreement' | 'classical signature';
+  pq: 'symmetric (256-bit, wide margin)' | 'inherits the carrier (MLS: X-Wing for group secrets)' | 'hybrid (X-Wing and P-256)' | 'hybrid (X-Wing, inside MLS)' | 'hybrid (ML-DSA-65 and secp256k1)' | 'post-quantum signature' | 'classical key agreement' | 'classical signature';
 }
 
 export const CRYPTO_FORMATS: CryptoFormat[] = [
@@ -29,6 +29,7 @@ export const CRYPTO_FORMATS: CryptoFormat[] = [
   { id: 'document-reading', file: 'lib/document/reading.ts', identifiers: ["READING_SCHEME = 'hl/document/reading/v1'", 'v: 1'], algorithms: 'X-Wing and ECDH P-256, HKDF-SHA256, AES-256-GCM, to a key of our server that lasts three months. Off (PERSONHOOD_CHIP)', stored: 'nowhere: opened, checked and forgotten in one request', pq: 'hybrid (X-Wing and P-256)' },
   { id: 'link-channel', file: 'lib/link/channel.ts', identifiers: ['ledger-link-v1|'], algorithms: 'AES-256-GCM under a random key sent in link-computer', stored: 'ciphertext on our server for three minutes', pq: 'symmetric (256-bit, wide margin)' },
   { id: 'agent-pairing', file: 'lib/agents/pairing.ts', identifiers: ["'ledgerchat-agent/link/v1'"], algorithms: 'ECDH P-256, HKDF-SHA256, AES-256-GCM. The server makes the agent key, it can be revoked, and TLS carries it', stored: 'ciphertext on our server for ten minutes', pq: 'classical key agreement' },
+  { id: 'pq-dm', file: 'lib/crypto/pq-envelope/session.ts', identifiers: ["SESSION_TYPE = 'hl.pq_session'", "PREKEY_TYPE = 'hl.pq_prekey'", "lp('hl.pq.session.v2')"], algorithms: 'X-Wing (ML-KEM-768 and X25519), HKDF-SHA256, one chain for each device and week, AES-256-GCM. Off (NEXT_PUBLIC_PQ_DM)', stored: 'inside the E2E conversation; chains and texts read, encrypted in the browser', pq: 'hybrid (X-Wing, inside MLS)' },
   { id: 'onion', file: 'lib/onion/OnionCrypto.ts', identifiers: ['P-256'], algorithms: 'ECDH P-256, HKDF-SHA-256, AES-256-GCM. Carries no messages', stored: 'nowhere', pq: 'classical key agreement' },
   { id: 'signin-key', file: 'lib/g8/signInKey.ts', identifiers: ["SIGNIN_SCHEME = 'hl/g8/signin/v1'", "SIGNIN_KEY_INFO = 'hl/g8/mldsa65/v1'", 'v: 1'], algorithms: 'ML-DSA-65 next to secp256k1, over the same EIP-4361 text. Off (PQ_SIGNIN)', stored: 'the public key on our server', pq: 'hybrid (ML-DSA-65 and secp256k1)' },
   { id: 'server-cert', file: 'lib/crypto/server-keys.ts', identifiers: ["SERVER_CERT_SCHEME = 'hl/server-cert/v1'", 'v: 1'], algorithms: 'SLH-DSA-SHA2-256s over an ML-DSA-87 key. Not connected: no root exists', stored: 'public', pq: 'post-quantum signature' },
