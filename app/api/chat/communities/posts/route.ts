@@ -5,6 +5,7 @@ import { isOpenCommunity, OPEN_CODE } from '@/lib/communities/open';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { readJson } from '@/lib/security/readJson';
 
 export const dynamic = 'force-dynamic';
@@ -87,7 +88,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid title.' }, { status: 400 });
     }
     const rl = await checkRateLimit(authorAddress, { max: 60, windowSec: 60, prefix: 'rl:community-msg' });
-    if (!rl.allowed) return NextResponse.json({ error: 'You are sending messages too fast. Wait a moment.' }, { status: 429 });
+    if (!rl.allowed) return NextResponse.json({ error: 'You are sending messages too fast. Wait a moment.' }, { status: 429, headers: retryAfter(rl) });
     if (channelId !== undefined && channelId !== null) {
       const ch = typeof channelId === 'string'
         ? await (prisma as any).communityChannel.findFirst({ where: { id: channelId, communityId }, select: { id: true } })

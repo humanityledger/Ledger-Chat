@@ -17,7 +17,7 @@ This is the entry point for anyone reviewing Ledger Chat. It is current as of 23
 - the value path fails closed on a network change, on an unpinned artifact and on unreadable limits;
 - supply-chain pins and real SLSA subjects;
 - G7 v3 (connected, off);
-- NIST ACVP vectors for our ML-KEM-768, which protects no data.
+- NIST ACVP vectors for our ML-KEM-768, which protected no data then. Since 24 December it takes part, with X25519 and P-256, in adding a device and linking a computer (`docs/ADR/010-una-sola-ml-kem.md`).
 
 ## 1. What runs today
 

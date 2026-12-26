@@ -29,6 +29,7 @@ import { safeNativeWalletLink } from '@/lib/auth/wallet-links';
 import { isPasskeySession, signTypedDataWithPasskey, signWithPasskey } from '@/lib/g8/passkeyAccount';
 import { approvedIn, currentIds, noteApproved } from '@/lib/same-person/service';
 import { useT } from '@/lib/i18n/client';
+import { serverWords } from '@/lib/i18n/server-words';
 
 interface Pending { id: string; deviceId: string; deviceLabel: string; kind: 'xmtp' | 'aztec'; ciphertext: string; iv: string; createdAt: number }
 
@@ -148,7 +149,7 @@ export function LinkedDeviceApprover({ wallet }: { wallet?: string | null }) {
   const took = async (r: Response): Promise<boolean> => {
     if (r.ok || r.status === 409) return true;
     if (r.status === 410) { toast(tr("That request ran out of time. Try again on your computer.")); setCurrent(null); return false; }
-    throw new Error((await r.json().catch(() => ({})))?.error || tr("The answer could not be sent. Check your connection and tap Approve again."));
+    throw new Error(serverWords((await r.json().catch(() => ({})))?.error, tr("The answer could not be sent. Check your connection and tap Approve again."), tr));
   };
 
   /** Stop waiting for the wallet without declining: Approve can be tapped again. */

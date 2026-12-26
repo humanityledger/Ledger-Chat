@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { safeRedisSet } from '@/lib/redis';
 import { bindingForWallet } from '@/lib/personhood/store';
 import { isR2Enabled, parseAvatarDataUrl, putAvatarObject } from '@/lib/storage/chat-attachment-store';
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
     const caller = auth.walletAddress;
 
     const rl = await checkRateLimit(caller, { max: 20, windowSec: 600, prefix: 'rl:profile' });
-    if (!rl.allowed) return NextResponse.json({ error: 'Too many profile changes. Try again in a few minutes.' }, { status: 429 });
+    if (!rl.allowed) return NextResponse.json({ error: 'Too many profile changes. Try again in a few minutes.' }, { status: 429, headers: retryAfter(rl) });
 
     const { body, refused } = await readJson<any>(req, { maxBytes: 600_000, allowEmpty: true });
     if (refused) return refused;

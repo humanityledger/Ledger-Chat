@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireWallet } from '@/lib/security/requireWallet';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { readJson } from '@/lib/security/readJson';
 import { MAX_SETTINGS_BYTES, settingsTooLarge, splitSettings } from '@/lib/account/settings-write';
 
@@ -87,7 +88,7 @@ async function handleUpdate(req: any) {
         const address = auth.walletAddress;
 
         const rl = await checkRateLimit(address, { max: 120, windowSec: 60, prefix: 'rl:user-settings' });
-        if (!rl.allowed) return NextResponse.json({ error: 'Too many changes. Wait a minute.' }, { status: 429 });
+        if (!rl.allowed) return NextResponse.json({ error: 'Too many changes. Wait a minute.' }, { status: 429, headers: retryAfter(rl) });
         const { body, refused } = await readJson(req, { maxBytes: MAX_SETTINGS_BYTES });
         if (refused) return refused;
 

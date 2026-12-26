@@ -18,6 +18,7 @@ import { storeUnavailable } from '@/lib/api/store-unavailable';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/session';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryIn } from '@/lib/security/retryAfter';
 import crypto from 'crypto';
 import { argon2id } from '@noble/hashes/argon2';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils';
@@ -164,7 +165,7 @@ async function pinAttemptGate(userId: string): Promise<NextResponse | null> {
     const retryAfterMin = Math.max(1, Math.ceil((resetAt * 1000 - Date.now()) / 60000));
     return NextResponse.json(
       { error: `Too many attempts. Try again in ${retryAfterMin} minutes.`, blocked: true },
-      { status: 429 }
+      { status: 429, headers: retryIn(resetAt - Date.now() / 1000) }
     );
   } catch {
     return null;
@@ -223,7 +224,7 @@ export async function POST(req: NextRequest) {
         const retryAfterMin = Math.ceil((new Date(dbRow.enclaveOtpExpiresAt).getTime() - Date.now()) / 60000);
         return NextResponse.json(
           { error: `Too many attempts. Try again in ${retryAfterMin} minutes.`, blocked: true },
-          { status: 429 }
+          { status: 429, headers: retryIn(retryAfterMin * 60) }
         );
       }
     }
@@ -461,7 +462,7 @@ export async function PUT(req: NextRequest) {
       if (dbOtpExpiresAt && new Date() < new Date(dbOtpExpiresAt)) {
         if (dbOtpAttempts >= MAX_ATTEMPTS) {
           const retryAfterMin = Math.ceil((new Date(dbOtpExpiresAt).getTime() - Date.now()) / 60000);
-          return NextResponse.json({ error: `Too many attempts. Try again in ${retryAfterMin} minutes.` }, { status: 429 });
+          return NextResponse.json({ error: `Too many attempts. Try again in ${retryAfterMin} minutes.` }, { status: 429, headers: retryIn(retryAfterMin * 60) });
         }
       }
 

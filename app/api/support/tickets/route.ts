@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter, retryIn } from '@/lib/security/retryAfter';
 import { loadWordlist } from '@/lib/safety/secret-guard';
 import { validateNewTicket, hasUnseenReply, TICKETS_PER_DAY } from '@/lib/support/policy';
 import { createTicket, countTicketsSince, listTicketsFor, notifyOperator } from '@/lib/support/store';
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
 
   const rl = await checkRateLimit(caller, { max: TICKETS_PER_DAY, windowSec: 86_400, prefix: 'rl:support-ticket' });
   if (!rl.allowed) {
-    return NextResponse.json({ error: 'You opened several tickets today. Add to an open one, or try again tomorrow.', code: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
+    return NextResponse.json({ error: 'You opened several tickets today. Add to an open one, or try again tomorrow.', code: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(rl) } });
   }
 
   const { body, refused } = await readJson<any>(req, { allowEmpty: true, allowNul: true });
@@ -49,7 +50,7 @@ export async function POST(req: NextRequest) {
     // The rate limiter fails open without Redis; the database count is the backstop.
     const today = await countTicketsSince(caller, new Date(Date.now() - 86_400_000));
     if (today >= TICKETS_PER_DAY) {
-      return NextResponse.json({ error: 'You opened several tickets today. Add to an open one, or try again tomorrow.', code: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
+      return NextResponse.json({ error: 'You opened several tickets today. Add to an open one, or try again tomorrow.', code: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, ...retryIn(3600) } });
     }
     const ticket = await createTicket(caller, checked.value);
     await notifyOperator('SUPPORT_TICKET', ticket);

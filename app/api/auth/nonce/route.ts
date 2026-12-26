@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import crypto from 'crypto';
 import rateLimit from '@/lib/rate-limit';
 import { getClientIP } from '@/lib/security/rateLimiter';
+import { retryIn } from '@/lib/security/retryAfter';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +19,7 @@ export async function GET(req: Request) {
         try {
             await limiter.check(20, ip); // Max 100 requests per minute (increased to prevent lockout during reloads)
         } catch {
-            return NextResponse.json({ error: 'Too many requests. Please wait a moment.' }, { status: 429 });
+            return NextResponse.json({ error: 'Too many requests. Please wait a moment.' }, { status: 429, headers: retryIn(60) });
         }
 
         // 1. Generate 32 bytes of cryptographic entropy

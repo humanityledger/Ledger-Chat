@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createHash, createHmac } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { RedisRateLimiter } from './redis/rate-limiter';
-import { safeRedisGet, safeRedisSet, redisClient } from './redis/client';
+import { safeRedisGet, safeRedisSet, redisClient, redisOnceWithin } from './redis/client';
 import { timingSafeEqual } from 'crypto';
 import { safeJsonParse } from '@/lib/utils/json';
 import { getClientIP } from '@/lib/security/rateLimiter';
@@ -220,7 +220,7 @@ export async function logApiRequest(req: NextRequest, subscriptionId: string, en
     });
     
     // LPUSH to the analytics queue
-    await redisClient.lpush('queue:api_usage_logs', logData).catch(() => {});
+    await redisOnceWithin(() => redisClient.lpush('queue:api_usage_logs', logData), 500).catch(() => {});
   } else {
     // Fallback to direct write if Redis is unavailable
     await (prisma as any).apiUsageLog.create({

@@ -6,6 +6,7 @@ import { CheckCircle, XCircle, Camera, CameraOff, Image as ImageIcon, Loader, Re
 import { Html5Qrcode } from 'html5-qrcode';
 import { BrandedQr } from '@/components/chat/profile/BrandedQr';
 import { useT } from '@/lib/i18n/client';
+import { serverWords } from '@/lib/i18n/server-words';
 
 
 
@@ -117,7 +118,7 @@ export function QrScanner({ className, mode = 'scan', onScanSuccess, projectValu
                 setMessage(data.message ?? t("Device successfully linked to your account!"));
             } else {
                 setState('error');
-                setMessage(data.error ?? t("Invalid or expired QR code."));
+                setMessage(serverWords(data.error, t("Invalid or expired QR code."), t));
             }
         } catch {
             setState('error');

@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { callerSession } from '@/lib/auth/linkedSession';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { personhoodRequired } from '@/lib/personhood/config';
 import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 import { bindingForWallet } from '@/lib/personhood/store';
@@ -26,7 +27,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ code: 'VERIFY_FIRST' }, { status: 403, headers: NO_STORE });
   }
   const rl = await checkRateLimit(caller.wallet, { max: 20, windowSec: 600, prefix: 'rl:devkey-invite' });
-  if (!rl.allowed) return NextResponse.json({ code: 'RATE_LIMITED' }, { status: 429, headers: NO_STORE });
+  if (!rl.allowed) return NextResponse.json({ code: 'RATE_LIMITED' }, { status: 429, headers: { ...NO_STORE, ...retryAfter(rl) } });
   const { id, secret } = await openInvite(caller.wallet);
   return NextResponse.json({ id, secret, expiresIn: INVITE_TTL_SEC }, { headers: NO_STORE });
 }

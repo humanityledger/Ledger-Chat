@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { redisClient } from './redis/client';
 import { getGbAllRpc } from '@/lib/blockchain/getblock-registry';
 
 //  Tipos 
@@ -103,93 +102,7 @@ const RPC_POOL: Record<string, RPCEndpoint[]> = {
     ],
 };
 
-const REDIS_HEALTH_KEY = 'rpc:cluster:health:grid';
-
 export class GlobalRPCRouter {
-    /**
-     * Sincroniza estado local con el Redis Health Grid global.
-     */
-    private static async syncHealth(chain: SupportedChain) {
-        try {
-            if (!redisClient || (redisClient as any).__isMock) return;
-            const globalHealth = await redisClient.hgetall(`${REDIS_HEALTH_KEY}:${chain}`);
-            if (!globalHealth) return;
-
-            const pool = RPC_POOL[chain];
-            pool.forEach(node => {
-                const state = globalHealth[node.url];
-                if (state) {
-                    const parsed = JSON.parse(state);
-                    node.health = parsed.health;
-                    node.errorCount = parsed.errorCount;
-                }
-            });
-        } catch {
-            // fail-open: usa estado local si Redis está caído
-        }
-    }
-
-    /**
-     * Devuelve el mejor RPC saludable para la chain dada.
-     * Ordena por latencia si hay múltiples sanos.
-     */
-    static getBestRPC(chain: SupportedChain): string {
-        // Trigger async sync (fire-and-forget)
-        this.syncHealth(chain).catch(() => {});
-
-        const pool = RPC_POOL[chain];
-        if (!pool || pool.length === 0) {
-            console.warn(`[GlobalRPCRouter] No pool for ${chain}`);
-            return '';
-        }
-
-        const healthyNodes = pool.filter(n => n.health === 'HEALTHY');
-
-        if (healthyNodes.length === 0) {
-            // Emergencia: todos degradados  devolver el primero
-            return pool[0].url;
-        }
-
-        // Prioridad: menor latencia (0 = sin datos = va al final)
-        healthyNodes.sort((a, b) => {
-            if (a.latencyMs === 0 && b.latencyMs === 0) return 0;
-            if (a.latencyMs === 0) return 1;
-            if (b.latencyMs === 0) return -1;
-            return a.latencyMs - b.latencyMs;
-        });
-
-        return healthyNodes[0].url;
-    }
-
-    /**
-     * Reporta un fallo, incrementando errorCount y propagando al cluster Redis.
-     */
-    static async reportFailure(url: string, chain: SupportedChain): Promise<void> {
-        const pool = RPC_POOL[chain];
-        if (!pool) return;
-
-        const node = pool.find(n => n.url === url);
-        if (node) {
-            node.errorCount += 1;
-            if (node.errorCount > 3)  node.health = 'DEGRADED';
-            if (node.errorCount > 10) node.health = 'DEAD';
-
-            console.warn(`[GlobalRPCRouter] Endpoint ${url.slice(0, 48)}  ${node.health} (errors: ${node.errorCount})`);
-
-            // Persistir al cluster Redis
-            try {
-                if (redisClient && !(redisClient as any).__isMock) {
-                    await redisClient.hset(
-                        `${REDIS_HEALTH_KEY}:${chain}`,
-                        url,
-                        JSON.stringify({ health: node.health, errorCount: node.errorCount })
-                    );
-                    await redisClient.expire(`${REDIS_HEALTH_KEY}:${chain}`, 3600);
-                }
-            } catch { /* fail-open */ }
-        }
-    }
-
     /** Lista completa del pool para debugging */
     static getPoolStatus(): Record<string, { url: string; health: string; errors: number; latencyMs: number }[]> {
         return Object.fromEntries(

@@ -3,6 +3,7 @@ import { prisma, prismaRead } from '@/lib/prisma';
 import { getVerifiedCaller } from '@/lib/security/verifiedCaller';
 import { blockedCounterparties } from '@/lib/chat/blockFirewall';
 import { checkRateLimit } from '@/lib/security/rateLimiter';
+import { retryAfter } from '@/lib/security/retryAfter';
 import { canonicalUsername, usernameProblem } from '@/lib/chat/usernames';
 import { safeRedisGet, safeRedisSet } from '@/lib/redis';
 
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
   const caller = await getVerifiedCaller(req);
   if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const rl = await checkRateLimit(caller, { max: 60, windowSec: 60, prefix: 'rl:user-search' });
-  if (!rl.allowed) return NextResponse.json({ users: [], error: 'Too many searches' }, { status: 429 });
+  if (!rl.allowed) return NextResponse.json({ users: [], error: 'Too many searches' }, { status: 429, headers: retryAfter(rl) });
   // Results are cached for everyone; blocks (either direction) are removed per caller here.
   const respond = async (payload: { users?: Array<{ address?: string }> } & Record<string, unknown>) => {
     const hidden = await blockedCounterparties(caller);
