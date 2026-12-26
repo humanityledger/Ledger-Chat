@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/g8/pin-circuit.mjs in CI from the nargo build of circuits/g8_admission. Do not edit by hand.",
-  "artifactSha256": "90b678ac0b034e65aff2c495af2d1db564bfb55de545fd023a06ebc12d936d87",
+  "artifactSha256": "8feeb4f4fd7b9d0890f4f2948ae3881f28b14ef216d9711abbc4be1a4c49abfc",
   "bytecodeSha256": "73b357c655ee207149f2f9f4532f06e06a02cbe4757112fc417b74dc750bba2e",
   "noirVersion": "1.0.0-rc.3+5a7ee9bf5ed8973076df7bb0d2b723024db09ae7",
   "bbJs": "@aztec-foundation/bb.js@6.0.0",
