@@ -35,6 +35,7 @@ import { ReactNode } from "react";
 
 
 
+import { walletCookie } from "@/lib/connect/wallet-cookie";
 import { AppShellLoader } from "@/components/layout/AppShellLoader";
 
 
@@ -227,7 +228,7 @@ export default async function RootLayout({
 
   const headersList = await headers();
 
-  const cookies = headersList.get('cookie');
+  const wallet = walletCookie(headersList.get('cookie'));
 
   const nonce = headersList.get('x-nonce') || '';
   // A country where the chat opens without its money (lib/security/geoPolicy.ts).
@@ -628,7 +629,7 @@ document.addEventListener('focusout',off,true);
 
         <I18nProvider locale={locale} messages={few ?? (texts ? undefined : {})} file={texts?.path}>
         {/* The app's shell (components/layout/AppShell.tsx). The phone landing, /play and /lab neither draw nor download it. */}
-        {withoutShell ? children : <AppShellLoader cookies={cookies}>{children}</AppShellLoader>}
+        {withoutShell ? children : <AppShellLoader cookies={wallet}>{children}</AppShellLoader>}
         </I18nProvider>
 
       </body>

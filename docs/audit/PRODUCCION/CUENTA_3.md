@@ -54,6 +54,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-018 | Bajo | `/play` está solo en inglés | Abierto | | |
 | C3-019 | Bajo | Al terminar de borrar la cuenta, la página no lleva a ningún sitio | Arreglado, en `main` | #852 | `test/unit/i18n/server-words.dom.test.ts` |
 | C3-020 | Alto | Quien abre `/wallet` sin sesión y entra con llave de acceso solo ve wallets de Ethereum. Con otra wallet abre otra cuenta, vacía | Arreglado, en `main` | #843 | `test/unit/access/after-the-date-chat-open.dom.test.ts` |
+| C3-033 | Alto | En privado | Arreglado, pendiente de fusionar | #875 | `test/unit/connect/wallet-cookie.test.ts` |
 | C3-021 | Medio | Ajustes, invitaciones y seis textos de `/docs` dicen que todas las cuentas están verificadas | Arreglado, en `main` | #843 | `test/unit/i18n/docs-chat-first.test.ts` |
 | C3-022 | Medio | La pantalla que abre el chat dice «Verified with ZKPassport» a cualquier cuenta con llave, y cuatro pantallas de vincular aparatos también | Abierto, zona ajena | Cuenta 1 | |
 | C3-023 | Medio | Los emojis solo se encuentran en inglés: «corazón» da cero. Su nombre, para un lector de pantalla, también | Arreglado, en `main` | #851 | `test/unit/chat/names-heard.test.ts` |
