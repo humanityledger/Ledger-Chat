@@ -11,8 +11,8 @@ import { readJson } from '@/lib/security/readJson';
 export const dynamic = 'force-dynamic';
 
 const CONTACTS_CACHE_TTL_S = 60;
-/** The app sends its list when it changes, at most every five seconds. */
-const SAVES_PER_HOUR = 240;
+/** The app sends its list when it changes, at most every five seconds: twelve a minute, and nobody else waits for more than those. */
+const SAVES_PER_HOUR = 240, SAVES_PER_MINUTE = 12;
 /** Rows one account can have. The list the app reads stops at 1,000. */
 const MAX_CONTACTS = 5_000;
 
@@ -71,8 +71,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Forbidden: Cannot modify contacts for another address' }, { status: 403 });
     }
 
-    const rl = await checkRateLimit(callerAddress.toLowerCase(), { max: SAVES_PER_HOUR, windowSec: 3600, prefix: 'rl:contacts-save' });
-    if (!rl.allowed) return NextResponse.json({ error: 'Too many changes. Try again later.', code: 'RATE_LIMITED' }, { status: 429, headers: retryAfter(rl) });
+    for (const limit of [{ max: SAVES_PER_MINUTE, windowSec: 60, prefix: 'rl:contacts-save-min' }, { max: SAVES_PER_HOUR, windowSec: 3600, prefix: 'rl:contacts-save' }]) {
+      const rl = await checkRateLimit(callerAddress.toLowerCase(), limit);
+      if (!rl.allowed) return NextResponse.json({ error: 'Too many changes. Try again later.', code: 'RATE_LIMITED' }, { status: 429, headers: retryAfter(rl) });
+    }
     const { body, refused } = await readJson<any>(req, { maxBytes: 256 * 1024 });
     if (refused) return refused;
     const { address, peers } = body;
@@ -109,7 +111,7 @@ export async function POST(req: NextRequest) {
         if (unsaved.length > room) logger.warn('contacts: the list of an account is full', { left: unsaved.length - room });
         if (room > 0) await tx.chatContact.createMany({ data: unsaved.slice(0, room).map((peer) => ({ owner: owner.toLowerCase(), peer })), skipDuplicates: true });
         return unsaved.slice(0, room);
-      });
+      }, { maxWait: 10_000, timeout: 15_000 }); // a busy moment is waited for: the app does not send the list again until it changes
       // A28: the list is read newest first and cut at 500, and a new device opens its chats from it.
       // Rows that already existed kept their old date, so an active old chat could fall off the list.
       try {

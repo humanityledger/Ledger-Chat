@@ -116,11 +116,16 @@ describe('the contacts of one account', () => {
     expect((await send(600_000, 1_200)).status).toBe(200);
     expect(h.contacts).toHaveLength(1_200);
   });
-  it('and are not sent without end', async () => {
-    h.me = A(9_000_002);
-    let last = 200, sent = 0;
-    while (last === 200 && sent < 400) { last = (await send(1, 1)).status; sent++; }
-    expect(last).toBe(429);
-    expect(sent).toBe(241);
+  it('and are not sent without end: twelve a minute, and 240 an hour', async () => {
+    vi.useFakeTimers({ now: Date.parse('2026-12-26T10:00:00Z'), toFake: ['Date'] });
+    try {
+      h.me = A(9_000_002);
+      const most = async () => { let n = 0; while (n < 400 && (await send(1, 1)).status === 200) n++; return n; };
+      expect(await most()).toBe(12);
+      let all = 12;
+      for (let min = 1; min < 25; min++) { vi.setSystemTime(Date.now() + 61_000); all += await most(); }
+      expect(all).toBe(240);
+    } finally { vi.useRealTimers(); }
   });
+});
 });
