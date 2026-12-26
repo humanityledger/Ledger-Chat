@@ -3,6 +3,7 @@
  * member following it (lib/communities/legacy.ts). The SDK call is injected, so this is tested
  * without a browser.
  */
+import { knownWords } from '@/lib/i18n/server-words';
 
 export interface RecreateInput {
   community: { id: string; name: string; description?: string | null; isPrivate?: boolean | null };
@@ -42,7 +43,7 @@ export async function recreateOnMls({ community, headers, fetchImpl, createGroup
     const d = await res.json().catch(() => ({}));
     const id = d?.community?.id;
     if (res.ok && typeof id === 'string') return { ok: true, id, linked: d?.linked !== false };
-    return { ok: false, error: typeof d?.error === 'string' ? d.error : 'The community was not re-created. Try again.', code: d?.code };
+    return { ok: false, error: knownWords(d?.error) ?? 'The community was not re-created. Try again.', code: d?.code };
   } catch {
     return { ok: false, error: NOT_REACHED };
   }
@@ -62,7 +63,7 @@ export async function followSuccessor(fromCommunityId: string, headers: Record<s
     const d = await res.json().catch(() => ({}));
     const id = d?.community?.id;
     if (res.ok && typeof id === 'string') return { ok: true, id };
-    return { ok: false, error: typeof d?.error === 'string' ? d.error : 'You could not join the new community. Try again.', code: d?.code };
+    return { ok: false, error: knownWords(d?.error) ?? 'You could not join the new community. Try again.', code: d?.code };
   } catch {
     return { ok: false, error: NOT_REACHED };
   }

@@ -121,7 +121,7 @@ export function PhoneLinkQr({ onPhone = false }: { onPhone?: boolean } = {}) {
           </span>
           <span className={s.headText}>
             <b>{onPhone ? t('Use Ledger Chat on another phone') : t('Use Ledger Chat on your phone')}</b>
-            <span>{t('Same account, verified with ZKPassport, with its own Face ID.')}</span>
+            <span>{t('The same account, with its own Face ID.')}</span>
           </span>
         </div>
 
