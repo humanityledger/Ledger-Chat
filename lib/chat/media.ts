@@ -146,24 +146,16 @@ export class EncryptedMediaEngine {
    */
   static async fetchAndDecrypt(cid: string, keyBase64: string, ivBase64: string, mimeType: string): Promise<string> {
     try {
+      // Only from this device, where the file was kept. It used to be asked of a public IPFS gateway, which saw who read the
+      // message and when; these files were never uploaded there, so it never had one.
       const { vault } = await import('@/lib/core/SecureVault');
-      let base64 = await vault.getItem(`ipfs_blob_${cid}`);
-
-      let encryptedBlob: Blob;
-      if (base64) {
-        const res = await fetch(base64);
-        encryptedBlob = await res.blob();
-      } else {
-        // Query public IPFS gateways for the content-addressed blob
-        const gatewayRes = await fetch(`https://ipfs.io/ipfs/${cid}`, { mode: 'cors' });
-        if (!gatewayRes.ok) throw new Error(`CID ${cid} could not be resolved from decentralized network`);
-        encryptedBlob = await gatewayRes.blob();
-      }
+      const kept = await vault.getItem(`ipfs_blob_${cid}`);
+      if (!kept?.startsWith('data:')) throw new Error('This file is not on this device');
+      const encryptedBlob = await (await fetch(kept)).blob();
 
       const decryptedBlob = await this.decryptFile(encryptedBlob, keyBase64, ivBase64, mimeType);
       return URL.createObjectURL(decryptedBlob);
     } catch (e) {
-      console.error('[MediaEngine] Fetch/Decrypt Failed:', e);
       throw e;
     }
   }

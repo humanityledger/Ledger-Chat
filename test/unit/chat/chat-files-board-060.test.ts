@@ -30,7 +30,7 @@ const msgs = [
   { id: 'b1', content: '__BURN_10__::https://secret.example/one', senderInboxId: 'inbox-peer', sentAtNs: D('2026-12-12T11:00:00Z') },
   { id: 'c1', content: '__READ__l1', senderInboxId: 'inbox-peer', sentAtNs: D('2026-12-12T11:00:00Z') },
   { id: 'a1', content: att('audio', 'voice-note.webm', 'audio/webm', 4000, { durationSec: 3 }), senderInboxId: 'inbox-peer', sentAtNs: D('2026-12-12T11:00:00Z') },
-  { id: 'g1', content: '[GIF]https://media.tenor.com/x.gif', senderInboxId: 'inbox-peer', sentAtNs: D('2026-12-12T11:00:00Z') },
+  { id: 'g1', content: '[GIF]https://media3.giphy.com/media/x/giphy.gif', senderInboxId: 'inbox-peer', sentAtNs: D('2026-12-12T11:00:00Z') },
   { id: 'n1', content: 12345 },
   null,
 ];

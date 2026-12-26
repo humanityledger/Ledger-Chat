@@ -173,11 +173,25 @@ export async function decryptAttachment(
 
 // ─── Message encoding ────────────────────────────────────────────────────────
 
-function cleanFilename(name: string): string {
-  // No path separators or control characters; the name is only ever a label
-  // and a download name.
-  const s = String(name || 'attachment').replace(/[\u0000-\u001f\u007f/\\]/g, '_').trim();
-  return (s || 'attachment').slice(0, MAX_FILENAME);
+/**
+ * The name is only a label and a download name, and whoever sends the file chooses it. No path separators or control
+ * characters, and nothing that makes it read as another one: a mark that turns the direction of the text shows
+ * "informe_exe.pdf" for a file that is "informe_\u202efdp.exe", and a long row of spaces pushes ".exe" out of the screen.
+ * Applied to what is sent and to what is received.
+ */
+export function cleanFilename(name: unknown, otherwise = 'attachment'): string {
+  const s = String(name || otherwise)
+    .replace(/[\u0000-\u001f\u007f-\u009f/\\]/g, '_')
+    // Marks that nobody sees, or that are drawn as a space.
+    .replace(/[\u00ad\u061c\u115f\u1160\u180e\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\u2800\u3164\ufeff\uffa0]/g, '')
+    // The two that join or part letters are spelling in Persian and Hindi, and make one emoji of several: kept between two.
+    .replace(/[\u200c\u200d]/g, (c, i: number, all: string) => (/[\p{L}\p{M}\p{Extended_Pictographic}\p{Emoji_Modifier}\ufe0f]$/u.test(all.slice(Math.max(0, i - 2), i)) && /^[\p{L}\p{M}\p{Extended_Pictographic}]/u.test(all.slice(i + 1, i + 3)) && all.indexOf('.', i) > 0 ? c : ''))
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (s.length <= MAX_FILENAME) return s || otherwise;
+  // Cut in the middle, so that what the file really is stays at the end. Never through the middle of an emoji.
+  const end = /\.[^.\s]{1,12}$/.exec(s)?.[0] ?? '';
+  return s.slice(0, MAX_FILENAME - end.length).replace(/[\ud800-\udbff]$/, '') + end;
 }
 
 function cleanMime(mime: string): string {
@@ -227,12 +241,11 @@ function validate(m: any): m is AttachmentMessage {
 
 /**
  * True for every message that carries an attachment key: "hl.attachment" and the pieces of a
- * large file ("hl.largefile", lib/chat/large-file.ts). A large-file message is recognised by its
- * prefix alone, so even a malformed one is never shown, sent through moderation or previewed as text.
+ * large file ("hl.largefile", lib/chat/large-file.ts). By its beginning alone, however it is spaced, so that one that does not
+ * parse (malformed, or of a version to come) is never sent through moderation or previewed as text either.
  */
 export function isAttachmentMessage(content: unknown): boolean {
-  if (typeof content === 'string' && content.trimStart().startsWith('{"type":"hl.largefile"')) return true;
-  return parseAttachmentMessage(content) !== null;
+  return typeof content === 'string' && /^\s*(?:\[Forwarded\]\s*)?\{[^{}]{0,200}"type"\s*:\s*"hl\.(?:attachment|largefile)"/.test(content);
 }
 
 /** Returns the attachment, or null if the text is not a valid attachment message. */
@@ -242,7 +255,7 @@ export function parseAttachmentMessage(content: unknown): AttachmentMessage | nu
   if (!s.startsWith('{"type":"hl.attachment"')) return null;
   try {
     const m = JSON.parse(s);
-    return validate(m) ? m : null;
+    return validate(m) ? { ...m, filename: cleanFilename(m.filename) } : null;
   } catch {
     return null;
   }

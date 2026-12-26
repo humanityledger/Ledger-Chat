@@ -22,11 +22,12 @@ describe('Shared Media index (built on the device)', () => {
       { id: '3', content: att('file', 'deck.pdf'), createdAt: 3 },
       { id: '4', content: att('audio', 'voice-note.webm', { durationSec: 4 }), createdAt: 4 },
       { id: '5', content: att('audio', 'song.mp3'), createdAt: 5 },
-      { id: '6', content: '[GIF]https://media.example/x.gif', createdAt: 6 },
+      { id: '6', content: '[GIF]https://media3.giphy.com/media/x/giphy.gif', createdAt: 6 },
       { id: '7', content: encodePoll('Lunch?', ['Pizza', 'Sushi'], 'p1'), createdAt: 7 },
       { id: '8', content: 'read https://aztec.network/docs and https://github.com/x. ok', createdAt: 8 },
       { id: '9', content: encodeVote('p1', 1), createdAt: 9 },
       { id: '10', content: '[GIF]javascript:alert(1)', createdAt: 10 },
+      { id: '11', content: '[GIF]https://media.example/x.gif', createdAt: 11 }, // Loaded by itself, it would tell that site who reads.
     ];
     const idx = buildMediaIndex(posts);
     expect(idx.media.map((x) => x.id)).toEqual(['2', '1']); // newest first

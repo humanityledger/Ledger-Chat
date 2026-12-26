@@ -9,6 +9,7 @@
  *   __FORWARD__<from>__::<body>
  *   __POLL_CLOSE__<pollId>                only the poll's author can close it
  */
+import { cleanFilename } from '@/lib/chat/remote-attachment';
 import { parsePoll } from './media-index';
 
 export const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'] as const;
@@ -78,7 +79,7 @@ export function unwrap(content: string): Unwrapped {
 export function plainSnippet(content: string): string {
   const { body } = unwrap(content.trim());
   if (body.startsWith('{') && body.includes('"hl.attachment"')) {
-    try { const j = JSON.parse(body); return j.kind === 'image' ? 'Photo' : j.kind === 'video' ? 'Video' : j.kind === 'audio' ? (j.durationSec !== undefined ? 'Voice message' : String(j.filename || 'Audio')) : String(j.filename || 'File'); } catch { return 'File'; }
+    try { const j = JSON.parse(body); return j.kind === 'image' ? 'Photo' : j.kind === 'video' ? 'Video' : j.kind === 'audio' ? (j.durationSec !== undefined ? 'Voice message' : cleanFilename(j.filename, 'Audio')) : cleanFilename(j.filename, 'File'); } catch { return 'File'; }
   }
   if (body.startsWith('{') && body.includes('"hl.largefile"')) return 'File';
   if (body.startsWith('[GIF]')) return 'GIF';

@@ -9,6 +9,7 @@
  * server never learns what a community shares (spec: docs/plan/COMMUNITIES_V2.md §3).
  */
 import { parseAttachmentMessage, type AttachmentMessage } from '@/lib/chat/remote-attachment';
+import { gifUrl } from '@/lib/chat/outside-media';
 
 export type MediaTab = 'media' | 'files' | 'links' | 'voice' | 'gifs' | 'polls' | 'music';
 export const MEDIA_TABS: readonly MediaTab[] = ['media', 'files', 'links', 'voice', 'gifs', 'polls', 'music'];
@@ -29,7 +30,6 @@ export const CONTROL_PREFIXES = ['__SIGNAL_', '__REACT__', '__READ__', '__DELIVE
 export const isControlMessage = (c: unknown) => typeof c === 'string' && CONTROL_PREFIXES.some((p) => c.startsWith(p));
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"'`]+[^\s<>"'`.,;:!?)\]]/gi;
-const SAFE_GIF = /^https:\/\/[^\s]+$/i;
 
 const toMs = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'string' ? Date.parse(v) || 0 : 0);
 
@@ -99,7 +99,7 @@ export function classifyPost(p: IndexInput): MediaItem[] {
   if (c.startsWith('__AUDIO__data:')) return [{ ...base, tab: 'voice', inline: c.slice('__AUDIO__'.length) }];
   const legacy = c.match(/^\[ATTACHMENT:([^\]]+)\]data:[^|]*\|(.*)$/s);
   if (legacy) return [{ ...base, tab: 'files', name: (legacy[2] || 'File').slice(0, 200), mime: legacy[1] }];
-  if (c.startsWith('[GIF]')) { const url = c.slice(5).trim(); return SAFE_GIF.test(url) ? [{ ...base, tab: 'gifs', url }] : []; }
+  if (c.startsWith('[GIF]')) { const url = gifUrl(c); return url ? [{ ...base, tab: 'gifs', url }] : []; }
   const poll = parsePoll(c);
   if (poll) return [{ ...base, tab: 'polls', ...poll }];
   const out: MediaItem[] = [];

@@ -98,13 +98,14 @@ export function usePushNotifications(walletAddress?: string) {
   // the sender's name, also with «Only the name» (design 290): that one is written by this device only.
   const notifyIfHidden = useCallback((senderAddress: string, content: string | null) => {
     if (!document.hidden || !walletAddress || senderAddress.toLowerCase() === walletAddress.toLowerCase()) return;
+    const body = content ? previewText(content) : '';
     fetch('/api/push/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         toAddress: walletAddress,
         title: 'Ledger Chat',
-        ...(content ? { body: previewText(content) } : {}),
+        ...(body ? { body } : {}),
         url: '/chat'
       })
     }).catch(() => {});
