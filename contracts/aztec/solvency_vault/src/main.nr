@@ -52,7 +52,8 @@ pub contract SolvencyVault {
     };
     use std::cmp::Eq;
 
-    global DOM_SEP__VAULT_LOCK: u32 = 718293051;
+    // Of its own: no other separator of ours or of the protocol has this number (test/unit/security/domain-separation.test.ts).
+    global DOM_SEP__VAULT_LOCK: u32 = 718293061;
     // Upper bound for a transaction's inclusion window; Aztec allows at most 24 h.
     global MAX_TX_LIFETIME: u64 = 3600;
     // Longest lock: 31 days. A wrong date cannot take the money away for years.

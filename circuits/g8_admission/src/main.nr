@@ -90,37 +90,5 @@ fn main(
     assert(context_binding != 0, "G8: missing context binding");
 }
 
-#[test]
-fn tag_is_per_scope() {
-    let s = 42;
-    assert(scoped_tag(s, 1) != scoped_tag(s, 2));
-    assert(scoped_tag(s, 1) == scoped_tag(s, 1));
-}
-
-#[test]
-fn wallet_does_not_change_the_leaf() {
-    // The leaf has no wallet input at all: the same human's leaf is the same for every wallet.
-    let a = leaf_hash(human_id(7), 724, 2000000000, 9, 5);
-    let b = leaf_hash(human_id(7), 724, 2000000000, 9, 5);
-    assert(a == b);
-}
-
-#[test(should_fail_with = "G8: sanctioned [IR]")]
-fn sanctioned_floor_rejected() {
-    let siblings = [0; TREE_DEPTH];
-    let list = [0; SANCTION_SLOTS];
-    let leaf = leaf_hash(human_id(1), 364, 10, 0, 0);
-    let root = merkle_root(leaf, 0, siblings);
-    let sroot = poseidon2_hash_with_separator(list, DOM_SEP__G8_SANCTIONS);
-    main(root, sroot, 3, scoped_tag(1, 3), 99, 1, 0, 1, 364, 10, 0, 0, 0, siblings, list);
-}
-
-#[test]
-fn honest_prover_passes() {
-    let siblings = [0; TREE_DEPTH];
-    let list = [0; SANCTION_SLOTS];
-    let leaf = leaf_hash(human_id(11), 724, 100, 9, 77);
-    let root = merkle_root(leaf, 5, siblings);
-    let sroot = poseidon2_hash_with_separator(list, DOM_SEP__G8_SANCTIONS);
-    main(root, sroot, 1234, scoped_tag(11, 1234), 555, 50, 9, 11, 724, 100, 9, 77, 5, siblings, list);
-}
+mod test;
+mod vectors;

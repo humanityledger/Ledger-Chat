@@ -51,8 +51,12 @@ export interface CredentialTerms {
 export const identityCommitment = (h: Hash, member: bigint, secret: bigint) =>
   h([member, secret], DOM_SEP__IDENTITY_COMMITMENT);
 
-export const credentialLeaf = (h: Hash, t: CredentialTerms) =>
-  h([t.commitment, BigInt(t.jurisdiction), t.expiry, t.salt], DOM_SEP__IDENTITY_LEAF);
+/** The contract takes the country as u32 and the date as u64: a leaf with more than that would be published and nobody could claim it. */
+export async function credentialLeaf(h: Hash, t: CredentialTerms): Promise<bigint> {
+  if (!Number.isInteger(t.jurisdiction) || t.jurisdiction < 0 || t.jurisdiction > 0xffffffff) throw new Error(`jurisdiction out of range: ${t.jurisdiction}`);
+  if (t.expiry < 0n || t.expiry >= 1n << 64n) throw new Error(`expiry out of range: ${t.expiry}`);
+  return h([t.commitment, BigInt(t.jurisdiction), t.expiry, t.salt], DOM_SEP__IDENTITY_LEAF);
+}
 
 export interface MembershipPath {
   leafIndex: number;

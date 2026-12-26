@@ -25,6 +25,11 @@ Revisión interna. No sustituye a una auditoría externa.
 | A5, A6, A9 | Sin empezar | | |
 | A7 · Peso y velocidad | Entrada medida | C3-012 | Memoria y chat largo |
 | A8 · Idiomas | Lista, avisos y ayuda corregidos. Emojis y errores del servidor corregidos | #838, #841, #851, #852 | Que las lea una persona nativa |
+| K1 · Los mismos números en todas partes | Hecho | `test/vectors/commitments.json`: el circuito, el contrato, el servidor y el navegador dan lo mismo; `scripts/security/commitment-vectors.ts --check` falla si uno cambia | |
+| K2 · Cada compromiso, para un solo uso | Hecho. Dos contratos compartían un separador (C3-034) | `test/unit/security/domain-separation.test.ts`, `docs/security/DOMAINS.md` | |
+| K5 · Lo que se promete | Dos frases corregidas en cinco idiomas | `test/unit/security/claims-in-every-language.test.ts` | |
+| Bloque G · Propiedades y mutantes | Regalos: 5 propiedades, 1.000.000 de llamadas, 16 de 16 mutantes. Circuito: 71 comprobaciones, cada una con su prueba negativa, 25 de 25 mutantes | `test/foundry/GiftsInvariants.t.sol`, `circuits/g8_admission/src/test.nr` | Lo mismo, más largo, en el portal, y Halmos |
+| Bloque G · BN254 | Escrito, por flujo y con fuentes hasta el 22-12-2026 | `docs/security/BN254_POR_FLUJO.md` | Las decisiones del operador, abajo |
 | A12 · Hoja del operador | Primera versión | `docs/play/HOJA_PARA_EL_TELEFONO.md` | Que la pase el operador |
 | A13 · Puertas | Primera versión | `PUERTAS.md` | Al día con los tres cuadernos |
 
@@ -57,6 +62,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-033 | Alto | En privado | Arreglado, pendiente de fusionar | #875 | `test/unit/connect/wallet-cookie.test.ts` |
 | C3-021 | Medio | Ajustes, invitaciones y seis textos de `/docs` dicen que todas las cuentas están verificadas | Arreglado, en `main` | #843 | `test/unit/i18n/docs-chat-first.test.ts` |
 | C3-022 | Medio | La pantalla que abre el chat dice «Verified with ZKPassport» a cualquier cuenta con llave, y cuatro pantallas de vincular aparatos también | Abierto, zona ajena | Cuenta 1 | |
+| C3-034 | Bajo | Nada: dos contratos sin publicar usaban el mismo número para separar dos compromisos distintos | Arreglado, pendiente de fusionar. No hay nada desplegado que cambie | Rama `claude/c3-mismas-cuentas` | `test/unit/security/domain-separation.test.ts` |
 | C3-023 | Medio | Los emojis solo se encuentran en inglés: «corazón» da cero. Su nombre, para un lector de pantalla, también | Arreglado, en `main` | #851 | `test/unit/chat/names-heard.test.ts` |
 | C3-024 | Alto | Con la letra del sistema al 130 %, no se lee con quién hablas: la cabecera del chat pone «A…» | Arreglado, en `main` | #851 | `scripts/ui/large-text.mjs` |
 | C3-025 | Medio | Con la letra grande, un mensaje con una cita se sale de la pantalla; al 200 %, medio «Rechazar» y medio «Responder» quedan fuera | Arreglado, en `main` | #851 | El mismo |
@@ -116,6 +122,7 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 - `system_handshake` y `wallet-auth` (`app/api/siwe/verify/route.ts:293` y `:294`): quitarlas. Llevan la dirección y las leen los guiones.
 - C3-007: nuestro servidor de señal para las llamadas, y `NEXT_PUBLIC_PEERJS_HOST` puesto.
 - Añadir `scripts/ui/text-fits.mjs` y, con #851, `scripts/ui/large-text.mjs` al flujo de capturas.
+- `lib/g8/hash.ts` (la entrada con prueba, apagada): `sanctionRoot` deja fuera sin decirlo el país número 17, `merkleRoot` toma el puesto 2^32 por el 0, y `leafHash` acepta números que el circuito rechaza. Que falle con un error. `lib/aztec/credential-tree.ts` ya lo hace, y los límites están en `test/unit/security/commitment-vectors.test.ts`.
 
 ## Pido al operador
 
@@ -125,6 +132,7 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 - Si su segunda cuenta del piloto de Oxide no está verificada, desde el 1 de enero deja de ver ese dinero (0,2 DAI) hasta que se verifique: la ruta que lo decide pide el documento.
 - Pasar la hoja del teléfono.
 - C3-028: decidir si la tarjeta de identidad se adapta a la letra al 200 %. Es una superficie protegida y no la he tocado.
+- BN254 (`docs/security/BN254_POR_FLUJO.md`), tres decisiones: que la beta no se alargue solo con BN254; preguntar a human.tech qué curva usan sus firmas y cuándo cambia; y ensayar `AZTEC_VALUE_MODE=exits-only` antes de necesitarlo.
 
 ## Revisión aparte de lo mío
 

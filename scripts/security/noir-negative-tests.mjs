@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Internal security review, Phase 0 step 3: every assert message in an aztec-nr contract has at
+ * Internal security review, Phase 0 step 3: every assert message in an aztec-nr contract, and since
+ * 26 Dec 2026 in the circuits of circuits/ too, has at
  * least one negative TXE test (#[test(should_fail_with = "...")]) in the crate's src/test.nr.
  *
  * Asserts that no input can reach (defensive repeats, re-checks of what an earlier assert or the
@@ -11,7 +12,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ROOT = 'contracts/aztec';
+const CRATES = ['contracts/aztec', 'circuits'].flatMap((root) => readdirSync(root).sort().map((crate) => ({ crate, dir: join(root, crate) })));
 const UNREACHABLE = {
   'PrivateEscrow: not the depositor':
     'refund pops notes from refunds.at(msg_sender); deposit inserts each refund note with sender = its owner.',
@@ -33,11 +34,11 @@ const FAIL_RE = /should_fail_with\s*=\s*"([^"]+)"/g;
 
 let missing = 0;
 const report = [];
-for (const crate of readdirSync(ROOT).sort()) {
-  const main = join(ROOT, crate, 'src/main.nr');
+for (const { crate, dir } of CRATES) {
+  const main = join(dir, 'src/main.nr');
   if (!existsSync(main)) continue;
   const src = readFileSync(main, 'utf8');
-  const testPath = join(ROOT, crate, 'src/test.nr');
+  const testPath = join(dir, 'src/test.nr');
   const tests = existsSync(testPath) ? readFileSync(testPath, 'utf8') : '';
   const expected = [...tests.matchAll(FAIL_RE)].map(m => m[1]);
   const counts = new Map();
