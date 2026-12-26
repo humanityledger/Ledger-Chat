@@ -7,6 +7,7 @@ import { useWalletStore } from '@/lib/store/wallet-store';
 import { useUIStore } from '@/lib/store/ui-store';
 import { isWalletRecordKey } from '@/lib/aztec/wallet/history';
 import { forgetThisBrowser } from '@/lib/push/this-browser';
+import { accountsHere, databasesToWipe } from '@/lib/connect/device-databases';
 
 /**
  * [Cryptographic SYSTEM LOGOUT]
@@ -18,6 +19,8 @@ export function useSystemSignOut() {
 
     const nuclearDisconnect = useCallback(async () => {
         console.log('%c[System] Initiating System Logout...', 'color:#C0362C;font-weight:bold');
+        // Read before anything is erased: some databases carry the account in their name (step 4).
+        const accounts = accountsHere();
 
         try {
             // STEP 0 — IMMEDIATELY reset isLinked in-memory store (sync).
@@ -190,9 +193,9 @@ export function useSystemSignOut() {
                         }
                     });
                 } else if (window.indexedDB) {
-                    // Safari/iOS fallback
-                    // HumanityLedgerChatDB: local chat history (may hold agreement invitations); wiped on every path.
-                    ['walletconnect-v2', 'w3m-core-storage', 'w3m-storage', 'wagmi-cache', 'HumanityLedgerChatDB'].forEach(name => {
+                    // A browser that cannot say which databases it has (Firefox before 126): all the ones the app opens, by name.
+                    // Each one on its own: a name that fails does not leave the others behind.
+                    databasesToWipe(accounts).forEach(name => {
                         try { window.indexedDB.deleteDatabase(name); } catch(e) {}
                     });
                 }

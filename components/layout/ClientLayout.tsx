@@ -20,6 +20,7 @@ import { t } from '@/lib/i18n/runtime';
 import dynamic from 'next/dynamic';
 import { DOCUMENT_NEEDED_EVENT, installPassKeeper } from '@/lib/personhood/pass-keeper';
 import { accessEndedCovers } from '@/lib/personhood/config';
+import { followSignOut } from '@/lib/connect/signed-out-elsewhere';
 
 const AccessEnded = dynamic(() => import('@/components/personhood/AccessEnded'), { ssr: false });
 
@@ -73,6 +74,8 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
     window.addEventListener(DOCUMENT_NEEDED_EVENT, on);
     return () => window.removeEventListener(DOCUMENT_NEEDED_EVENT, on);
   }, []);
+  // Signing out in another tab closes the account in this one too.
+  useEffect(() => followSignOut(), []);
   const { fetchSettings, settings } = useSettingsStore();
 
   useSystemSessionLock();

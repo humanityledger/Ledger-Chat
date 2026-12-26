@@ -28,6 +28,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | A8 · Idiomas | Lista, avisos y ayuda corregidos. Emojis y errores del servidor corregidos | #838, #841, #851, #852 | Que las lea una persona nativa |
 | K1 · Los mismos números en todas partes | Hecho | `test/vectors/commitments.json`: el circuito, el contrato, el servidor y el navegador dan lo mismo; `scripts/security/commitment-vectors.ts --check` falla si uno cambia | |
 | K2 · Cada compromiso, para un solo uso | Hecho. Dos contratos compartían un separador (C3-034) | `test/unit/security/domain-separation.test.ts`, `docs/security/DOMAINS.md` | |
+| K4 · Lo que queda al cerrar sesión | Hecho en Chrome con una cuenta de verdad: de lo que nombra la cuenta no queda nada, salvo lo que se guarda a propósito | `scripts/ui/after-sign-out.mjs` | Repetirlo con la red de mensajes delante |
 | K5 · Lo que se promete | Dos frases corregidas en cinco idiomas | `test/unit/security/claims-in-every-language.test.ts` | |
 | Bloque G · Propiedades y mutantes | Regalos: 5 propiedades, 1.000.000 de llamadas, 16 de 16 mutantes. Circuito: 71 comprobaciones, cada una con su prueba negativa, 25 de 25 mutantes | `test/foundry/GiftsInvariants.t.sol`, `circuits/g8_admission/src/test.nr` | Lo mismo, más largo, en el portal, y Halmos |
 | Bloque G · BN254 | Escrito, por flujo y con fuentes hasta el 22-12-2026 | `docs/security/BN254_POR_FLUJO.md` | Las decisiones del operador, abajo |
@@ -48,6 +49,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-008 | Alto | El formulario dice que no se usa la ubicación; el país sale de la IP | Abierto: es una fila del formulario | Operador | |
 | C3-036 | Alto | La documentación decía en cinco idiomas que la copia de los mensajes en el navegador iba cifrada con una clave propia. No va cifrada | Corregido y fusionado | #883 | `test/unit/security/local-copy-claims.test.ts` |
 | C3-009 | Medio | El formulario dice efímero de algo que se conserva (las huellas) | Abierto: es una fila del formulario | Operador | |
+| C3-037 | Medio | Al cerrar sesión, otra pestaña seguía con los chats y la billetera abiertos. En Firefox anterior al 126 quedaban seis almacenes, entre ellos la tarjeta de identidad y las notas | Arreglado, pendiente de fusionar | Rama `claude/c3-lo-que-queda` | `test/unit/connect/device-databases.dom.test.ts`, `signed-out-elsewhere.dom.test.ts` |
 | C3-010 | Medio | El contador de visitas por zona horaria no está en la política ni en el inventario | Abierto | Abogado | |
 | C3-011 | Alto | Con 300 kbps, 55 segundos mirando un círculo sin una palabra | Arreglado, en `main`: 4,4 s | #840 | `test/unit/connect/first-minutes.dom.test.ts` |
 claude/c3-entrada-ligera
@@ -121,6 +123,7 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 - C3-030 toca `components/link/LinkedDeviceApprover.tsx` y añade `lib/link/known-asks.ts`. El teléfono contesta solo a las tres peticiones que conoce, palabra por palabra. **Antes de pasar a SDK 8**, si cambia el texto que se firma, ese archivo tiene que aprender el nuevo; si no, no se podrá vincular ningún ordenador.
 - La pantalla del cambio de red que me pedís: la hago en cuanto estén el texto y los datos de M7.
 - C3-036, el aviso de «Sign out?» en `components/chat/LedgerSettingsFull.tsx`: dice «Your chats stay in your encrypted inbox», y en este aparato la copia no va cifrada. Propongo: «Your messages stay in this browser, not encrypted, so that they are here when you come back. On a computer you share, clear this site's data.» Y una propuesta: una casilla «Quitar también mis mensajes de este aparato». Hoy no hay forma de hacerlo desde la app, ni con «Eliminar todos los datos».
+- En «We could not open your channel» no se puede cerrar sesión: solo reintentar. Quien está en una red que bloquea XMTP se queda dentro.
 
 ## Pido a la cuenta 2
 
@@ -140,6 +143,7 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 - Pasar la hoja del teléfono.
 - C3-028: decidir si la tarjeta de identidad se adapta a la letra al 200 %. Es una superficie protegida y no la he tocado.
 - BN254 (`docs/security/BN254_POR_FLUJO.md`), tres decisiones: que la beta no se alargue solo con BN254; preguntar a human.tech qué curva usan sus firmas y cuándo cambia; y ensayar `AZTEC_VALUE_MODE=exits-only` antes de necesitarlo.
+- C3-037, lo que falta: hay otras maneras de acabar la sesión además del botón. Cuáles y qué les falta, en privado. Los arreglos de mi zona van en otro PR.
 
 ## Revisión aparte de lo mío
 
