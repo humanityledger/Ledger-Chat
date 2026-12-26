@@ -199,6 +199,8 @@ Halmos cannot execute the sha256 precompile in this version (Z3 "Sort mismatch",
 - `testFuzz_sha256ToField_is_a_field_element` fuzzes the library end to end.
 - That is a weaker guarantee than a symbolic proof of the library call itself, and it is stated here as such.
 
+**Added on 26 December 2026.** These proofs were made with yices, the solver Halmos uses by default. Yices 2.6.4 and 2.6.5 answer "impossible" to some questions that have an answer (`test/foundry/halmos/solver-check.smt2`), so a false property could pass. All of them were repeated with z3 and hold. Since that day `halmos.toml` asks for z3.
+
 ### 5.4 Foundry, coverage and Gambit
 
 - **Tests:** 43 Foundry tests in 5 suites, green with the `ci` profile (run 44277468215, job 134709148982; 42 in run 44275884943 before the sha256 fuzz test).

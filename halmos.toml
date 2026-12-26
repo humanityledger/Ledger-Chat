@@ -1,0 +1,7 @@
+# Halmos (test/foundry/halmos, .github/workflows/security-review.yml) asks a solver whether a property can fail.
+#
+# z3 and not yices, the default: on 26 Dec 2026 yices 2.6.4 and 2.6.5 answered "impossible" to a question that has an answer, and a false
+# property passed (the portal without its cooldown between two pauses). test/unit/security/solver.test.ts keeps a question of that kind: with it, any
+# solver can be tried before it is trusted.
+[global]
+solver = "z3"
