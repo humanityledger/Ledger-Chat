@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { ArrowLeft, Copy, Flag, MessageCircle, Search, ShieldCheck, UserMinus, UserPlus, Wallet, X } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
+import { serverWords } from '@/lib/i18n/server-words';
 import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { BodyPortal } from '@/components/chat/ui/BodyPortal';
 import { UserAvatar } from '@/components/chat/UserAvatar';
@@ -89,7 +90,7 @@ export function MemberSheet({ people, address, me, nameFor, communityName, onClo
     try {
       const r = await fetch(`/api/chat/communities/${encodeURIComponent(people.communityId)}/members`, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) { toast.error(d?.error || t('That did not work. Try again.')); return; }
+      if (!r.ok) { toast.error(serverWords(d?.error, t('That did not work. Try again.'), t)); return; }
       toast.success(ok); onChanged?.(); if (method === 'DELETE') onClose();
     } catch { toast.error(t('Could not reach the server. Try again.')); } finally { setBusy(false); }
   };

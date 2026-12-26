@@ -248,7 +248,7 @@ export function LinkComputerScanner({
               </div>
             </div>
             <ul className="mt-4 space-y-2.5 text-[13.5px] leading-[1.5] text-[#4b4f3b]">
-              <li className="flex gap-2.5"><ShieldCheck size={17} className="mt-[1px] shrink-0 text-[#141900]" aria-hidden="true" /><span>{t('It opens your account, already verified with ZKPassport, on that computer. No new verification and no wallet.')}</span></li>
+              <li className="flex gap-2.5"><ShieldCheck size={17} className="mt-[1px] shrink-0 text-[#141900]" aria-hidden="true" /><span>{t('It opens this same account on that computer. You do not sign up again.')}</span></li>
               <li className="flex gap-2.5"><ScanFace size={17} className="mt-[1px] shrink-0 text-[#141900]" aria-hidden="true" /><span>{t('Your keys stay on this phone. When the computer needs a signature, this phone asks you for Face ID.')}</span></li>
             </ul>
             <p className="mt-3 text-[12.5px] text-[#626554]">{t('Only link a computer you are using right now. You can unlink it at any time in Settings → Linked devices.')}</p>

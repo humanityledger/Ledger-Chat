@@ -145,7 +145,7 @@ export function LinkedDevicesPanel({ address, onClose }: { address?: string | nu
           )}
           <p className="mt-3 flex items-start gap-2 text-[12.5px] leading-[1.5] text-[#626554]">
             <ShieldCheck size={15} className="mt-[1px] shrink-0" aria-hidden="true" />
-            <span>{t('The computer opens this same account, verified with ZKPassport. Your keys stay on this phone, which approves with Face ID.')}</span>
+            <span>{t('The computer opens this same account. Your keys stay on this phone, which approves with Face ID.')}</span>
           </p>
         </section>
       ) : null}
