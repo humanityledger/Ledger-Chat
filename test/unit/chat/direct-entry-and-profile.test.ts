@@ -25,19 +25,21 @@ describe('direct entry', () => {
   });
 });
 
-describe('one loading mark', () => {
-  it('the PIN check, the chat bundle and the account load all draw BootMark', () => {
+// 26 Dec 2026: the still list of chats, and no longer the logo, for somebody who is signed in (test/unit/chat/chat-opening.dom.test.ts).
+describe('one opening screen', () => {
+  it('the PIN check, the chat bundle and the account load all draw the same one', () => {
     const gate = read('components/auth/TuringShieldGate.tsx');
     // The loading branch (before the PIN screen itself, which keeps its own background).
     const loading = gate.slice(gate.indexOf('if (!mounted || (!cleared'), gate.indexOf('FIRST-TIME SETUP OVERLAY'));
-    expect(loading).toContain('<BootMark />');
-    expect(loading).toContain('bg-white md:bg-[#f9f3ea]');
+    expect(loading).toContain('<ChatOpening />');
+    expect(loading).toContain('z-[99999] flex bg-white">');
     expect(loading).not.toContain('linear-gradient');
-    // V04 (18 Dec 2026): the chat bundle and the account load draw BootMark through BootWait, which
+    // V04 (18 Dec 2026): the chat bundle and the account load draw it through BootWait, which
     // adds a notice and Reload after 12 s.
     expect(read('components/chat/surface/ChatSurface.tsx')).toContain('<BootWait label="Opening Ledger Chat" />');
     expect(read('components/terminal/LedgerChatV2.tsx')).toContain('<BootWait label="Loading your account" />');
-    expect(read('components/layout/BootWait.tsx')).toContain('<BootMark label={t(label)} />');
+    expect(read('components/layout/BootWait.tsx')).toContain('<ChatOpening label={label} />');
+    expect(read('components/chat/surface/ChatKeepAlive.tsx')).toContain('loading: () => <ChatOpening />,');
     expect(read('components/terminal/PadlockLoader.tsx')).toContain('/boot-mark.webp');
     expect(read('app/layout.tsx')).toContain('href="/boot-mark.webp"');
     expect(fs.statSync('public/boot-mark.webp').size).toBeLessThan(20_000);

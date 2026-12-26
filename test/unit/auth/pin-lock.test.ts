@@ -32,8 +32,9 @@ describe('TuringShieldGate with the PIN screen off', () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
     const src = fs.readFileSync(path.resolve(__dirname, '../../../components/auth/TuringShieldGate.tsx'), 'utf8');
-    // Since 18 Nov 2026 the neutral screen is the shared BootMark (role="status", labelled inside).
-    const loading = src.indexOf('<BootMark />');
+    // Since 26 Dec 2026 the neutral screen is the still list of chats, with nothing of the person in it
+    // (test/unit/chat/chat-opening.dom.test.ts). It was the shared BootMark: a logo, for as long as the check took.
+    const loading = src.indexOf('<ChatOpening />');
     const gate = src.indexOf('MAIN PIN GATE');
     expect(loading).toBeGreaterThan(0);
     expect(gate).toBeGreaterThan(loading);

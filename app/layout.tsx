@@ -1,6 +1,6 @@
 // System layout  No Clerk provider needed (SIWE-native auth)
 
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { LANDING_TREE_HEADER } from '@/lib/landing/device'
 import PAGE_STRINGS from '@/lib/i18n/page-strings.json'
 import { dictionaryFile } from '@/lib/i18n/dictionary-file'
@@ -229,6 +229,8 @@ export default async function RootLayout({
   const headersList = await headers();
 
   const wallet = walletCookie(headersList.get('cookie'));
+  // Whether, and nothing else: what the page draws while the chat arrives (components/layout/ChatOpening.tsx).
+  const signedIn = (await cookies()).has('hl_session');
 
   const nonce = headersList.get('x-nonce') || '';
   // A country where the chat opens without its money (lib/security/geoPolicy.ts).
@@ -310,7 +312,8 @@ export default async function RootLayout({
 
   return (
 
-    <html lang={HTML_LANG[locale]} className={`light bg-white ${fontVariables}`} suppressHydrationWarning data-scroll-behavior="smooth" data-chat-only={chatOnly ? '' : undefined}>
+    <html lang={HTML_LANG[locale]} className={`light bg-white ${fontVariables}`} suppressHydrationWarning data-scroll-behavior="smooth" data-chat-only={chatOnly ? '' : undefined}
+      data-signed-in={signedIn ? '' : undefined}>
 
       <head>
         {/* The boot mark's image (components/layout/BootMark.tsx): fetched before the first paint so it never pops in.

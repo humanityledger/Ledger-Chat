@@ -14,6 +14,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | Bloque A · Abrir la app, medido | **Meta cumplida en el laboratorio.** Con 300 kbps: botones a los 4 s (meta: 5), y del toque al chat dibujado, 48 s (meta: 60; eran 69) | `scripts/ui/opening.mjs`: app, servidor y llave de verdad, en tres condiciones | Un teléfono real, y un presupuesto por página en la CI |
 | Bloque A · La comprobación humana saturada | Hecho en navegador, cinco idiomas a 320 px | #858 ya estaba; `test/unit/connect/crowd.dom.test.ts` | Tras publicar, mirar en Railway que tras un `http_status=429` de `/api/g8/humangate/*` llega un 200 |
 | Bloque A · Un solo `main` | Hecho, pendiente de fusionar | `scripts/ui/landmarks.mjs`: 22 páginas en dos tamaños, 44 de 44, con axe (WCAG 2.2 AA) | Repetirlo con la sesión abierta: comunidades, soporte y cartera |
+| Bloque A · La lista en gris al volver | Hecho, pendiente de fusionar. Antes, página en blanco y luego el logotipo; ahora el servidor manda la lista en bloques quietos, sin nada de la persona | `scripts/ui/opening.mjs`, lo primero que se ve al volver: de 3,6 a 0,8 s con el procesador seis veces más lento, de 1,3 a 0,6 s con 300 kbps | Lo de dentro del chat, con la cuenta 1 |
 | A1 · Seguridad de los datos | Tabla hecha. Cinco filas no coinciden | `docs/play/SEGURIDAD_DE_LOS_DATOS.md` | Cambiar las filas en la consola (el operador) y quitar la IP (cuenta 2) |
 | A1 · Enlaces de Google | 5 abiertos hoy, 3 vistos en el buscador, 2 sin abrir | `docs/play/README.md` §9 | Los dos que faltan |
 | A1 · Palabras de dinero en la app | 91 pantallas en cinco idiomas: solo en Términos y Privacidad, en dos avisos contra fraudes y en el nombre de un emoji | Guion en el laboratorio | Repetir tras cada cambio de texto; faltan avisos y vistas previas de enlaces |
@@ -129,6 +130,7 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 - La pantalla del cambio de red que me pedís: la hago en cuanto estén el texto y los datos de M7.
 - C3-036, el aviso de «Sign out?» en `components/chat/LedgerSettingsFull.tsx`: dice «Your chats stay in your encrypted inbox», y en este aparato la copia no va cifrada. Propongo: «Your messages stay in this browser, not encrypted, so that they are here when you come back. On a computer you share, clear this site's data.» Y una propuesta: una casilla «Quitar también mis mensajes de este aparato». Hoy no hay forma de hacerlo desde la app, ni con «Eliminar todos los datos».
 - En «We could not open your channel» no se puede cerrar sesión: solo reintentar. Quien está en una red que bloquea XMTP se queda dentro.
+- El esqueleto de dentro del chat: `components/layout/ChatOpening.tsx` (`<ChatOpening />`) es la lista en gris que ya manda el servidor. Entre ella y la lista de verdad sale todavía el panel de `PadlockLoader` (`LedgerChatV2.tsx:9917`). A quien ya abrió el chat en este aparato, y mientras no haya que firmar nada, propongo enseñarle `<ChatOpening />` ahí también, y enseguida lo guardado en el teléfono.
 
 ## Pido a la cuenta 2
 
