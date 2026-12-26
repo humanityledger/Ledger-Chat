@@ -10,6 +10,7 @@ function browserLocks() {
   let held = false; const queue: Array<() => void> = [];
   return {
     async request(_n: string, o: { signal?: AbortSignal }, cb: () => Promise<void>) {
+      await null; // never at once, as in a browser
       while (held) await new Promise<void>((ok, no) => { queue.push(ok); o.signal?.addEventListener('abort', () => { queue.splice(queue.indexOf(ok), 1); no(new DOMException('', 'AbortError')); }); });
       held = true;
       try { await cb(); } finally { held = false; queue.shift()?.(); }
@@ -23,12 +24,12 @@ const free = async () => 'free' as const;
 describe('the lock', () => {
   it('a second window waits, and takes over when the first lets go', async () => {
     const locks = browserLocks(), a = await win(), b = await win();
-    await a.takeMessageDb({ locks, probe: free });
+    const letGo = await a.takeMessageDb({ locks, probe: free });
     let taken = false;
     const second = b.takeMessageDb({ locks, probe: free, waitMs: 2_000 }).then(() => { taken = true; });
     await new Promise((r) => setTimeout(r, 30));
     expect(taken).toBe(false);
-    a.releaseMessageDb();
+    letGo();
     await second;
     expect(b.holdsMessageDb()).toBe(true);
     expect(a.holdsMessageDb()).toBe(false);
@@ -36,21 +37,57 @@ describe('the lock', () => {
 
   it('gives up with its own error, keeps nothing, and can try again', async () => {
     const locks = browserLocks(), a = await win(), b = await win();
-    await a.takeMessageDb({ locks, probe: free });
+    const letGo = await a.takeMessageDb({ locks, probe: free });
     await expect(b.takeMessageDb({ locks, probe: free, waitMs: 30 })).rejects.toMatchObject({ name: 'XmtpDbBusyError' });
     expect(b.holdsMessageDb()).toBe(false);
-    a.releaseMessageDb();
+    letGo();
     await b.takeMessageDb({ locks, probe: free, waitMs: 500 });
   });
 
   it('files still held without the lock (an older version, a page that is closing) are waited for', async () => {
     const locks = browserLocks(), a = await win(), b = await win();
     let left = 2;
-    await a.takeMessageDb({ locks, probe: async () => (left-- > 0 ? 'busy' : 'free') });
+    const letGo = await a.takeMessageDb({ locks, probe: async () => (left-- > 0 ? 'busy' : 'free') });
     expect(left).toBe(-1);
-    a.releaseMessageDb();
+    letGo();
     await expect(b.takeMessageDb({ locks, probe: async () => 'busy', waitMs: 20 })).rejects.toMatchObject({ name: 'XmtpDbBusyError' });
     await a.takeMessageDb({ locks, probe: free, waitMs: 500 }); // the one that gave up let go of the lock
+  });
+
+  it('one start that fails does not drop the lock under another of the same window', async () => {
+    const locks = browserLocks(), a = await win(), b = await win();
+    const first = await a.takeMessageDb({ locks, probe: free });
+    // The files are still busy with the first; the second waits for them.
+    let state: 'busy' | 'free' = 'busy';
+    const second = a.takeMessageDb({ locks, probe: async () => state, waitMs: 2_000 });
+    let other = false;
+    const window2 = b.takeMessageDb({ locks, probe: free, waitMs: 5_000 }).then((letGo) => { other = true; return letGo; });
+    first(); first(); // declined; saying it twice counts once
+    state = 'free';
+    const mine = await second;
+    await new Promise((r) => setTimeout(r, 30));
+    expect([a.holdsMessageDb(), other]).toEqual([true, false]);
+    mine();
+    (await window2)();
+    expect(b.holdsMessageDb()).toBe(false);
+  });
+
+  it('nor does one that gives up drop it under a client that is running', async () => {
+    const locks = browserLocks(), a = await win();
+    const running = await a.takeMessageDb({ locks, probe: free });
+    await expect(a.takeMessageDb({ locks, probe: async () => 'busy', waitMs: 20 })).rejects.toMatchObject({ name: 'XmtpDbBusyError' });
+    expect(a.holdsMessageDb()).toBe(true);
+    running();
+    expect(a.holdsMessageDb()).toBe(false);
+  });
+
+  it('two starts of one window at once share the lock', async () => {
+    const locks = browserLocks(), a = await win();
+    const both = await Promise.all([a.takeMessageDb({ locks, probe: free, waitMs: 500 }), a.takeMessageDb({ locks, probe: free, waitMs: 500 })]);
+    both[0]();
+    expect(a.holdsMessageDb()).toBe(true);
+    both[1]();
+    expect(a.holdsMessageDb()).toBe(false);
   });
 
   it('where the browser cannot be asked, the engine starts as before', async () => {
@@ -63,13 +100,13 @@ describe('the lock', () => {
 
 describe('the client', () => {
   const create = vi.fn();
-  let take = vi.fn(async () => {}); const letGo = vi.fn();
+  const letGo = vi.fn(); let take = vi.fn(async () => letGo);
   const signer = { getAddress: async () => '0x' + 'c'.repeat(40), signMessage: vi.fn(async () => '0x' + '1'.repeat(130)) };
   beforeEach(() => {
-    vi.resetModules(); create.mockReset(); letGo.mockReset(); take = vi.fn(async () => {});
+    vi.resetModules(); create.mockReset(); letGo.mockReset(); take = vi.fn(async () => letGo);
     vi.doMock('@xmtp/browser-sdk', () => ({ Client: { create, canMessage: async () => new Map() } }));
     vi.doMock('@/lib/xmtp/wallet-kind', () => ({ detectWalletKind: async () => ({ type: 'EOA' }), isPlainEcdsa: () => true, SCW_CHAINS: [], COUNTERFACTUAL_DEFAULT_CHAIN: 8453 }));
-    vi.doMock('@/lib/xmtp/db-lock', async (real) => ({ ...(await real<typeof import('@/lib/xmtp/db-lock')>()), takeMessageDb: () => take(), releaseMessageDb: letGo, probeMessageDb: async () => 'busy' }));
+    vi.doMock('@/lib/xmtp/db-lock', async (real) => ({ ...(await real<typeof import('@/lib/xmtp/db-lock')>()), takeMessageDb: () => take(), probeMessageDb: async () => 'busy' }));
   });
   afterEach(() => { vi.doUnmock('@/lib/xmtp/db-lock'); vi.doUnmock('@xmtp/browser-sdk'); vi.doUnmock('@/lib/xmtp/wallet-kind'); });
 
@@ -80,7 +117,7 @@ describe('the client', () => {
     await expect(getXMTPClient(signer)).rejects.toMatchObject({ name: 'XmtpDbBusyError' });
     expect(create).not.toHaveBeenCalled();
     expect(signer.signMessage).not.toHaveBeenCalled();
-    take = vi.fn(async () => {});
+    take = vi.fn(async () => letGo);
     create.mockResolvedValue({ inboxId: 'i', installationId: 'x', conversations: {}, close() {} });
     await getXMTPClient(signer); // and starts once it is free
     expect(create).toHaveBeenCalledTimes(1);
@@ -97,6 +134,108 @@ describe('the client', () => {
     expect(letGo).not.toHaveBeenCalled();
     destroyXMTPClient('0x' + 'c'.repeat(40));
     expect(letGo).toHaveBeenCalled();
+  });
+
+  const other = { ...signer, getAddress: async () => '0x' + 'd'.repeat(40) };
+  const client = () => ({ inboxId: 'i', installationId: 'x', conversations: {}, close: vi.fn() });
+
+  it('two accounts at once in one window: only the last one starts the engine', async () => {
+    const { getXMTPClient } = await import('@/lib/xmtp/client');
+    create.mockImplementation(async () => client());
+    const [a, b] = await Promise.all([getXMTPClient(signer).catch((e) => e.message), getXMTPClient(other)]);
+    expect(a).toBe('Signed out while starting.');
+    expect(b.inboxId).toBe('i');
+    expect([create.mock.calls.length, take.mock.calls.length, letGo.mock.calls.length]).toEqual([1, 2, 1]);
+  });
+
+  it('another account while the first waits for its signature: the first ends, before the files are asked for', async () => {
+    const { getXMTPClient } = await import('@/lib/xmtp/client');
+    create.mockImplementationOnce(() => new Promise(() => {})).mockImplementationOnce(async () => client());
+    const first = getXMTPClient(signer).catch((e) => e.message);
+    await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    await getXMTPClient(other);
+    expect(await first).toBe('Signed out while starting.');
+    expect(letGo).toHaveBeenCalledTimes(1);
+  });
+
+  it('signed out while the engine starts, and in again: nobody is given the one that was stopped', async () => {
+    const { getXMTPClient, destroyXMTPClient, openClientCount } = await import('@/lib/xmtp/client');
+    let finish = (_: unknown) => {};
+    create.mockImplementationOnce(() => new Promise((ok) => { finish = ok; }));
+    const first = getXMTPClient(signer).catch((e) => e.message);
+    await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    destroyXMTPClient('0x' + 'c'.repeat(40));
+    const late = client();
+    finish(late);
+    expect(await first).toBe('Signed out while starting.');
+    await vi.waitFor(() => expect(late.close).toHaveBeenCalled());
+    expect(openClientCount()).toBe(0);
+    const fresh = client();
+    create.mockImplementationOnce(async () => fresh);
+    expect(await getXMTPClient(signer)).toBe(fresh);
+  });
+
+  it('signed out while it waited for the files: it lets go', async () => {
+    const { getXMTPClient, destroyXMTPClient } = await import('@/lib/xmtp/client');
+    let given = () => {};
+    take = vi.fn(() => new Promise<typeof letGo>((ok) => { given = () => ok(letGo); }));
+    const p = getXMTPClient(signer).catch((e) => e.message);
+    await vi.waitFor(() => expect(take).toHaveBeenCalled());
+    destroyXMTPClient('0x' + 'c'.repeat(40));
+    given();
+    expect(await p).toBe('Signed out while starting.');
+    expect(letGo).toHaveBeenCalledTimes(1);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('a slow start is not a failed one: the next try waits for it, and only one holds the files', async () => {
+    vi.useFakeTimers();
+    try {
+      const { getXMTPClient, destroyXMTPClient } = await import('@/lib/xmtp/client');
+      let finish = (_: unknown) => {};
+      create.mockImplementation(async (s: { signMessage: (m: string) => Promise<unknown> }) => { await s.signMessage('hello'); return new Promise((ok) => { finish = ok; }); });
+      const slow = getXMTPClient(signer).catch((e) => e);
+      await vi.advanceTimersByTimeAsync(21_000);
+      const e = await slow;
+      expect(e.message).toContain('XMTP_INIT_TIMEOUT');
+      expect(e.afterSignature).toBeUndefined();
+      expect(letGo).not.toHaveBeenCalled();
+      const next = getXMTPClient(signer);
+      await vi.advanceTimersByTimeAsync(1_000);
+      finish({ inboxId: 'i', installationId: 'x', conversations: {}, close() {} });
+      await vi.advanceTimersByTimeAsync(1);
+      await next;
+      expect([create.mock.calls.length, take.mock.calls.length, letGo.mock.calls.length]).toEqual([1, 1, 0]);
+      destroyXMTPClient('0x' + 'c'.repeat(40));
+      expect(letGo).toHaveBeenCalledTimes(1);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('whoever joined a start that failed after the signature hears it too', async () => {
+    vi.useFakeTimers();
+    try {
+      const { getXMTPClient } = await import('@/lib/xmtp/client');
+      let fail = (_: Error) => {};
+      create.mockImplementation(async (s: { signMessage: (m: string) => Promise<unknown> }) => { await s.signMessage('hello'); return new Promise((_, no) => { fail = no; }); });
+      const slow = getXMTPClient(signer).catch((e) => e);
+      await vi.advanceTimersByTimeAsync(21_000);
+      expect((await slow).message).toContain('XMTP_INIT_TIMEOUT');
+      const joined = getXMTPClient(signer).catch((e) => e);
+      await vi.advanceTimersByTimeAsync(1_000);
+      fail(new Error('Failed to fetch'));
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await joined).toMatchObject({ message: 'Failed to fetch', afterSignature: true });
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('a start that failed after the signature says so: trying again is another device of the account', async () => {
+    const { getXMTPClient } = await import('@/lib/xmtp/client');
+    create.mockRejectedValueOnce(new Error('no network'));
+    expect(await getXMTPClient(signer).catch((e) => e.afterSignature)).toBeUndefined();
+    create.mockImplementationOnce(async (s: { signMessage: (m: string) => Promise<unknown> }) => { await s.signMessage('hello'); throw new Error('Failed to fetch'); });
+    expect(await getXMTPClient(signer).catch((e) => e.afterSignature)).toBe(true);
+    const chat = fs.readFileSync('components/terminal/LedgerChatV2.tsx', 'utf8');
+    expect(chat).toContain("if (attempts >= maxAttempts || err?.afterSignature || errorMsg.includes('XMTP_LIMIT_REACHED'))");
   });
 });
 
@@ -169,9 +308,9 @@ describe('a change that the last closing cut in half', () => {
     await expect(a.takeMessageDb({ locks, probe, waitMs: 0 })).rejects.toMatchObject({ unfinished: true });
     await expect(a.takeMessageDb({ locks, probe, waitMs: 0 })).rejects.toMatchObject({ unfinished: true }); // also on the next try
     await expect(a.takeMessageDb({ locks, probe, waitMs: 0 })).rejects.toMatchObject({ unfinished: true });
-    await a.takeMessageDb({ locks, probe });
+    const letGo = await a.takeMessageDb({ locks, probe });
     expect(a.holdsMessageDb()).toBe(true);
-    a.releaseMessageDb();
+    letGo();
     await a.takeMessageDb({ locks, probe: async () => 'unknown' }); // paid: back to the rule for browsers that cannot say
   });
   it('when the person starts again without those files, nothing is owed any more', async () => {

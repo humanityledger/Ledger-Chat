@@ -13,6 +13,11 @@
  * and releases by itself when that window closes, and then waits until the files can really be opened (an
  * older version of the app, or a page that is still closing, holds them without the lock). If they are
  * not free in time it says so with XmtpDbBusyError, and nothing is registered.
+ *
+ * The lock belongs to the window, and a window can have more than one start on its hands: one account waits for its
+ * signature while another starts, or the same one signs out and in again. Each start holds it on its own, from before it
+ * asks until its client is closed, and the lock goes when the last one lets go (26 Dec 2026: a start that failed used to
+ * drop it under another that was waiting, and a second window could then start empty, as a new device).
  */
 import { diag } from './diag';
 
@@ -71,35 +76,46 @@ export function probeMessageDb(): Promise<DbState> {
 }
 
 let release: (() => void) | null = null;
+/** One question to the browser at a time: two starts of this window must not wait for each other. */
+let asking: Promise<boolean> | null = null;
+let holds = 0;
 /** This page has seen a change that is not undone yet. Until it hears that all is well, not knowing is not enough. */
 let owed = false;
 
-/** Lets go of the database: the client of this window was closed, or never started. */
-export function releaseMessageDb(): void {
-  const r = release;
-  release = null;
-  r?.();
+/** One more start or client of this window that needs the database. What it returns lets go of it, once. */
+function hold(): () => void {
+  let held = true;
+  holds++;
+  return () => {
+    if (!held) return;
+    held = false;
+    if (--holds > 0) return;
+    const r = release;
+    release = null;
+    r?.();
+  };
 }
 /** The person chose to start again and the files are gone: nothing is owed any more. */
 export function messageDbWiped(): void { owed = false; }
 export const holdsMessageDb = (): boolean => release !== null;
 
-/** Resolves once this window alone can open the database; rejects with XmtpDbBusyError if it cannot in time. */
-export async function takeMessageDb(deps: DbLockDeps = {}): Promise<void> {
+/**
+ * Resolves once this window alone can open the database; rejects with XmtpDbBusyError if it cannot in time.
+ * Call what it returns when the client is closed, or when it did not start.
+ */
+export async function takeMessageDb(deps: DbLockDeps = {}): Promise<() => void> {
+  const letGo = hold();
+  try { await untilFree(deps); return letGo; } catch (e) { letGo(); throw e; }
+}
+
+async function untilFree(deps: DbLockDeps): Promise<void> {
   const locks = deps.locks === undefined ? ((globalThis as any).navigator?.locks as LocksLike | undefined) ?? null : deps.locks;
   const probe = deps.probe ?? probeMessageDb;
   const waitMs = deps.waitMs ?? DB_WAIT_MS;
   const until = Date.now() + waitMs;
   if (!release && locks) {
-    const stop = new AbortController();
-    const limit = setTimeout(() => stop.abort(), waitMs);
-    const got = await new Promise<boolean>((resolve) => {
-      locks.request(DB_LOCK_NAME, { mode: 'exclusive', signal: stop.signal }, () => new Promise<void>((letGo) => { release = letGo; resolve(true); }))
-        // Ended by our own time limit: another window holds it. Anything else (locks not allowed here): go on to the probe.
-        .catch(() => resolve(!stop.signal.aborted));
-    });
-    clearTimeout(limit);
-    if (!got) throw new XmtpDbBusyError();
+    asking ??= askForLock(locks, waitMs).finally(() => { asking = null; });
+    if (!(await asking)) throw new XmtpDbBusyError();
   }
   let since = 0;
   for (;;) {
@@ -108,7 +124,19 @@ export async function takeMessageDb(deps: DbLockDeps = {}): Promise<void> {
     if (state !== 'busy') owed = state === 'unfinished';
     if (state !== 'busy' && state !== 'unfinished') return;
     since = state === 'unfinished' ? since || Date.now() : 0;
-    if (Date.now() >= until || (since && Date.now() - since >= MEND_WAIT_MS)) { releaseMessageDb(); throw new XmtpDbBusyError(state === 'unfinished'); }
+    if (Date.now() >= until || (since && Date.now() - since >= MEND_WAIT_MS)) throw new XmtpDbBusyError(state === 'unfinished');
     await new Promise((r) => setTimeout(r, state === 'busy' ? PROBE_EVERY_MS : MEND_EVERY_MS));
   }
+}
+
+async function askForLock(locks: LocksLike, waitMs: number): Promise<boolean> {
+  const stop = new AbortController();
+  const limit = setTimeout(() => stop.abort(), waitMs);
+  const got = await new Promise<boolean>((resolve) => {
+    locks.request(DB_LOCK_NAME, { mode: 'exclusive', signal: stop.signal }, () => new Promise<void>((letGo) => { release = letGo; resolve(true); }))
+      // Ended by our own time limit: another window holds it. Anything else (locks not allowed here): go on to the probe.
+      .catch(() => resolve(!stop.signal.aborted));
+  });
+  clearTimeout(limit);
+  return got;
 }
