@@ -21,9 +21,10 @@ const check = (name, ok, detail = '') => {
 };
 
 const browser = await chromium.launch();
-let state = null;
+let state = null, lastPage = null;
 try {
   const page = await (await browser.newContext({ viewport: { width: 520, height: 900 } })).newPage();
+  lastPage = page;
   const errors = [];
   const toEnclave = [];
   const sent = [];
@@ -33,6 +34,9 @@ try {
     if (r.url().includes('oxide.zk.money') && r.method() === 'POST') toEnclave.push(r.url());
     if (/_sendTx"/.test(r.postData() || '')) sent.push(r.url());
   });
+  // This server has no database, so a minute after opening the app says that it is under maintenance, over everything, as it should
+  // (components/status/MaintenanceGate.tsx). On a slow machine the proof takes longer than that, and the button could not be pressed.
+  await page.route('**/api/status/summary*', (r) => r.fulfill({ json: { maintenance: { on: false, reason: null } } }));
   await page.goto(`${base}/chat?e2e=oxide`, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForSelector('[data-testid="oxide-harness"]', { timeout: 60000 });
   const end = Date.now() + 15 * 60_000;
@@ -69,7 +73,14 @@ try {
   await page.screenshot({ path: path.join(out, 'oxide-deposit.png'), fullPage: true });
   check('no page errors', errors.length === 0, errors.join(' | '));
 } catch (e) {
-  check('flow completed', false, String(e?.message || e).slice(0, 300));
+  // The whole of what the driver waited for, and what is under the pointer: with 300 letters it could not be told why (26 Dec 2026).
+  check('flow completed', false, String(e?.message || e).slice(0, 3000));
+  console.log(await Promise.race([new Promise((ok) => setTimeout(ok, 15000, 'the page does not answer')), lastPage?.evaluate(async () => {
+    const b = [...document.querySelectorAll('[data-testid="oxide-card"] button')].find((x) => /Add DAI/.test(x.textContent)), r = b?.getBoundingClientRect(), over = r && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    let frames = 0; const from = performance.now(); while (performance.now() - from < 2000) { await new Promise((ok) => requestAnimationFrame(ok)); frames += 1; }
+    return JSON.stringify({ button: r, disabled: b?.disabled, over: over?.outerHTML?.slice(0, 300), frames, screen: [innerWidth, innerHeight, scrollY] });
+  }).catch((x) => String(x))]));
+  await lastPage?.screenshot({ path: path.join(out, 'when-it-failed.png') }).catch(() => {});
 } finally {
   await browser.close();
 }
