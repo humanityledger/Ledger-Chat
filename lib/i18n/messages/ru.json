@@ -7670,5 +7670,13 @@
  "Details (optional)": "Подробности (необязательно)",
  "What happened, in your own words": "Что произошло, своими словами",
  "We send moderation this account's address, the reason and the details you wrote. No messages are sent. The chat stays end to end encrypted.": "Мы отправляем модерации адрес этого аккаунта, причину и подробности, которые вы написали. Сообщения не отправляются. Чат остаётся со сквозным шифрованием.",
- "The account is not told who reported it.": "Аккаунт не узнает, кто на него пожаловался."
+ "The account is not told who reported it.": "Аккаунт не узнает, кто на него пожаловался.",
+ "Username or name": "Имя пользователя или имя",
+ "You are offline. Your contacts still filter here; opening someone new or searching Ledger Chat needs a connection.": "Нет соединения. Контакты здесь по-прежнему фильтруются; чтобы открыть нового человека или искать в Ledger Chat, нужно подключение.",
+ "Message {name}": "Написать {name}",
+ "Message @{username}": "Написать @{username}",
+ "Search Ledger Chat": "Искать в Ledger Chat",
+ "Looks up @usernames and addresses on our server. Filtering your contacts stays on this device.": "Ищет @имена и адреса на нашем сервере. Фильтрация контактов остаётся на этом устройстве.",
+ "You have no contacts yet. Search Ledger Chat to find someone by @username.": "У вас пока нет контактов. Найдите человека по @имени через поиск в Ledger Chat.",
+ "No contact matches \"{query}\".": "Нет контактов по запросу «{query}»."
 }

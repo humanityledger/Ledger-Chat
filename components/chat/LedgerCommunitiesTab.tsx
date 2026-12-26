@@ -39,6 +39,9 @@ interface LedgerCommunitiesTabProps {
   onManageCommunity?: (id: string) => void;
   /** Called after a community is deleted or left so the caller can clean up group-chat entries. */
   onCommunityRemoved?: (id: string) => void;
+  /** Design 054: «New community» in the New chat sheet opens the create sheet here, once. */
+  startCreate?: boolean;
+  onCreateStarted?: () => void;
 }
 
 function CommunityMark({ c, size = 44 }: { c: Community; size?: number }) {
@@ -102,7 +105,7 @@ function CommunityRow({ c, onOpen, onManage, onLeave, onDelete }: { c: Community
   );
 }
 
-export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAddress, xmtpClient, onOpenCommunity, onManageCommunity, onCommunityRemoved }) => {
+export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAddress, xmtpClient, onOpenCommunity, onManageCommunity, onCommunityRemoved, startCreate, onCreateStarted }) => {
   const t = useT();
   const [communities, setCommunities] = useState<Community[]>([]);
   const [view, setView] = useState<'mine' | 'discover'>('mine');
@@ -119,6 +122,14 @@ export const LedgerCommunitiesTab: React.FC<LedgerCommunitiesTabProps> = ({ myAd
   // Design 142: the community links people sent you in your chats, collected on this device.
   const [received, setReceived] = useState<ReceivedInvitesState>(() => loadReceivedInvites(myAddress));
   const [showInvites, setShowInvites] = useState(false);
+
+  // Design 054: arriving from «New community» in the New chat sheet.
+  useEffect(() => {
+    if (!startCreate) return;
+    setIsPrivate(true);
+    setShowCreate(true);
+    onCreateStarted?.();
+  }, [startCreate, onCreateStarted]);
 
   useEffect(() => {
     const read = () => setReceived(loadReceivedInvites(myAddress));

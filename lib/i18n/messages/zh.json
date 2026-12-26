@@ -7670,5 +7670,13 @@
  "Details (optional)": "详细说明（可选）",
  "What happened, in your own words": "用你自己的话说说发生了什么",
  "We send moderation this account's address, the reason and the details you wrote. No messages are sent. The chat stays end to end encrypted.": "我们会把这个账号的地址、原因和你写的详细说明发给审核团队。不会发送任何消息。聊天仍然是端到端加密的。",
- "The account is not told who reported it.": "该账号不会知道是谁举报了它。"
+ "The account is not told who reported it.": "该账号不会知道是谁举报了它。",
+ "Username or name": "用户名或名字",
+ "You are offline. Your contacts still filter here; opening someone new or searching Ledger Chat needs a connection.": "你已离线。这里仍可筛选你的联系人；打开新的人或在 Ledger Chat 中搜索需要联网。",
+ "Message {name}": "给 {name} 发消息",
+ "Message @{username}": "给 @{username} 发消息",
+ "Search Ledger Chat": "在 Ledger Chat 中搜索",
+ "Looks up @usernames and addresses on our server. Filtering your contacts stays on this device.": "在我们的服务器上查找 @用户名和地址。筛选联系人只在本设备上进行。",
+ "You have no contacts yet. Search Ledger Chat to find someone by @username.": "你还没有联系人。在 Ledger Chat 中搜索，用 @用户名找到某人。",
+ "No contact matches \"{query}\".": "没有与“{query}”匹配的联系人。"
 }

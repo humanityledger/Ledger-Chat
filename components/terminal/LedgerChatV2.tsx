@@ -269,6 +269,8 @@ import { EthereumAccessNotice as EthereumAccessNoticeWeb } from '@/components/pe
 const EthereumAccessNotice = moneyOnly(EthereumAccessNoticeWeb);
 import { GoldTick } from '@/components/personhood/GoldTick';
 import { ContactsList } from '@/components/chat/list/ContactsList';
+import { NewChatSheet } from '@/components/chat/list/NewChatSheet';
+import { startTarget } from '@/lib/chat/new-chat';
 import { prefetchVerifiedNames, useVerifiedNamesVersion, verifiedNameOf } from '@/lib/personhood/verified-names';
 
 /** Per-message stream logs cost main-thread time on busy accounts: off unless asked for. */
@@ -958,6 +960,9 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   // Design 040: "Your story" in the stories row opens the Stories tab with its composer.
   const [storyComposeOnOpen, setStoryComposeOnOpen] = useState(false);
   const storyComposerStarted = useCallback(() => setStoryComposeOnOpen(false), []);
+  // Design 054: «New community» in the New chat sheet opens the Communities tab with its create sheet.
+  const [communityCreateOnOpen, setCommunityCreateOnOpen] = useState(false);
+  const communityCreateStarted = useCallback(() => setCommunityCreateOnOpen(false), []);
   const [showSaveContactModal, setShowSaveContactModal] = useState(false);
   const [saveContactName, setSaveContactName] = useState('');
   const [showContactInfo, setShowContactInfo] = useState(false);
@@ -1240,6 +1245,10 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   const [showScheduleCall, setShowScheduleCall] = useState(false);
 
   const [showUserSearch, setShowUserSearch] = useState(false);
+  // Design 054: «Search Ledger Chat» in the New chat sheet opens «Add a contact» with what was typed.
+  const [userSearchQuery, setUserSearchQuery] = useState('');
+  // Design 054: every «New chat» opens this sheet (it used to focus the list search).
+  const [showNewChat, setShowNewChat] = useState(false);
   const [showContactRequests, setShowContactRequests] = useState(false);
   // The bell (23 Dec 2026): incoming requests still waiting plus unread personal notifications, each
   // from its own source so one poll never overwrites the other (lib/notifications/inbox.ts).
@@ -2013,6 +2022,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
   useBackLayer(showSearch, () => setShowSearch(false), compactLayout);
   useBackLayer(showAppDrawer, () => setShowAppDrawer(false), compactLayout);
   useBackLayer(showUserSearch, () => setShowUserSearch(false), compactLayout);
+  useBackLayer(showNewChat, () => setShowNewChat(false), compactLayout);
   useBackLayer(showPollCreator, () => setShowPollCreator(false), compactLayout);
   useBackLayer(showCallSettings, () => setShowCallSettings(false), compactLayout);
   useEffect(() => {
@@ -9315,6 +9325,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         setShowList(false);
         setPeerInput('');
         setShowScanner(false);
+        setShowNewChat(false);
       } catch {
         alert(tr("Invalid address."));
       } finally {
@@ -10290,7 +10301,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         {showUserSearch && (
           <LedgerChatUserSearch 
             myAddress={effectiveAddress}
-            onClose={() => setShowUserSearch(false)}
+            initialQuery={userSearchQuery}
+            onClose={() => { setShowUserSearch(false); setUserSearchQuery(''); }}
             onAddContact={(addr) => {
               loadContacts();
               setActivePeer(addr);
@@ -10301,6 +10313,20 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           />
         )}
       </AnimatePresence>
+
+      {/* Design 054: New chat — your contacts filtered here, «Message …», Search Ledger Chat, New community, Scan a code. */}
+      {showNewChat && (
+        <NewChatSheet
+          contacts={localContacts}
+          starting={isStartingConversation}
+          onOpenContact={(peer) => { setShowNewChat(false); setActiveCommunity(null); setActivePeer(peer); setSidebarTab('chats'); setShowList(false); }}
+          onStart={(text) => { void handleStartConversationWithPeer(text); }}
+          onSearchNetwork={(q) => { setShowNewChat(false); setUserSearchQuery(q); setShowUserSearch(true); }}
+          onNewCommunity={() => { setShowNewChat(false); setActivePeer(null); setActiveCommunity(null); setSidebarTab('communities'); setShowList(true); setCommunityCreateOnOpen(true); }}
+          onScan={() => { setShowNewChat(false); setShowScanner(true); }}
+          onClose={() => setShowNewChat(false)}
+        />
+      )}
 
       {/* ── CONTACT INFO PANEL ── */}
       <AnimatePresence>
@@ -10422,7 +10448,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             showActions={sidebarTab === 'chats' || sidebarTab === 'contacts'}
             pendingRequestCount={pendingRequestCount}
             onRequests={() => setShowContactRequests(true)}
-            onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()}
+            onNewChat={() => setShowNewChat(true)}
           />
 
           {/* Top row: identity on the left, three actions on the right. Everything
@@ -10448,7 +10474,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
                   className="absolute right-0 top-10 z-50 w-60 lg-card rounded-2xl shadow-[0_24px_48px_-12px_rgba(20,25,0,0.18)] p-1.5"
                 >
                   {[
-                    { label: tr("New chat"), icon: <SquarePen size={16} strokeWidth={1.75} />, onClick: () => document.getElementById('ledger-new-chat-input')?.focus() },
+                    { label: tr("New chat"), icon: <SquarePen size={16} strokeWidth={1.75} />, onClick: () => setShowNewChat(true) },
                     // Design 056: several chats at once (archive, mute, mark as read, delete).
                     ...(sidebarTab === 'chats' && conversations.length > 0 ? [{ label: tr("Select chats"), icon: <CheckSquare size={16} strokeWidth={1.75} />, onClick: () => setChatSelection(startChatSelection()) }] : []),
                     { label: tr("My QR code or link"), icon: <QrCode size={16} strokeWidth={1.75} />, onClick: () => { setMyCodeView('share'); setShowMyQR(true); } },
@@ -10479,13 +10505,13 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           {/* Find by username or link, as in Signal: an exact @username, a Ledger Chat link or an
               address opens a chat; anything else just filters the list. */}
           {(() => {
-            const q = peerInput.trim();
-            if (!q) return null;
-            const isLink = !!parseProfileLink(q);
-            const isAddr = /^0x[0-9a-fA-F]{40}$/.test(q);
-            const isName = !isLink && !isAddr && looksLikeUsername(q);
-            if (!isLink && !isAddr && !isName) return null;
-            const label = isLink ? 'Open this Ledger Chat link' : isAddr ? `Message ${formatAddress(q)}` : `Message @${q.replace(/^@+/, '').toLowerCase()}`;
+            // The same three rules as the New chat sheet (lib/chat/new-chat.ts, design 054).
+            const target = startTarget(peerInput);
+            if (!target) return null;
+            const isLink = target.kind === 'link';
+            const isAddr = target.kind === 'address';
+            const isName = target.kind === 'username';
+            const label = target.kind === 'link' ? tr("Open this Ledger Chat link") : target.kind === 'address' ? tr("Message {name}", { name: formatAddress(target.address) }) : tr("Message @{username}", { username: target.username });
             return (
               <button
                 type="button"
@@ -10555,6 +10581,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
             <LedgerCommunitiesTab
               myAddress={address || ''}
               xmtpClient={client}
+              startCreate={communityCreateOnOpen}
+              onCreateStarted={communityCreateStarted}
               onOpenCommunity={(id) => {
                 setActivePeer(null);
                 setActiveCommunity(id);
@@ -11854,7 +11882,7 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
         ) : (
           // No chat open on a wide screen (design 041): the app mark, «Choose a chat» and the shortcuts.
           <ChatPickPane
-            onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()}
+            onNewChat={() => setShowNewChat(true)}
             onShowShortcuts={() => setShowShortcutsModal(true)}
           />
         )}

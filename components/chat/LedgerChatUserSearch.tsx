@@ -20,6 +20,8 @@ interface LedgerChatUserSearchProps {
   /** "Other ways" (board 184): open the code scanner, or your own QR code and link. Rows show only when given. */
   onScan?: () => void;
   onShareLink?: () => void;
+  /** Design 054: what was typed in the New chat sheet before «Search Ledger Chat». */
+  initialQuery?: string;
 }
 
 interface SearchUser {
@@ -39,9 +41,9 @@ interface SearchUser {
 
 type RequestStatus = 'none' | 'sending' | 'pending' | 'accepted';
 
-export function LedgerChatUserSearch({ myAddress, onClose, onAddContact, onScan, onShareLink }: LedgerChatUserSearchProps) {
+export function LedgerChatUserSearch({ myAddress, onClose, onAddContact, onScan, onShareLink, initialQuery = '' }: LedgerChatUserSearchProps) {
   const t = useT();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery.trim());
   const [results, setResults] = useState<SearchUser[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
