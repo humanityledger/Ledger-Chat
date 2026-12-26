@@ -3,6 +3,7 @@
  * public profile routes and the group-invite check apply Settings → Privacy (6 Dec 2026).
  */
 import { prisma, prismaRead } from '@/lib/prisma';
+import { blockedAmong } from '@/lib/chat/blockFirewall';
 import { audiencesFrom, DEFAULT_AUDIENCES, visibleProfile, type Audiences } from '@/lib/privacy/visibility';
 
 const ADDRESS = /^0x[0-9a-f]{40}$/;
@@ -18,14 +19,16 @@ export async function audiencesFor(owners: string[]): Promise<Map<string, Audien
   return out;
 }
 
-/** The owners who have `viewer` in their contacts. */
+/** The owners who have `viewer` in their contacts, without those with a block between them. Throws when either list cannot be read. */
 export async function ownersWithContact(owners: string[], viewer: string | null | undefined): Promise<Set<string>> {
   const v = (viewer || '').toLowerCase();
   const list = [...new Set(owners.map((a) => a.toLowerCase()).filter((a) => ADDRESS.test(a)))];
   if (!ADDRESS.test(v) || !list.length) return new Set();
   const db = prismaRead ?? prisma;
   const rows = await db.chatContact.findMany({ where: { owner: { in: list }, peer: v }, select: { owner: true } });
-  return new Set(rows.map((r) => r.owner.toLowerCase()));
+  const found = rows.map((r) => r.owner.toLowerCase());
+  const blocked = await blockedAmong(v, found);
+  return new Set(found.filter((a) => !blocked.has(a)));
 }
 
 /**

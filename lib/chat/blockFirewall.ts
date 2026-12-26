@@ -69,6 +69,21 @@ export async function setServerBlock(owner: string, peer: string, blocked: boole
 }
 
 /**
+ * Those of `others` with a block between them and `me`, in either direction. It reads only the rows about these people, so no number of
+ * blocks made elsewhere can push one out of the answer, and it throws when it does not know: whoever asks is deciding what a person sees.
+ */
+export async function blockedAmong(me: string, others: Iterable<string>): Promise<Set<string>> {
+  const m = normalizePeer(me);
+  const list = [...new Set([...others].map(normalizePeer))].filter((a): a is string => !!a && a !== m);
+  if (!m || !list.length) return new Set();
+  const rows = await prisma.chatBlock.findMany({
+    where: { OR: [{ owner: m, blockedPeer: { in: list } }, { owner: { in: list }, blockedPeer: m }] },
+    select: { owner: true, blockedPeer: true },
+  });
+  return new Set(rows.map((r) => (r.owner === m ? r.blockedPeer : r.owner)));
+}
+
+/**
  * Every wallet on the other side of a block involving `me` (I blocked them or
  * they blocked me). Used to filter what the server hands out; the caller
  * never learns which direction applied.

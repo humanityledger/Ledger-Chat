@@ -19,7 +19,7 @@ import { SERVER_CAN_READ } from '@/lib/privacy/server-sees';
 const read = (p: string) => fs.readFileSync(p, 'utf8');
 const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
 const LOCALES = ['es', 'de', 'ru', 'zh'] as const;
-const dicts = Object.fromEntries(LOCALES.map((l) => [l, JSON.parse(read(`lib/i18n/messages/${l}.json`)) as Record<string, string>]));
+const dicts = Object.fromEntries(LOCALES.map((l) => [l, Object.assign({}, ...[`${l}.json`, ...fs.readdirSync(`lib/i18n/messages/${l}.d`).map((f) => `${l}.d/${f}`)].map((f) => JSON.parse(read(`lib/i18n/messages/${f}`)))) as Record<string, string>]));
 const keysIn = (src: string) => [...src.matchAll(/\b(?:t|tr)\(\s*(["'])((?:\\.|(?!\1).)*)\1/g)].map((m) => m[2].replace(/\\'/g, "'").replace(/\\"/g, '"'));
 const translated = (k: string) => LOCALES.every((l) => typeof dicts[l][k] === 'string' && dicts[l][k].trim().length > 0);
 

@@ -12,7 +12,7 @@
  * What the code does, and so what the row says:
  *   - Stories are stored on our server and are not end-to-end encrypted (app/api/chat/stories);
  *     they last 24 hours (lib/chat/story-expiry.ts). The note says exactly that.
- *   - You see your own stories and those of people who saved you as a contact. Nobody else's.
+ *   - You see your own stories and those of people you saved and who saved you. Nobody else's.
  *   - A person whose stories you have not opened on this device has a solid ink ring; once seen,
  *     a light one. The state is also in words for screen readers. Seen is the Stories tab's list.
  *   - "Your story" starts a new story (in the Stories tab) when you have none, and opens the
@@ -160,8 +160,8 @@ export function StoriesRow({ me, myName, nameOf, sendViewReceipts, onReply, onOp
   // Design 156: muted people leave the row; the open viewer still finds them in `strip`.
   const { muted, setMuted } = useStoryMutes(me);
   const shown = useMemo(() => ({ mine: strip.mine, authors: splitByStoryMute(strip.authors, muted, (a) => a.address).shown }), [strip, muted]);
-  // Verified people show the name of their document, as in the Stories tab. The authors are people
-  // who saved you as a contact, so they may not be in your own contacts yet.
+  // Verified people show the name of their document, as in the Stories tab. The authors are
+  // contacts in both directions, though this device may not have the chat yet.
   useVerifiedNamesVersion();
   const authorKey = strip.authors.map((a) => a.address).join(',');
   useEffect(() => { if (authorKey) prefetchVerifiedNames(authorKey.split(',')); }, [authorKey]);

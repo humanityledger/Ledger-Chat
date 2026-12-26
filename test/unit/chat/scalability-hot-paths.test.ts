@@ -15,18 +15,22 @@ const h = vi.hoisted(() => ({
 vi.mock('@/lib/redis', () => ({
   safeRedisGet: async (k: string) => h.redis.get(k) ?? null,
   safeRedisSet: async (k: string, v: string) => { h.redis.set(k, v); },
+  safeRedisDel: async (...ks: string[]) => { for (const k of ks) h.redis.delete(k); },
 }));
 vi.mock('@/lib/security/requireWallet', () => ({ requireWallet: async () => ({ walletAddress: h.caller }) }));
-vi.mock('@/lib/prisma', () => ({
-  prisma: {
+vi.mock('@/lib/prisma', () => {
+  const prisma: any = {
     chatContact: {
       count: async () => { h.countCalls++; return 2; },
+      findMany: async () => [],
       createMany: async (args: any) => { h.createMany.push(args); return { count: args.data.length }; },
       upsert: async () => { throw new Error('upsert per row must not be used'); },
     },
-    $transaction: async () => { throw new Error('a transaction of upserts must not be used'); },
-  },
-}));
+    $executeRaw: async () => 1,
+    $transaction: async (work: unknown) => { if (typeof work !== 'function') throw new Error('a transaction of upserts must not be used'); return work(prisma); },
+  };
+  return { prisma };
+});
 
 import { POST as PRESENCE } from '@/app/api/chat/presence/route';
 import { POST as CONTACTS } from '@/app/api/chat/contacts/route';

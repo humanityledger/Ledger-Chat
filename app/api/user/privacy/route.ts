@@ -34,11 +34,13 @@ export async function GET(req: NextRequest) {
       } catch { return {}; }
     })();
     const aud = audiencesFrom(ext);
-    const lastSeen: Audience = isAudience(ext.privacy_last_seen) ? ext.privacy_last_seen : DEFAULT_PXE_SETTINGS.privacy_last_seen;
+    // Settings has two choices for this one, and shows an old "everybody" as "My contacts": it is that here too.
+    const chosen: Audience = isAudience(ext.privacy_last_seen) ? ext.privacy_last_seen : DEFAULT_PXE_SETTINGS.privacy_last_seen;
+    const lastSeen: Audience = chosen === 'everybody' ? 'contacts' : chosen;
 
     let lastActive: Date | null = null;
     if (user?.lastActive && lastSeen !== 'nobody') {
-      const isContact = lastSeen === 'contacts' ? (await ownersWithContact([address], viewer)).has(address) : false;
+      const isContact = (await ownersWithContact([address], viewer)).has(address);
       if (allows(lastSeen, { isSelf: viewer === address, isContact })) lastActive = user.lastActive;
     }
 

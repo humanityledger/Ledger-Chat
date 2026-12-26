@@ -5,6 +5,7 @@ import { resolveVerifiedCaller } from '@/lib/security/resolveCaller';
 import crypto from 'crypto';
 import { deleteStatusMediaObject } from '@/lib/storage/chat-attachment-store';
 import { logger } from '@/lib/logger';
+import { blockedAmong } from '@/lib/chat/blockFirewall';
 import { audienceAllows, normalizeAudience, parseStatusMedia, statusKindOf } from '@/lib/chat/status-media';
 import { safeRedisGet, safeRedisSet, safeRedisMGet, safeRedisSetMany, safeRedisDel } from '@/lib/redis/client';
 import { retryIn } from '@/lib/security/retryAfter';
@@ -13,8 +14,8 @@ import { retryIn } from '@/lib/security/retryAfter';
  * Status updates ("Updates" tab in Ledger Chat).
  *
  * A status is a short text, a photo or a short video that lasts 24 hours. It is shown to the
- * author and to people who saved the author as a contact, narrowed by `audience` when the author
- * picked some contacts. Media must be one of our encrypted attachments (lib/chat/status-media.ts);
+ * author and to the contacts of the author who also have the author as a contact, with no block between
+ * them (26 Dec 2026: it is what the app tells the author), narrowed by `audience` when the author picked some. Media must be one of our encrypted attachments (lib/chat/status-media.ts);
  * the key is in the record, so the server can read Status: it is not end-to-end encrypted.
  * Supported both via PostgreSQL (when present) and resilient in-memory store
  * so statuses work flawlessly in zero-database / standalone environments.
@@ -48,10 +49,11 @@ function authorStoriesKey(author: string) {
 }
 
 function reverseAuthorsKey(me: string) {
-  return `stories:authors:v1:${me}`;
+  return `stories:authors:v2:${me}`;
 }
 
-async function getReverseContactOwners(me: string): Promise<string[]> {
+/** Whose status this person may see: contacts in both directions. Whoever only saved this person does not appear here by doing so. */
+async function mutualContacts(me: string): Promise<string[]> {
   const key = reverseAuthorsKey(me);
   const cached = await safeRedisGet(key);
   if (cached && cached !== 'TIMEOUT') {
@@ -66,14 +68,15 @@ async function getReverseContactOwners(me: string): Promise<string[]> {
     pending = (async () => {
       try {
         const dbRead = prismaRead ?? prisma;
-        const audienceOf = await dbRead.chatContact.findMany({
-          where: { peer: me },
-          select: { owner: true },
-          take: 5000,
-        }).catch(() => []);
-        const list = audienceOf.map((c: { owner: string }) => c.owner.toLowerCase());
+        const mine: { peer: string }[] = await dbRead.chatContact.findMany({ where: { owner: me }, select: { peer: true }, orderBy: { updatedAt: 'desc' }, take: 5000 });
+        // Rows from before addresses were lower-cased are looked for as they were written too.
+        const known = [...new Set(mine.flatMap((c) => [c.peer, c.peer.toLowerCase()]))];
+        const both: { owner: string }[] = known.length ? await dbRead.chatContact.findMany({ where: { peer: me, owner: { in: known } }, select: { owner: true } }) : [];
+        const list = [...new Set(both.map((c) => c.owner.toLowerCase()))];
         await safeRedisSet(key, JSON.stringify(list), 'EX', REVERSE_AUTHORS_TTL_S);
         return list;
+      } catch {
+        return []; // not known who they are: nobody else's status, and it is asked again next time
       } finally {
         inFlightAuthorsLookup.delete(me);
       }
@@ -91,13 +94,14 @@ export async function GET(req: NextRequest) {
   const nowMs = now.getTime();
   const me = caller.toLowerCase();
   let dbStories: any[] = [];
-  // Authors the caller may see: the caller and everyone who saved the caller as a contact.
+  // Authors the caller may see: the caller, and contacts in both directions without a block.
   let authors = new Set<string>([me]);
 
   try {
     const dbRead = prismaRead ?? prisma;
-    const owners = await getReverseContactOwners(me);
-    authors = new Set([me, ...owners]);
+    const contacts = await mutualContacts(me);
+    const blocked = await blockedAmong(me, contacts).catch(() => null); // not known who is blocked: only the caller's own
+    authors = new Set([me, ...(blocked ? contacts.filter((a) => !blocked.has(a)) : [])]);
     const authorList = Array.from(authors);
 
     if (authorList.length <= 500) {

@@ -38,7 +38,7 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
   const [bio, setBio] = useState('');
   const [pin, setPin] = useState('');
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
-  const [privacyLastSeen, setPrivacyLastSeen] = useState<'everybody' | 'contacts' | 'nobody'>('everybody');
+  const [privacyLastSeen, setPrivacyLastSeen] = useState<'contacts' | 'nobody'>('contacts');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -434,7 +434,6 @@ export function LedgerChatOnboarding({ address, onComplete }: OnboardingProps) {
                         onChange={(e) => setPrivacyLastSeen(e.target.value as any)}
                         className="w-full bg-white border border-black/10 focus:border-[#141900] focus:ring-4 focus:ring-[#141900]/15 rounded-xl py-3.5 pl-4 pr-10 text-[16px] font-medium text-black outline-none transition appearance-none cursor-pointer shadow-sm"
                       >
-                        <option value="everybody">{t("Visible to Everybody")}</option>
                         <option value="contacts">{t("My Contacts Only")}</option>
                         <option value="nobody">{t("Nobody")}</option>
                       </select>
