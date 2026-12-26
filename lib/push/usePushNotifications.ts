@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { serviceWorkerUrl } from '@/lib/pwa/sw-url';
+import { previewText } from './previewText';
 import { forgetThisBrowser, tellAgain } from './this-browser';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
@@ -103,7 +104,7 @@ export function usePushNotifications(walletAddress?: string) {
       body: JSON.stringify({
         toAddress: walletAddress,
         title: 'Ledger Chat',
-        ...(content ? { body: content.replace(/__[A-Z_]+__[^:]*::?/, '').slice(0, 100) } : {}),
+        ...(content ? { body: previewText(content) } : {}),
         url: '/chat'
       })
     }).catch(() => {});

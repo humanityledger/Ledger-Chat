@@ -6176,7 +6176,8 @@ export function LedgerChat({ forceAutoInit = false, surfaceVisible = true, onReq
           return;
         }
 
-        if (attempts >= maxAttempts || errorMsg.includes('XMTP_LIMIT_REACHED')) {
+        // Signed already (err.afterSignature): the person decides whether to sign again, not this loop.
+        if (attempts >= maxAttempts || err?.afterSignature || errorMsg.includes('XMTP_LIMIT_REACHED')) {
           console.error('[Ledger Chat] Init Error:', err);
           
           if (errorMsg.includes('XMTP_LIMIT_REACHED')) {

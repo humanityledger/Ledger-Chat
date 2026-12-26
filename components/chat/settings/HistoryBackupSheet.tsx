@@ -15,7 +15,7 @@
  * ".lcbak" name (the file is ".lcarchive").
  */
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, Download, FileUp, Lock, X } from 'lucide-react';
 import { openArchive, passphraseProblem, sealArchive } from '@/lib/backup/encrypted-archive';
@@ -39,6 +39,9 @@ export function HistoryBackupSheet({ onClose, account, initialMode = 'export' }:
   const [error, setError] = useState<BackupMessage | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Sealing and opening take seconds. Closed meanwhile is "no": nothing is saved, restored or closed after that.
+  const here = useRef(true);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
 
   const say = (m: BackupMessage) => t(m.key, m.params);
   const weak = mode === 'export' && pass ? backupProblem(passphraseProblem(pass)) : null;
@@ -53,6 +56,7 @@ export function HistoryBackupSheet({ onClose, account, initialMode = 'export' }:
     try {
       const snap = await snapshotChatHistory(undefined, account);
       const sealed = await sealArchive(snap, pass);
+      if (!here.current) return;
       const blob = new Blob([JSON.stringify(sealed)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -75,9 +79,10 @@ export function HistoryBackupSheet({ onClose, account, initialMode = 'export' }:
     try {
       const sealed = JSON.parse(await file.text());
       const snap = await openArchive<ChatHistorySnapshot>(sealed, pass);
+      if (!here.current) return;
       const n = await restoreChatHistory(snap, undefined, account);
       toast.success(t("Restored {messages} messages in {conversations} conversations", { messages: n.messages, conversations: n.conversations }));
-      onClose();
+      if (here.current) onClose();
     } catch (e) {
       setError(backupErrorMessage(e, "Restore failed."));
     } finally {
