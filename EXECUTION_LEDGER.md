@@ -12,6 +12,11 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 26-Dic (Claude, cuenta 1 · mensajes y cifrado, `docs/plan/prompts/13-cuenta-1-mensajes.md`) | #861, #863, #869, #870, #872, #874, #879, #885 fusionados; #888 (tipos) y este PR, el modelo formal
+  - Verificado: `scripts/xmtp/every-message.mjs 1000 11` con el SDK de verdad (5.2.0): 1.000 de 1.000 en los tres aparatos, ninguno esperando, uno dos veces por un cierre a propósito al salir; `every-message.mjs 250 9 group`: 250 de 250, ninguno dos veces. `npx vitest run test/unit/xmtp test/unit/chat test/unit/communities test/unit/ops test/unit/calls test/unit/privacy`: 2.638 pasan; falla 1 y no carga 1, los de siempre sin cliente de Prisma. Producción en `6608a8e4` (`/api/health`).
+  - Tamarin 1.10.0 con Maude 3.5 sobre `lib/crypto/pq-envelope/pq-session.spthy`: `works`, `who_wrote_it` y `all_read_the_same` demostrados; los de secreto no terminan con 6 GB (`FORMAL.md`).
+  - No se toca `keys.ts`, `passkey.ts` ni la derivación de cuentas; ninguna transacción; la capa post-cuántica sigue apagada.
+  - Falta: teléfonos reales; que la cuenta 3 vuelva a poner `main` en verde (tope de `/connect` y superficies protegidas, en el cuaderno); C1-015 queda en 1 de cada 20 cierres a propósito; F1 a F11 de la red propia.
 - [~] SESSION 25-Dic (Claude): auditoría de la web y de la app de Android antes de la prueba cerrada de Google Play | #821 a #828, una rama por tema
   - Verificado: las ocho ramas juntas, `npx vitest run`: 7.286 pasan; falla 1 y no cargan 8 ficheros, los mismos que en `main` sin cliente de Prisma. `tsc`: sin líneas nuevas. Se fusionan sin conflicto en cualquier orden. Detalle: `docs/audit/VERIFICATION_2026-12-25_GOOGLE_PLAY.md`.
   - #828 cambia texto legal (OD-8): es una propuesta hasta que el operador la fusione.
