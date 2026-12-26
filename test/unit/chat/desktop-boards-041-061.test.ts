@@ -44,7 +44,8 @@ describe('shortcut labels (041)', () => {
 describe('No chat open on a wide screen (041)', () => {
   it('LedgerChatV2 draws ChatPickPane, with New chat and the shortcuts guide wired', () => {
     expect(chat).toContain('<ChatPickPane');
-    expect(chat).toContain("onNewChat={() => document.getElementById('ledger-new-chat-input')?.focus()}");
+    // Since wave 94 (design 054, decided by the operator on 26-12-2026) New chat opens its own sheet.
+    expect(chat).toContain('onNewChat={() => setShowNewChat(true)}');
     expect(chat).toContain('onShowShortcuts={() => setShowShortcutsModal(true)}');
     // The old specification panel is gone: untranslated labels and "Peer to peer", which the
     // relay default (webrtc_ip_masking) contradicts.

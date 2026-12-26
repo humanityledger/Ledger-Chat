@@ -12,6 +12,14 @@ Plan completo: docs/plan/MASTER_PROMPT_5_ESTRELLAS.md · Protocolo de tokens: do
 - [ ] H6: Pruebas físicas iPhone Safari + Android Chrome MetaMask + DATABASE_URL_UNPOOLED + TURN Railway
 
 ## Estado por sesión
+- [~] SESSION 26-Dic-W94 (Claude, scheduled run of PROMPT_INTEGRACION_TOTAL, continued live after the operator's answers) | claude/wave-94-new-chat
+  - First: open PRs at 18:55 UTC: no `claude/wave-*` PR open; nothing to repair. main 92fb82a; map-status.py gave 211 rows in «Integrado». Highest wave branch: 93. Every screen left needed an operator decision.
+  - The operator answered in the chat (docs/plan/DECISIONES_2026-12-26.md): 054 form B, 088 pdf.js with 50 pages, 036 retired, 135 encrypted rules; 144 and 146 not approved.
+  - Done: 054 «New chat» sheet (`components/chat/list/NewChatSheet.tsx`, `lib/chat/new-chat.ts`), wired from the More menu, the desktop button and ChatPickPane/FirstSyncPanel; Ctrl/⌘ K stays on the list search. 036 «Retirado por decisión». 212 rows in «Integrado» per map-status.py.
+  - Fixed on the way: the list search row «Message @…» / «Message 0x…» / «Open this Ledger Chat link» was English in every language.
+  - Not from the boards: «New group» (no screen creates a chat group); «Persona verificada» only with the gold tick.
+  - Evidence: vitest 2 in /tmp/vt (app deps installed there): new-chat-board-054 13/13; ledger-ds, settings, dockerfile-args, message-kind, design, i18n, chat and communities give the same failures as main and no new ones (desktop-boards-041 updated: it pinned the old focus behaviour). check-forbidden-copy, forbidden-patterns and check:brand pass. Changed TS/TSX parse; the new module and sheet type-check strict (only errors in untouched files, from type versions).
+  - Not run here: full tsc and next build (no app node_modules on Linux, CLAUDE.md §4), UI shots (workflow on the PR).
 - [~] SESSION 26-Dic (Claude, cuenta 1 · mensajes y cifrado, `docs/plan/prompts/13-cuenta-1-mensajes.md`) | #861, #863, #869, #870, #872, #874, #879, #885 fusionados; #888 (tipos) y este PR, el modelo formal
   - Verificado: `scripts/xmtp/every-message.mjs 1000 11` con el SDK de verdad (5.2.0): 1.000 de 1.000 en los tres aparatos, ninguno esperando, uno dos veces por un cierre a propósito al salir; `every-message.mjs 250 9 group`: 250 de 250, ninguno dos veces. `npx vitest run test/unit/xmtp test/unit/chat test/unit/communities test/unit/ops test/unit/calls test/unit/privacy`: 2.638 pasan; falla 1 y no carga 1, los de siempre sin cliente de Prisma. Producción en `6608a8e4` (`/api/health`).
   - Tamarin 1.10.0 con Maude 3.5 sobre `lib/crypto/pq-envelope/pq-session.spthy`: `works`, `who_wrote_it` y `all_read_the_same` demostrados; los de secreto no terminan con 6 GB (`FORMAL.md`).

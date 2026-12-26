@@ -7670,5 +7670,13 @@
  "Details (optional)": "Detalles (opcional)",
  "What happened, in your own words": "Qué ha pasado, con tus palabras",
  "We send moderation this account's address, the reason and the details you wrote. No messages are sent. The chat stays end to end encrypted.": "Enviamos a moderación la dirección de esta cuenta, el motivo y los detalles que has escrito. No se envía ningún mensaje. El chat sigue cifrado de extremo a extremo.",
- "The account is not told who reported it.": "La cuenta no sabrá quién la denunció."
+ "The account is not told who reported it.": "La cuenta no sabrá quién la denunció.",
+ "Username or name": "Nombre de usuario o nombre",
+ "You are offline. Your contacts still filter here; opening someone new or searching Ledger Chat needs a connection.": "Estás sin conexión. Tus contactos se siguen filtrando aquí; para abrir a alguien nuevo o buscar en Ledger Chat hace falta conexión.",
+ "Message {name}": "Escribir a {name}",
+ "Message @{username}": "Escribir a @{username}",
+ "Search Ledger Chat": "Buscar en Ledger Chat",
+ "Looks up @usernames and addresses on our server. Filtering your contacts stays on this device.": "Busca @usuarios y direcciones en nuestro servidor. Filtrar tus contactos se queda en este dispositivo.",
+ "You have no contacts yet. Search Ledger Chat to find someone by @username.": "Aún no tienes contactos. Busca en Ledger Chat para encontrar a alguien por su @usuario.",
+ "No contact matches \"{query}\".": "Ningún contacto coincide con «{query}»."
 }
