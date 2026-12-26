@@ -17,6 +17,7 @@ import { documentNeededFor } from '@/lib/access/chat-without-document';
 import { applyPersonhoodQuery, disclosed, type PersonhoodStatus } from '@/lib/personhood/config';
 import { identityMethod, loadLocalIdentity, saveLocalIdentity, setPendingIdentity, type IdentityMethod, type LocalIdentity } from '@/lib/personhood/identity-local';
 import { IdentityCard } from '@/components/personhood/IdentityCard';
+import './own-file.css'; // stays between these two lines: it says why
 import s from './PersonhoodVerify.module.css';
 
 /**
