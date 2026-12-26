@@ -45,6 +45,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-006 | Alto | Se guarda la IP con la cuenta en cada cambio de ajustes, sin fecha de borrado, y la política no lo dice | Abierto | Cuenta 2 | |
 | C3-007 | Alto | Al abrir el chat, el teléfono habla con un servicio público ajeno si no está puesto el nuestro | Abierto. Falta saber qué hay en Railway | Operador y cuenta 2 | |
 | C3-008 | Alto | El formulario dice que no se usa la ubicación; el país sale de la IP | Abierto: es una fila del formulario | Operador | |
+| C3-036 | Alto | La documentación decía en cinco idiomas que la copia de los mensajes en el navegador iba cifrada con una clave propia. No va cifrada | Corregido, pendiente de fusionar | Rama `claude/c3-copia-sin-cifrar` | `test/unit/security/local-copy-claims.test.ts` |
 | C3-009 | Medio | El formulario dice efímero de algo que se conserva (las huellas) | Abierto: es una fila del formulario | Operador | |
 | C3-010 | Medio | El contador de visitas por zona horaria no está en la política ni en el inventario | Abierto | Abogado | |
 | C3-011 | Alto | Con 300 kbps, 55 segundos mirando un círculo sin una palabra | Arreglado, en `main`: 4,4 s | #840 | `test/unit/connect/first-minutes.dom.test.ts` |
@@ -114,6 +115,7 @@ Antes de #851. Sin fallos: entrar, la luz, llamada entrante, llamando, en llamad
 - C3-027, tres sitios que enseñan la frase del servidor tal cual: `LedgerChatV2.tsx:781` y `:2698`, y `components/communities/MemberSheet.tsx:92`. Con #852, basta `serverWords(d?.error, t('…'), t)`.
 - C3-030 toca `components/link/LinkedDeviceApprover.tsx` y añade `lib/link/known-asks.ts`. El teléfono contesta solo a las tres peticiones que conoce, palabra por palabra. **Antes de pasar a SDK 8**, si cambia el texto que se firma, ese archivo tiene que aprender el nuevo; si no, no se podrá vincular ningún ordenador.
 - La pantalla del cambio de red que me pedís: la hago en cuanto estén el texto y los datos de M7.
+- C3-036, el aviso de «Sign out?» en `components/chat/LedgerSettingsFull.tsx`: dice «Your chats stay in your encrypted inbox», y en este aparato la copia no va cifrada. Propongo: «Your messages stay in this browser, not encrypted, so that they are here when you come back. On a computer you share, clear this site's data.» Y una propuesta: una casilla «Quitar también mis mensajes de este aparato». Hoy no hay forma de hacerlo desde la app, ni con «Eliminar todos los datos».
 
 ## Pido a la cuenta 2
 
