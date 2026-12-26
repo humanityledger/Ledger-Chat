@@ -40,6 +40,15 @@ describe('the project matches its configuration', () => {
     expect([...manifest.matchAll(/android:pathPrefix="([^"]+)"/g)].map((m) => m[1])).toEqual(['/chat', '/join', '/u', '/communities']);
     expect(manifest.match(/android:scheme="[^"]+"/g)).toEqual(['android:scheme="https"']);
   });
+  it('opens with the colour of the page and no picture: the first thing seen is the sign-in', () => {
+    const splashes = execFileSync('git', ['ls-files', 'android/app/src/main/res'], { encoding: 'utf8' }).split('\n').filter((f) => f.endsWith('/splash.png'));
+    expect(splashes.length).toBeGreaterThan(3);
+    for (const f of splashes) {
+      const png = readFileSync(f);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], f).toEqual([1, 1]);
+    }
+    expect(manifest).toContain('android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE');
+  });
   it('checks every address another app passes, and says it is version 1.0', () => {
     const src = 'android/app/src/main/java/org/ledgerchat/app/';
     expect(read(`${src}LauncherActivity.java`)).toContain('LaunchUrls.safe(');

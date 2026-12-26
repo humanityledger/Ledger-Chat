@@ -34,7 +34,10 @@ describe('/connect design', () => {
     const fn = view.slice(view.indexOf('function ChatFirst('), view.indexOf('function Choose('));
     expect(view).toContain('if (p.chatFirst && p.onPasskey) return <ChatFirst {...p} />;');
     const at = (x: string) => { const i = fn.indexOf(x); expect(i, x).toBeGreaterThan(-1); return i; };
-    expect(at('className={s.zkPrimary}')).toBeLessThan(at('<details className={s.ways} open={p.waysOpen || undefined}'));
+    // The two buttons are in components/connect/SignInStart.tsx: the server draws them too, before this file arrives.
+    expect(at('<SignInStart ')).toBeLessThan(at('<details className={s.ways} open={p.waysOpen || undefined}'));
+    const start = fs.readFileSync('components/connect/SignInStart.tsx', 'utf8');
+    expect([start.split('className={s.zkPrimary}').length, start.split('className={s.zkSecondary}').length]).toEqual([2, 2]);
     expect(at('t("Other ways in")')).toBeLessThan(at('{p.verifyPanel}'));
     expect(fn).not.toContain('s.divider');
     expect(fn).toContain('<details className={s.walletMore}>');

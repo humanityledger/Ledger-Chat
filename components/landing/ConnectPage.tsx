@@ -57,6 +57,8 @@ import { inviteFrom } from "@/lib/g8/deviceKey";
 import { pendingShortName, saveLocalIdentity, takePendingIdentity } from "@/lib/personhood/identity-local";
 import { humanGateEnabled } from "@/lib/g8/humanGateClient";
 import { HumanGateCard } from "@/components/connect/HumanGateCard";
+import { ConnectFirst } from "@/components/connect/ConnectFirst";
+import { needsAnotherTouch, takeFirstPress } from "@/lib/connect/first-press";
 
 import { safeReturnPath } from "@/lib/security/safeRedirect";
 import { landingAfterSignIn, readLandingStatus } from "@/lib/beta/landing";
@@ -224,7 +226,7 @@ function inVerifyStep(): boolean {
   try { const q = new URLSearchParams(window.location.search); return q.get("verify") === "1" || q.get("zkresume") === "1"; } catch { return false; }
 }
 
-export default function ConnectPage() {
+export default function ConnectPage({ signedIn = false }: { signedIn?: boolean }) {
   const t = useT();
   const money = useMoneyInApp(); // false in the Android app 1.0: a passkey or another device, never a wallet
   const isMobile = useIsMobile();
@@ -248,6 +250,9 @@ export default function ConnectPage() {
   const [authStatus, setAuthStatus] = useState<"idle" | "verifying" | "failed">("idle");
   /* ── G8 HumanGate: a human presence check before any sign-in (lib/g8/humanGate.ts) ── */
   const [gatePassed, setGatePassed] = useState(false);
+  /** What somebody chose on the first screen, waiting for that check. The sign-in is what opens, and the check comes when it is needed (26 Dec 2026). */
+  const [afterGate, setAfterGate] = useState<(() => void) | null>(null);
+  const [waysWanted, setWaysWanted] = useState(false), [checkDone, setCheckDone] = useState(false);
   const [signStep, setSignStep] = useState<1 | 2 | 3>(2);
   const [signError, setSignError] = useState<string | null>(null);
   const [signErrorDetail, setSignErrorDetail] = useState<string | null>(null);
@@ -1057,7 +1062,7 @@ export default function ConnectPage() {
       extraBody: humanGateEnabled() ? { humanGateRequired: true } : undefined,
     });
     if (!res.ok) {
-      if (res.status === 403 && res.detail === "human_gate") setGatePassed(false);
+      if (res.status === 403 && res.detail === "human_gate") { setGatePassed(false); setAfterGate(() => () => {}); }
       toast.error(serverWords(res.error, t("We could not sign you in. Try again in a moment."), t));
       return false;
     }
@@ -1200,7 +1205,20 @@ export default function ConnectPage() {
   }, [startQr]);
 
   /* ── Stage ────────────────────────────────────────────────────────────── */
-  if (!mounted) return <div style={{ minHeight: "100vh", background: "#fff9f2" }} />;
+  const needsGate = humanGateEnabled() && !gatePassed;
+  const gated = (run: () => void) => { setCheckDone(false); if (needsGate) setAfterGate(() => run); else run(); };
+  const choosePasskey = (mode: "signin" | "create") => gated(() => void handlePasskey(mode));
+  const passGate = () => {
+    setGatePassed(true);
+    setAfterGate(null);
+    if (afterGate && needsAnotherTouch()) setCheckDone(true); else afterGate?.();
+  };
+  // A button of the first screen pressed before this code had arrived (components/connect/ConnectFirst.tsx).
+  const pressedEarly = useRef(choosePasskey);
+  pressedEarly.current = choosePasskey;
+  useEffect(() => { const mode = takeFirstPress(); if (mode) pressedEarly.current(mode); }, []);
+
+  if (!mounted) return <ConnectFirst signedIn={signedIn} />;
 
   let stage: ConnectStage = "choose";
   if (isLinked) stage = mounted && inVerifyStep() ? "verify" : "done";
@@ -1212,7 +1230,9 @@ export default function ConnectPage() {
   // shows the sign-in card without the human check, so scripts/ui/screenshots.mjs can shoot it. The server still asks
   // for the check at sign-in; this only changes which card a test build draws.
   const e2eConnect = process.env.NEXT_PUBLIC_E2E_HARNESS === "1" && mounted && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("e2e") === "connect";
-  if ((stage === "choose" || (stage === "signing" && authStatus !== "verifying")) && humanGateEnabled() && !gatePassed && !e2eConnect) stage = "human_check";
+  // The check stays first where the next step is not one of the two buttons: a wallet, a ZKPassport check under way, a code of another device.
+  const checkFirst = !!afterGate || legacyWalletMode || !chatWithoutDocument() || !passkeyAccountsEnabled() || zkPending || !!linkInvite;
+  if (((stage === "choose" && checkFirst) || (stage === "signing" && authStatus !== "verifying")) && needsGate && !e2eConnect) stage = "human_check";
 
   return (
     <>
@@ -1250,7 +1270,7 @@ export default function ConnectPage() {
         }}
         onRefreshQr={handleRefreshQr}
         onLinkDevice={() => setShowMobileScanner(true)}
-        onPasskey={passkeyAccountsEnabled() ? (m) => void handlePasskey(m) : undefined}
+        onPasskey={passkeyAccountsEnabled() ? choosePasskey : undefined}
         passkeyBusy={passkeyBusy}
         chatFirst={chatWithoutDocument()}
         secondTouch={secondTouch}
@@ -1258,9 +1278,11 @@ export default function ConnectPage() {
         accountHere={accountHere}
         signinMiss={signinMiss}
         createMiss={createMiss}
-        waysOpen={noPasskeyHere || zkPending}
+        waysOpen={noPasskeyHere || zkPending || waysWanted}
+        onWays={needsGate && !e2eConnect ? () => gated(() => setWaysWanted(true)) : undefined}
+        checkDone={checkDone}
         backupSite={typeof window !== "undefined" && isBackupHost(window.location.hostname)}
-        humanGate={<HumanGateCard onPassed={() => setGatePassed(true)} />}
+        humanGate={<HumanGateCard onPassed={passGate} onBack={afterGate ? () => setAfterGate(null) : undefined} />}
         verifyPanel={<PersonhoodVerify
           embedded
           onConfirm={(returning, account) => void handlePasskey(returning ? "signin" : "create", account ?? null)}
@@ -1295,7 +1317,8 @@ export default function ConnectPage() {
           onInvite={(inv) => { setLinkScanner(false); setLinkInvite(inv); }}
         />
       ) : null}
-      {linkInvite ? (
+      {/* The server asks for the check before it opens the account, so it comes before the code is spent. */}
+      {linkInvite && !needsGate ? (
         <PhoneLinkScreen
           invite={linkInvite}
           busy={passkeyBusy}

@@ -11,7 +11,7 @@
  */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, cpSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, cpSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -33,6 +33,9 @@ const WEB_MANIFEST = {
 };
 /** The addresses of ledgerchat.org that open in the app. Any other link keeps opening in the browser. */
 const APP_PATHS = ['/chat', '/join', '/u', '/communities'];
+
+/** One transparent pixel. */
+const EMPTY_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNgYGBgAAAABQABeqhXUAAAAABJRU5ErkJggg==', 'base64');
 
 const swap = (file, pairs) => {
   let text = readFileSync(file, 'utf8');
@@ -83,6 +86,12 @@ try {
     '        // Get the original launch Url.\n        Uri uri = super.getLaunchingUrl();\n\n        \n\n        return uri;',
     '        // This activity is open to other apps, so the address they pass is checked before it is opened.\n        Uri uri = super.getLaunchingUrl();\n        return Uri.parse(LaunchUrls.safe(uri == null ? null : uri.toString(), getString(R.string.launchUrl)));',
   ]]);
+  // Opening shows the colour of the page and then the sign-in, with no picture in between. The picture stays declared, and empty:
+  // without it the library draws nothing at all while the browser starts, and the phone's home screen shows through.
+  const res = path.join(main, 'res');
+  const splashes = readdirSync(res).map((d) => path.join(res, d, 'splash.png')).filter((f) => existsSync(f));
+  if (!splashes.length) throw new Error('the generator wrote no splash.png');
+  for (const f of splashes) writeFileSync(f, EMPTY_PNG);
   cpSync(path.join(OWN, 'LaunchUrls.java'), path.join(out, APP[1], 'LaunchUrls.java'));
   cpSync(path.join(OWN, 'LaunchUrlsTest.java'), path.join(out, 'app/src/test/java/org/ledgerchat/app/LaunchUrlsTest.java'));
 

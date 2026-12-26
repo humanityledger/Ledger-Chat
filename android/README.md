@@ -14,6 +14,8 @@ npx vitest run test/unit/android
 
 La **1.0** no lleva wallet ni pagos: abre la web con `source=twa` y `lib/edition/play.ts` cierra esas pantallas. `LaunchUrls.java` pone siempre esa marca, así que un enlace no puede pedir otra edición. La wallet solo puede entrar con una versión nueva, declarada a Google y revisada.
 
+La **1.0.1** (código 2) abre sin la imagen del logotipo: el color de la página y, en cuanto pinta, la entrada. La imagen de apertura que escribe el generador es un píxel transparente. No se quita del manifiesto: sin ella se vería la pantalla del móvil mientras arranca el navegador.
+
 ## Antes de subirla a Google Play (el operador)
 
 1. Crea la clave de subida en tu ordenador. Te pedirá una contraseña: no la escribas en un chat ni en el repositorio, y guarda dos copias cifradas del archivo.
