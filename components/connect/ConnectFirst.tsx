@@ -6,7 +6,7 @@ import { HLLogo } from '@/components/shared/HLLogo';
 import { useMoneyInApp } from '@/components/edition/useMoneyInApp';
 import { chatWithoutDocument } from '@/lib/access/chat-without-document';
 import { anyPasskeyAccountHere } from '@/lib/g8/passkeySession';
-import { firstPressWaiting, keepFirstPress } from '@/lib/connect/first-press';
+import { accountHereEarly, firstPressIsLive, firstPressWaiting, keepFirstPress } from '@/lib/connect/first-press';
 import { useT } from '@/lib/i18n/client';
 import { SignInLegal, SignInStart } from './SignInStart';
 import s from './ConnectView.module.css';
@@ -17,7 +17,8 @@ const passkeysOff = /^(0|false|off)$/i.test((process.env.NEXT_PUBLIC_PASSKEY_ACC
 /**
  * The first screen of the sign-in, drawn by the server while its code arrives (26 Dec 2026): the same buttons, words and places as
  * components/connect/ConnectView.tsx, so what opens is the sign-in and not a screen with a logo that is waiting for something.
- * A button pressed here is kept (lib/connect/first-press.ts) and the page goes on with it as soon as it is ready.
+ * A button pressed here is kept, also before React arrives (lib/connect/first-press.ts and first-press-script.ts), and the page goes on
+ * with it as soon as it is ready.
  *
  * The slow-network line comes with CSS alone after six seconds, because what would show it with a script has not arrived. It takes
  * the place of "Other ways in", which needs that script, so nothing moves.
@@ -26,8 +27,8 @@ export function ConnectFirst({ signedIn = false }: { signedIn?: boolean }) {
   const t = useT(), money = useMoneyInApp(), q = useSearchParams();
   // A wallet, a ZKPassport check under way: another screen follows, so these buttons are not its first one.
   const buttons = !signedIn && chatWithoutDocument() && !passkeysOff && !['wallet', 'verify', 'zkresume', 's'].some((k) => q?.has(k));
-  const [busy, setBusy] = useState(firstPressWaiting), [accountHere, setAccountHere] = useState(false);
-  useEffect(() => setAccountHere(anyPasskeyAccountHere()), []);
+  const [busy, setBusy] = useState(firstPressWaiting), [accountHere, setAccountHere] = useState(accountHereEarly);
+  useEffect(() => { firstPressIsLive(); setBusy(firstPressWaiting()); setAccountHere(anyPasskeyAccountHere()); }, []);
   return (
     <div className={s.root} data-stage="first" data-testid="connect-first" aria-busy="true">
       <main id="main-content" className={s.panel}>
@@ -39,7 +40,7 @@ export function ConnectFirst({ signedIn = false }: { signedIn?: boolean }) {
           <div className={s.form} data-still="">
             {buttons ? (
               <div className={s.chatFirst}>
-                <SignInStart accountHere={accountHere} busy={busy} onChoose={(mode) => { keepFirstPress(mode); setBusy(true); }} />
+                <SignInStart early accountHere={accountHere} busy={busy} onChoose={(mode) => { keepFirstPress(mode); setBusy(true); }} />
                 <div className={s.waitPlace}>
                   <details className={s.ways} inert><summary>{t('Other ways in')}</summary></details>
                   <p className={s.slow} data-testid="connect-slow">{t('Still loading: your connection is slow. The first time takes the longest. Keep this page open.')}</p>

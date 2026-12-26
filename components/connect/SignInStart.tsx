@@ -20,21 +20,22 @@ const Key = () => (
  * (ConnectFirst.tsx), and by the page itself when it has arrived (ConnectView.tsx, ChatFirst). On a device where an account
  * was opened before, opening it comes first, so nobody ends with two accounts by habit.
  */
-export function SignInStart({ accountHere, busy, secondTouch, onChoose, onStartOver, children }: {
-  accountHere?: boolean; busy?: boolean; secondTouch?: boolean; onChoose?: (mode: SignInMode) => void; onStartOver?: () => void; children?: React.ReactNode;
+export function SignInStart({ accountHere, busy, secondTouch, early, onChoose, onStartOver, children }: {
+  accountHere?: boolean; busy?: boolean; secondTouch?: boolean; /** Drawn before the code arrives: what lib/connect/first-press-script.ts reads. */ early?: boolean; onChoose?: (mode: SignInMode) => void; onStartOver?: () => void; children?: React.ReactNode;
 }) {
   const t = useT();
   const create = { mode: 'create' as const, label: accountHere ? t('Create another account') : t('Create my account') };
   const open = { mode: 'signin' as const, label: accountHere ? t('Open my account') : t('I already have an account') };
   const [first, second] = accountHere ? [open, create] : [create, open];
+  const waits = (mode: SignInMode, hereMode: SignInMode, here: string) => (early ? { 'data-first-press': mode, 'data-here-press': hereMode, 'data-here': here } : {});
   return (
     <>
       <h1 className={s.title}>{t('Sign in to Ledger Chat')}</h1>
       <p className={s.subtitle}>{t('With Face ID, your fingerprint or your screen lock. No phone number and no document.')}</p>
       <div className={s.start} data-testid="chat-first">
-        <button type="button" className={s.zkPrimary} onClick={() => onChoose?.(secondTouch ? 'create' : first.mode)} disabled={busy}>
+        <button type="button" className={s.zkPrimary} onClick={() => onChoose?.(secondTouch ? 'create' : first.mode)} disabled={busy} {...waits(first.mode, 'signin', t('Open my account'))}>
           <Key />
-          {secondTouch ? t('One more touch: confirm with Face ID') : first.label}
+          <span>{secondTouch ? t('One more touch: confirm with Face ID') : first.label}</span>
         </button>
         {secondTouch ? (
           <>
@@ -42,7 +43,7 @@ export function SignInStart({ accountHere, busy, secondTouch, onChoose, onStartO
             {onStartOver ? <button type="button" className={s.btnText} onClick={onStartOver} disabled={busy}>{t('Start over')}</button> : null}
           </>
         ) : (
-          <button type="button" className={s.zkSecondary} onClick={() => onChoose?.(second.mode)} disabled={busy}>{second.label}</button>
+          <button type="button" className={s.zkSecondary} onClick={() => onChoose?.(second.mode)} disabled={busy} {...waits(second.mode, 'create', t('Create another account'))}><span>{second.label}</span></button>
         )}
         {children}
       </div>

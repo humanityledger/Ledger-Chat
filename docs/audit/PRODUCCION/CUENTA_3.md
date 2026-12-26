@@ -11,6 +11,7 @@ Revisión interna. No sustituye a una auditoría externa.
 |---|---|---|---|
 | A0 · El 1 de enero | Hecho en navegador, cinco situaciones | `docs/audit/VERIFICATION_2026-12-25_UNO_DE_ENERO.md`, #834 | El 1 de enero: pasar la hoja y cerrar P13 |
 | A0 · Textos con la fecha | Hecho | `test/unit/access/after-the-date-chat-open.dom.test.ts` | |
+| Bloque A · Abrir la app, medido | Botones a los 3,6 s con 300 kbps (objetivo: 5). Del toque al chat, 52 s, y 69 s hasta verlo dibujado (objetivo: 60) | `scripts/ui/opening.mjs`: app, servidor y llave de verdad, en tres condiciones | Bajar de 60 s: quedan 1,98 MB entre la entrada y el chat |
 | Bloque A · La comprobación humana saturada | Hecho en navegador, cinco idiomas a 320 px | #858 ya estaba; `test/unit/connect/crowd.dom.test.ts` | Tras publicar, mirar en Railway que tras un `http_status=429` de `/api/g8/humangate/*` llega un 200 |
 | Bloque A · Un solo `main` | Hecho, pendiente de fusionar | `scripts/ui/landmarks.mjs`: 22 páginas en dos tamaños, 44 de 44, con axe (WCAG 2.2 AA) | Repetirlo con la sesión abierta: comunidades, soporte y cartera |
 | A1 · Seguridad de los datos | Tabla hecha. Cinco filas no coinciden | `docs/play/SEGURIDAD_DE_LOS_DATOS.md` | Cambiar las filas en la consola (el operador) y quitar la IP (cuenta 2) |
@@ -49,6 +50,7 @@ Revisión interna. No sustituye a una auditoría externa.
 | C3-010 | Medio | El contador de visitas por zona horaria no está en la política ni en el inventario | Abierto | Abogado | |
 | C3-011 | Alto | Con 300 kbps, 55 segundos mirando un círculo sin una palabra | Arreglado, en `main`: 4,4 s | #840 | `test/unit/connect/first-minutes.dom.test.ts` |
 | C3-012 | Medio | Entrar descarga unos 4 MB, y 1,4 MB de código llegan antes de poder tocar nada. La pieza mayor es la biblioteca de wallets (385 KB), que la app de Android no usa | Abierto. No es un cambio pequeño: 29 archivos usan esa biblioteca y su proveedor envuelve toda la app (`config/appkit.tsx`) | Primero, que `useSystemAccount` no la necesite cuando se entra con llave | |
+| C3-035 | Alto | Con 300 kbps, los botones de entrar se veían a los 3,6 s y no respondían hasta pasados otros 32: veinte toques seguidos sin ninguna señal. A quien ya tenía cuenta se le ofrecía primero crear otra | Arreglado, pendiente de fusionar | Rama `claude/c3-primer-toque` | `test/unit/connect/first-press.dom.test.ts` |
 | C3-013 | Medio | Si no se crea la llave, un mensaje que desaparece y nada sobre qué falta | Arreglado, en `main` | #840 | El mismo de C3-011 |
 | C3-031 | Alto | Con mucha gente entrando a la vez, la comprobación decía «revisa tu conexión» y se paraba. A quien revisa para Google le decía que su código no valía | Arreglado, en `main` | #867 | `test/unit/connect/crowd.dom.test.ts` |
 | C3-032 | Medio | «Saltar al contenido principal» no llevaba a ningún sitio en todas las páginas menos dos, y 25 páginas tenían una región principal dentro de otra | Arreglado y fusionado | Rama `claude/c3-un-solo-principal` | `test/unit/ui/one-main.dom.test.ts` |
