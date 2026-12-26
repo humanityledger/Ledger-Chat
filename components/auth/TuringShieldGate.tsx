@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { BootMark } from '@/components/layout/BootMark';
+import { ChatOpening } from '@/components/layout/ChatOpening';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { Check, CircleHelp, Clock, Lock, Mail, X } from 'lucide-react';
@@ -679,10 +679,10 @@ export function TuringShieldGate({
   // clears the gate: the PIN pad must never appear, not even for the moment the check takes.
   if (!mounted || (!cleared && !settingPin && !pinLockEnabled())) {
     return (
-      // The same background as the chat page under it (white on phones, #f9f3ea on desktop)
-      // and the same mark as the next screens: no grey flash before the white chat appears.
-      <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-white md:bg-[#f9f3ea]">
-        <BootMark />
+      // The same still list as the server's page before it and the download of the chat after it. It says nothing of
+      // the person, so it can stand before the PIN (components/layout/ChatOpening.tsx).
+      <div className="fixed inset-0 z-[99999] flex bg-white">
+        <ChatOpening />
       </div>
     );
   }

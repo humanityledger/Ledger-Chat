@@ -2167,6 +2167,12 @@ html.hl-kb-open [data-chat-root] {
 }
 
 /* ── Boot mark (components/layout/BootMark.tsx): one lockup on every opening screen ── */
+/* components/layout/ChatOpening.tsx: the server says on <html> whether somebody is signed in, and one of the two is drawn. */
+.hl-opening-in { display: none; }
+.hl-opening-out { display: grid; }
+html[data-signed-in] .hl-opening-in { display: flex; }
+html[data-signed-in] .hl-opening-out { display: none; }
+
 .hl-boot {
   display: flex;
   flex-direction: column;
