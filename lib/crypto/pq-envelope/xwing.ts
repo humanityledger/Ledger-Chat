@@ -22,9 +22,8 @@ import { shake256, sha3_256 } from '@noble/hashes/sha3';
 import { x25519 } from '@noble/curves/ed25519';
 
 /**
- * The ML-KEM-768 operations X-Wing needs, passed in rather than imported: lib/crypto/ml-kem may
- * not be imported outside its tests until an external review (test/unit/crypto/ml-kem-768.test.ts),
- * and the library for production is still a decision (prompt D.2). Tests pass lib/crypto/ml-kem.
+ * The ML-KEM-768 operations X-Wing needs, passed in rather than imported, so that the one underneath can be
+ * replaced in one place (runtime.ts). Which one, and why: docs/ADR/010-una-sola-ml-kem.md.
  */
 export interface MlKem768 {
   keygenInternal(d: Uint8Array, z: Uint8Array): { publicKey: Uint8Array; secretKey: Uint8Array };
@@ -102,7 +101,10 @@ export function createXWing(kem: MlKem768) {
     return { cipherText: concat(ctM, ctX), sharedSecret };
   }
 
-  /** The shared secret. An altered ML-KEM part yields an unrelated key (implicit rejection), never an error. */
+  /**
+   * The shared secret. An altered ML-KEM part yields an unrelated key (implicit rejection), never an error. An X25519 part of low
+   * order is refused with an error: the hybrid would be left with ML-KEM alone.
+   */
   function decapsulate(cipherText: Uint8Array, secretKey: Uint8Array): Uint8Array {
     if (!(cipherText instanceof Uint8Array) || cipherText.length !== XWING_SIZES.cipherText) throw new Error('X-Wing: invalid ciphertext length.');
     const { skM, skX, pkX } = expand(secretKey);
